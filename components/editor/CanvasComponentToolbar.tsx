@@ -14,9 +14,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
   node: initialNode,
   label,
 }) => {
-  const isSSR = typeof window === 'undefined';
-  const builderState = isSSR ? useBuilderStore.getState() : useBuilderStore();
-  const editorState = isSSR ? useEditorStore.getState() : useEditorStore();
+  const builderState = useBuilderStore();
+  const editorState = useEditorStore();
 
   const currentPageId = builderState.currentPageId;
   const node = builderState.findComponent(initialNode.id, currentPageId) || initialNode;

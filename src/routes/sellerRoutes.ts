@@ -4656,12 +4656,6 @@ sellerRouter.post(["/catalog/import-url", "/:storeId/catalog/import-url"], async
     res.status(500).json({ success: false, error: err.message || "Failed to extract product specifications" });
   }
 });
-    success: true,
-    sourceDomain: domain,
-    message: `Successfully extracted and synthesized product specifications from ${domain}!`,
-    product: stagedProduct
-  });
-});
 
 // 6i. Lossless Image Compression Simulation Pipeline
 sellerRouter.post(["/catalog/compress-image", "/:storeId/catalog/compress-image"], (req: Request, res: Response) => {

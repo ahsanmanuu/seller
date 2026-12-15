@@ -692,7 +692,7 @@ export const LeftSidebar: React.FC = () => {
 
               {sections.length === 0 ? (
                 <div className="p-4 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-lg text-slate-500 text-xs bg-white dark:bg-slate-950/40">
-                  No sections on this page. Click "+ Add Section" above to insert.
+                  No sections on this page. Click &quot;+ Add Section&quot; above to insert.
                 </div>
               ) : (
                 <div className="space-y-1.5">

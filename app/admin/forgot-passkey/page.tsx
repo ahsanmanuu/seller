@@ -229,7 +229,7 @@ export default function AdminForgotPasskeyPage() {
                   The link expires in 30 minutes.
                 </p>
                 <p className="text-xs text-slate-400 dark:text-slate-500">
-                  Didn't receive it? Check spam folder or{' '}
+                  Didn&apos;t receive it? Check spam folder or{' '}
                   <button
                     type="button"
                     onClick={() => setStep('request')}
