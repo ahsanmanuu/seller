@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-export default function AdminResetPasskeyPage() {
+function AdminResetPasskeyForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [token, setToken] = useState('');
@@ -226,5 +226,13 @@ export default function AdminResetPasskeyPage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function AdminResetPasskeyPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950"><p className="text-sm text-slate-500">Loading…</p></div>}>
+      <AdminResetPasskeyForm />
+    </Suspense>
   );
 }
