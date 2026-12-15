@@ -1,0 +1,129 @@
+import { prisma } from '../prisma';
+import fallbackSettingsData from './fallback/settings.json';
+import { StoreSettingsData } from './types';
+import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+export type { StoreSettingsData };
+
+function loadFallbackSettings(): StoreSettingsData | null {
+  return fallbackSettingsData as unknown as StoreSettingsData;
+}
+
+export const settingsService = {
+  /**
+   * List all settings records (optionally scoped by tenant storeId)
+   */
+  async list(storeId?: string): Promise<StoreSettingsData[]> {
+    try {
+      const where: any = storeId ? { storeId: { in: getTenantStoreAliases(storeId) } } : undefined;
+      const records = await prisma.storeSettings.findMany(where ? { where } : undefined);
+      if (records.length > 0) return records as StoreSettingsData[];
+    } catch (err) {
+      console.warn('[SettingsService.list] Prisma error, using fallback JSON:', err);
+    }
+
+    if (storeId && !isTenantMatch('artisancrafts', storeId)) {
+      return [];
+    }
+    const fallback = loadFallbackSettings();
+    return fallback ? [fallback] : [];
+  },
+
+  /**
+   * Get store settings by ID or storeId, or return primary active store settings
+   */
+  async get(id?: string, storeId?: string): Promise<StoreSettingsData | null> {
+    try {
+      if (storeId) {
+        const aliases = getTenantStoreAliases(storeId);
+        const settings = await prisma.storeSettings.findFirst({
+          where: id ? { id, storeId: { in: aliases } } : { storeId: { in: aliases } },
+        });
+        if (settings) return settings as StoreSettingsData;
+      } else if (id) {
+        const settings = await prisma.storeSettings.findUnique({ where: { id } });
+        if (settings) return settings as StoreSettingsData;
+      } else {
+        const settings = await prisma.storeSettings.findFirst();
+        if (settings) return settings as StoreSettingsData;
+      }
+    } catch (err) {
+      console.warn('[SettingsService.get] Prisma error, using fallback JSON:', err);
+    }
+
+    const scopeTarget = storeId || id;
+    if (scopeTarget && !isTenantMatch('artisancrafts', scopeTarget)) {
+      return null;
+    }
+    return loadFallbackSettings();
+  },
+
+  /**
+   * Create store settings
+   */
+  async create(data: Omit<StoreSettingsData, 'id' | 'updatedAt'> & { id?: string }): Promise<StoreSettingsData> {
+    const safeStoreId = normalizeTenantStoreId(data.storeId, 'artisancrafts');
+    try {
+      const created = await prisma.storeSettings.create({
+        data: {
+          ...data,
+          storeId: safeStoreId,
+          socialLinks: typeof data.socialLinks === 'string' ? data.socialLinks : JSON.stringify(data.socialLinks || {}),
+          paymentMethods: typeof data.paymentMethods === 'string' ? data.paymentMethods : JSON.stringify(data.paymentMethods || []),
+          policies: typeof data.policies === 'string' ? data.policies : JSON.stringify(data.policies || {}),
+        },
+      });
+      return created as StoreSettingsData;
+    } catch (err) {
+      console.warn('[SettingsService.create] Prisma error, returning in-memory mock:', err);
+      return {
+        ...data,
+        storeId: safeStoreId,
+        id: data.id || `settings_${Date.now()}`,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+  },
+
+  /**
+   * Update store settings
+   */
+  async update(id: string, data: Partial<Omit<StoreSettingsData, 'id' | 'updatedAt'>>): Promise<StoreSettingsData | null> {
+    const { contactPhone, contactEmail, ...otherFields } = data as any;
+    const phone = otherFields.phone || contactPhone;
+    const email = otherFields.email || contactEmail;
+
+    try {
+      const updated = await prisma.storeSettings.update({
+        where: { id },
+        data: {
+          ...otherFields,
+          ...(phone ? { phone } : {}),
+          ...(email ? { email } : {}),
+          socialLinks: data.socialLinks ? (typeof data.socialLinks === 'string' ? data.socialLinks : JSON.stringify(data.socialLinks)) : undefined,
+          paymentMethods: data.paymentMethods ? (typeof data.paymentMethods === 'string' ? data.paymentMethods : JSON.stringify(data.paymentMethods)) : undefined,
+          policies: data.policies ? (typeof data.policies === 'string' ? data.policies : JSON.stringify(data.policies)) : undefined,
+        },
+      });
+      return updated as StoreSettingsData;
+    } catch (err) {
+      console.warn('[SettingsService.update] Prisma error:', err);
+      const existing = await this.get(id);
+      if (!existing) return null;
+      return { ...existing, ...data, phone: phone || existing.phone, email: email || existing.email, updatedAt: new Date().toISOString() };
+    }
+  },
+
+  /**
+   * Delete store settings
+   */
+  async delete(id: string): Promise<boolean> {
+    try {
+      await prisma.storeSettings.delete({ where: { id } });
+      return true;
+    } catch (err) {
+      console.warn('[SettingsService.delete] Prisma error:', err);
+      return false;
+    }
+  },
+};
+

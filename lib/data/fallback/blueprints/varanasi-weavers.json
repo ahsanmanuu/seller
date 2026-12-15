@@ -1,0 +1,3712 @@
+{
+  "storeId": "varanasi-weavers",
+  "storeName": "Varanasi Weavers Co",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "Varanasi Weavers Co",
+      "slug": "varanasi-weavers",
+      "description": "Vendora marketplace for royal heritage Indian brassware and handloom artistry.",
+      "category": "Silk & Handloom Textiles",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "concierge@artisancrafts.in",
+      "contactPhone": "+91 98765 43210",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts_jaipur",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      },
+      "id": "varanasi-weavers",
+      "timezone": "Asia/Kolkata"
+    },
+    "theme": {
+      "preset": "kashi-silks",
+      "mode": "dark",
+      "colors": {
+        "primary": "#10b981",
+        "secondary": "#F59E0B",
+        "accent": "#EC4899",
+        "background": "#120A1E",
+        "surface": "#1E1133",
+        "text": "#FAF5FF",
+        "muted": "#C4B5FD",
+        "border": "#4C1D95",
+        "headingColor": "#FAF5FF",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "typography": {
+        "fontHeading": "'Cormorant Garamond', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "lineHeightBase": "1.6"
+      },
+      "layout": {
+        "maxWidth": "1280px",
+        "borderRadius": "14px",
+        "spacingScale": "comfortable",
+        "sectionPadding": "64px 24px",
+        "containerPadding": "24px",
+        "gridGap": "24px",
+        "buttonRadius": "10px",
+        "cardRadius": "14px",
+        "badgeRadius": "9999px",
+        "imageRadius": "12px",
+        "cardShadow": "0 18px 36px -12px rgba(0, 0, 0, 0.6)",
+        "buttonShadow": "0 8px 20px #7C3AED38",
+        "galleryZoomEnabled": true,
+        "galleryZoomMode": "hover-magnifier",
+        "galleryZoomRatio": "2.2x",
+        "galleryLayout": "bottom-carousel",
+        "galleryScrollStyle": "smooth-arrows"
+      },
+      "anatomyDefaults": {
+        "header": {
+          "sticky": true,
+          "showSearch": true,
+          "showCart": true,
+          "layout": "center"
+        },
+        "footer": {
+          "layout": "4-column",
+          "showSocial": true,
+          "showNewsletter": true
+        },
+        "productCard": {
+          "cardRadius": "14px",
+          "showBadge": true,
+          "showRating": true
+        },
+        "productDetail": {
+          "zoomEnabled": true,
+          "zoomMode": "hover-magnifier",
+          "zoomRatio": "2.2x",
+          "thumbnailLayout": "bottom-carousel"
+        },
+        "button": {
+          "buttonRadius": "10px",
+          "fontWeight": "700"
+        },
+        "badge": {
+          "badgeRadius": "9999px",
+          "textTransform": "uppercase"
+        },
+        "card": {
+          "borderRadius": "14px",
+          "borderColor": "#4C1D95"
+        },
+        "sectionSpacing": "comfortable",
+        "containerBehavior": "contained"
+      },
+      "effects": {
+        "themeEffectPreset": "luxe-shimmer",
+        "heroEffect": "ambient-glow",
+        "cardHoverEffect": "lift",
+        "badgeEffect": "crisp",
+        "navAnimation": "hover-glow",
+        "dropdownAnimation": "fade-down",
+        "sectionEntrance": "slide-up",
+        "glassmorphism": true,
+        "ambientGlowColor": "#7C3AED33"
+      }
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "Varanasi Weavers Co | Obsidian Gold",
+        "layout": "default",
+        "seo": {
+          "title": "Varanasi Weavers Co — Obsidian Gold Storefront",
+          "description": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_home_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Obsidian Gold Hero Showcase",
+            "props": {
+              "headline": "Varanasi Zari — Royal Wedding Couture",
+              "subheadline": "Timeless bridal lehengas, antique kundan sets, and imperial purple-gold heirloom weaves.",
+              "badgeText": "BIS Hallmarked",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Varanasi Zari — Royal Wedding Couture",
+              "subtitle": "Timeless bridal lehengas, antique kundan sets, and imperial purple-gold heirloom weaves.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "16px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Obsidian Gold Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_kashi-silks_1",
+                  "title": "Varanasi Bridal Zari — Solitaire & Polki",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_kashi-silks_2",
+                  "title": "Varanasi Bridal Zari — Bridal Banarasi",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_kashi-silks_3",
+                  "title": "Varanasi Bridal Zari — Velvet Zardozi Clutches",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "48px 24px",
+              "borderRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Varanasi Weavers Co",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — Varanasi Weavers Co",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "72px 24px",
+              "headingColor": "#FAF5FF",
+              "color": "#FAF5FF",
+              "borderColor": "#4C1D95"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Obsidian Reserve",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Obsidian Reserve",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Obsidian Reserve",
+                          "icon": "workspace_premium",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Obsidian Reserve",
+                        "props": {
+                          "title": "Obsidian Reserve",
+                          "description": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Obsidian Reserve",
+                          "subheadline": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#D4AF37",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Insured Priority",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Insured Priority",
+                          "icon": "local_shipping",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Signature Edition",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Signature Edition",
+                          "icon": "favorite",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Varanasi Weavers Co",
+              "layout": "cards-overlay",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Solitaire & Polki",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "BIS Hallmarked",
+                  "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Bridal Banarasi",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "Bridal Studio",
+                  "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Velvet Zardozi Clutches",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "Imperial Zari",
+                  "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 16
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "56px 24px",
+              "cardBgColor": "#1E1133",
+              "cardBorderColor": "#4C1D95",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_grid",
+            "type": "product-grid",
+            "name": "Featured Masterpieces & Releases",
+            "props": {
+              "title": "Featured Masterpieces & Releases",
+              "subtitle": "Live inventory synchronized in real time with Varanasi Weavers Co",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Featured Masterpieces & Releases",
+              "subheadline": "Live inventory synchronized in real time with Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#1E1133",
+              "cardBorderColor": "#4C1D95",
+              "cardColor": "#FAF5FF",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Varanasi Weavers Co",
+              "content": "Every release from Varanasi Weavers Co balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Bridal Studio",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Varanasi Weavers Co",
+              "backgroundUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "64px 24px",
+              "cardRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Varanasi Weavers Co",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "64px 24px",
+              "cardBgColor": "#120A1E",
+              "cardBorderColor": "#4C1D95",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_newsletter",
+            "type": "newsletter",
+            "name": "VIP Insider Newsletter",
+            "props": {
+              "title": "Join the Varanasi Weavers Co Collector List",
+              "subtitle": "Receive early access to seasonal launches, promo code SOVEREIGN15, and restock notifications.",
+              "placeholder": "Enter your email address...",
+              "buttonText": "Subscribe",
+              "headline": "Join the Varanasi Weavers Co Collector List",
+              "subheadline": "Receive early access to seasonal launches, promo code SOVEREIGN15, and restock notifications."
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "56px 24px",
+              "borderRadius": "16px",
+              "cardBgColor": "#120A1E",
+              "cardBorderColor": "#4C1D95"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Shop Catalog | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Shop All Products | Varanasi Weavers Co",
+          "description": "Browse full catalog at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_shop_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Varanasi Weavers Co",
+              "layout": "cards-overlay",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Solitaire & Polki",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "BIS Hallmarked",
+                  "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Bridal Banarasi",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "Bridal Studio",
+                  "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Velvet Zardozi Clutches",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "badge": "Imperial Zari",
+                  "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 16
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "56px 24px",
+              "cardBgColor": "#1E1133",
+              "cardBorderColor": "#4C1D95",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_grid",
+            "type": "product-grid",
+            "name": "All Releases by Varanasi Weavers Co",
+            "props": {
+              "title": "All Releases by Varanasi Weavers Co",
+              "subtitle": "Live inventory synchronized in real time with Varanasi Weavers Co",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "All Releases by Varanasi Weavers Co",
+              "subheadline": "Live inventory synchronized in real time with Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#1E1133",
+              "cardBorderColor": "#4C1D95",
+              "cardColor": "#FAF5FF",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Obsidian Gold Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_kashi-silks_1",
+                  "title": "Varanasi Bridal Zari — Solitaire & Polki",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_kashi-silks_2",
+                  "title": "Varanasi Bridal Zari — Bridal Banarasi",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_kashi-silks_3",
+                  "title": "Varanasi Bridal Zari — Velvet Zardozi Clutches",
+                  "subtitle": "Imperial amethyst purple & bridal gold theme crafted for couture jewelry & wedding silk.",
+                  "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Explore Collection",
+                  "ctaLink": "/shop"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "48px 24px",
+              "borderRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_wishlist",
+        "name": "Wishlist",
+        "path": "/wishlist",
+        "title": "Saved Wishlist | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Saved Wishlist | Varanasi Weavers Co",
+          "description": "Your saved favorites at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_wishlist_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_portal",
+            "type": "user-account",
+            "name": "Saved Wishlist Portal",
+            "props": {
+              "title": "Your Saved Wishlist",
+              "initialTab": "wishlist",
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "Your Saved Wishlist"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_recs",
+            "type": "product-grid",
+            "name": "Recommended Creations For You",
+            "props": {
+              "title": "Recommended Creations For You",
+              "subtitle": "Live inventory synchronized in real time with Varanasi Weavers Co",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Recommended Creations For You",
+              "subheadline": "Live inventory synchronized in real time with Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#1E1133",
+              "cardBorderColor": "#4C1D95",
+              "cardColor": "#FAF5FF",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Detail",
+        "path": "/product/:id",
+        "title": "Product Specifications | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Product Detail | Varanasi Weavers Co",
+          "description": "Specifications and gallery at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_product_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_detail",
+            "type": "product-detail",
+            "name": "Interactive Product Gallery & Specs",
+            "props": {
+              "zoomEnabled": true,
+              "zoomMode": "hover-magnifier",
+              "zoomRatio": "2.2x",
+              "thumbnailLayout": "bottom-carousel"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "dataBinding": {
+              "source": "products"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_faq",
+            "type": "faq",
+            "name": "Shipping & Warranty FAQ",
+            "props": {
+              "title": "Dispatch & Protection FAQ",
+              "headline": "Dispatch & Protection FAQ"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Shopping Bag | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Cart | Varanasi Weavers Co",
+          "description": "Review your shopping bag at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_cart_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_summary",
+            "type": "cart-summary",
+            "name": "Shopping Bag Summary",
+            "props": {
+              "title": "Your Shopping Bag",
+              "headline": "Your Shopping Bag"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_policy",
+            "type": "policy-block",
+            "name": "Insured Transit & Return Policy",
+            "props": {
+              "policyType": "shipping"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Secure Checkout | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Checkout | Varanasi Weavers Co",
+          "description": "Complete your order safely at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Express Checkout Portal",
+            "props": {
+              "title": "Secure Order Checkout",
+              "headline": "Secure Order Checkout"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Buyer Protection & Privacy",
+            "props": {
+              "policyType": "privacy"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account",
+        "path": "/account",
+        "title": "Customer Account | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "My Account | Varanasi Weavers Co",
+          "description": "Orders, wallet, wishlist & addresses at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_account_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Dashboard",
+            "props": {
+              "title": "My Customer Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Customer Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Sign In",
+        "path": "/login",
+        "title": "Sign In | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In | Varanasi Weavers Co",
+          "description": "Customer sign in portal at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_login_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Customer Sign In Experience",
+            "props": {
+              "title": "Sign In to Varanasi Weavers Co",
+              "initialAuthMode": "signin",
+              "headline": "Sign In to Varanasi Weavers Co"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Register",
+        "path": "/register",
+        "title": "Create Account | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account | Varanasi Weavers Co",
+          "description": "Join Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_register_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Customer Registration Experience",
+            "props": {
+              "title": "Create Your Varanasi Weavers Co Account",
+              "initialAuthMode": "register",
+              "headline": "Create Your Varanasi Weavers Co Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About",
+        "path": "/about",
+        "title": "Our Story | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Story | Varanasi Weavers Co",
+          "description": "Craft heritage and mission of Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_about_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Obsidian Gold Hero Showcase",
+            "props": {
+              "headline": "Varanasi Zari — Royal Wedding Couture",
+              "subheadline": "Timeless bridal lehengas, antique kundan sets, and imperial purple-gold heirloom weaves.",
+              "badgeText": "BIS Hallmarked",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Varanasi Zari — Royal Wedding Couture",
+              "subtitle": "Timeless bridal lehengas, antique kundan sets, and imperial purple-gold heirloom weaves.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "16px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Varanasi Weavers Co",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — Varanasi Weavers Co",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "72px 24px",
+              "headingColor": "#FAF5FF",
+              "color": "#FAF5FF",
+              "borderColor": "#4C1D95"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Obsidian Reserve",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Obsidian Reserve",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Obsidian Reserve",
+                          "icon": "workspace_premium",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Obsidian Reserve",
+                        "props": {
+                          "title": "Obsidian Reserve",
+                          "description": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Obsidian Reserve",
+                          "subheadline": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Varanasi Weavers Co carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#D4AF37",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Insured Priority",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Insured Priority",
+                          "icon": "local_shipping",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Signature Edition",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Signature Edition",
+                          "icon": "favorite",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37",
+                          "backgroundColor": "#7C3AED20",
+                          "color": "#7C3AED",
+                          "borderColor": "#7C3AED55"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Varanasi Weavers Co",
+              "content": "Every release from Varanasi Weavers Co balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Bridal Studio",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Varanasi Weavers Co",
+              "backgroundUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#120A1E",
+              "padding": "64px 24px",
+              "cardRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Varanasi Weavers Co",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Varanasi Weavers Co"
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "padding": "64px 24px",
+              "cardBgColor": "#120A1E",
+              "cardBorderColor": "#4C1D95",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Concierge | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ | Varanasi Weavers Co",
+          "description": "Answers to frequent questions at Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Interactive FAQ Center",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "headline": "Frequently Asked Questions"
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Contact Us | Varanasi Weavers Co",
+        "layout": "default",
+        "seo": {
+          "title": "Contact | Varanasi Weavers Co",
+          "description": "Get in touch with Varanasi Weavers Co."
+        },
+        "sections": [
+          {
+            "id": "sec_contact_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+              "badgeText": "Imperial Zari",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "👑 Bridal Trousseau Appointment — Complimentary Zari Polki Gift | Code: BRIDAL20",
+                  "promoCode": "BRIDAL20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#7C3AED",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#1E1133",
+              "color": "#FAF5FF",
+              "borderWidth": "1px",
+              "borderColor": "#4C1D95",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_form",
+            "type": "contact-form",
+            "name": "Customer Concierge Form",
+            "props": {
+              "title": "Reach Varanasi Weavers Co Concierge",
+              "subtitle": "Live response from our dedicated support studio.",
+              "headline": "Reach Varanasi Weavers Co Concierge",
+              "subheadline": "Live response from our dedicated support studio."
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Varanasi Weavers Co",
+              "logoUrl": "",
+              "col1Heading": "Varanasi Weavers Co",
+              "contactEmail": "concierge@varanasi-zari.in",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Varanasi Weavers Co. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#05070D",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "enabled": true,
+        "endpoint": "/api/data/products"
+      },
+      "inventory": {
+        "enabled": true,
+        "endpoint": "/api/data/inventory"
+      },
+      "orders": {
+        "enabled": true,
+        "endpoint": "/api/data/orders"
+      },
+      "logistics": {
+        "enabled": true,
+        "endpoint": "/api/data/logistics"
+      },
+      "settings": {
+        "enabled": true,
+        "endpoint": "/api/data/settings"
+      }
+    }
+  },
+  "dataSourceMode": "sample",
+  "version": 390,
+  "lastEditedAt": "2026-12-12T10:27:11.156Z"
+}

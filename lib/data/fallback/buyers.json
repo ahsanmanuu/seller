@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "buyer_demo_artisan_2026",
+    "email": "patron.demo@artisancrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+91 98765 43210",
+    "storeId": "artisancrafts",
+    "passwordHash": "6cea936a0545ccdce5d031d90d0ab5b658ba55ff6606e18289b5a535ef05b6044744bee882bb6034c810f4206e9e654bbe2c2abcd7d6461fb511939de4dba696",
+    "salt": "e626db8d1ab4c3176ae6cfd090e93d14",
+    "createdAt": "2026-11-07T12:48:54.254Z"
+  },
+  {
+    "id": "buyer_1794032589608_jjzbe",
+    "email": "patron_1794032589585@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "af06cd3e76a1330b4c5669368f96c7d99f97a1e42db18f055f62e32e1b793a3a6883c2733f29c53c791f68a8c78951ac22822699bf4df54f12496befe855bc6a",
+    "salt": "8125e2f08cb334e1b188b91b6e87f14a",
+    "createdAt": "2026-11-07T06:23:09.608Z"
+  },
+  {
+    "id": "buyer_1794032780475_3yhbu",
+    "email": "patron_1794032780449@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "81635dd7da2daa328b99b1fab8392505a057a37aa8844592359dfb9985776e4fdbeeafa38f750b28172afd5a58335e4b61b3c123d90cda864f8c332c52cb490a",
+    "salt": "e97b5f65d6165ae0bf62032c96aedee0",
+    "createdAt": "2026-11-07T06:26:20.475Z"
+  },
+  {
+    "id": "buyer_1794033208307_nhmt6",
+    "email": "ananya@artisan.test",
+    "name": "Ananya Sharma",
+    "storeId": "dtech-cart",
+    "passwordHash": "3fb803e1e485847ae3085b4095ae29e9f294696a7108d60371f07ba5ce54b62bb38658c7da7dd3a090140c3ca2b35293f0927aaa8fa79f2a7adc1b9ea04f675c",
+    "salt": "938779ee10867ec052d278872d0a38d7",
+    "createdAt": "2026-11-07T06:33:28.307Z"
+  },
+  {
+    "id": "buyer_1794034741592_tva2r",
+    "email": "patron_1794034741573@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "e684b1f165bb0edd424504227ab2d144258da91b4d9656d05536d268f9837852dde8f17a9f0b2c241cdfb238f72cf0987ab2ec86f4a35ec59ac375960f962b8b",
+    "salt": "65e35b91509ad0849cf4c4d2a14ad36b",
+    "createdAt": "2026-11-07T06:59:01.592Z"
+  },
+  {
+    "id": "buyer_1794034820342_9h16w",
+    "email": "patron_1794034820321@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "e9d6330b932f61b3508b5f61c46e90ae47151ce2665d6615bf05b1dd0f5945bda7f0cbe07a1efec343ae1b994692ab6843be131c839bebdb6a63893375eed9ce",
+    "salt": "4ad8ce8c4a882ce80573a693a2de582c",
+    "createdAt": "2026-11-07T07:00:20.342Z"
+  },
+  {
+    "id": "buyer_1794037067635_7rrr4",
+    "email": "patron_1794037067616@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "5bab17a230089f3667bb1569a0d5ad35e90d73d2eafcf36b86f5b256b1b7089d4fba7a88fc9014d90aa8a922c6b536af690ca5a2fd506a3d795fe20568c16b20",
+    "salt": "4dd9f38fa2129ae2e1b04fad7b6acb47",
+    "createdAt": "2026-11-07T07:37:47.635Z"
+  },
+  {
+    "id": "buyer_1794037583801_g336v",
+    "email": "patron_1794037583783@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "bf718287de2748118015d847b54b8162785e89fa5b0d83271adb99ffb731402fc4afd8182b97c260c0b58986c964977e9d20b18c7281ba8fbecf7501b8dba431",
+    "salt": "4e0cd85f9f9c250c91d53f53fff09d3e",
+    "createdAt": "2026-11-07T07:46:23.801Z"
+  },
+  {
+    "id": "buyer_1794037768738_ilabf",
+    "email": "patron_1794037768718@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "0d817085f511ec744859e7accda52325c4efde634199491833f487bb4f2f6753b691f3d3704c1c785d6fcc7e87846606af8a19696dd4095f1c190fbe729542b9",
+    "salt": "550418c1caba6d24d74c8230d7a0098f",
+    "createdAt": "2026-11-07T07:49:28.738Z"
+  },
+  {
+    "id": "buyer_1794038693623_0qkdw",
+    "email": "patron_1794038693604@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "b08c735e5820e0ac747a8b91275bbdbf3ab221846bf55cbde007fc9688f27d936e52ba56771242dad76cc4176e7a8aa3aed193f0e51e7e835cfd286c8f198194",
+    "salt": "b80c4312eadf71a3b8733e4e514fa3b7",
+    "createdAt": "2026-11-07T08:04:53.623Z"
+  },
+  {
+    "id": "buyer_1794039573557_zxtw4",
+    "email": "patron_1794039573533@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "673c7fe05f7b0b6ee782cf33384cd990ffaf1e9332dcc69a342901a76b378b5005d2f42524089a2dd7fec875ba4f454e22d236a84b7225a1f080ebd8ff278221",
+    "salt": "c7dee964007234ab49223503164d6131",
+    "createdAt": "2026-11-07T08:19:33.557Z"
+  },
+  {
+    "id": "buyer_1794039700921_r05fx",
+    "email": "patron_1794039700615@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "de950f7b1d0de6f6e7a4aa9e9f5c3e9717024cbf3a2e51a2079aaee72120ccd3c272a5386712fb596d90b2b9e54f7bb42c368d76a0234abce7f173750057fcbd",
+    "salt": "7d6855555450ec0af71ef3321d5718f0",
+    "createdAt": "2026-11-07T08:21:40.921Z"
+  },
+  {
+    "id": "buyer_1794043708733_u39hr",
+    "email": "patron_1794043708707@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "eb42e40bb02380170ec32fe04f0ba91a003e774cda34abf50015d6360a114608b3c4c37f83898cdf68b1f1134730fa9b852e912848c135d7b9f9b6fc4c905843",
+    "salt": "bbf22903d2e20dba90a46d6608390c30",
+    "createdAt": "2026-11-07T09:28:28.733Z"
+  },
+  {
+    "id": "buyer_1794043820745_2ifn2",
+    "email": "patron_1794043820721@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "05eae22329867e8ac1de7bf5f3de3ff83c27677c67b93d1e8ffa031172dfd51e7fb0c44eb7a9733ce254090be0a74bbadd4a46ded54486c37e32ed9bfc07eaee",
+    "salt": "9ef540436015f652a924d453a9863b72",
+    "createdAt": "2026-11-07T09:30:20.745Z"
+  },
+  {
+    "id": "buyer_1794043896010_aeg14",
+    "email": "patron_1794043895989@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "4f2d6357fbdcdbfce8e3cd8442484b5240a3ba3186d0a6cae8ee821d62d87b52b8738c80fb5acdb433a5e1a3b97071fabfec65e88e2ac7f55a1c001ca78be607",
+    "salt": "b5b6c37072bcb8229d21c71ff29538df",
+    "createdAt": "2026-11-07T09:31:36.010Z"
+  },
+  {
+    "id": "buyer_1794044598858_2znht",
+    "email": "patron_1794044597004@artisancrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+91 98765 00001",
+    "storeId": "dtech-cart",
+    "passwordHash": "cc9e88f78b256e2155dd622fca1b8b009cd440091c2623d500b1464e4118f9b9dc58f456df8296e5d29f3ae3d00609512d412c89bdb6ba67c21370b68c00edc1",
+    "salt": "c5c57f70c1e1cf0309c7af5889ba4300",
+    "createdAt": "2026-11-07T09:43:18.858Z"
+  },
+  {
+    "id": "buyer_1794046436506_a1f7i",
+    "email": "patron_1794046436485@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "b516de07d375adaee9d574f51f5d6166bf08a65d8816ac1692a97d766efae6257101c58a64b0428a8dbbeaf1ced95c32f62bbb21417a6d30b348da1f62327f96",
+    "salt": "ab29a8c4bf238f46d00079cee86f1dee",
+    "createdAt": "2026-11-07T10:13:56.506Z"
+  },
+  {
+    "id": "buyer_1794046549948_ud93b",
+    "email": "patron_1794046549905@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "87a75f1fb344aef56c7e90a8fa0bb10ab529088db8703329b3dbb327ffc83a89ed29d8f29e04c925bafff8320a86d72e707b0dbf6f649630564be4ba576be383",
+    "salt": "2cdb1ccf006284a5af5abc6a71bd86fc",
+    "createdAt": "2026-11-07T10:15:49.948Z"
+  },
+  {
+    "id": "buyer_1794046676227_r3q29",
+    "email": "patron_1794046676203@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "525e0e1b12166cf9196f8cb9f9d8d94cf3969de9da71c0ba178e8068d60ebd4098fad574a3e020866b7130ad6cccd1ef58e6201e7483c324c9bf6b7150cd0885",
+    "salt": "b20cae53326743e4070cab4fefc221e9",
+    "createdAt": "2026-11-07T10:17:56.227Z"
+  },
+  {
+    "id": "buyer_1794049819346_8x1qn",
+    "email": "patron_1794049819328@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "967c5d84c55d2c2096cd65d0dd2ba695b7231cb6772e3a6f9e5d26f03cb2f16cf978341000aa1f6fef769fb20a9493dfdbdbcda3efb0d0f0d6d475a28a1592e9",
+    "salt": "3d2c2dbcdf21c7f36dc1394011488b49",
+    "createdAt": "2026-11-07T11:10:19.346Z"
+  },
+  {
+    "id": "buyer_1794049979823_g77ir",
+    "email": "patron_1794049979804@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "e53f39c3cba19fe8df3b99872d53342e6735f612451769a10331233b214fb7cc9d30d8e5fc62bea29ed61707459ba2fe751688de02a1638ce58da549e9fb8465",
+    "salt": "aa969923a73caab0fe0154d4d972d162",
+    "createdAt": "2026-11-07T11:12:59.823Z"
+  },
+  {
+    "id": "buyer_1794050285560_69plt",
+    "email": "patron_1794050285541@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "3b3d3d32e46014d32c625aba7d63d8b7ff9e6c3fb85fad710590accef6427a0aea7dcf76799675f8bc17fe85db2fd481db3dc272c5124907c9db539571b929d6",
+    "salt": "b649d52084f968316938643e16bb1d65",
+    "createdAt": "2026-11-07T11:18:05.560Z"
+  },
+  {
+    "id": "buyer_1794052608416_59dfc",
+    "email": "patron_1794052608357@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "4d643c8f5080479098c5d587af2568ac65aa46ccf48faa03cb7d5a48846ba8c00230ed90f1a370a78bcb04d14f01a3200d1caaed30d838025263d9a017e543ff",
+    "salt": "aa223b22331bda4cf0062a4fd04e414f",
+    "createdAt": "2026-11-07T11:56:48.416Z"
+  },
+  {
+    "id": "buyer_1794052850328_gt819",
+    "email": "patron_1794052850306@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "c72e621ac50fa399bb93bc5645a08d3cd81df2741d5a1b7fc0c2b960d331f9b54739b884b0460b6d0c3a143e9b37c6751bd9c094e4680a6a4c17351fec309463",
+    "salt": "79cde3efa3b131f1b1363c90571025e1",
+    "createdAt": "2026-11-07T12:00:50.328Z"
+  },
+  {
+    "id": "buyer_1794053714262_vt9mx",
+    "email": "patron_1794053714244@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "c6b7025b4cf6fe99aa43f6b1166a4d972ffb41737b88ad19a83357bafb7fe724759146c1283912416e0f284f8da69c9f1182133dc5e50da4dc89e7ceeed0ade5",
+    "salt": "e8ef0fb57a1a2d4849aac6da79dd7fe2",
+    "createdAt": "2026-11-07T12:15:14.263Z"
+  },
+  {
+    "id": "buyer_1794057419995_03mre",
+    "email": "patron_1794057419969@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "015eb7acbd3631ade7bcdb5864e660b3a77426a80141118691f4077c5bf7335bee8bac80ecc9907fc77ff6074e07f49e7135a804bf242e460a17c08a4280a270",
+    "salt": "7794a351c30f4ed34c172886a000e162",
+    "createdAt": "2026-11-07T13:16:59.995Z"
+  },
+  {
+    "id": "buyer_1794057871393_v0op2",
+    "email": "patron_1794057871367@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "fe8793e6b78a58ce33f3ec6303cd8c87f892f2b0e3d40ba292dba2d10cc6746e80575341b255b685e3e9b36f27fadb076224a07a67b55c80333298357f49334e",
+    "salt": "fae966d329826e86761e0229c41b6a73",
+    "createdAt": "2026-11-07T13:24:31.393Z"
+  },
+  {
+    "id": "buyer_1794060581024_i61vi",
+    "email": "rohan.sharma@crafts.in",
+    "name": "Rohan Sharma",
+    "storeId": "artisancrafts",
+    "passwordHash": "8e0bdc6119ea5d06781fd93ff32204370874a61236482db8a4bf79ab86b0ab93b92a417d1785f29428f613e87999a242c518432455f3f1aa8c12a2e6936c6954",
+    "salt": "c4413bf4ed88d59ced40cf0870a00f1f",
+    "createdAt": "2026-11-07T14:09:41.024Z"
+  },
+  {
+    "id": "buyer_1794060691684_w87pa",
+    "email": "patron_1794060691604@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "1530bad4d762f97c487cdbbc8e9bc8b9e3d673163f9e1f7c632fbccc87f409efbb241c8d5d4f0661fe862d17221d371e56c159d9d76790979b50b25bd95e2521",
+    "salt": "1ffaedc7051a545dd570d82bef4eefd4",
+    "createdAt": "2026-11-07T14:11:31.684Z"
+  },
+  {
+    "id": "buyer_1794061522170_f9q6o",
+    "email": "patron_1794061522147@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "53136a0198866194e4e0a5d18ddd2bef62d2165e10a25294b5839fe276f0d757de18d345b3985d96217fd6fe5868ba22fffbacc47e0e46526357e5c57da17ffa",
+    "salt": "7f011ea6beb27c9e3f4f36074cc874f9",
+    "createdAt": "2026-11-07T14:25:22.170Z"
+  },
+  {
+    "id": "buyer_1794062341345_g39vj",
+    "email": "patron_1794062341296@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "a646b838e299a8d061a0f9914a53046cafe3335c9cbd949447f2b56d07c07a2cec5829707dd1177770f1977d6fcaa1bfa603918d000751d7f861f5f80127d89d",
+    "salt": "69009e623956563203da8fc7aaf6a820",
+    "createdAt": "2026-11-07T14:39:01.345Z"
+  },
+  {
+    "id": "buyer_1794062871240_qzaar",
+    "email": "patron_1794062871213@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "29c36910be38a42f6b006df108ede516956fbf178318fa62b27d4c9dc6eef0308efd536c154d2e517e3e6a7ff0ccef2d6eac736a8dba54213b843fa1bf52decf",
+    "salt": "450b02c8438be6e31cf1d9815ff6457f",
+    "createdAt": "2026-11-07T14:47:51.240Z"
+  },
+  {
+    "id": "buyer_1794062965356_mqaqx",
+    "email": "patron_1794062965336@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "926ef8e48bbb82497a88e632665bd5456ffdfe07bfe575d888f050e961a8e66261bb4453566e9e86f1ff8e7701d63feaba99cf7785a8c2504d64f8609ca5a67f",
+    "salt": "c6fb64dfed99daaf749bdaecdcb36cf8",
+    "createdAt": "2026-11-07T14:49:25.356Z"
+  },
+  {
+    "id": "buyer_1794063057422_z2h4e",
+    "email": "patron_1794063057399@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "cac36b9a071fc3a61c53589d7755fd32ab9a4d28a1f545a5b1ecd0386ac9326503fa517e9b3c2d54c173d93ea0790bf55b0ca2602f479b9dce738d1166c57b63",
+    "salt": "9c5bc3cda780a840ab5364a8d5f83f52",
+    "createdAt": "2026-11-07T14:50:57.423Z"
+  },
+  {
+    "id": "buyer_1794063184387_lm6cf",
+    "email": "patron_1794063184365@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "214e3db8f194c98a980e1cef541f50c348715f08120e2c2066f8f0e4e8d751e2540467d15ecc004c977815cf5d182df939d6f4abe0c479c36ab16c6369c2526d",
+    "salt": "749ad544d26d5c866f80eeae21f071bc",
+    "createdAt": "2026-11-07T14:53:04.387Z"
+  },
+  {
+    "id": "buyer_1794063271696_l6ti2",
+    "email": "patron_1794063271667@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "86e21e9cae72066a9054aa74a95981bc1ad39b1d1236f84ee1f055ee78ebdbcab8f24bcf782cfee0c35b55fce1fd261e9947ca1e5f7d14a653a7ffd0eae6014e",
+    "salt": "a7740f3260832717ff18f767509231b9",
+    "createdAt": "2026-11-07T14:54:31.696Z"
+  },
+  {
+    "id": "buyer_1794064994737_pszw7",
+    "email": "patron_1794064994683@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "2d526693d798813daf8d3d38b10c7e103b3a0d6614bebeb2246028b71e2ff6a939b74b9642c46a2c53511e7a975b771c08b40b73eda4fcd2b01f31c7504da81e",
+    "salt": "047c4c22cd83ab03f9fb4abe0c629bd9",
+    "createdAt": "2026-11-07T15:23:14.737Z"
+  },
+  {
+    "id": "buyer_1794067222439_lxwcn",
+    "email": "patron_1794067222382@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8f673a2707d40ec9ffd57d5c68e8c435c8e9bbe1b2fd489c3ffe8f026085950c0acd722f9937f6ca96442c26864383a3c9fc80117d4cc4df5844babd865a3842",
+    "salt": "36dcec7ba3076df11b95ce9d2da39862",
+    "createdAt": "2026-11-07T16:00:22.439Z"
+  },
+  {
+    "id": "buyer_1794069251135_8wgws",
+    "email": "patron_1794069251117@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "1055606e3312c70ff9d3462b10d26b868c2961403b3bcd13d50c1b5c5a07f045ad58dca74714e318044830d6afa2c334535a1dbc825a519acc723d7dcc0eecc7",
+    "salt": "4ef697b4b9c2d6c413f931a45b9e0708",
+    "createdAt": "2026-11-07T16:34:11.136Z"
+  },
+  {
+    "id": "buyer_1794070898917_2v0o7",
+    "email": "patron_1794070898864@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "18311086a9164e23fff88574e5ce73786b31d83ecc68110467b1013d4de42a37d53a5db993dfe9d7e90e3f41abc56b1b6f6564559a7121bf82ee92caed6d4ca2",
+    "salt": "e317f361ca094b82acb9cb5bbdaad370",
+    "createdAt": "2026-11-07T17:01:38.917Z"
+  },
+  {
+    "id": "buyer_1794071006300_2vojo",
+    "email": "patron_1794071006279@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d0ff0b322940232bbb0defdb13c4434205bb70b5854b35d98b9eeb16867c1166ba51c6783c0ba9037a3d06ead9e9277df38a34806cf105fb4c0e48042ff9761d",
+    "salt": "bffc09c5affadfa5a773cde205d3060b",
+    "createdAt": "2026-11-07T17:03:26.300Z"
+  },
+  {
+    "id": "buyer_1794072627617_m1joi",
+    "email": "patron_1794072627598@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "9f5ad04203c41cbd9d80f4db9325625c1930d0b03670e00cd8a54b668b7948b095f7d34f6d70cc0a47505291cba822e6acdd34de4e3b553cfccbf9c8b65d7f3c",
+    "salt": "b8874e67861c9c4989d4e6096d65990b",
+    "createdAt": "2026-11-07T17:30:27.617Z"
+  },
+  {
+    "id": "buyer_1794073478408_h4tkx",
+    "email": "patron_1794073478383@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "97d07b4be3e8713a80d2a68a71c67ba8be35f3f24b325828f44eee2cdffd15a31de8574d372572136407b472f301e4a3540e30219dea42b5f39ae6ce2713035c",
+    "salt": "d7893297f64cc53116566e71e83230b8",
+    "createdAt": "2026-11-07T17:44:38.408Z"
+  },
+  {
+    "id": "buyer_1794075677916_nwb0a",
+    "email": "patron_1794075677894@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "82d22164c2a024765a146379d2be37905f49a5d46512c0228993bc9abb48bb2597445868f6259c84a5e06560fe91148bb94549402d9e7259b4758b8397add2ed",
+    "salt": "2dc42a30e628335cd896fed47ccd5cd6",
+    "createdAt": "2026-11-07T18:21:17.916Z"
+  },
+  {
+    "id": "buyer_1794075944553_0am1k",
+    "email": "patron_1794075944532@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "7a7e8e17e99e1da271ce5e1540d787dfefc12db5f014275db1d666327fccdaf558f12a63d2aae892eb8718cda7f5b33e0534ad56dd5a8d9acfbc8e311c689cc5",
+    "salt": "f9f2ee10122784a73c716adf32097fde",
+    "createdAt": "2026-11-07T18:25:44.554Z"
+  },
+  {
+    "id": "buyer_1794076996272_0vomq",
+    "email": "patron_1794076996244@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "34b7c853ee3d0c5d973e8e7d8cb8bb192c5e92e7fd494c613fc776c0fe721eb13bfdf51942acca1ac1b41b36deb309898912b8db29355038ff8ae9620665827d",
+    "salt": "01f7aef73a4d663a76fd5cda2183808c",
+    "createdAt": "2026-11-07T18:43:16.272Z"
+  },
+  {
+    "id": "buyer_1794077241597_5rco0",
+    "email": "patron_1794077241577@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "81dfccc7c900783cb615b024b17301523462a75e681b73cd07e89702bb799554e2e1a911c6071f8e32143bf84d81a6628758778480f63081ef2020dbe0fbadb3",
+    "salt": "e26bfb4fe3785b6ff10f8ea0e6b75538",
+    "createdAt": "2026-11-07T18:47:21.597Z"
+  },
+  {
+    "id": "buyer_1794077974999_gfs00",
+    "email": "patron_1794077974979@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "170f3e12b62a615576d162df67e6ef20f23df8abfece11990b08720ac667b33502bd63731ab9313c5b4ec1e8fbe0000e906f234c9d98c8677c1aa5978f64ead1",
+    "salt": "fcd5ca8e328525857d9cf8da87c332bc",
+    "createdAt": "2026-11-07T18:59:34.999Z"
+  },
+  {
+    "id": "buyer_1794078550946_moufp",
+    "email": "patron_1794078550923@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "cfe04373aa8a5c65ac5c776f03bf367926d103165bf12726f3b67c8984207e11975e402bc3877bed12e631622b4503108ade60b8bd2a35707cae772b325811ff",
+    "salt": "6a7f3c9317aefe369633a1e3dce76f4e",
+    "createdAt": "2026-11-07T19:09:10.946Z"
+  },
+  {
+    "id": "buyer_1794078616644_frcem",
+    "email": "patron_1794078616611@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8af12c8998580c3e47aa6da3e2a9b1e92660cd60cff7dbb31f7487337048ec2f7edc695be2cec9d0a2752eeeac3d3c0b6c84a2728302f53e174326ea79591b6f",
+    "salt": "7df3ef1f7e8efdc7629fe106dd37616d",
+    "createdAt": "2026-11-07T19:10:16.644Z"
+  },
+  {
+    "id": "buyer_1794078744886_y6fry",
+    "email": "patron_1794078744857@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "c1b52312a0e1644da8010267ca50b774516b4ac4ea2ce9b831265cae8edb4aae0f6753b8409559323986be438f939af7ef2de34fdb2f68550e8e04083533a8ae",
+    "salt": "871205a815be2f286785db7b48e17315",
+    "createdAt": "2026-11-07T19:12:24.886Z"
+  },
+  {
+    "id": "buyer_1794079531841_2ettw",
+    "email": "patron_1794079531813@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8595e876359027e65b4f19330befa7eee12aef9c4ec96ed4f70e2d407fe3dd57f8241bf1dc98678da7362796e2c84c150b47b4ff02b800b1b018be7a1165b9c9",
+    "salt": "36852a31cf88d0c76d4a22557e781b5a",
+    "createdAt": "2026-11-07T19:25:31.841Z"
+  },
+  {
+    "id": "buyer_1794117783415_m6m4y",
+    "email": "patron_1794117783380@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "4f31d4a9cafacb0d955445ea098a71e587a00cedd067cde35435e55a12c37ab5c3995995008191ecad3847cd4dad36b6d949775b922fc3b37a02b1c2e2ca8506",
+    "salt": "94b75661f3cbca1af67979171724ee9e",
+    "createdAt": "2026-11-08T06:03:03.416Z"
+  },
+  {
+    "id": "buyer_1794117916408_w0iyn",
+    "email": "patron_1794117916376@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "f05a0bd8d8f596908f38e80c201c19204a585077065589c90f72503ab856d0dc77cd5bbb055d217acd0d04ba37bc30f308669b7d5b919b56f793b8977ce6dffa",
+    "salt": "9dc8eee032c764d06062770bcc14c127",
+    "createdAt": "2026-11-08T06:05:16.408Z"
+  },
+  {
+    "id": "buyer_1794119304983_lwcru",
+    "email": "patron_1794119304955@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "0f2d5916ac259da3dcc4d407f674d73a38af0fbd9ad218d0d391e2d444ef78fc8e82b3b4b7747a74dfb8e208b47d36a5300d5b60542b8553436a27a4fb74ec2c",
+    "salt": "081d1bb82c68977becc42116d33a2196",
+    "createdAt": "2026-11-08T06:28:24.983Z"
+  },
+  {
+    "id": "buyer_1794119791931_wrumh",
+    "email": "patron_1794119791898@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "07b263ce03b990ca1073860734f16a70a3003f4bdc43b8fa1b7c3cb65acc7000f6ca3aab2f182480e59766f8536ce74d781200a07648ad1271e41c7d2c134411",
+    "salt": "3395869f1bc78f09a92c800725caf12e",
+    "createdAt": "2026-11-08T06:36:31.931Z"
+  },
+  {
+    "id": "buyer_1794119948032_ivies",
+    "email": "patron_1794119948008@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "ff5489e501fa274feb1eea639c9a06cdd28acb9c03275b323abfea126cb5d9577c36dfa123cc675e5f02c14361bd1c798363a306df88a0bc42c5f5de02dc30f5",
+    "salt": "0f7cdf0df5a2cc19add9a03d0e7a0440",
+    "createdAt": "2026-11-08T06:39:08.032Z"
+  },
+  {
+    "id": "buyer_1794121013829_k6px2",
+    "email": "patron_1794121013802@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d25a0483e1e1bf69c2436b2932a324d7350de2b22e2a00af2c4c84e4d8134bcd3c70e36a0ddf3c0ede13a2c6667dbc07a9546105ca5fe4a3a08d058d54dea15f",
+    "salt": "dbaf5c6edbff64968774c22bc9e00b3c",
+    "createdAt": "2026-11-08T06:56:53.829Z"
+  },
+  {
+    "id": "buyer_1794121457889_q2sb2",
+    "email": "patron_1794121457865@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "210186a852ada7093632475411ed764520874bbd7e5ee6e61566138c29f581958c293472f6dead08f8f6fdbb58f10080e35914fe07ca5d69e5984fff497b6e37",
+    "salt": "bcba07748729c1d340c51de05c3b479f",
+    "createdAt": "2026-11-08T07:04:17.889Z"
+  },
+  {
+    "id": "buyer_1794125345549_5kwnm",
+    "email": "user_1794125345532@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d21bef99d956fdf1facbdec28b9a2a4794cc0e266be8877611bedfdee802535d59fd9d7d7739e2f03309c85c157b4b333c5da12418910a21d033888e4d75d86c",
+    "salt": "bbf46c4fa52ae79e8b8c97e996275ae6",
+    "createdAt": "2026-11-08T08:09:05.549Z"
+  },
+  {
+    "id": "buyer_1794126040064_4exim",
+    "email": "user_1794126040027@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8c544b7e65baa1de597ff1913d24949372175fa366f4114150dbeaf086dbe750b6ad6e096dd15202e8ea68c357fb49d88af269e9e184425bcb397125a98c0923",
+    "salt": "86c930dad2a20e07986bfdb00417cbe8",
+    "createdAt": "2026-11-08T08:20:40.064Z"
+  },
+  {
+    "id": "buyer_1794126243605_gki4h",
+    "email": "user_1794126243560@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "77f6a7408f4d5ad8817ff8a2226d6c7d937eb65f8c7ae6c5f68ef584a4814020b6cbd3b92c22356f106d59639ea863d5e563080db092c54f6a1479b4b497963f",
+    "salt": "aa5be1d82fe324a8ff007d2d7790debb",
+    "createdAt": "2026-11-08T08:24:03.605Z"
+  },
+  {
+    "id": "buyer_1794126938660_1xbrr",
+    "email": "user_1794126938637@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "50baaeb24643185c1ef52f63cfdab27d2cee5f353bc172ddd73f24d086c2487e2eb2bc2606a612329659ccabc2b6b2146fc9571ee1f14e24a65dd217113224de",
+    "salt": "51899b8edab5fcaa8c8bbd8a74c96a06",
+    "createdAt": "2026-11-08T08:35:38.660Z"
+  },
+  {
+    "id": "buyer_1794127730151_pwppp",
+    "email": "user_1794127730058@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "93a1c9c7c58a9e487cf6cdb7d34cdb9dbae088fa5c7a4f8f719ecfb53650613308aa766ab1cf791642e62a319a610c79b75526e48267cd771c93a4e98f928363",
+    "salt": "25b4ab9cc2dea23e470c7e84fb15c0e6",
+    "createdAt": "2026-11-08T08:48:50.151Z"
+  },
+  {
+    "id": "buyer_1794127869138_ko07a",
+    "email": "user_1794127869112@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "dbea8e6d54940dd3f8096deb45c70b57d7a6726c985a25719345a85b51275bff9c84a643f24f2d33edd916ef54d2827db8461e4b8c653505246a59d217263ee1",
+    "salt": "b4cc67801bfb7802fb83ce34dee59eb5",
+    "createdAt": "2026-11-08T08:51:09.138Z"
+  },
+  {
+    "id": "buyer_1794128963942_8kmu6",
+    "email": "user_1794128963912@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8cb98d2758bbc4b640f600c0951495cf5989cdc048510cb85daea86c818145d782905f98c3a2e943c46107bf7e7166125966c207e72180ae03254bc51066497c",
+    "salt": "b9e82cbb62657810a51e18b91cd7b301",
+    "createdAt": "2026-11-08T09:09:23.943Z"
+  },
+  {
+    "id": "buyer_1794129251698_1c7x5",
+    "email": "user_1794129251556@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "262017f379db21bca2e51fed3549e3fe2777eb45a50e6b9958c18ebd8830749a6f5016bddd63db292e63e34e27f849e711d1d75983b71178e9f6194307f78c02",
+    "salt": "efe33658a295db0956148c64e3546664",
+    "createdAt": "2026-11-08T09:14:11.698Z"
+  },
+  {
+    "id": "buyer_1794129614043_mlfek",
+    "email": "user_1794129613999@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "0510e8a8b0fcc53e3acdf0b7da4c8ced43244029b2bc254615d90c1b134fb7fdb465bf1796a745a9588424cf6e4ca123f84ae5724de0953ee9bfb041df49b0f1",
+    "salt": "fe56114f77b78cebb67b501e294f02fa",
+    "createdAt": "2026-11-08T09:20:14.043Z"
+  },
+  {
+    "id": "buyer_1794131413800_6c1wy",
+    "email": "user_1794131413779@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "86e0a6052970ecf14e3fa3593e3e7edeb48d91602a4f4e92645c44ce269a4909ba077f50d7b96db720d3009b92d2b8458b837a96bfe3bcfea19bc9e519fda632",
+    "salt": "0619bcdb114edc5f0436675cecb98c98",
+    "createdAt": "2026-11-08T09:50:13.800Z"
+  },
+  {
+    "id": "buyer_1794131535093_vgj3h",
+    "email": "user_1794131535072@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "fd6688a46c4a00b5880cb8239866c52b17841537d9d30c00c82a8a83f6b0df7465076f57f6106f13fb2b5f8ba89e630cf236971783cace1accac43b1867f2735",
+    "salt": "0b0c12d2e1571f3162fa8bb9f49ec01e",
+    "createdAt": "2026-11-08T09:52:15.093Z"
+  },
+  {
+    "id": "buyer_1794131705812_l572e",
+    "email": "user_1794131705776@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "5f76775994c033085169f833e3a89326ba76ad3f39ffe9f57d777d829623f1c4eb70024691fdf8b7f786599c434e7b7d27b490fffb0ad466f0e079ae092061ae",
+    "salt": "d2cec523051a827640cb5258621424fd",
+    "createdAt": "2026-11-08T09:55:05.812Z"
+  },
+  {
+    "id": "buyer_1794131880654_2dz3x",
+    "email": "user_1794131880593@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "4fa299ad4add647af2cd7dd8c9e1adccc9490af9d2ca73d34cfeeff5122c5d30b3bb16750dec8beb3e0add46d0a4f3868722399cbceffe9da0491dd4f7f47038",
+    "salt": "c93587b193eee94f4d61c9299a2ab178",
+    "createdAt": "2026-11-08T09:58:00.654Z"
+  },
+  {
+    "id": "buyer_1794133126564_ihafq",
+    "email": "user_1794133126533@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "ad4e2f3750687f2d58c9b5fb32f6281a54fee796e43039810a918e8b9f402e2c97af8db588942a1a1de0431f15746cb423ba42471b3610fa43f953c3795e1b28",
+    "salt": "73863518ac6dc76991c132b91b51a555",
+    "createdAt": "2026-11-08T10:18:46.564Z"
+  },
+  {
+    "id": "buyer_1794133952780_5ncia",
+    "email": "user_1794133952758@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d8ce11582ab2ca67290c1bd3468e0ec5f5eca838d2a1376e0db5087c6f1aad66234fc7360b0fd27651c09fe085bc7352378c929c967f70f72236a44b9bf90d7f",
+    "salt": "1181e89ac8066f4c8ef73e270c54e108",
+    "createdAt": "2026-11-08T10:32:32.780Z"
+  },
+  {
+    "id": "buyer_1794135715405_vxapq",
+    "email": "user_1794135715385@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "f78070fdd9942d3e39977601407cbe412e1e8781eba1b630a084e482cab832e8a87348b52b45dc4fc698b57357948fa7b38a0d23fab5f7a45e38f38bffe363fe",
+    "salt": "4c4733647554e3fc91f9de57e11d67d1",
+    "createdAt": "2026-11-08T11:01:55.405Z"
+  },
+  {
+    "id": "buyer_1794137433242_rsm6k",
+    "email": "user_1794137433217@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "a61f4d2a373f381e4297d0821035bb9657a035649103ea085a1a68e2b399474202be5e7c572508ed4c48117c3970f7950d7930829115df71dd28fc61524336a6",
+    "salt": "aa7c0846f4ab2d8dfc68dc7e04d306d3",
+    "createdAt": "2026-11-08T11:30:33.242Z"
+  },
+  {
+    "id": "buyer_1794150216019_ixlh5",
+    "email": "user_1794150215994@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "003e750c5da26daa8405d599d422e845ec9286e9f82c1e9af288e1d65ec7a47f789dd4c13bbb99cdd87f8596c1352ece833c3911ef6a51ee253b56252537c9c6",
+    "salt": "a1128d545ba9ef726b5a27f285a04217",
+    "createdAt": "2026-11-08T15:03:36.019Z"
+  },
+  {
+    "id": "buyer_1794150830506_uc0dn",
+    "email": "user_1794150830486@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "66e9227860ead68180fd65104907781746a0fd4cec934a4349c0361b6cffcc056d75b11ac4c6adf67bede84f3c187a0a23e7a4e4276c0ae02f751e2f74b0d1d5",
+    "salt": "12bd55adb1072b6e89809fbfabb6427e",
+    "createdAt": "2026-11-08T15:13:50.506Z"
+  },
+  {
+    "id": "buyer_1794155024165_r1iu3",
+    "email": "user_1794155024143@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "82a50b94ed0e84b20875b01d085d20dcd13f4ebb7d93f03ee29ca8f1d49a4b82d2c8cc75ee6a8d2d043e809787c637b8376497d05fc4d1fa58874d77b96ab0f5",
+    "salt": "356232329d0f4b83cc8711f4dc830683",
+    "createdAt": "2026-11-08T16:23:44.165Z"
+  },
+  {
+    "id": "buyer_1794155272923_ngs00",
+    "email": "user_1794155272906@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "c5e51506834818611d5646b34ddfb8b1deb140424234361b45e1b3c9f3cac3159264822b6a239faf90b3299908a673c8d3bf75e5749fef0aae5cb56b9c40cbe3",
+    "salt": "70ecdbcf2ded39ec5cb1952beec8aef6",
+    "createdAt": "2026-11-08T16:27:52.923Z"
+  },
+  {
+    "id": "buyer_1794163646201_l7q4m",
+    "email": "user_1794163646179@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d658304f68e47f8843abd485f735ce904efb99c2badf5afcfd6df336de3f72e6a28a839318345ac73acf73a75ad7f18e4171cd9a7e4f8a39158ea0e198de2163",
+    "salt": "f6dcd0a163099075a4de57202bfa1ae5",
+    "createdAt": "2026-11-08T18:47:26.201Z"
+  },
+  {
+    "id": "buyer_1794165391087_vcywx",
+    "email": "user_1794165391067@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "e3cb548dc80a08dc0f669ffabb0bde1137172ecc5b97b28805c9ab14c8cf15c13df6348a26687368d4a1c3390dd267101b7264dc0ab0376e215dbd6f0f44b98a",
+    "salt": "f52ee77573660d3d51330b4acf1b9431",
+    "createdAt": "2026-11-08T19:16:31.087Z"
+  },
+  {
+    "id": "buyer_1794166583091_g2m6a",
+    "email": "user_1794166583069@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "093e7c3468db389eeccdcc70f69ef97150784b3c204d379f26405f8a2b79bc0200d35f157963f8f49ea1a5756bc1dce21bef1573db4e5e2363a9bfa1e9a8a548",
+    "salt": "e9028d4fecc4b5f60065677953fef4d2",
+    "createdAt": "2026-11-08T19:36:23.091Z"
+  },
+  {
+    "id": "buyer_1794167093454_sy6fr",
+    "email": "user_1794167093434@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "47b4f51fb7ddb43ca5a9c62dd3f5ea0a61bef6e3719cc39609006129ba5dd1ba939e247f70878e31d67ff12ebac96fa89606211a61720289440c51add3ba65d1",
+    "salt": "1600986ff02b9e23c5bca62acce90424",
+    "createdAt": "2026-11-08T19:44:53.454Z"
+  },
+  {
+    "id": "buyer_1794167177790_wciz6",
+    "email": "user_1794167177772@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "bc6fe0f3ac4110ae8413af00c099bf7f8f60d024a423be8f57605b076aef82b9806721e1f4c0138c5fd4a5ad2379876b7ef3e2a134003850f0fce7f82cd7fef4",
+    "salt": "4b40d08c196b4f463e232d245e93d9c0",
+    "createdAt": "2026-11-08T19:46:17.790Z"
+  },
+  {
+    "id": "buyer_1794168045111_33242",
+    "email": "user_1794168045090@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "323556b957c606c94412130a390cb0f8dbff989181874cbb93f2adcc2194bf1f74cffeb85e141c2bdc2bb49033e28b17acf58c3281ea5843afec96197dc3370f",
+    "salt": "8b792d7db0770e81ae1224066044e601",
+    "createdAt": "2026-11-08T20:00:45.111Z"
+  },
+  {
+    "id": "buyer_1794325389845_lrxwu",
+    "email": "user_1794325389812@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "082bcc913d5891cd0b2f8a9176e10768e106922527b179db94de0aec5eaff440e7d2c8e0185ab3f6fbf7517b555978999229408cad51b7c5853fcadae25e40dd",
+    "salt": "6d8c1d4c5bac37e69241380d722961b1",
+    "createdAt": "2026-11-10T15:43:09.845Z"
+  },
+  {
+    "id": "buyer_1794327343800_7znz9",
+    "email": "user_1794327343778@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "7808ed63d402f6f484d947140cf0f3d8925a9ff7507a67b9911461a27e7f1ed2de9d28934266a6926f6cb72cc4230196e71951511e37b787e02233123dd2dc4c",
+    "salt": "dd1d03917947d39fc18a3abbff809595",
+    "createdAt": "2026-11-10T16:15:43.800Z"
+  },
+  {
+    "id": "buyer_1794329197246_f5vx3",
+    "email": "user_1794329197227@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "b89a898fbd472786496d8d44844e373659521fe57b16a464d467f16ba30129f6b4191490f4cb958deba94214b171204d7d346e91a22955ee35fd64a396fd32bf",
+    "salt": "d614bfde13677fe5dc85a4c9f0bd1655",
+    "createdAt": "2026-11-10T16:46:37.246Z"
+  },
+  {
+    "id": "buyer_1794331806674_b1bm5",
+    "email": "user_1794331806654@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "64b67ce445d0da3bfbf5a782ad1d827008224ba265cd8a46d5cf86eb79e6f43ed80658146e1280fb95bcee365a43ffc29daaa7ecbf8a33672ef56821b4d76500",
+    "salt": "8e974ea69d32808b28d5dd63866d5364",
+    "createdAt": "2026-11-10T17:30:06.674Z"
+  },
+  {
+    "id": "buyer_1794332594226_o6akj",
+    "email": "user_1794332594207@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d281b7f44f070c71e3cd9c0e759d574fca6666a916d11d32d8f44ca06163d1b5b65058d8cef5fdf68f9a12f5457deb7a90462ac1af517e423075773a5a752965",
+    "salt": "b17f3b0a2492bf45566804096d3e883e",
+    "createdAt": "2026-11-10T17:43:14.226Z"
+  },
+  {
+    "id": "buyer_1794333477960_nqp93",
+    "email": "user_1794333477937@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "257e0957b21fc2d105948c0d68ba4c935784f4f6c2365116c179c599d8cde6631381dd1d242b481f41b269643f9a2d9b35f0abd3e8ee2ce5031b16162faa7315",
+    "salt": "ef0f65827bc2cebcded74d9c18a130b7",
+    "createdAt": "2026-11-10T17:57:57.960Z"
+  },
+  {
+    "id": "buyer_1794334840646_dvt3v",
+    "email": "user_1794334840622@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "a88fcd517daa2e7d87a044b2510832eb6cf351ca2c87743a310fc0b9c229cb9e298f9927403cf28fbaf4da45b4abab282aa237b63ce4ab41dbf93d0bab46bbcd",
+    "salt": "9706ac848cc7fd43726119abe6ab8015",
+    "createdAt": "2026-11-10T18:20:40.646Z"
+  },
+  {
+    "id": "buyer_1794335002568_y0ppp",
+    "email": "user_1794335002552@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "069039ec66ab65cd54023cc637107e7b4203e6e5b9a78b6becbacfcfc70787867e39360d76203d3ec40367bb11d4155e1b243d0f4d9cdd6ec6bfcd414e2a043e",
+    "salt": "8b10458d88c1fb8b7463c38517e0755a",
+    "createdAt": "2026-11-10T18:23:22.569Z"
+  },
+  {
+    "id": "buyer_1794338122187_j60fa",
+    "email": "user_1794338122165@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "6690ec31d428b96745d8b6f1a6c8e7aceac5ffef24fd69d0fc7c77b10c2ca21ddf517df9b8f22a92ed532bb569a93393a59454541c5022acb45ec5e83fb28b9a",
+    "salt": "4897e72cdd317027f9b08611d689816a",
+    "createdAt": "2026-11-10T19:15:22.187Z"
+  },
+  {
+    "id": "buyer_1794340434887_egd8g",
+    "email": "user_1794340434823@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "20d404e3d031849359d2d80f7a64d8979276fc410cdba038331a046cd38f7764c9c4696a7bff4d3b01fc0aa7db62fd571d0f59ca316c9a8c3861fd0148e8dc41",
+    "salt": "c26b89f710e1da6427703e12f0ebab2b",
+    "createdAt": "2026-11-10T19:53:54.887Z"
+  },
+  {
+    "id": "buyer_demo_user_01",
+    "email": "user.demo@artisancrafts.in",
+    "name": "Verified Vendora Patron",
+    "phone": "+91 98765 43210",
+    "storeId": "artisancrafts",
+    "passwordHash": "SovereignUser2026!",
+    "salt": "",
+    "createdAt": "2026-11-10T20:26:41.779Z"
+  },
+  {
+    "id": "buyer_1794342882809_qiksr",
+    "email": "user_1794342882790@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "e71a5462fe77a5da3f9f438074e8dff3db62df305a1c4592d34f4a233543d5a020bd2badc829bd5aedf3e37af963e2c76455a58cd7c7ac2bd7b14fa4b8a71fbb",
+    "salt": "0e875d1bd3aa40a3baf32a81cc6a5ec9",
+    "createdAt": "2026-11-10T20:34:42.809Z"
+  },
+  {
+    "id": "buyer_1794342936307_6l6gf",
+    "email": "user_1794342936290@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "cd605c6c0386d184ece10d171bc01d6b6cd10e7939354bf6cde8a0c7525eb41a4157917d3c22ab265b589baf079d5440dd075237cf73afb4fb7c4d2a0d7d0616",
+    "salt": "9c45ec899b4f63054da996c5e0c93e52",
+    "createdAt": "2026-11-10T20:35:36.307Z"
+  },
+  {
+    "id": "buyer_1794342988011_g8gps",
+    "email": "user_1794342987997@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "cf66501015d2c602b21e6e8afad2fccf9b83c9f36778ad27ee9ba9ac9bf1ec7e21c2b97e2714eb5f0dca6362520a91d06b44e1ab1b7f916f94f9ab1e5b35625d",
+    "salt": "30c1343061014b993544b4050ca093df",
+    "createdAt": "2026-11-10T20:36:28.011Z"
+  },
+  {
+    "id": "buyer_1794343102595_rcgf6",
+    "email": "user_1794343102563@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "8d06d17d514639d611e70a7f7f0dd361a0325b0b21c0921f4e857836b5a946e98b586b55a00f7c1ac11675663a69480d75db47b02677386a8a6afc1d6db986c7",
+    "salt": "ac4886b48f23da443544ae0a410fbc30",
+    "createdAt": "2026-11-10T20:38:22.595Z"
+  },
+  {
+    "id": "buyer_1794343441435_2htwj",
+    "email": "a@gmail.com",
+    "name": "ahsan",
+    "phone": "1234567890",
+    "storeId": "varanasi-weavers",
+    "passwordHash": "7f1e9e588a2ce783396e75295873e78f0cc8e79d24fdd69e2aaad2a8979459e856478dbf65acac6bd0ea4b991ffdbe863801c24e9fd7300c250ceb952e5de29a",
+    "salt": "f32d932f311c2378600ea7c077102104",
+    "createdAt": "2026-11-10T20:44:01.435Z"
+  },
+  {
+    "id": "buyer_1794371057053_5exip",
+    "email": "user_1794371057032@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "6f80336c8e0afb29ad65fc935499fe450a0de9584901a3420753ed65a00a1cdd1735e458ee0797fa9e37a9aca8ca9634a562c61ca90c8c24cab03f45fdb98549",
+    "salt": "1fdb5607451daaacda63bf77f9d1e0ba",
+    "createdAt": "2026-11-11T04:24:17.054Z"
+  },
+  {
+    "id": "buyer_1794415821856_tz4d3",
+    "email": "user_1794415821770@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "9a62e84e5ab1f443ea7d35ce1e6bd10e7a60e856bf8e5b771294d3d363fc41938beb868363352fdcb8b2a7f1aa457860265d99993454c9f89040b608e12b4468",
+    "salt": "82603d0895b864b138fbaa051bcf6b1f",
+    "createdAt": "2026-11-11T16:50:21.856Z"
+  },
+  {
+    "id": "buyer_1794416976592_2n1q1",
+    "email": "user_1794416976555@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "16e1b4b9630d663f88549561315ac192e53966c8d8adc3134469755444d7f1a2cfefeb4020e2a8bb23027a22670bc8d5f6f34f60b99409e51ec245a470ea31ca",
+    "salt": "d360bd9c38ef4ca6c3741388183bb7aa",
+    "createdAt": "2026-11-11T17:09:36.592Z"
+  },
+  {
+    "id": "buyer_1794465697160_ty8kp",
+    "email": "user_1794465697046@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "b64dec646b14a554668be8a67f4ea269fab020506f84087d1972dc68ebb429a965eca80e53226b21d5191591d788a6063d5f598af9562f6b6e5147ede3ce9dce",
+    "salt": "8d2c5b3bc768a5ffc7dc947a871ddb26",
+    "createdAt": "2026-11-12T06:41:37.160Z"
+  },
+  {
+    "id": "buyer_1794465869987_699ub",
+    "email": "user_1794465869971@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "29998cdebdf934ee1ad3fb99634dd9b9e86f096e95f49ac827c91fa836edc012be2d342f164490140450b08c7fe2aa0cfc906b623b73b688de27df9eaf23b135",
+    "salt": "d61bbe7654a6ada54b1d899f29986f98",
+    "createdAt": "2026-11-12T06:44:29.987Z"
+  },
+  {
+    "id": "buyer_1794584376373_mhdyz",
+    "email": "user_1794584376294@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "4ffa296f02d9d6d497062716b1187f41107c4fca14b7ed66acc5534ed52e58179ed818e2a5d7364714a4dc1ceccac315374ebde374e1b302bf7b67508ec3ef45",
+    "salt": "a9a03323d65897f1a010866bfafd766d",
+    "createdAt": "2026-11-13T15:39:36.374Z"
+  },
+  {
+    "id": "buyer_1796228124209_wtw9c",
+    "email": "user_1796228124186@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "7db095a663a404c8667d498706d0bf995ab161cecfced748c2356ab871fbc214f1675712973d593ce4c3cabd183bac97ffe247aca4b64c14a78e3ef19929a993",
+    "salt": "b94e0bd7555cb5d343d238b2aa633709",
+    "createdAt": "2026-12-02T16:15:24.209Z"
+  },
+  {
+    "id": "buyer_1796477264349_qgsf2",
+    "email": "user_1796477264323@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "31826bfd3fe257e8d2e53188ee0c762859dff3b698aba6bf8e53d2dcacaae754c5df7128143f276eb98ffdd21c49b68177de27c6b007714961ef04393252f725",
+    "salt": "17537e4f3f3efd5a764896aa7e8ca4ab",
+    "createdAt": "2026-12-05T13:27:44.349Z"
+  },
+  {
+    "id": "buyer_1796813485660_aqzzo",
+    "email": "user_1796813485511@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "01f68be4fd3d11273b6bbb2388cf2d8d9ecca9fc882997bc4a7fbd8ca3eb08ce42ace784e31bf4324b1b9e67afdb000706916d7da0a6b90749813776b2bc301e",
+    "salt": "d0cf4c3f32437a0e0ea66df9f42154e9",
+    "createdAt": "2026-12-09T10:51:25.660Z"
+  },
+  {
+    "id": "buyer_1797067494179_k0l8n",
+    "email": "user_1797067494171@sovereigncrafts.in",
+    "name": "Princess Gayatri Devi",
+    "phone": "+919876543210",
+    "storeId": "dtech-cart",
+    "passwordHash": "d9dba813ec5a01988d245b3581f19f1b8e8ed478772a6e533d4feb0c766352e6ba1e85354c1f2b0f6621b5ebba677691915ae2893f31c5712a3a91c90c465579",
+    "salt": "220c09bc99958895cad7e49e96493db1",
+    "createdAt": "2026-12-12T09:24:54.179Z"
+  },
+  {
+    "id": "buyer_1797083552177_knc8q",
+    "email": "guest.test.1797083552144@example.com",
+    "name": "Guest Tester",
+    "phone": "+91 98765 43210",
+    "storeId": "store-artisan-crafts-01",
+    "passwordHash": "c2c2f8794d4ff6a7f2554533556dd7f3279b61e15678484a9f416a8b85fd412aa0659437d98df14b7def43516fda3a101a21b0599dc7b8eaf0cfa732ef1c59db",
+    "salt": "3fa59d2ec08bb0961627074a0aa72b99",
+    "createdAt": "2026-12-12T13:52:32.177Z"
+  },
+  {
+    "id": "buyer_1797083904314_7nnya",
+    "email": "arjun.sharma@example.com",
+    "name": "Arjun Sharma",
+    "phone": "+91 98765 43210",
+    "storeId": "store-artisan-crafts-01",
+    "passwordHash": "77b828e8e65574e45836f930a02bc176ba953df92c8ad2ed6b04c8cbec5b94d70400adeb647a37ba75f5d43d9e7896e600fc7809b56f8410cf5993b3480ce0aa",
+    "salt": "259ec371d31011d2adfcedf3c0f939dc",
+    "createdAt": "2026-12-12T13:58:24.314Z",
+    "language": "",
+    "gstin": ""
+  },
+  {
+    "id": "buyer_1797084391556_c13zq",
+    "email": "as@gmail.com",
+    "name": "Arjun Sharma",
+    "phone": "+91 98765 43210",
+    "storeId": "store-artisan-crafts-01",
+    "passwordHash": "d3567c740770035472211118ba339c402da6099e0cbbdb552539a64877726ce29aaa68b6494b0d5aef9540c4ebc22488651d9e181dfebaa4b7be1ca2e5126090",
+    "salt": "fcdd7371740ca33c26fea47d7a2c6684",
+    "createdAt": "2026-12-12T14:06:31.556Z"
+  },
+  {
+    "id": "buyer_1797089445416_3wrrp",
+    "email": "addr.test.1797089445393@example.com",
+    "name": "Address Tester",
+    "phone": "+91 98765 43210",
+    "storeId": "store-artisan-crafts-01",
+    "passwordHash": "08f3db1cc3b80c3b519b24f2dacdefb0f16a0efe9ddbcba5af766e668a2125adb80605ba1f5072061f7f822fb7434ac2f3a08a7688931f7b81c2759e18a71fda",
+    "salt": "f7ed5f23052702f5d612814aac74394b",
+    "createdAt": "2026-12-12T15:30:45.416Z"
+  },
+  {
+    "id": "buyer_1797157525384_gy5f2",
+    "email": "crmpipe.test@example.com",
+    "name": "CRM Pipe Test",
+    "phone": "+91 90000 54321",
+    "storeId": "artisancrafts",
+    "passwordHash": "3c5e44a56d488ca4eb8e460b9712d894934b2a9b8076594a99fe845bbb26e7f5f747ab63a9c74749c19d2b3f48a67004936c336612f4c219402ba19e022d9f3b",
+    "salt": "4ee90d84f9422fa830dadffb4fa09f38",
+    "createdAt": "2026-12-13T10:25:25.384Z"
+  }
+]

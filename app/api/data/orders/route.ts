@@ -1,0 +1,129 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { ordersService } from '@/lib/data/orders';
+import { extractStoreIdFromRequest } from '@/lib/security/tenant';
+import { mapFulfillmentToMilestone, recordMilestone, updateDeliveryFields } from '@/lib/data/order-delivery-service';
+import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const storeId = extractStoreIdFromRequest(request);
+    const status = searchParams.get('status') || undefined;
+    const paymentStatus = searchParams.get('paymentStatus') || undefined;
+
+    const orders = await ordersService.list({ status, paymentStatus, storeId });
+    return NextResponse.json({ success: true, count: orders.length, data: orders });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const storeId = extractStoreIdFromRequest(request, body, 'artisancrafts');
+    const {
+      customerName,
+      email,
+      phone,
+      orderNumber,
+      awb,
+      shippingAddress,
+      total,
+      currency = 'INR',
+      status = 'pending',
+      paymentStatus = 'pending',
+      fulfillmentStatus = 'unfulfilled',
+      items = [],
+    } = body;
+
+    if (!customerName || !email || typeof total !== 'number') {
+      return NextResponse.json(
+        { success: false, error: 'Customer name, email, and total amount are required.' },
+        { status: 400 }
+      );
+    }
+
+    const order = await ordersService.create({
+      storeId,
+      customerName,
+      email,
+      phone,
+      orderNumber,
+      awb,
+      shippingAddress,
+      total,
+      currency,
+      status,
+      paymentStatus,
+      fulfillmentStatus,
+      items,
+    });
+
+    return NextResponse.json({ success: true, data: order }, { status: 201 });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const storeId = extractStoreIdFromRequest(request, body);
+    const { id, status, paymentStatus, fulfillmentStatus } = body;
+
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'Order ID is required for update.' }, { status: 400 });
+    }
+
+    const updated = await ordersService.update(id, {
+      storeId,
+      status,
+      paymentStatus,
+      fulfillmentStatus,
+    });
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'Order not found for this store.' }, { status: 404 });
+    }
+
+    // Additive delivery sync: seller/admin status updates (existing surfaces)
+    // drive the buyer's live animated milestone track + parcel details/OTP.
+    try {
+      const milestone = mapFulfillmentToMilestone(fulfillmentStatus, status);
+      if (milestone) {
+        recordMilestone(updated.id, milestone, {
+          orderNumber: updated.orderNumber || updated.id,
+          storeId: updated.storeId,
+          awb: (body as any).awb || updated.awb,
+          carrier: (body as any).carrier,
+        });
+      }
+      if ((body as any).awb || (body as any).carrier || (body as any).instructions || (body as any).contactPhone) {
+        updateDeliveryFields(updated.id, {
+          awb: (body as any).awb,
+          carrier: (body as any).carrier,
+          instructions: (body as any).instructions,
+          contactPhone: (body as any).contactPhone,
+          orderNumber: updated.orderNumber || updated.id,
+          storeId: updated.storeId,
+        });
+      }
+    } catch (deliveryErr) {
+      console.warn('[PUT /api/data/orders] delivery sync warning:', deliveryErr);
+    }
+
+    // Refund/cancel via existing seller/admin surfaces restores wallet
+    // funds and reverses order cashback (idempotent).
+    try {
+      if (String((body as any).paymentStatus || '').toLowerCase() === 'refunded' || String(status || '').toLowerCase() === 'cancelled') {
+        restoreOrderWalletFunds(updated as any);
+      }
+    } catch (walletErr) {
+      console.warn('[PUT /api/data/orders] wallet restore warning:', walletErr);
+    }
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

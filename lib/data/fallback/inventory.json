@@ -1,0 +1,75 @@
+[
+  {
+    "id": "inv_01",
+    "productId": "prod_brass_diya_01",
+    "sku": "BRS-DIYA-01",
+    "stockQuantity": 42,
+    "stockStatus": "in_stock",
+    "lowStockThreshold": 5,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_02",
+    "productId": "prod_lotus_urli_02",
+    "sku": "BRS-URLI-02",
+    "stockQuantity": 3,
+    "stockStatus": "low_stock",
+    "lowStockThreshold": 5,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_03",
+    "productId": "prod_banarasi_saree_03",
+    "sku": "TEX-SAR-03",
+    "stockQuantity": 15,
+    "stockStatus": "in_stock",
+    "lowStockThreshold": 3,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_04",
+    "productId": "prod_blue_pottery_04",
+    "sku": "CER-POT-04",
+    "stockQuantity": 19,
+    "stockStatus": "in_stock",
+    "lowStockThreshold": 4,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_05",
+    "productId": "prod_pashmina_shawl_05",
+    "sku": "TEX-PAS-05",
+    "stockQuantity": 0,
+    "stockStatus": "out_of_stock",
+    "lowStockThreshold": 2,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_06",
+    "productId": "prod_sandalwood_carving_06",
+    "sku": "WOD-SAN-06",
+    "stockQuantity": 8,
+    "stockStatus": "in_stock",
+    "lowStockThreshold": 3,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_07",
+    "productId": "prod_dhokra_figurine_07",
+    "sku": "MET-DHK-07",
+    "stockQuantity": 2,
+    "stockStatus": "low_stock",
+    "lowStockThreshold": 4,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "inv_08",
+    "productId": "prod_madhubani_art_08",
+    "sku": "ART-MAD-08",
+    "stockQuantity": 11,
+    "stockStatus": "in_stock",
+    "lowStockThreshold": 2,
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  }
+]
+

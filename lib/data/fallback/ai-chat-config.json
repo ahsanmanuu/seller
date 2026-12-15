@@ -1,0 +1,26 @@
+{
+  "artisancrafts": {
+    "storeId": "artisancrafts",
+    "enabled": true,
+    "conciergeName": "Aria",
+    "conciergeTitle": "Master Guild Curator",
+    "avatarIcon": "✨",
+    "greetingMessage": "Namaste & Welcome! I am Aria, your personal artisan concierge. Ask me anything regarding authentic GI craft certifications, custom temple bells, wedding heirlooms, or current store privileges.",
+    "personaTone": "warm-concierge",
+    "quickQuestions": [
+      "🏷️ Current Store Offers & Discount Codes",
+      "🏺 How to verify GI Brassware authenticity?",
+      "🚚 Transit insurance & delivery timeline",
+      "🎁 Recommend handcrafted wedding heirlooms",
+      "💬 Connect with Master Artisan directly"
+    ],
+    "enableVoice": true,
+    "speechRate": 0.89,
+    "speechPitch": 1.03,
+    "enableMediaUpload": true,
+    "handoverWhatsapp": "+91 91234 56789",
+    "handoverEmail": "concierge@artisancrafts.in",
+    "announcePromos": true,
+    "updatedAt": "2026-12-12T09:24:12.331Z"
+  }
+}

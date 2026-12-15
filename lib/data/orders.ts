@@ -1,0 +1,391 @@
+import fs from 'fs';
+import path from 'path';
+import { prisma } from '../prisma';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { OrderData, OrderItemData } from './types';
+import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+export type { OrderData, OrderItemData };
+
+const FALLBACK_ORDERS_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'orders.json');
+
+function loadFallbackOrders(): OrderData[] {
+  try {
+    if (!fs.existsSync(FALLBACK_ORDERS_FILE)) {
+      return [];
+    }
+    const raw = fs.readFileSync(FALLBACK_ORDERS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as OrderData[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFallbackOrders(orders: OrderData[]) {
+  try {
+    const dir = path.dirname(FALLBACK_ORDERS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(FALLBACK_ORDERS_FILE, JSON.stringify(orders, null, 2), 'utf-8');
+  } catch (e) {
+    console.warn('[OrdersService] Failed to persist fallback orders:', e);
+  }
+}
+
+function parseShippingAddress(raw: any): OrderData['shippingAddress'] | undefined {
+  if (!raw) return undefined;
+  if (typeof raw === 'object') return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+function normalizePrismaOrder(row: any, fallbackMatch?: OrderData): OrderData {
+  const shippingAddress =
+    parseShippingAddress(row.shippingAddress) || fallbackMatch?.shippingAddress;
+  const dbItems = Array.isArray(row.items) ? row.items : [];
+  const mergedItems =
+    dbItems.length >= (fallbackMatch?.items?.length || 0)
+      ? dbItems
+      : fallbackMatch?.items || dbItems;
+
+  return {
+    id: row.id,
+    storeId: row.storeId || fallbackMatch?.storeId || 'artisancrafts',
+    orderNumber: row.orderNumber || fallbackMatch?.orderNumber || row.id,
+    awb: row.awb || fallbackMatch?.awb,
+    customerName: row.customerName,
+    email: row.email,
+    phone: row.phone || fallbackMatch?.phone || shippingAddress?.phone,
+    status: row.status,
+    paymentStatus: row.paymentStatus,
+    fulfillmentStatus: row.fulfillmentStatus,
+    total: row.total,
+    currency: row.currency,
+    shippingAddress,
+    items: mergedItems,
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt || ''),
+    updatedAt:
+      row.updatedAt instanceof Date ? row.updatedAt.toISOString() : String(row.updatedAt || ''),
+  };
+}
+
+export const ordersService = {
+  /**
+   * List all orders with optional status and tenant storeId filters
+   */
+  async list(filters?: {
+    status?: string;
+    paymentStatus?: string;
+    fulfillmentStatus?: string;
+    storeId?: string;
+  }): Promise<OrderData[]> {
+    const fallbackOrders = loadFallbackOrders();
+    const fallbackById = new Map<string, OrderData>();
+    for (const o of fallbackOrders) {
+      if (o?.id) fallbackById.set(o.id, o);
+    }
+
+    const mergedById = new Map<string, OrderData>();
+
+    try {
+      const where: any = {};
+      if (filters?.storeId) where.storeId = { in: getTenantStoreAliases(filters.storeId) };
+      if (filters?.status) where.status = filters.status;
+      if (filters?.paymentStatus) where.paymentStatus = filters.paymentStatus;
+      if (filters?.fulfillmentStatus) where.fulfillmentStatus = filters.fulfillmentStatus;
+
+      const dbOrders = await prisma.order.findMany({
+        where,
+        include: {
+          items: {
+            include: { product: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      for (const row of dbOrders) {
+        const normalized = normalizePrismaOrder(row, fallbackById.get(row.id));
+        if (filters?.storeId && !isTenantMatch(normalized.storeId, filters.storeId)) continue;
+        mergedById.set(row.id, normalized);
+      }
+    } catch (err) {
+      console.warn('[OrdersService.list] Prisma error, using fallback JSON:', err);
+    }
+
+    for (const fb of fallbackOrders) {
+      if (!mergedById.has(fb.id)) {
+        if (filters?.storeId && !isTenantMatch(fb.storeId, filters.storeId)) continue;
+        if (filters?.status && fb.status !== filters.status) continue;
+        if (filters?.paymentStatus && fb.paymentStatus !== filters.paymentStatus) continue;
+        if (filters?.fulfillmentStatus && fb.fulfillmentStatus !== filters.fulfillmentStatus) continue;
+        mergedById.set(fb.id, fb);
+      }
+    }
+
+    return Array.from(mergedById.values()).sort(
+      (a, b) =>
+        (new Date(String(b.createdAt || 0)).getTime() || 0) -
+        (new Date(String(a.createdAt || 0)).getTime() || 0)
+    );
+  },
+
+  /**
+   * Get an order by ID (optionally scoped by tenant storeId)
+   */
+  async get(id: string, storeId?: string): Promise<OrderData | null> {
+    const fallbackOrders = loadFallbackOrders();
+    const fbMatch = fallbackOrders.find((o) => o.id === id);
+
+    try {
+      const order = await prisma.order.findUnique({
+        where: { id },
+        include: {
+          items: {
+            include: { product: true },
+          },
+        },
+      });
+      if (order) {
+        const normalized = normalizePrismaOrder(order, fbMatch);
+        if (storeId && !isTenantMatch(normalized.storeId, storeId)) return null;
+        return normalized;
+      }
+    } catch (err) {
+      console.warn('[OrdersService.get] Prisma error, using fallback JSON:', err);
+    }
+
+    if (fbMatch && (!storeId || isTenantMatch(fbMatch.storeId, storeId))) {
+      return fbMatch;
+    }
+    return null;
+  },
+
+  /**
+   * Create an order with items and shipping address
+   */
+  async create(
+    data: Omit<OrderData, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ): Promise<OrderData> {
+    const now = new Date().toISOString();
+    const orderId = data.id || `ord_${Date.now()}`;
+    const orderNumber = data.orderNumber || orderId;
+    const targetStoreId = normalizeTenantStoreId(data.storeId, 'artisancrafts');
+    const rawItems = Array.isArray(data.items) ? data.items : [];
+    const serializedAddress = data.shippingAddress ? JSON.stringify(data.shippingAddress) : null;
+
+    const fullOrderRecord: OrderData = {
+      id: orderId,
+      storeId: targetStoreId,
+      orderNumber,
+      awb: data.awb,
+      customerName: data.customerName,
+      email: data.email,
+      phone: data.phone || data.shippingAddress?.phone || '',
+      status: data.status || 'pending',
+      paymentStatus: data.paymentStatus || 'pending',
+      fulfillmentStatus: data.fulfillmentStatus || 'unfulfilled',
+      total: data.total,
+      currency: data.currency || 'INR',
+      shippingAddress: data.shippingAddress,
+      items: rawItems.map((it: any, idx: number) => ({
+        id: it.id || `${orderId}_item_${idx + 1}`,
+        orderId,
+        productId: String(it.productId || it.id || `item_${idx + 1}`),
+        quantity: Number(it.quantity) || 1,
+        price: Number(it.price) || 0,
+        product:
+          it.product ||
+          (it.name
+            ? {
+              id: String(it.productId || it.id || `item_${idx + 1}`),
+              name: String(it.name),
+              category: String(it.category || 'Handcrafted'),
+              price: Number(it.price) || 0,
+            }
+            : null),
+      })),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    // Always persist full order record (including non-DB catalog items and shippingAddress) to fallback JSON
+    const existingFallback = loadFallbackOrders().filter((o) => o.id !== orderId);
+    existingFallback.unshift(fullOrderRecord);
+    saveFallbackOrders(existingFallback);
+
+    // Persist to SQLite via Prisma (only attach OrderItem FK rows for Product IDs present in SQLite Product table)
+    try {
+      const candidateProductIds = Array.from(
+        new Set(rawItems.map((it) => String(it.productId || '')).filter(Boolean))
+      );
+      let validProductIds = new Set<string>();
+      if (candidateProductIds.length > 0) {
+        const existingProducts = await prisma.product.findMany({
+          where: { id: { in: candidateProductIds } },
+          select: { id: true },
+        });
+        validProductIds = new Set(existingProducts.map((p) => p.id));
+      }
+
+      const validDbItems = rawItems
+        .filter((it) => validProductIds.has(String(it.productId || '')))
+        .map((it) => ({
+          id: it.id,
+          productId: String(it.productId),
+          quantity: Number(it.quantity) || 1,
+          price: Number(it.price) || 0,
+        }));
+
+      await prisma.order.create({
+        data: {
+          id: orderId,
+          storeId: targetStoreId,
+          orderNumber,
+          awb: data.awb || null,
+          customerName: data.customerName,
+          email: data.email,
+          phone: data.phone || data.shippingAddress?.phone || null,
+          status: data.status || 'pending',
+          paymentStatus: data.paymentStatus || 'pending',
+          fulfillmentStatus: data.fulfillmentStatus || 'unfulfilled',
+          total: data.total,
+          currency: data.currency || 'INR',
+          shippingAddress: serializedAddress,
+          ...(validDbItems.length > 0
+            ? {
+              items: {
+                create: validDbItems,
+              },
+            }
+            : {}),
+        },
+      });
+    } catch (err) {
+      console.warn('[OrdersService.create] Prisma persistence warning (saved to fallback JSON):', err);
+    }
+
+    // Best-effort non-fatal sync to Supabase public.orders
+    if (isSupabaseConfigured() && supabaseAdmin) {
+      try {
+        await supabaseAdmin.from('orders').insert({
+          store_id: targetStoreId,
+          order_number: orderNumber,
+          total: data.total,
+          status: (data.status || 'CONFIRMED').toUpperCase(),
+          currency: data.currency || 'INR',
+          payment_status: (data.paymentStatus || 'PAID').toUpperCase(),
+          fulfillment_status: data.fulfillmentStatus || 'processing',
+          customer_name: data.customerName,
+          customer_email: data.email,
+          customer_phone: data.phone || data.shippingAddress?.phone || '',
+          awb: data.awb || null,
+          shipping_address: data.shippingAddress || {},
+          billing_address: data.shippingAddress || {},
+          source: 'storefront',
+          created_at: now,
+          updated_at: now,
+        });
+      } catch { }
+    }
+
+    return fullOrderRecord;
+  },
+
+  /**
+   * Update order status or totals
+   */
+  async update(
+    id: string,
+    data: Partial<Omit<OrderData, 'id' | 'createdAt' | 'updatedAt' | 'items'>>
+  ): Promise<OrderData | null> {
+    if (data.storeId) {
+      const owned = await this.get(id, data.storeId);
+      if (!owned) return null;
+    }
+    const now = new Date().toISOString();
+    const dbPatch: any = {};
+    if (data.status !== undefined) dbPatch.status = data.status;
+    if (data.paymentStatus !== undefined) dbPatch.paymentStatus = data.paymentStatus;
+    if (data.fulfillmentStatus !== undefined) dbPatch.fulfillmentStatus = data.fulfillmentStatus;
+    if (data.customerName !== undefined) dbPatch.customerName = data.customerName;
+    if (data.email !== undefined) dbPatch.email = data.email;
+    if (data.phone !== undefined) dbPatch.phone = data.phone;
+    if (data.total !== undefined) dbPatch.total = data.total;
+    if (data.awb !== undefined) dbPatch.awb = data.awb;
+    if (data.currency !== undefined) dbPatch.currency = data.currency;
+    if (data.shippingAddress !== undefined) {
+      dbPatch.shippingAddress =
+        typeof data.shippingAddress === 'string'
+          ? data.shippingAddress
+          : JSON.stringify(data.shippingAddress);
+    }
+
+    let updatedDb: OrderData | null = null;
+    try {
+      const updated = await prisma.order.update({
+        where: { id },
+        data: dbPatch,
+        include: {
+          items: {
+            include: { product: true },
+          },
+        },
+      });
+      updatedDb = normalizePrismaOrder(updated);
+    } catch { }
+
+    const fallbackList = loadFallbackOrders();
+    const fbIdx = fallbackList.findIndex((o) => o.id === id);
+    if (fbIdx >= 0) {
+      const merged = {
+        ...fallbackList[fbIdx],
+        ...data,
+        updatedAt: now,
+      };
+      fallbackList[fbIdx] = merged;
+      saveFallbackOrders(fallbackList);
+      return updatedDb ? { ...merged, ...updatedDb, shippingAddress: merged.shippingAddress || updatedDb.shippingAddress } : merged;
+    }
+
+    return updatedDb;
+  },
+
+  /**
+   * Delete an order (optionally scoped by tenant storeId)
+   */
+  async delete(id: string, storeId?: string): Promise<boolean> {
+    if (storeId) {
+      const owned = await this.get(id, storeId);
+      if (!owned) return false;
+    }
+    let deletedAny = false;
+    try {
+      if (storeId) {
+        const res = await prisma.order.deleteMany({
+          where: { id, storeId: { in: getTenantStoreAliases(storeId) } },
+        });
+        if (res.count > 0) deletedAny = true;
+      } else {
+        await prisma.order.delete({ where: { id } });
+        deletedAny = true;
+      }
+    } catch { }
+
+    const fallbackList = loadFallbackOrders();
+    const nextFallback = fallbackList.filter((o) => o.id !== id);
+    if (nextFallback.length !== fallbackList.length) {
+      saveFallbackOrders(nextFallback);
+      deletedAny = true;
+    }
+
+    return deletedAny;
+  },
+};

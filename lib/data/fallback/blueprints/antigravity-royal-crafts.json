@@ -1,0 +1,1457 @@
+{
+  "storeId": "antigravity_e2e_verification_store",
+  "storeName": "Antigravity Royal Crafts",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "Antigravity Royal Crafts",
+      "slug": "antigravity-royal-crafts",
+      "description": "Antigravity Royal Crafts — Curated Handicrafts storefront.",
+      "category": "Handicrafts",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "concierge@artisancrafts.in",
+      "contactPhone": "+91 98765 43210",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      }
+    },
+    "theme": {
+      "preset": "general",
+      "mode": "dark",
+      "colors": {
+        "primary": "#10B981",
+        "secondary": "#F59E0B",
+        "background": "#090D16",
+        "surface": "#0F172A",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "border": "#1E293B",
+        "accent": "#8B5CF6",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "typography": {
+        "fontHeading": "'Cinzel', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "fontScale": "1.25",
+        "lineHeightBase": "1.6"
+      },
+      "layout": {
+        "maxWidth": "1280px",
+        "borderRadius": "12px",
+        "spacingScale": "comfortable",
+        "sectionPadding": "64px 24px",
+        "containerPadding": "24px",
+        "gridGap": "24px",
+        "buttonRadius": "8px",
+        "cardRadius": "12px",
+        "badgeRadius": "9999px",
+        "imageRadius": "8px",
+        "cardShadow": "0 4px 6px rgba(0,0,0,0.4)",
+        "buttonShadow": "0 10px 15px rgba(16,185,129,0.3)",
+        "galleryZoomEnabled": true,
+        "galleryZoomMode": "hover-magnifier",
+        "galleryZoomRatio": "2.2x",
+        "galleryLayout": "bottom-carousel",
+        "galleryScrollStyle": "smooth-arrows"
+      },
+      "anatomyDefaults": {}
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "Home | Antigravity Royal Crafts",
+        "seo": {
+          "title": "Antigravity Royal Crafts - Home",
+          "description": "Vendora marketplace for royal heritage Indian brassware and handloom artistry.",
+          "keywords": [
+            "brassware",
+            "diya",
+            "urli",
+            "handloom",
+            "artisans"
+          ]
+        },
+        "layout": "default",
+        "sections": [
+          {
+            "id": "sec_announcement_general",
+            "type": "announcement-bar",
+            "name": "Top Announcement Bar",
+            "props": {
+              "message": "✨ Welcome to Antigravity Royal Crafts | Free Express Insured Shipping",
+              "linkUrl": "/shop",
+              "ctaText": "Shop Now"
+            },
+            "styles": {
+              "padding": "8px 16px",
+              "backgroundColor": "#10B981",
+              "color": "#090D16",
+              "textAlign": "center",
+              "fontSize": "13px",
+              "fontWeight": "600"
+            },
+            "dataBinding": {
+              "source": "settings"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_header_general",
+            "type": "header",
+            "name": "Primary Navigation Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "sticky": true,
+              "showSearch": true,
+              "showCart": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/story"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "padding": "16px 24px",
+              "backgroundColor": "#0F172A",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid"
+            },
+            "dataBinding": {
+              "source": "settings"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_hero_general",
+            "type": "hero",
+            "name": "Hero Showcase Banner",
+            "props": {
+              "title": "Antigravity Test Hero",
+              "subtitle": "Curated by Antigravity Royal Crafts for Discerning Connoisseurs.",
+              "ctaText": "Shop Vendora Collection",
+              "ctaLink": "/shop",
+              "badgeText": "Curated Drop",
+              "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
+              "headline": "Antigravity Test Hero",
+              "subheadline": "Curated by Antigravity Royal Crafts for Discerning Connoisseurs.",
+              "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
+              "primaryCtaText": "Shop Vendora Collection",
+              "primaryCtaUrl": "/shop"
+            },
+            "styles": {
+              "padding": "80px 24px",
+              "backgroundColor": "#090D16",
+              "color": "#F8FAFC",
+              "textAlign": "center"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_grid_general",
+            "type": "product-grid",
+            "name": "Featured Collection Grid",
+            "props": {
+              "title": "Featured Masterpieces",
+              "subtitle": "Hand-selected creations from our Handicrafts & Decor atelier",
+              "columns": 4,
+              "headline": "Featured Masterpieces",
+              "subheadline": "Hand-selected creations from our Handicrafts & Decor atelier"
+            },
+            "styles": {
+              "padding": "64px 24px",
+              "backgroundColor": "#0F172A"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_testi_general",
+            "type": "testimonials",
+            "name": "Customer Testimonials",
+            "props": {
+              "title": "Treasured by Connoisseurs Worldwide",
+              "reviews": [
+                {
+                  "author": "Vikramaditya S.",
+                  "location": "Udaipur, Rajasthan",
+                  "text": "The sheer depth of craftsmanship and weight of the artifacts took our breath away. Truly sovereign quality.",
+                  "rating": 5
+                },
+                {
+                  "author": "Dr. Ananya Ray",
+                  "location": "Kolkata, WB",
+                  "text": "Impeccable packaging, insured air courier, and genuine heritage authenticity. A benchmark in Indian commerce.",
+                  "rating": 5
+                }
+              ],
+              "headline": "Treasured by Connoisseurs Worldwide"
+            },
+            "styles": {
+              "padding": "56px 24px",
+              "backgroundColor": "#090D16"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_news_general",
+            "type": "newsletter",
+            "name": "VIP Newsletter Subscription",
+            "props": {
+              "title": "Join the Connoisseurs Circle",
+              "subtitle": "Receive private invitations to seasonal drops, preview auctions, and artisan studio journals.",
+              "buttonText": "Request Invitation",
+              "headline": "Join the Connoisseurs Circle",
+              "subheadline": "Receive private invitations to seasonal drops, preview auctions, and artisan studio journals."
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "backgroundColor": "#0F172A",
+              "textAlign": "center"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_footer_general",
+            "type": "footer",
+            "name": "Atelier Footer",
+            "props": {
+              "brandName": "Antigravity Royal Crafts",
+              "tagline": "Vendora marketplace for royal heritage Indian brassware and handloom artistry.",
+              "contactEmail": "concierge@artisancrafts.in",
+              "contactPhone": "+91 98765 43210",
+              "copyrightText": "© 2026 Antigravity Royal Crafts. Vendora Commerce. All rights reserved."
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "backgroundColor": "#0F172A",
+              "color": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Shop | Antigravity Royal Crafts",
+        "seo": {
+          "title": "Antigravity Royal Crafts - Shop",
+          "description": "Browse all Handicrafts & Decor products, authentic and certified.",
+          "keywords": [
+            "brassware",
+            "diya",
+            "urli",
+            "handloom",
+            "artisans"
+          ]
+        },
+        "layout": "default",
+        "sections": [
+          {
+            "id": "sec_shop_header_general",
+            "type": "header",
+            "name": "Shop Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "sticky": true,
+              "showSearch": true,
+              "showCart": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_shop_grid_general",
+            "type": "product-grid",
+            "name": "Complete Catalog Grid",
+            "props": {
+              "title": "All Curated Pieces",
+              "subtitle": "Filtered by artisan guild, material, and availability",
+              "columns": 4,
+              "headline": "All Curated Pieces",
+              "subheadline": "Filtered by artisan guild, material, and availability"
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "backgroundColor": "#090D16"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 24
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_shop_footer_general",
+            "type": "footer",
+            "name": "Shop Footer",
+            "props": {
+              "brandName": "Antigravity Royal Crafts",
+              "contactEmail": "concierge@artisancrafts.in"
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Details",
+        "path": "/product/:id",
+        "title": "Product Details | Antigravity Royal Crafts",
+        "seo": {
+          "title": "Antigravity Royal Crafts - Product Details",
+          "description": "Detailed material composition, artisan legacy notes, and GI certification details."
+        },
+        "layout": "default",
+        "sections": [
+          {
+            "id": "sec_pdp_header_general",
+            "type": "header",
+            "name": "PDP Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "sticky": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_pdp_faq_general",
+            "type": "faq",
+            "name": "Product Assurance & Care FAQ",
+            "props": {
+              "title": "Material Care, Authenticity & Shipping FAQ",
+              "items": [
+                {
+                  "question": "How do I care for and maintain this piece?",
+                  "answer": "Wipe with a soft cotton cloth. Avoid chemical abrasives and maintain natural brass/silk patina."
+                },
+                {
+                  "question": "Is transit insurance and certificate of origin included?",
+                  "answer": "Yes, every dispatch travels under full transit insurance with a registered artisan provenance card."
+                }
+              ],
+              "headline": "Material Care, Authenticity & Shipping FAQ"
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "backgroundColor": "#090D16"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_pdp_footer_general",
+            "type": "footer",
+            "name": "PDP Footer",
+            "props": {
+              "brandName": "Antigravity Royal Crafts",
+              "contactEmail": "concierge@artisancrafts.in"
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Cart | Antigravity Royal Crafts",
+        "seo": {
+          "title": "Antigravity Royal Crafts - Cart",
+          "description": "Review your selections and proceed to sovereign checkout."
+        },
+        "layout": "default",
+        "sections": [
+          {
+            "id": "sec_cart_header_general",
+            "type": "header",
+            "name": "Cart Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_cart_summary_general",
+            "type": "cart-summary",
+            "name": "Active Shopping Cart Items",
+            "props": {
+              "emptyCartMessage": "Your treasure box is currently empty."
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "backgroundColor": "#090D16"
+            },
+            "dataBinding": {
+              "source": "orders"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_cart_checkout_general",
+            "type": "checkout-summary",
+            "name": "Order Summary & Shipping Options",
+            "props": {
+              "taxLabel": "GST Included",
+              "shippingGuarantee": "Insured Delivery Guarantee"
+            },
+            "styles": {
+              "padding": "32px 24px",
+              "backgroundColor": "#0F172A"
+            },
+            "dataBinding": {
+              "source": "logistics"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_cart_footer_general",
+            "type": "footer",
+            "name": "Cart Footer",
+            "props": {
+              "brandName": "Antigravity Royal Crafts",
+              "contactEmail": "concierge@artisancrafts.in"
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Contact | Antigravity Royal Crafts",
+        "seo": {
+          "title": "Antigravity Royal Crafts - Contact",
+          "description": "Direct atelier phone, support concierge email, and artisan gallery inquiries."
+        },
+        "layout": "default",
+        "sections": [
+          {
+            "id": "sec_contact_header_general",
+            "type": "header",
+            "name": "Contact Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_contact_form_general",
+            "type": "contact-form",
+            "name": "Concierge Inquiry Form",
+            "props": {
+              "title": "Speak with our Atelier Curators",
+              "subtitle": "We assist with bespoke commissions, architectural orders, and international shipping inquiries.",
+              "recipientEmail": "concierge@artisancrafts.in",
+              "headline": "Speak with our Atelier Curators",
+              "subheadline": "We assist with bespoke commissions, architectural orders, and international shipping inquiries."
+            },
+            "styles": {
+              "padding": "64px 24px",
+              "backgroundColor": "#090D16"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          },
+          {
+            "id": "sec_contact_footer_general",
+            "type": "footer",
+            "name": "Contact Footer",
+            "props": {
+              "brandName": "Antigravity Royal Crafts",
+              "contactEmail": "concierge@artisancrafts.in"
+            },
+            "styles": {
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "locked": false
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Encrypted Checkout - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Encrypted Checkout - Antigravity Royal Crafts",
+          "description": "Secure, encrypted settlement with UPI, Cards, NetBanking, and Cash on Delivery."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Checkout Navigation Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Checkout Summary & Order Flow",
+            "props": {
+              "title": "Complete Vendora Order",
+              "taxLabel": "GST Included (18%)",
+              "shippingGuarantee": "Insured Courier Delivery Guarantee",
+              "headline": "Complete Vendora Order"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "dataBinding": {
+              "source": "logistics"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Security & Guarantee Block",
+            "props": {
+              "policyType": "privacy",
+              "title": "Vendora Guarantee",
+              "content": "100% genuine handcrafted guarantee with 256-bit encrypted settlement and pre-shipment guild verification.",
+              "headline": "Vendora Guarantee"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Checkout Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About Story",
+        "path": "/about",
+        "title": "Our Heritage Story - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Our Heritage Story - Antigravity Royal Crafts",
+          "description": "Generational craftsmanship, GI-tagged authentic art, and sovereign fair-trade values."
+        },
+        "sections": [
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "About Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_hero",
+            "type": "hero",
+            "name": "About Spotlight Banner",
+            "props": {
+              "title": "Generational Craftsmanship",
+              "subtitle": "Honoring India’s master artisans, preserving ancient metallurgical and textile heritage through fair-trade transparency.",
+              "ctaText": "Explore Handcrafted Artifacts",
+              "ctaLink": "/shop",
+              "badgeText": "Generational Guild Heritage",
+              "headline": "Generational Craftsmanship",
+              "subheadline": "Honoring India’s master artisans, preserving ancient metallurgical and textile heritage through fair-trade transparency.",
+              "primaryCtaText": "Explore Handcrafted Artifacts",
+              "primaryCtaUrl": "/shop"
+            },
+            "styles": {
+              "padding": "80px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_feature",
+            "type": "image-with-text",
+            "name": "Guild Heritage Narrative",
+            "props": {
+              "title": "Lost-Wax Sand Casting & Vendora Handloom",
+              "description": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "ctaText": "View Collections",
+              "ctaLink": "/shop",
+              "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
+              "headline": "Lost-Wax Sand Casting & Vendora Handloom",
+              "subheadline": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "subtitle": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
+              "primaryCtaText": "View Collections",
+              "primaryCtaUrl": "/shop"
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_testimonials",
+            "type": "testimonials",
+            "name": "Artisan Guild Accolades",
+            "props": {
+              "title": "Recognized by Heritage Connoisseurs",
+              "headline": "Recognized by Heritage Connoisseurs"
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "About Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Shipping Inquiries - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ & Shipping Inquiries - Antigravity Royal Crafts",
+          "description": "Questions about shipping, artisan authenticity certifications, and insured transit."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "FAQ Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_hero",
+            "type": "hero",
+            "name": "FAQ Hero Banner",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "subtitle": "Clear answers on authenticity certificates, safe transit insurance, custom orders, and returns.",
+              "badgeText": "Client Concierge Helpdesk",
+              "headline": "Frequently Asked Questions",
+              "subheadline": "Clear answers on authenticity certificates, safe transit insurance, custom orders, and returns."
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Complete Storefront FAQ Accordion",
+            "props": {
+              "title": "Craftsmanship, Shipping & Transit Assurance",
+              "headline": "Craftsmanship, Shipping & Transit Assurance"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "FAQ Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account & Orders",
+        "path": "/account",
+        "title": "Customer Account Portal - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Customer Account Portal - Antigravity Royal Crafts",
+          "description": "Track orders, manage saved addresses, top up wallet balance, and update security profile."
+        },
+        "sections": [
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Account Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Portal",
+            "props": {
+              "title": "My Vendora Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Vendora Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Account Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Customer Sign In",
+        "path": "/login",
+        "title": "Sign In - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In - Antigravity Royal Crafts",
+          "description": "Access your account and track your artisanal orders at Antigravity Royal Crafts."
+        },
+        "sections": [
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Sign In Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Sign In Experience",
+            "props": {
+              "title": "Sign In to Your Account",
+              "headline": "Sign In to Your Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Sign In Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Create Customer Account",
+        "path": "/register",
+        "title": "Create Account - Antigravity Royal Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account - Antigravity Royal Crafts",
+          "description": "Join registered users at Antigravity Royal Crafts."
+        },
+        "sections": [
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Register Header",
+            "props": {
+              "logoText": "Antigravity Royal Crafts",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Registration Experience",
+            "props": {
+              "title": "Create Your Vendora Account",
+              "headline": "Create Your Vendora Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Register Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "brandName": "Antigravity Royal Crafts",
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "endpoint": "/api/products",
+        "pollIntervalMs": 60000
+      },
+      "inventory": {
+        "endpoint": "/api/inventory",
+        "pollIntervalMs": 30000
+      },
+      "orders": {
+        "endpoint": "/api/orders",
+        "pollIntervalMs": 15000
+      },
+      "logistics": {
+        "endpoint": "/api/logistics",
+        "pollIntervalMs": 120000
+      },
+      "settings": {
+        "endpoint": "/api/settings",
+        "pollIntervalMs": 300000
+      }
+    }
+  },
+  "dataSourceMode": "live",
+  "version": 163,
+  "lastEditedAt": "2026-12-12T09:24:04.461Z"
+}

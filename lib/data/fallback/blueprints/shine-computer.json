@@ -1,0 +1,3693 @@
+{
+  "storeId": "shine-computer",
+  "storeName": "shine computer",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "shine computer",
+      "slug": "shine-computer",
+      "description": "shine computer — Curated Handloom, Heritage Art & GI Crafts storefront.",
+      "category": "Handloom, Heritage Art & GI Crafts",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "s@gmail.com",
+      "contactPhone": "+91 1234567890",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts_jaipur",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      },
+      "id": "shine-computer"
+    },
+    "theme": {
+      "preset": "botanical-vedic-sage",
+      "mode": "light",
+      "colors": {
+        "primary": "#15803D",
+        "secondary": "#D97706",
+        "background": "#F3F8F4",
+        "surface": "#FFFFFF",
+        "text": "#0F291E",
+        "muted": "#4D6B5E",
+        "border": "#D1E5D8",
+        "accent": "#0D9488",
+        "headingColor": "#052E16",
+        "success": "#16A34A",
+        "warning": "#D97706",
+        "danger": "#DC2626"
+      },
+      "typography": {
+        "fontHeading": "'Playfair Display', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "lineHeightBase": "1.6",
+        "fontScale": "1.25"
+      },
+      "layout": {
+        "maxWidth": "1280px",
+        "borderRadius": "20px",
+        "spacingScale": "comfortable",
+        "sectionPadding": "64px 24px",
+        "containerPadding": "24px",
+        "gridGap": "24px",
+        "buttonRadius": "9999px",
+        "cardRadius": "20px",
+        "badgeRadius": "9999px",
+        "imageRadius": "16px",
+        "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+        "buttonShadow": "0 10px 20px rgba(21, 128, 61, 0.2)",
+        "galleryZoomEnabled": true,
+        "galleryZoomMode": "hover-magnifier",
+        "galleryZoomRatio": "2.0x",
+        "galleryLayout": "bottom-carousel",
+        "galleryScrollStyle": "smooth-arrows"
+      },
+      "anatomyDefaults": {
+        "header": {
+          "sticky": true,
+          "showSearch": true,
+          "showCart": true,
+          "layout": "center"
+        },
+        "footer": {
+          "layout": "4-column",
+          "showSocial": true,
+          "showNewsletter": true
+        },
+        "productCard": {
+          "cardRadius": "20px",
+          "cardShadow": "0 12px 28px rgba(21,128,61,0.1)",
+          "showBadge": true,
+          "showRating": true
+        },
+        "productDetail": {
+          "zoomEnabled": true,
+          "zoomMode": "hover-magnifier",
+          "zoomRatio": "2.0x",
+          "thumbnailLayout": "bottom-carousel"
+        },
+        "button": {
+          "buttonRadius": "9999px",
+          "buttonShadow": "0 10px 20px rgba(21,128,61,0.2)",
+          "fontWeight": "600"
+        },
+        "badge": {
+          "badgeRadius": "9999px",
+          "textTransform": "uppercase"
+        },
+        "card": {
+          "borderRadius": "20px",
+          "shadow": "0 12px 28px rgba(21,128,61,0.1)",
+          "borderColor": "#D1E5D8"
+        },
+        "sectionSpacing": "comfortable",
+        "containerBehavior": "contained"
+      },
+      "effects": {
+        "themeEffectPreset": "organic-float",
+        "heroEffect": "soft-aura",
+        "cardHoverEffect": "lift",
+        "badgeEffect": "float",
+        "navAnimation": "bounce",
+        "dropdownAnimation": "fade-down",
+        "sectionEntrance": "slide-up",
+        "glassmorphism": false,
+        "ambientGlowColor": "rgba(21, 128, 61, 0.22)"
+      }
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "shine computer | Vedic Sage",
+        "layout": "default",
+        "seo": {
+          "title": "shine computer — Vedic Sage Storefront",
+          "description": "Mindfully formulated botanicals, earth-grown formulations, and sustainable daily essentials from shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_home_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Vedic Sage Hero Showcase",
+            "props": {
+              "headline": "shine computer — Pure Botanical Rituals",
+              "subheadline": "Mindfully formulated botanicals, earth-grown formulations, and sustainable daily essentials from shine computer.",
+              "badgeText": "100% Botanical",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 48,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "shine computer — Pure Botanical Rituals",
+              "subtitle": "Mindfully formulated botanicals, earth-grown formulations, and sustainable daily essentials from shine computer.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "20px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Vedic Sage Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "dots",
+              "slides": [
+                {
+                  "id": "slide_botanical-vedic-sage_1",
+                  "title": "shine computer — 100% Botanical",
+                  "subtitle": "Airy sage mist background with forest green primaries, Playfair serif elegance, gentle organic float hovers, and pill-shaped nature tags.",
+                  "imageUrl": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_botanical-vedic-sage_2",
+                  "title": "shine computer — Small-Batch",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Vedic Sage studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_botanical-vedic-sage_3",
+                  "title": "shine computer — Sustainably Sourced",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "padding": "48px 24px",
+              "borderRadius": "20px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — shine computer",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — shine computer",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "64px 24px",
+              "headingColor": "#052E16",
+              "color": "#0F291E"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: 100% Botanical",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "slide-up",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: 100% Botanical",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "100% Botanical",
+                          "icon": "workspace_premium",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "100% Botanical",
+                        "props": {
+                          "title": "100% Botanical",
+                          "description": "Every piece in shine computer carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "100% Botanical",
+                          "subheadline": "Every piece in shine computer carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in shine computer carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#15803D",
+                          "btnTextColor": "#FFFFFF"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Small-Batch",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Small-Batch",
+                          "icon": "local_shipping",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#15803D"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "slide-up",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Sustainably Sourced",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Sustainably Sourced",
+                          "icon": "favorite",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#15803D"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by shine computer",
+              "layout": "cards-overlay",
+              "cardStyle": "minimal",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by shine computer",
+                  "badge": "100% Botanical",
+                  "imageUrl": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Small-Batch",
+                  "imageUrl": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Sustainably Sourced",
+                  "imageUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "56px 24px",
+              "cardBgColor": "#FFFFFF",
+              "cardBorderColor": "#D1E5D8",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_grid",
+            "type": "product-grid",
+            "name": "Featured Masterpieces & Releases",
+            "props": {
+              "title": "Featured Masterpieces & Releases",
+              "subtitle": "Live inventory synchronized in real time with shine computer",
+              "cardStyle": "minimal",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Featured Masterpieces & Releases",
+              "subheadline": "Live inventory synchronized in real time with shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#FFFFFF",
+              "cardBorderColor": "#D1E5D8",
+              "cardColor": "#0F291E",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — shine computer",
+              "content": "Every release from shine computer balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Small-Batch",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — shine computer",
+              "backgroundUrl": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "64px 24px",
+              "cardRadius": "20px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at shine computer",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "padding": "64px 24px",
+              "cardBgColor": "#F3F8F4",
+              "cardBorderColor": "#D1E5D8",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_newsletter",
+            "type": "newsletter",
+            "name": "VIP Insider Newsletter",
+            "props": {
+              "title": "Join the shine computer Collector List",
+              "subtitle": "Receive early access to seasonal launches, promo code PURE10, and restock notifications.",
+              "placeholder": "Enter your email address...",
+              "buttonText": "Subscribe",
+              "headline": "Join the shine computer Collector List",
+              "subheadline": "Receive early access to seasonal launches, promo code PURE10, and restock notifications."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "padding": "56px 24px",
+              "borderRadius": "20px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Shop Catalog | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Shop All Products | shine computer",
+          "description": "Browse full catalog at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_shop_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by shine computer",
+              "layout": "cards-overlay",
+              "cardStyle": "minimal",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by shine computer",
+                  "badge": "100% Botanical",
+                  "imageUrl": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Small-Batch",
+                  "imageUrl": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Sustainably Sourced",
+                  "imageUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "56px 24px",
+              "cardBgColor": "#FFFFFF",
+              "cardBorderColor": "#D1E5D8",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_grid",
+            "type": "product-grid",
+            "name": "All Releases by shine computer",
+            "props": {
+              "title": "All Releases by shine computer",
+              "subtitle": "Live inventory synchronized in real time with shine computer",
+              "cardStyle": "minimal",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "All Releases by shine computer",
+              "subheadline": "Live inventory synchronized in real time with shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#FFFFFF",
+              "cardBorderColor": "#D1E5D8",
+              "cardColor": "#0F291E",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Vedic Sage Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "dots",
+              "slides": [
+                {
+                  "id": "slide_botanical-vedic-sage_1",
+                  "title": "shine computer — 100% Botanical",
+                  "subtitle": "Airy sage mist background with forest green primaries, Playfair serif elegance, gentle organic float hovers, and pill-shaped nature tags.",
+                  "imageUrl": "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_botanical-vedic-sage_2",
+                  "title": "shine computer — Small-Batch",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Vedic Sage studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_botanical-vedic-sage_3",
+                  "title": "shine computer — Sustainably Sourced",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "padding": "48px 24px",
+              "borderRadius": "20px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_wishlist",
+        "name": "Wishlist",
+        "path": "/wishlist",
+        "title": "Saved Wishlist | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Saved Wishlist | shine computer",
+          "description": "Your saved favorites at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_wishlist_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_portal",
+            "type": "user-account",
+            "name": "Saved Wishlist Portal",
+            "props": {
+              "title": "Your Saved Wishlist",
+              "initialTab": "wishlist",
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "Your Saved Wishlist"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_recs",
+            "type": "product-grid",
+            "name": "Recommended Creations For You",
+            "props": {
+              "title": "Recommended Creations For You",
+              "subtitle": "Live inventory synchronized in real time with shine computer",
+              "cardStyle": "minimal",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Recommended Creations For You",
+              "subheadline": "Live inventory synchronized in real time with shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#FFFFFF",
+              "cardBorderColor": "#D1E5D8",
+              "cardColor": "#0F291E",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Detail",
+        "path": "/product/:id",
+        "title": "Product Specifications | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Product Detail | shine computer",
+          "description": "Specifications and gallery at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_product_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_detail",
+            "type": "product-detail",
+            "name": "Interactive Product Gallery & Specs",
+            "props": {
+              "zoomEnabled": true,
+              "zoomMode": "hover-magnifier",
+              "zoomRatio": "2.0x",
+              "thumbnailLayout": "bottom-carousel"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "dataBinding": {
+              "source": "products"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_faq",
+            "type": "faq",
+            "name": "Shipping & Warranty FAQ",
+            "props": {
+              "title": "Dispatch & Protection FAQ",
+              "headline": "Dispatch & Protection FAQ"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Shopping Bag | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Cart | shine computer",
+          "description": "Review your shopping bag at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_cart_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_summary",
+            "type": "cart-summary",
+            "name": "Shopping Bag Summary",
+            "props": {
+              "title": "Your Shopping Bag",
+              "headline": "Your Shopping Bag"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_policy",
+            "type": "policy-block",
+            "name": "Insured Transit & Return Policy",
+            "props": {
+              "policyType": "shipping"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Secure Checkout | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Checkout | shine computer",
+          "description": "Complete your order safely at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Express Checkout Portal",
+            "props": {
+              "title": "Secure Order Checkout",
+              "headline": "Secure Order Checkout"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Buyer Protection & Privacy",
+            "props": {
+              "policyType": "privacy"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account",
+        "path": "/account",
+        "title": "Customer Account | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "My Account | shine computer",
+          "description": "Orders, wallet, wishlist & addresses at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_account_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Dashboard",
+            "props": {
+              "title": "My Customer Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Customer Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Sign In",
+        "path": "/login",
+        "title": "Sign In | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In | shine computer",
+          "description": "Customer sign in portal at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_login_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Customer Sign In Experience",
+            "props": {
+              "title": "Sign In to shine computer",
+              "initialAuthMode": "signin",
+              "headline": "Sign In to shine computer"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Register",
+        "path": "/register",
+        "title": "Create Account | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account | shine computer",
+          "description": "Join shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_register_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Customer Registration Experience",
+            "props": {
+              "title": "Create Your shine computer Account",
+              "initialAuthMode": "register",
+              "headline": "Create Your shine computer Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About",
+        "path": "/about",
+        "title": "Our Story | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Story | shine computer",
+          "description": "Craft heritage and mission of shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_about_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Vedic Sage Hero Showcase",
+            "props": {
+              "headline": "shine computer — Pure Botanical Rituals",
+              "subheadline": "Mindfully formulated botanicals, earth-grown formulations, and sustainable daily essentials from shine computer.",
+              "badgeText": "100% Botanical",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 48,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "shine computer — Pure Botanical Rituals",
+              "subtitle": "Mindfully formulated botanicals, earth-grown formulations, and sustainable daily essentials from shine computer.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "20px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — shine computer",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — shine computer",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "64px 24px",
+              "headingColor": "#052E16",
+              "color": "#0F291E"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: 100% Botanical",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "slide-up",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: 100% Botanical",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "100% Botanical",
+                          "icon": "workspace_premium",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "100% Botanical",
+                        "props": {
+                          "title": "100% Botanical",
+                          "description": "Every piece in shine computer carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "100% Botanical",
+                          "subheadline": "Every piece in shine computer carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in shine computer carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#15803D",
+                          "btnTextColor": "#FFFFFF"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Small-Batch",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Small-Batch",
+                          "icon": "local_shipping",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#15803D"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#FFFFFF",
+                      "cardBgColor": "#FFFFFF",
+                      "borderColor": "#D1E5D8",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "20px",
+                      "boxShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 18px 32px -10px rgba(21, 128, 61, 0.22)"
+                    },
+                    "animation": "slide-up",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Sustainably Sourced",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Sustainably Sourced",
+                          "icon": "favorite",
+                          "variant": "emerald",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(15,23,42,0.06)",
+                          "badgeColor": "#15803D",
+                          "badgeBorderColor": "#15803D"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#15803D",
+                          "headingColor": "#052E16",
+                          "textColor": "#4D6B5E",
+                          "color": "#0F291E"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#15803D"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — shine computer",
+              "content": "Every release from shine computer balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Small-Batch",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — shine computer",
+              "backgroundUrl": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#F3F8F4",
+              "padding": "64px 24px",
+              "cardRadius": "20px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at shine computer",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at shine computer"
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "padding": "64px 24px",
+              "cardBgColor": "#F3F8F4",
+              "cardBorderColor": "#D1E5D8",
+              "cardRadius": "20px",
+              "cardShadow": "0 12px 28px -10px rgba(21, 128, 61, 0.12)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Concierge | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ | shine computer",
+          "description": "Answers to frequent questions at shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Interactive FAQ Center",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "headline": "Frequently Asked Questions"
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Contact Us | shine computer",
+        "layout": "default",
+        "seo": {
+          "title": "Contact | shine computer",
+          "description": "Get in touch with shine computer."
+        },
+        "sections": [
+          {
+            "id": "sec_contact_announcement",
+            "type": "announcement-bar",
+            "name": "Vedic Sage Announcement Ticker",
+            "props": {
+              "message": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+              "badgeText": "Organic Float",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_botanical-vedic-sage",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "🌿 Clean Botanicals Promise — Free Eco Delivery Over ₹999 at shine computer | Code: PURE10",
+                  "promoCode": "PURE10",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_botanical-vedic-sage",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "100% Botanical"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#15803D",
+              "color": "#FFFFFF",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_header",
+            "type": "header",
+            "name": "Vedic Sage Navigation Header",
+            "props": {
+              "logoText": "shine computer",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "bounce",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#FFFFFF",
+              "dropdownTextColor": "#0F291E",
+              "drawerBgColor": "#FFFFFF",
+              "drawerTextColor": "#0F291E"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_form",
+            "type": "contact-form",
+            "name": "Customer Concierge Form",
+            "props": {
+              "title": "Reach shine computer Concierge",
+              "subtitle": "Live response from our dedicated support studio.",
+              "headline": "Reach shine computer Concierge",
+              "subheadline": "Live response from our dedicated support studio."
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_footer",
+            "type": "footer",
+            "name": "Vedic Sage Storefront Footer",
+            "props": {
+              "brandName": "shine computer",
+              "logoUrl": "",
+              "col1Heading": "shine computer",
+              "contactEmail": "s@gmail.com",
+              "contactPhone": "+91 1234567890",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 shine computer. Powered by Vedic Sage Theme."
+            },
+            "styles": {
+              "backgroundColor": "#FFFFFF",
+              "color": "#0F291E",
+              "headingColor": "#052E16",
+              "footerLinkColor": "#4D6B5E",
+              "borderWidth": "1px",
+              "borderColor": "#D1E5D8",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "slide-up",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "enabled": true,
+        "endpoint": "/api/data/products"
+      },
+      "inventory": {
+        "enabled": true,
+        "endpoint": "/api/data/inventory"
+      },
+      "orders": {
+        "enabled": true,
+        "endpoint": "/api/data/orders"
+      },
+      "logistics": {
+        "enabled": true,
+        "endpoint": "/api/data/logistics"
+      },
+      "settings": {
+        "enabled": true,
+        "endpoint": "/api/data/settings"
+      }
+    }
+  },
+  "dataSourceMode": "live",
+  "version": 7,
+  "lastEditedAt": "2026-12-12T09:56:18.324Z"
+}

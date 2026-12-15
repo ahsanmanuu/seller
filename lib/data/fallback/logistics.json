@@ -1,0 +1,42 @@
+[
+  {
+    "id": "log_bluedart_air",
+    "name": "BlueDart Express Air",
+    "cost": 12000,
+    "estimatedDays": "2-3 business days",
+    "freeAbove": 199900,
+    "zones": "[\"Metros\",\"Tier 1 Hubs\",\"North India\",\"South India\",\"West India\"]",
+    "codAvailable": true,
+    "pickupAvailable": true,
+    "active": true,
+    "createdAt": "2026-11-06T00:00:00.000Z",
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "log_delhivery_surface",
+    "name": "Delhivery Surface Express",
+    "cost": 8000,
+    "estimatedDays": "4-6 business days",
+    "freeAbove": 149900,
+    "zones": "[\"Pan-India All Serviceable Pincodes\"]",
+    "codAvailable": true,
+    "pickupAvailable": false,
+    "active": true,
+    "createdAt": "2026-11-06T00:00:00.000Z",
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  },
+  {
+    "id": "log_dtdc_priority",
+    "name": "DTDC Prime Regional",
+    "cost": 6500,
+    "estimatedDays": "3-5 business days",
+    "freeAbove": 99900,
+    "zones": "[\"Rajasthan\",\"Delhi NCR\",\"Gujarat\",\"Haryana\"]",
+    "codAvailable": false,
+    "pickupAvailable": true,
+    "active": true,
+    "createdAt": "2026-11-06T00:00:00.000Z",
+    "updatedAt": "2026-11-06T00:00:00.000Z"
+  }
+]
+

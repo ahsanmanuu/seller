@@ -1,0 +1,16 @@
+{
+  "id": "settings_artisan_01",
+  "storeName": "ArtisanCrafts by Priya",
+  "logoUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=200",
+  "faviconUrl": "/favicon.ico",
+  "currency": "INR",
+  "locale": "en-IN",
+  "email": "concierge@artisancrafts.in",
+  "phone": "+91 98765 43210",
+  "address": "42 Hawa Mahal Road, Badi Chaupar, Jaipur, Rajasthan 302002, India",
+  "socialLinks": "{\"instagram\":\"https://instagram.com/artisancrafts_jaipur\",\"twitter\":\"https://x.com/artisancrafts\",\"facebook\":\"https://facebook.com/artisancrafts\"}",
+  "paymentMethods": "[\"UPI\",\"RuPay\",\"Visa\",\"Mastercard\",\"NetBanking\",\"Cash on Delivery\"]",
+  "policies": "{\"shipping\":\"Orders dispatched within 24 hours via express air delivery. Free express shipping on orders above ₹1,999.\",\"returns\":\"Hassle-free 7-day returns for defective or damaged handcrafted pieces with instant replacement.\",\"privacy\":\"We strictly protect your personal information with 256-bit AES encryption and never sell your data.\"}",
+  "updatedAt": "2026-11-06T00:00:00.000Z"
+}
+

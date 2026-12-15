@@ -1,0 +1,3741 @@
+{
+  "storeId": "launch-verify-1796816016814",
+  "storeName": "Launch Verify 1796816016814",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "Launch Verify 1796816016814",
+      "slug": "launch-verify-1796816016814",
+      "description": "Launch Verify 1796816016814 — Curated Electronics, Computers & Mobile Accessories storefront.",
+      "category": "Electronics, Computers & Mobile Accessories",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "launch_verify_1796816016814@example.com",
+      "contactPhone": "+91 9816016814",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts_jaipur",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      },
+      "id": "launch-verify-1796816016814"
+    },
+    "theme": {
+      "preset": "royal-jaipur",
+      "mode": "dark",
+      "colors": {
+        "primary": "#10B981",
+        "secondary": "#F59E0B",
+        "background": "#090D16",
+        "surface": "#0F172A",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "border": "#1E293B",
+        "accent": "#8B5CF6",
+        "headingColor": "#FFFFFF",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "typography": {
+        "fontHeading": "'Cinzel', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "lineHeightBase": "1.6",
+        "fontScale": "1.25"
+      },
+      "layout": {
+        "maxWidth": "1320px",
+        "borderRadius": "14px",
+        "spacingScale": "comfortable",
+        "sectionPadding": "64px 24px",
+        "containerPadding": "24px",
+        "gridGap": "20px",
+        "buttonRadius": "10px",
+        "cardRadius": "14px",
+        "badgeRadius": "6px",
+        "imageRadius": "10px",
+        "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+        "buttonShadow": "0 8px 24px rgba(6, 182, 212, 0.35)",
+        "galleryZoomEnabled": true,
+        "galleryZoomMode": "hover-magnifier",
+        "galleryZoomRatio": "2.5x",
+        "galleryLayout": "grid",
+        "galleryScrollStyle": "smooth-arrows"
+      },
+      "anatomyDefaults": {
+        "header": {
+          "sticky": true,
+          "showSearch": true,
+          "showCart": true,
+          "layout": "center"
+        },
+        "footer": {
+          "layout": "4-column",
+          "showSocial": true,
+          "showNewsletter": true
+        },
+        "productCard": {
+          "cardRadius": "14px",
+          "cardShadow": "0 16px 32px rgba(2,6,23,0.65)",
+          "showBadge": true,
+          "showRating": true
+        },
+        "productDetail": {
+          "zoomEnabled": true,
+          "zoomMode": "hover-magnifier",
+          "zoomRatio": "2.5x",
+          "thumbnailLayout": "grid"
+        },
+        "button": {
+          "buttonRadius": "10px",
+          "buttonShadow": "0 8px 24px rgba(6,182,212,0.35)",
+          "fontWeight": "700"
+        },
+        "badge": {
+          "badgeRadius": "6px",
+          "textTransform": "uppercase"
+        },
+        "card": {
+          "borderRadius": "14px",
+          "shadow": "0 16px 32px rgba(2,6,23,0.65)",
+          "borderColor": "#1E293B"
+        },
+        "sectionSpacing": "comfortable",
+        "containerBehavior": "contained"
+      },
+      "effects": {
+        "themeEffectPreset": "kinetic-pulse",
+        "heroEffect": "neon-grid",
+        "cardHoverEffect": "scale",
+        "badgeEffect": "pulse",
+        "navAnimation": "hover-lift",
+        "dropdownAnimation": "scale",
+        "sectionEntrance": "zoom-in",
+        "glassmorphism": true,
+        "ambientGlowColor": "rgba(6, 182, 212, 0.42)"
+      }
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "Launch Verify 1796816016814 | Cyber Kinetic",
+        "layout": "default",
+        "seo": {
+          "title": "Launch Verify 1796816016814 — Cyber Kinetic Storefront",
+          "description": "Engineered performance essentials, cybernetic gear, and limited-drop editions shipped nationwide by Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_home_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Cyber Kinetic Hero Showcase",
+            "props": {
+              "headline": "Launch Verify 1796816016814 — Precision Hardware Drops",
+              "subheadline": "Engineered performance essentials, cybernetic gear, and limited-drop editions shipped nationwide by Launch Verify 1796816016814.",
+              "badgeText": "Pro Spec",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Launch Verify 1796816016814 — Precision Hardware Drops",
+              "subtitle": "Engineered performance essentials, cybernetic gear, and limited-drop editions shipped nationwide by Launch Verify 1796816016814.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "14px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Cyber Kinetic Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "zoom",
+              "arrowsShape": "rounded-xl",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_cyber-kinetic-neon_1",
+                  "title": "Launch Verify 1796816016814 — Pro Spec",
+                  "subtitle": "High-contrast OLED charcoal canvas lit by electric cyan & neon violet rings, zoom-focus hero sliders, pulsing offer tags, and kinetic card hover depth.",
+                  "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_cyber-kinetic-neon_2",
+                  "title": "Launch Verify 1796816016814 — Next-Gen Drop",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Cyber Kinetic studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_cyber-kinetic-neon_3",
+                  "title": "Launch Verify 1796816016814 — Zero Latency",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F1629",
+              "padding": "48px 24px",
+              "borderRadius": "14px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Launch Verify 1796816016814",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1320px",
+              "headline": "Signature Highlights — Launch Verify 1796816016814",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "64px 24px",
+              "headingColor": "#FFFFFF",
+              "color": "#F8FAFC"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "20px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "20px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Pro Spec",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "zoom-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Pro Spec",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Pro Spec",
+                          "icon": "workspace_premium",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Pro Spec",
+                        "props": {
+                          "title": "Pro Spec",
+                          "description": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Pro Spec",
+                          "subheadline": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "#06B6D4",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Next-Gen Drop",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Next-Gen Drop",
+                          "icon": "local_shipping",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#06B6D4"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "zoom-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Zero Latency",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Zero Latency",
+                          "icon": "favorite",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#06B6D4"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Launch Verify 1796816016814",
+              "layout": "cards-overlay",
+              "cardStyle": "elevated",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by Launch Verify 1796816016814",
+                  "badge": "Pro Spec",
+                  "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Next-Gen Drop",
+                  "imageUrl": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Zero Latency",
+                  "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "56px 24px",
+              "cardBgColor": "#0F1629",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03",
+              "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_grid",
+            "type": "product-grid",
+            "name": "Featured Masterpieces & Releases",
+            "props": {
+              "title": "Featured Masterpieces & Releases",
+              "subtitle": "Live inventory synchronized in real time with Launch Verify 1796816016814",
+              "cardStyle": "elevated",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Featured Masterpieces & Releases",
+              "subheadline": "Live inventory synchronized in real time with Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "56px 24px",
+              "gap": "20px",
+              "cardBgColor": "#0F1629",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03",
+              "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Launch Verify 1796816016814",
+              "content": "Every release from Launch Verify 1796816016814 balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Next-Gen Drop",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Launch Verify 1796816016814",
+              "backgroundUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "64px 24px",
+              "cardRadius": "14px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Launch Verify 1796816016814",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#0F1629",
+              "padding": "64px 24px",
+              "cardBgColor": "#06080F",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_newsletter",
+            "type": "newsletter",
+            "name": "VIP Insider Newsletter",
+            "props": {
+              "title": "Join the Launch Verify 1796816016814 Collector List",
+              "subtitle": "Receive early access to seasonal launches, promo code KINETIC20, and restock notifications.",
+              "placeholder": "Enter your email address...",
+              "buttonText": "Subscribe",
+              "headline": "Join the Launch Verify 1796816016814 Collector List",
+              "subheadline": "Receive early access to seasonal launches, promo code KINETIC20, and restock notifications."
+            },
+            "styles": {
+              "backgroundColor": "#0F1629",
+              "padding": "56px 24px",
+              "borderRadius": "14px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Shop Catalog | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Shop All Products | Launch Verify 1796816016814",
+          "description": "Browse full catalog at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_shop_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Launch Verify 1796816016814",
+              "layout": "cards-overlay",
+              "cardStyle": "elevated",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by Launch Verify 1796816016814",
+                  "badge": "Pro Spec",
+                  "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Next-Gen Drop",
+                  "imageUrl": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Zero Latency",
+                  "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "56px 24px",
+              "cardBgColor": "#0F1629",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03",
+              "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_grid",
+            "type": "product-grid",
+            "name": "All Releases by Launch Verify 1796816016814",
+            "props": {
+              "title": "All Releases by Launch Verify 1796816016814",
+              "subtitle": "Live inventory synchronized in real time with Launch Verify 1796816016814",
+              "cardStyle": "elevated",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "All Releases by Launch Verify 1796816016814",
+              "subheadline": "Live inventory synchronized in real time with Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "56px 24px",
+              "gap": "20px",
+              "cardBgColor": "#0F1629",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03",
+              "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Cyber Kinetic Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "zoom",
+              "arrowsShape": "rounded-xl",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_cyber-kinetic-neon_1",
+                  "title": "Launch Verify 1796816016814 — Pro Spec",
+                  "subtitle": "High-contrast OLED charcoal canvas lit by electric cyan & neon violet rings, zoom-focus hero sliders, pulsing offer tags, and kinetic card hover depth.",
+                  "imageUrl": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_cyber-kinetic-neon_2",
+                  "title": "Launch Verify 1796816016814 — Next-Gen Drop",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Cyber Kinetic studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_cyber-kinetic-neon_3",
+                  "title": "Launch Verify 1796816016814 — Zero Latency",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F1629",
+              "padding": "48px 24px",
+              "borderRadius": "14px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_wishlist",
+        "name": "Wishlist",
+        "path": "/wishlist",
+        "title": "Saved Wishlist | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Saved Wishlist | Launch Verify 1796816016814",
+          "description": "Your saved favorites at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_wishlist_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_portal",
+            "type": "user-account",
+            "name": "Saved Wishlist Portal",
+            "props": {
+              "title": "Your Saved Wishlist",
+              "initialTab": "wishlist",
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "Your Saved Wishlist"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_recs",
+            "type": "product-grid",
+            "name": "Recommended Creations For You",
+            "props": {
+              "title": "Recommended Creations For You",
+              "subtitle": "Live inventory synchronized in real time with Launch Verify 1796816016814",
+              "cardStyle": "elevated",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Recommended Creations For You",
+              "subheadline": "Live inventory synchronized in real time with Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "56px 24px",
+              "gap": "20px",
+              "cardBgColor": "#0F1629",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03",
+              "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Detail",
+        "path": "/product/:id",
+        "title": "Product Specifications | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Product Detail | Launch Verify 1796816016814",
+          "description": "Specifications and gallery at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_product_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_detail",
+            "type": "product-detail",
+            "name": "Interactive Product Gallery & Specs",
+            "props": {
+              "zoomEnabled": true,
+              "zoomMode": "hover-magnifier",
+              "zoomRatio": "2.5x",
+              "thumbnailLayout": "grid"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "dataBinding": {
+              "source": "products"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_faq",
+            "type": "faq",
+            "name": "Shipping & Warranty FAQ",
+            "props": {
+              "title": "Dispatch & Protection FAQ",
+              "headline": "Dispatch & Protection FAQ"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Shopping Bag | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Cart | Launch Verify 1796816016814",
+          "description": "Review your shopping bag at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_cart_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_summary",
+            "type": "cart-summary",
+            "name": "Shopping Bag Summary",
+            "props": {
+              "title": "Your Shopping Bag",
+              "headline": "Your Shopping Bag"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_policy",
+            "type": "policy-block",
+            "name": "Insured Transit & Return Policy",
+            "props": {
+              "policyType": "shipping"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Secure Checkout | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Checkout | Launch Verify 1796816016814",
+          "description": "Complete your order safely at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Express Checkout Portal",
+            "props": {
+              "title": "Secure Order Checkout",
+              "headline": "Secure Order Checkout"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Buyer Protection & Privacy",
+            "props": {
+              "policyType": "privacy"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account",
+        "path": "/account",
+        "title": "Customer Account | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "My Account | Launch Verify 1796816016814",
+          "description": "Orders, wallet, wishlist & addresses at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_account_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Dashboard",
+            "props": {
+              "title": "My Customer Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Customer Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Sign In",
+        "path": "/login",
+        "title": "Sign In | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In | Launch Verify 1796816016814",
+          "description": "Customer sign in portal at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_login_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Customer Sign In Experience",
+            "props": {
+              "title": "Sign In to Launch Verify 1796816016814",
+              "initialAuthMode": "signin",
+              "headline": "Sign In to Launch Verify 1796816016814"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Register",
+        "path": "/register",
+        "title": "Create Account | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account | Launch Verify 1796816016814",
+          "description": "Join Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_register_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Customer Registration Experience",
+            "props": {
+              "title": "Create Your Launch Verify 1796816016814 Account",
+              "initialAuthMode": "register",
+              "headline": "Create Your Launch Verify 1796816016814 Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About",
+        "path": "/about",
+        "title": "Our Story | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Story | Launch Verify 1796816016814",
+          "description": "Craft heritage and mission of Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_about_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Cyber Kinetic Hero Showcase",
+            "props": {
+              "headline": "Launch Verify 1796816016814 — Precision Hardware Drops",
+              "subheadline": "Engineered performance essentials, cybernetic gear, and limited-drop editions shipped nationwide by Launch Verify 1796816016814.",
+              "badgeText": "Pro Spec",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Launch Verify 1796816016814 — Precision Hardware Drops",
+              "subtitle": "Engineered performance essentials, cybernetic gear, and limited-drop editions shipped nationwide by Launch Verify 1796816016814.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "14px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Launch Verify 1796816016814",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1320px",
+              "headline": "Signature Highlights — Launch Verify 1796816016814",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "64px 24px",
+              "headingColor": "#FFFFFF",
+              "color": "#F8FAFC"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "20px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "20px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Pro Spec",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "zoom-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Pro Spec",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Pro Spec",
+                          "icon": "workspace_premium",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Pro Spec",
+                        "props": {
+                          "title": "Pro Spec",
+                          "description": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Pro Spec",
+                          "subheadline": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Launch Verify 1796816016814 carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "#06B6D4",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Next-Gen Drop",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Next-Gen Drop",
+                          "icon": "local_shipping",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#06B6D4"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#0F1629",
+                      "cardBgColor": "#0F1629",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "14px",
+                      "boxShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+                      "padding": "24px",
+                      "hoverScale": "1.03",
+                      "hoverBoxShadow": "0 0 28px rgba(6, 182, 212, 0.38)"
+                    },
+                    "animation": "zoom-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Zero Latency",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Zero Latency",
+                          "icon": "favorite",
+                          "variant": "cyan",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "6px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#06B6D4",
+                          "badgeBorderColor": "#06B6D4"
+                        },
+                        "animation": "pulse",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#06B6D4",
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "10px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#06B6D4"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Launch Verify 1796816016814",
+              "content": "Every release from Launch Verify 1796816016814 balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Next-Gen Drop",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Launch Verify 1796816016814",
+              "backgroundUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#06080F",
+              "padding": "64px 24px",
+              "cardRadius": "14px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Launch Verify 1796816016814",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Launch Verify 1796816016814"
+            },
+            "styles": {
+              "backgroundColor": "#0F1629",
+              "padding": "64px 24px",
+              "cardBgColor": "#06080F",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "14px",
+              "cardShadow": "0 16px 32px rgba(2, 6, 23, 0.7)",
+              "hoverScale": "1.03"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Concierge | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ | Launch Verify 1796816016814",
+          "description": "Answers to frequent questions at Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Interactive FAQ Center",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "headline": "Frequently Asked Questions"
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Contact Us | Launch Verify 1796816016814",
+        "layout": "default",
+        "seo": {
+          "title": "Contact | Launch Verify 1796816016814",
+          "description": "Get in touch with Launch Verify 1796816016814."
+        },
+        "sections": [
+          {
+            "id": "sec_contact_announcement",
+            "type": "announcement-bar",
+            "name": "Cyber Kinetic Announcement Ticker",
+            "props": {
+              "message": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+              "badgeText": "Kinetic Pulse",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_cyber-kinetic-neon",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "⚡ FLASH DROP ACTIVE at Launch Verify 1796816016814 — Use Code KINETIC20 for Instant Dispatch Perks",
+                  "promoCode": "KINETIC20",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_cyber-kinetic-neon",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Pro Spec"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#06B6D4",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_header",
+            "type": "header",
+            "name": "Cyber Kinetic Navigation Header",
+            "props": {
+              "logoText": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-lift",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "scale",
+              "dropdownBgColor": "#0F1629",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#0F1629",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_form",
+            "type": "contact-form",
+            "name": "Customer Concierge Form",
+            "props": {
+              "title": "Reach Launch Verify 1796816016814 Concierge",
+              "subtitle": "Live response from our dedicated support studio.",
+              "headline": "Reach Launch Verify 1796816016814 Concierge",
+              "subheadline": "Live response from our dedicated support studio."
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_footer",
+            "type": "footer",
+            "name": "Cyber Kinetic Storefront Footer",
+            "props": {
+              "brandName": "Launch Verify 1796816016814",
+              "logoUrl": "",
+              "col1Heading": "Launch Verify 1796816016814",
+              "contactEmail": "launch_verify_1796816016814@example.com",
+              "contactPhone": "+91 9816016814",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Launch Verify 1796816016814. Powered by Cyber Kinetic Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFFFF",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "zoom-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "enabled": true,
+        "endpoint": "/api/data/products"
+      },
+      "inventory": {
+        "enabled": true,
+        "endpoint": "/api/data/inventory"
+      },
+      "orders": {
+        "enabled": true,
+        "endpoint": "/api/data/orders"
+      },
+      "logistics": {
+        "enabled": true,
+        "endpoint": "/api/data/logistics"
+      },
+      "settings": {
+        "enabled": true,
+        "endpoint": "/api/data/settings"
+      }
+    }
+  },
+  "dataSourceMode": "live",
+  "version": 3,
+  "lastEditedAt": "2026-12-09T11:33:38.357Z"
+}

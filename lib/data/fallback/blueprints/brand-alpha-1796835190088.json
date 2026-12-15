@@ -1,0 +1,3741 @@
+{
+  "storeId": "brand-alpha-1796835190088",
+  "storeName": "Brand Alpha 1796835190088",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "Brand Alpha 1796835190088",
+      "slug": "brand-alpha-1796835190088",
+      "description": "Brand Alpha 1796835190088 — Curated Handloom, Heritage Art & GI Crafts storefront.",
+      "category": "Handloom, Heritage Art & GI Crafts",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+      "contactPhone": "+91 98765 43210",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts_jaipur",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      },
+      "id": "brand-alpha-1796835190088"
+    },
+    "theme": {
+      "preset": "sovereign-obsidian-gold",
+      "mode": "dark",
+      "colors": {
+        "primary": "#D4AF37",
+        "secondary": "#10B981",
+        "background": "#080B14",
+        "surface": "#101726",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "border": "#1E293B",
+        "accent": "#F59E0B",
+        "headingColor": "#FFFBEB",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "typography": {
+        "fontHeading": "'Cinzel', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "lineHeightBase": "1.6",
+        "fontScale": "1.25"
+      },
+      "layout": {
+        "maxWidth": "1280px",
+        "borderRadius": "16px",
+        "spacingScale": "spacious",
+        "sectionPadding": "72px 24px",
+        "containerPadding": "24px",
+        "gridGap": "24px",
+        "buttonRadius": "9999px",
+        "cardRadius": "16px",
+        "badgeRadius": "9999px",
+        "imageRadius": "12px",
+        "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+        "buttonShadow": "0 10px 25px rgba(212, 175, 55, 0.28)",
+        "galleryZoomEnabled": true,
+        "galleryZoomMode": "hover-magnifier",
+        "galleryZoomRatio": "2.2x",
+        "galleryLayout": "bottom-carousel",
+        "galleryScrollStyle": "smooth-arrows"
+      },
+      "anatomyDefaults": {
+        "header": {
+          "sticky": true,
+          "showSearch": true,
+          "showCart": true,
+          "layout": "center"
+        },
+        "footer": {
+          "layout": "4-column",
+          "showSocial": true,
+          "showNewsletter": true
+        },
+        "productCard": {
+          "cardRadius": "16px",
+          "cardShadow": "0 16px 36px rgba(0,0,0,0.45)",
+          "showBadge": true,
+          "showRating": true
+        },
+        "productDetail": {
+          "zoomEnabled": true,
+          "zoomMode": "hover-magnifier",
+          "zoomRatio": "2.2x",
+          "thumbnailLayout": "bottom-carousel"
+        },
+        "button": {
+          "buttonRadius": "9999px",
+          "buttonShadow": "0 10px 25px rgba(212,175,55,0.28)",
+          "fontWeight": "700"
+        },
+        "badge": {
+          "badgeRadius": "9999px",
+          "textTransform": "uppercase"
+        },
+        "card": {
+          "borderRadius": "16px",
+          "shadow": "0 16px 36px rgba(0,0,0,0.45)",
+          "borderColor": "#27324A"
+        },
+        "sectionSpacing": "spacious",
+        "containerBehavior": "contained"
+      },
+      "effects": {
+        "themeEffectPreset": "luxe-shimmer",
+        "heroEffect": "ambient-glow",
+        "cardHoverEffect": "glow",
+        "badgeEffect": "shimmer",
+        "navAnimation": "hover-glow",
+        "dropdownAnimation": "fade-down",
+        "sectionEntrance": "fade-in",
+        "glassmorphism": true,
+        "ambientGlowColor": "rgba(212, 175, 55, 0.35)"
+      }
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "Brand Alpha 1796835190088 | Obsidian Gold",
+        "layout": "default",
+        "seo": {
+          "title": "Brand Alpha 1796835190088 — Obsidian Gold Storefront",
+          "description": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_home_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Obsidian Gold Hero Showcase",
+            "props": {
+              "headline": "Brand Alpha 1796835190088: Crafted for Vendora Living",
+              "subheadline": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Brand Alpha 1796835190088.",
+              "badgeText": "Obsidian Reserve",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Brand Alpha 1796835190088: Crafted for Vendora Living",
+              "subtitle": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Brand Alpha 1796835190088.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "16px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Obsidian Gold Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_sovereign-obsidian-gold_1",
+                  "title": "Brand Alpha 1796835190088 — Obsidian Reserve",
+                  "subtitle": "Deep obsidian canvas paired with imperial gold shimmer badges, translucent frosted headers, smooth fade transitions, and glowing depth cards.",
+                  "imageUrl": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_sovereign-obsidian-gold_2",
+                  "title": "Brand Alpha 1796835190088 — Insured Priority",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Obsidian Gold studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_sovereign-obsidian-gold_3",
+                  "title": "Brand Alpha 1796835190088 — Signature Edition",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#101726",
+              "padding": "48px 24px",
+              "borderRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Brand Alpha 1796835190088",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — Brand Alpha 1796835190088",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "72px 24px",
+              "headingColor": "#FFFBEB",
+              "color": "#F8FAFC"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Obsidian Reserve",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Obsidian Reserve",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Obsidian Reserve",
+                          "icon": "workspace_premium",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Obsidian Reserve",
+                        "props": {
+                          "title": "Obsidian Reserve",
+                          "description": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Obsidian Reserve",
+                          "subheadline": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#D4AF37",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Insured Priority",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Insured Priority",
+                          "icon": "local_shipping",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Signature Edition",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Signature Edition",
+                          "icon": "favorite",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Brand Alpha 1796835190088",
+              "layout": "cards-overlay",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by Brand Alpha 1796835190088",
+                  "badge": "Obsidian Reserve",
+                  "imageUrl": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Insured Priority",
+                  "imageUrl": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Signature Edition",
+                  "imageUrl": "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "56px 24px",
+              "cardBgColor": "#101726",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_grid",
+            "type": "product-grid",
+            "name": "Featured Masterpieces & Releases",
+            "props": {
+              "title": "Featured Masterpieces & Releases",
+              "subtitle": "Live inventory synchronized in real time with Brand Alpha 1796835190088",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Featured Masterpieces & Releases",
+              "subheadline": "Live inventory synchronized in real time with Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#101726",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Brand Alpha 1796835190088",
+              "content": "Every release from Brand Alpha 1796835190088 balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Insured Priority",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Brand Alpha 1796835190088",
+              "backgroundUrl": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "64px 24px",
+              "cardRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Brand Alpha 1796835190088",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#101726",
+              "padding": "64px 24px",
+              "cardBgColor": "#080B14",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_newsletter",
+            "type": "newsletter",
+            "name": "VIP Insider Newsletter",
+            "props": {
+              "title": "Join the Brand Alpha 1796835190088 Collector List",
+              "subtitle": "Receive early access to seasonal launches, promo code SOVEREIGN15, and restock notifications.",
+              "placeholder": "Enter your email address...",
+              "buttonText": "Subscribe",
+              "headline": "Join the Brand Alpha 1796835190088 Collector List",
+              "subheadline": "Receive early access to seasonal launches, promo code SOVEREIGN15, and restock notifications."
+            },
+            "styles": {
+              "backgroundColor": "#101726",
+              "padding": "56px 24px",
+              "borderRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Shop Catalog | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Shop All Products | Brand Alpha 1796835190088",
+          "description": "Browse full catalog at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_shop_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_collections",
+            "type": "collection-list",
+            "name": "Curated Collection Cards",
+            "props": {
+              "title": "Explore Curated Collections",
+              "subtitle": "Browse signature categories designed by Brand Alpha 1796835190088",
+              "layout": "cards-overlay",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 3,
+              "showCountBadge": true,
+              "showDescription": true,
+              "useLiveCollections": true,
+              "collections": [
+                {
+                  "title": "Signature Releases",
+                  "subtitle": "Core releases crafted by Brand Alpha 1796835190088",
+                  "badge": "Obsidian Reserve",
+                  "imageUrl": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 12
+                },
+                {
+                  "title": "Collector Editions",
+                  "subtitle": "Small-batch seasonal highlights",
+                  "badge": "Insured Priority",
+                  "imageUrl": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 8
+                },
+                {
+                  "title": "Curated Studio Picks",
+                  "subtitle": "Verified quality & express shipping",
+                  "badge": "Signature Edition",
+                  "imageUrl": "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=80",
+                  "link": "/shop",
+                  "count": 10
+                }
+              ],
+              "headline": "Explore Curated Collections",
+              "subheadline": "Browse signature categories designed by Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "56px 24px",
+              "cardBgColor": "#101726",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "collections",
+              "limit": 6
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_grid",
+            "type": "product-grid",
+            "name": "All Releases by Brand Alpha 1796835190088",
+            "props": {
+              "title": "All Releases by Brand Alpha 1796835190088",
+              "subtitle": "Live inventory synchronized in real time with Brand Alpha 1796835190088",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "All Releases by Brand Alpha 1796835190088",
+              "subheadline": "Live inventory synchronized in real time with Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#101726",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_slider",
+            "type": "carousel",
+            "name": "Obsidian Gold Featured Lookbook Slider",
+            "props": {
+              "autoPlay": true,
+              "autoPlayInterval": 4500,
+              "showArrows": true,
+              "showDots": true,
+              "aspectRatio": "16:9",
+              "transitionEffect": "fade",
+              "arrowsShape": "rounded-full",
+              "dotsStyle": "bars",
+              "slides": [
+                {
+                  "id": "slide_sovereign-obsidian-gold_1",
+                  "title": "Brand Alpha 1796835190088 — Obsidian Reserve",
+                  "subtitle": "Deep obsidian canvas paired with imperial gold shimmer badges, translucent frosted headers, smooth fade transitions, and glowing depth cards.",
+                  "imageUrl": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_sovereign-obsidian-gold_2",
+                  "title": "Brand Alpha 1796835190088 — Insured Priority",
+                  "subtitle": "Handpicked seasonal arrivals curated in our Obsidian Gold studio.",
+                  "imageUrl": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Shop Now",
+                  "ctaLink": "/shop"
+                },
+                {
+                  "id": "slide_sovereign-obsidian-gold_3",
+                  "title": "Brand Alpha 1796835190088 — Signature Edition",
+                  "subtitle": "Save your favorites directly to Wishlist or unlock instant express checkout.",
+                  "imageUrl": "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=80",
+                  "mediaType": "image",
+                  "ctaText": "Open Wishlist",
+                  "ctaLink": "/wishlist"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#101726",
+              "padding": "48px 24px",
+              "borderRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_shop_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_wishlist",
+        "name": "Wishlist",
+        "path": "/wishlist",
+        "title": "Saved Wishlist | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Saved Wishlist | Brand Alpha 1796835190088",
+          "description": "Your saved favorites at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_wishlist_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_portal",
+            "type": "user-account",
+            "name": "Saved Wishlist Portal",
+            "props": {
+              "title": "Your Saved Wishlist",
+              "initialTab": "wishlist",
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "Your Saved Wishlist"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_recs",
+            "type": "product-grid",
+            "name": "Recommended Creations For You",
+            "props": {
+              "title": "Recommended Creations For You",
+              "subtitle": "Live inventory synchronized in real time with Brand Alpha 1796835190088",
+              "cardStyle": "glassmorphism",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "showBadge": true,
+              "showRating": true,
+              "showWishlistButton": true,
+              "headline": "Recommended Creations For You",
+              "subheadline": "Live inventory synchronized in real time with Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "56px 24px",
+              "gap": "24px",
+              "cardBgColor": "#101726",
+              "cardBorderColor": "#1E293B",
+              "cardColor": "#F8FAFC",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02",
+              "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 8,
+              "sort": "featured"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_wishlist_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Detail",
+        "path": "/product/:id",
+        "title": "Product Specifications | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Product Detail | Brand Alpha 1796835190088",
+          "description": "Specifications and gallery at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_product_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_detail",
+            "type": "product-detail",
+            "name": "Interactive Product Gallery & Specs",
+            "props": {
+              "zoomEnabled": true,
+              "zoomMode": "hover-magnifier",
+              "zoomRatio": "2.2x",
+              "thumbnailLayout": "bottom-carousel"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "dataBinding": {
+              "source": "products"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_faq",
+            "type": "faq",
+            "name": "Shipping & Warranty FAQ",
+            "props": {
+              "title": "Dispatch & Protection FAQ",
+              "headline": "Dispatch & Protection FAQ"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_product_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Shopping Bag | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Cart | Brand Alpha 1796835190088",
+          "description": "Review your shopping bag at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_cart_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_summary",
+            "type": "cart-summary",
+            "name": "Shopping Bag Summary",
+            "props": {
+              "title": "Your Shopping Bag",
+              "headline": "Your Shopping Bag"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_policy",
+            "type": "policy-block",
+            "name": "Insured Transit & Return Policy",
+            "props": {
+              "policyType": "shipping"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_cart_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Secure Checkout | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Checkout | Brand Alpha 1796835190088",
+          "description": "Complete your order safely at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Express Checkout Portal",
+            "props": {
+              "title": "Secure Order Checkout",
+              "headline": "Secure Order Checkout"
+            },
+            "styles": {
+              "padding": "40px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Buyer Protection & Privacy",
+            "props": {
+              "policyType": "privacy"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account",
+        "path": "/account",
+        "title": "Customer Account | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "My Account | Brand Alpha 1796835190088",
+          "description": "Orders, wallet, wishlist & addresses at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_account_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Dashboard",
+            "props": {
+              "title": "My Customer Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Customer Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Sign In",
+        "path": "/login",
+        "title": "Sign In | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In | Brand Alpha 1796835190088",
+          "description": "Customer sign in portal at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_login_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Customer Sign In Experience",
+            "props": {
+              "title": "Sign In to Brand Alpha 1796835190088",
+              "initialAuthMode": "signin",
+              "headline": "Sign In to Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Register",
+        "path": "/register",
+        "title": "Create Account | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account | Brand Alpha 1796835190088",
+          "description": "Join Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_register_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Customer Registration Experience",
+            "props": {
+              "title": "Create Your Brand Alpha 1796835190088 Account",
+              "initialAuthMode": "register",
+              "headline": "Create Your Brand Alpha 1796835190088 Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About",
+        "path": "/about",
+        "title": "Our Story | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Story | Brand Alpha 1796835190088",
+          "description": "Craft heritage and mission of Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_about_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Obsidian Gold Hero Showcase",
+            "props": {
+              "headline": "Brand Alpha 1796835190088: Crafted for Vendora Living",
+              "subheadline": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Brand Alpha 1796835190088.",
+              "badgeText": "Obsidian Reserve",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "secondaryCtaText": "View Wishlist",
+              "secondaryCtaUrl": "/wishlist",
+              "imageUrl": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=80",
+              "backgroundUrl": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=80",
+              "enableScrollReveal": true,
+              "bannerSizeMode": "cover",
+              "overlayOpacity": 58,
+              "textBackdrop": "shadow",
+              "alignment": "center",
+              "title": "Brand Alpha 1796835190088: Crafted for Vendora Living",
+              "subtitle": "Signature objects, authenticated collector editions, and architectural detail curated exclusively by Brand Alpha 1796835190088.",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "padding": "88px 24px",
+              "borderRadius": "16px",
+              "color": "#FFFFFF",
+              "headingColor": "#FFFFFF"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_subsections_showcase",
+            "type": "section-container",
+            "name": "Curated Highlights, Subsections & Tags",
+            "props": {
+              "title": "Signature Highlights — Brand Alpha 1796835190088",
+              "subtitle": "Modular editorial pillars paired with verified provenance badges and interactive tags.",
+              "headingTag": "h2",
+              "sectionAlign": "center",
+              "maxWidth": "1280px",
+              "headline": "Signature Highlights — Brand Alpha 1796835190088",
+              "subheadline": "Modular editorial pillars paired with verified provenance badges and interactive tags."
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "72px 24px",
+              "headingColor": "#FFFBEB",
+              "color": "#F8FAFC"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": [
+              {
+                "id": "grid_home_subsections",
+                "type": "grid-container",
+                "name": "3-Column Highlights Subsection Grid",
+                "props": {
+                  "title": "",
+                  "columns": 3,
+                  "gap": "24px"
+                },
+                "styles": {
+                  "display": "grid",
+                  "gridTemplateColumns": "repeat(auto-fit, minmax(260px, 1fr))",
+                  "gap": "24px",
+                  "marginTop": "12px"
+                },
+                "visibility": {
+                  "desktop": true,
+                  "tablet": true,
+                  "mobile": true,
+                  "hidden": false
+                },
+                "children": [
+                  {
+                    "id": "subcol_highlight_1",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 1: Obsidian Reserve",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_1",
+                        "type": "badge",
+                        "name": "Tag Badge: Obsidian Reserve",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Obsidian Reserve",
+                          "icon": "workspace_premium",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_1",
+                        "type": "icon-box",
+                        "name": "Obsidian Reserve",
+                        "props": {
+                          "title": "Obsidian Reserve",
+                          "description": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing.",
+                          "icon": "workspace_premium",
+                          "headline": "Obsidian Reserve",
+                          "subheadline": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing.",
+                          "subtitle": "Every piece in Brand Alpha 1796835190088 carries quality verification and artisan-level finishing."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_1",
+                        "type": "button",
+                        "name": "Subsection CTA: Explore Shop",
+                        "props": {
+                          "label": "Explore Shop",
+                          "href": "/shop",
+                          "variant": "primary",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "#D4AF37",
+                          "btnTextColor": "#090D16"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_2",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 2: Insured Express Dispatch",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "float",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_2",
+                        "type": "badge",
+                        "name": "Tag Badge: Insured Priority",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Insured Priority",
+                          "icon": "local_shipping",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_2",
+                        "type": "icon-box",
+                        "name": "Insured Express Dispatch",
+                        "props": {
+                          "title": "Insured Express Dispatch",
+                          "description": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "icon": "local_shipping",
+                          "headline": "Insured Express Dispatch",
+                          "subheadline": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes.",
+                          "subtitle": "Tracked courier fulfillment with tamper-evident packaging across serviceable PIN codes."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_2",
+                        "type": "button",
+                        "name": "Subsection CTA: Track Policy",
+                        "props": {
+                          "label": "Track Policy",
+                          "href": "/faq",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "subcol_highlight_3",
+                    "type": "column-container",
+                    "name": "Subsection Pillar 3: Save Favorites to Wishlist",
+                    "props": {
+                      "title": "",
+                      "direction": "column",
+                      "gap": "12px"
+                    },
+                    "styles": {
+                      "backgroundColor": "#101726",
+                      "cardBgColor": "#101726",
+                      "borderColor": "#1E293B",
+                      "borderWidth": "1px",
+                      "borderStyle": "solid",
+                      "borderRadius": "16px",
+                      "boxShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+                      "padding": "24px",
+                      "hoverScale": "1.02",
+                      "hoverBoxShadow": "0 0 28px rgba(212, 175, 55, 0.32)"
+                    },
+                    "animation": "fade-in",
+                    "visibility": {
+                      "desktop": true,
+                      "tablet": true,
+                      "mobile": true,
+                      "hidden": false
+                    },
+                    "children": [
+                      {
+                        "id": "badge_highlight_3",
+                        "type": "badge",
+                        "name": "Tag Badge: Signature Edition",
+                        "props": {
+                          "badgeType": "custom",
+                          "text": "Signature Edition",
+                          "icon": "favorite",
+                          "variant": "amber",
+                          "autoWorking": false
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "badgeBgColor": "rgba(255,255,255,0.08)",
+                          "badgeColor": "#D4AF37",
+                          "badgeBorderColor": "#D4AF37"
+                        },
+                        "animation": "none",
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "iconbox_highlight_3",
+                        "type": "icon-box",
+                        "name": "Save Favorites to Wishlist",
+                        "props": {
+                          "title": "Save Favorites to Wishlist",
+                          "description": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "icon": "favorite",
+                          "headline": "Save Favorites to Wishlist",
+                          "subheadline": "Shortlist creations into your personal Wishlist or share collections across devices.",
+                          "subtitle": "Shortlist creations into your personal Wishlist or share collections across devices."
+                        },
+                        "styles": {
+                          "iconColor": "#D4AF37",
+                          "headingColor": "#FFFBEB",
+                          "textColor": "#94A3B8",
+                          "color": "#F8FAFC"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      },
+                      {
+                        "id": "btn_highlight_3",
+                        "type": "button",
+                        "name": "Subsection CTA: Open Wishlist",
+                        "props": {
+                          "label": "Open Wishlist",
+                          "href": "/wishlist",
+                          "variant": "outline",
+                          "size": "sm"
+                        },
+                        "styles": {
+                          "borderRadius": "9999px",
+                          "btnBgColor": "transparent",
+                          "btnTextColor": "#D4AF37"
+                        },
+                        "visibility": {
+                          "desktop": true,
+                          "tablet": true,
+                          "mobile": true,
+                          "hidden": false
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Brand Philosophy & Craft Showcase",
+            "props": {
+              "title": "Designed Around Detail — Brand Alpha 1796835190088",
+              "content": "Every release from Brand Alpha 1796835190088 balances enduring materials, tactile craftsmanship, and transparent customer support.",
+              "badgeText": "Insured Priority",
+              "ctaText": "Read Our Story",
+              "ctaLink": "/about",
+              "imageUrl": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80",
+              "imagePosition": "left",
+              "headline": "Designed Around Detail — Brand Alpha 1796835190088",
+              "backgroundUrl": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80",
+              "primaryCtaText": "Read Our Story",
+              "primaryCtaUrl": "/about"
+            },
+            "styles": {
+              "backgroundColor": "#080B14",
+              "padding": "64px 24px",
+              "cardRadius": "16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Verified Customer Testimonials",
+            "props": {
+              "title": "Collector & Buyer Reviews",
+              "subtitle": "Verified experiences from shoppers at Brand Alpha 1796835190088",
+              "layout": "grid",
+              "showRatings": true,
+              "showVerifiedBadge": true,
+              "headline": "Collector & Buyer Reviews",
+              "subheadline": "Verified experiences from shoppers at Brand Alpha 1796835190088"
+            },
+            "styles": {
+              "backgroundColor": "#101726",
+              "padding": "64px 24px",
+              "cardBgColor": "#080B14",
+              "cardBorderColor": "#1E293B",
+              "cardRadius": "16px",
+              "cardShadow": "0 20px 40px -15px rgba(0, 0, 0, 0.55)",
+              "hoverScale": "1.02"
+            },
+            "dataBinding": {
+              "source": "reviews",
+              "limit": 3
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Concierge | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ | Brand Alpha 1796835190088",
+          "description": "Answers to frequent questions at Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Interactive FAQ Center",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "headline": "Frequently Asked Questions"
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "dataBinding": {
+              "source": "faqs"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Contact Us | Brand Alpha 1796835190088",
+        "layout": "default",
+        "seo": {
+          "title": "Contact | Brand Alpha 1796835190088",
+          "description": "Get in touch with Brand Alpha 1796835190088."
+        },
+        "sections": [
+          {
+            "id": "sec_contact_announcement",
+            "type": "announcement-bar",
+            "name": "Obsidian Gold Announcement Ticker",
+            "props": {
+              "message": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+              "badgeText": "Glass + Shimmer",
+              "showBadge": true,
+              "ctaText": "Shop Drop",
+              "showCta": true,
+              "linkUrl": "/shop",
+              "displayMode": "marquee",
+              "scrollMode": true,
+              "scrollSpeed": 22,
+              "pauseOnHover": true,
+              "direction": "left",
+              "separatorStyle": "sparkle",
+              "closable": true,
+              "items": [
+                {
+                  "id": "ann_1_sovereign-obsidian-gold",
+                  "kind": "promo",
+                  "enabled": true,
+                  "slot": "center",
+                  "icon": "redeem",
+                  "text": "✨ Brand Alpha 1796835190088 Private Reserve Release — Complimentary Insured Express Delivery | Code: SOVEREIGN15",
+                  "promoCode": "SOVEREIGN15",
+                  "ctaText": "Explore",
+                  "linkUrl": "/shop"
+                },
+                {
+                  "id": "ann_2_sovereign-obsidian-gold",
+                  "kind": "icon",
+                  "enabled": true,
+                  "slot": "left",
+                  "icon": "verified",
+                  "text": "Verified Authentic • Insured Express Dispatch",
+                  "badgeText": "Obsidian Reserve"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#D4AF37",
+              "color": "#090D16",
+              "fontSize": "13px",
+              "fontWeight": "700",
+              "padding": "8px 16px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_header",
+            "type": "header",
+            "name": "Obsidian Gold Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "sticky": true,
+              "showSearch": true,
+              "showUserAccount": true,
+              "showWishlist": true,
+              "showCart": true,
+              "navAnimation": "hover-glow",
+              "menuLinksEdited": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Wishlist",
+                  "href": "/wishlist"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "rgba(10, 15, 28, 0.84)",
+              "color": "#F8FAFC",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "14px 24px",
+              "dropdownAnimation": "fade-down",
+              "dropdownBgColor": "#101726",
+              "dropdownTextColor": "#F8FAFC",
+              "drawerBgColor": "#101726",
+              "drawerTextColor": "#F8FAFC"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_form",
+            "type": "contact-form",
+            "name": "Customer Concierge Form",
+            "props": {
+              "title": "Reach Brand Alpha 1796835190088 Concierge",
+              "subtitle": "Live response from our dedicated support studio.",
+              "headline": "Reach Brand Alpha 1796835190088 Concierge",
+              "subheadline": "Live response from our dedicated support studio."
+            },
+            "styles": {
+              "padding": "56px 24px"
+            },
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          },
+          {
+            "id": "sec_contact_footer",
+            "type": "footer",
+            "name": "Obsidian Gold Storefront Footer",
+            "props": {
+              "brandName": "Brand Alpha 1796835190088",
+              "logoUrl": "",
+              "col1Heading": "Brand Alpha 1796835190088",
+              "contactEmail": "seller-a-1796835190088@brand-alpha.test",
+              "contactPhone": "+91 98765 43210",
+              "showSocialLinks": true,
+              "showLegalLinks": true,
+              "showNewsletter": true,
+              "copyrightText": "© 2026 Brand Alpha 1796835190088. Powered by Obsidian Gold Theme."
+            },
+            "styles": {
+              "backgroundColor": "#070A12",
+              "color": "#F8FAFC",
+              "headingColor": "#FFFBEB",
+              "footerLinkColor": "#94A3B8",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "56px 24px"
+            },
+            "animation": "fade-in",
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "enabled": true,
+        "endpoint": "/api/data/products"
+      },
+      "inventory": {
+        "enabled": true,
+        "endpoint": "/api/data/inventory"
+      },
+      "orders": {
+        "enabled": true,
+        "endpoint": "/api/data/orders"
+      },
+      "logistics": {
+        "enabled": true,
+        "endpoint": "/api/data/logistics"
+      },
+      "settings": {
+        "enabled": true,
+        "endpoint": "/api/data/settings"
+      }
+    }
+  },
+  "dataSourceMode": "live",
+  "version": 1,
+  "lastEditedAt": "2026-12-09T16:53:12.781Z"
+}

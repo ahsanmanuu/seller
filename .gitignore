@@ -1,4 +1,4 @@
-# dependencies & build output
+# dependencies & build output (root-anchored: never ignore lib/, app/ code dirs)
 node_modules/
 .next/
 dist/
@@ -6,25 +6,28 @@ out/
 build/
 .vercel/
 
-# secrets & runtime state (never commit)
-.env
+# secrets & runtime state (never commit — root-level only)
+/.env
 .env.*
 !.env.example
-data/
-uploads/
+/data/
+.data/
+/uploads/
 *.log
 debug.log
 *.tsbuildinfo
 
-# generated publish output & browser temp profiles
-published/
-temp_*/
-temp*/
-scratch/
+# generated publish output & browser temp profiles (root-level only)
+/published/
+/temp*/
+/scratch/
 .DS_Store
 
-.data/
+# Render deployment env (upload via Render dashboard only — never commit)
+render.env
+.env.render
 
+# Local SQLite database (exceeds GitHub file-size limit; recreated by prisma db push)
 prisma/dev.db
 *.db
 *.sqlite

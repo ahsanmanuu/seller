@@ -1,0 +1,47 @@
+[
+  {
+    "id": "inq_1794050228607_1lqzx",
+    "fullName": "Ramesh Verma",
+    "email": "ramesh.verma@heritage.org",
+    "phone": "+91 99887 76655",
+    "topic": "bespoke",
+    "inquiry": "Inquiry regarding custom brass temple bells for upcoming heritage exhibition in New Delhi.",
+    "status": "contacted",
+    "storeId": "artisancrafts",
+    "createdAt": "2026-11-07T11:17:08.607Z",
+    "updatedAt": "2026-11-07T11:17:08.617Z"
+  },
+  {
+    "id": "inq_1794050204442_94hzi",
+    "fullName": "Ramesh Verma",
+    "email": "ramesh.verma@heritage.org",
+    "phone": "+91 99887 76655",
+    "topic": "bespoke",
+    "inquiry": "Inquiry regarding custom brass temple bells for upcoming heritage exhibition in New Delhi.",
+    "status": "unread",
+    "storeId": "artisancrafts",
+    "createdAt": "2026-11-07T11:16:44.442Z"
+  },
+  {
+    "id": "inq_1730970000000_seed1",
+    "fullName": "Maharaja Craft Collector",
+    "email": "patron@artisancrafts.in",
+    "phone": "+91 98765 43210",
+    "topic": "custom-craft",
+    "inquiry": "Interested in commissioning a bespoke 24-inch brass Urli with custom temple engravings and temple bell rims.",
+    "status": "unread",
+    "storeId": "artisancrafts",
+    "createdAt": "2026-11-07T07:16:44.439Z"
+  },
+  {
+    "id": "inq_1730960000000_seed2",
+    "fullName": "Ananya Deshmukh",
+    "email": "ananya@heritagefabrics.org",
+    "phone": "+91 91234 56789",
+    "topic": "bulk-order",
+    "inquiry": "Requesting wholesale catalog and artisan provenance certificates for 50 Banarasi silk stoles for an international cultural summit.",
+    "status": "contacted",
+    "storeId": "artisancrafts",
+    "createdAt": "2026-11-06T11:16:44.441Z"
+  }
+]

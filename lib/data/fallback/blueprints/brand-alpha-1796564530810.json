@@ -1,0 +1,1528 @@
+{
+  "storeId": "brand-alpha-1796564530810",
+  "storeName": "Brand Alpha 1796564530810",
+  "blueprint": {
+    "version": 1,
+    "store": {
+      "name": "Brand Alpha 1796564530810",
+      "slug": "brand-alpha-1796564530810",
+      "description": "Brand Alpha 1796564530810 — Curated Handloom, Heritage Art & GI Crafts storefront.",
+      "category": "Handloom, Heritage Art & GI Crafts",
+      "logoUrl": "",
+      "faviconUrl": "",
+      "currency": "INR",
+      "locale": "en-IN",
+      "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+      "contactPhone": "+91 98765 43210",
+      "socialLinks": {
+        "instagram": "https://instagram.com/artisancrafts_jaipur",
+        "twitter": "https://x.com/artisancrafts",
+        "facebook": "https://facebook.com/artisancrafts"
+      },
+      "id": "brand-alpha-1796564530810"
+    },
+    "theme": {
+      "preset": "royal-jaipur",
+      "mode": "dark",
+      "colors": {
+        "primary": "#10B981",
+        "secondary": "#F59E0B",
+        "background": "#090D16",
+        "surface": "#0F172A",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "border": "#1E293B",
+        "accent": "#8B5CF6",
+        "headingColor": "#FFFFFF",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "typography": {
+        "fontHeading": "'Cinzel', serif",
+        "fontBody": "'Plus Jakarta Sans', sans-serif",
+        "fontSizeBase": "16px",
+        "lineHeightBase": "1.6"
+      },
+      "layout": {
+        "maxWidth": "1280px",
+        "borderRadius": "12px",
+        "spacingScale": "comfortable"
+      }
+    },
+    "pages": [
+      {
+        "id": "page_home",
+        "name": "Home",
+        "path": "/",
+        "title": "Brand Alpha 1796564530810 — Handloom, Heritage Art & GI Crafts",
+        "layout": "default",
+        "seo": {
+          "title": "Brand Alpha 1796564530810 — Handloom, Heritage Art & GI Crafts",
+          "description": "Explore authentic GI-tagged brassware, Banarasi silks, and tribal decor direct from generational artisans.",
+          "keywords": [
+            "brassware",
+            "diya",
+            "urli",
+            "handloom",
+            "artisans"
+          ]
+        },
+        "sections": [
+          {
+            "id": "sec_home_announcement",
+            "type": "announcement-bar",
+            "name": "Festive Announcement Ticker",
+            "props": {
+              "message": "✨ Festive Offer: Flat 15% OFF on Pure Brass Urli & Diyas with code FESTIVE15 | Free Express Shipping",
+              "linkUrl": "/shop",
+              "ctaText": "Shop Sale",
+              "scrollMode": true,
+              "scrollSpeed": 20,
+              "pauseOnHover": true,
+              "direction": "left"
+            },
+            "styles": {
+              "backgroundColor": "#10B981",
+              "color": "#F8FAFC",
+              "fontSize": "13px",
+              "fontWeight": "600",
+              "textAlign": "center",
+              "padding": "8px 16px"
+            },
+            "dataBinding": {
+              "source": "settings"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_header",
+            "type": "header",
+            "name": "Primary Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "showUserAccount": true,
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ],
+              "logoUrl": ""
+            },
+            "styles": {
+              "backgroundColor": "rgba(15, 23, 42, 0.95)",
+              "borderWidth": "1px",
+              "borderColor": "#1E293B",
+              "borderStyle": "solid",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_hero",
+            "type": "hero",
+            "name": "Main Brand Hero Banner",
+            "props": {
+              "headline": "Timeless Indian Artistry for Vendora Spaces",
+              "subheadline": "Handcrafted solid brassware and heirloom textiles direct from master artisan clusters.",
+              "primaryCtaText": "Explore Collection",
+              "primaryCtaUrl": "/shop",
+              "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
+              "alignment": "left",
+              "title": "Timeless Indian Artistry for Vendora Spaces",
+              "subtitle": "Handcrafted solid brassware and heirloom textiles direct from master artisan clusters.",
+              "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
+              "ctaText": "Explore Collection",
+              "ctaLink": "/shop"
+            },
+            "styles": {
+              "borderRadius": "16px",
+              "color": "#FFFFFF"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_grid",
+            "type": "product-grid",
+            "name": "Best Sellers Product Grid",
+            "props": {
+              "title": "Featured Masterpieces",
+              "subtitle": "Every piece certified for regional craft origin",
+              "columnsDesktop": 4,
+              "columnsMobile": 1,
+              "limit": 8,
+              "headline": "Featured Masterpieces",
+              "subheadline": "Every piece certified for regional craft origin"
+            },
+            "styles": {
+              "padding": "48px 24px",
+              "gap": "24px"
+            },
+            "dataBinding": {
+              "source": "products",
+              "filter": {
+                "featured": true
+              },
+              "limit": 8
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_story",
+            "type": "image-with-text",
+            "name": "Artisan Heritage Highlight",
+            "props": {
+              "headline": "Over 100 Years of Brass Casting Tradition",
+              "description": "Our brassware is cast by 4th-generation Thathera metal sculptors using ancient lost-wax metallurgy.",
+              "imageUrl": "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=800",
+              "imagePosition": "left",
+              "ctaText": "Discover Our Story",
+              "ctaUrl": "/story",
+              "title": "Over 100 Years of Brass Casting Tradition",
+              "subheadline": "Our brassware is cast by 4th-generation Thathera metal sculptors using ancient lost-wax metallurgy.",
+              "subtitle": "Our brassware is cast by 4th-generation Thathera metal sculptors using ancient lost-wax metallurgy.",
+              "backgroundUrl": "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=800",
+              "primaryCtaText": "Discover Our Story",
+              "ctaLink": "/story",
+              "primaryCtaUrl": "/story"
+            },
+            "styles": {
+              "padding": "64px 24px",
+              "backgroundColor": "#0F172A"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_testimonials",
+            "type": "testimonials",
+            "name": "Customer Testimonials Carousel",
+            "props": {
+              "title": "What Connoisseurs Say",
+              "showStars": true,
+              "headline": "What Connoisseurs Say"
+            },
+            "styles": {
+              "padding": "64px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_newsletter",
+            "type": "newsletter",
+            "name": "Connoisseur VIP Newsletter",
+            "props": {
+              "headline": "Join the Connoisseurs Circle",
+              "subheadline": "Receive invitations to private seasonal drops and 10% off your initial order.",
+              "buttonText": "Subscribe",
+              "title": "Join the Connoisseurs Circle",
+              "subtitle": "Receive invitations to private seasonal drops and 10% off your initial order."
+            },
+            "styles": {
+              "padding": "48px 32px",
+              "backgroundColor": "#1E293B",
+              "borderRadius": "16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_home_footer",
+            "type": "footer",
+            "name": "Global Storefront Footer",
+            "props": {
+              "brandTagline": "Preserving Generational Indian Craftsmanship",
+              "copyrightYear": 2026,
+              "showPaymentBadges": true,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "64px 24px 32px"
+            },
+            "dataBinding": {
+              "source": "settings"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_shop",
+        "name": "Shop",
+        "path": "/shop",
+        "title": "Brand Alpha 1796564530810 — Full Catalog - Brass, Handloom & Folk Art",
+        "layout": "default",
+        "seo": {
+          "title": "Full Catalog - Brass, Handloom & Folk Art",
+          "description": "Browse complete catalog of authentic Indian artisanal pieces."
+        },
+        "sections": [
+          {
+            "id": "sec_shop_header",
+            "type": "header",
+            "name": "Shop Header Navigation",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_shop_collections",
+            "type": "collection-list",
+            "name": "Category Showcase Bar",
+            "props": {
+              "title": "Curated Craft Collections",
+              "headline": "Curated Craft Collections"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_shop_grid",
+            "type": "product-grid",
+            "name": "All Products Catalog Grid",
+            "props": {
+              "title": "All Handcrafted Artifacts",
+              "columnsDesktop": 4,
+              "columnsMobile": 2,
+              "headline": "All Handcrafted Artifacts"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "dataBinding": {
+              "source": "products",
+              "limit": 24
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_shop_footer",
+            "type": "footer",
+            "name": "Shop Page Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_product",
+        "name": "Product Details",
+        "path": "/product/:id",
+        "title": "Brand Alpha 1796564530810 — Authentic Indian Artifact Details",
+        "layout": "default",
+        "seo": {
+          "title": "Authentic Indian Artifact Details",
+          "description": "Product craftsmanship notes, dimensions, and artisan origin."
+        },
+        "sections": [
+          {
+            "id": "sec_prod_header",
+            "type": "header",
+            "name": "Product Detail Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_prod_showcase",
+            "type": "product-detail",
+            "name": "Dynamic Product Details Showcase",
+            "props": {
+              "badgeText": "GI Certified Creation",
+              "showTrustRibbon": true,
+              "showPincodeChecker": true,
+              "showSpecifications": true,
+              "showProvenance": true
+            },
+            "styles": {
+              "padding": "24px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_prod_faq",
+            "type": "faq",
+            "name": "Care & Shipping FAQ",
+            "props": {
+              "title": "Brassware Care & Shipping Inquiries",
+              "headline": "Brassware Care & Shipping Inquiries"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_prod_footer",
+            "type": "footer",
+            "name": "Product Detail Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_cart",
+        "name": "Cart",
+        "path": "/cart",
+        "title": "Brand Alpha 1796564530810 — Shopping Cart",
+        "layout": "default",
+        "seo": {
+          "title": "Shopping Cart",
+          "description": "Review your handcrafted bag before checkout."
+        },
+        "sections": [
+          {
+            "id": "sec_cart_header",
+            "type": "header",
+            "name": "Cart Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_cart_summary",
+            "type": "cart-summary",
+            "name": "Shopping Bag Line Items",
+            "props": {
+              "title": "Your Selected Artifacts",
+              "emptyCartMessage": "Your shopping bag is currently empty.",
+              "checkoutButtonText": "Proceed to Secure Checkout",
+              "headline": "Your Selected Artifacts"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_cart_policy",
+            "type": "policy-block",
+            "name": "Shipping & Delivery SLA Block",
+            "props": {
+              "policyType": "shipping",
+              "title": "Express Delivery SLA",
+              "content": "Air dispatch within 24 hours. Safe transit insurance included for all delicate brassware.",
+              "headline": "Express Delivery SLA"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_cart_footer",
+            "type": "footer",
+            "name": "Cart Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_checkout",
+        "name": "Checkout",
+        "path": "/checkout",
+        "title": "Encrypted Checkout - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "Encrypted Checkout - Brand Alpha 1796564530810",
+          "description": "Secure, encrypted settlement with UPI, Cards, NetBanking, and Cash on Delivery."
+        },
+        "sections": [
+          {
+            "id": "sec_checkout_header",
+            "type": "header",
+            "name": "Checkout Navigation Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_summary",
+            "type": "checkout-summary",
+            "name": "Checkout Summary & Order Flow",
+            "props": {
+              "title": "Complete Vendora Order",
+              "taxLabel": "GST Included (18%)",
+              "shippingGuarantee": "Insured Courier Delivery Guarantee",
+              "headline": "Complete Vendora Order"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "dataBinding": {
+              "source": "logistics"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_policy",
+            "type": "policy-block",
+            "name": "Security & Guarantee Block",
+            "props": {
+              "policyType": "privacy",
+              "title": "Vendora Guarantee",
+              "content": "100% genuine handcrafted guarantee with 256-bit encrypted settlement and pre-shipment guild verification.",
+              "headline": "Vendora Guarantee"
+            },
+            "styles": {
+              "padding": "32px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_checkout_footer",
+            "type": "footer",
+            "name": "Checkout Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_contact",
+        "name": "Contact",
+        "path": "/contact",
+        "title": "Brand Alpha 1796564530810 — Contact Concierge",
+        "layout": "default",
+        "seo": {
+          "title": "Contact Concierge",
+          "description": "Connect with our artisan concierge for bespoke commissions and bulk orders."
+        },
+        "sections": [
+          {
+            "id": "sec_contact_header",
+            "type": "header",
+            "name": "Contact Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_contact_form",
+            "type": "contact-form",
+            "name": "Concierge Inquiry Form",
+            "props": {
+              "title": "Connect with Our Jaipur Concierge",
+              "subtitle": "Bespoke commissions, festive gifting, and interior styling consultations.",
+              "showPhone": true,
+              "submitLabel": "Send Inquiry",
+              "showMap": true,
+              "mapTitle": "Our Jaipur Atelier & Workshop",
+              "mapLocation": "42 Hawa Mahal Road, Badi Chaupar, Jaipur, Rajasthan 302002",
+              "mapLat": "26.9239",
+              "mapLng": "75.8267",
+              "mapZoom": 15,
+              "mapHeight": 380,
+              "headline": "Connect with Our Jaipur Concierge",
+              "subheadline": "Bespoke commissions, festive gifting, and interior styling consultations."
+            },
+            "styles": {
+              "padding": "40px 24px",
+              "margin": "32px auto",
+              "maxWidth": "960px"
+            },
+            "dataBinding": {
+              "source": "settings"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_contact_info",
+            "type": "rich-text",
+            "name": "Workshop & Atelier Address",
+            "props": {
+              "content": "<h4>Jaipur Atelier</h4><p>42 Hawa Mahal Road, Badi Chaupar, Jaipur, Rajasthan 302002<br />Hotline: +91 98765 43210</p>"
+            },
+            "styles": {
+              "padding": "24px",
+              "margin": "24px auto",
+              "maxWidth": "960px",
+              "backgroundColor": "var(--color-surface, #0F172A)",
+              "borderRadius": "12px",
+              "border": "1px solid var(--color-border, #1E293B)"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_contact_footer",
+            "type": "footer",
+            "name": "Contact Page Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_about",
+        "name": "About Story",
+        "path": "/about",
+        "title": "Our Heritage Story - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "Our Heritage Story - Brand Alpha 1796564530810",
+          "description": "Generational craftsmanship, GI-tagged authentic art, and sovereign fair-trade values."
+        },
+        "sections": [
+          {
+            "id": "sec_about_header",
+            "type": "header",
+            "name": "About Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_hero",
+            "type": "hero",
+            "name": "About Spotlight Banner",
+            "props": {
+              "title": "Generational Craftsmanship",
+              "subtitle": "Honoring India’s master artisans, preserving ancient metallurgical and textile heritage through fair-trade transparency.",
+              "ctaText": "Explore Handcrafted Artifacts",
+              "ctaLink": "/shop",
+              "badgeText": "Generational Guild Heritage",
+              "headline": "Generational Craftsmanship",
+              "subheadline": "Honoring India’s master artisans, preserving ancient metallurgical and textile heritage through fair-trade transparency.",
+              "primaryCtaText": "Explore Handcrafted Artifacts",
+              "primaryCtaUrl": "/shop"
+            },
+            "styles": {
+              "padding": "80px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_feature",
+            "type": "image-with-text",
+            "name": "Guild Heritage Narrative",
+            "props": {
+              "title": "Lost-Wax Sand Casting & Vendora Handloom",
+              "description": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "ctaText": "View Collections",
+              "ctaLink": "/shop",
+              "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
+              "headline": "Lost-Wax Sand Casting & Vendora Handloom",
+              "subheadline": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "subtitle": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
+              "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
+              "primaryCtaText": "View Collections",
+              "primaryCtaUrl": "/shop"
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_testimonials",
+            "type": "testimonials",
+            "name": "Artisan Guild Accolades",
+            "props": {
+              "title": "Recognized by Heritage Connoisseurs",
+              "headline": "Recognized by Heritage Connoisseurs"
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_about_footer",
+            "type": "footer",
+            "name": "About Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_faq",
+        "name": "FAQ",
+        "path": "/faq",
+        "title": "FAQ & Shipping Inquiries - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "FAQ & Shipping Inquiries - Brand Alpha 1796564530810",
+          "description": "Questions about shipping, artisan authenticity certifications, and insured transit."
+        },
+        "sections": [
+          {
+            "id": "sec_faq_header",
+            "type": "header",
+            "name": "FAQ Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_hero",
+            "type": "hero",
+            "name": "FAQ Hero Banner",
+            "props": {
+              "title": "Frequently Asked Questions",
+              "subtitle": "Clear answers on authenticity certificates, safe transit insurance, custom orders, and returns.",
+              "badgeText": "Client Concierge Helpdesk",
+              "headline": "Frequently Asked Questions",
+              "subheadline": "Clear answers on authenticity certificates, safe transit insurance, custom orders, and returns."
+            },
+            "styles": {
+              "padding": "60px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_accordion",
+            "type": "faq",
+            "name": "Complete Storefront FAQ Accordion",
+            "props": {
+              "title": "Craftsmanship, Shipping & Transit Assurance",
+              "headline": "Craftsmanship, Shipping & Transit Assurance"
+            },
+            "styles": {
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_faq_footer",
+            "type": "footer",
+            "name": "FAQ Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_account",
+        "name": "My Account & Orders",
+        "path": "/account",
+        "title": "Customer Account Portal - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "Customer Account Portal - Brand Alpha 1796564530810",
+          "description": "Track orders, manage saved addresses, top up wallet balance, and update security profile."
+        },
+        "sections": [
+          {
+            "id": "sec_account_header",
+            "type": "header",
+            "name": "Account Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_account_portal",
+            "type": "user-account",
+            "name": "Customer Account Portal",
+            "props": {
+              "title": "My Vendora Account",
+              "allowAvatarUpload": true,
+              "showWallet": true,
+              "showAddresses": true,
+              "showOrders": true,
+              "headline": "My Vendora Account"
+            },
+            "styles": {
+              "padding": "32px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_account_footer",
+            "type": "footer",
+            "name": "Account Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_login",
+        "name": "Customer Sign In",
+        "path": "/login",
+        "title": "Sign In - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "Sign In - Brand Alpha 1796564530810",
+          "description": "Access your account and track your artisanal orders at Brand Alpha 1796564530810."
+        },
+        "sections": [
+          {
+            "id": "sec_login_header",
+            "type": "header",
+            "name": "Sign In Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_login_portal",
+            "type": "user-account",
+            "name": "Sign In Experience",
+            "props": {
+              "title": "Sign In to Your Account",
+              "headline": "Sign In to Your Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_login_footer",
+            "type": "footer",
+            "name": "Sign In Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "page_register",
+        "name": "Create Customer Account",
+        "path": "/register",
+        "title": "Create Account - Brand Alpha 1796564530810",
+        "layout": "default",
+        "seo": {
+          "title": "Create Account - Brand Alpha 1796564530810",
+          "description": "Join registered users at Brand Alpha 1796564530810."
+        },
+        "sections": [
+          {
+            "id": "sec_register_header",
+            "type": "header",
+            "name": "Register Header",
+            "props": {
+              "logoText": "Brand Alpha 1796564530810",
+              "logoUrl": "",
+              "menuLinks": [
+                {
+                  "label": "Home",
+                  "href": "/"
+                },
+                {
+                  "label": "Shop",
+                  "href": "/shop"
+                },
+                {
+                  "label": "Story",
+                  "href": "/about"
+                },
+                {
+                  "label": "FAQ",
+                  "href": "/faq"
+                },
+                {
+                  "label": "Contact",
+                  "href": "/contact"
+                }
+              ]
+            },
+            "styles": {
+              "backgroundColor": "#0F172A",
+              "padding": "16px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_register_portal",
+            "type": "user-account",
+            "name": "Registration Experience",
+            "props": {
+              "title": "Create Your Vendora Account",
+              "headline": "Create Your Vendora Account"
+            },
+            "styles": {
+              "padding": "48px 16px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          },
+          {
+            "id": "sec_register_footer",
+            "type": "footer",
+            "name": "Register Footer",
+            "props": {
+              "copyrightYear": 2026,
+              "logoUrl": "",
+              "brandName": "Brand Alpha 1796564530810",
+              "contactEmail": "seller-a-1796564530810@brand-alpha.test",
+              "contactPhone": "+91 98765 43210"
+            },
+            "styles": {
+              "backgroundColor": "#090D16",
+              "padding": "48px 24px"
+            },
+            "children": [],
+            "visibility": {
+              "desktop": true,
+              "tablet": true,
+              "mobile": true,
+              "hidden": false
+            }
+          }
+        ]
+      }
+    ],
+    "dataSources": {
+      "products": {
+        "enabled": true,
+        "endpoint": "/api/data/products"
+      },
+      "inventory": {
+        "enabled": true,
+        "endpoint": "/api/data/inventory"
+      },
+      "orders": {
+        "enabled": true,
+        "endpoint": "/api/data/orders"
+      },
+      "logistics": {
+        "enabled": true,
+        "endpoint": "/api/data/logistics"
+      },
+      "settings": {
+        "enabled": true,
+        "endpoint": "/api/data/settings"
+      }
+    }
+  },
+  "dataSourceMode": "live",
+  "version": 1,
+  "lastEditedAt": "2026-12-06T13:42:13.538Z"
+}
