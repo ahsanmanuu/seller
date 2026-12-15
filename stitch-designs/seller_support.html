@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support &amp; Live Chat | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <script src="/static/seller_settings_hub.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar,
+      header,
+      .no-print,
+      #support-toast,
+      #new-ticket-modal,
+      #widget-config-modal {
+        display: none !important;
+      }
+      .lg\:pl-64,
+      .xl\:pl-72 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+
+<style>
+  /* Support pro polish: balanced header, unified secondary actions, muted top rule. */
+  section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
+  section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  div.h-1[class*="bg-gradient-to-r"] { background: #e2e8f0 !important; }
+  html.dark div.h-1[class*="bg-gradient-to-r"] { background: rgba(255,255,255,.14) !important; }
+  html:not(.dark) .no-print.shrink-0 button { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  html:not(.dark) .no-print.shrink-0 button:hover { border-color: #94a3b8 !important; }
+  html:not(.dark) .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+  #st-tab-ALL:not(.bg-indigo-600) { background: #eef2f7; color: #334155; }
+  #st-tab-ALL.bg-indigo-600 { background: #4f46e5 !important; color: #ffffff !important; }
+  .st-pill { min-height: 36px; }
+  html.dark .no-print.shrink-0 button { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
+  html.dark .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <!-- Unified Scrollable Parent Seller Sidebar -->
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <!-- Main Shell -->
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-5">
+      <!-- Print Header -->
+      <div class="print-only-header hidden border-b-2 border-slate-900 pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">SellerHub Support &amp; Live Chat Report</h1>
+            <p id="print-support-meta" class="text-xs text-slate-600">Store: --</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p id="print-support-date">Generated: --</p>
+            <p>Omnichannel SLA Transcripts</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Header & Export Toolbar -->
+      <section class="print-card p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                <span>24/7 Omnichannel Desk</span>
+              </span>
+              <span id="support-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Store: --
+              </span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+              Support &amp; Live Chat
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Manage buyer live chats, support tickets, AI copilot draft replies, canned macros, and export SLA transcripts.
+            </p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="manualRefreshSupport()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="support-sync-label">Live Sync 10s</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" onclick="exportSupport('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="exportSupport('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
+              <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('support')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">edit_note</span>
+              <span>Templates &amp; Settings</span>
+            </button>
+            <button type="button" onclick="exportSupport('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
+              <span>CSV</span>
+            </button>
+            <button type="button" onclick="openWidgetConfigModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
+              <span>Chat Widget</span>
+            </button>
+            <button type="button" onclick="openNewTicketModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-cyan-600 to-indigo-600 hover:brightness-110 shadow-md shadow-indigo-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">add_comment</span>
+              <span>New Ticket</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 SLA KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Open &amp; Active</span>
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">forum</span>
+            </span>
+          </div>
+          <div id="kpi-support-open" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div id="kpi-support-urgent" class="text-[11px] font-mono text-rose-500 mt-1">0 urgent priority</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Avg First Response</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">bolt</span>
+            </span>
+          </div>
+          <div id="kpi-support-response" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">—</div>
+          <div class="text-[11px] font-mono text-emerald-500 mt-1">Target: &lt; 300s SLA</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">SLA Compliance</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">verified</span>
+            </span>
+          </div>
+          <div id="kpi-support-sla" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">—</div>
+          <div id="kpi-support-resolved" class="text-[11px] font-mono text-indigo-500 mt-1">0 resolved tickets</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Customer CSAT</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">star</span>
+            </span>
+          </div>
+          <div id="kpi-support-csat" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">—</div>
+          <div class="text-[11px] font-mono text-amber-500 mt-1">Live buyer satisfaction</div>
+        </div>
+      </section>
+
+      <!-- Split Live Chat & Ticket Desk -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Conversation Queue -->
+        <div class="no-print lg:col-span-5 xl:col-span-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col overflow-hidden max-h-[680px]">
+          <div class="p-4 border-b border-slate-200 dark:border-white/10 space-y-3">
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 notranslate" translate="no">search</span>
+              <input id="support-search-input" aria-label="Search tickets" type="text" placeholder="Search ticket #, buyer, order #..." oninput="handleSupportSearch(this.value)" class="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button type="button" onclick="setStatusFilter('ALL')" id="st-tab-ALL" class="st-pill px-2.5 py-1 rounded-lg font-bold bg-indigo-600 text-white cursor-pointer">All</button>
+              <button type="button" onclick="setStatusFilter('OPEN')" id="st-tab-OPEN" class="st-pill px-2.5 py-1 rounded-lg font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 cursor-pointer">Open</button>
+              <button type="button" onclick="setStatusFilter('IN_PROGRESS')" id="st-tab-IN_PROGRESS" class="st-pill px-2.5 py-1 rounded-lg font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 cursor-pointer">In Progress</button>
+              <button type="button" onclick="setStatusFilter('RESOLVED')" id="st-tab-RESOLVED" class="st-pill px-2.5 py-1 rounded-lg font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 cursor-pointer">Resolved</button>
+            </div>
+          </div>
+          <div id="support-queue-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5"></div>
+        </div>
+
+        <!-- Right: Active Live Chat & Ticket Thread -->
+        <div class="print-card lg:col-span-7 xl:col-span-8 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col overflow-hidden min-h-[540px] max-h-[680px]">
+          <div id="active-chat-header" class="p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-black/20">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="chat-ticket-number" class="font-mono text-xs font-bold text-indigo-500">--</span>
+                <span id="chat-channel-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-500">LIVE CHAT</span>
+              </div>
+              <h2 id="chat-subject" class="font-display font-bold text-base text-slate-900 dark:text-white mt-0.5">Select a conversation</h2>
+              <p id="chat-customer-meta" class="text-xs text-slate-500 dark:text-slate-400">--</p>
+            </div>
+            <div class="no-print flex items-center gap-2">
+              <select id="chat-priority-select" aria-label="Ticket priority" onchange="updateActiveTicketMeta()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                <option value="URGENT">Urgent</option>
+                <option value="HIGH">High</option>
+                <option value="NORMAL">Normal</option>
+                <option value="LOW">Low</option>
+              </select>
+              <select id="chat-status-select" aria-label="Ticket status" onchange="updateActiveTicketMeta()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="WAITING_CUSTOMER">Waiting Customer</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transcript Messages -->
+          <div id="chat-messages-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
+
+          <!-- Canned Macros & Reply Composer -->
+          <div class="no-print p-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 space-y-2.5">
+            <div id="canned-macros-bar" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex items-end gap-2">
+              <textarea id="chat-reply-input" aria-label="Reply to customer" rows="2" placeholder="Type live reply to customer..." class="flex-1 px-3.5 py-2.5 rounded-xl text-xs bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></textarea>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button type="button" onclick="draftAiReply()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
+                  <span>AI Draft</span>
+                </button>
+                <button type="button" onclick="sendChatReply()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">send</span>
+                  <span>Send</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- New Ticket / Live Chat Modal -->
+  <div id="new-ticket-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeNewTicketModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Create Support Ticket / Live Chat</h3>
+        <button type="button" onclick="closeNewTicketModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Customer Name</label>
+            <input id="nt-name" type="text" placeholder="Customer name" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Email</label>
+            <input id="nt-email" type="email" placeholder="buyer@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Channel</label>
+            <select id="nt-channel" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+              <option value="LIVE_CHAT">Live Chat</option>
+              <option value="WHATSAPP">WhatsApp</option>
+              <option value="EMAIL">Email</option>
+              <option value="PLATFORM_SUPPORT">Platform</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Priority</label>
+            <select id="nt-priority" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+              <option value="NORMAL">Normal</option>
+              <option value="HIGH">High</option>
+              <option value="URGENT">Urgent</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Order #</label>
+            <input id="nt-order" type="text" placeholder="ORD-101" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Subject</label>
+          <input id="nt-subject" type="text" placeholder="Summary of issue" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Initial Message</label>
+          <textarea id="nt-message" rows="3" placeholder="Customer inquiry details..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeNewTicketModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitNewTicket()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer">Create Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Chat Widget Config Modal -->
+  <div id="widget-config-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeWidgetConfigModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Storefront Live Chat Widget</h3>
+        <button type="button" onclick="closeWidgetConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Assistant / Agent Name</label>
+          <input id="wc-name" type="text" placeholder="Store Concierge" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Auto-Greeting Message</label>
+          <textarea id="wc-greeting" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="wc-enabled" type="checkbox" checked class="rounded text-indigo-600" />
+          <span class="font-semibold">Enable 24/7 AI Copilot Auto-Reply on Published Storefront</span>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeWidgetConfigModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="saveWidgetConfig()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer">Save Widget</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="support-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-cyan-500/40 shadow-2xl text-xs font-bold">
+    <span id="support-toast-msg">Updated</span>
+  </div>
+
+  <script>
+    let SUPPORT_STATE = null;
+    let ACTIVE_STORE_ID = '';
+    let ACTIVE_CONV_ID = '';
+    let currentStatusFilter = 'ALL';
+    let currentSearch = '';
+    let supportSyncCountdown = 10;
+    let supportSyncTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function resolveActiveStoreId() {
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) return parsed.slug;
+          if (parsed?.id) return parsed.id;
+        }
+      } catch {}
+      return ACTIVE_STORE_ID || '';
+    }
+
+    async function initStoreContext() {
+      try {
+        const res = await fetch('/api/seller/context');
+        if (res.ok) {
+          const data = await res.json();
+          ACTIVE_STORE_ID = data?.storeId || data?.slug || ACTIVE_STORE_ID;
+        }
+      } catch {}
+    }
+
+    function buildSupportQuery() {
+      const params = new URLSearchParams();
+      const storeId = resolveActiveStoreId();
+      if (storeId) params.set('storeId', storeId);
+      if (currentStatusFilter && currentStatusFilter !== 'ALL') params.set('status', currentStatusFilter);
+      if (currentSearch) params.set('search', currentSearch);
+      return params.toString();
+    }
+
+    async function loadSupportData(silent = false) {
+      try {
+        const qs = buildSupportQuery();
+        const res = await fetch(`/api/seller/support${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success) {
+          SUPPORT_STATE = data;
+          if (!ACTIVE_CONV_ID && data.conversations?.length) {
+            ACTIVE_CONV_ID = data.conversations[0].id;
+          }
+          renderSupportDashboard();
+        }
+      } catch {
+        if (!silent) showSupportToast('Failed to sync support inbox');
+      }
+      supportSyncCountdown = 10;
+      updateSupportSyncLabel();
+    }
+
+    function manualRefreshSupport() {
+      const el = document.getElementById('support-sync-label');
+      if (el) el.textContent = 'Syncing...';
+      loadSupportData(false);
+    }
+
+    function updateSupportSyncLabel() {
+      const el = document.getElementById('support-sync-label');
+      if (el) el.textContent = `Live Sync ${supportSyncCountdown}s`;
+    }
+
+    function startSupportAutoSync() {
+      if (supportSyncTimer) clearInterval(supportSyncTimer);
+      supportSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        supportSyncCountdown -= 1;
+        if (supportSyncCountdown <= 0) loadSupportData(true);
+        else updateSupportSyncLabel();
+      }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadSupportData(true);
+      });
+    }
+
+    function renderSupportDashboard() {
+      if (!SUPPORT_STATE) return;
+      const k = SUPPORT_STATE.kpis;
+      document.getElementById('support-store-pill').textContent = `Store: ${SUPPORT_STATE.storeName}`;
+      document.getElementById('print-support-meta').textContent = `Store: ${SUPPORT_STATE.storeName} (${SUPPORT_STATE.storeId}) | SLA: ${k.slaCompliancePercent}%`;
+      document.getElementById('print-support-date').textContent = `Generated: ${new Date(SUPPORT_STATE.lastSyncedAt).toLocaleString('en-IN')}`;
+
+      document.getElementById('kpi-support-open').textContent = String(k.openCount + k.inProgressCount);
+      document.getElementById('kpi-support-urgent').textContent = `${k.urgentCount} urgent priority`;
+      document.getElementById('kpi-support-response').textContent = `${k.avgFirstResponseSec}s`;
+      document.getElementById('kpi-support-sla').textContent = `${k.slaCompliancePercent}%`;
+      document.getElementById('kpi-support-resolved').textContent = `${k.resolvedCount} resolved tickets`;
+      document.getElementById('kpi-support-csat').textContent = `${Number(k.avgCsat || 5).toFixed(1)} ★`;
+
+      renderQueueList();
+      renderActiveConversation();
+      renderMacros();
+    }
+
+    function renderQueueList() {
+      const list = document.getElementById('support-queue-list');
+      if (!list) return;
+      const convs = SUPPORT_STATE?.conversations || [];
+      if (!convs.length) {
+        list.innerHTML = '<div class="p-8 text-center"><span class="material-symbols-outlined text-3xl text-slate-300 dark:text-slate-600 notranslate" translate="no">support_agent</span><p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2">No matching tickets yet</p><p class="text-[11px] text-slate-400 mt-1">New buyer messages and live chats will appear here in real time.</p></div>';
+        return;
+      }
+      list.innerHTML = convs.map(c => {
+        const active = c.id === ACTIVE_CONV_ID;
+        const lastMsg = c.messages?.[c.messages.length - 1]?.text || '';
+        return `
+          <button type="button" onclick="selectConversation('${escapeHtml(c.id)}')" class="w-full text-left p-4 transition-colors cursor-pointer ${active ? 'bg-indigo-500/10 border-l-4 border-indigo-600' : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'}">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-mono mb-1">
+              <span class="font-bold text-indigo-500">${escapeHtml(c.ticketNumber)}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${c.status === 'RESOLVED' ? 'bg-emerald-500/15 text-emerald-500' : c.priority === 'URGENT' ? 'bg-rose-500/15 text-rose-500' : 'bg-cyan-500/15 text-cyan-500'}">${escapeHtml(c.status)}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(c.subject)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(c.customerName)} • ${escapeHtml(lastMsg)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveConversation() {
+      const conv = (SUPPORT_STATE?.conversations || []).find(c => c.id === ACTIVE_CONV_ID);
+      const container = document.getElementById('chat-messages-container');
+      if (!conv) {
+        document.getElementById('chat-ticket-number').textContent = '--';
+        document.getElementById('chat-subject').textContent = 'Select a ticket or start a live chat';
+        document.getElementById('chat-customer-meta').textContent = '--';
+        container.innerHTML = '';
+        return;
+      }
+      document.getElementById('chat-ticket-number').textContent = conv.ticketNumber;
+      document.getElementById('chat-channel-badge').textContent = conv.channel.replace(/_/g, ' ');
+      document.getElementById('chat-subject').textContent = conv.subject;
+      document.getElementById('chat-customer-meta').textContent = `${conv.customerName} (${conv.customerEmail})${conv.orderNumber ? ` • Order #${conv.orderNumber}` : ''}`;
+      document.getElementById('chat-priority-select').value = conv.priority;
+      document.getElementById('chat-status-select').value = conv.status;
+
+      container.innerHTML = (conv.messages || []).map(m => {
+        const isSeller = m.sender === 'SELLER';
+        const isBot = m.sender === 'AI_BOT';
+        return `
+          <div class="flex ${isSeller ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-4 py-2.5 text-xs ${isSeller ? 'bg-indigo-600 text-white' : isBot ? 'bg-purple-500/15 border border-purple-500/30 text-slate-800 dark:text-slate-100' : 'bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-100'}">
+              <div class="text-[10px] font-mono opacity-75 mb-1">${escapeHtml(m.senderName)} • ${escapeHtml((m.createdAt || '').slice(11, 16))}</div>
+              <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderMacros() {
+      const bar = document.getElementById('canned-macros-bar');
+      if (!bar || !SUPPORT_STATE?.cannedMacros) return;
+      bar.innerHTML = SUPPORT_STATE.cannedMacros.map(m => `
+        <button type="button" onclick="applyMacro('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-200/70 dark:bg-white/10 hover:bg-indigo-500/20 text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap">
+          + ${escapeHtml(m.label)}
+        </button>
+      `).join('');
+    }
+
+    function applyMacro(macroId) {
+      const macro = (SUPPORT_STATE?.cannedMacros || []).find(m => m.id === macroId);
+      if (!macro) return;
+      const input = document.getElementById('chat-reply-input');
+      input.value = macro.text;
+      input.focus();
+    }
+
+    function selectConversation(convId) {
+      ACTIVE_CONV_ID = convId;
+      renderQueueList();
+      renderActiveConversation();
+    }
+
+    function setStatusFilter(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('.st-pill').forEach(b => b.classList.remove('bg-indigo-600', 'text-white'));
+      const active = document.getElementById(`st-tab-${status}`);
+      if (active) active.classList.add('bg-indigo-600', 'text-white');
+      loadSupportData(false);
+    }
+
+    function handleSupportSearch(val) {
+      currentSearch = (val || '').trim();
+      loadSupportData(true);
+    }
+
+    async function sendChatReply() {
+      const input = document.getElementById('chat-reply-input');
+      const text = (input.value || '').trim();
+      if (!ACTIVE_CONV_ID || !text) return;
+      const res = await fetch('/api/seller/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_reply',
+          storeId: resolveActiveStoreId(),
+          conversationId: ACTIVE_CONV_ID,
+          sender: 'SELLER',
+          text,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        input.value = '';
+        SUPPORT_STATE = data;
+        renderSupportDashboard();
+        showSupportToast('Reply sent!');
+      }
+    }
+
+    async function draftAiReply() {
+      if (!ACTIVE_CONV_ID) return;
+      const res = await fetch('/api/seller/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'ai_suggest_reply',
+          storeId: resolveActiveStoreId(),
+          conversationId: ACTIVE_CONV_ID,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.suggestion) {
+        document.getElementById('chat-reply-input').value = data.suggestion;
+        showSupportToast('AI Copilot drafted reply!');
+      }
+    }
+
+    async function updateActiveTicketMeta() {
+      if (!ACTIVE_CONV_ID) return;
+      const res = await fetch('/api/seller/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_status',
+          storeId: resolveActiveStoreId(),
+          conversationId: ACTIVE_CONV_ID,
+          priority: document.getElementById('chat-priority-select').value,
+          status: document.getElementById('chat-status-select').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        SUPPORT_STATE = data;
+        renderSupportDashboard();
+        showSupportToast('Ticket status updated');
+      }
+    }
+
+    function openNewTicketModal() { document.getElementById('new-ticket-modal').classList.remove('hidden'); }
+    function closeNewTicketModal() { document.getElementById('new-ticket-modal').classList.add('hidden'); }
+
+    async function submitNewTicket() {
+      const res = await fetch('/api/seller/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_ticket',
+          storeId: resolveActiveStoreId(),
+          customerName: document.getElementById('nt-name').value,
+          customerEmail: document.getElementById('nt-email').value,
+          channel: document.getElementById('nt-channel').value,
+          priority: document.getElementById('nt-priority').value,
+          orderNumber: document.getElementById('nt-order').value,
+          subject: document.getElementById('nt-subject').value,
+          message: document.getElementById('nt-message').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        SUPPORT_STATE = data;
+        ACTIVE_CONV_ID = data.conversation?.id || ACTIVE_CONV_ID;
+        closeNewTicketModal();
+        renderSupportDashboard();
+        showSupportToast(`Ticket ${data.conversation?.ticketNumber || ''} created!`);
+      } else {
+        showSupportToast(data.error || 'Could not create ticket');
+      }
+    }
+
+    function openWidgetConfigModal() {
+      const cfg = SUPPORT_STATE?.chatConfig || {};
+      document.getElementById('wc-name').value = cfg.botName || 'Store Concierge';
+      document.getElementById('wc-greeting').value = cfg.welcomeMessage || 'Hello! How can we help you today?';
+      document.getElementById('wc-enabled').checked = cfg.enabled !== false;
+      document.getElementById('widget-config-modal').classList.remove('hidden');
+    }
+    function closeWidgetConfigModal() { document.getElementById('widget-config-modal').classList.add('hidden'); }
+
+    async function saveWidgetConfig() {
+      const res = await fetch('/api/seller/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_chat_config',
+          storeId: resolveActiveStoreId(),
+          chatConfig: {
+            botName: document.getElementById('wc-name').value,
+            welcomeMessage: document.getElementById('wc-greeting').value,
+            enabled: document.getElementById('wc-enabled').checked,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        SUPPORT_STATE = data;
+        closeWidgetConfigModal();
+        showSupportToast('Storefront Live Chat widget updated!');
+      }
+    }
+
+    function exportSupport(format) {
+      const qs = buildSupportQuery();
+      window.location.href = `/api/seller/support/export?format=${encodeURIComponent(format)}${qs ? `&${qs}` : ''}`;
+      showSupportToast(`Downloading ${format.toUpperCase()} support report...`);
+    }
+
+    function showSupportToast(msg) {
+      const toast = document.getElementById('support-toast');
+      document.getElementById('support-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initStoreContext();
+      await loadSupportData(false);
+      startSupportAutoSync();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Generation &amp; Competitor AI CRM | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <script src="/static/seller_settings_hub.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar, header, .no-print { display: none !important; }
+      .lg\:pl-64, .xl\:pl-72 { padding-left: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5">
+      <div class="max-w-[1720px] mx-auto">
+        <div class="master-header-capsule cockpit-header overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm gap-2"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-mono text-teal-500 font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">ads_click</span>
+            <span>AI Lead Generation Agent &amp; Competitor Intelligence</span>
+          </div>
+          <h1 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">Leads, Conversions, Reminders, Q&amp;A &amp; Competitor Tracking</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Track leads, messages, competitor pricing, date/time schedules, reminders, questions, and conversion potential via your AI Lead Generation Agent.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" onclick="runAiLeadAnalysisNow()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
+            <span>Run AI Lead Analysis</span>
+          </button>
+          <button type="button" onclick="syncLeadsPublishedNow()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Sync Published</button>
+          <span id="ld-live-badge" class="px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">● connecting…</span>
+          <input type="file" id="ld-import-file" accept=".csv" class="hidden" onchange="importLeadsCsvFile(event)" />
+          <button type="button" onclick="document.getElementById('ld-import-file')?.click()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Import CSV</button>
+          <button type="button" onclick="exportLeadsReport('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
+          <button type="button" onclick="exportLeadsReport('xlsx')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Excel</button>
+          <button type="button" onclick="exportLeadsReport('pdf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">PDF</button>
+          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+        </div>
+      </div>
+
+      <!-- 6 Live Lead & Competitor KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Total Leads</div><div id="ld-kpi-total" class="text-lg font-bold mt-1">0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Hot Potential</div><div id="ld-kpi-hot" class="text-lg font-bold text-amber-500 mt-1">0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Conversion Rate</div><div id="ld-kpi-conv" class="text-lg font-bold text-emerald-500 mt-1">0%</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Pipeline Value</div><div id="ld-kpi-val" class="text-lg font-bold text-indigo-500 mt-1">₹0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Reminders Due</div><div id="ld-kpi-rem" class="text-lg font-bold text-rose-500 mt-1">0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Competitors Tracked</div><div id="ld-kpi-comp" class="text-lg font-bold text-cyan-500 mt-1">0</div></div>
+      </div>
+
+      <!-- Add / Edit Lead + Date/Time/Reminder -->
+      <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4 no-print">
+        <h2 class="text-sm font-bold">Add / Edit Lead, Schedule Date &amp; Time, Potential &amp; Reminder</h2>
+        <input type="hidden" id="ld-edit-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <input type="text" id="ld-name" placeholder="Lead Name" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="text" id="ld-phone" placeholder="Phone / WhatsApp" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="email" id="ld-email" placeholder="Email Address" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <select id="ld-source" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="WHATSAPP">WhatsApp</option>
+            <option value="INSTAGRAM">Instagram</option>
+            <option value="FACEBOOK">Facebook</option>
+            <option value="GOOGLE_BUSINESS">Google Business</option>
+            <option value="STOREFRONT_FORM">Storefront Form</option>
+            <option value="AI_AGENT">AI Agent Capture</option>
+          </select>
+          <select id="ld-status" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="NEW">NEW</option>
+            <option value="CONTACTED">CONTACTED</option>
+            <option value="QUALIFIED">QUALIFIED</option>
+            <option value="PROPOSAL_SENT">PROPOSAL_SENT</option>
+            <option value="CONVERTED">CONVERTED</option>
+            <option value="LOST">LOST</option>
+          </select>
+          <input type="text" id="ld-interest" placeholder="Product Interest" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="number" id="ld-value" placeholder="Est. Value INR (e.g. 2500)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="number" id="ld-potential" placeholder="Potential % (10-100)" min="10" max="100" value="80" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="date" id="ld-date" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="time" id="ld-time" value="17:00" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="datetime-local" id="ld-reminder-at" title="Reminder Date & Time" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="text" id="ld-reminder-note" placeholder="Reminder Note / Follow-up" class="sm:col-span-2 lg:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="text" id="ld-tags" placeholder="Tags (comma separated, e.g. bulk, festive)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <textarea id="ld-notes" rows="2" placeholder="Internal notes (seller only)" class="sm:col-span-2 lg:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+          <div class="sm:col-span-2 lg:col-span-2 flex flex-wrap items-center gap-2">
+            <input type="file" id="ld-attach-file" accept="image/*,video/*,.pdf" class="hidden" onchange="uploadLeadAttachment(this)" />
+            <button type="button" onclick="document.getElementById('ld-attach-file')?.click()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">Attach File/Image</button>
+            <span id="ld-attach-status" class="font-mono text-[11px] text-slate-400"></span>
+            <span id="ld-pending-attachments" class="flex flex-wrap gap-1.5"></span>
+          </div>
+          <button type="button" onclick="saveLeadRecord()" class="px-4 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">+ Save Lead</button>
+        </div>
+      </div>
+
+      <!-- Leads List (Replies, Q&A, Potential, Edit/Delete) + Competitor Tracker -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Leads Pipeline, Messages, Questions &amp; AI Replies</h2>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="ld-flt-status" onchange="loadLeadsHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <option value="all">All Statuses</option>
+                <option value="NEW">NEW</option>
+                <option value="CONTACTED">CONTACTED</option>
+                <option value="QUALIFIED">QUALIFIED</option>
+                <option value="PROPOSAL_SENT">PROPOSAL_SENT</option>
+                <option value="CONVERTED">CONVERTED</option>
+                <option value="LOST">LOST</option>
+              </select>
+              <select id="ld-flt-source" onchange="loadLeadsHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <option value="all">All Sources</option>
+                <option value="WHATSAPP">WhatsApp</option>
+                <option value="INSTAGRAM">Instagram</option>
+                <option value="FACEBOOK">Facebook</option>
+                <option value="GOOGLE_BUSINESS">Google Business</option>
+                <option value="STOREFRONT_FORM">Storefront Form</option>
+                <option value="AI_AGENT">AI Agent</option>
+              </select>
+              <input type="date" id="ld-flt-date" onchange="loadLeadsHub()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10" />
+              <input type="text" id="ld-flt-search" oninput="debounceLeadSearch()" placeholder="Search leads..." class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            </div>
+          </div>
+          <div id="ld-list" class="space-y-3 text-xs">Loading leads...</div>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Competitor Tracker -->
+          <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3">
+            <h2 class="text-sm font-bold">Competitor Intelligence Tracker</h2>
+            <div class="grid grid-cols-1 gap-2 text-xs no-print">
+              <input type="text" id="comp-name" placeholder="Competitor Name" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              <input type="text" id="comp-url" placeholder="Website / Handle" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" id="comp-diff" placeholder="Price Diff %" value="5" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+                <input type="number" id="comp-opp" placeholder="Opportunity %" value="85" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              </div>
+              <input type="text" id="comp-weak" placeholder="Competitor Weakness / Gap" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              <button type="button" onclick="saveCompetitorNow()" class="px-3 py-1.5 rounded-lg font-bold bg-indigo-600 text-white cursor-pointer">+ Add Competitor</button>
+            </div>
+            <div id="comp-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Lead Gen Settings & Configurations -->
+          <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 text-xs">
+            <h2 class="text-sm font-bold">Lead Gen Settings &amp; AI Configurations</h2>
+            <input type="text" id="cfg-ld-headline" placeholder="Storefront Lead Capture Headline" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cfg-ld-rem-ch" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <option value="BOTH">WhatsApp + Email</option>
+                <option value="WHATSAPP">WhatsApp Only</option>
+                <option value="EMAIL">Email Only</option>
+              </select>
+              <input type="number" id="cfg-ld-thresh" value="75" min="30" max="99" title="Hot Lead Threshold %" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="cfg-ld-autocap" checked /><span>Auto-Capture Storefront Leads</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="cfg-ld-ai-reply" checked /><span>Enable AI Lead Agent Auto-Replies</span></label>
+            <label class="flex items-center gap-2 cursor-pointer text-emerald-500 font-semibold"><input type="checkbox" id="cfg-ld-sync" checked /><span>Auto-Sync to Published Stores</span></label>
+            <button type="button" onclick="saveLeadGenConfigNow()" class="w-full px-3 py-2 rounded-xl font-bold bg-emerald-600 text-white cursor-pointer">Save Lead Gen Config</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+    let LD_DATA = null;
+    let LD_SEARCH_TIMER = null;
+    let LD_EVENT_SOURCE = null;
+    let LD_EVENT_SIG = '';
+    let LD_LAST_HUB_AT = 0;
+    let LD_PENDING_ATTACHMENTS = [];
+
+    function activeStoreId() {
+      try {
+        const urlStore = new URLSearchParams(location.search).get('storeId');
+        if (urlStore) return urlStore;
+      } catch {}
+      return window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function ldToast(msg, icon) {
+      if (window.sellerShowToast) window.sellerShowToast(msg, icon || 'info');
+    }
+
+    function debounceLeadSearch() {
+      clearTimeout(LD_SEARCH_TIMER);
+      LD_SEARCH_TIMER = setTimeout(function () { loadLeadsHub(); }, 400);
+    }
+
+    function ldFilters() {
+      return {
+        status: document.getElementById('ld-flt-status')?.value || 'all',
+        source: document.getElementById('ld-flt-source')?.value || 'all',
+        date: document.getElementById('ld-flt-date')?.value || '',
+        search: document.getElementById('ld-flt-search')?.value || '',
+      };
+    }
+
+    function setLiveBadge(mode) {
+      const el = document.getElementById('ld-live-badge');
+      if (!el) return;
+      if (mode === 'live') {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+        el.textContent = '● live';
+      } else if (mode === 'polling') {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-sky-500/15 text-sky-500 border border-sky-500/30';
+        el.textContent = '● auto-refresh';
+      } else {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30';
+        el.textContent = '● connecting…';
+      }
+    }
+
+    async function ldPost(body) {
+      const res = await fetch('/api/seller/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) throw new Error(data?.error || ('Request failed (' + res.status + ')'));
+      return data;
+    }
+
+    function ldAcceptData(data) {
+      if (data?.success) { LD_DATA = data; LD_LAST_HUB_AT = Date.now(); renderLeadsHub(); return true; }
+      return false;
+    }
+
+    async function loadLeadsHub() {
+      const f = ldFilters();
+      try {
+        const qs = new URLSearchParams({ storeId: activeStoreId(), status: f.status, source: f.source, date: f.date, search: f.search });
+        const res = await fetch(`/api/seller/leads?${qs.toString()}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.success) {
+          ldAcceptData(data);
+          if (!LD_EVENT_SOURCE) setLiveBadge('polling');
+          const sig = qs.toString();
+          if (LD_EVENT_SOURCE && sig !== LD_EVENT_SIG) startLeadRealtime(true);
+        }
+      } catch {}
+    }
+
+    function preserveLeadInputs() {
+      const saved = {};
+      document.querySelectorAll('#ld-list input[type="text"]').forEach(function (el) {
+        if (el.id) saved[el.id] = el.value;
+      });
+      return saved;
+    }
+
+    function restoreLeadInputs(saved) {
+      Object.keys(saved || {}).forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = saved[id];
+      });
+    }
+
+    function setCfgValue(id, value) {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = value;
+    }
+
+    function isReminderOverdue(l) {
+      if (!l.reminderAt || l.status === 'CONVERTED' || l.status === 'LOST') return false;
+      const t = new Date(l.reminderAt).getTime();
+      return Number.isFinite(t) && t <= Date.now();
+    }
+
+    const LD_NEXT_STATUS = { NEW: 'CONTACTED', CONTACTED: 'QUALIFIED', QUALIFIED: 'PROPOSAL_SENT', PROPOSAL_SENT: 'CONVERTED' };
+
+    function renderLeadsHub() {
+      if (!LD_DATA?.state) return;
+      const savedInputs = preserveLeadInputs();
+      const k = LD_DATA.kpis || {};
+      const cfg = LD_DATA.state.config || {};
+      document.getElementById('ld-kpi-total').textContent = k.totalLeads ?? 0;
+      document.getElementById('ld-kpi-hot').textContent = k.hotLeadsCount ?? 0;
+      document.getElementById('ld-kpi-conv').textContent = `${k.conversionRatePercent ?? 0}%`;
+      document.getElementById('ld-kpi-val').textContent = `₹${(k.pipelineValueInr ?? 0).toLocaleString('en-IN')}`;
+      document.getElementById('ld-kpi-rem').textContent = `${k.overdueRemindersCount ?? 0} overdue`;
+      document.getElementById('ld-kpi-comp').textContent = k.competitorsTracked ?? 0;
+
+      setCfgValue('cfg-ld-headline', cfg.leadCaptureHeadline || '');
+      setCfgValue('cfg-ld-rem-ch', cfg.reminderChannel || 'BOTH');
+      setCfgValue('cfg-ld-thresh', cfg.highPotentialThreshold ?? 75);
+      const autocap = document.getElementById('cfg-ld-autocap'); if (autocap && document.activeElement !== autocap) autocap.checked = cfg.autoCaptureFromStorefront !== false;
+      const aireply = document.getElementById('cfg-ld-ai-reply'); if (aireply && document.activeElement !== aireply) aireply.checked = cfg.autoAiReplyEnabled !== false;
+      const sync = document.getElementById('cfg-ld-sync'); if (sync && document.activeElement !== sync) sync.checked = cfg.autoSyncPublishedStores !== false;
+
+      const leads = LD_DATA.state.leads || [];
+      document.getElementById('ld-list').innerHTML = leads.length === 0
+        ? '<div class="text-slate-400 py-4">No leads match current filters.</div>'
+        : leads.map(l => {
+          const digits = String(l.phone || '').replace(/\D/g, '');
+          const overdue = isReminderOverdue(l);
+          const nextStatus = LD_NEXT_STATUS[l.status];
+          return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-sm">${esc(l.name)}</span>
+                <span class="ml-2 text-[10px] font-mono text-slate-400">${esc(l.phone)} • ${esc(l.email)}</span>
+                ${(l.tags || []).map(t => `<span class="ml-1 px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-500 text-[10px] font-bold">${esc(t)}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold">${esc(l.source)}</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">${l.potentialScore}% Potential</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">${esc(l.status)}</span>
+                ${overdue ? '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 font-bold">Reminder overdue</span>' : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${digits ? `<a href="tel:${esc(digits)}" class="px-2 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold">Call</a><a href="https://wa.me/${esc(digits)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">WhatsApp</a>` : ''}
+              ${l.email ? `<a href="mailto:${esc(l.email)}" class="px-2 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold">Email</a>` : ''}
+              ${nextStatus ? `<button type="button" onclick="advanceLeadStatus('${esc(l.id)}','${nextStatus}')" class="px-2 py-1 rounded bg-indigo-600 text-white font-bold cursor-pointer">Move to ${nextStatus}</button>` : ''}
+              ${l.reminderAt ? `<button type="button" onclick="completeReminderNow('${esc(l.id)}')" class="px-2 py-1 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold cursor-pointer">Complete reminder</button>` : ''}
+              <span class="text-[10px] font-mono text-slate-400">Agent: ${esc(l.assignedAgent || '')}${l.lastContactedAt ? ' • Last contacted ' + esc(String(l.lastContactedAt).slice(0, 16).replace('T', ' ')) : ''}</span>
+            </div>
+            <div class="text-[11px] text-slate-500"><strong>Interest:</strong> ${esc(l.productInterest)} (₹${(l.estimatedValueInr || 0).toLocaleString('en-IN')}) • <strong>Schedule:</strong> ${esc(l.scheduledDate)} ${esc(l.scheduledTime)} ${l.reminderAt ? `• <strong>Reminder:</strong> ${esc(l.reminderAt)} (${esc(l.reminderNote || '')})` : ''}</div>
+            ${l.notes ? `<div class="p-2 rounded-lg bg-amber-500/5 border border-amber-500/20 text-[11px]"><strong>Notes:</strong> ${esc(l.notes)}</div>` : ''}
+            ${(l.attachments || []).length ? `<div class="flex flex-wrap gap-1.5">${l.attachments.map(a => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10"><a href="${esc(a.url)}" target="_blank" rel="noopener" class="font-bold text-indigo-500">${esc(a.name)}</a><button type="button" onclick="deleteLeadAttachmentNow('${esc(l.id)}','${esc(a.id)}')" class="text-rose-500 font-bold cursor-pointer">✕</button></span>`).join('')}</div>` : ''}
+            ${(l.messages || []).length ? `<div class="p-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200/70 dark:border-white/5 text-[11px] space-y-1"><strong>Conversation:</strong>${l.messages.slice(-5).map(m => `<div><span class="font-mono text-slate-400">${esc(m.sender)}</span> ${esc(m.text)}</div>`).join('')}</div>` : ''}
+            <div class="p-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200/70 dark:border-white/5 text-[11px]">
+              <strong>Latest Message:</strong> ${esc(l.lastMessage)}
+            </div>
+            ${(l.questions || []).map(q => `
+              <div class="p-2 rounded-lg bg-indigo-500/5 border border-indigo-500/20 text-[11px] space-y-1">
+                <div><strong>Q:</strong> ${esc(q.question)}</div>
+                ${q.answer ? `<div class="text-emerald-500"><strong>A (${esc(q.answeredBy)}):</strong> ${esc(q.answer)}</div>` : `<div class="flex gap-1.5"><input id="ld-q-ans-${esc(q.id)}" type="text" placeholder="Answer question..." class="flex-1 px-2 py-1 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" onkeydown="if(event.key==='Enter')answerLeadQ('${esc(l.id)}', '${esc(q.id)}', false)" /><button type="button" onclick="answerLeadQ('${esc(l.id)}', '${esc(q.id)}', false)" class="px-2 py-1 rounded bg-indigo-600 text-white font-bold cursor-pointer">Reply</button><button type="button" onclick="answerLeadQ('${esc(l.id)}', '${esc(q.id)}', true)" class="px-2 py-1 rounded bg-fuchsia-600 text-white font-bold cursor-pointer">AI Answer</button></div>`}
+              </div>
+            `).join('')}
+            <div class="flex gap-1.5">
+              <input id="ld-q-new-${esc(l.id)}" type="text" placeholder="Log a buyer question..." class="flex-1 px-2 py-1 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" onkeydown="if(event.key==='Enter')askLeadQuestionNow('${esc(l.id)}')" />
+              <button type="button" onclick="askLeadQuestionNow('${esc(l.id)}')" class="px-2 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold cursor-pointer">+ Question</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <input id="ld-reply-${esc(l.id)}" type="text" placeholder="Reply to lead..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" onkeydown="if(event.key==='Enter')replyLeadNow('${esc(l.id)}', false)" />
+              <button type="button" onclick="replyLeadNow('${esc(l.id)}', false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">Send Reply</button>
+              <button type="button" onclick="replyLeadNow('${esc(l.id)}', true)" class="px-2.5 py-1 rounded-lg bg-fuchsia-600 text-white font-bold cursor-pointer">AI Reply</button>
+              <button type="button" onclick="editLeadInForm('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-500 font-bold cursor-pointer">Edit</button>
+              <button type="button" onclick="deleteLeadNow('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold cursor-pointer">Delete</button>
+            </div>
+          </div>`;
+        }).join('');
+
+      const comps = LD_DATA.state.competitors || [];
+      document.getElementById('comp-list').innerHTML = comps.map(c => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-bold">${esc(c.name)}</span><span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[10px]">Opp ${c.opportunityScore}%</span><button type="button" onclick="deleteCompetitorNow('${esc(c.id)}')" class="text-rose-500 font-bold cursor-pointer">✕</button></span></div>
+          <div class="text-[11px] text-slate-500">${esc(c.websiteOrHandle)} • Price Diff: ${esc(c.avgPriceDiffPercent)}%</div>
+          <div class="text-[11px] text-amber-500">Gap: ${esc(c.weaknesses)}</div>
+        </div>
+      `).join('');
+
+      restoreLeadInputs(savedInputs);
+      renderPendingAttachments();
+    }
+
+    function renderPendingAttachments() {
+      const wrap = document.getElementById('ld-pending-attachments');
+      if (!wrap) return;
+      wrap.innerHTML = LD_PENDING_ATTACHMENTS.map(function (a, i) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10"><a href="${esc(a.url)}" target="_blank" rel="noopener" class="font-bold text-indigo-500">${esc(a.name)}</a><button type="button" onclick="removePendingAttachment(${i})" class="text-rose-500 font-bold cursor-pointer">✕</button></span>`;
+      }).join('');
+    }
+
+    function removePendingAttachment(idx) {
+      LD_PENDING_ATTACHMENTS.splice(idx, 1);
+      renderPendingAttachments();
+    }
+
+    async function uploadLeadAttachment(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('ld-attach-status');
+      if (status) status.textContent = 'Uploading…';
+      try {
+        const fd = new FormData();
+        fd.append('storeId', activeStoreId());
+        fd.append('assetType', file.type.startsWith('image/') || file.type.startsWith('video/') ? 'media' : 'documents');
+        fd.append('file', file);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
+        const url = data?.urls?.[0] || data?.data?.publicUrl || data?.data?.url;
+        if (!res.ok || !url) throw new Error(data?.error || 'Upload failed');
+        LD_PENDING_ATTACHMENTS.push({ name: file.name, url, mimeType: file.type });
+        renderPendingAttachments();
+        if (status) status.textContent = 'Attached ✓ (saved with the lead)';
+        const editId = document.getElementById('ld-edit-id')?.value;
+        if (editId) {
+          const saved = await ldPost({ action: 'add_attachment', storeId: activeStoreId(), leadId: editId, attachment: { name: file.name, url, mimeType: file.type } });
+          ldAcceptData(saved);
+        }
+      } catch (e) {
+        if (status) status.textContent = '';
+        ldToast('Upload failed: ' + (e?.message || e), 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function editLeadInForm(id) {
+      const l = LD_DATA?.state?.leads?.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('ld-edit-id').value = l.id;
+      document.getElementById('ld-name').value = l.name;
+      document.getElementById('ld-phone').value = l.phone;
+      document.getElementById('ld-email').value = l.email;
+      document.getElementById('ld-source').value = l.source;
+      document.getElementById('ld-status').value = l.status;
+      document.getElementById('ld-interest').value = l.productInterest;
+      document.getElementById('ld-value').value = l.estimatedValueInr;
+      document.getElementById('ld-potential').value = l.potentialScore;
+      document.getElementById('ld-date').value = l.scheduledDate;
+      document.getElementById('ld-time').value = l.scheduledTime;
+      document.getElementById('ld-reminder-at').value = l.reminderAt || '';
+      document.getElementById('ld-reminder-note').value = l.reminderNote || '';
+      const tagsEl = document.getElementById('ld-tags'); if (tagsEl) tagsEl.value = (l.tags || []).join(', ');
+      const notesEl = document.getElementById('ld-notes'); if (notesEl) notesEl.value = l.notes || '';
+      LD_PENDING_ATTACHMENTS = (l.attachments || []).map(a => ({ name: a.name, url: a.url, mimeType: a.mimeType }));
+      renderPendingAttachments();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveLeadRecord() {
+      const editId = document.getElementById('ld-edit-id').value;
+      const payload = {
+        name: document.getElementById('ld-name').value.trim(),
+        phone: document.getElementById('ld-phone').value.trim(),
+        email: document.getElementById('ld-email').value.trim(),
+        source: document.getElementById('ld-source').value,
+        status: document.getElementById('ld-status').value,
+        productInterest: document.getElementById('ld-interest').value.trim(),
+        estimatedValueInr: Number(document.getElementById('ld-value').value || 1500),
+        potentialScore: Number(document.getElementById('ld-potential').value || 80),
+        scheduledDate: document.getElementById('ld-date').value || undefined,
+        scheduledTime: document.getElementById('ld-time').value || undefined,
+        reminderAt: document.getElementById('ld-reminder-at').value || '',
+        reminderNote: document.getElementById('ld-reminder-note').value.trim(),
+        tags: document.getElementById('ld-tags')?.value.split(',').map(s => s.trim()).filter(Boolean) || [],
+        notes: document.getElementById('ld-notes')?.value.trim() || '',
+        attachments: LD_PENDING_ATTACHMENTS,
+      };
+      if (!payload.phone && !payload.email) {
+        ldToast('Add a phone/WhatsApp or email so this lead can be contacted (duplicates merge by contact).', 'error');
+        return;
+      }
+      try {
+        const data = await ldPost(editId
+          ? { action: 'update_lead', storeId: activeStoreId(), leadId: editId, patch: payload }
+          : { action: 'create_lead', storeId: activeStoreId(), lead: payload });
+        if (ldAcceptData(data)) {
+          document.getElementById('ld-edit-id').value = '';
+          LD_PENDING_ATTACHMENTS = [];
+          ldToast(data.deduplicated ? 'Contact already existed — lead merged & updated ✓' : 'Lead saved ✓', 'check_circle');
+        }
+      } catch (e) { ldToast(e?.message || 'Save failed', 'error'); }
+    }
+
+    async function deleteLeadNow(leadId) {
+      if (!window.confirm('Delete this lead permanently?')) return;
+      try { ldAcceptData(await ldPost({ action: 'delete_lead', storeId: activeStoreId(), leadId })); }
+      catch (e) { ldToast(e?.message || 'Delete failed', 'error'); }
+    }
+
+    async function replyLeadNow(leadId, viaAiAgent) {
+      const message = document.getElementById('ld-reply-' + leadId)?.value?.trim() || '';
+      try {
+        ldAcceptData(await ldPost({ action: 'reply_lead', storeId: activeStoreId(), leadId, message, viaAiAgent }));
+        ldToast('Reply sent ✓', 'send');
+      } catch (e) { ldToast(e?.message || 'Reply failed', 'error'); }
+    }
+
+    async function answerLeadQ(leadId, questionId, viaAiAgent) {
+      const answer = document.getElementById('ld-q-ans-' + questionId)?.value?.trim() || '';
+      try { ldAcceptData(await ldPost({ action: 'answer_question', storeId: activeStoreId(), leadId, questionId, answer, viaAiAgent })); }
+      catch (e) { ldToast(e?.message || 'Answer failed', 'error'); }
+    }
+
+    async function askLeadQuestionNow(leadId) {
+      const question = document.getElementById('ld-q-new-' + leadId)?.value?.trim() || '';
+      if (!question) return;
+      try { ldAcceptData(await ldPost({ action: 'add_question', storeId: activeStoreId(), leadId, question })); }
+      catch (e) { ldToast(e?.message || 'Could not log question', 'error'); }
+    }
+
+    async function advanceLeadStatus(leadId, status) {
+      try { ldAcceptData(await ldPost({ action: 'update_lead', storeId: activeStoreId(), leadId, patch: { status } })); }
+      catch (e) { ldToast(e?.message || 'Status update failed', 'error'); }
+    }
+
+    async function completeReminderNow(leadId) {
+      try { ldAcceptData(await ldPost({ action: 'complete_reminder', storeId: activeStoreId(), leadId })); }
+      catch (e) { ldToast(e?.message || 'Could not complete reminder', 'error'); }
+    }
+
+    async function deleteLeadAttachmentNow(leadId, attachmentId) {
+      try { ldAcceptData(await ldPost({ action: 'delete_attachment', storeId: activeStoreId(), leadId, attachmentId })); }
+      catch (e) { ldToast(e?.message || 'Could not remove attachment', 'error'); }
+    }
+
+    async function deleteCompetitorNow(compId) {
+      try { ldAcceptData(await ldPost({ action: 'delete_competitor', storeId: activeStoreId(), compId })); }
+      catch (e) { ldToast(e?.message || 'Could not delete competitor', 'error'); }
+    }
+
+    async function saveCompetitorNow() {
+      try {
+        ldAcceptData(await ldPost({
+          action: 'upsert_competitor',
+          storeId: activeStoreId(),
+          competitor: {
+            name: document.getElementById('comp-name').value,
+            websiteOrHandle: document.getElementById('comp-url').value,
+            avgPriceDiffPercent: Number(document.getElementById('comp-diff').value || 0),
+            opportunityScore: Number(document.getElementById('comp-opp').value || 80),
+            weaknesses: document.getElementById('comp-weak').value,
+          }
+        }));
+      } catch (e) { ldToast(e?.message || 'Could not save competitor', 'error'); }
+    }
+
+    async function saveLeadGenConfigNow() {
+      try {
+        ldAcceptData(await ldPost({
+          action: 'save_config',
+          storeId: activeStoreId(),
+          config: {
+            leadCaptureHeadline: document.getElementById('cfg-ld-headline').value,
+            reminderChannel: document.getElementById('cfg-ld-rem-ch').value,
+            highPotentialThreshold: Number(document.getElementById('cfg-ld-thresh').value || 75),
+            autoCaptureFromStorefront: document.getElementById('cfg-ld-autocap').checked,
+            autoAiReplyEnabled: document.getElementById('cfg-ld-ai-reply').checked,
+            autoSyncPublishedStores: document.getElementById('cfg-ld-sync').checked,
+          }
+        }));
+        ldToast('Lead Gen configuration saved & synced ✓', 'cloud_done');
+      } catch (e) { ldToast(e?.message || 'Config save failed', 'error'); }
+    }
+
+    async function runAiLeadAnalysisNow() {
+      try {
+        const data = await ldPost({ action: 'run_ai_analysis', storeId: activeStoreId() });
+        ldAcceptData(data);
+        ldToast(`AI Lead Agent analyzed ${data.analysis?.analyzedLeads || 0} leads ✓`, 'smart_toy');
+      } catch (e) { ldToast(e?.message || 'Analysis failed', 'error'); }
+    }
+
+    async function syncLeadsPublishedNow() {
+      try {
+        const data = await ldPost({ action: 'sync_published', storeId: activeStoreId() });
+        ldAcceptData(data);
+        ldToast(`Synced to ${(data.syncedSlugs || []).length} published store(s) ✓`, 'sync');
+      } catch (e) { ldToast(e?.message || 'Sync failed', 'error'); }
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (line[i + 1] === '"') { cur += '"'; i++; } else inQuotes = false;
+          } else cur += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { out.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    }
+
+    async function importLeadsCsvFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) throw new Error('CSV needs a header row plus at least one lead.');
+        const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase().replace(/\s+/g, ''));
+        const idx = {};
+        headers.forEach((h, i) => { idx[h] = i; });
+        const pick = (row, names) => {
+          for (const n of names) if (idx[n] !== undefined) return (row[idx[n]] || '').trim();
+          return '';
+        };
+        const items = lines.slice(1, 501).map(line => {
+          const row = parseCsvLine(line);
+          return {
+            name: pick(row, ['name', 'fullname', 'leadname']),
+            phone: pick(row, ['phone', 'whatsapp', 'mobile', 'phonenumber']),
+            email: pick(row, ['email', 'emailaddress']),
+            source: (pick(row, ['source']) || 'STOREFRONT_FORM').toUpperCase(),
+            status: (pick(row, ['status']) || 'NEW').toUpperCase(),
+            productInterest: pick(row, ['productinterest', 'interest', 'product']),
+            estimatedValueInr: Number(pick(row, ['estimatedvalueinr', 'value', 'estvalue']) || 1500),
+            potentialScore: Number(pick(row, ['potentialscore', 'potential']) || 78),
+            lastMessage: pick(row, ['message', 'lastmessage']),
+          };
+        }).filter(it => it.phone || it.email);
+        if (items.length === 0) throw new Error('No rows with phone/email found. Expected headers like Name,Phone,Email,Source,ProductInterest.');
+        const data = await ldPost({ action: 'bulk_import', storeId: activeStoreId(), items });
+        ldAcceptData(data);
+        ldToast(`Imported: ${data.createdCount || 0} new, ${data.mergedCount || 0} merged, ${data.skippedCount || 0} skipped ✓`, 'upload');
+      } catch (e) { ldToast(e?.message || 'Import failed', 'error'); }
+    }
+
+    function startLeadRealtime(force) {
+      const f = ldFilters();
+      const qs = new URLSearchParams({ storeId: activeStoreId(), status: f.status, source: f.source, date: f.date, search: f.search });
+      const sig = qs.toString();
+      if (LD_EVENT_SOURCE && !force && sig === LD_EVENT_SIG) return;
+      if (LD_EVENT_SOURCE) { try { LD_EVENT_SOURCE.close(); } catch {} LD_EVENT_SOURCE = null; }
+      LD_EVENT_SIG = sig;
+      try {
+        if (typeof EventSource === 'undefined') throw new Error('no EventSource');
+        const es = new EventSource('/api/seller/leads/events?' + sig);
+        LD_EVENT_SOURCE = es;
+        es.addEventListener('hub', function (ev) {
+          try {
+            const data = JSON.parse(ev.data);
+            if (data?.success) { LD_DATA = data; LD_LAST_HUB_AT = Date.now(); setLiveBadge('live'); renderLeadsHub(); }
+          } catch {}
+        });
+        es.addEventListener('heartbeat', function () { LD_LAST_HUB_AT = Date.now(); setLiveBadge('live'); });
+        es.onerror = function () {
+          try { es.close(); } catch {}
+          LD_EVENT_SOURCE = null;
+          setLiveBadge('polling');
+        };
+      } catch {
+        LD_EVENT_SOURCE = null;
+        setLiveBadge('polling');
+      }
+    }
+
+    function exportLeadsReport(format) {
+      const f = ldFilters();
+      const qs = new URLSearchParams({ format, storeId: activeStoreId(), status: f.status, source: f.source, date: f.date, search: f.search });
+      window.location.href = `/api/seller/leads/export?${qs.toString()}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLeadsHub();
+      startLeadRealtime(false);
+      setInterval(function () {
+        if (document.hidden) return;
+        if (LD_EVENT_SOURCE && Date.now() - LD_LAST_HUB_AT < 45000) return;
+        loadLeadsHub();
+      }, 20000);
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

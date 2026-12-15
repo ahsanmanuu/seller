@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offers, Promos &amp; Bonus Reminders | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <script src="/static/seller_settings_hub.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar,
+      header,
+      .no-print,
+      #promo-toast,
+      #promo-modal,
+      #promo-reminder-modal,
+      #redeem-modal {
+        display: none !important;
+      }
+      .lg\:pl-64,
+      .xl\:pl-72 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+
+<style>
+  /* Promo/Feedback pro polish: balanced header, unified secondary actions, muted top rule. */
+  section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
+  section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  div.h-1[class*="bg-gradient-to-r"] { background: #e2e8f0 !important; }
+  html.dark div.h-1[class*="bg-gradient-to-r"] { background: rgba(255,255,255,.14) !important; }
+  html:not(.dark) .no-print.shrink-0 button { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  html:not(.dark) .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+  html.dark .no-print.shrink-0 button { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
+  html.dark .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+  #ps-default-pts { min-width: 0; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <div class="print-only-header hidden border-b-2 border-slate-900 pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">SellerHub Offers, Promos &amp; Bonus Report</h1>
+            <p id="print-promo-meta" class="text-xs text-slate-600">Store: --</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p id="print-promo-date">Generated: --</p>
+            <p>Active Campaigns &amp; Loyalty Ledger</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Header & Export Toolbar -->
+      <section class="print-card p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-emerald-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400 border border-fuchsia-500/30 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-xs notranslate" translate="no">local_offer</span>
+                <span>Checkout-Synced Promo Engine</span>
+              </span>
+              <span id="promo-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Store: --
+              </span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+              Offers, Promos &amp; Customer Reminders
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Launch store promo codes, notify customers via Notification, Email &amp; Mobile, and credit instant Bonus Points upon redemption/submission.
+            </p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="manualRefreshPromos()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="promo-sync-label">Live Sync 20s</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" onclick="exportPromos('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="exportPromos('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
+              <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="exportPromos('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
+              <span>CSV</span>
+            </button>
+            <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('offer')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">edit_note</span>
+              <span>Templates &amp; Preview</span>
+            </button>
+            <button type="button" onclick="openPromoModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 shadow-md shadow-fuchsia-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">add</span>
+              <span>Create Offer</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Active Offers</span>
+            <span class="w-8 h-8 rounded-xl bg-fuchsia-500/15 text-fuchsia-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">confirmation_number</span>
+            </span>
+          </div>
+          <div id="kpi-promo-active" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div id="kpi-promo-total" class="text-[11px] font-mono text-fuchsia-500 mt-1">0 total campaigns</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Total Redemptions</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">shopping_bag</span>
+            </span>
+          </div>
+          <div id="kpi-promo-used" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div id="kpi-promo-conv" class="text-[11px] font-mono text-indigo-500 mt-1">0% reminder conversion</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Bonus Points Awarded</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">redeem</span>
+            </span>
+          </div>
+          <div id="kpi-promo-points" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0 pts</div>
+          <div class="text-[11px] font-mono text-emerald-500 mt-1">Credited on offer submission</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Reminders Dispatched</span>
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">campaign</span>
+            </span>
+          </div>
+          <div id="kpi-promo-reminders" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div class="text-[11px] font-mono text-cyan-500 mt-1">Notification • Email • Mobile</div>
+        </div>
+      </section>
+
+      <!-- Multi-Channel Automation Settings -->
+      <section class="no-print p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Promo Reminder Channels &amp; Bonus Points Defaults</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Choose delivery channels for customer offer reminders and default bonus points per redemption</p>
+          </div>
+          <button type="button" onclick="savePromoSettings()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer whitespace-nowrap">Save Settings</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+            <span class="font-bold">App Notification</span>
+            <input id="ps-ch-notif" type="checkbox" checked class="rounded text-indigo-600" />
+          </label>
+          <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+            <span class="font-bold">Email Offer</span>
+            <input id="ps-ch-email" type="checkbox" checked class="rounded text-emerald-600" />
+          </label>
+          <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+            <span class="font-bold">Mobile / SMS</span>
+            <input id="ps-ch-mobile" type="checkbox" checked class="rounded text-cyan-600" />
+          </label>
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+            <span class="font-bold whitespace-nowrap">Default Pts:</span>
+            <input id="ps-default-pts" type="number" min="0" value="100" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Offers & Promos Table -->
+      <section class="print-card rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
+        <div class="no-print p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="setStatusFilter('ALL')" id="pf-ALL" class="pf-pill px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer">All Offers</button>
+            <button type="button" onclick="setStatusFilter('ACTIVE')" id="pf-ACTIVE" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-emerald-500/10 text-emerald-500 cursor-pointer">Active</button>
+            <button type="button" onclick="setStatusFilter('PAUSED')" id="pf-PAUSED" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">Paused</button>
+          </div>
+          <input id="promo-search-input" type="text" placeholder="Search promo code or title..." oninput="handlePromoSearch(this.value)" class="px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-black/30 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-3.5 px-4 whitespace-nowrap">Code &amp; Badge</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Offer Title &amp; Segment</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Min Spend</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Bonus Points</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Usage</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Status</th>
+                <th class="py-3.5 px-4 text-right whitespace-nowrap no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="promo-table-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+        <div id="promo-empty-state" class="hidden py-12 text-center text-xs text-slate-400">
+          No offers created yet. Click <strong>Create Offer</strong> to launch your first store promo code!
+        </div>
+      </section>
+
+      <!-- Reminder Dispatch Log & Customer Bonus Points -->
+      <section class="no-print grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Promo Reminder Dispatches</h2>
+          <div id="promo-reminders-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Customer Promo Bonus Ledger</h2>
+          <div id="promo-points-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Offer Modal -->
+  <div id="promo-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closePromoModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Create Store Offer &amp; Promo</h3>
+        <button type="button" onclick="closePromoModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cp-code" type="text" placeholder="Code (e.g. VIP20)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase font-bold" />
+          <input id="cp-title" type="text" placeholder="Offer Title" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="cp-type" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+            <option value="percentage">% Off</option>
+            <option value="fixed">₹ Flat Off</option>
+            <option value="shipping">Free Ship</option>
+          </select>
+          <input id="cp-value" type="number" value="15" min="0" placeholder="Value" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+          <input id="cp-minspend" type="number" value="999" min="0" placeholder="Min ₹" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cp-bonus" type="number" value="100" min="0" placeholder="Bonus Points" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+          <select id="cp-segment" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+            <option value="ALL">All Customers</option>
+            <option value="VIP">VIP Customers</option>
+            <option value="NEW_BUYERS">New Buyers</option>
+            <option value="ABANDONED_CART">Abandoned Cart</option>
+          </select>
+        </div>
+        <textarea id="cp-desc" rows="2" placeholder="Offer description..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closePromoModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitCreatePromo()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-fuchsia-600 cursor-pointer">Publish Offer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Promo Reminder Modal -->
+  <div id="promo-reminder-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closePromoReminderModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Send Offer Reminder</h3>
+        <button type="button" onclick="closePromoReminderModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input id="pr-name" type="text" placeholder="Customer Name" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <input id="pr-email" type="email" placeholder="Customer Email" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <input id="pr-phone" type="text" placeholder="Mobile (+91...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <div class="flex flex-wrap gap-3 pt-1">
+          <label class="inline-flex items-center gap-1.5"><input id="pr-ch-notif" type="checkbox" checked /> Notification</label>
+          <label class="inline-flex items-center gap-1.5"><input id="pr-ch-email" type="checkbox" checked /> Email</label>
+          <label class="inline-flex items-center gap-1.5"><input id="pr-ch-mobile" type="checkbox" checked /> Mobile/SMS</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closePromoReminderModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitPromoReminder()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-cyan-600 cursor-pointer">Send Offer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  
+<!-- CONFIRM DELETE OFFER (destructive-action guard; replaces one-click delete) -->
+<div id="promo-confirm-modal" class="fixed inset-0 z-[100002] bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="promo-confirm-title">
+  <div class="relative w-full max-w-sm rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+    <div class="flex items-start gap-3">
+      <span class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-500 border border-rose-500/30 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined notranslate" translate="no">warning</span>
+      </span>
+      <div class="min-w-0">
+        <h3 id="promo-confirm-title" class="text-base font-bold text-slate-900 dark:text-white">Delete this offer?</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">This permanently removes the promo code. Customers will no longer be able to redeem it.</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-end gap-2">
+      <button type="button" onclick="closePromoConfirm()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">Keep offer</button>
+      <button type="button" onclick="confirmDeletePromo()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-md">Delete offer</button>
+    </div>
+  </div>
+</div>
+
+  <div id="promo-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-fuchsia-500/40 shadow-2xl text-xs font-bold">
+    <span id="promo-toast-msg">Updated</span>
+  </div>
+
+  <script>
+    let PROMO_STATE = null;
+    let ACTIVE_STORE_ID = '';
+    let ACTIVE_REM_PROMO_ID = '';
+    let currentStatus = 'ALL';
+    let currentSearch = '';
+    let promoSyncCountdown = 20;
+    let promoSyncTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function resolveActiveStoreId() {
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) return parsed.slug;
+          if (parsed?.id) return parsed.id;
+        }
+      } catch {}
+      return ACTIVE_STORE_ID || '';
+    }
+
+    async function initStoreContext() {
+      try {
+        const res = await fetch('/api/seller/context');
+        if (res.ok) {
+          const data = await res.json();
+          ACTIVE_STORE_ID = data?.storeId || data?.slug || ACTIVE_STORE_ID;
+        }
+      } catch {}
+    }
+
+    function buildPromoQuery() {
+      const params = new URLSearchParams();
+      const storeId = resolveActiveStoreId();
+      if (storeId) params.set('storeId', storeId);
+      if (currentStatus && currentStatus !== 'ALL') params.set('status', currentStatus);
+      if (currentSearch) params.set('search', currentSearch);
+      return params.toString();
+    }
+
+    async function loadPromosData(silent = false) {
+      try {
+        const qs = buildPromoQuery();
+        const res = await fetch(`/api/seller/promotions${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success) {
+          PROMO_STATE = data;
+          renderPromosDashboard();
+        }
+      } catch {
+        if (!silent) showPromoToast('Failed to sync offers & promos');
+      }
+      promoSyncCountdown = 20;
+      updatePromoSyncLabel();
+    }
+
+    function manualRefreshPromos() {
+      document.getElementById('promo-sync-label').textContent = 'Syncing...';
+      loadPromosData(false);
+    }
+
+    function updatePromoSyncLabel() {
+      const el = document.getElementById('promo-sync-label');
+      if (el) el.textContent = `Live Sync ${promoSyncCountdown}s`;
+    }
+
+    function startPromoAutoSync() {
+      if (promoSyncTimer) clearInterval(promoSyncTimer);
+      promoSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        promoSyncCountdown -= 1;
+        if (promoSyncCountdown <= 0) loadPromosData(true);
+        else updatePromoSyncLabel();
+      }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadPromosData(true);
+      });
+    }
+
+    function renderPromosDashboard() {
+      if (!PROMO_STATE) return;
+      const k = PROMO_STATE.kpis;
+      document.getElementById('promo-store-pill').textContent = `Store: ${PROMO_STATE.storeName}`;
+      document.getElementById('print-promo-meta').textContent = `Store: ${PROMO_STATE.storeName} (${PROMO_STATE.storeId})`;
+      document.getElementById('print-promo-date').textContent = `Generated: ${new Date(PROMO_STATE.lastSyncedAt).toLocaleString('en-IN')}`;
+
+      document.getElementById('kpi-promo-active').textContent = String(k.activePromosCount);
+      document.getElementById('kpi-promo-total').textContent = `${k.totalPromosCount} total campaigns`;
+      document.getElementById('kpi-promo-used').textContent = String(k.totalRedemptions);
+      document.getElementById('kpi-promo-conv').textContent = `${k.conversionRatePercent}% reminder conversion`;
+      document.getElementById('kpi-promo-points').textContent = `${Number(k.totalBonusPointsAwarded || 0).toLocaleString('en-IN')} pts`;
+      document.getElementById('kpi-promo-reminders').textContent = String(k.remindersSentCount);
+
+      const s = PROMO_STATE.settings || {};
+      document.getElementById('ps-ch-notif').checked = s.channelsEnabled?.notification !== false;
+      document.getElementById('ps-ch-email').checked = s.channelsEnabled?.email !== false;
+      document.getElementById('ps-ch-mobile').checked = s.channelsEnabled?.mobile !== false;
+      document.getElementById('ps-default-pts').value = String(s.defaultBonusPoints ?? 100);
+
+      renderPromosTable();
+      renderPromoRemindersAndPoints();
+    }
+
+    function renderPromosTable() {
+      const tbody = document.getElementById('promo-table-tbody');
+      const empty = document.getElementById('promo-empty-state');
+      const promos = PROMO_STATE?.promos || [];
+      if (!promos.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = promos.map(p => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="font-mono font-bold text-indigo-500">${escapeHtml(p.code)}</span>
+            <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-fuchsia-500/15 text-fuchsia-500">${escapeHtml(p.badge)}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(p.targetSegment)} • Expires ${escapeHtml((p.expiresAt || '').slice(0, 10))}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap font-mono">₹${Number(p.minSpend || 0).toLocaleString('en-IN')}</td>
+          <td class="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-emerald-500">+${p.bonusPointsOnRedeem} pts</td>
+          <td class="py-3.5 px-4 whitespace-nowrap font-mono">${p.usageCount} / ${p.usageLimit}</td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${p.active ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${p.active ? 'ACTIVE' : 'PAUSED'}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap no-print">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="openPromoReminderModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/10 text-cyan-500 cursor-pointer whitespace-nowrap">Remind</button>
+              <button type="button" onclick="broadcastPromo('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-500 cursor-pointer whitespace-nowrap">Broadcast</button>
+              <button type="button" onclick="togglePromo('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-white/10 cursor-pointer whitespace-nowrap">${p.active ? 'Pause' : 'Activate'}</button>
+              <button type="button" onclick="deletePromo('${escapeHtml(p.id)}')" class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"><span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPromoRemindersAndPoints() {
+      const remList = document.getElementById('promo-reminders-list');
+      const ptsList = document.getElementById('promo-points-list');
+      const reminders = PROMO_STATE?.reminders || [];
+      const points = PROMO_STATE?.customerPoints || [];
+
+      remList.innerHTML = reminders.length
+        ? reminders.map(r => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${escapeHtml(r.customerName)} • <span class="font-mono text-indigo-500">${escapeHtml(r.promoCode)}</span></div>
+                <div class="text-[10px] font-mono text-cyan-500">${escapeHtml(r.channels.join(' • '))}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 shrink-0">${escapeHtml(r.status)}</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-400">No promo reminders sent yet.</div>';
+
+      ptsList.innerHTML = points.length
+        ? points.map(p => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${escapeHtml(p.customerName)}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHtml(p.customerEmail)} • ${p.redemptionsCount} redemption(s)</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-500 shrink-0">${p.totalPoints} pts</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-400">No promo bonus points awarded yet.</div>';
+    }
+
+    function setStatusFilter(st) {
+      currentStatus = st;
+      document.querySelectorAll('.pf-pill').forEach(b => b.classList.remove('bg-indigo-600', 'text-white'));
+      const active = document.getElementById(`pf-${st}`);
+      if (active) active.classList.add('bg-indigo-600', 'text-white');
+      loadPromosData(false);
+    }
+
+    function handlePromoSearch(val) {
+      currentSearch = (val || '').trim();
+      loadPromosData(true);
+    }
+
+    function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
+    function closePromoModal() { document.getElementById('promo-modal').classList.add('hidden'); }
+
+    async function submitCreatePromo() {
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_promo',
+          storeId: resolveActiveStoreId(),
+          code: document.getElementById('cp-code').value,
+          title: document.getElementById('cp-title').value,
+          discountType: document.getElementById('cp-type').value,
+          discountValue: Number(document.getElementById('cp-value').value || 0),
+          minSpend: Number(document.getElementById('cp-minspend').value || 0),
+          bonusPointsOnRedeem: Number(document.getElementById('cp-bonus').value || 100),
+          targetSegment: document.getElementById('cp-segment').value,
+          description: document.getElementById('cp-desc').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        closePromoModal();
+        renderPromosDashboard();
+        showPromoToast(`Offer ${data.promo?.code || ''} published & synced to checkout!`);
+      } else {
+        showPromoToast(data.error || 'Could not create promo');
+      }
+    }
+
+    async function togglePromo(promoId) {
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_promo', storeId: resolveActiveStoreId(), promoId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        renderPromosDashboard();
+        showPromoToast('Offer status updated');
+      }
+    }
+
+    let pendingDeletePromoId = null;
+    function deletePromo(promoId) {
+      pendingDeletePromoId = promoId;
+      const m = document.getElementById('promo-confirm-modal');
+      if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    }
+    function closePromoConfirm() {
+      const m = document.getElementById('promo-confirm-modal');
+      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function confirmDeletePromo() {
+      const promoId = pendingDeletePromoId;
+      pendingDeletePromoId = null;
+      closePromoConfirm();
+      if (promoId) executeDeletePromo(promoId);
+    }
+    async function executeDeletePromo(promoId) {
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_promo', storeId: resolveActiveStoreId(), promoId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        renderPromosDashboard();
+        showPromoToast('Offer deleted');
+      }
+    }
+
+    async function broadcastPromo(promoId) {
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'broadcast_promo', storeId: resolveActiveStoreId(), promoId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        renderPromosDashboard();
+        showPromoToast(`Broadcasted promo to ${data.sentCount || 0} customer(s)!`);
+      }
+    }
+
+    function openPromoReminderModal(promoId) {
+      ACTIVE_REM_PROMO_ID = promoId;
+      document.getElementById('promo-reminder-modal').classList.remove('hidden');
+    }
+    function closePromoReminderModal() { document.getElementById('promo-reminder-modal').classList.add('hidden'); }
+
+    async function submitPromoReminder() {
+      const channels = [];
+      if (document.getElementById('pr-ch-notif').checked) channels.push('NOTIFICATION');
+      if (document.getElementById('pr-ch-email').checked) channels.push('EMAIL');
+      if (document.getElementById('pr-ch-mobile').checked) channels.push('MOBILE');
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_reminder',
+          storeId: resolveActiveStoreId(),
+          promoId: ACTIVE_REM_PROMO_ID,
+          customerName: document.getElementById('pr-name').value,
+          customerEmail: document.getElementById('pr-email').value,
+          customerPhone: document.getElementById('pr-phone').value,
+          channels,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        closePromoReminderModal();
+        renderPromosDashboard();
+        showPromoToast('Offer reminder dispatched!');
+      } else {
+        showPromoToast(data.error || 'Could not dispatch reminder');
+      }
+    }
+
+    async function savePromoSettings() {
+      const res = await fetch('/api/seller/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_settings',
+          storeId: resolveActiveStoreId(),
+          settings: {
+            channelsEnabled: {
+              notification: document.getElementById('ps-ch-notif').checked,
+              email: document.getElementById('ps-ch-email').checked,
+              mobile: document.getElementById('ps-ch-mobile').checked,
+            },
+            defaultBonusPoints: Number(document.getElementById('ps-default-pts').value || 100),
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        PROMO_STATE = data;
+        renderPromosDashboard();
+        showPromoToast('Promo settings saved!');
+      }
+    }
+
+    function exportPromos(format) {
+      const qs = buildPromoQuery();
+      window.location.href = `/api/seller/promotions/export?format=${encodeURIComponent(format)}${qs ? `&${qs}` : ''}`;
+      showPromoToast(`Downloading ${format.toUpperCase()} offers report...`);
+    }
+
+    function showPromoToast(msg) {
+      const toast = document.getElementById('promo-toast');
+      document.getElementById('promo-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initStoreContext();
+      await loadPromosData(false);
+      startPromoAutoSync();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

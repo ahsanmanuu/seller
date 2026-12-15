@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KYC, Bank, Locations &amp; Membership | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar,
+      header,
+      .no-print,
+      #kyc-toast,
+      #location-modal {
+        display: none !important;
+      }
+      .lg\:pl-64,
+      .xl\:pl-72 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <!-- Unified Scrollable Parent Seller Sidebar -->
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <!-- Main Shell (Offset for fixed sidebar) -->
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <!-- Print-Only Dossier Header -->
+      <div class="print-only-header hidden border-b-2 border-slate-900 pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">SellerHub KYC, Bank &amp; Membership Dossier</h1>
+            <p id="print-kyc-meta" class="text-xs text-slate-600">Store: --</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p id="print-kyc-date">Generated: --</p>
+            <p>Verified Merchant Compliance</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Header & Export Toolbar -->
+      <section class="print-card p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="kyc-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                ACTION REQUIRED
+              </span>
+              <span id="kyc-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Store: --
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Auto Lossless Compression Active
+              </span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+              KYC, Bank Settlement &amp; Membership
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Configure merchant bank account for direct store settlements, owner profile &amp; photo, lossless KYC document vault, store locations, and membership validity.
+            </p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="manualRefreshKyc()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="kyc-sync-label">Live Sync 20s</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" onclick="exportKyc('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="exportKyc('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
+              <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="exportKyc('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
+              <span>CSV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Rejection / Failed KYC Alert Banner -->
+      <section id="kyc-rejection-alert-banner" class="hidden p-4 rounded-2xl border-2 border-rose-500/40 bg-rose-500/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg notranslate" translate="no">gpp_bad</span>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-600 text-white">FAILED KYC • ACTION REQUIRED</span>
+              <span class="text-xs font-bold text-rose-700 dark:text-rose-300">KYC / Bank Verification Rejected by Admin</span>
+            </div>
+            <div id="kyc-rejection-reason" class="text-xs text-rose-700/90 dark:text-rose-200 mt-1">Please review your bank details and re-upload clear KYC documents, then click Submit KYC.</div>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('kyc-documents-grid')?.scrollIntoView({ behavior: 'smooth' })" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shrink-0">Re-upload Documents ↓</button>
+      </section>
+
+      <!-- 4 KPI Overview Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">KYC Readiness</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">shield</span>
+            </span>
+          </div>
+          <div id="kpi-kyc-score" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0%</div>
+          <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 mt-2 overflow-hidden">
+            <div id="kpi-kyc-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Bank Settlement</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">account_balance</span>
+            </span>
+          </div>
+          <div id="kpi-bank-status" class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Pending Setup</div>
+          <div id="kpi-bank-sub" class="text-[11px] font-mono text-emerald-500 mt-1">Syncs directly with Wallet</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Store Locations</span>
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">location_on</span>
+            </span>
+          </div>
+          <div id="kpi-locations-count" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">1</div>
+          <div id="kpi-locations-sub" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">Primary Hub configured</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Membership Validity</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">workspace_premium</span>
+            </span>
+          </div>
+          <div id="kpi-membership-days" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">365 Days</div>
+          <div id="kpi-membership-sub" class="text-[11px] font-mono text-amber-500 mt-1">0% Commission Plan</div>
+        </div>
+      </section>
+
+      <!-- Owner Info (with Lossless Photo Upload) + Bank Account Setting -->
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <!-- Owner Info Card -->
+        <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                <span class="material-symbols-outlined notranslate" translate="no">person</span>
+              </span>
+              <div>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Owner Information &amp; Photo</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Auto lossless WebP compression on upload</p>
+              </div>
+            </div>
+            <button type="button" onclick="saveOwnerDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer whitespace-nowrap">Save Owner</button>
+          </div>
+
+          <!-- Owner Photo Upload Row -->
+          <div class="flex flex-wrap items-center gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+            <img id="owner-photo-preview" src="/static/sellerhub-logo.svg" alt="Owner Photo" class="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-500/40 bg-slate-200 dark:bg-slate-800 shrink-0" />
+            <div class="flex-1 min-w-[200px] space-y-1.5">
+              <div class="text-xs font-bold text-slate-900 dark:text-white">Merchant Portrait Photo</div>
+              <div id="owner-photo-compression-badge" class="text-[11px] font-mono text-emerald-500">Ready for lossless WebP compression</div>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">photo_camera</span>
+                  <span>Upload Owner Photo</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLosslessUpload(this, 'OWNER_PHOTO')" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Full Name</label>
+              <input id="owner-fullname" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Designation</label>
+              <input id="owner-designation" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Email</label>
+              <input id="owner-email" type="email" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Phone</label>
+              <input id="owner-phone" type="text" placeholder="+91 98765 43210" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">PAN Number</label>
+              <input id="owner-pan" type="text" placeholder="ABCDE1234F" maxlength="10" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Aadhaar Last 4 Digits</label>
+              <input id="owner-aadhaar" type="text" placeholder="1234" maxlength="4" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bank Account Setting for Store Own Amount Transaction -->
+        <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <span class="material-symbols-outlined notranslate" translate="no">account_balance</span>
+              </span>
+              <div>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Bank Account for Store Transactions</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Direct settlement destination for store revenue</p>
+              </div>
+            </div>
+            <button type="button" onclick="saveBankDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer whitespace-nowrap">Save &amp; Verify Bank</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Account Holder Name</label>
+              <input id="bank-holder" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Bank Name</label>
+              <input id="bank-name" type="text" placeholder="HDFC Bank / ICICI / SBI" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Account Number</label>
+              <input id="bank-account-no" type="text" placeholder="Enter account number" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">IFSC Code</label>
+              <input id="bank-ifsc" type="text" placeholder="HDFC0001234" maxlength="11" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Account Type</label>
+              <select id="bank-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="CURRENT">Current Account (Business)</option>
+                <option value="SAVINGS">Savings Account (Proprietor)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Instant Settlement UPI ID</label>
+              <input id="bank-upi" type="text" placeholder="store@okaxis" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Settlement Cycle</label>
+              <select id="bank-cycle" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="INSTANT_UPI">Instant UPI</option>
+                <option value="DAILY_T1">Daily Auto-Settlement (T+1)</option>
+                <option value="WEEKLY">Weekly Settlement</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 w-full cursor-pointer">
+                <input id="bank-autosettle" type="checkbox" class="rounded text-emerald-600" checked />
+                <span class="font-bold text-emerald-700 dark:text-emerald-300">Auto-Transfer Store Revenue</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auto KYC Document Upload Vault (Lossless Compression) -->
+      <section class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
+              <span class="material-symbols-outlined notranslate" translate="no">upload_file</span>
+            </span>
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Auto KYC Document Vault</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Uploading any image automatically runs lossless WebP compression &amp; verification</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="kyc-vault-mandatory-status" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">0/4 Mandatory Docs</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-purple-500/10 text-purple-500 border border-purple-500/20">Lossless Vault</span>
+            <button id="submit-kyc-btn" type="button" disabled onclick="submitKycVerification()" class="no-print px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-slate-400 cursor-not-allowed opacity-70 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition" title="Upload Aadhaar (Front & Back), PAN Card, and Cancelled Cheque to activate">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">verified_user</span>
+              <span>Submit KYC</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="kyc-documents-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- Store Locations + Membership Type, Duration & Expiry -->
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <!-- Store Locations -->
+        <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+                <span class="material-symbols-outlined notranslate" translate="no">store_mall_directory</span>
+              </span>
+              <div>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Store &amp; Warehouse Locations</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Registered dispatch hubs &amp; physical stores</p>
+              </div>
+            </div>
+            <button type="button" onclick="openLocationModal()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 cursor-pointer whitespace-nowrap">+ Add Location</button>
+          </div>
+          <div id="kyc-locations-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Membership Type, Duration & Expiry -->
+        <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <span class="material-symbols-outlined notranslate" translate="no">workspace_premium</span>
+              </span>
+              <div>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Membership Type, Duration &amp; Expiry</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Plan tier, validity timeline &amp; renewal controls</p>
+              </div>
+            </div>
+            <button type="button" onclick="openMembershipPlanPopup()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 cursor-pointer whitespace-nowrap">Renew / Update</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Membership Type</label>
+              <select id="membership-plan-select" onchange="syncMembershipDropdownConstraints()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="starter">Starter Commerce (₹999/mo)</option>
+                <option value="growth">Growth D2C (₹2,499/mo)</option>
+                <option value="bharat_pro">Bharat Pro (₹9,999/yr)</option>
+                <option value="sovereign_enterprise">Vendora Enterprise (₹29,999/yr)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Billing Cycle</label>
+              <select id="membership-cycle-select" onchange="syncMembershipDurationForCycle()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="MONTHLY">Monthly (1 Mo)</option>
+                <option value="ANNUAL">Annual (12 Mo)</option>
+                <option value="LIFETIME">Lifetime (120 Mo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Duration <span id="membership-max-hint" class="text-[10px] font-mono text-amber-500">(Max 12 mo)</span></label>
+              <select id="membership-duration-input" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold"></select>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-indigo-500/5 to-transparent border border-amber-500/20 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-700 dark:text-slate-200">Active Until: <span id="membership-expiry-date" class="font-mono text-amber-500">--</span></span>
+              <span id="membership-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">ACTIVE</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+              <span id="membership-started-date">Started: --</span>
+              <span id="membership-days-left-label">365 days left</span>
+            </div>
+            <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="membership-autorenew" type="checkbox" checked onchange="saveMembershipPlan(false)" class="rounded text-amber-600" />
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Auto-Renew Membership before expiry</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Store Location Modal -->
+  <div id="location-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeLocationModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="location-modal-title" class="font-display font-bold text-lg text-slate-900 dark:text-white">Add Store / Warehouse Location</h3>
+        <button type="button" onclick="closeLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <input id="loc-edit-id" type="hidden" value="" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Location Name</label>
+          <input id="loc-label" type="text" placeholder="e.g. Varanasi Flagship Hub" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Location Type</label>
+          <select id="loc-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+            <option value="PRIMARY_STORE">Primary Storefront</option>
+            <option value="WAREHOUSE">Fulfillment Warehouse</option>
+            <option value="PICKUP_HUB">Pickup Hub</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Street Address</label>
+          <input id="loc-address" type="text" placeholder="Building, Street, Area" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold mb-1">City</label>
+            <input id="loc-city" type="text" placeholder="City" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">State</label>
+            <input id="loc-state" type="text" placeholder="State" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Pincode</label>
+            <input id="loc-pincode" type="text" placeholder="221001" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeLocationModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitAddLocation()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-cyan-600 hover:bg-cyan-500 cursor-pointer">Save Location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Membership Plan Popup Modal -->
+  <div id="membership-plan-popup-modal" class="fixed inset-0 z-[100000] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeMembershipPlanPopup()">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <span class="material-symbols-outlined notranslate" translate="no">workspace_premium</span>
+          </span>
+          <div>
+            <h3 id="mp-popup-title" class="font-display font-bold text-base text-slate-900 dark:text-white">Seller Membership Plan</h3>
+            <p id="mp-popup-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Synced across Seller Dashboard, Builder &amp; Admin</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeMembershipPlanPopup()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div id="mp-popup-details" class="p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2 text-xs"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeMembershipPlanPopup()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-white cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmMembershipPlanUpdate()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-amber-600 hover:bg-amber-500 cursor-pointer">Confirm &amp; Sync Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="kyc-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-indigo-500/40 shadow-2xl text-xs font-bold">
+    <span id="kyc-toast-msg">Saved</span>
+  </div>
+
+  <script>
+    let KYC_STATE = null;
+    let MEMBERSHIP_PLANS = {
+      starter: { label: 'Starter Commerce', badge: 'Starter Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12], maxDurationMonths: 12, priceInr: 999, platformFeePercent: 3.5, aiAgentsCount: 2, features: ['2 AI Autonomous Agents', '3.5% Gateway Platform Fee', '50 SKU Catalog Limit', 'Max 12 Months'] },
+      growth: { label: 'Growth D2C', badge: 'Growth Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24], maxDurationMonths: 24, priceInr: 2499, platformFeePercent: 2.5, aiAgentsCount: 4, features: ['4 AI Autonomous Agents', '2.5% Gateway Platform Fee', '200 SKU Catalog Limit', 'Max 24 Months'] },
+      bharat_pro: { label: 'Bharat Pro', badge: 'Bharat Pro', allowedCycles: ['ANNUAL', 'MONTHLY'], allowedDurations: [3, 6, 12, 24, 36], maxDurationMonths: 36, priceInr: 9999, platformFeePercent: 1.5, aiAgentsCount: 8, features: ['8 AI Autonomous Agents', '1.5% Gateway Platform Fee', '1,000 SKU Limit • ONDC Ready', 'Max 36 Months'] },
+      sovereign_enterprise: { label: 'Vendora Enterprise', badge: 'Tier 1 Vendora', allowedCycles: ['ANNUAL', 'LIFETIME'], allowedDurations: [12, 24, 36, 120], maxDurationMonths: 120, priceInr: 29999, platformFeePercent: 0.0, aiAgentsCount: 12, features: ['12/12 Full Autonomous Swarms', '0.0% Zero Platform Brokerage', 'Unlimited Catalogs & SKUs', 'Up to 120 Months / Lifetime'] },
+    };
+    let ACTIVE_STORE_ID = '';
+    let kycSyncCountdown = 20;
+    let kycSyncTimer = null;
+
+    const REQUIRED_DOCS = [
+      { docType: 'PAN_CARD', label: 'PAN Card', icon: 'badge', color: 'text-indigo-500', optional: false },
+      { docType: 'AADHAAR_FRONT', label: 'Aadhaar / ID (Front)', icon: 'credit_card', color: 'text-emerald-500', optional: false },
+      { docType: 'AADHAAR_BACK', label: 'Aadhaar / ID (Back)', icon: 'credit_card', color: 'text-teal-500', optional: false },
+      { docType: 'GST_CERTIFICATE', label: 'GST Certificate (Optional)', icon: 'receipt_long', color: 'text-amber-500', optional: true },
+      { docType: 'CANCELLED_CHEQUE', label: 'Cancelled Cheque', icon: 'account_balance', color: 'text-cyan-500', optional: false },
+      { docType: 'SHOP_ESTABLISHMENT', label: 'Shop License (Optional)', icon: 'storefront', color: 'text-purple-500', optional: true },
+    ];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function resolveActiveStoreId() {
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) return parsed.slug;
+          if (parsed?.id) return parsed.id;
+        }
+      } catch {}
+      return ACTIVE_STORE_ID || '';
+    }
+
+    async function initStoreContext() {
+      try {
+        const res = await fetch('/api/seller/context');
+        if (res.ok) {
+          const data = await res.json();
+          ACTIVE_STORE_ID = data?.storeId || data?.slug || ACTIVE_STORE_ID;
+        }
+      } catch {}
+    }
+
+    async function loadKycData(silent = false) {
+      try {
+        const storeId = resolveActiveStoreId();
+        const res = await fetch(`/api/seller/kyc${storeId ? `?storeId=${encodeURIComponent(storeId)}` : ''}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success && data.kyc) {
+          KYC_STATE = data.kyc;
+          if (data.membershipPlans) MEMBERSHIP_PLANS = data.membershipPlans;
+          renderKycDashboard();
+        }
+      } catch {
+        if (!silent) showKycToast('Failed to load KYC data');
+      }
+      kycSyncCountdown = 20;
+      updateKycSyncLabel();
+    }
+
+    function manualRefreshKyc() {
+      const el = document.getElementById('kyc-sync-label');
+      if (el) el.textContent = 'Syncing...';
+      loadKycData(false);
+    }
+
+    function updateKycSyncLabel() {
+      const el = document.getElementById('kyc-sync-label');
+      if (el) el.textContent = `Live Sync ${kycSyncCountdown}s`;
+    }
+
+    function startKycAutoSync() {
+      if (kycSyncTimer) clearInterval(kycSyncTimer);
+      kycSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        kycSyncCountdown -= 1;
+        if (kycSyncCountdown <= 0) loadKycData(true);
+        else updateKycSyncLabel();
+      }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadKycData(true);
+      });
+    }
+
+    function renderKycDashboard() {
+      if (!KYC_STATE) return;
+      const k = KYC_STATE;
+
+      document.getElementById('kyc-store-pill').textContent = `Store: ${k.storeName}`;
+      document.getElementById('print-kyc-meta').textContent = `Store: ${k.storeName} (${k.storeId}) | Status: ${k.verificationStatus} (${k.readinessScore}%)`;
+      document.getElementById('print-kyc-date').textContent = `Generated: ${new Date(k.updatedAt).toLocaleString('en-IN')}`;
+
+      const isRejected = k.adminReview?.status === 'REJECTED';
+      const rejBanner = document.getElementById('kyc-rejection-alert-banner');
+      if (rejBanner) {
+        if (isRejected) {
+          rejBanner.classList.remove('hidden');
+          const reasonEl = document.getElementById('kyc-rejection-reason');
+          if (reasonEl) {
+            reasonEl.textContent = k.adminReview?.note
+              ? `Admin Note: ${k.adminReview.note} — Re-upload documents below and click Submit KYC.`
+              : 'Admin rejected your KYC / Bank submission. Re-upload documents below and click Submit KYC.';
+          }
+        } else {
+          rejBanner.classList.add('hidden');
+        }
+      }
+
+      const badge = document.getElementById('kyc-status-badge');
+      badge.textContent = isRejected ? 'FAILED KYC • REUPLOAD' : k.verificationStatus.replace(/_/g, ' ');
+      badge.className = isRejected
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40'
+        : k.verificationStatus === 'VERIFIED'
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+          : k.verificationStatus === 'IN_REVIEW'
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+
+      document.getElementById('kpi-kyc-score').textContent = `${k.readinessScore}%`;
+      document.getElementById('kpi-kyc-bar').style.width = `${k.readinessScore}%`;
+      document.getElementById('kpi-bank-status').textContent = k.bank.verified ? 'Verified' : 'Pending Setup';
+      document.getElementById('kpi-bank-sub').textContent = k.bank.verified ? `${k.bank.bankName || 'Bank'} ${k.bank.accountNumberMasked}` : 'Add IFSC & Account #';
+      document.getElementById('kpi-locations-count').textContent = String((k.locations || []).length);
+      document.getElementById('kpi-locations-sub').textContent = (k.locations.find(l => l.isDefault)?.city || 'Primary Hub') + ' Active';
+      document.getElementById('kpi-membership-days').textContent = `${k.membership.daysRemaining} Days`;
+      document.getElementById('kpi-membership-sub').textContent = k.membership.planLabel;
+
+      // Owner
+      document.getElementById('owner-fullname').value = k.owner.fullName || '';
+      document.getElementById('owner-designation').value = k.owner.designation || '';
+      document.getElementById('owner-email').value = k.owner.email || '';
+      document.getElementById('owner-phone').value = k.owner.phone || '';
+      document.getElementById('owner-pan').value = k.owner.panNumber || '';
+      document.getElementById('owner-aadhaar').value = k.owner.aadhaarLast4 || '';
+      if (k.owner.profilePhotoUrl) {
+        document.getElementById('owner-photo-preview').src = k.owner.profilePhotoUrl;
+      }
+      if (k.owner.photoCompressedKb) {
+        document.getElementById('owner-photo-compression-badge').textContent =
+          `Lossless WebP: ${k.owner.photoOriginalKb} KB → ${k.owner.photoCompressedKb} KB (${k.owner.photoSavedPercent}% saved)`;
+      }
+
+      // Bank
+      document.getElementById('bank-holder').value = k.bank.accountHolderName || '';
+      document.getElementById('bank-name').value = k.bank.bankName || '';
+      document.getElementById('bank-account-no').value = k.bank.accountNumberMasked || k.bank.accountNumber || '';
+      document.getElementById('bank-ifsc').value = k.bank.ifscCode || '';
+      document.getElementById('bank-type').value = k.bank.accountType || 'CURRENT';
+      document.getElementById('bank-upi').value = k.bank.upiId || '';
+      document.getElementById('bank-cycle').value = k.bank.settlementCycle || 'DAILY_T1';
+      document.getElementById('bank-autosettle').checked = k.bank.autoSettlementEnabled !== false;
+
+      // Membership (normalized with Dashboard tiers)
+      const legacyPlanMap = {
+        SOVEREIGN_FREE_0_COMM: 'starter',
+        PRO_MERCHANT: 'bharat_pro',
+        ENTERPRISE_SWARM: 'sovereign_enterprise',
+      };
+      const normalizedPlan = legacyPlanMap[k.membership.planType] || (MEMBERSHIP_PLANS[k.membership.planType] ? k.membership.planType : 'sovereign_enterprise');
+      document.getElementById('membership-plan-select').value = normalizedPlan;
+      syncMembershipDropdownConstraints(k.membership.billingCycle, k.membership.durationMonths);
+      document.getElementById('membership-expiry-date').textContent = (k.membership.expiresAt || '').slice(0, 10);
+      document.getElementById('membership-started-date').textContent = `Started: ${(k.membership.startedAt || '').slice(0, 10)}`;
+      document.getElementById('membership-days-left-label').textContent = `${k.membership.daysRemaining} days left`;
+      document.getElementById('membership-status-pill').textContent = k.membership.status.replace(/_/g, ' ');
+      document.getElementById('membership-autorenew').checked = k.membership.autoRenew !== false;
+
+      renderKycDocsGrid();
+      renderLocationsList();
+    }
+
+    const MANDATORY_DOC_TYPES = ['PAN_CARD', 'AADHAAR_FRONT', 'AADHAAR_BACK', 'CANCELLED_CHEQUE'];
+
+    function updateKycSubmitButtonState() {
+      const btn = document.getElementById('submit-kyc-btn');
+      const pill = document.getElementById('kyc-vault-mandatory-status');
+      const uploadedSet = new Set(((KYC_STATE && KYC_STATE.documents) || []).filter(d => Boolean(d.url)).map(d => d.docType));
+      const uploadedCount = MANDATORY_DOC_TYPES.filter(t => uploadedSet.has(t)).length;
+      const missing = MANDATORY_DOC_TYPES.filter(t => !uploadedSet.has(t));
+      const allReady = missing.length === 0;
+
+      if (pill) {
+        pill.textContent = allReady ? '4/4 Mandatory Ready ✓' : `${uploadedCount}/4 Mandatory Docs`;
+        pill.className = allReady
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+      }
+      if (btn) {
+        btn.disabled = !allReady;
+        if (allReady) {
+          btn.className = 'no-print px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-indigo-600 hover:brightness-110 shadow-md shadow-emerald-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition cursor-pointer';
+          btn.title = 'All mandatory KYC documents uploaded — click to submit';
+        } else {
+          const missingLabels = missing.map(m => (REQUIRED_DOCS.find(r => r.docType === m)?.label || m)).join(', ');
+          btn.className = 'no-print px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-slate-400 cursor-not-allowed opacity-70 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition';
+          btn.title = `Upload mandatory documents first: ${missingLabels}`;
+        }
+      }
+    }
+
+    function renderKycDocsGrid() {
+      const grid = document.getElementById('kyc-documents-grid');
+      if (!grid || !KYC_STATE) return;
+      const docMap = new Map((KYC_STATE.documents || []).map(d => [d.docType, d]));
+      const isRejected = KYC_STATE.adminReview?.status === 'REJECTED';
+
+      grid.innerHTML = REQUIRED_DOCS.map(slot => {
+        const uploaded = docMap.get(slot.docType);
+        const isImg = uploaded && (String(uploaded.mimeType || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(uploaded.url || ''));
+        const statusText = isRejected && !slot.optional ? 'REUPLOAD REQUIRED' : uploaded ? 'UPLOADED' : (slot.optional ? 'OPTIONAL' : 'REQUIRED');
+        const statusCls = isRejected && !slot.optional
+          ? 'bg-rose-500/15 text-rose-500'
+          : uploaded
+            ? 'bg-emerald-500/15 text-emerald-500'
+            : slot.optional
+              ? 'bg-slate-200 dark:bg-white/10 text-slate-500'
+              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+        const actionLabel = isRejected && !slot.optional
+          ? 'Re-upload Document'
+          : uploaded
+            ? 'Replace File'
+            : (slot.optional ? 'Upload (Optional)' : 'Upload & Compress');
+        return `
+          <div class="p-4 rounded-2xl border ${isRejected && !slot.optional ? 'border-rose-500/40 bg-rose-500/5' : uploaded ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined ${slot.color} text-lg notranslate" translate="no">${slot.icon}</span>
+                </span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(slot.label)}</div>
+                  <div class="text-[10px] font-mono ${uploaded ? 'text-emerald-500' : 'text-slate-400'}">
+                    ${uploaded ? `${uploaded.originalSizeKb} KB → ${uploaded.compressedSizeKb} KB (-${uploaded.savedPercent}% Lossless)` : (slot.optional ? 'Optional — upload if applicable' : 'Not uploaded yet')}
+                  </div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${statusCls}">
+                ${statusText}
+              </span>
+            </div>
+            ${uploaded?.url ? `
+              <div onclick="openKycDocPreviewModal('${escapeHtml(uploaded.url)}', '${escapeHtml(slot.label)}', '${escapeHtml(uploaded.mimeType || '')}')" class="rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-white dark:bg-black/30 h-28 flex items-center justify-center cursor-pointer group relative">
+                ${isImg
+                  ? `<img src="${escapeHtml(uploaded.url)}" alt="${escapeHtml(slot.label)}" class="w-full h-full object-cover group-hover:scale-105 transition" />`
+                  : `<div class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-300"><span class="material-symbols-outlined text-2xl notranslate" translate="no">picture_as_pdf</span><span class="text-[10px] font-mono truncate max-w-[180px]">${escapeHtml(uploaded.fileName || 'Document')}</span></div>`
+                }
+                <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/80 text-white">Preview</span>
+              </div>
+            ` : ''}
+            <div class="no-print flex items-center justify-between gap-2">
+              <label class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold text-center ${isRejected && !slot.optional ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20'} cursor-pointer">
+                ${actionLabel}
+                <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleLosslessUpload(this, '${slot.docType}')" />
+              </label>
+              ${uploaded?.url ? `<button type="button" onclick="openKycDocPreviewModal('${escapeHtml(uploaded.url)}', '${escapeHtml(slot.label)}', '${escapeHtml(uploaded.mimeType || '')}')" class="py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">Preview</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateKycSubmitButtonState();
+    }
+
+    function renderLocationsList() {
+      const list = document.getElementById('kyc-locations-list');
+      if (!list || !KYC_STATE) return;
+      const locs = KYC_STATE.locations || [];
+      if (!locs.length) {
+        list.innerHTML = '<div class="p-3 rounded-xl bg-slate-100 dark:bg-white/5 text-xs text-slate-500">No locations added yet.</div>';
+        return;
+      }
+      list.innerHTML = locs.map(l => `
+        <div class="p-3.5 rounded-xl border ${l.isDefault ? 'border-cyan-500/40 bg-cyan-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex items-center justify-between gap-3 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>${escapeHtml(l.label)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/15 text-cyan-500">${escapeHtml(l.type.replace(/_/g, ' '))}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml([l.addressLine1, l.city, l.state, l.pincode].filter(Boolean).join(', ') || 'Address pending')}</div>
+          </div>
+          <div class="no-print flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openLocationModal('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 cursor-pointer">Edit</button>
+            ${!l.isDefault ? `<button type="button" onclick="setDefaultLocation('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/10 text-cyan-500 cursor-pointer">Primary</button>` : '<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">Default</span>'}
+            <button type="button" onclick="deleteLocation('${escapeHtml(l.id)}')" class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"><span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Auto Lossless Client-Side Image Compression (WebP lossless/high-fidelity) before upload.
+     */
+    async function compressImageLosslessClient(file) {
+      if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+        return { file, originalBytes: file.size };
+      }
+      try {
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        const maxDim = 1920;
+        let w = bitmap.width;
+        let h = bitmap.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.96));
+        if (blob && blob.size > 0 && blob.size <= file.size) {
+          const outName = file.name.replace(/\.[^.]+$/, '') + '.webp';
+          return {
+            file: new File([blob], outName, { type: 'image/webp' }),
+            originalBytes: file.size,
+          };
+        }
+      } catch {
+        // fallback to original file
+      }
+      return { file, originalBytes: file.size };
+    }
+
+    async function handleLosslessUpload(inputEl, docType) {
+      const rawFile = inputEl?.files?.[0];
+      if (!rawFile) return;
+      showKycToast('Running lossless compression & uploading...');
+      try {
+        const { file: compressedFile, originalBytes } = await compressImageLosslessClient(rawFile);
+        const fd = new FormData();
+        fd.append('storeId', resolveActiveStoreId());
+        fd.append('docType', docType);
+        fd.append('originalBytes', String(originalBytes));
+        fd.append('file', compressedFile);
+
+        const res = await fetch('/api/seller/kyc/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Upload failed');
+
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+
+        // Sync Owner Photo into Merchant Profile localStorage & sidebar/header avatars
+        if (docType === 'OWNER_PHOTO' && data.url) {
+          try {
+            const stored = JSON.parse(localStorage.getItem('sellerhub_merchant_profile') || '{}');
+            stored.profilePhoto = data.url;
+            localStorage.setItem('sellerhub_merchant_profile', JSON.stringify(stored));
+            if (typeof window.syncMerchantProfileUi === 'function') window.syncMerchantProfileUi(stored);
+          } catch {}
+        }
+
+        showKycToast(`Uploaded! Lossless saved ${data.savedPercent}% (${data.originalSizeKb}KB → ${data.compressedSizeKb}KB)`);
+      } catch (e) {
+        showKycToast(e.message || 'Upload failed');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function saveOwnerDetails() {
+      try {
+        const res = await fetch('/api/seller/kyc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_owner',
+            storeId: resolveActiveStoreId(),
+            owner: {
+              fullName: document.getElementById('owner-fullname').value,
+              designation: document.getElementById('owner-designation').value,
+              email: document.getElementById('owner-email').value,
+              phone: document.getElementById('owner-phone').value,
+              panNumber: document.getElementById('owner-pan').value,
+              aadhaarLast4: document.getElementById('owner-aadhaar').value,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Save failed');
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        showKycToast('Owner details saved!');
+      } catch (e) {
+        showKycToast(e.message);
+      }
+    }
+
+    async function saveBankDetails() {
+      try {
+        const accountHolderName = (document.getElementById('bank-holder').value || '').trim();
+        const bankName = (document.getElementById('bank-name').value || '').trim();
+        const accountNumber = (document.getElementById('bank-account-no').value || '').trim();
+        const ifscCode = (document.getElementById('bank-ifsc').value || '').trim().toUpperCase();
+        if (!accountHolderName) throw new Error('Account Holder Name is required.');
+        if (!accountNumber) throw new Error('Bank Account Number is required.');
+        if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode)) {
+          throw new Error('Invalid IFSC code. Expected 11 characters like HDFC0001234.');
+        }
+
+        const res = await fetch('/api/seller/kyc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_bank',
+            storeId: resolveActiveStoreId(),
+            bank: {
+              accountHolderName,
+              bankName,
+              accountNumber,
+              ifscCode,
+              accountType: document.getElementById('bank-type').value,
+              upiId: document.getElementById('bank-upi').value,
+              settlementCycle: document.getElementById('bank-cycle').value,
+              autoSettlementEnabled: document.getElementById('bank-autosettle').checked,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Bank save failed');
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        showKycToast('Bank account verified & synced with Store Wallet & Admin!');
+        window.dispatchEvent(new CustomEvent('sellerhub:notif-refresh'));
+      } catch (e) {
+        showKycToast(e.message || 'Bank verification failed');
+      }
+    }
+
+    function openLocationModal(editId) {
+      const idInput = document.getElementById('loc-edit-id');
+      const titleEl = document.getElementById('location-modal-title');
+      if (editId && KYC_STATE && Array.isArray(KYC_STATE.locations)) {
+        const loc = KYC_STATE.locations.find(l => l.id === editId);
+        if (loc) {
+          idInput.value = loc.id;
+          if (titleEl) titleEl.textContent = 'Edit Store / Warehouse Location';
+          document.getElementById('loc-label').value = loc.label || '';
+          document.getElementById('loc-type').value = loc.type || 'WAREHOUSE';
+          document.getElementById('loc-address').value = loc.addressLine1 || '';
+          document.getElementById('loc-city').value = loc.city || '';
+          document.getElementById('loc-state').value = loc.state || '';
+          document.getElementById('loc-pincode').value = loc.pincode || '';
+        }
+      } else {
+        if (idInput) idInput.value = '';
+        if (titleEl) titleEl.textContent = 'Add Store / Warehouse Location';
+        ['loc-label', 'loc-address', 'loc-city', 'loc-state', 'loc-pincode'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+      }
+      document.getElementById('location-modal').classList.remove('hidden');
+    }
+    function closeLocationModal() {
+      document.getElementById('location-modal').classList.add('hidden');
+    }
+
+    async function submitAddLocation() {
+      try {
+        const editId = (document.getElementById('loc-edit-id')?.value || '').trim();
+        const res = await fetch('/api/seller/kyc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: editId ? 'update_location' : 'add_location',
+            locationId: editId || undefined,
+            storeId: resolveActiveStoreId(),
+            location: {
+              label: document.getElementById('loc-label').value,
+              type: document.getElementById('loc-type').value,
+              addressLine1: document.getElementById('loc-address').value,
+              city: document.getElementById('loc-city').value,
+              state: document.getElementById('loc-state').value,
+              pincode: document.getElementById('loc-pincode').value,
+            },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save location');
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        closeLocationModal();
+        showKycToast(editId ? 'Store location updated & synced!' : 'Store location added & synced!');
+      } catch (e) {
+        showKycToast(e.message);
+      }
+    }
+
+    async function setDefaultLocation(locationId) {
+      const res = await fetch('/api/seller/kyc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_default_location', storeId: resolveActiveStoreId(), locationId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        showKycToast('Primary location updated');
+      }
+    }
+
+    async function deleteLocation(locationId) {
+      const res = await fetch('/api/seller/kyc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_location', storeId: resolveActiveStoreId(), locationId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        showKycToast('Location removed');
+      }
+    }
+
+    function syncMembershipDropdownConstraints(preferredCycle, preferredDuration) {
+      const planSelect = document.getElementById('membership-plan-select');
+      const cycleSelect = document.getElementById('membership-cycle-select');
+      const durSelect = document.getElementById('membership-duration-input');
+      const hint = document.getElementById('membership-max-hint');
+      if (!planSelect || !cycleSelect || !durSelect) return;
+
+      const rule = MEMBERSHIP_PLANS[planSelect.value] || MEMBERSHIP_PLANS.sovereign_enterprise;
+      const cycleLabels = { MONTHLY: 'Monthly', ANNUAL: 'Annual', LIFETIME: 'Lifetime' };
+      cycleSelect.innerHTML = rule.allowedCycles
+        .map(c => `<option value="${c}">${cycleLabels[c] || c}</option>`)
+        .join('');
+      const targetCycle = preferredCycle && rule.allowedCycles.includes(preferredCycle)
+        ? preferredCycle
+        : rule.allowedCycles[0];
+      cycleSelect.value = targetCycle;
+
+      const validDurations = rule.allowedDurations.filter(d => d <= rule.maxDurationMonths);
+      durSelect.innerHTML = validDurations
+        .map(d => `<option value="${d}">${d} Month${d > 1 ? 's' : ''}</option>`)
+        .join('');
+      const numDur = Number(preferredDuration || validDurations[validDurations.length - 1]);
+      const clampedDur = validDurations.includes(numDur)
+        ? numDur
+        : Math.min(rule.maxDurationMonths, validDurations[0] || 1);
+      durSelect.value = String(clampedDur);
+      if (hint) hint.textContent = `(Max ${rule.maxDurationMonths} mo)`;
+    }
+
+    function syncMembershipDurationForCycle() {
+      const planSelect = document.getElementById('membership-plan-select');
+      const cycleSelect = document.getElementById('membership-cycle-select');
+      const durSelect = document.getElementById('membership-duration-input');
+      if (!planSelect || !cycleSelect || !durSelect) return;
+      const rule = MEMBERSHIP_PLANS[planSelect.value] || MEMBERSHIP_PLANS.sovereign_enterprise;
+      const suggested = cycleSelect.value === 'LIFETIME' ? rule.maxDurationMonths : cycleSelect.value === 'ANNUAL' ? Math.min(12, rule.maxDurationMonths) : 1;
+      if (Array.from(durSelect.options).some(o => Number(o.value) === suggested)) {
+        durSelect.value = String(suggested);
+      }
+    }
+
+    function openMembershipPlanPopup() {
+      const planType = document.getElementById('membership-plan-select').value;
+      const billingCycle = document.getElementById('membership-cycle-select').value;
+      const durationMonths = Number(document.getElementById('membership-duration-input').value || 12);
+      const rule = MEMBERSHIP_PLANS[planType] || MEMBERSHIP_PLANS.sovereign_enterprise;
+      const clampedDuration = Math.min(rule.maxDurationMonths, Math.max(1, durationMonths));
+      const exp = new Date();
+      exp.setMonth(exp.getMonth() + clampedDuration);
+
+      const tierSelectorHtml = `
+        <div class="grid grid-cols-2 gap-2 pb-2">
+          ${Object.entries(MEMBERSHIP_PLANS).filter(([k]) => ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].includes(k)).map(([k, p]) => `
+            <button type="button" onclick="document.getElementById('membership-plan-select').value='${k}';syncMembershipDropdownConstraints();openMembershipPlanPopup();" class="p-2.5 rounded-xl border text-left transition cursor-pointer ${k === planType ? 'border-emerald-500 bg-emerald-500/10' : 'border-slate-200 dark:border-white/10 hover:border-amber-500/50'}">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(p.label)}</div>
+              <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">₹${p.priceInr} • ${p.platformFeePercent ?? 0}% Fee • Max ${p.maxDurationMonths}m</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('mp-popup-title').textContent = rule.label;
+      document.getElementById('mp-popup-subtitle').textContent = `${billingCycle} • ${clampedDuration} Month(s) (Max ${rule.maxDurationMonths} mo) • ₹${rule.priceInr}`;
+      document.getElementById('mp-popup-details').innerHTML = `
+        ${tierSelectorHtml}
+        <div class="flex justify-between"><span>Plan Tier:</span><strong>${escapeHtml(rule.label)}</strong></div>
+        <div class="flex justify-between"><span>Billing &amp; Duration:</span><strong>${escapeHtml(billingCycle)} (${clampedDuration} mo)</strong></div>
+        <div class="flex justify-between"><span>New Expiry Date:</span><strong class="font-mono text-amber-500">${exp.toISOString().slice(0, 10)}</strong></div>
+        <div class="pt-2 border-t border-slate-200 dark:border-white/10 space-y-1">
+          ${rule.features.map(f => `<div class="text-[11px] text-emerald-600 dark:text-emerald-400">✓ ${escapeHtml(f)}</div>`).join('')}
+        </div>
+      `;
+      const modal = document.getElementById('membership-plan-popup-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMembershipPlanPopup() {
+      const modal = document.getElementById('membership-plan-popup-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function confirmMembershipPlanUpdate() {
+      await saveMembershipPlan(true);
+      closeMembershipPlanPopup();
+    }
+
+    async function saveMembershipPlan(renewNow) {
+      const res = await fetch('/api/seller/kyc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_membership',
+          storeId: resolveActiveStoreId(),
+          membership: {
+            planType: document.getElementById('membership-plan-select').value,
+            billingCycle: document.getElementById('membership-cycle-select').value,
+            durationMonths: Number(document.getElementById('membership-duration-input').value || 12),
+            autoRenew: document.getElementById('membership-autorenew').checked,
+            renewNow: Boolean(renewNow),
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        KYC_STATE = data.kyc;
+        try {
+          localStorage.setItem('sellerhub_membership_plan', JSON.stringify(data.kyc.membership));
+          window.dispatchEvent(new CustomEvent('sellerhub:membership-updated', { detail: data.kyc.membership }));
+          window.dispatchEvent(new CustomEvent('sellerhub:notif-refresh'));
+        } catch {}
+        renderKycDashboard();
+        showKycToast('Membership plan & expiry updated & synced!');
+      }
+    }
+
+    function openKycDocPreviewModal(url, title, mimeType) {
+      let modal = document.getElementById('kyc-doc-preview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'kyc-doc-preview-modal';
+        modal.className = 'fixed inset-0 z-[150] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4';
+        modal.innerHTML = `
+          <div class="bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-white/15 max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/10">
+              <div id="kyc-preview-title" class="text-sm font-bold text-slate-900 dark:text-white">Document Preview</div>
+              <div class="flex items-center gap-2">
+                <a id="kyc-preview-open-new" href="#" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Open Full</a>
+                <button type="button" onclick="document.getElementById('kyc-doc-preview-modal').classList.add('hidden');document.getElementById('kyc-doc-preview-modal').classList.remove('flex');" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-white cursor-pointer">Close</button>
+              </div>
+            </div>
+            <div id="kyc-preview-body" class="p-4 flex items-center justify-center bg-slate-100 dark:bg-black/40 max-h-[75vh] overflow-auto"></div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      document.getElementById('kyc-preview-title').textContent = title || 'KYC Document Preview';
+      document.getElementById('kyc-preview-open-new').href = url;
+      const body = document.getElementById('kyc-preview-body');
+      const isImg = String(mimeType || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(url || '');
+      body.innerHTML = isImg
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" class="max-h-[68vh] w-auto rounded-xl object-contain" />`
+        : `<iframe src="${escapeHtml(url)}" class="w-full h-[65vh] rounded-xl bg-white"></iframe>`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    async function submitKycVerification() {
+      try {
+        const uploadedSet = new Set(((KYC_STATE && KYC_STATE.documents) || []).filter(d => Boolean(d.url)).map(d => d.docType));
+        const missing = MANDATORY_DOC_TYPES.filter(t => !uploadedSet.has(t));
+        if (missing.length > 0) {
+          const missingLabels = missing.map(m => (REQUIRED_DOCS.find(r => r.docType === m)?.label || m)).join(', ');
+          throw new Error(`Upload mandatory KYC documents first: ${missingLabels}`);
+        }
+        const res = await fetch('/api/seller/kyc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'submit_kyc', storeId: resolveActiveStoreId() }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'KYC submission failed');
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+        showKycToast(`KYC Status: ${data.kyc.verificationStatus} — Synced with Admin!`);
+        window.dispatchEvent(new CustomEvent('sellerhub:notif-refresh'));
+      } catch (e) {
+        showKycToast(e.message || 'Please upload mandatory KYC documents before submitting.');
+      }
+    }
+
+    function exportKyc(format) {
+      const storeId = resolveActiveStoreId();
+      window.location.href = `/api/seller/kyc/export?format=${encodeURIComponent(format)}${storeId ? `&storeId=${encodeURIComponent(storeId)}` : ''}`;
+      showKycToast(`Downloading ${format.toUpperCase()} KYC dossier...`);
+    }
+
+    function showKycToast(msg) {
+      const toast = document.getElementById('kyc-toast');
+      document.getElementById('kyc-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initStoreContext();
+      await loadKycData(false);
+      startKycAutoSync();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

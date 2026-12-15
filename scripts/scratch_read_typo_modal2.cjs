@@ -1,0 +1,5 @@
+const fs = require('fs');
+const c = fs.readFileSync('stitch-designs/seller_dashboard.html', 'utf8');
+const idx = c.indexOf('id="typography-studio-modal"');
+console.log(c.substring(idx + 1500, idx + 4500));
+

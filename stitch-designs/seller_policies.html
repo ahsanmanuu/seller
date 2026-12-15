@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Policies &amp; Legal Hub - SellerHub</title>
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        } else if (saved === 'dark') {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+        var f = localStorage.getItem('sellerhub_font_family') || 'plus-jakarta';
+        var s = localStorage.getItem('sellerhub_font_size') || localStorage.getItem('sellerhub_font_scale') || 'standard';
+        var fMap = {
+          'plus-jakarta': "'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          'space-grotesk': "'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          'jetbrains-mono': "'JetBrains Mono', 'Fira Code', 'Courier New', monospace",
+          'outfit': "'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+        };
+        var sMap = { 'compact': '13.5px', 'standard': '15px', 'comfortable': '16.8px' };
+        var fam = fMap[f] || fMap['plus-jakarta'];
+        var sz = sMap[s] || '15px';
+        document.documentElement.style.fontSize = sz;
+        document.documentElement.style.setProperty('--font-scale', sz);
+        document.documentElement.style.setProperty('--font-body', fam);
+        document.documentElement.style.setProperty('--font-display', fam);
+        document.documentElement.style.setProperty('--font-primary', fam);
+        document.documentElement.setAttribute('data-font-family', f);
+        document.documentElement.setAttribute('data-font-size', s);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+</head>
+
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <!-- Unified Scrollable Parent Seller Sidebar (fixed left, populated by platform_theme.js) -->
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <!-- Main Shell (Offset for fixed sidebar) -->
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <!-- Parent Seller Dashboard Master Cockpit Header -->
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200">
+          <!-- Left: Mobile Sidebar Toggle + "See Store" & "Edit Store" -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="window.togglePoliciesMobileSidebar()" aria-label="Toggle Menu" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 inline-flex items-center justify-center cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-base notranslate" translate="no">menu</span>
+            </button>
+            <a id="header-visit-store-btn" href="/store" target="_blank" class="h-9 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 shadow-md shadow-emerald-600/25 transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0" title="Open live public store in new tab">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">visibility</span>
+              <span>See Store</span>
+              <span class="material-symbols-outlined text-xs opacity-80 notranslate" translate="no">open_in_new</span>
+            </a>
+            <button id="header-edit-store-btn" type="button" onclick="window.location.href='/seller?openSettings=identity'" class="h-9 px-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 shadow-xs" title="Configure & edit store settings">
+              <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">settings</span>
+              <span>Edit Store</span>
+            </button>
+          </div>
+
+          <!-- Right: Notifications, Seasonal/Festival Alerts, Typography, Language, Currency, Theme, Profile, Logout -->
+          <div class="flex flex-wrap xl:flex-nowrap items-center justify-end gap-1.5 min-w-0">
+            <div class="relative shrink-0">
+              <button type="button" onclick="window.toggleNotificationsPopover()" id="seller-notif-btn" aria-label="Notifications" class="relative w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-300 notranslate" translate="no">notifications</span>
+                <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center font-mono">3</span>
+              </button>
+              <div id="seller-notifications-popover" class="hidden absolute top-full right-0 mt-2 w-80 bg-white dark:bg-[#0c101d] rounded-2xl border-2 border-slate-200 dark:border-white/10 shadow-2xl p-4 space-y-2 z-50 text-xs">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/5 font-bold">
+                  <span>Operations Feed</span>
+                  <button type="button" onclick="window.toggleNotificationsPopover()" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+                </div>
+                <p class="text-slate-600 dark:text-slate-300">Policies &amp; Legal Hub auto-sync is active across Supabase, Store Builder, and Published Store.</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="window.location.href='/seller'" id="seasonal-alert-header-btn" aria-label="Seasonal Weather Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-sm text-cyan-600 dark:text-cyan-400 notranslate" translate="no">routine</span>
+              <span id="seasonal-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-600 text-white shadow-xs max-w-[145px] truncate">...</span>
+            </button>
+
+            <button type="button" onclick="window.location.href='/seller'" id="festival-alert-header-btn" aria-label="Festival Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
+              <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
+              <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">No Alert</span>
+            </button>
+
+            <button type="button" onclick="window.cyclePoliciesFontFamily()" id="font-family-btn" aria-label="Switch Font Style" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Cycle Font Style">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">font_download</span>
+            </button>
+
+            <button type="button" onclick="window.cyclePoliciesFontSize()" id="font-size-btn" aria-label="Adjust Font Size" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Cycle Font Size">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">format_size</span>
+            </button>
+
+            <button type="button" onclick="window.location.href='/seller'" id="lang-btn" aria-label="Language" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-sm text-indigo-600 dark:text-indigo-400 notranslate" translate="no">translate</span>
+              <span id="header-lang-label" class="hidden sm:inline-block max-w-[68px] truncate align-middle">English</span>
+            </button>
+
+            <button type="button" onclick="window.location.href='/seller'" id="region-btn" aria-label="Region and Currency" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-mono font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-white/5 dark:hover:bg-white/10 border border-emerald-300 dark:border-white/10 text-emerald-800 dark:text-emerald-400 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span id="header-flag" class="text-sm notranslate" translate="no">🇮🇳</span>
+              <span id="header-currency-label" class="whitespace-nowrap notranslate text-emerald-800 dark:text-emerald-400 font-bold" translate="no">INR ₹</span>
+            </button>
+
+            <button type="button" onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no" id="mode-icon">light_mode</span>
+            </button>
+
+            <button type="button" onclick="window.location.href='/seller?openProfile=1'" id="header-profile-avatar-btn" class="h-9 inline-flex items-center pl-2 border-l border-slate-200 dark:border-white/10 shrink-0 cursor-pointer" title="Merchant Profile">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-bold text-xs flex items-center justify-center shadow">PS</div>
+            </button>
+
+            <button type="button" onclick="window.location.href='/login'" id="header-logout-btn" class="h-9 px-3 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/25 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">logout</span>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Policies & Legal Hub Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Hub Action Bar -->
+      <div class="border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0B0F19]/80 px-4 sm:px-6 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined notranslate" translate="no">gavel</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Policies &amp; Legal Hub</h1>
+                <span id="active-tab-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Live</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Edit, add, update &amp; delete legal pages. Auto-synced with Store Builder, Published Store &amp; Supabase.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <a id="pol-open-live-link" href="/published/dtech-cart/privacy.html" target="_blank" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <span>🌐</span>
+              <span>View Live Page</span>
+            </a>
+            <a href="/builder" target="_blank" class="h-9 px-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <span>🎨</span>
+              <span>Store Builder</span>
+            </a>
+            <button type="button" id="save-policies-hub-btn" onclick="window.savePoliciesHub()" class="h-9 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>💾</span>
+              <span>Save &amp; Sync Storefront</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Tab Bar -->
+      <div class="border-b border-slate-200 dark:border-white/5 bg-white dark:bg-[#080C15] px-4 sm:px-6 py-2.5 overflow-x-auto">
+        <div class="max-w-6xl mx-auto flex items-center gap-2 text-xs font-semibold">
+          <button type="button" data-hub-tab="privacy" onclick="window.switchPoliciesTab('privacy')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">shield</span>
+            <span>Privacy Policy</span>
+            <span id="tab-privacy-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          </button>
+          <button type="button" data-hub-tab="transit" onclick="window.switchPoliciesTab('transit')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">flight_takeoff</span>
+            <span>Transit Insurance</span>
+            <span id="tab-transit-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          </button>
+          <button type="button" data-hub-tab="faq" onclick="window.switchPoliciesTab('faq')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">help</span>
+            <span>FAQ</span>
+            <span id="tab-faq-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          </button>
+          <button type="button" data-hub-tab="terms" onclick="window.switchPoliciesTab('terms')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">article</span>
+            <span>Terms of Services</span>
+            <span id="tab-terms-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          </button>
+          <button type="button" data-hub-tab="custom" onclick="window.switchPoliciesTab('custom')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
+            <span>+ Customize Section</span>
+            <span id="tab-custom-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync Toast -->
+      <div id="policies-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white border border-emerald-500/40 shadow-xl text-xs font-semibold flex items-center gap-2"></div>
+
+      <!-- Version History & Buyer Acceptances -->
+      <div class="px-4 sm:px-6 pt-4">
+        <div class="max-w-6xl mx-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">history</span> Version History &amp; Buyer Acceptances</h3>
+            <span id="pol-acceptance-summary" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Loading acceptances…</span>
+          </div>
+          <div id="pol-versions-list" class="text-xs text-slate-500 dark:text-slate-400">Loading versions…</div>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="flex-1 px-4 sm:px-6 py-6">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+          <!-- 1. PRIVACY POLICY PANEL -->
+          <section id="panel-privacy" class="hub-panel space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">shield</span><span>Privacy Policy Configuration</span></h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Maps to <code>privacy.html</code> in your Published Store and Footer Legal Links in Store Builder.</p>
+                </div>
+                <select id="privacy-status" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                  <option value="live">Status: Live</option>
+                  <option value="draft">Status: Draft</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Page Title</label>
+                  <input id="privacy-title" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" placeholder="Privacy Policy & User Data Protection" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Subtitle / Tagline</label>
+                  <input id="privacy-subtitle" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" placeholder="256-Bit Encrypted Privacy & Zero Data Commercialization" />
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold">Overview Statement (HTML or Plain Text)</label>
+                <textarea id="privacy-content" rows="4" class="w-full p-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-mono leading-relaxed" placeholder="Enter your store's privacy overview..."></textarea>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold">Privacy Policy Clauses</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete individual policy clauses.</p>
+                </div>
+                <button type="button" onclick="window.addClauseRow('privacy')" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                  + Add Privacy Clause
+                </button>
+              </div>
+              <div id="privacy-clauses-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- 2. TRANSIT INSURANCE PANEL -->
+          <section id="panel-transit" class="hub-panel hidden space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">flight_takeoff</span><span>Transit Insurance Configuration</span></h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Maps to <code>transit-insurance.html</code> in your Published Store and Store Builder Legal Links.</p>
+                </div>
+                <select id="transit-status" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                  <option value="live">Status: Live</option>
+                  <option value="draft">Status: Draft</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Page Title</label>
+                  <input id="transit-title" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Subtitle</label>
+                  <input id="transit-subtitle" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Coverage Badge</label>
+                  <input id="transit-coverage" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" placeholder="100% Invoice Value • 48h Claim" />
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold">Coverage Overview</label>
+                <textarea id="transit-content" rows="4" class="w-full p-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-mono leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold">Coverage &amp; Claim Rules</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or remove transit coverage and unboxing claim rules.</p>
+                </div>
+                <button type="button" onclick="window.addClauseRow('transit')" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                  + Add Coverage Rule
+                </button>
+              </div>
+              <div id="transit-clauses-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- 3. FAQ PANEL -->
+          <section id="panel-faq" class="hub-panel hidden space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">help</span><span>FAQ Page &amp; Accordion Manager</span></h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Directly populates <code>faq.html</code> in your Published Store and the FAQ Accordion component in Store Builder.</p>
+                </div>
+                <select id="faq-status" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                  <option value="live">Status: Live</option>
+                  <option value="draft">Status: Draft</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">FAQ Section Title</label>
+                  <input id="faq-title" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">FAQ Subtitle</label>
+                  <input id="faq-subtitle" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold">Questions &amp; Answers</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete FAQ entries shown to shoppers.</p>
+                </div>
+                <button type="button" onclick="window.addFaqRow()" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                  + Add FAQ Item
+                </button>
+              </div>
+              <div id="faq-items-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- 4. TERMS OF SERVICES PANEL -->
+          <section id="panel-terms" class="hub-panel hidden space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">article</span><span>Terms of Services Configuration</span></h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Maps to <code>terms.html</code> in your Published Store and Store Builder Footer Legal Links.</p>
+                </div>
+                <select id="terms-status" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                  <option value="live">Status: Live</option>
+                  <option value="draft">Status: Draft</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Page Title</label>
+                  <input id="terms-title" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Subtitle</label>
+                  <input id="terms-subtitle" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold">Governing Jurisdiction</label>
+                  <input id="terms-jurisdiction" type="text" class="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" placeholder="Laws of India" />
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold">Terms Overview</label>
+                <textarea id="terms-content" rows="4" class="w-full p-3 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-mono leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold">Terms &amp; Conditions Clauses</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or remove legal terms clauses.</p>
+                </div>
+                <button type="button" onclick="window.addClauseRow('terms')" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                  + Add Terms Clause
+                </button>
+              </div>
+              <div id="terms-clauses-list" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- 5. CUSTOMIZE SECTION PANEL -->
+          <section id="panel-custom" class="hub-panel hidden space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2"><span class="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span><span>Custom Legal &amp; Policy Sections</span></h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Create custom pages (e.g. Return &amp; Refund Policy, Export Compliance, Warranty) that auto-compile to <code>&lt;slug&gt;.html</code> and link in your Store Footer.</p>
+              </div>
+              <button type="button" onclick="window.addCustomSectionRow()" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <span>+</span>
+                <span>Add Custom Section</span>
+              </button>
+            </div>
+
+            <div id="custom-sections-list" class="space-y-4"></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const VALID_TABS = ['privacy', 'transit', 'faq', 'terms', 'custom'];
+      let activeTab = 'privacy';
+      let storeInfo = { id: 'dtech-cart', slug: 'dtech-cart', name: 'Store' };
+      let state = {
+        privacyTitle: '', privacySubtitle: '', privacyStatus: 'live', privacyContent: '', privacyClauses: [],
+        transitTitle: '', transitSubtitle: '', transitStatus: 'live', transitCoverage: '', transitContent: '', transitClauses: [],
+        faqTitle: '', faqSubtitle: '', faqStatus: 'live', faqContent: '', faqItems: [],
+        termsTitle: '', termsSubtitle: '', termsStatus: 'live', termsJurisdiction: '', termsContent: '', termsClauses: [],
+        customSections: []
+      };
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('policies-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white shadow-xl text-xs font-semibold flex items-center gap-2 ' +
+          (isError ? 'bg-rose-600 border border-rose-400' : 'bg-slate-900 border border-emerald-500/40');
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
+      }
+
+      function resolveInitialTab() {
+        const sp = new URLSearchParams(window.location.search);
+        const q = (sp.get('tab') || '').toLowerCase();
+        if (VALID_TABS.includes(q)) return q;
+        const seg = window.location.pathname.split('/').filter(Boolean).pop() || '';
+        if (VALID_TABS.includes(seg.toLowerCase())) return seg.toLowerCase();
+        return 'privacy';
+      }
+
+      function updateLivePageLink() {
+        const link = document.getElementById('pol-open-live-link');
+        if (!link) return;
+        const slug = storeInfo.slug || 'dtech-cart';
+        const fileMap = {
+          privacy: 'privacy.html',
+          transit: 'transit-insurance.html',
+          faq: 'faq.html',
+          terms: 'terms.html',
+          custom: (state.customSections[0] && state.customSections[0].slug ? state.customSections[0].slug + '.html' : 'privacy.html')
+        };
+        link.href = '/published/' + encodeURIComponent(slug) + '/' + (fileMap[activeTab] || 'privacy.html');
+      }
+
+      window.switchPoliciesTab = function (tab) {
+        if (!VALID_TABS.includes(tab)) tab = 'privacy';
+        activeTab = tab;
+
+        document.querySelectorAll('.hub-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'panel-' + tab);
+        });
+        document.querySelectorAll('.hub-tab-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-hub-tab') === tab;
+          btn.className = 'hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer ' +
+            (isAct
+              ? 'bg-emerald-500 text-slate-950 font-bold shadow-xs'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5');
+        });
+
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('tab', tab);
+          window.history.replaceState({}, '', url.toString());
+        } catch {}
+        updateLivePageLink();
+      };
+
+      function esc(v) {
+        return String(v || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderClauses(tabKey) {
+        const listEl = document.getElementById(tabKey + '-clauses-list');
+        if (!listEl) return;
+        const key = tabKey + 'Clauses';
+        const clauses = state[key] || [];
+        if (clauses.length === 0) {
+          listEl.innerHTML = '<div class="p-4 rounded-xl border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500 text-center">No structured clauses yet. Click "+ Add" above to create one.</div>';
+          return;
+        }
+        listEl.innerHTML = clauses.map((c, idx) => `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] space-y-2.5" data-clause-id="${esc(c.id)}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-bold text-emerald-500">Clause #${idx + 1}</span>
+              <button type="button" onclick="window.deleteClauseRow('${tabKey}', '${esc(c.id)}')" class="text-xs text-rose-500 hover:underline font-semibold cursor-pointer">Delete</button>
+            </div>
+            <input type="text" value="${esc(c.heading)}" oninput="window.updateClauseField('${tabKey}', '${esc(c.id)}', 'heading', this.value)" class="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-xs font-bold" placeholder="Clause Heading (e.g. 1. Data Security)" />
+            <textarea rows="3" oninput="window.updateClauseField('${tabKey}', '${esc(c.id)}', 'body', this.value)" class="w-full p-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-xs leading-relaxed" placeholder="Clause details...">${esc(c.body)}</textarea>
+          </div>
+        `).join('');
+      }
+
+      function renderFaqs() {
+        const listEl = document.getElementById('faq-items-list');
+        if (!listEl) return;
+        const items = state.faqItems || [];
+        const badge = document.getElementById('tab-faq-count');
+        if (badge) badge.textContent = items.length + ' Live';
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="p-4 rounded-xl border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500 text-center">No FAQ items yet. Click "+ Add FAQ Item" to add your first question.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map((f, idx) => `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] space-y-2.5" data-faq-id="${esc(f.id)}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono font-bold text-emerald-500">FAQ #${idx + 1}</span>
+                <input type="text" value="${esc(f.category || 'General')}" oninput="window.updateFaqField('${esc(f.id)}', 'category', this.value)" class="h-6 px-2 rounded-md border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-[11px] font-mono w-28" placeholder="Category" />
+              </div>
+              <button type="button" onclick="window.deleteFaqRow('${esc(f.id)}')" class="text-xs text-rose-500 hover:underline font-semibold cursor-pointer">Delete</button>
+            </div>
+            <input type="text" value="${esc(f.question)}" oninput="window.updateFaqField('${esc(f.id)}', 'question', this.value)" class="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-xs font-bold" placeholder="Question..." />
+            <textarea rows="3" oninput="window.updateFaqField('${esc(f.id)}', 'answer', this.value)" class="w-full p-2.5 rounded-lg border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-xs leading-relaxed" placeholder="Answer...">${esc(f.answer)}</textarea>
+          </div>
+        `).join('');
+      }
+
+      function renderCustomSections() {
+        const listEl = document.getElementById('custom-sections-list');
+        if (!listEl) return;
+        const sections = state.customSections || [];
+        const badge = document.getElementById('tab-custom-count');
+        if (badge) badge.textContent = String(sections.length);
+        if (sections.length === 0) {
+          listEl.innerHTML = '<div class="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500 text-center">No custom sections yet. Click "+ Add Custom Section" to create pages like Return Policy, Warranty, or Export Compliance.</div>';
+          return;
+        }
+        listEl.innerHTML = sections.map((sec, idx) => `
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] space-y-4" data-custom-id="${esc(sec.id)}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${esc(sec.icon || '✨')}</span>
+                <span class="text-xs font-mono font-bold text-purple-400">Custom Section #${idx + 1}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-500">/${esc(sec.slug || 'custom-policy')}.html</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="checkbox" ${sec.showInFooter !== false ? 'checked' : ''} onchange="window.updateCustomField('${esc(sec.id)}', 'showInFooter', this.checked)" />
+                  <span>Show in Footer</span>
+                </label>
+                <select onchange="window.updateCustomField('${esc(sec.id)}', 'status', this.value)" class="h-8 px-2 rounded-lg border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                  <option value="live" ${sec.status !== 'draft' ? 'selected' : ''}>Live</option>
+                  <option value="draft" ${sec.status === 'draft' ? 'selected' : ''}>Draft</option>
+                </select>
+                <button type="button" onclick="window.deleteCustomRow('${esc(sec.id)}')" class="text-xs text-rose-500 hover:underline font-semibold cursor-pointer">Delete</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold">Section Title</label>
+                <input type="text" value="${esc(sec.title)}" oninput="window.updateCustomField('${esc(sec.id)}', 'title', this.value)" class="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-bold" placeholder="e.g. Return & Refund Policy" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold">URL Slug</label>
+                <input type="text" value="${esc(sec.slug)}" oninput="window.updateCustomField('${esc(sec.id)}', 'slug', this.value)" class="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-mono" placeholder="return-policy" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-bold">Icon / Emoji</label>
+                <input type="text" value="${esc(sec.icon || '✨')}" oninput="window.updateCustomField('${esc(sec.id)}', 'icon', this.value)" class="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs" placeholder="✨" />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-bold">Page Content (HTML or Text)</label>
+              <textarea rows="4" oninput="window.updateCustomField('${esc(sec.id)}', 'content', this.value)" class="w-full p-3 rounded-lg border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs font-mono leading-relaxed" placeholder="Enter policy content...">${esc(sec.content)}</textarea>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function updateStatusPills() {
+        const map = [
+          ['tab-privacy-status', document.getElementById('privacy-status')?.value],
+          ['tab-transit-status', document.getElementById('transit-status')?.value],
+          ['tab-faq-count', document.getElementById('faq-status')?.value],
+          ['tab-terms-status', document.getElementById('terms-status')?.value],
+        ];
+        map.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const isDraft = val === 'draft';
+          el.textContent = isDraft ? 'Draft' : 'Live';
+          el.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded ' + (isDraft ? 'bg-amber-500/15 text-amber-500' : 'bg-emerald-500/15 text-emerald-500');
+        });
+      }
+
+      async function loadVersionsAndAcceptances() {
+        try {
+          const vRes = await fetch('/api/seller/policies?versions=1', { cache: 'no-store' });
+          const vJson = await vRes.json().catch(() => ({}));
+          const listEl = document.getElementById('pol-versions-list');
+          if (listEl) {
+            const versions = Array.isArray(vJson.versions) ? vJson.versions : [];
+            listEl.innerHTML = versions.length === 0
+              ? 'No saved versions yet — saving creates a restorable snapshot.'
+              : versions.slice().reverse().map(function (v) {
+                  const st = v.statuses || {};
+                  const marks = ['privacy', 'transit', 'faq', 'terms'].map(function (k) {
+                    return k + ': ' + (st[k] === 'draft' ? 'draft' : 'live');
+                  }).join(' • ');
+                  return '<div class="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-slate-100 dark:border-white/5">' +
+                    '<span><strong>v' + esc(v.version) + '</strong> — ' + esc(String(v.savedAt || '').slice(0, 19).replace('T', ' ')) + ' UTC <span class="text-slate-400">(' + esc(marks) + ')</span></span>' +
+                    '<button type="button" onclick="window.restorePolicyVersion(' + Number(v.version) + ')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold cursor-pointer">Restore</button></div>';
+                }).join('');
+          }
+        } catch {}
+        try {
+          const aRes = await fetch('/api/seller/policies?acceptances=1', { cache: 'no-store' });
+          const aJson = await aRes.json().catch(() => ({}));
+          const el = document.getElementById('pol-acceptance-summary');
+          if (el && aJson.acceptances) {
+            const parts = Object.keys(aJson.acceptances).map(function (k) {
+              return k + ': ' + aJson.acceptances[k].total + ' (v' + aJson.acceptances[k].latestVersion + ')';
+            });
+            el.textContent = parts.length ? 'Buyer acceptances — ' + parts.join(' • ') : 'No buyer acceptances recorded yet';
+          }
+        } catch {}
+      }
+
+      window.restorePolicyVersion = async function (version) {
+        if (!window.confirm('Restore policy version v' + version + '? This republishes your storefront with that version (current version stays in history).')) return;
+        try {
+          const res = await fetch('/api/seller/policies', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storeId: storeInfo.slug, action: 'restore_version', version }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) throw new Error(json.error || 'Restore failed');
+          if (json.data) {
+            state = json.data;
+            populateFormFromState();
+          }
+          broadcastSync();
+          loadVersionsAndAcceptances();
+          showToast('✓ Restored policy version v' + version + ' & republished');
+        } catch (err) {
+          showToast('Restore failed: ' + err.message, true);
+        }
+      };
+
+      function startPoliciesRealtime() {
+        try {
+          if (typeof EventSource === 'undefined') return;
+          const es = new EventSource('/api/seller/policies/events');
+          es.addEventListener('hub', function (ev) {
+            try {
+              const data = JSON.parse(ev.data);
+              if (!data?.data) return;
+              const a = document.activeElement;
+              const editing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+              if (editing) return;
+              state = data.data;
+              populateFormFromState();
+              loadVersionsAndAcceptances();
+            } catch {}
+          });
+          es.onerror = function () { try { es.close(); } catch {} };
+        } catch {}
+      }
+
+      function populateFormFromState() {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+        setVal('privacy-title', state.privacyTitle);
+        setVal('privacy-subtitle', state.privacySubtitle);
+        setVal('privacy-status', state.privacyStatus || 'live');
+        setVal('privacy-content', state.privacyContent);
+
+        setVal('transit-title', state.transitTitle);
+        setVal('transit-subtitle', state.transitSubtitle);
+        setVal('transit-status', state.transitStatus || 'live');
+        setVal('transit-coverage', state.transitCoverage);
+        setVal('transit-content', state.transitContent);
+
+        setVal('faq-title', state.faqTitle);
+        setVal('faq-subtitle', state.faqSubtitle);
+        setVal('faq-status', state.faqStatus || 'live');
+
+        setVal('terms-title', state.termsTitle);
+        setVal('terms-subtitle', state.termsSubtitle);
+        setVal('terms-status', state.termsStatus || 'live');
+        setVal('terms-jurisdiction', state.termsJurisdiction);
+        setVal('terms-content', state.termsContent);
+
+        renderClauses('privacy');
+        renderClauses('transit');
+        renderClauses('terms');
+        renderFaqs();
+        renderCustomSections();
+        updateLivePageLink();
+        updateStatusPills();
+      }
+
+      function collectFormToState() {
+        const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+        state.privacyTitle = val('privacy-title');
+        state.privacySubtitle = val('privacy-subtitle');
+        state.privacyStatus = val('privacy-status') || 'live';
+        state.privacyContent = val('privacy-content');
+
+        state.transitTitle = val('transit-title');
+        state.transitSubtitle = val('transit-subtitle');
+        state.transitStatus = val('transit-status') || 'live';
+        state.transitCoverage = val('transit-coverage');
+        state.transitContent = val('transit-content');
+
+        state.faqTitle = val('faq-title');
+        state.faqSubtitle = val('faq-subtitle');
+        state.faqStatus = val('faq-status') || 'live';
+
+        state.termsTitle = val('terms-title');
+        state.termsSubtitle = val('terms-subtitle');
+        state.termsStatus = val('terms-status') || 'live';
+        state.termsJurisdiction = val('terms-jurisdiction');
+        state.termsContent = val('terms-content');
+      }
+
+      window.addClauseRow = function (tabKey) {
+        const key = tabKey + 'Clauses';
+        state[key] = state[key] || [];
+        state[key].push({
+          id: tabKey + '_' + Date.now(),
+          heading: 'New Clause ' + (state[key].length + 1),
+          body: ''
+        });
+        renderClauses(tabKey);
+      };
+
+      window.updateClauseField = function (tabKey, id, field, value) {
+        const key = tabKey + 'Clauses';
+        const target = (state[key] || []).find((c) => c.id === id);
+        if (target) target[field] = value;
+      };
+
+      window.deleteClauseRow = async function (tabKey, id) {
+        if (!window.confirm('Delete this clause? This saves to your live storefront immediately.')) return;
+        const key = tabKey + 'Clauses';
+        state[key] = (state[key] || []).filter((c) => c.id !== id);
+        renderClauses(tabKey);
+        try {
+          const res = await fetch('/api/seller/policies?tab=' + encodeURIComponent(tabKey) + '&clauseId=' + encodeURIComponent(id), { method: 'DELETE' });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) throw new Error(json.error || 'Delete failed');
+          broadcastSync();
+          showToast('Clause deleted & Storefront synced');
+        } catch (err) {
+          showToast('Delete failed: ' + err.message, true);
+          loadInitial();
+        }
+      };
+
+      window.addFaqRow = function () {
+        state.faqItems = state.faqItems || [];
+        state.faqItems.push({
+          id: 'faq_' + Date.now(),
+          question: '',
+          answer: '',
+          category: 'General'
+        });
+        renderFaqs();
+      };
+
+      window.updateFaqField = function (id, field, value) {
+        const target = (state.faqItems || []).find((f) => f.id === id);
+        if (target) target[field] = value;
+      };
+
+      window.deleteFaqRow = async function (id) {
+        if (!window.confirm('Delete this FAQ? This saves to your live storefront immediately.')) return;
+        state.faqItems = (state.faqItems || []).filter((f) => f.id !== id);
+        renderFaqs();
+        try {
+          const res = await fetch('/api/seller/policies?faqId=' + encodeURIComponent(id), { method: 'DELETE' });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) throw new Error(json.error || 'Delete failed');
+          broadcastSync();
+          showToast('FAQ deleted & Storefront synced');
+        } catch (err) {
+          showToast('Delete failed: ' + err.message, true);
+          loadInitial();
+        }
+      };
+
+      window.addCustomSectionRow = function () {
+        state.customSections = state.customSections || [];
+        const n = state.customSections.length + 1;
+        state.customSections.push({
+          id: 'custom_' + Date.now(),
+          title: 'Custom Policy ' + n,
+          slug: 'custom-policy-' + n,
+          icon: '✨',
+          status: 'live',
+          content: '',
+          clauses: [],
+          showInFooter: true
+        });
+        renderCustomSections();
+      };
+
+      window.updateCustomField = function (id, field, value) {
+        const target = (state.customSections || []).find((s) => s.id === id);
+        if (target) target[field] = value;
+      };
+
+      window.deleteCustomRow = async function (id) {
+        if (!window.confirm('Delete this custom section? This saves to your live storefront immediately.')) return;
+        state.customSections = (state.customSections || []).filter((s) => s.id !== id);
+        renderCustomSections();
+        try {
+          const res = await fetch('/api/seller/policies?customId=' + encodeURIComponent(id), { method: 'DELETE' });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) throw new Error(json.error || 'Delete failed');
+          broadcastSync();
+          showToast('Custom section deleted & Storefront synced');
+        } catch (err) {
+          showToast('Delete failed: ' + err.message, true);
+          loadInitial();
+        }
+      };
+
+      function broadcastSync() {
+        try {
+          if ('BroadcastChannel' in window) {
+            const ch = new BroadcastChannel('sovereign_builder_sync');
+            ch.postMessage({ type: 'POLICIES_UPDATED', ts: Date.now() });
+            ch.close();
+          }
+          localStorage.setItem('sovereign_policies_sync_ts', String(Date.now()));
+        } catch {}
+      }
+
+      window.savePoliciesHub = async function () {
+        const btn = document.getElementById('save-policies-hub-btn');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>⏳</span><span>Syncing...</span>';
+        }
+        collectFormToState();
+        try {
+          const res = await fetch('/api/seller/policies', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storeId: storeInfo.slug, ...state })
+          });
+          const json = await res.json();
+          if (json.success && json.data) {
+            state = json.data;
+            populateFormFromState();
+            broadcastSync();
+            loadVersionsAndAcceptances();
+            showToast('✓ Saved & synced with Store Builder, Published Store & Supabase' + (json.version ? ' (v' + json.version + ')' : ''));
+          } else {
+            showToast('Save error: ' + (json.error || 'Unknown error'), true);
+          }
+        } catch (err) {
+          showToast('Network error: ' + err.message, true);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>💾</span><span>Save &amp; Sync Storefront</span>';
+          }
+        }
+      };
+
+      window.togglePoliciesMobileSidebar = function () {
+        const aside = document.getElementById('seller-unified-sidebar');
+        if (!aside) return;
+        aside.classList.toggle('-translate-x-full');
+      };
+
+      window.toggleNotificationsPopover = function () {
+        const pop = document.getElementById('seller-notifications-popover');
+        if (pop) pop.classList.toggle('hidden');
+      };
+
+      window.toggleDarkMode = function () {
+        const html = document.documentElement;
+        const isDark = html.classList.contains('dark');
+        html.classList.toggle('dark', !isDark);
+        html.classList.toggle('light', isDark);
+        try { localStorage.setItem('sellerhub_mode', isDark ? 'light' : 'dark'); } catch {}
+        const icon = document.getElementById('mode-icon');
+        if (icon) icon.textContent = isDark ? 'dark_mode' : 'light_mode';
+      };
+
+      window.cyclePoliciesFontFamily = function () {
+        const order = ['plus-jakarta', 'space-grotesk', 'jetbrains-mono', 'outfit'];
+        const cur = document.documentElement.getAttribute('data-font-family') || 'plus-jakarta';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        document.documentElement.setAttribute('data-font-family', next);
+        try { localStorage.setItem('sellerhub_font_family', next); } catch {}
+        showToast('Font Style: ' + next);
+      };
+
+      window.cyclePoliciesFontSize = function () {
+        const order = ['compact', 'standard', 'comfortable'];
+        const map = { compact: '13.5px', standard: '15px', comfortable: '16.8px' };
+        const cur = document.documentElement.getAttribute('data-font-size') || 'standard';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        document.documentElement.setAttribute('data-font-size', next);
+        document.documentElement.style.fontSize = map[next];
+        try { localStorage.setItem('sellerhub_font_size', next); } catch {}
+        showToast('Font Size: ' + next);
+      };
+
+      async function hydrateParentHeader(slug) {
+        const visitBtn = document.getElementById('header-visit-store-btn');
+        if (visitBtn && slug) visitBtn.href = '/store/' + encodeURIComponent(slug);
+        const icon = document.getElementById('mode-icon');
+        if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+
+        const fetchIntel = async (lat, lng) => {
+          try {
+            const qs = lat != null && lng != null ? `?lat=${lat}&lng=${lng}` : '';
+            const res = await fetch('/api/seller/' + encodeURIComponent(slug || 'dtech-cart') + '/seasonal-intelligence' + qs, { cache: 'no-store' });
+            const json = await res.json();
+            const d = json?.data || json;
+            const sBadge = document.getElementById('seasonal-header-badge');
+            if (sBadge && d?.location?.city) {
+              const seasonTemp = d.weather?.temperatureC != null ? d.weather.temperatureC : parseFloat(d.season?.temperature);
+              const temp = Number.isFinite(seasonTemp) ? ` • ${Math.round(seasonTemp * 10) / 10}°C` : '';
+              sBadge.textContent = d.location.city + temp;
+            }
+            const fBadge = document.getElementById('festival-header-badge');
+            const fIcon = document.getElementById('festival-header-icon');
+            if (fBadge) {
+              if (d?.hasFestivalAlert && d?.activeFestival?.name) {
+                fBadge.textContent = d.activeFestival.name;
+                fBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-600 text-white shadow-xs';
+                if (fIcon) fIcon.textContent = '🪔';
+              } else {
+                fBadge.textContent = 'No Alert';
+                fBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs';
+                if (fIcon) fIcon.textContent = '🗓️';
+              }
+            }
+          } catch {}
+        };
+
+        // Automatic seller location: fresh cached GPS silently, else server resolves
+        // from client IP / store profile — no geolocation prompt on page load.
+        try {
+          const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || 'null');
+          if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
+            fetchIntel(cached.lat, cached.lng);
+          } else {
+            fetchIntel(null, null);
+          }
+        } catch {
+          fetchIntel(null, null);
+        }
+      }
+
+      async function loadInitial() {
+        window.switchPoliciesTab(resolveInitialTab());
+        try {
+          const res = await fetch('/api/seller/policies', { cache: 'no-store' });
+          const json = await res.json();
+          if (json.success && json.data) {
+            state = json.data;
+            if (json.store) storeInfo = json.store;
+            populateFormFromState();
+          }
+        } catch (err) {
+          console.warn('Failed to load policies:', err);
+        }
+        hydrateParentHeader(storeInfo.slug);
+        ['privacy-status', 'transit-status', 'faq-status', 'terms-status'].forEach(function (id) {
+          document.getElementById(id)?.addEventListener('change', updateStatusPills);
+        });
+        loadVersionsAndAcceptances();
+        startPoliciesRealtime();
+      }
+
+      document.addEventListener('DOMContentLoaded', loadInitial);
+    })();
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - Logistics</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; }
+header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: 1.25rem; color: #10b981; }
+.btn { padding: 0.5rem 1rem; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 0.9rem; cursor: pointer; }
+.btn.primary { background: #10b981; color: #fff; border-color: #10b981; }
+.btn.small { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+.btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+.card { background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; padding: 1.5rem; margin-bottom: 1.5rem; }
+.card h3 { margin-bottom: 0.75rem; font-size: 1rem; color: #111827; }
+.label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+.input-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
+label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 0.25rem; }
+input, select, textarea { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+.actions-bar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; margin-top: 1rem; }
+th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; }
+th { background: #f9fafb; color: #6b7280; font-weight: 600; }
+tr:hover { background: #f9fafb; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge.created { background: #f3f4f6; color: #6b7280; }
+.badge.label_generated { background: #dbeafe; color: #1e40af; }
+.badge.in_transit { background: #fef3c7; color: #92400e; }
+.badge.out_for_delivery { background: #dbeafe; color: #1e40af; }
+.badge.delivered { background: #dcfce7; color: #166534; }
+.badge.exception { background: #fecaca; color: #991b1b; }
+.badge.returned { background: #e5e7eb; color: #6b7280; }
+.empty { text-align: center; color: #6b7280; padding: 2rem; }
+.detail-panel { position: fixed; inset: 0; z-index: 50; background: #fff; border-left: 1px solid #e5e7eb; width: 60vw; max-width: 600px; right: 0; top: 0; transform: translateX(100%); transition: transform 0.3s; padding: 1.5rem; overflow-y: auto; box-shadow: -4px 0 12px rgba(0,0,0,0.1); }
+.detail-panel.open { transform: translateX(0); }
+.detail-panel h3 { margin-bottom: 0.75rem; font-size: 1.1rem; color: #111827; }
+.close-btn { position: absolute; top: 1rem; left: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280; }
+.actions-bar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+.section-title { font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+.stat-card .value { font-size: 1.5rem; font-weight: 700; color: #111827; }
+.stat-card .label { font-size: 0.8rem; color: #6b7280; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SellerHub</div>
+  <div>
+    <a href="/dashboard" class="btn">← Dashboard</a>
+  </div>
+</header>
+<main>
+  <h2>Logistics &amp; Shipments</h2>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;">
+    <div class="stat-card"><div class="value" id="statTotal">0</div><div class="label">Total Shipments</div></div>
+    <div class="stat-card"><div class="value" id="statPending">0</div><div class="label">Pending</div></div>
+    <div class="stat-card"><div class="value" id="statInTransit">0</div><div class="label">In Transit</div></div>
+    <div class="stat-card"><div class="value" id="statExceptions">0</div><div class="label">Exceptions</div></div>
+    <div class="stat-card"><div class="value" id="statDelivered">0</div><div class="label">Delivered</div></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Shipment List</h3>
+      <button class="btn primary" onclick="openShipmentModal()">+ Create Shipment</button>
+    </div>
+    <div class="filters" style="margin-bottom:1rem;">
+      <input type="text" id="filterSearch" placeholder="Search tracking #, order #..." />
+      <select id="filterStatus"><option value="">All status</option><option value="created">Created</option><option value="label_generated">Label Generated</option><option value="in_transit">In Transit</option><option value="out_for_delivery">Out for Delivery</option><option value="delivered">Delivered</option><option value="exception">Exception</option><option value="returned">Returned</option></select>
+      <input type="date" id="filterDate" />
+      <button class="btn primary" id="applyFilters">Apply</button>
+    </div>
+    <table id="shipmentsTable">
+      <thead>
+        <tr><th>Tracking #</th><th>Order #</th><th>Carrier</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="shipmentsTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Tracking Search</h3>
+    <div class="input-row">
+      <input type="text" id="trackSearch" placeholder="Enter tracking number..." />
+      <button class="btn primary" onclick="searchTracking()">Search</button>
+    </div>
+    <div id="trackingResult" style="margin-top:1rem;"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Carrier Accounts</h3>
+      <button class="btn primary" onclick="openCarrierModal()">+ Add Carrier</button>
+    </div>
+    <table id="carriersTable">
+      <thead>
+        <tr><th>Carrier Name</th><th>Service</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="carriersTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Shipping Zones</h3>
+      <button class="btn primary" onclick="openZoneModal()">+ Add Zone</button>
+    </div>
+    <table id="zonesTable">
+      <thead>
+        <tr><th>Zone Name</th><th>Pincode Range</th><th>Rate (₹)</th><th>Delivery Days</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="zonesTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3>Fulfillment Exceptions</h3>
+      <button class="btn primary" onclick="openExceptionModal()">+ Log Exception</button>
+    </div>
+    <table id="exceptionsTable">
+      <thead>
+        <tr><th>Exception Type</th><th>Shipment</th><th>Order</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="exceptionsTbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="modal-overlay" id="overlay"></div>
+<div class="detail-panel" id="detailPanel">
+  <button class="close-btn" id="closeDetail">&times;</button>
+  <div id="detailContent"></div>
+</div>
+
+<script>
+let shipments = [];
+let carriers = [];
+let zones = [];
+let exceptions = [];
+
+async function loadShipments() {
+  const params = new URLSearchParams();
+  const search = document.getElementById('filterSearch').value;
+  const status = document.getElementById('filterStatus').value;
+  const date = document.getElementById('filterDate').value;
+  if (search) params.set('q', search);
+  if (status) params.set('status', status);
+  if (date) params.set('date', date);
+  params.set('page', 1);
+  params.set('limit', 50);
+  const res = await fetch('/api/shipments?' + params);
+  const data = await res.json();
+  shipments = data.shipments || [];
+  renderShipments();
+  updateStats();
+}
+
+async function loadCarriers() {
+  const res = await fetch('/api/carriers');
+  const data = await res.json();
+  carriers = data.carriers || [];
+  renderCarriers();
+}
+
+async function loadZones() {
+  const res = await fetch('/api/shipping-zones');
+  const data = await res.json();
+  zones = data.zones || [];
+  renderZones();
+}
+
+async function loadExceptions() {
+  const res = await fetch('/api/fulfillment-exceptions');
+  const data = await res.json();
+  exceptions = data.exceptions || [];
+  renderExceptions();
+}
+
+async function loadAll() {
+  await Promise.all([loadShipments(), loadCarriers(), loadZones(), loadExceptions()]);
+}
+
+function renderShipments() {
+  const tbody = document.getElementById('shipmentsTbody');
+  if (!shipments.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No shipments found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = shipments.map(s => `
+    <tr style="cursor:pointer;" onclick="openDetail('${s.id}')">
+      <td><strong>#${s.tracking_number}</strong></td>
+      <td>${s.order_id}</td>
+      <td>${s.carrier_name || '-'}</td>
+      <td><span class="badge ${s.status}">${s.status.replace('_', ' ')}</span></td>
+      <td>${new Date(s.created_at).toLocaleDateString()}</td>
+      <td><button class="btn small" onclick="event.stopPropagation(); openDetail('${s.id}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderCarriers() {
+  const tbody = document.getElementById('carriersTbody');
+  if (!carriers.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">No carriers configured.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = carriers.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.service_name || '-'}</td>
+      <td><span class="badge ${c.is_active ? 'delivered' : 'exception'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <button class="btn small" onclick="editCarrier('${c.id}')">Edit</button>
+        <button class="btn small btn-danger" onclick="deleteCarrier('${c.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderZones() {
+  const tbody = document.getElementById('zonesTbody');
+  if (!zones.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No shipping zones configured.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = zones.map(z => `
+    <tr>
+      <td><strong>${z.name}</strong></td>
+      <td>${z.pincode_start} - ${z.pincode_end}</td>
+      <td>₹${z.rate}</td>
+      <td>${z.delivery_days}</td>
+      <td><span class="badge ${z.is_active ? 'delivered' : 'exception'}">${z.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>
+        <button class="btn small" onclick="editZone('${z.id}')">Edit</button>
+        <button class="btn small btn-danger" onclick="deleteZone('${z.id}')">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderExceptions() {
+  const tbody = document.getElementById('exceptionsTbody');
+  if (!exceptions.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No fulfillment exceptions.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = exceptions.map(e => `
+    <tr>
+      <td><strong>${e.exception_type}</strong></td>
+      <td>${e.shipment_id}</td>
+      <td>${e.order_id}</td>
+      <td>${e.reason}</td>
+      <td><span class="badge exception">${e.status}</span></td>
+      <td><button class="btn small" onclick="resolveException('${e.id}')">Resolve</button></td>
+    </tr>
+  `).join('');
+}
+
+function updateStats() {
+  const total = shipments.length;
+  const pending = shipments.filter(s => s.status === 'created').length;
+  const inTransit = shipments.filter(s => s.status === 'in_transit' || s.status === 'out_for_delivery').length;
+  const exceptions = shipments.filter(s => s.status === 'exception').length;
+  const delivered = shipments.filter(s => s.status === 'delivered').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statInTransit').textContent = inTransit;
+  document.getElementById('statExceptions').textContent = exceptions;
+  document.getElementById('statDelivered').textContent = delivered;
+}
+
+async function openDetail(shipmentId) {
+  const res = await fetch('/api/shipments/' + shipmentId);
+  const data = await res.json();
+  if (!data.success) { alert('Failed to load shipment'); return; }
+  const { shipment, items, trackingEvents } = data;
+  detailContent.innerHTML = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+        <div>
+          <h3 style="margin-bottom:0.25rem;">Shipment #${shipment.tracking_number}</h3>
+          <div class="badge ${shipment.status}">${shipment.status.replace('_', ' ')}</div>
+        </div>
+        <div class="actions-bar">
+          ${shipment.status !== 'delivered' && shipment.status !== 'returned' ? '<button class="btn" onclick="updateStatus(\'' + shipmentId + '\',\'in_transit\')">Mark In Transit</button>' : ''}
+          ${shipment.status === 'in_transit' ? '<button class="btn" onclick="updateStatus(\'' + shipmentId + '\',\'delivered\')">Mark Delivered</button>' : ''}
+          ${shipment.status === 'in_transit' ? '<button class="btn danger" onclick="updateStatus(\'' + shipmentId + '\',\'exception\')">Mark Exception</button>' : ''}
+        </div>
+      </div>
+      <div class="section">
+        <h4>Order</h4>
+        <p>Order ID: <strong>' + shipment.order_id + '</strong></p>
+        <p>Carrier: <strong>' + (shipment.carrier_name || '-') + '</strong>' + (shipment.service_name ? ' (' + shipment.service_name + ')' : '') + '</p>
+        <p>Tracking: <strong>' + shipment.tracking_number + '</strong></p>
+        ${shipment.label_url ? '<p>Label: <a href="' + shipment.label_url + '" target="_blank">View Label</a></p>' : ''}
+      </div>
+      <div class="section">
+        <h4>Items</h4>
+        <table class="invoice-table">
+          <thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">SKU</th></tr></thead>
+          <tbody>
+            ${(items || []).map(i => '<tr><td>' + i.title + '</td><td class="text-right">' + i.quantity + '</td><td class="text-right">' + (i.sku || '-') + '</td></tr>').join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="section">
+        <h4>Tracking Events</h4>
+        <div class="timeline">
+          ${(trackingEvents || []).map(t => '<div class="timeline-item"><strong>' + t.status + '</strong> ' + t.description + '<br><small>' + new Date(t.event_time).toLocaleString() + '</small></div>').join('') || '<div class="empty">No tracking events.</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+  overlay.classList.add('open');
+  detailPanel.classList.add('open');
+}
+
+async function updateStatus(shipmentId, status) {
+  const res = await fetch('/api/shipments/' + shipmentId, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ status: status })
+  });
+  if (res.ok) { loadShipments(); openDetail(shipmentId); } else alert('Failed to update status');
+}
+
+function openShipmentModal() {
+  const orderId = prompt('Order ID:');
+  if (!orderId) return;
+  const carrierName = prompt('Carrier name:');
+  if (!carrierName) return;
+  const items = prompt('Items (comma-separated titles):');
+  const itemList = items.split(',').map(t => ({ title: t.trim(), quantity: 1 }));
+  fetch('/api/shipments', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ store_id: '', order_id: orderId, carrier_name: carrierName, items: itemList })
+  }).then(async r => {
+    if (r.ok) { loadShipments(); } else alert('Failed to create shipment');
+  });
+}
+
+async function openCarrierModal() {
+  const name = prompt('Carrier name:');
+  if (!name) return;
+  const service = prompt('Service name (optional):');
+  fetch('/api/carriers', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name: name, service_name: service || '' })
+  }).then(async r => {
+    if (r.ok) { loadCarriers(); } else alert('Failed to create carrier');
+  });
+}
+
+async function editCarrier(id) {
+  const name = prompt('New carrier name:');
+  if (!name) return;
+  fetch('/api/carriers/' + id, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name: name })
+  }).then(async r => {
+    if (r.ok) { loadCarriers(); } else alert('Failed to update');
+  });
+}
+
+async function deleteCarrier(id) {
+  if (!confirm('Delete carrier?')) return;
+  fetch('/api/carriers/' + id, { method: 'DELETE' }).then(async r => {
+    if (r.ok) { loadCarriers(); } else alert('Failed to delete');
+  });
+}
+
+function openZoneModal() {
+  const name = prompt('Zone name:');
+  if (!name) return;
+  const pincodeStart = prompt('Pincode start:');
+  const pincodeEnd = prompt('Pincode end:');
+  const rate = prompt('Rate (₹):');
+  const days = prompt('Delivery days:');
+  fetch('/api/shipping-zones', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name: name, pincode_start: pincodeStart, pincode_end: pincodeEnd, rate: parseFloat(rate) || 0, delivery_days: days || '' })
+  }).then(async r => {
+    if (r.ok) { loadZones(); } else alert('Failed to create zone');
+  });
+}
+
+async function editZone(id) {
+  const name = prompt('New zone name:');
+  if (!name) return;
+  fetch('/api/shipping-zones/' + id, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ name: name })
+  }).then(async r => {
+    if (r.ok) { loadZones(); } else alert('Failed to update');
+  });
+}
+
+async function deleteZone(id) {
+  if (!confirm('Delete zone?')) return;
+  fetch('/api/shipping-zones/' + id, { method: 'DELETE' }).then(async r => {
+    if (r.ok) { loadZones(); } else alert('Failed to delete');
+  });
+}
+
+function openExceptionModal() {
+  const orderId = prompt('Order ID:');
+  if (!orderId) return;
+  const shipmentId = prompt('Shipment ID:');
+  const reason = prompt('Exception reason:');
+  if (!reason) return;
+  fetch('/api/fulfillment-exceptions', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ order_id: orderId, shipment_id: shipmentId || '', exception_type: 'delivery_failure', reason: reason })
+  }).then(async r => {
+    if (r.ok) { loadExceptions(); } else alert('Failed to create exception');
+  });
+}
+
+async function resolveException(id) {
+  if (!confirm('Resolve exception?')) return;
+  fetch('/api/fulfillment-exceptions/' + id, {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ status: 'resolved' })
+  }).then(async r => {
+    if (r.ok) { loadExceptions(); } else alert('Failed to resolve');
+  });
+}
+
+async function searchTracking() {
+  const input = document.getElementById('trackSearch').value.trim();
+  if (!input) return;
+  const res = await fetch('/api/shipments?q=' + encodeURIComponent(input));
+  const data = await res.json();
+  const shipments = data.shipments || [];
+  const resultDiv = document.getElementById('trackingResult');
+  if (!shipments.length) {
+    resultDiv.innerHTML = '<div class="empty">No tracking results found.</div>';
+    return;
+  }
+  const s = shipments[0];
+  resultDiv.innerHTML = '<div class="card"><h4>Tracking #' + s.tracking_number + '</h4><p>Order: ' + s.order_id + '</p><p>Status: <span class="badge ' + s.status + '">' + s.status.replace('_', ' ') + '</span></p><p>Carrier: ' + (s.carrier_name || '-') + '</p></div>';
+}
+
+document.getElementById('applyFilters').addEventListener('click', loadShipments);
+['search','filterStatus','filterDate'].forEach(id => {
+  document.getElementById(id).addEventListener('change', loadShipments);
+});
+document.getElementById('search').addEventListener('input', loadShipments);
+
+document.getElementById('closeDetail').addEventListener('click', () => {
+  detailPanel.classList.remove('open');
+  overlay.classList.remove('open');
+});
+overlay.addEventListener('click', () => {
+  detailPanel.classList.remove('open');
+  overlay.classList.remove('open');
+});
+
+loadAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - External Product Ingestion</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; }
+header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: 1.25rem; color: #10b981; }
+.btn { padding: 0.5rem 1rem; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 0.9rem; cursor: pointer; }
+.btn.primary { background: #10b981; color: #fff; border-color: #10b981; }
+.btn.small { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+.btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+.card { background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; padding: 1.5rem; margin-bottom: 1.5rem; }
+.card h3 { margin-bottom: 0.75rem; font-size: 1rem; color: #111827; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 0.25rem; }
+input, textarea, select { width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+textarea { min-height: 120px; font-family: ui-monospace, SFMono-Regular, monospace; }
+.checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.checkbox-row input { width: auto; }
+.actions-bar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; margin-top: 1rem; }
+th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; }
+th { background: #f9fafb; color: #6b7280; font-weight: 600; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge.success { background: #dcfce7; color: #166534; }
+.badge.failed { background: #fecaca; color: #991b1b; }
+.badge.running { background: #dbeafe; color: #1e40af; }
+.empty { text-align: center; color: #6b7280; padding: 2rem; }
+.error { color: #ef4444; font-size: 0.85rem; margin-top: 0.5rem; }
+.success-msg { color: #166534; font-size: 0.85rem; margin-top: 0.5rem; }
+.sample-json { background: #f3f4f6; border: 1px dashed #d1d5db; border-radius: 6px; padding: 0.75rem; font-size: 0.8rem; margin-top: 0.5rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SellerHub</div>
+  <a href="/dashboard" class="btn">← Dashboard</a>
+</header>
+<main>
+  <h2>External Product Ingestion</h2>
+  <div class="grid-2">
+    <div class="card">
+      <h3>1. Configure Source</h3>
+      <form id="sourceForm">
+        <label>Store ID</label>
+        <input type="text" id="storeId" placeholder="store_artisan_01" required />
+        <label>Source Name (e.g. shopify, amazon, csv)</label>
+        <input type="text" id="sourceName" placeholder="shopify" required />
+        <label>HMAC Secret (shared with external system)</label>
+        <input type="text" id="hmacSecret" placeholder="leave empty to skip HMAC" />
+        <div class="checkbox-row">
+          <input type="checkbox" id="autoComputeHmac" checked />
+          <label for="autoComputeHmac">Auto-compute HMAC signature</label>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>2. Product Payload</h3>
+      <label>Paste JSON array of products</label>
+      <textarea id="payload" placeholder='[
+  {
+    "external_id": "shopify_123",
+    "title": "Handcrafted Brass Lamp",
+    "handle": "handcrafted-brass-lamp",
+    "pricing": { "base_price": 2499, "sale_price": 1999 },
+    "inventory": 15,
+    "status": "ACTIVE",
+    "variants": [{ "sku": "LAMP-RED", "price": 2499, "stock_quantity": 10 }],
+    "images": [{ "url": "https://cdn.example.com/lamp.jpg" }]
+  }
+]'></textarea>
+      <div class="sample-json">
+        <strong>Required fields:</strong> external_id, title<br>
+        <strong>Optional:</strong> handle, description, category, collections, media, pricing, variants, images, inventory, seo, status, updated_at
+      </div>
+    </div>
+  </div>
+  <div class="actions-bar">
+    <button class="btn primary" id="ingestBtn">Ingest Products</button>
+    <button class="btn" id="clearBtn">Clear</button>
+    <span id="statusMsg" class="success-msg"></span>
+    <span id="errorMsg" class="error"></span>
+  </div>
+
+  <div class="card">
+    <h3>3. Sync Run History</h3>
+    <table id="historyTable">
+      <thead><tr><th>Source</th><th>Idempotency Key</th><th>Status</th><th>Imported</th><th>Updated</th><th>Skipped</th><th>Started</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+let hmacSecret = '';
+let sourceName = '';
+let storeId = '';
+
+document.getElementById('sourceForm').addEventListener('input', (e) => {
+  storeId = document.getElementById('storeId').value;
+  sourceName = document.getElementById('sourceName').value;
+  hmacSecret = document.getElementById('hmacSecret').value;
+});
+
+function computeHmac(secret, body) {
+  const crypto = window.crypto.subtle;
+  return crypto.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    .then(key => crypto.sign({ name: 'HMAC', hash: 'SHA-256' }, key, new TextEncoder().encode(body)))
+    .then(sig => Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join(''));
+}
+
+document.getElementById('ingestBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('ingestBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const errorMsg = document.getElementById('errorMsg');
+  statusMsg.textContent = '';
+  errorMsg.textContent = '';
+  btn.disabled = true;
+
+  try {
+    const products = JSON.parse(document.getElementById('payload').value);
+    if (!Array.isArray(products)) throw new Error('Payload must be a JSON array');
+    if (!products.length) throw new Error('Payload must contain at least one product');
+
+    const idempotencyKey = `ingest_${Date.now().toString(36)}`;
+    let signature = '';
+
+    if (document.getElementById('autoComputeHmac').checked && hmacSecret) {
+      const body = JSON.stringify({ source: sourceName, products });
+      signature = await computeHmac(hmacSecret, body);
+    }
+
+    const res = await fetch('/api/v1/ingest/external-products', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-store-id': storeId,
+        'x-external-source': sourceName,
+        'x-hmac-signature': signature,
+        'x-idempotency-key': idempotencyKey,
+      },
+      body: JSON.stringify({ source: sourceName, products }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ingestion failed');
+
+    statusMsg.textContent = `✓ Ingested: ${data.imported} imported, ${data.updated} updated, ${data.skipped} skipped`;
+    if (data.errors.length) statusMsg.textContent += ` | ${data.errors.length} errors`;
+    loadHistory();
+  } catch (err) {
+    errorMsg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('payload').value = '';
+  document.getElementById('statusMsg').textContent = '';
+  document.getElementById('errorMsg').textContent = '';
+});
+
+async function loadHistory() {
+  // History is stored server-side; refresh by re-reading would need an endpoint.
+  // For now, show a placeholder message.
+  const tbody = document.getElementById('historyBody');
+  tbody.innerHTML = '<tr><td colspan="7" class="empty">Run history appears after the first ingestion.</td></tr>';
+}
+
+loadHistory();
+</script>
+</body>
+</html>

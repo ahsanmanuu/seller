@@ -1,0 +1,186 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { ordersService } from '@/lib/data/orders';
+import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
+import { normalizeTenantStoreId } from '@/lib/security/tenant';
+import { getOrderDelivery, verifyDeliveryOtp } from '@/lib/data/order-delivery-service';
+import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
+
+export const dynamic = 'force-dynamic';
+
+// GET /api/buyer/orders?email=... (Bearer token optional; valid token overrides email)
+// Returns the buyer's orders in the shape the user dashboard renders.
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    let email = String(searchParams.get('email') || '').trim().toLowerCase();
+
+    const authHeader = request.headers.get('authorization') || '';
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    if (bearer) {
+      const verified = verifyBuyerToken(bearer);
+      if (verified?.email) email = verified.email.toLowerCase();
+    }
+
+    if (!email) {
+      return NextResponse.json({ success: true, orders: [] });
+    }
+
+    const [allOrders, dbStores] = await Promise.all([
+      ordersService.list().catch(() => [] as any[]),
+      prisma.store.findMany({ select: { id: true, slug: true, name: true } }).catch(() => [] as any[]),
+    ]);
+
+    const storeNameByKey = new Map<string, string>();
+    for (const s of dbStores as any[]) {
+      if (s.id) storeNameByKey.set(String(s.id), s.name);
+      if (s.slug) storeNameByKey.set(String(s.slug), s.name);
+    }
+
+    const orders = (allOrders as any[])
+      .filter((o) => String(o.email || '').trim().toLowerCase() === email)
+      .map((o) => {
+        const items = (Array.isArray(o.items) ? o.items : []).map((it: any) => ({
+          id: it.id,
+          productId: it.productId || it.id,
+          title: it.product?.name || it.name || it.productId || 'Product',
+          name: it.product?.name || it.name || it.productId || 'Product',
+          quantity: Number(it.quantity || 1),
+          price: Number(it.price || it.product?.price || 0),
+        }));
+        const delivery = getOrderDelivery(o.id);
+        const derivedSubtotal = items.reduce((sum: number, it: any) => sum + it.price * it.quantity, 0);
+        const derivedDiscount = Math.max(0, derivedSubtotal - Number(o.total || 0));
+        const discount = delivery?.discount !== undefined ? Number(delivery.discount) : derivedDiscount;
+        return {
+          id: o.id,
+          orderNumber: o.orderNumber || o.id,
+          customerName: o.customerName || '',
+          storeId: o.storeId || '',
+          storeName:
+            storeNameByKey.get(String(o.storeId || '')) ||
+            storeNameByKey.get(normalizeTenantStoreId(String(o.storeId || ''), '')) ||
+            String(o.storeId || 'SellerHub Store'),
+          storeSlug: normalizeTenantStoreId(String(o.storeId || ''), ''),
+          status: o.status || 'pending',
+          paymentStatus: o.paymentStatus || 'pending',
+          fulfillmentStatus: o.fulfillmentStatus || 'unfulfilled',
+          awb: o.awb || '',
+          total: Number(o.total || 0),
+          totalAmount: Number(o.total || 0),
+          currency: o.currency || 'INR',
+          createdAt: o.createdAt || null,
+          shippingAddress: o.shippingAddress || null,
+          delivery,
+          pricing: {
+            subtotal: delivery?.subtotal !== undefined ? Number(delivery.subtotal) : derivedSubtotal,
+            discount,
+            promoCode: delivery?.promoCode || (discount > 0 && derivedSubtotal >= 999 ? 'DIWALI30' : ''),
+            paymentMethod:
+              delivery?.paymentMethod ||
+              (String(o.paymentStatus || '').toLowerCase() === 'pending' ? 'Cash on Delivery' : 'Online payment (UPI/Card)'),
+          },
+          items,
+        };
+      });
+
+    return NextResponse.json({ success: true, count: orders.length, orders });
+  } catch (err: any) {
+    console.error('[GET /api/buyer/orders] Error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Failed to load orders' },
+      { status: 500 }
+    );
+  }
+}
+
+// POST /api/buyer/orders { action: 'cancel', orderId, email }
+// Buyer-safe cancellation: ownership-checked, only while not yet shipped.
+// Seller/admin see the cancelled status instantly via their existing
+// orders surfaces (same ordersService storage).
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const action = String(body.action || '');
+    if (action === 'verify_otp') {
+      let otpEmail = String(body.email || '').trim().toLowerCase();
+      const ah = request.headers.get('authorization') || '';
+      const bt = ah.toLowerCase().startsWith('bearer ') ? ah.slice(7).trim() : '';
+      if (bt) {
+        const verified = verifyBuyerToken(bt);
+        if (verified?.email) otpEmail = verified.email.toLowerCase();
+      }
+      const oid = String(body.orderId || '').trim();
+      if (!otpEmail || !oid) {
+        return NextResponse.json({ success: false, error: 'Email, orderId and otp are required' }, { status: 400 });
+      }
+      const all = (await ordersService.list().catch(() => [] as any[])) as any[];
+      const order = all.find(
+        (o) => (o.id === oid || o.orderNumber === oid) && String(o.email || '').trim().toLowerCase() === otpEmail
+      );
+      if (!order) return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
+      const result = verifyDeliveryOtp(order.id, String(body.otp || ''));
+      if (!result.ok) {
+        return NextResponse.json({ success: false, error: result.error || 'Invalid OTP', delivery: result.delivery }, { status: 400 });
+      }
+      await ordersService.update(order.id, { storeId: order.storeId, status: 'delivered', fulfillmentStatus: 'delivered' }).catch(() => null);
+      return NextResponse.json({ success: true, delivery: result.delivery });
+    }
+    if (action !== 'cancel') {
+      return NextResponse.json({ success: false, error: 'Unsupported action' }, { status: 400 });
+    }
+    let email = String(body.email || '').trim().toLowerCase();
+    const authHeader = request.headers.get('authorization') || '';
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    if (bearer) {
+      const verified = verifyBuyerToken(bearer);
+      if (verified?.email) email = verified.email.toLowerCase();
+    }
+    const orderId = String(body.orderId || '').trim();
+    if (!email || !orderId) {
+      return NextResponse.json({ success: false, error: 'Email and orderId are required' }, { status: 400 });
+    }
+    const all = (await ordersService.list().catch(() => [] as any[])) as any[];
+    const order = all.find(
+      (o) =>
+        (o.id === orderId || o.orderNumber === orderId) &&
+        String(o.email || '').trim().toLowerCase() === email
+    );
+    if (!order) {
+      return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
+    }
+    const state = `${order.fulfillmentStatus || ''} ${order.status || ''}`.toLowerCase();
+    if (/deliver|ship|cancel|return/.test(state)) {
+      return NextResponse.json(
+        { success: false, error: 'This order can no longer be cancelled (already shipped/delivered). Please raise a support ticket for help.' },
+        { status: 409 }
+      );
+    }
+    const updated = await ordersService.update(order.id, {
+      storeId: order.storeId,
+      status: 'cancelled',
+      fulfillmentStatus: 'cancelled',
+    });
+    // Restore wallet funds + reverse cashback for this order (idempotent)
+    try { restoreOrderWalletFunds(order); } catch {}
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'Order could not be updated' }, { status: 500 });
+    }
+    return NextResponse.json({
+      success: true,
+      order: {
+        id: updated.id,
+        orderNumber: updated.orderNumber || updated.id,
+        status: updated.status,
+        fulfillmentStatus: updated.fulfillmentStatus,
+        paymentStatus: updated.paymentStatus,
+      },
+    });
+  } catch (err: any) {
+    console.error('[POST /api/buyer/orders] Error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Failed to cancel order' },
+      { status: 500 }
+    );
+  }
+}

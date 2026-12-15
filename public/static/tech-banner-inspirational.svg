@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" fill="none">
+  <defs>
+    <!-- Background Gradient: Deep Cyber Indigo with Luminous Space -->
+    <linearGradient id="cyber-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080e24"/>
+      <stop offset="35%" stop-color="#0e1738"/>
+      <stop offset="70%" stop-color="#141d44"/>
+      <stop offset="100%" stop-color="#0a1028"/>
+    </linearGradient>
+
+    <!-- Electric Neon Glow Gradients -->
+    <linearGradient id="neon-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F5FF"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+
+    <linearGradient id="neon-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+
+    <linearGradient id="neon-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+
+    <linearGradient id="server-blade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+
+    <linearGradient id="core-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5FF" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <filter id="glow-heavy" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="glow-medium" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="glow-subtle" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Base Cyber Dark Background -->
+  <rect width="800" height="320" fill="url(#cyber-bg)"/>
+
+  <!-- High-Luminance Ambient Nebula Orbs (Vibrant depth in Dark Mode) -->
+  <circle cx="160" cy="70" r="160" fill="#6366F1" opacity="0.32" filter="url(#glow-heavy)"/>
+  <circle cx="680" cy="160" r="190" fill="#06B6D4" opacity="0.30" filter="url(#glow-heavy)"/>
+  <circle cx="410" cy="240" r="140" fill="#A855F7" opacity="0.25" filter="url(#glow-heavy)"/>
+  <circle cx="300" cy="100" r="100" fill="#10B981" opacity="0.20" filter="url(#glow-heavy)"/>
+
+  <!-- Perspective 3D Neon Grid Floor (Sharp, high-visibility cyan lines) -->
+  <g opacity="0.45" stroke="#00F5FF" stroke-width="1.2">
+    <line x1="0" y1="190" x2="800" y2="190"/>
+    <line x1="0" y1="215" x2="800" y2="215"/>
+    <line x1="0" y1="245" x2="800" y2="245"/>
+    <line x1="0" y1="280" x2="800" y2="280"/>
+    
+    <!-- Vanishing Lines to Cyber Horizon (400, 140) -->
+    <line x1="400" y1="140" x2="0" y2="320"/>
+    <line x1="400" y1="140" x2="100" y2="320"/>
+    <line x1="400" y1="140" x2="220" y2="320"/>
+    <line x1="400" y1="140" x2="330" y2="320"/>
+    <line x1="400" y1="140" x2="470" y2="320"/>
+    <line x1="400" y1="140" x2="580" y2="320"/>
+    <line x1="400" y1="140" x2="700" y2="320"/>
+    <line x1="400" y1="140" x2="800" y2="320"/>
+  </g>
+
+  <!-- Horizon Glow Lightbar -->
+  <line x1="120" y1="165" x2="680" y2="165" stroke="url(#neon-cyan)" stroke-width="2" opacity="0.6" filter="url(#glow-medium)"/>
+
+  <!-- High-Luminance Cyber Circuit Highway & Fiber Traces -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Trace 1 (Cyan) -->
+    <path d="M30 85 H130 L180 135 H280 L320 95 H380" stroke="#00F5FF" stroke-width="2" opacity="0.85" filter="url(#glow-subtle)"/>
+    <!-- Trace 2 (Violet to Pink) -->
+    <path d="M60 40 H200 L250 90 H340 L380 50 H530 L570 90 H660" stroke="url(#neon-purple)" stroke-width="2" opacity="0.85" filter="url(#glow-subtle)"/>
+    <!-- Trace 3 (Emerald Fintech) -->
+    <path d="M770 100 H690 L640 150 H540 L500 110 H440" stroke="url(#neon-emerald)" stroke-width="2" opacity="0.85" filter="url(#glow-subtle)"/>
+    <!-- Trace 4 (Lower Data Bus) -->
+    <path d="M740 220 H640 L590 175 H470" stroke="#38BDF8" stroke-width="1.8" opacity="0.8" filter="url(#glow-subtle)"/>
+  </g>
+
+  <!-- Pulsing Network Nodes (Bright glowing junctions) -->
+  <circle cx="130" cy="85" r="4.5" fill="#00F5FF" filter="url(#glow-medium)"/>
+  <circle cx="280" cy="135" r="4.5" fill="#818CF8" filter="url(#glow-medium)"/>
+  <circle cx="250" cy="90" r="5" fill="#00F5FF" filter="url(#glow-medium)"/>
+  <circle cx="530" cy="50" r="4.5" fill="#C084FC" filter="url(#glow-medium)"/>
+  <circle cx="690" cy="100" r="4.5" fill="#10B981" filter="url(#glow-medium)"/>
+  <circle cx="540" cy="150" r="5" fill="#00F5FF" filter="url(#glow-medium)"/>
+  <circle cx="340" cy="90" r="4" fill="#38BDF8" filter="url(#glow-medium)"/>
+
+  <!-- Left Server Blade Rack 1 (High Contrast with Bright LEDs) -->
+  <g transform="translate(60, 95)">
+    <!-- Chassis -->
+    <rect x="0" y="0" width="90" height="150" rx="8" fill="url(#server-blade)" stroke="#475569" stroke-width="1.5"/>
+    <rect x="4" y="4" width="82" height="142" rx="6" fill="#090d16" stroke="#334155" stroke-width="1"/>
+    
+    <!-- 6 Blade Units with Bright LED Indicators -->
+    <!-- Blade 1 -->
+    <rect x="8" y="10" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="19" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="19" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="19" r="2" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="19" x2="74" y2="19" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="2 3"/>
+
+    <!-- Blade 2 -->
+    <rect x="8" y="32" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="41" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="41" r="2.5" fill="#F59E0B" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="41" r="2" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="41" x2="74" y2="41" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <!-- Blade 3 -->
+    <rect x="8" y="54" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="63" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="63" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="63" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="63" x2="74" y2="63" stroke="#34D399" stroke-width="1.5" stroke-dasharray="2 2"/>
+
+    <!-- Blade 4 -->
+    <rect x="8" y="76" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="85" r="2.5" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="85" r="2.5" fill="#818CF8" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="85" r="2" fill="#C084FC" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="85" x2="74" y2="85" stroke="#00F5FF" stroke-width="1.5" stroke-dasharray="4 2"/>
+
+    <!-- Blade 5 -->
+    <rect x="8" y="98" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="107" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="107" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="107" r="2" fill="#F59E0B" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="107" x2="74" y2="107" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="2 3"/>
+
+    <!-- Blade 6 -->
+    <rect x="8" y="120" width="74" height="18" rx="4" fill="#131b2e" stroke="#25324d" stroke-width="1"/>
+    <circle cx="18" cy="129" r="2.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="26" cy="129" r="2.5" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <circle cx="34" cy="129" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+    <line x1="44" y1="129" x2="74" y2="129" stroke="#10B981" stroke-width="1.5" stroke-dasharray="3 2"/>
+  </g>
+
+  <!-- Left Server Rack 2 (Subtle depth companion) -->
+  <g transform="translate(160, 115)" opacity="0.9">
+    <rect x="0" y="0" width="65" height="130" rx="6" fill="#090d16" stroke="#334155" stroke-width="1.2"/>
+    <rect x="5" y="8" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="15" r="2" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="15" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+
+    <rect x="5" y="26" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="33" r="2" fill="#818CF8" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="33" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+
+    <rect x="5" y="44" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="51" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="51" r="2" fill="#00F5FF" filter="url(#glow-subtle)"/>
+
+    <rect x="5" y="62" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="69" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="69" r="2" fill="#F59E0B" filter="url(#glow-subtle)"/>
+
+    <rect x="5" y="80" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="87" r="2" fill="#00F5FF" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="87" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+
+    <rect x="5" y="98" width="55" height="14" rx="3" fill="#131b2e" stroke="#1e293b" stroke-width="0.8"/>
+    <circle cx="14" cy="105" r="2" fill="#818CF8" filter="url(#glow-subtle)"/>
+    <circle cx="20" cy="105" r="2" fill="#10B981" filter="url(#glow-subtle)"/>
+  </g>
+
+  <!-- Center Holographic Quantum Processor Core (The Visual Anchor) -->
+  <g transform="translate(400, 130)">
+    <!-- Outer Quantum Orbital Rings -->
+    <circle cx="0" cy="0" r="54" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.8" filter="url(#glow-medium)"/>
+    <circle cx="0" cy="0" r="42" stroke="#00F5FF" stroke-width="1.8" stroke-dasharray="14 8" opacity="0.9" filter="url(#glow-subtle)"/>
+    <circle cx="0" cy="0" r="30" stroke="#C084FC" stroke-width="1.5" opacity="0.85"/>
+
+    <!-- Concentric Rhombus Shield -->
+    <rect x="-24" y="-24" width="48" height="48" rx="8" transform="rotate(45)" fill="#090d16" stroke="url(#neon-cyan)" stroke-width="2" filter="url(#glow-medium)"/>
+    <rect x="-16" y="-16" width="32" height="32" rx="5" transform="rotate(45)" fill="url(#core-glow)" opacity="0.35"/>
+
+    <!-- Brilliant Glowing Core Jewel -->
+    <circle cx="0" cy="0" r="9" fill="#00F5FF" filter="url(#glow-heavy)"/>
+    <circle cx="0" cy="0" r="5" fill="#FFFFFF"/>
+
+    <!-- Radiating Telemetry Data Rays -->
+    <line x1="-54" y1="0" x2="-75" y2="0" stroke="#00F5FF" stroke-width="2" opacity="0.85"/>
+    <line x1="54" y1="0" x2="75" y2="0" stroke="#00F5FF" stroke-width="2" opacity="0.85"/>
+    <line x1="0" y1="-54" x2="0" y2="-75" stroke="#C084FC" stroke-width="2" opacity="0.85"/>
+    <line x1="0" y1="54" x2="0" y2="75" stroke="#10B981" stroke-width="2" opacity="0.85"/>
+  </g>
+
+  <!-- Floating Telemetry HUD Chips (High-Visibility Glass Chips in Dark Mode) -->
+  <!-- Chip 1: Latency -->
+  <g transform="translate(265, 55)">
+    <rect x="0" y="0" width="105" height="26" rx="6" fill="#0f172a" stroke="#38BDF8" stroke-width="1.2" opacity="0.95" filter="url(#glow-subtle)"/>
+    <circle cx="12" cy="13" r="3" fill="#10B981" filter="url(#glow-subtle)"/>
+    <text x="22" y="17" fill="#E2E8F0" font-family="monospace" font-size="9" font-weight="bold">382ms LATENCY</text>
+  </g>
+
+  <!-- Chip 2: AI Swarm Status -->
+  <g transform="translate(470, 75)">
+    <rect x="0" y="0" width="115" height="26" rx="6" fill="#0f172a" stroke="#A855F7" stroke-width="1.2" opacity="0.95" filter="url(#glow-subtle)"/>
+    <circle cx="12" cy="13" r="3" fill="#A855F7" filter="url(#glow-subtle)"/>
+    <text x="22" y="17" fill="#E2E8F0" font-family="monospace" font-size="9" font-weight="bold">12 AI AGENTS</text>
+  </g>
+
+  <!-- Chip 3: Direct Settlement -->
+  <g transform="translate(325, 205)">
+    <rect x="0" y="0" width="150" height="28" rx="6" fill="#0f172a" stroke="#10B981" stroke-width="1.2" opacity="0.95" filter="url(#glow-subtle)"/>
+    <circle cx="14" cy="14" r="3.5" fill="#10B981" filter="url(#glow-subtle)"/>
+    <text x="25" y="18" fill="#34D399" font-family="monospace" font-size="10" font-weight="bold">0% COMM • DIRECT UPI</text>
+  </g>
+
+  <!-- Right Floating Cloud Edge Nodes & Constellation -->
+  <g transform="translate(630, 80)">
+    <!-- Edge Node Cluster -->
+    <circle cx="30" cy="40" r="14" fill="#090d16" stroke="#00F5FF" stroke-width="1.5" filter="url(#glow-subtle)"/>
+    <circle cx="30" cy="40" r="5" fill="#00F5FF"/>
+
+    <circle cx="90" cy="20" r="10" fill="#090d16" stroke="#818CF8" stroke-width="1.2"/>
+    <circle cx="90" cy="20" r="3.5" fill="#818CF8"/>
+
+    <circle cx="110" cy="80" r="12" fill="#090d16" stroke="#10B981" stroke-width="1.5" filter="url(#glow-subtle)"/>
+    <circle cx="110" cy="80" r="4" fill="#10B981"/>
+
+    <circle cx="50" cy="110" r="9" fill="#090d16" stroke="#C084FC" stroke-width="1.2"/>
+    <circle cx="50" cy="110" r="3" fill="#C084FC"/>
+
+    <!-- Mesh Connectors -->
+    <line x1="30" y1="40" x2="90" y2="20" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+    <line x1="90" y1="20" x2="110" y2="80" stroke="#818CF8" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+    <line x1="110" y1="80" x2="50" y2="110" stroke="#10B981" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+    <line x1="50" y1="110" x2="30" y2="40" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+  </g>
+</svg>

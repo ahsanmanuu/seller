@@ -1,0 +1,243 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { ordersService } from '@/lib/data/orders';
+import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
+import { isValidIndianPin, upsertBuyerAddress } from '@/lib/data/addresses';
+import { extractStoreIdFromRequest } from '@/lib/security/tenant';
+import { updateDeliveryFields } from '@/lib/data/order-delivery-service';
+import { isStoreCustomerCodBlocked } from '@/lib/data/customers-service';
+import { promotionsService } from '@/lib/data/promotions';
+import { redeemPromoAndAwardPoints } from '@/lib/data/promo-campaign-service';
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const storeId = extractStoreIdFromRequest(request);
+    const status = searchParams.get('status') || undefined;
+    const paymentStatus = searchParams.get('paymentStatus') || undefined;
+    const email = searchParams.get('email')?.trim().toLowerCase();
+
+    let orders = await ordersService.list({ status, paymentStatus, storeId });
+    if (email) {
+      orders = orders.filter((o) => o.email?.toLowerCase() === email);
+    }
+    return NextResponse.json({ success: true, count: orders.length, data: orders });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const authHeader = request.headers.get('Authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const verifiedBuyer = token ? verifyBuyerToken(token) : null;
+
+    const customerName = String(body.customerName || body.name || verifiedBuyer?.name || '').trim();
+    const email = String(body.email || body.customerEmail || verifiedBuyer?.email || '').trim().toLowerCase();
+    const currency = body.currency || 'INR';
+    const status = body.status || 'pending';
+    const paymentStatus = body.paymentStatus || 'pending';
+    const fulfillmentStatus = body.fulfillmentStatus || 'unfulfilled';
+    const items = Array.isArray(body.items) ? body.items : [];
+
+    // Server-authoritative total: builder/storefront payloads carry a
+    // client-rendered total that legacy clients inflated x100 (paise bug).
+    // When item prices are present, recompute from items (+ explicit
+    // subtotal/discount/shipping when the client sends them).
+    const itemsSubtotal = items.reduce(
+      (sum: number, item: any) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+      0
+    );
+    const clientSubtotal = Number(body.subtotal);
+    let discountAmount = Math.max(0, Number(body.discountAmount) || 0);
+    // Legacy clients send a client-computed discount with no promo code:
+    // cap it at the goods subtotal so it can never exceed the order value.
+    if (itemsSubtotal > 0) discountAmount = Math.min(discountAmount, itemsSubtotal);
+    const shippingAmount = Math.max(0, Number(body.shippingAmount) || 0);
+    let total = typeof body.total === 'number' ? body.total : parseFloat(body.total || '0');
+    if (itemsSubtotal > 0) {
+      const baseSubtotal = Number.isFinite(clientSubtotal) && clientSubtotal > 0 ? clientSubtotal : itemsSubtotal;
+      total = Math.max(0, baseSubtotal - discountAmount + shippingAmount);
+    } else if (isNaN(total) || total <= 0) {
+      total = 0;
+    }
+
+    if (!customerName || customerName.length < 2 || !email) {
+      return NextResponse.json(
+        { success: false, error: 'Customer name and email are required.' },
+        { status: 400 }
+      );
+    }
+
+    const shippingAddress = body.shippingAddress || body.address || null;
+    const street = String(
+      shippingAddress?.addressLine1 ||
+        shippingAddress?.street ||
+        shippingAddress?.line1 ||
+        body.addressLine1 ||
+        body.street ||
+        ''
+    ).trim();
+    const city = String(shippingAddress?.city || body.city || '').trim();
+    const state = String(shippingAddress?.state || body.state || '').trim();
+    const postalCode = String(
+      shippingAddress?.postalCode ||
+        shippingAddress?.pincode ||
+        body.postalCode ||
+        body.pincode ||
+        ''
+    )
+      .trim()
+      .replace(/\s+/g, '');
+    const phone = String(body.phone || shippingAddress?.phone || verifiedBuyer?.phone || '').trim();
+    const landmark = String(shippingAddress?.landmark || body.landmark || '').trim();
+    const label = String(shippingAddress?.label || (city ? `Delivery (${city})` : 'Home')).trim();
+    const country = String(shippingAddress?.country || body.country || 'India').trim() || 'India';
+
+    const missingFields = {
+      street: street.length < 3,
+      city: city.length < 2,
+      state: state.length < 2,
+      postalCode: !isValidIndianPin(postalCode),
+    };
+
+    // Order confirmation gate: Require legitimate delivery destination & 6-digit PIN before confirmation
+    if (
+      missingFields.street ||
+      missingFields.city ||
+      missingFields.state ||
+      missingFields.postalCode
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: !isValidIndianPin(postalCode)
+            ? 'Valid 6-digit PIN code and complete delivery address (street address, city, state) are required before confirming your order.'
+            : 'Delivery address is required. Please provide street address, city, state, and 6-digit PIN code.',
+          missingFields,
+        },
+        { status: 400 }
+      );
+    }
+
+    const resolvedShippingAddress = {
+      recipientName: customerName,
+      phone,
+      addressLine1: street,
+      street,
+      landmark,
+      city,
+      state,
+      postalCode,
+      pincode: postalCode,
+      country,
+      label,
+    };
+
+    const storeId = extractStoreIdFromRequest(request, body, verifiedBuyer?.storeId || 'artisancrafts') || 'artisancrafts';
+
+    // Seller CRM COD restriction: blocked buyers may still prepay.
+    const wantsCod = String(body.paymentMethod || body.payment?.method || '').toUpperCase() === 'COD';
+    if (wantsCod && (await isStoreCustomerCodBlocked(storeId, email))) {
+      return NextResponse.json(
+        { success: false, error: 'COD payment is restricted for this account. Please pay via UPI or card.' },
+        { status: 400 }
+      );
+    }
+
+    // Server-authoritative promo validation (builder/storefront codes):
+    // a presented code must validate against the shared promotions service;
+    // its computed discount replaces any client-claimed discountAmount.
+    let appliedPromoCode: string | null = null;
+    const promoCodeRaw = String(body.promoCode || '').trim().toUpperCase();
+    if (promoCodeRaw && itemsSubtotal > 0) {
+      const v = await promotionsService.validatePromoCode(promoCodeRaw, itemsSubtotal, shippingAmount, storeId);
+      if (v.valid) {
+        discountAmount = v.discountAmount;
+        appliedPromoCode = promoCodeRaw;
+        total = Math.max(0, itemsSubtotal - discountAmount + shippingAmount);
+      } else {
+        discountAmount = 0;
+        total = Math.max(0, itemsSubtotal + shippingAmount);
+      }
+    }
+
+    const order = await ordersService.create({
+      id: body.id,
+      storeId,
+      orderNumber: body.orderNumber || body.id,
+      awb: body.awb,
+      customerName,
+      email,
+      phone,
+      total,
+      currency,
+      status,
+      paymentStatus,
+      fulfillmentStatus,
+      shippingAddress: resolvedShippingAddress,
+      items,
+    });
+
+    // Auto-generate the invoice snapshot (number + timestamp) at dispatch time
+    try {
+      const invoiceDigits = String(order.orderNumber || order.id).replace(/\D/g, '').padStart(6, '0').slice(-6);
+      updateDeliveryFields(order.id, {
+        orderNumber: order.orderNumber || order.id,
+        storeId,
+        promoCode: appliedPromoCode || undefined,
+        invoiceNumber: `INV-2026-${invoiceDigits}`,
+        invoiceGeneratedAt: new Date().toISOString(),
+        awb: (order as any).awb || undefined,
+        subtotal: itemsSubtotal,
+        discount: discountAmount,
+        shipping: shippingAmount,
+      });
+    } catch {}
+
+    // Record redemption in the seller campaign ledger (best-effort).
+    if (appliedPromoCode) {
+      try {
+        redeemPromoAndAwardPoints(storeId, {
+          promoCode: appliedPromoCode,
+          customerName,
+          customerEmail: email,
+        });
+      } catch {}
+    }
+
+    // Silently auto-save confirmed delivery destination into authenticated buyer's address book
+    let savedAddress = null;
+    if (verifiedBuyer && verifiedBuyer.email) {
+      try {
+        const addrResult = await upsertBuyerAddress({
+          customerEmail: verifiedBuyer.email,
+          storeId,
+          label,
+          recipientName: customerName,
+          phone,
+          addressLine1: street,
+          landmark,
+          city,
+          state,
+          postalCode,
+          country,
+          isDefault: false,
+        });
+        if (addrResult.success && addrResult.address) {
+          savedAddress = addrResult.address;
+        }
+      } catch (addrErr) {
+        console.warn('[API /orders] Address auto-save warning:', addrErr);
+      }
+    }
+
+    return NextResponse.json(
+      { success: true, data: order, savedAddress },
+      { status: 201 }
+    );
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

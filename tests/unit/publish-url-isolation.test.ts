@@ -1,0 +1,110 @@
+import { describe, it, expect } from 'vitest';
+import { NextRequest } from 'next/server';
+import fs from 'fs';
+import path from 'path';
+import { POST as publishRoutePost } from '@/app/api/store/publish/route';
+import { GET as storeRootGet } from '@/app/store/route';
+import { GET as storeSlugGet } from '@/app/store/[slug]/route';
+import { GET as sellerContextGet } from '@/app/api/seller/context/route';
+import { sampleStoreBlueprint } from '@/lib/data/sample-blueprint';
+import { signSellerToken, SELLER_SESSION_COOKIE } from '@/lib/auth/seller-auth';
+import { blueprintStorage } from '@/lib/data/blueprint-storage';
+
+describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => {
+  it('1. /api/store/publish ignores foreign blueprint.store.slug and publishes to the caller store URL', async () => {
+    const loaded = await blueprintStorage.load({ storeId: 'islamic-store' });
+    expect(loaded.success).toBe(true);
+    const pollutedBp = JSON.parse(JSON.stringify(loaded.data?.blueprint || sampleStoreBlueprint));
+    // Simulate stale foreign slug stuck inside blueprint payload
+    pollutedBp.store.slug = 'dtech-cart';
+
+    const req = new NextRequest('http://localhost:3000/api/store/publish?storeId=islamic-store', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        storeId: 'islamic-store',
+        blueprint: pollutedBp,
+      }),
+    });
+
+    const res = await publishRoutePost(req);
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.data.storeId).toBe('islamic-store');
+    expect(json.data.storeSlug).toBe('islamic-store');
+    expect(json.data.url).toBe('http://localhost:4100/islamic-store');
+    expect(json.data.localStoreUrl).toBe('/published/islamic-store/index.html');
+  }, 25000);
+
+  it('2. /api/store/publish honors signed seller session cookie when body has stale artisancrafts slug and no query param', async () => {
+    const loaded = await blueprintStorage.load({ storeId: 'delhi-store' });
+    expect(loaded.success).toBe(true);
+    const staleBp = JSON.parse(JSON.stringify(loaded.data?.blueprint || sampleStoreBlueprint));
+    staleBp.store.slug = 'artisancrafts';
+
+    const token = signSellerToken({ email: 'i@gmail.com', storeId: 'delhi-store' });
+    const req = new NextRequest('http://localhost:3000/api/store/publish', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        cookie: `${SELLER_SESSION_COOKIE}=${encodeURIComponent(token)}`,
+      },
+      body: JSON.stringify({
+        storeId: 'artisancrafts',
+        blueprint: staleBp,
+      }),
+    });
+
+    const res = await publishRoutePost(req);
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.data.storeId).toBe('delhi-store');
+    expect(json.data.url).toBe('http://localhost:4100/delhi-store');
+  }, 25000);
+
+  it('3. /store and /store/[slug] isolate redirects strictly per session/slug and never leak another tenant store', async () => {
+    const token = signSellerToken({ email: 'islamic@gmail.com', storeId: 'islamic-store' });
+    const storeReq = new NextRequest('http://localhost:3000/store', {
+      headers: { cookie: `${SELLER_SESSION_COOKIE}=${encodeURIComponent(token)}` },
+    });
+    const storeRes = await storeRootGet(storeReq);
+    expect(storeRes.status).toBe(307);
+    expect(storeRes.headers.get('location')).toContain('/published/islamic-store/index.html');
+
+    const ctxReq = new NextRequest('http://localhost:3000/api/seller/context', {
+      headers: { cookie: `${SELLER_SESSION_COOKIE}=${encodeURIComponent(token)}` },
+    });
+    const ctxRes = await sellerContextGet(ctxReq);
+    const ctxJson = await ctxRes.json();
+    expect(ctxJson.authenticated).toBe(true);
+    expect(ctxJson.store.slug).toBe('islamic-store');
+    expect(ctxJson.publishedUrl).toBe('http://localhost:4100/islamic-store');
+
+    // Visiting an unpublished /store/<slug> must open THAT store's preview sandbox, never another seller's store
+    const missingSlugReq = new NextRequest('http://localhost:3000/store/unpublished-brand-xyz');
+    const missingSlugRes = await storeSlugGet(missingSlugReq, { params: { slug: 'unpublished-brand-xyz' } });
+    expect(missingSlugRes.status).toBe(307);
+    expect(missingSlugRes.headers.get('location')).toContain('/preview/index.html?store=unpublished-brand-xyz');
+  });
+
+  it('4. Builder TopToolbar, EditorShell, Dashboard, and Theme Studio enforce authenticated session precedence and STORE_PUBLISHED sync', () => {
+    const editorShell = fs.readFileSync(path.resolve(process.cwd(), 'components', 'editor', 'EditorShell.tsx'), 'utf-8');
+    expect(editorShell).toContain('!explicitParam && ctxJson.authenticated');
+    expect(editorShell).toContain('window.history.replaceState');
+
+    const topToolbar = fs.readFileSync(path.resolve(process.cwd(), 'components', 'editor', 'TopToolbar.tsx'), 'utf-8');
+    expect(topToolbar).toContain('lockedStoreId');
+    expect(topToolbar).toContain('/api/store/publish?storeId=');
+    expect(topToolbar).toContain("type: 'STORE_PUBLISHED'");
+
+    const dashboardHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'seller_dashboard.html'), 'utf-8');
+    expect(dashboardHtml).toContain('cookieJson?.authenticated && cookieJson?.store');
+    expect(dashboardHtml).toContain("msg.type !== 'STORE_PUBLISHED'");
+
+    const themeStudioHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'theme_studio.html'), 'utf-8');
+    expect(themeStudioHtml).not.toContain("fetch('/api/themes/store/store_artisan_01/");
+    expect(themeStudioHtml).toContain('studioStoreSlug');
+  });
+});

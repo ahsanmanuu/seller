@@ -1,0 +1,118 @@
+{
+  "projectId": "8633183631507389416",
+  "designSystem": {
+    "id": "assets/7c4b25373ee34de3bc15d6b14d3cfab2",
+    "name": "Midnight Bazaar Vendora",
+    "colorMode": "DARK",
+    "primaryColor": "#10b981",
+    "secondaryColor": "#8b5cf6",
+    "tertiaryColor": "#f59e0b",
+    "canvasColor": "#090d16",
+    "typography": {
+      "headlineFont": "Space Grotesk",
+      "bodyFont": "Geist",
+      "labelFont": "JetBrains Mono"
+    }
+  },
+  "screens": [
+    {
+      "id": "666153e126c94b14b156542cc9949973",
+      "title": "SellerHub — Bharat Autonomous Multi-Agent Landing Page",
+      "file": "landing_page.html",
+      "route": "/",
+      "description": "Professional, colorful, vibrant, modern, animated, and interactive SaaS landing page featuring animated logo, slogan, hero 3-slide visual carousel, role-based quick-access modal connecting seller/admin/store/studio, 12 AI agents bento grid, verified testimonials, light/dark theme toggle, and ecosystem footer."
+    },
+    {
+      "id": "fe4129b049d54e1291bce7e824901ad9",
+      "title": "Exclusive Vendora Commerce Features",
+      "file": "exclusive_features.html",
+      "route": "/features",
+      "description": "Dedicated exclusive features showcase detailing the 6 sovereign architectural capabilities: Sub-400ms edge checkout, 12 AI swarm agents, 20 production themes, omnichannel inventory ledger, smart courier auto-allocation, and 0% commission guarantee."
+    },
+    {
+      "id": "c82739fa481e4ab6b58391740924bce0",
+      "title": "Public Storefront Themes Showcase Gallery",
+      "file": "themes_showcase.html",
+      "route": "/themes",
+      "description": "Public showcase gallery presenting all 20 professional e-commerce themes categorized by industry vertical, with live template preview modals, zero design fees, and no seller management controls."
+    },
+    {
+      "id": "7e7d3401afc042feae169340c9b40414",
+      "title": "Seller Operations Command Center",
+      "file": "seller_dashboard.html",
+      "route": "/seller",
+      "description": "Comprehensive seller cockpit featuring GMV, live orders, Shiprocket logistics dispatch, and quick inventory toggles."
+    },
+    {
+      "id": "476660a0e3a042bcaf5891b6ff924c3d",
+      "title": "SuperAdmin Vendora Console",
+      "file": "superadmin_console.html",
+      "route": "/admin",
+      "description": "Multi-tenant orchestration console managing platform GMV, tenant KYC approvals, global agent swarms, and audit ledgers."
+    },
+    {
+      "id": "04fe634e1e8d4ca1b36950eaa9463015",
+      "title": "High-Conversion Product Detail Page",
+      "file": "product_detail_page.html",
+      "route": "/product/prod_101",
+      "description": "Editorial PDP with multi-angle artisan zoom, GI provenance certificate, pin-code delivery calculator, and 1-click WhatsApp checkout."
+    },
+    {
+      "id": "e034c7012ac941678e440bb6812b493b",
+      "title": "Multi-Agent Autonomous AI Studio",
+      "file": "multi_agent_studio.html",
+      "route": "/agents/studio",
+      "description": "Interactive multi-agent workbench showing all 12 autonomous workers, live event stream, and real-time parameter tuning."
+    },
+    {
+      "id": "7f30b5054e494034ace7d48ad8b96c11",
+      "title": "Ultra-Pro Luxury Storefront & Live Customizer",
+      "file": "storefront_home.html",
+      "route": "/store/artisancrafts",
+      "description": "Ultra-premium, modern, animated, interactive e-commerce storefront with live typography selector, Apple x Stripe dark luxury styling, bento product grid, floating AI concierge, and live social proof ticker."
+    },
+    {
+      "id": "4bde1b4ec1684ba8b5bd848692f6d83f",
+      "title": "Seller Storefront Typography & Appearance Studio",
+      "file": "seller_typography.html",
+      "route": "/seller/typography",
+      "description": "Dedicated seller cockpit module allowing merchants to select font pairings (Space Grotesk, Plus Jakarta Sans, Playfair Display, Outfit, Cinzel), adjust scale/tracking, customize brand colors, and preview live specimen with simulated browser frame."
+    },
+    {
+      "id": "99f8e4c278b14a298bf0d34199a071c3",
+      "title": "Storefront Theme & Template Studio (20 Themes)",
+      "file": "theme_studio.html",
+      "route": "/seller/themes",
+      "description": "Comprehensive theme engine studio featuring 20 production e-commerce themes across Indian and global verticals, category filters, real-time color/typography/layout customizer, responsive split-screen preview iframe, and 1-click live publishing."
+    },
+    {
+      "id": "e91b5821c97a4cf8a4192b04f762391a",
+      "title": "Seller Orders & Omnichannel Logistics Hub",
+      "file": "seller_orders.html",
+      "route": "/seller/orders",
+      "description": "Comprehensive sovereign orders command center featuring multi-courier dispatch (BlueDart, Delhivery, Xpressbees, Shadowfax), live 7-day velocity charts, courier SLA benchmarks, zone distribution matrix, NDR AI resolution studio, 4x6 thermal labels, and real-time silent telemetry sync."
+    },
+    {
+      "id": "f82b7194a28c46d3b9e4218d63a8719c",
+      "title": "Customer Intelligence & Retention CRM",
+      "file": "seller_customers.html",
+      "route": "/seller/customers",
+      "description": "Comprehensive CRM cockpit featuring real-time shopper telemetry, 30-day retention cohort spline curves, abandoned cart WhatsApp AI recovery, incomplete address validation alerts, suspicious RTO fraud defense, and multi-tenant store association."
+    },
+    {
+      "id": "a73c9148b52d43fa89b271d49182390a",
+      "title": "Products & Catalog Command Center",
+      "file": "seller_catalog.html",
+      "route": "/seller/catalog",
+      "description": "Comprehensive products and SKU management center featuring hot selling and popular product analytics, RTO risk scoring, abandoned cart recoverable GMV, customer complaint quarantine, single/bulk product upload, 1-click URL scraper import (Amazon, Shopify, Flipkart, Etsy), and lossless retinal image compression."
+    },
+    {
+      "id": "b59d0338a88a4fca8ad578d0de0fc57c",
+      "title": "Build Store Studio - Storefront Customizer & AI Engine",
+      "file": "build_store_studio.html",
+      "route": "/seller/store-builder",
+      "description": "Vendora 3-Panel Build Store Studio featuring Left Explorer (Page Switcher, Component Tree, Section Library, AI Intake), Center Live Responsive Canvas with Bounding Box outlines and floating action bar, Right Dynamic Inspector with 5 configuration tabs (Content, Design, Layout, Data Binding, Advanced), and Docked AI Design Copilot."
+    }
+  ]
+}
+

@@ -1,0 +1,133 @@
+import { NextRequest, NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
+import { blueprintStorage } from '@/lib/data/blueprint-storage';
+import { prisma } from '@/lib/prisma';
+import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { settingsService } from '@/lib/data/settings';
+import { listStoreMedia } from '@/lib/storage/supabase-storage';
+import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+  const queryStore = request.nextUrl?.searchParams?.get('store') || request.nextUrl?.searchParams?.get('storeId');
+  const explicitStoreId = extractStoreIdFromRequest(request);
+  const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+  const targetStoreId = normalizeTenantStoreId(
+    queryStore && queryStore.trim()
+      ? queryStore.trim()
+      : explicitStoreId && explicitStoreId !== 'store_artisan_01'
+        ? explicitStoreId
+        : cookieStoreId || explicitStoreId || 'artisancrafts',
+    'artisancrafts'
+  );
+
+  let storeId = targetStoreId;
+  let storeName = targetStoreId;
+  let storeSlug = targetStoreId;
+  let category = 'Handicrafts & Decor';
+  let email = '';
+  let phone = '';
+  let logoUrl = '';
+  let faviconUrl = '';
+
+  try {
+    const dbStore = await prisma.store.findFirst({
+      where: { OR: [{ id: targetStoreId }, { slug: targetStoreId }] },
+    });
+    if (dbStore) {
+      storeId = dbStore.id;
+      storeName = dbStore.name || storeName;
+      storeSlug = dbStore.slug || storeSlug;
+      category = dbStore.category || category;
+      email = dbStore.ownerEmail || email;
+    }
+
+    const res = await blueprintStorage.load({ storeId: targetStoreId });
+    if (res.success && res.data) {
+      storeId = dbStore?.id || res.data.storeId || storeId;
+      storeName = res.data.blueprint?.store?.name || res.data.storeName || storeName;
+      storeSlug = dbStore?.slug || res.data.blueprint?.store?.slug || storeSlug;
+      category = res.data.blueprint?.store?.category || category;
+      email = res.data.blueprint?.store?.contactEmail || email;
+      phone = res.data.blueprint?.store?.contactPhone || phone;
+      const hdrLogo = (res.data.blueprint?.pages || [])
+        .flatMap((p: any) => p?.sections || [])
+        .find((s: any) => s?.type === 'header' && s?.props?.logoUrl)?.props?.logoUrl;
+      const candLogo = hdrLogo || res.data.blueprint?.store?.logoUrl || '';
+      if (candLogo && !isSampleArtisanLogoPlaceholder(candLogo, storeSlug)) {
+        logoUrl = candLogo;
+      }
+      const candFav = res.data.blueprint?.store?.faviconUrl || '';
+      if (candFav && !isGenericFaviconPlaceholder(candFav)) {
+        faviconUrl = candFav;
+      }
+    }
+
+    const settings = await settingsService.get(undefined, storeSlug || targetStoreId);
+    if (settings) {
+      if (settings.storeName) storeName = settings.storeName;
+      if (!logoUrl && settings.logoUrl && !isSampleArtisanLogoPlaceholder(settings.logoUrl, storeSlug)) {
+        logoUrl = settings.logoUrl;
+      }
+      if (!faviconUrl && settings.faviconUrl && !isGenericFaviconPlaceholder(settings.faviconUrl)) {
+        faviconUrl = settings.faviconUrl;
+      }
+    }
+    if (!logoUrl) {
+      try {
+        const logos = await listStoreMedia(storeSlug || targetStoreId, 'logos');
+        if (Array.isArray(logos) && logos.length > 0) {
+          logoUrl = logos[0].url;
+        }
+      } catch {}
+    }
+    if (!faviconUrl && logoUrl) faviconUrl = logoUrl;
+  } catch (err) {
+    console.warn('[api/seller/context] Error loading blueprint:', err);
+  }
+
+  const baseDir = path.resolve(process.cwd(), 'published');
+  const isPublished = fs.existsSync(path.join(baseDir, storeSlug, 'index.html'));
+
+  const localStoreUrl = isPublished
+    ? `/published/${storeSlug}/index.html`
+    : `/preview/index.html?store=${encodeURIComponent(storeSlug)}`;
+
+  const publishedUrl = isPublished
+    ? `http://localhost:4100/${storeSlug}`
+    : `/published/${storeSlug}/index.html`;
+
+  const builderUrl = `/builder?store=${encodeURIComponent(storeSlug)}`;
+
+  return NextResponse.json({
+    success: true,
+    // Top-level aliases (additive): ranking page + other clients read these directly.
+    storeId,
+    slug: storeSlug,
+    activeStoreId: storeId,
+    store: {
+      id: storeId,
+      name: storeName,
+      slug: storeSlug,
+      category,
+      email,
+      phone,
+      logoUrl,
+      faviconUrl,
+      localStoreUrl,
+      publishedUrl,
+      builderUrl,
+      isPublished,
+    },
+    authenticated: Boolean(cookieStoreId),
+    cookieStoreId: cookieStoreId || null,
+    isFreshStore: false,
+    localStoreUrl,
+    publishedUrl,
+    builderUrl,
+  });
+}
+

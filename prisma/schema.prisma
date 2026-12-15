@@ -1,0 +1,247 @@
+// Sovereign Commerce Prisma Schema - Phase 2 SQLite Implementation
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id                   String                @id @default(uuid())
+  name                 String
+  slug                 String                @unique
+  ownerId              String?
+  ownerEmail           String?
+  description          String?
+  category             String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  blueprintRecords     BlueprintRecord[]
+  publishedDeployments PublishedDeployment[]
+
+  @@index([ownerEmail])
+}
+
+model Product {
+  id           String         @id @default(uuid())
+  storeId      String         @default("artisancrafts")
+  name         String
+  slug         String         @unique
+  description  String
+  price        Int            // in cents or paise (e.g. 149900 = ₹1,499.00)
+  comparePrice Int?           // original MRP
+  currency     String         @default("INR")
+  images       String         @default("[]") // JSON string of image URLs
+  category     String
+  tags         String         @default("[]") // JSON string of tags
+  featured     Boolean        @default(false)
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  inventory    InventoryItem?
+  orderItems   OrderItem[]
+
+  @@index([storeId])
+}
+
+model InventoryItem {
+  id                String   @id @default(uuid())
+  productId         String   @unique
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String   @unique
+  stockQuantity     Int      @default(0)
+  stockStatus       String   @default("in_stock") // in_stock | low_stock | out_of_stock
+  lowStockThreshold Int      @default(5)
+  updatedAt         DateTime @updatedAt
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  storeId           String      @default("artisancrafts")
+  orderNumber       String?
+  awb               String?
+  customerName      String
+  email             String
+  phone             String?
+  status            String      @default("pending") // pending | confirmed | cancelled
+  paymentStatus     String      @default("pending") // pending | paid | failed | refunded
+  fulfillmentStatus String      @default("unfulfilled") // unfulfilled | processing | shipped | delivered
+  total             Int         // total order amount
+  currency          String      @default("INR")
+  shippingAddress   String?     // JSON string of verified shipping address
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  items             OrderItem[]
+
+  @@index([storeId])
+}
+
+model BuyerAddress {
+  id            String   @id
+  customerEmail String
+  storeId       String   @default("artisancrafts")
+  label         String   @default("Home")
+  recipientName String
+  phone         String
+  addressLine1  String
+  addressLine2  String   @default("")
+  landmark      String   @default("")
+  city          String
+  state         String
+  postalCode    String
+  country       String   @default("India")
+  latitude      Float?
+  longitude     Float?
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([customerEmail])
+  @@index([storeId])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int     @default(1)
+  price     Int     // price per unit at purchase
+}
+
+model LogisticsMethod {
+  id              String   @id @default(uuid())
+  storeId         String   @default("artisancrafts")
+  name            String
+  cost            Int      // shipping fee in paise
+  estimatedDays   String   // e.g. "2-3 business days"
+  freeAbove       Int?     // cart threshold for free shipping
+  zones           String   @default("[]") // JSON array of supported zones/pincodes
+  codAvailable    Boolean  @default(true)
+  pickupAvailable Boolean  @default(false)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([storeId])
+}
+
+model StoreSettings {
+  id             String   @id @default(uuid())
+  storeId        String   @default("artisancrafts")
+  storeName      String
+  logoUrl        String?
+  faviconUrl     String?
+  currency       String   @default("INR")
+  locale         String   @default("en-IN")
+  email          String
+  phone          String
+  address        String
+  socialLinks    String   @default("{}") // JSON string of social profiles
+  paymentMethods String   @default("[]") // JSON string of accepted methods
+  policies       String   @default("{}") // JSON string of shipping, return, privacy policies
+  updatedAt      DateTime @updatedAt
+
+  @@index([storeId])
+}
+
+model BlueprintRecord {
+  id            String   @id @default(uuid())
+  storeId       String
+  store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  blueprintJson String   // Canonical StorefrontBlueprint JSON string
+  version       Int      @default(1)
+  updatedAt     DateTime @updatedAt
+}
+
+model PublishedDeployment {
+  id        String   @id @default(uuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  outputDir String
+  url       String
+  port      Int      @default(4100)
+  status    String   @default("active") // active | stopped | failed
+  createdAt DateTime @default(now())
+}
+
+model BuyerAccount {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  avatar       String?
+  storeId      String   @default("dtech-cart")
+  passwordHash String
+  salt         String
+  isVerified   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CustomHtmlComponent {
+  id               String   @id @default(uuid())
+  storeId          String   @default("default")
+  name             String
+  category         String   @default("custom") // buttons | forms | navigation | cards | feedback | layout | tables | custom
+  description      String?
+  icon             String?  @default("code_blocks")
+  htmlMarkup       String
+  bootstrapClasses String   @default("")
+  customCss        String   @default("")
+  customJs         String   @default("")
+  customAttributes String   @default("{}") // JSON string of attributes
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model PincodeDirectory {
+  pincode      String   @id
+  city         String
+  district     String   @default("")
+  state        String
+  country      String   @default("India")
+  latitude     Float?
+  longitude    Float?
+  serviceable  Boolean  @default(true)
+  codAvailable Boolean  @default(true)
+  etaDays      String   @default("2 - 4 Business Days")
+  postOffices  String   @default("[]")
+  updatedAt    DateTime @updatedAt
+}
+
+model StoreMediaAsset {
+  id           String   @id @default(uuid())
+  storeId      String   @default("default")
+  fileName     String
+  url          String
+  relativePath String   @default("")
+  assetType    String   @default("media")
+  mimeType     String   @default("image/png")
+  size         Int      @default(0)
+  isVideo      Boolean  @default(false)
+  storageType  String   @default("local_disk")
+  createdAt    DateTime @default(now())
+
+  @@index([storeId, assetType])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  storeId   String   @default("artisancrafts")
+  userEmail String
+  productId String
+  title     String
+  price     Int      @default(0)
+  basePrice Int      @default(0)
+  image     String   @default("")
+  category  String   @default("Masterpiece")
+  createdAt DateTime @default(now())
+
+  @@unique([storeId, userEmail, productId])
+  @@index([storeId, userEmail])
+}

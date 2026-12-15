@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback, Product Ratings &amp; Bonus Reminders | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar,
+      header,
+      .no-print,
+      #feedback-toast,
+      #reminder-modal,
+      #review-modal,
+      #reply-modal {
+        display: none !important;
+      }
+      .lg\:pl-64,
+      .xl\:pl-72 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+
+<style>
+  /* Promo/Feedback pro polish: balanced header, unified secondary actions, muted top rule. */
+  section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
+  section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  div.h-1[class*="bg-gradient-to-r"] { background: #e2e8f0 !important; }
+  html.dark div.h-1[class*="bg-gradient-to-r"] { background: rgba(255,255,255,.14) !important; }
+  html:not(.dark) .no-print.shrink-0 button { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  html:not(.dark) .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+  html.dark .no-print.shrink-0 button { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
+  html.dark .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
+  #ps-default-pts { min-width: 0; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <div class="print-only-header hidden border-b-2 border-slate-900 pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">SellerHub Customer Feedback &amp; Ratings Report</h1>
+            <p id="print-fb-meta" class="text-xs text-slate-600">Store: --</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p id="print-fb-date">Generated: --</p>
+            <p>Verified Customer Reviews &amp; Loyalty Ledger</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Header & Export / Reminder Toolbar -->
+      <section class="print-card p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-xs notranslate" translate="no">star</span>
+                <span>Ratings &amp; Bonus Loyalty Engine</span>
+              </span>
+              <span id="fb-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Store: --
+              </span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+              Feedback, Product Ratings &amp; Reminders
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Collect verified product ratings, send automated reminders via Notification, Email &amp; Mobile, and reward customers with instant Bonus Points on submission.
+            </p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="manualRefreshFeedback()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="fb-sync-label">Live Sync 20s</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" onclick="exportFeedback('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="exportFeedback('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
+              <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="exportFeedback('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
+              <span>CSV</span>
+            </button>
+            <button type="button" onclick="openReminderModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">notifications_active</span>
+              <span>Send Reminder</span>
+            </button>
+            <button type="button" onclick="openReviewModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 shadow-md shadow-amber-500/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">rate_review</span>
+              <span>Add Review</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Store Rating</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">star</span>
+            </span>
+          </div>
+          <div id="kpi-fb-rating" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0.0 ★</div>
+          <div id="kpi-fb-5star" class="text-[11px] font-mono text-amber-500 mt-1">0% five-star reviews</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Total Reviews</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">reviews</span>
+            </span>
+          </div>
+          <div id="kpi-fb-count" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div id="kpi-fb-verified" class="text-[11px] font-mono text-emerald-500 mt-1">0 verified purchases</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Bonus Points Awarded</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">redeem</span>
+            </span>
+          </div>
+          <div id="kpi-fb-points" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0 pts</div>
+          <div class="text-[11px] font-mono text-emerald-500 mt-1">Auto-credited on submission</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Reminders Dispatched</span>
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">campaign</span>
+            </span>
+          </div>
+          <div id="kpi-fb-reminders" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">0</div>
+          <div class="text-[11px] font-mono text-cyan-500 mt-1">Notification • Email • Mobile</div>
+        </div>
+      </section>
+
+      <!-- Rating Distribution + Reminder & Bonus Points Automation Settings -->
+      <section class="no-print grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <!-- Star Distribution -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Product Rating Breakdown</h2>
+          <div id="rating-distribution-bars" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Reminder Channels & Bonus Points Rule Engine -->
+        <div class="xl:col-span-2 p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Multi-Channel Reminder &amp; Bonus Points Rules</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Automatically notify customers after delivery &amp; credit bonus points when they submit ratings</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="triggerAutoRemindDelivered()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer whitespace-nowrap">
+                Auto-Remind Delivered Orders
+              </button>
+              <button type="button" onclick="saveAutomationRules()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer whitespace-nowrap">
+                Save Rules
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+              <span class="font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">notifications</span> App Notification</span>
+              <input id="rule-ch-notif" type="checkbox" checked class="rounded text-indigo-600" />
+            </label>
+            <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+              <span class="font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">mail</span> Email Reminder</span>
+              <input id="rule-ch-email" type="checkbox" checked class="rounded text-emerald-600" />
+            </label>
+            <label class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between cursor-pointer">
+              <span class="font-bold flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-cyan-500 notranslate" translate="no">smartphone</span> Mobile / SMS</span>
+              <input id="rule-ch-mobile" type="checkbox" checked class="rounded text-cyan-600" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Bonus Points / Review</label>
+              <input id="rule-bonus-pts" type="number" min="0" value="50" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Verified Buyer Extra Bonus</label>
+              <input id="rule-verified-pts" type="number" min="0" value="25" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Delay After Delivery (Hours)</label>
+              <input id="rule-delay-hrs" type="number" min="1" value="24" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviews & Ratings Ledger -->
+      <section class="print-card rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
+        <div class="no-print p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="setRatingFilter(0)" id="rf-0" class="rf-pill px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer">All Ratings</button>
+            <button type="button" onclick="setRatingFilter(5)" id="rf-5" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">5 ★</button>
+            <button type="button" onclick="setRatingFilter(4)" id="rf-4" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">4 ★</button>
+            <button type="button" onclick="setRatingFilter(3)" id="rf-3" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">3 ★</button>
+            <button type="button" onclick="setRatingFilter(2)" id="rf-2" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-rose-500/10 text-rose-500 cursor-pointer">2 ★</button>
+            <button type="button" onclick="setRatingFilter(1)" id="rf-1" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-rose-500/10 text-rose-500 cursor-pointer">1 ★</button>
+          </div>
+          <input id="fb-search-input" type="text" placeholder="Search customer, product, order #..." oninput="handleFbSearch(this.value)" class="px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-black/30 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-3.5 px-4 whitespace-nowrap">Customer</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Product &amp; Order</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Rating</th>
+                <th class="py-3.5 px-4 min-w-[220px]">Feedback</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Bonus Points</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Status</th>
+                <th class="py-3.5 px-4 text-right whitespace-nowrap no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fb-reviews-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+        <div id="fb-empty-state" class="hidden py-12 text-center text-xs text-slate-400">
+          No customer reviews yet. Send reminders or record your first verified customer review!
+        </div>
+      </section>
+
+      <!-- Reminder Dispatch Log & Bonus Points Leaderboard -->
+      <section class="no-print grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Recent Reminder Dispatches</h2>
+          <div id="fb-reminders-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-3">
+          <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Customer Bonus Points Ledger</h2>
+          <div id="fb-points-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Send Reminder Modal -->
+  <div id="reminder-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeReminderModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Send Feedback Reminder</h3>
+        <button type="button" onclick="closeReminderModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <input id="rem-name" type="text" placeholder="Customer Name" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <input id="rem-email" type="email" placeholder="Customer Email" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <input id="rem-phone" type="text" placeholder="Mobile Number (+91...)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="rem-order" type="text" placeholder="Order # (optional)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+          <input id="rem-product" type="text" placeholder="Product Name" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <label class="inline-flex items-center gap-1.5"><input id="rem-ch-notif" type="checkbox" checked /> Notification</label>
+          <label class="inline-flex items-center gap-1.5"><input id="rem-ch-email" type="checkbox" checked /> Email</label>
+          <label class="inline-flex items-center gap-1.5"><input id="rem-ch-mobile" type="checkbox" checked /> Mobile/SMS</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeReminderModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitSendReminder()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-cyan-600 cursor-pointer">Dispatch Reminder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Record Customer Review Modal -->
+  <div id="review-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeReviewModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Submit Customer Product Rating</h3>
+        <button type="button" onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="rv-name" type="text" placeholder="Customer Name" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input id="rv-email" type="email" placeholder="Customer Email" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="rv-product" type="text" placeholder="Product Name" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <select id="rv-rating" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+            <option value="5">5 Stars ★★★★★</option>
+            <option value="4">4 Stars ★★★★</option>
+            <option value="3">3 Stars ★★★</option>
+            <option value="2">2 Stars ★★</option>
+            <option value="1">1 Star ★</option>
+          </select>
+        </div>
+        <input id="rv-title" type="text" placeholder="Review Headline" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        <textarea id="rv-comment" rows="3" placeholder="Customer review feedback..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeReviewModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitNewReview()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-amber-600 cursor-pointer">Submit &amp; Award Points</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply Modal -->
+  <div id="reply-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeReplyModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Reply to Customer Review</h3>
+        <button type="button" onclick="closeReplyModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <textarea id="reply-text-input" rows="3" placeholder="Write a public merchant reply..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeReplyModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitReviewReply()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 cursor-pointer">Publish Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="feedback-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-amber-500/40 shadow-2xl text-xs font-bold">
+    <span id="feedback-toast-msg">Updated</span>
+  </div>
+
+  <script>
+    let FB_STATE = null;
+    let ACTIVE_STORE_ID = '';
+    let ACTIVE_REPLY_ID = '';
+    let currentRatingFilter = 0;
+    let currentSearch = '';
+    let fbSyncCountdown = 20;
+    let fbSyncTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function resolveActiveStoreId() {
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) return parsed.slug;
+          if (parsed?.id) return parsed.id;
+        }
+      } catch {}
+      return ACTIVE_STORE_ID || '';
+    }
+
+    async function initStoreContext() {
+      try {
+        const res = await fetch('/api/seller/context');
+        if (res.ok) {
+          const data = await res.json();
+          ACTIVE_STORE_ID = data?.storeId || data?.slug || ACTIVE_STORE_ID;
+        }
+      } catch {}
+    }
+
+    function buildFbQuery() {
+      const params = new URLSearchParams();
+      const storeId = resolveActiveStoreId();
+      if (storeId) params.set('storeId', storeId);
+      if (currentRatingFilter > 0) params.set('rating', String(currentRatingFilter));
+      if (currentSearch) params.set('search', currentSearch);
+      return params.toString();
+    }
+
+    async function loadFeedbackData(silent = false) {
+      try {
+        const qs = buildFbQuery();
+        const res = await fetch(`/api/seller/feedback${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success) {
+          FB_STATE = data;
+          renderFeedbackDashboard();
+        }
+      } catch {
+        if (!silent) showFbToast('Failed to sync feedback & ratings');
+      }
+      fbSyncCountdown = 20;
+      updateFbSyncLabel();
+    }
+
+    function manualRefreshFeedback() {
+      document.getElementById('fb-sync-label').textContent = 'Syncing...';
+      loadFeedbackData(false);
+    }
+
+    function updateFbSyncLabel() {
+      const el = document.getElementById('fb-sync-label');
+      if (el) el.textContent = `Live Sync ${fbSyncCountdown}s`;
+    }
+
+    function startFbAutoSync() {
+      if (fbSyncTimer) clearInterval(fbSyncTimer);
+      fbSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        fbSyncCountdown -= 1;
+        if (fbSyncCountdown <= 0) loadFeedbackData(true);
+        else updateFbSyncLabel();
+      }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadFeedbackData(true);
+      });
+    }
+
+    function renderFeedbackDashboard() {
+      if (!FB_STATE) return;
+      const k = FB_STATE.kpis;
+      document.getElementById('fb-store-pill').textContent = `Store: ${FB_STATE.storeName}`;
+      document.getElementById('print-fb-meta').textContent = `Store: ${FB_STATE.storeName} (${FB_STATE.storeId})`;
+      document.getElementById('print-fb-date').textContent = `Generated: ${new Date(FB_STATE.lastSyncedAt).toLocaleString('en-IN')}`;
+
+      document.getElementById('kpi-fb-rating').textContent = `${Number(k.avgRating || 0).toFixed(2)} ★`;
+      document.getElementById('kpi-fb-5star').textContent = `${k.fiveStarPercent}% five-star reviews`;
+      document.getElementById('kpi-fb-count').textContent = String(k.totalReviews);
+      document.getElementById('kpi-fb-verified').textContent = `${k.verifiedCount} verified purchases`;
+      document.getElementById('kpi-fb-points').textContent = `${Number(k.totalBonusPointsIssued || 0).toLocaleString('en-IN')} pts`;
+      document.getElementById('kpi-fb-reminders').textContent = String(k.remindersSentCount);
+
+      const s = FB_STATE.settings || {};
+      document.getElementById('rule-ch-notif').checked = s.channelsEnabled?.notification !== false;
+      document.getElementById('rule-ch-email').checked = s.channelsEnabled?.email !== false;
+      document.getElementById('rule-ch-mobile').checked = s.channelsEnabled?.mobile !== false;
+      document.getElementById('rule-bonus-pts').value = String(s.bonusPointsPerReview ?? 50);
+      document.getElementById('rule-verified-pts').value = String(s.verifiedBonusPoints ?? 25);
+      document.getElementById('rule-delay-hrs').value = String(s.reminderDelayHours ?? 24);
+
+      renderDistributionBars(k.distribution, k.totalReviews);
+      renderReviewsTable();
+      renderRemindersAndPoints();
+    }
+
+    function renderDistributionBars(dist, total) {
+      const el = document.getElementById('rating-distribution-bars');
+      if (!el) return;
+      const denom = Math.max(1, total || 0);
+      el.innerHTML = [5, 4, 3, 2, 1].map(star => {
+        const count = dist?.[star] || 0;
+        const pct = Math.round((count / denom) * 100);
+        return `
+          <div class="flex items-center gap-2">
+            <span class="w-8 font-mono font-bold text-amber-500">${star} ★</span>
+            <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-500" style="width: ${pct}%"></div>
+            </div>
+            <span class="w-10 text-right font-mono text-slate-500">${count}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReviewsTable() {
+      const tbody = document.getElementById('fb-reviews-tbody');
+      const empty = document.getElementById('fb-empty-state');
+      const reviews = FB_STATE?.reviews || [];
+      if (!reviews.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = reviews.map(r => `
+        <tr class="hover:bg-slate-50/80 dark:hover:bg-white/[0.03]">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(r.customerName)}</div>
+            <div class="text-[10px] font-mono text-slate-500">${escapeHtml(r.customerEmail)}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-semibold">${escapeHtml(r.productTitle)}</div>
+            <div class="text-[10px] font-mono text-indigo-500">${r.orderNumber ? `#${escapeHtml(r.orderNumber)}` : 'Direct Review'}</div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-amber-500">${'★'.repeat(r.rating)} (${r.rating})</td>
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(r.title)}</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(r.comment)}</div>
+            ${r.sellerReply ? `<div class="mt-1 text-[11px] text-indigo-500 font-semibold">Reply: ${escapeHtml(r.sellerReply)}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-emerald-500">+${r.bonusPointsAwarded} pts</td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${r.status === 'PUBLISHED' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${escapeHtml(r.status)}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap no-print">
+            <button type="button" onclick="openReplyModal('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-500 cursor-pointer">Reply</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRemindersAndPoints() {
+      const remList = document.getElementById('fb-reminders-list');
+      const ptsList = document.getElementById('fb-points-list');
+      const reminders = FB_STATE?.reminders || [];
+      const points = FB_STATE?.customerPoints || [];
+
+      remList.innerHTML = reminders.length
+        ? reminders.map(r => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${escapeHtml(r.customerName)} (${escapeHtml(r.productTitle)})</div>
+                <div class="text-[10px] font-mono text-cyan-500">${escapeHtml(r.channels.join(' • '))}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 shrink-0">${escapeHtml(r.status)}</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-400">No reminders sent yet.</div>';
+
+      ptsList.innerHTML = points.length
+        ? points.map(p => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${escapeHtml(p.customerName)}</div>
+                <div class="text-[10px] font-mono text-slate-500">${escapeHtml(p.customerEmail)} • ${p.reviewsCount} review(s)</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-500 shrink-0">${p.totalPoints} pts</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-400">No bonus points awarded yet.</div>';
+    }
+
+    function setRatingFilter(star) {
+      currentRatingFilter = star;
+      document.querySelectorAll('.rf-pill').forEach(b => b.classList.remove('bg-indigo-600', 'text-white'));
+      const active = document.getElementById(`rf-${star}`);
+      if (active) active.classList.add('bg-indigo-600', 'text-white');
+      loadFeedbackData(false);
+    }
+
+    function handleFbSearch(val) {
+      currentSearch = (val || '').trim();
+      loadFeedbackData(true);
+    }
+
+    async function saveAutomationRules() {
+      const res = await fetch('/api/seller/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_settings',
+          storeId: resolveActiveStoreId(),
+          settings: {
+            channelsEnabled: {
+              notification: document.getElementById('rule-ch-notif').checked,
+              email: document.getElementById('rule-ch-email').checked,
+              mobile: document.getElementById('rule-ch-mobile').checked,
+            },
+            bonusPointsPerReview: Number(document.getElementById('rule-bonus-pts').value || 50),
+            verifiedBonusPoints: Number(document.getElementById('rule-verified-pts').value || 25),
+            reminderDelayHours: Number(document.getElementById('rule-delay-hrs').value || 24),
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        FB_STATE = data;
+        renderFeedbackDashboard();
+        showFbToast('Reminder & bonus point rules saved!');
+      }
+    }
+
+    async function triggerAutoRemindDelivered() {
+      const res = await fetch('/api/seller/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'auto_remind_delivered', storeId: resolveActiveStoreId() }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        FB_STATE = data;
+        renderFeedbackDashboard();
+        showFbToast(`Dispatched ${data.dispatchedCount || 0} reminder(s) to delivered orders!`);
+      }
+    }
+
+    function openReminderModal() { document.getElementById('reminder-modal').classList.remove('hidden'); }
+    function closeReminderModal() { document.getElementById('reminder-modal').classList.add('hidden'); }
+
+    async function submitSendReminder() {
+      const channels = [];
+      if (document.getElementById('rem-ch-notif').checked) channels.push('NOTIFICATION');
+      if (document.getElementById('rem-ch-email').checked) channels.push('EMAIL');
+      if (document.getElementById('rem-ch-mobile').checked) channels.push('MOBILE');
+
+      const res = await fetch('/api/seller/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_reminder',
+          storeId: resolveActiveStoreId(),
+          customerName: document.getElementById('rem-name').value,
+          customerEmail: document.getElementById('rem-email').value,
+          customerPhone: document.getElementById('rem-phone').value,
+          orderNumber: document.getElementById('rem-order').value,
+          productTitle: document.getElementById('rem-product').value,
+          channels,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        FB_STATE = data;
+        closeReminderModal();
+        renderFeedbackDashboard();
+        showFbToast('Reminder dispatched across selected channels!');
+      } else {
+        showFbToast(data.error || 'Could not dispatch reminder');
+      }
+    }
+
+    function openReviewModal() { document.getElementById('review-modal').classList.remove('hidden'); }
+    function closeReviewModal() { document.getElementById('review-modal').classList.add('hidden'); }
+
+    async function submitNewReview() {
+      const res = await fetch('/api/seller/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submit_review',
+          storeId: resolveActiveStoreId(),
+          customerName: document.getElementById('rv-name').value,
+          customerEmail: document.getElementById('rv-email').value,
+          productTitle: document.getElementById('rv-product').value,
+          rating: Number(document.getElementById('rv-rating').value || 5),
+          title: document.getElementById('rv-title').value,
+          comment: document.getElementById('rv-comment').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        FB_STATE = data;
+        closeReviewModal();
+        renderFeedbackDashboard();
+        showFbToast(`Review recorded! Awarded +${data.pointsAwarded} Bonus Points!`);
+      } else {
+        showFbToast(data.error || 'Could not submit review');
+      }
+    }
+
+    function openReplyModal(reviewId) {
+      ACTIVE_REPLY_ID = reviewId;
+      document.getElementById('reply-text-input').value = '';
+      document.getElementById('reply-modal').classList.remove('hidden');
+    }
+    function closeReplyModal() { document.getElementById('reply-modal').classList.add('hidden'); }
+
+    async function submitReviewReply() {
+      const text = document.getElementById('reply-text-input').value;
+      const res = await fetch('/api/seller/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'reply_review',
+          storeId: resolveActiveStoreId(),
+          reviewId: ACTIVE_REPLY_ID,
+          sellerReply: text,
+          status: 'PUBLISHED',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        FB_STATE = data;
+        closeReplyModal();
+        renderFeedbackDashboard();
+        showFbToast('Merchant reply published!');
+      }
+    }
+
+    function exportFeedback(format) {
+      const qs = buildFbQuery();
+      window.location.href = `/api/seller/feedback/export?format=${encodeURIComponent(format)}${qs ? `&${qs}` : ''}`;
+      showFbToast(`Downloading ${format.toUpperCase()} feedback report...`);
+    }
+
+    function showFbToast(msg) {
+      const toast = document.getElementById('feedback-toast');
+      document.getElementById('feedback-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3400);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initStoreContext();
+      await loadFeedbackData(false);
+      startFbAutoSync();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

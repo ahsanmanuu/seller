@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - Orders</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; }
+header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: 1.25rem; color: #10b981; }
+.btn { padding: 0.5rem 1rem; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 0.9rem; cursor: pointer; }
+.btn.primary { background: #10b981; color: #fff; border-color: #10b981; }
+.btn.small { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+.btn.danger { background: #ef4444; color: #fff; border-color: #ef4444; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+.filters { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; background: #fff; padding: 1rem; border-radius: 8px; border: 1px solid #e5e7eb; align-items: end; }
+.filters input, .filters select { padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; }
+th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; }
+th { background: #f9fafb; color: #6b7280; font-weight: 600; }
+tr:hover { background: #f9fafb; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge.paid { background: #dcfce7; color: #166534; }
+.badge.pending { background: #fef3c7; color: #92400e; }
+.badge.refunded { background: #fecaca; color: #991b1b; }
+.badge.cancelled { background: #e5e7eb; color: #6b7280; }
+.badge.fulfilled { background: #dbeafe; color: #1e40af; }
+.detail-panel { position: fixed; inset: 0; z-index: 50; background: #fff; border-left: 1px solid #e5e7eb; width: 60vw; max-width: 600px; right: 0; top: 0; transform: translateX(100%); transition: transform 0.3s; padding: 1.5rem; overflow-y: auto; box-shadow: -4px 0 12px rgba(0,0,0,0.1); }
+.detail-panel.open { transform: translateX(0); }
+.detail-panel h3 { margin-bottom: 0.75rem; font-size: 1.1rem; color: #111827; }
+.close-btn { position: absolute; top: 1rem; left: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #6b7280; }
+.actions-bar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+.section { margin-bottom: 1.25rem; }
+.section h4 { font-size: 0.9rem; color: #374151; margin-bottom: 0.5rem; }
+.timeline { border-left: 2px solid #e5e7eb; padding-left: 1rem; margin-top: 0.5rem; }
+.timeline-item { margin-bottom: 0.75rem; position: relative; }
+.timeline-item::before { content: ''; position: absolute; left: -13px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.notes-form { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.notes-form input { flex: 1; }
+.empty { text-align: center; color: #6b7280; padding: 2rem; }
+.modal-overlay { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.3); display: none; }
+.modal-overlay.open { display: block; }
+.invoice { background: #fff; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; margin-top: 1rem; }
+.invoice h4 { margin-bottom: 0.5rem; }
+.invoice-table { width: 100%; border-collapse: collapse; }
+.invoice-table th, .invoice-table td { padding: 0.4rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
+.invoice-table .text-right { text-align: right; }
+.hidden { display: none !important; }
+.spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid #e5e7eb; border-top-color: #10b981; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 0.5rem; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SellerHub</div>
+  <div>
+    <a href="/dashboard" class="btn">← Dashboard</a>
+  </div>
+</header>
+<main>
+  <h2>Orders</h2>
+  <div class="filters">
+    <input type="text" id="search" placeholder="Search order #, customer, email..." />
+    <select id="filterStatus"><option value="">All status</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="fulfilled">Fulfilled</option><option value="partially_fulfilled">Partially Fulfilled</option><option value="refunded">Refunded</option><option value="partially_refunded">Partially Refunded</option><option value="cancelled">Cancelled</option></select>
+    <select id="filterPayment"><option value="">All payment</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="partially_paid">Partially Paid</option><option value="refunded">Refunded</option><option value="failed">Failed</option></select>
+    <input type="date" id="filterFrom" />
+    <input type="date" id="filterTo" />
+    <button class="btn primary" id="applyFilters">Apply</button>
+  </div>
+  <div id="ordersList" class="empty">Loading orders...</div>
+</main>
+
+<div class="modal-overlay" id="overlay"></div>
+<div class="detail-panel" id="detailPanel">
+  <button class="close-btn" id="closeDetail">&times;</button>
+  <div id="detailContent"></div>
+</div>
+
+<script>
+const detailPanel = document.getElementById('detailPanel');
+const closeDetail = document.getElementById('closeDetail');
+const overlay = document.getElementById('overlay');
+const ordersList = document.getElementById('ordersList');
+const detailContent = document.getElementById('detailContent');
+
+let orders = [];
+
+async function loadOrders() {
+  const params = new URLSearchParams();
+  const search = document.getElementById('search').value;
+  const status = document.getElementById('filterStatus').value;
+  const payment = document.getElementById('filterPayment').value;
+  const from = document.getElementById('filterFrom').value;
+  const to = document.getElementById('filterTo').value;
+  if (search) params.set('q', search);
+  if (status) params.set('status', status);
+  if (payment) params.set('paymentStatus', payment);
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  params.set('page', 1);
+  params.set('limit', 50);
+
+  const res = await fetch(`/api/orders/page?${params}`);
+  const data = await res.json();
+  orders = data.items || [];
+  renderList();
+}
+
+function renderList() {
+  if (!orders.length) {
+    ordersList.innerHTML = '<div class="empty">No orders found.</div>';
+    return;
+  }
+  ordersList.innerHTML = orders.map(o => `
+    <tr style="cursor:pointer;" onclick="openDetail('${o.id}')">
+      <td><strong>#${o.orderNumber}</strong></td>
+      <td>${o.customer?.name || 'Guest'}</td>
+      <td>${o.customer?.email || '-'}</td>
+      <td><span class="badge ${o.status}">${o.status}</span></td>
+      <td><span class="badge ${o.paymentStatus}">${o.paymentStatus}</span></td>
+      <td>₹${o.total}</td>
+      <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+      <td>
+        <div class="actions-bar">
+          <button class="btn small btn-primary" onclick="event.stopPropagation(); openDetail('${o.id}')">View</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function openDetail(orderId) {
+  overlay.classList.add('open');
+  detailPanel.classList.add('open');
+  detailContent.innerHTML = '<div class="empty">Loading...</div>';
+  const res = await fetch(`/api/orders/${orderId}/detail`);
+  const data = await res.json();
+  if (!data.success) { detailContent.innerHTML = '<div class="empty">Order not found.</div>'; return; }
+  const { order, items, shipments, transactions, refunds, notes, timeline } = data;
+  detailContent.innerHTML = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+        <div>
+          <h3 style="margin-bottom:0.25rem;">Order #${order.orderNumber}</h3>
+          <div class="badge ${order.status}">${order.status}</div>
+          <div class="badge ${order.paymentStatus}" style="margin-top:0.25rem;">${order.paymentStatus}</div>
+        </div>
+        <div class="actions-bar">
+          ${order.paymentStatus !== 'paid' ? `<button class="btn primary" onclick="markPaid('${order.id}')">Mark Paid</button>` : ''}
+          ${order.fulfillmentStatus !== 'fulfilled' ? `<button class="btn primary" onclick="fulfillOrder('${order.id}')">Fulfill</button>` : ''}
+          ${order.paymentStatus === 'paid' && order.status !== 'refunded' ? `<button class="btn" onclick="refundOrder('${order.id}')">Refund</button>` : ''}
+          ${order.status !== 'cancelled' ? `<button class="btn danger" onclick="cancelOrder('${order.id}')">Cancel</button>` : ''}
+          <button class="btn" onclick="printInvoice('${order.id}')">Print Invoice</button>
+          <button class="btn" onclick="createShipment('${order.id}')">Create Shipment</button>
+        </div>
+      </div>
+      <div class="invoice">
+        <h4>Invoice #${order.orderNumber}</h4>
+        <table class="invoice-table">
+          <thead><tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Unit</th><th class="text-right">Total</th></tr></thead>
+          <tbody>
+            ${items.map(i => `<tr><td>${i.title} ${i.sku ? '('+i.sku+')' : ''}</td><td class="text-right">${i.quantity}</td><td class="text-right">₹${i.unitPrice}</td><td class="text-right">₹${i.totalPrice}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end;margin-top:0.5rem;">
+          <table style="text-align:right;">
+            <tr><td>Subtotal</td><td class="text-right">₹${order.subtotal}</td></tr>
+            <tr><td>Tax</td><td class="text-right">₹${order.tax}</td></tr>
+            <tr><td>Shipping</td><td class="text-right">₹${order.shipping}</td></tr>
+            <tr><td>Discount</td><td class="text-right">-₹${order.discount}</td></tr>
+            <tr><td><strong>Total</strong></td><td class="text-right"><strong>₹${order.total}</strong></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h4>Customer</h4>
+        <p>${order.customer?.name || 'Guest'}<br>${order.customer?.email || '-'}</p>
+      </div>
+
+      <div class="section">
+        <h4>Timeline</h4>
+        <div class="timeline">
+          ${(timeline || []).map(t => `<div class="timeline-item"><strong>${t.event}</strong> by ${t.actor}<br><small>${new Date(t.createdAt).toLocaleString()}</small></div>`).join('') || '<div class="empty">No timeline events.</div>'}
+        </div>
+      </div>
+
+      <div class="section">
+        <h4>Notes</h4>
+        <div id="notesList">
+          ${(notes || []).map(n => `<div style="border-bottom:1px solid #f3f4f6;padding:0.5rem 0;"><strong>${n.authorName}</strong> <span style="font-size:0.75rem;color:#6b7280">${new Date(n.createdAt).toLocaleString()}</span><p>${n.note}</p></div>`).join('') || '<div class="empty">No notes.</div>'}
+        </div>
+        <div class="notes-form">
+          <input type="text" id="noteInput" placeholder="Add a note..." />
+          <button class="btn primary btn-small" onclick="addNote('${order.id}')">Add Note</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h4>Shipments</h4>
+        ${(shipments || []).map(s => `<div style="border-bottom:1px solid #f3f4f6;padding:0.5rem 0;"><strong>${s.carrier}</strong> - ${s.trackingNumber}<br>${s.status}</div>`).join('') || '<div class="empty">No shipments.</div>'}
+      </div>
+
+      <div class="section">
+        <h4>Payments &amp; Refunds</h4>
+        ${(transactions || []).map(t => `<div style="border-bottom:1px solid #f3f4f6;padding:0.5rem 0;"><strong>${t.type}</strong> ₹${t.amount} - ${t.status}</div>`).join('')}
+        ${(refunds || []).map(r => `<div style="border-bottom:1px solid #f3f4f6;padding:0.5rem 0;"><strong>Refund</strong> ₹${r.amount} - ${r.status}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderListWithSearch() { loadOrders(); }
+
+document.getElementById('applyFilters').addEventListener('click', loadOrders);
+['search','filterStatus','filterPayment','filterFrom','filterTo'].forEach(id => {
+  document.getElementById(id).addEventListener('change', loadOrders);
+});
+document.getElementById('search').addEventListener('input', loadOrders);
+
+closeDetail.addEventListener('click', () => {
+  detailPanel.classList.remove('open');
+  overlay.classList.remove('open');
+});
+overlay.addEventListener('click', () => {
+  detailPanel.classList.remove('open');
+  overlay.classList.remove('open');
+});
+
+async function markPaid(orderId) {
+  if (!confirm('Mark this order as paid?')) return;
+  const res = await fetch(`/api/orders/${orderId}/payment`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentStatus: 'paid' }) });
+  if (res.ok) { loadOrders(); openDetail(orderId); } else alert('Failed');
+}
+
+async function fulfillOrder(orderId) {
+  if (!confirm('Fulfill this order?')) return;
+  const res = await fetch(`/api/orders/${orderId}/fulfill`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ notifyCustomer: true }) });
+  if (res.ok) { loadOrders(); openDetail(orderId); } else alert('Failed');
+}
+
+async function refundOrder(orderId) {
+  const amount = prompt('Refund amount (₹):');
+  if (!amount) return;
+  const restock = confirm('Restock inventory?');
+  const res = await fetch(`/api/orders/${orderId}/refund`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ amount: Number(amount), restock }) });
+  if (res.ok) { loadOrders(); openDetail(orderId); } else alert('Failed');
+}
+
+async function cancelOrder(orderId) {
+  if (!confirm('Cancel this order?')) return;
+  const reason = prompt('Cancellation reason:');
+  const res = await fetch(`/api/orders/${orderId}/cancel`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ reason }) });
+  if (res.ok) { loadOrders(); openDetail(orderId); } else alert('Failed');
+}
+
+function printInvoice(orderId) {
+  window.print();
+}
+
+async function createShipment(orderId) {
+  const carrier = prompt('Carrier name:');
+  const tracking = prompt('Tracking number:');
+  const res = await fetch(`/api/orders/${orderId}/fulfill`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ carrier, trackingNumber: tracking, notifyCustomer: true }) });
+  if (res.ok) { loadOrders(); openDetail(orderId); } else alert('Failed');
+}
+
+async function addNote(orderId) {
+  const input = document.getElementById('noteInput');
+  const note = input.value.trim();
+  if (!note) return;
+  const res = await fetch(`/api/orders/${orderId}/notes`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ note, authorName: 'Seller' }) });
+  if (res.ok) { input.value = ''; openDetail(orderId); } else alert('Failed');
+}
+
+loadOrders();
+</script>
+</body>
+</html>

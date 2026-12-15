@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - Select Store</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; height: 100vh; display: flex; align-items: center; justify-content: center; }
+.card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+h1 { margin-bottom: 1rem; color: #111827; font-size: 1.5rem; }
+.store-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.store-item { padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.store-item:hover { background: #f9fafb; border-color: #10b981; }
+.store-item.selected { border-color: #10b981; background: #ecfdf5; }
+button { padding: 0.6rem; background: #10b981; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.error { color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem; }
+.link { margin-top: 1rem; font-size: 0.9rem; text-align: center; }
+.link a { color: #2563eb; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Select Store</h1>
+  <div class="store-list" id="storeList">Loading...</div>
+  <button id="selectBtn" disabled>Continue to Dashboard</button>
+  <div id="error" class="error"></div>
+  <div class="link"><a href="/onboarding">Create New Store</a></div>
+</div>
+<script>
+let selectedId = null;
+async function loadStores() {
+  try {
+    const res = await fetch('/api/user/stores');
+    const data = await res.json();
+    const list = document.getElementById('storeList');
+    if (data.stores && data.stores.length) {
+      list.innerHTML = data.stores.map(s => `
+        <div class="store-item" onclick="selectStore('${s.id}', '${s.name}', '${s.slug}')" id="item-${s.id}">
+          <div><div style="font-weight:600">${s.name}</div><div style="font-size:0.8rem;color:#6b7280">${s.slug}</div></div>
+          <span style="font-size:0.75rem;color:#6b7280">${s.isOwner ? 'Owner' : 'Member'}</span>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = '<p style="font-size:0.85rem;color:#6b7280;">No stores found.</p>';
+    }
+  } catch (e) {}
+}
+function selectStore(id, name, slug) {
+  selectedId = id;
+  document.querySelectorAll('.store-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`item-${id}`).classList.add('selected');
+  document.getElementById('selectBtn').disabled = false;
+}
+document.getElementById('selectBtn').addEventListener('click', async () => {
+  if (!selectedId) return;
+  try {
+    const res = await fetch('/api/store/select', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ storeId: selectedId })
+    });
+    if (!res.ok) throw new Error('Store selection failed');
+    window.location.href = '/dashboard';
+  } catch (err) {
+    document.getElementById('error').textContent = err.message;
+  }
+});
+loadStores();
+</script>
+</body>
+</html>

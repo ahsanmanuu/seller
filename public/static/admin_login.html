@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>SellerHub OS — SuperAdmin Root Sign In</title>
+  <meta name="description" content="Secure SuperAdmin authentication gateway for SellerHub OS. Manage stores, KYC, and platform telemetry." />
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme');
+        if (mode === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", 'system-ui', 'sans-serif'],
+            display: ["'Space Grotesk'", 'system-ui', 'sans-serif'],
+            mono: ["'JetBrains Mono'", 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes authCardRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(18px, -16px) scale(1.06); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes pulseSkeleton {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .auth-card-rise { animation: authCardRise 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .aurora-blob { animation: floatSlow 9s ease-in-out infinite; }
+    .shake-x { animation: shakeError 0.35s ease-in-out; }
+    .grid-backdrop {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, rgba(99,102,241,0.1) 25%, rgba(99,102,241,0.2) 50%, rgba(99,102,241,0.1) 75%);
+      background-size: 200% 100%;
+      animation: pulseSkeleton 1.5s ease-in-out infinite;
+      border-radius: 0.75rem;
+    }
+    .spin { animation: spin 1s linear infinite; }
+    .focus-visible-ring:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #6366f1, 0 0 0 4px #f8fafc;
+    }
+    .dark .focus-visible-ring:focus-visible {
+      box-shadow: 0 0 0 2px #6366f1, 0 0 0 4px #0b1020;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-card-rise, .aurora-blob, .shake-x, .skeleton-shimmer, .spin {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-colors duration-300">
+  <!-- Security Status Indicators (replaces decorative aurora) -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10 grid-backdrop" aria-hidden="true">
+    <div class="absolute top-4 left-4 flex items-center gap-2 text-[10px] font-mono text-slate-400 dark:text-slate-500">
+      <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      <span>Zero-Trust Network Active</span>
+    </div>
+    <div class="absolute top-4 right-4 flex items-center gap-2 text-[10px] font-mono text-slate-400 dark:text-slate-500">
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping" aria-hidden="true"></span>
+      <span id="rate-limit-status" class="hidden">Rate Limit: <span id="rl-remaining">5</span> attempts</span>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="w-full max-w-5xl mx-auto px-5 py-4 flex items-center justify-between" role="banner">
+    <a href="/" class="flex items-center gap-2.5 group focus-visible-ring rounded-xl p-1.5" aria-label="SellerHub Home">
+      <div class="w-10 h-10 rounded-2xl bg-white/90 dark:bg-white/10 border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-lg shadow-indigo-500/15 group-hover:scale-105 transition-transform p-1.5">
+        <img src="/static/sellerhub-logo.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" />
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white">SellerHub</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">OS v2.5 • ADMIN</span>
+      </div>
+    </a>
+    <div class="flex items-center gap-2">
+      <a href="/login" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition focus-visible-ring" aria-label="Switch to Seller Login">
+        Seller Login →
+      </a>
+      <button id="authThemeToggle" type="button" class="w-10 h-10 rounded-xl bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-indigo-500 flex items-center justify-center transition cursor-pointer shadow-xs focus-visible-ring" title="Toggle Theme" aria-label="Toggle dark/light theme" aria-pressed="false">
+        <span id="authThemeIcon" class="material-symbols-outlined text-base notranslate" translate="no" aria-hidden="true">light_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Card -->
+  <main class="flex-1 flex items-center justify-center px-4 py-6" role="main">
+    <div id="admin-login-card" class="auth-card-rise w-full max-w-md rounded-3xl p-[1.5px] bg-gradient-to-br from-indigo-500/50 via-violet-500/30 to-amber-500/50 shadow-2xl" role="region" aria-labelledby="login-heading" aria-describedby="login-description">
+      <div class="w-full h-full rounded-[calc(1.5rem-1.5px)] bg-white/95 dark:bg-[#0b1020]/95 backdrop-blur-2xl p-6 sm:p-8 space-y-5">
+        <!-- Security Badge Row -->
+        <div class="flex items-center justify-between" aria-hidden="true">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-mono font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            <span>BOM-01 Secure Cluster</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400" aria-hidden="true">AES-256 • HMAC-SHA256</span>
+        </div>
+
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600/15 via-violet-500/15 to-amber-500/15 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-indigo-500/15 shrink-0 p-2" aria-hidden="true">
+            <img src="/static/sellerhub-logo.svg" alt="" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="login-heading" class="font-display font-bold text-xl text-slate-900 dark:text-white tracking-tight">SellerHub SuperAdmin</h1>
+            </div>
+            <p id="login-description" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Verify root authority to manage stores, KYC &amp; platform telemetry.</p>
+          </div>
+        </div>
+
+        <!-- Error Display with Retry -->
+        <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-start gap-2" role="alert" aria-live="assertive">
+          <span class="material-symbols-outlined text-base shrink-0 mt-0.5 notranslate" translate="no" aria-hidden="true">error_outline</span>
+          <div class="flex-1 min-w-0">
+            <p id="admin-login-error-text"></p>
+            <button id="admin-error-retry" type="button" class="hidden mt-2 text-xs underline hover:no-underline focus-visible-ring" aria-label="Retry authentication">Retry</button>
+          </div>
+        </div>
+
+        <!-- Rate Limit Warning -->
+        <div id="rate-limit-warning" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-2" role="status" aria-live="polite">
+          <span class="material-symbols-outlined text-base shrink-0 notranslate" translate="no" aria-hidden="true">schedule</span>
+          <span id="rate-limit-warning-text"></span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="admin-login-page-form" class="space-y-4" novalidate autocomplete="on">
+          <!-- CSRF Token -->
+          <input type="hidden" name="csrf_token" id="csrf-token" value="" />
+
+          <!-- Email Field -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300" for="adm-email">SuperAdmin Email</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-base text-indigo-500 absolute left-3.5 notranslate" translate="no" aria-hidden="true">alternate_email</span>
+              <input
+                id="adm-email"
+                name="email"
+                type="email"
+                value=""
+                placeholder="superadmin@sellerhub.in"
+                required
+                autocomplete="username"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="email-hint email-error"
+                aria-invalid="false"
+                class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-slate-950/70 text-slate-900 dark:text-white placeholder-slate-400 text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 transition-all focus-visible-ring"
+              />
+              <span id="email-validation-icon" class="material-symbols-outlined absolute right-3.5 text-base hidden notranslate" translate="no" aria-hidden="true"></span>
+            </div>
+            <p id="email-hint" class="text-[11px] text-slate-500 dark:text-slate-400">Enter your registered SuperAdmin email address</p>
+            <p id="email-error" class="hidden text-[11px] text-rose-500 font-medium" aria-live="polite"></p>
+          </div>
+
+          <!-- Passkey Field -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300" for="adm-pass">Master Passkey / Token</label>
+              <div class="flex items-center gap-2">
+                <button id="adm-dev-autofill" type="button" onclick="quickFillAdminDev()" class="hidden text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Quick-fill Dev</button>
+                <span id="caps-lock-hint" class="hidden text-[10px] font-mono font-bold text-amber-500" aria-live="polite">CAPS LOCK ON</span>
+              </div>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-base text-violet-500 absolute left-3.5 notranslate" translate="no" aria-hidden="true">key</span>
+              <input
+                id="adm-pass"
+                name="passkey"
+                type="password"
+                value=""
+                placeholder="Enter master passkey (8+ characters)"
+                required
+                autocomplete="current-password"
+                aria-describedby="pass-hint pass-error pass-requirements"
+                aria-invalid="false"
+                class="w-full pl-10 pr-16 py-3 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-50 dark:bg-slate-950/70 text-slate-900 dark:text-white placeholder-slate-400 text-sm font-mono focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 transition-all focus-visible-ring"
+              />
+              <span id="pass-validation-icon" class="material-symbols-outlined absolute right-10 text-base hidden notranslate" translate="no" aria-hidden="true"></span>
+              <button type="button" onclick="toggleAdminPassVisibility('adm-pass', this)" aria-label="Toggle Passkey Visibility" class="absolute right-2.5 text-slate-400 hover:text-indigo-500 cursor-pointer transition focus-visible-ring p-1" aria-pressed="false">
+                <span class="material-symbols-outlined text-base notranslate" translate="no" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p id="pass-hint" class="text-[11px] text-slate-500 dark:text-slate-400">Your master passkey or API token</p>
+            <p id="pass-requirements" class="text-[10px] text-slate-400 dark:text-slate-500 font-mono hidden">Min 8 chars • Case sensitive • Special chars allowed</p>
+            <p id="pass-error" class="hidden text-[11px] text-rose-500 font-medium" aria-live="polite"></p>
+          </div>
+
+          <!-- Remember & Security Options -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-300">
+                <input id="adm-remember" name="remember" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 focus:ring-2 border-slate-300 dark:border-white/20" />
+                <span>Remember email on this device</span>
+              </label>
+              <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold" aria-hidden="true">HttpOnly Cookie</span>
+            </div>
+
+            <!-- 2FA Status Indicator & Challenge Input -->
+            <div id="twofa-status" class="hidden p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center gap-2 text-xs text-indigo-600 dark:text-indigo-400">
+              <span class="material-symbols-outlined text-base shrink-0 notranslate" translate="no" aria-hidden="true">verified_user</span>
+              <span>2FA Enforced • Manage inside Admin Dashboard</span>
+            </div>
+            <div id="adm-twofa-group" class="hidden space-y-1.5 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300" for="adm-totp">2FA Code or Backup Code</label>
+                <span class="text-[10px] font-mono text-indigo-500">6-digit TOTP</span>
+              </div>
+              <input
+                id="adm-totp"
+                name="totp"
+                type="text"
+                inputmode="numeric"
+                maxlength="12"
+                placeholder="123456 or backup code"
+                autocomplete="one-time-code"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-500/40 bg-white dark:bg-slate-950/80 text-slate-900 dark:text-white text-sm font-mono tracking-widest focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25"
+              />
+            </div>
+          </div>
+
+          <!-- Submit Button with Skeleton Loading -->
+          <button id="adm-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:brightness-110 active:scale-[0.985] text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-indigo-600/30 transition-all cursor-pointer flex items-center justify-center gap-2 focus-visible-ring" aria-busy="false">
+            <span id="btn-icon" class="material-symbols-outlined text-base notranslate" translate="no" aria-hidden="true">verified_user</span>
+            <span id="btn-text">Authenticate &amp; Enter Console</span>
+            <span id="btn-arrow" class="material-symbols-outlined text-base notranslate" translate="no" aria-hidden="true">arrow_forward</span>
+            <!-- Skeleton loader (hidden by default) -->
+            <span id="btn-skeleton" class="hidden w-5 h-5 rounded-full skeleton-shimmer" aria-hidden="true"></span>
+            <span id="btn-spinner" class="hidden material-symbols-outlined text-base spin notranslate" translate="no" aria-hidden="true">sync</span>
+          </button>
+        </form>
+
+        <!-- Security Features Footer -->
+        <div class="pt-3 border-t border-slate-200 dark:border-white/10 grid grid-cols-3 gap-2 text-center text-[10px] font-mono text-slate-500 dark:text-slate-400">
+          <div class="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[11px] notranslate" translate="no" aria-hidden="true">shield_lock</span>
+            <span>Zero-Trust Guard</span>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[11px] notranslate" translate="no" aria-hidden="true">security</span>
+            <span>Audit Logged</span>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[11px] notranslate" translate="no" aria-hidden="true">account_tree</span>
+            <span>Multi-Tenant</span>
+          </div>
+        </div>
+
+        <!-- Help Links (Security Vault resides exclusively inside Admin Dashboard) -->
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <a href="/admin/forgot-passkey" class="underline hover:no-underline text-indigo-600 dark:text-indigo-400 focus-visible-ring" data-forgot-link>Forgot passkey?</a>
+          <span class="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="material-symbols-outlined text-xs text-emerald-500 notranslate" translate="no" aria-hidden="true">lock</span>
+            <span>Security Vault inside Dashboard</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-4 text-center text-[11px] text-slate-500 font-mono" role="contentinfo">
+    SellerHub SuperAdmin Security Gateway • Session protected by HMAC-SHA256
+  </footer>
+
+  <!-- Live Region for Screen Readers -->
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // ===== UTILITY FUNCTIONS =====
+    function announceToScreenReader(message) {
+      const live = document.getElementById('a11y-live');
+      if (live) live.textContent = message;
+    }
+
+    function showFieldError(fieldId, errorId, message) {
+      const field = document.getElementById(fieldId);
+      const errorEl = document.getElementById(errorId);
+      const iconEl = document.getElementById(fieldId + '-validation-icon');
+      if (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500/25');
+        field.classList.remove('border-slate-300', 'dark:border-white/15', 'focus:border-indigo-500', 'focus:ring-indigo-500/25');
+      }
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+      }
+      if (iconEl) {
+        iconEl.textContent = 'error';
+        iconEl.classList.remove('hidden');
+        iconEl.classList.add('text-rose-500');
+      }
+    }
+
+    function clearFieldError(fieldId, errorId) {
+      const field = document.getElementById(fieldId);
+      const errorEl = document.getElementById(errorId);
+      const iconEl = document.getElementById(fieldId + '-validation-icon');
+      if (field) {
+        field.setAttribute('aria-invalid', 'false');
+        field.classList.remove('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500/25');
+        field.classList.add('border-slate-300', 'dark:border-white/15', 'focus:border-indigo-500', 'focus:ring-indigo-500/25');
+      }
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+      }
+      if (iconEl) {
+        iconEl.classList.add('hidden');
+      }
+    }
+
+    function validateEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+
+    function validatePasskey(passkey) {
+      return passkey.length >= 8;
+    }
+
+    // ===== CSRF TOKEN MANAGEMENT =====
+    async function fetchCsrfToken() {
+      try {
+        const res = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.success && data.token) {
+          document.getElementById('csrf-token').value = data.token;
+        }
+      } catch (e) {
+        console.warn('CSRF token fetch failed:', e);
+      }
+    }
+
+    // ===== RATE LIMIT STATUS =====
+    function updateRateLimitUI(remaining, resetTime) {
+      const statusEl = document.getElementById('rate-limit-status');
+      const remainingEl = document.getElementById('rl-remaining');
+      const warningEl = document.getElementById('rate-limit-warning');
+      const warningText = document.getElementById('rate-limit-warning-text');
+
+      if (remaining !== undefined && remaining <= 3) {
+        if (statusEl) statusEl.classList.remove('hidden');
+        if (remainingEl) remainingEl.textContent = remaining;
+      } else if (statusEl) {
+        statusEl.classList.add('hidden');
+      }
+
+      if (resetTime) {
+        const seconds = Math.ceil((resetTime - Date.now()) / 1000);
+        if (seconds > 0 && warningEl && warningText) {
+          warningText.textContent = `Too many attempts. Try again in ${seconds}s.`;
+          warningEl.classList.remove('hidden');
+          if (seconds <= 60) {
+            setTimeout(() => updateRateLimitUI(remaining, resetTime), 1000);
+          }
+        } else if (warningEl) {
+          warningEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function quickFillAdminDev() {
+      const emailEl = document.getElementById('adm-email');
+      const passEl = document.getElementById('adm-pass');
+      if (emailEl) emailEl.value = 'superadmin@sellerhub.in';
+      if (passEl) passEl.value = 'sellerhub-master-key-2026';
+      clearFieldError('adm-email', 'email-error');
+      clearFieldError('adm-pass', 'pass-error');
+      announceToScreenReader('Development SuperAdmin credentials filled');
+    }
+
+    // ===== PASSWORD VISIBILITY TOGGLE =====
+    function toggleAdminPassVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const icon = btn?.querySelector('.material-symbols-outlined');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (icon) icon.textContent = show ? 'visibility_off' : 'visibility';
+      btn.setAttribute('aria-pressed', show.toString());
+      announceToScreenReader(show ? 'Passkey visible' : 'Passkey hidden');
+    }
+
+    // ===== THEME TOGGLE =====
+    (function initAdminLoginUi() {
+      const devBtn = document.getElementById('adm-dev-autofill');
+      if (devBtn && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        devBtn.classList.remove('hidden');
+      }
+      const savedEmail = localStorage.getItem('sellerhub_admin_last_email');
+      const emailEl = document.getElementById('adm-email');
+      if (savedEmail && emailEl && !emailEl.value) emailEl.value = savedEmail;
+
+      const passEl = document.getElementById('adm-pass');
+      const capsHint = document.getElementById('caps-lock-hint');
+      const passRequirements = document.getElementById('pass-requirements');
+      if (passEl && capsHint) {
+        passEl.addEventListener('keyup', (e) => {
+          if (e.getModifierState && e.getModifierState('CapsLock')) capsHint.classList.remove('hidden');
+          else capsHint.classList.add('hidden');
+        });
+        passEl.addEventListener('focus', () => {
+          if (passRequirements) passRequirements.classList.remove('hidden');
+        });
+        passEl.addEventListener('blur', () => {
+          if (passRequirements) passRequirements.classList.add('hidden');
+        });
+      }
+
+      const tBtn = document.getElementById('authThemeToggle');
+      const tIcon = document.getElementById('authThemeIcon');
+      const syncIcon = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (tIcon) tIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        if (tBtn) tBtn.setAttribute('aria-pressed', isDark.toString());
+      };
+      syncIcon();
+      if (tBtn) {
+        tBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', !isDark);
+          document.documentElement.classList.toggle('light', isDark);
+          localStorage.setItem('sellerhub_mode', isDark ? 'light' : 'dark');
+          syncIcon();
+          announceToScreenReader(isDark ? 'Light theme enabled' : 'Dark theme enabled');
+        });
+      }
+
+      // Inline validation on blur
+      const emailInput = document.getElementById('adm-email');
+      const passInput = document.getElementById('adm-pass');
+      if (emailInput) {
+        emailInput.addEventListener('blur', () => {
+          if (emailInput.value && !validateEmail(emailInput.value)) {
+            showFieldError('adm-email', 'email-error', 'Enter a valid email address');
+          } else {
+            clearFieldError('adm-email', 'email-error');
+          }
+        });
+        emailInput.addEventListener('input', () => {
+          if (emailInput.getAttribute('aria-invalid') === 'true' && validateEmail(emailInput.value)) {
+            clearFieldError('adm-email', 'email-error');
+          }
+        });
+      }
+      if (passInput) {
+        passInput.addEventListener('blur', () => {
+          if (passInput.value && !validatePasskey(passInput.value)) {
+            showFieldError('adm-pass', 'pass-error', 'Passkey must be at least 8 characters');
+          } else {
+            clearFieldError('adm-pass', 'pass-error');
+          }
+        });
+        passInput.addEventListener('input', () => {
+          if (passInput.getAttribute('aria-invalid') === 'true' && validatePasskey(passInput.value)) {
+            clearFieldError('adm-pass', 'pass-error');
+          }
+        });
+      }
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        // Enter to submit (when not in input)
+        if (e.key === 'Enter' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          document.getElementById('admin-login-page-form')?.dispatchEvent(new Event('submit'));
+        }
+        // Escape to clear error
+        if (e.key === 'Escape') {
+          const errBox = document.getElementById('admin-login-error');
+          if (errBox && !errBox.classList.contains('hidden')) {
+            errBox.classList.add('hidden');
+            document.getElementById('adm-email')?.focus();
+          }
+        }
+      });
+
+      // Fetch CSRF token
+      fetchCsrfToken();
+
+      // Check for rate limit on load
+      checkRateLimitStatus();
+    })();
+
+    // ===== RATE LIMIT CHECK =====
+    async function checkRateLimitStatus() {
+      try {
+        const res = await fetch('/api/admin/rate-limit', { method: 'GET', credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.rateLimited) {
+          updateRateLimitUI(data.remaining, data.resetAt);
+        }
+      } catch (e) {
+        // Silent fail
+      }
+    }
+
+    // ===== FORM SUBMISSION =====
+    document.getElementById('admin-login-page-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const errBox = document.getElementById('admin-login-error');
+      const errTxt = document.getElementById('admin-login-error-text');
+      const retryBtn = document.getElementById('admin-error-retry');
+      const card = document.getElementById('admin-login-card');
+      const btn = document.getElementById('adm-submit-btn');
+      const btnIcon = document.getElementById('btn-icon');
+      const btnText = document.getElementById('btn-text');
+      const btnArrow = document.getElementById('btn-arrow');
+      const btnSkeleton = document.getElementById('btn-skeleton');
+      const btnSpinner = document.getElementById('btn-spinner');
+      const emailInput = document.getElementById('adm-email');
+      const passInput = document.getElementById('adm-pass');
+
+      // Clear previous errors
+      errBox.classList.add('hidden');
+      retryBtn.classList.add('hidden');
+      card.classList.remove('shake-x');
+      clearFieldError('adm-email', 'email-error');
+      clearFieldError('adm-pass', 'pass-error');
+
+      // Validate before submit
+      let hasError = false;
+      const emailVal = emailInput.value.trim();
+      const passVal = passInput.value;
+
+      if (!emailVal || !validateEmail(emailVal)) {
+        showFieldError('adm-email', 'email-error', 'Enter a valid SuperAdmin email');
+        hasError = true;
+      }
+      if (!passVal || !validatePasskey(passVal)) {
+        showFieldError('adm-pass', 'pass-error', 'Passkey must be at least 8 characters');
+        hasError = true;
+      }
+      if (hasError) {
+        emailInput?.focus();
+        announceToScreenReader('Form has errors. Please fix and try again.');
+        return;
+      }
+
+      // Loading state - skeleton
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      btnIcon.classList.add('hidden');
+      btnText.textContent = 'Verifying authority…';
+      btnArrow.classList.add('hidden');
+      btnSkeleton.classList.remove('hidden');
+      btnSpinner.classList.remove('hidden');
+
+      try {
+        const csrfToken = document.getElementById('csrf-token')?.value || '';
+        const rememberChecked = document.getElementById('adm-remember')?.checked;
+
+        if (rememberChecked && emailVal) {
+          localStorage.setItem('sellerhub_admin_last_email', emailVal);
+        }
+
+        const totpVal = (document.getElementById('adm-totp')?.value || '').trim();
+        const isBackupCode = /^[a-f0-9]{8}$/i.test(totpVal);
+        const res = await fetch('/api/admin/auth', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+          },
+          body: JSON.stringify({
+            action: 'login',
+            email: emailVal,
+            password: passVal,
+            ...(totpVal ? (isBackupCode ? { backupCode: totpVal } : { totp: totpVal }) : {})
+          }),
+          credentials: 'same-origin'
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          if (data.requires2FA) {
+            document.getElementById('twofa-status')?.classList.remove('hidden');
+            document.getElementById('adm-twofa-group')?.classList.remove('hidden');
+            setTimeout(() => document.getElementById('adm-totp')?.focus(), 50);
+          }
+          // Handle rate limiting
+          if (res.status === 429) {
+            const resetAt = data.resetAt || (Date.now() + 60000);
+            updateRateLimitUI(data.remaining || 0, resetAt);
+            throw new Error(data.error || 'Too many attempts. Please wait before trying again.');
+          }
+          throw new Error(data?.error || 'Invalid SuperAdmin credentials');
+        }
+
+        // Success state
+        btn.className = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2';
+        btnSkeleton.classList.add('hidden');
+        btnSpinner.classList.add('hidden');
+        btnIcon.textContent = 'check_circle';
+        btnIcon.classList.remove('hidden');
+        btnText.textContent = 'Authenticated! Entering…';
+        btnArrow.classList.remove('hidden');
+
+        announceToScreenReader('Authentication successful. Redirecting to admin console.');
+
+        const params = new URLSearchParams(window.location.search);
+        const nextRaw = params.get('next') || '/admin';
+        let safeNext = nextRaw.startsWith('/admin') && !nextRaw.startsWith('//') ? nextRaw : '/admin';
+        if (safeNext === '/admin/security') safeNext = '/admin?tab=security';
+        else if (safeNext.startsWith('/admin/security/audit')) safeNext = '/admin?tab=security&section=audit';
+        window.location.href = safeNext;
+      } catch (err) {
+        // Error state with retry
+        if (errTxt) errTxt.textContent = err?.message || 'Sign in failed';
+        errBox.classList.remove('hidden');
+        card.classList.add('shake-x');
+        retryBtn.classList.remove('hidden');
+
+        btn.disabled = false;
+        btn.setAttribute('aria-busy', 'false');
+        btnSkeleton.classList.add('hidden');
+        btnSpinner.classList.add('hidden');
+        btnIcon.classList.remove('hidden');
+        btnIcon.textContent = 'verified_user';
+        btnText.textContent = 'Authenticate & Enter Console';
+        btnArrow.classList.remove('hidden');
+
+        announceToScreenReader('Authentication failed: ' + (err?.message || 'Unknown error'));
+      }
+    });
+
+    // Retry button handler
+    document.getElementById('admin-error-retry')?.addEventListener('click', () => {
+      document.getElementById('admin-login-page-form')?.dispatchEvent(new Event('submit'));
+    });
+
+    // Forgot passkey link - prefetch for faster navigation
+    document.querySelector('[data-forgot-link]')?.addEventListener('mouseenter', () => {
+      const link = document.querySelector('[data-forgot-link]');
+      if (link && link.href) {
+        const prefetchLink = document.createElement('link');
+        prefetchLink.rel = 'prefetch';
+        prefetchLink.href = link.href;
+        document.head.appendChild(prefetchLink);
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

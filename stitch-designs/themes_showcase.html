@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Builder Themes Gallery — 34 Live Storefront Canvases | SellerHub</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #F1F5F9;
+      --text-heading: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border-card: rgba(0, 0, 0, 0.10);
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --gradient-title: linear-gradient(135deg, #4338CA 0%, #6D28D9 50%, #BE185D 100%);
+      --btn-inactive-bg: #E2E8F0;
+      --btn-inactive-text: #1E293B;
+      --btn-secondary-bg: #F1F5F9;
+      --btn-secondary-text: #0F172A;
+      --btn-secondary-hover: #E2E8F0;
+    }
+
+    html.dark {
+      --bg-page: #090D16;
+      --bg-surface: #121624;
+      --bg-surface-elevated: #1A2035;
+      --text-heading: #FFFFFF;
+      --text-body: #E2E8F0;
+      --text-muted: #94A3B8;
+      --border-card: rgba(255, 255, 255, 0.12);
+      --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(99, 102, 241, 0.15);
+      --gradient-title: linear-gradient(135deg, #C7D2FE 0%, #E9D5FF 50%, #FBCFE8 100%);
+      --btn-inactive-bg: rgba(255, 255, 255, 0.06);
+      --btn-inactive-text: #CBD5E1;
+      --btn-secondary-bg: rgba(255, 255, 255, 0.06);
+      --btn-secondary-text: #FFFFFF;
+      --btn-secondary-hover: rgba(255, 255, 255, 0.12);
+    }
+
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        scroll-behavior: smooth;
+        background-color: var(--bg-page);
+        color: var(--text-body);
+        overflow-x: clip;
+      }
+      body {
+        overflow-y: visible;
+      }
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: #262a34; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #353943; }
+
+    .theme-card {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-body) !important;
+      border: 1px solid var(--border-card) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    .header-capsule {
+      background-color: var(--bg-surface) !important;
+      border: 1px solid var(--border-card) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    .theme-heading { color: var(--text-heading) !important; }
+    .theme-body { color: var(--text-body) !important; }
+    .theme-muted { color: var(--text-muted) !important; }
+    .theme-gradient-text {
+      background: var(--gradient-title);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .theme-filter-btn {
+      background-color: var(--btn-inactive-bg) !important;
+      color: var(--btn-inactive-text) !important;
+      border: 1px solid var(--border-card) !important;
+    }
+    .theme-filter-btn.active {
+      background-color: #4F46E5 !important;
+      color: #FFFFFF !important;
+      border-color: #4F46E5 !important;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
+    }
+    .theme-secondary-btn {
+      background-color: var(--btn-secondary-bg) !important;
+      color: var(--btn-secondary-text) !important;
+      border: 1px solid var(--border-card) !important;
+    }
+    .theme-secondary-btn:hover {
+      background-color: var(--btn-secondary-hover) !important;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.42; transform: scale(1.06); }
+    }
+    .animate-glow-pulse { animation: pulseGlow 10s ease-in-out infinite; }
+  </style>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Sora"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Platform Theme & Google Bar Suppression System -->
+  <link rel="stylesheet" href="/static/platform_theme.css">
+  <script src="/static/platform_theme.js"></script>
+</head>
+
+<body class="theme-bg-page theme-body font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative overflow-x-clip min-h-screen">
+
+  <!-- Ambient Glow Backdrops -->
+  <div id="glow-sphere-1" class="fixed -top-32 -left-32 w-[650px] h-[650px] rounded-full bg-gradient-to-tr from-indigo-600/30 to-purple-600/20 blur-[150px] pointer-events-none -z-10 animate-glow-pulse"></div>
+  <div id="glow-sphere-2" class="fixed top-1/2 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-purple-600/25 to-pink-600/20 blur-[160px] pointer-events-none -z-10 animate-glow-pulse" style="animation-delay: -5s;"></div>
+
+  <!-- MASTER PARENT STICKY HEADER -->
+  <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-5 py-2.5 transition-all duration-300">
+    <div class="max-w-[1440px] mx-auto relative">
+      <div class="master-header-capsule relative flex items-center justify-between h-auto 2xl:h-16 px-3 sm:px-4 rounded-2xl backdrop-blur-2xl flex-wrap 2xl:flex-nowrap gap-2 xl:gap-3">
+        
+        <!-- Left: Brand Logo -->
+        <div class="flex items-center gap-3.5 shrink-0">
+          <a href="/" class="flex items-center gap-2.5 group">
+            <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+            <span class="inline-block font-display text-lg sm:text-xl font-bold theme-heading tracking-tight">SellerHub</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
+          </a>
+        </div>
+
+        <!-- Center: Complete Vendora Platform Navigation Links -->
+        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-full 2xl:w-auto">
+          <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
+            <span>Home</span>
+          </a>
+          <a href="/features" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Exclusive Features Matrix">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">verified</span>
+            <span>Features</span>
+          </a>
+          <a href="/themes" class="px-2 xl:px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 rounded-lg shadow-sm flex items-center gap-1.5 whitespace-nowrap" title="Themes Gallery (34 Free Production Themes)">
+            <span class="material-symbols-outlined text-sm  notranslate" translate="no">palette</span>
+            <span>Themes Gallery</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-white/20 text-white notranslate" translate="no">34 Free</span>
+          </a>
+          <a href="/registered-stores" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Live Registered Merchant Stores">
+            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">storefront</span>
+            <span>Registered Stores</span>
+          </a>
+          <a href="/#calculator" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Zero-Commission Fee Calculator">
+            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">calculate</span>
+            <span>Fees</span>
+          </a>
+          <a href="/#pricing" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Transparent Pricing Plans">
+            <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">payments</span>
+            <span>Pricing</span>
+          </a>
+          <a href="/#faq" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Frequently Asked Questions & Guides">
+            <span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">help</span>
+            <span>FAQ</span>
+          </a>
+          
+        </nav>
+
+        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Start Trial -->
+        <div class="header-action-cluster flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap ml-auto">
+          <!-- Language Selector -->
+          <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no" >translate</span>
+            <span id="header-lang-label" class="inline-block max-w-[85px] sm:max-w-[100px] xl:max-w-[120px] truncate align-middle">English</span>
+            <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no" >expand_more</span>
+          </button>
+
+          <!-- Region & Currency Selector -->
+          <button onclick="window.openRegionModal()" id="region-btn" aria-label="Region and Currency" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-mono font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span id="header-flag" class="notranslate" translate="no" >🇮🇳</span>
+            <span id="header-currency-label" class="hidden whitespace-nowrap notranslate" translate="no" >INR ₹</span>
+          </button>
+
+          <!-- Theme Settings (Dark & Light Mode) -->
+          <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-8 h-8 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
+          </button>
+
+          <!-- Sign In Button -->
+          <button onclick="window.toggleAuthModal('seller')" id="header-signin-btn" class="hidden 2xl:inline-block px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
+            Sign In
+          </button>
+
+          <!-- Start Free Trial CTA -->
+          <button onclick="window.toggleAuthModal('seller')" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
+            <span>Start Free Trial</span>
+            <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward</span>
+          </button>
+
+          <!-- Mobile Menu Toggle Button -->
+          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs cursor-pointer flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg notranslate" translate="no" id="mobile-menu-icon">menu</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-4 rounded-2xl bg-white dark:bg-[#0e121e] border border-black/10 dark:border-white/10 space-y-2 shadow-2xl">
+        <a href="/" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Home</a>
+        <a href="/features" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">verified</span>
+          <span>Features</span>
+        </a>
+        <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-bold text-white bg-indigo-600 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">palette</span>
+          <span>Themes Gallery (34 Free)</span>
+        </a>
+        <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">storefront</span>
+          <span>Registered Stores (12 Active)</span>
+        </a>
+        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Fee Calculator</a>
+        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Pricing Plans</a>
+        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">FAQ &amp; Guides</a>
+        
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-14 pb-8 text-center space-y-4">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-500 text-xs font-bold uppercase tracking-wider">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="stat-hero-badge">Live Builder Canvas Showcase • 34 Production Themes</span>
+    </div>
+    <h1 class="font-display text-4xl sm:text-6xl font-extrabold theme-heading tracking-tight leading-tight">
+      All Designed Builder Themes.<br>
+      <span class="theme-gradient-text">Live Home Canvases &amp; Full Assets.</span>
+    </h1>
+    <p class="text-base sm:text-lg theme-body max-w-3xl mx-auto leading-relaxed">
+      Explore every Pro Animated Theme &amp; Studio Preset from the Visual Store Builder rendered across 34 distinct sample stores — complete with predesigned hero photography, carousel slides, collections, product cards, and instant 1-click Builder activation.
+    </p>
+
+    <!-- STATS PILL BAR -->
+    <div class="flex items-center justify-center gap-3 flex-wrap text-xs font-mono pt-1">
+      <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/25 font-bold" id="stat-pro-count">5 Pro Animated Themes</span>
+      <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/25 font-bold" id="stat-studio-count">29 Studio Themes</span>
+      <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25 font-bold" id="stat-sample-count">34 Unique Sample Stores</span>
+    </div>
+
+    <!-- FILTER TABS -->
+    <div class="flex items-center justify-center gap-2 flex-wrap pt-4">
+      <button id="filter-btn-all" onclick="window.filterThemes('all')" class="theme-filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md cursor-pointer transition-all border border-indigo-600" data-category="all">All Themes (34)</button>
+      <button id="filter-btn-pro" onclick="window.filterThemes('pro')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="pro">✨ Pro Animated (5)</button>
+      <button onclick="window.filterThemes('dark')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="dark">🌙 Dark Mode</button>
+      <button onclick="window.filterThemes('light')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="light">☀️ Light Mode</button>
+      <button onclick="window.filterThemes('heritage')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="heritage">Heritage &amp; Crafts</button>
+      <button onclick="window.filterThemes('apparel')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="apparel">Fashion &amp; Street</button>
+      <button onclick="window.filterThemes('tech')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="tech">Tech, Gaming &amp; Pro</button>
+      <button onclick="window.filterThemes('wellness')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="wellness">Wellness, Pet &amp; Food</button>
+      <button onclick="window.filterThemes('luxury')" class="theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all" data-category="luxury">Luxury, Watches &amp; Home</button>
+    </div>
+
+    <!-- INSTANT SEARCH BAR -->
+    <div class="max-w-md mx-auto pt-2">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5 notranslate" translate="no">search</span>
+        <input id="theme-search-input" type="search" oninput="window.setThemeSearch(this.value)" placeholder="Search 34 themes, sample stores, cities or industries..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl theme-card border border-black/15 dark:border-white/15 text-xs theme-heading placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL DESIGNED BUILDER THEMES — HOME CANVAS SHOWCASE GRID -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-8 py-8">
+    <div id="themes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7 items-stretch">
+      <div class="col-span-full py-16 text-center theme-muted text-sm font-mono animate-pulse">
+        Loading all 34 Builder themes &amp; sample store Home canvases...
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPLATE PREVIEW & LIVE HOME CANVAS MODAL -->
+  <div id="template-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel w-full max-w-6xl max-h-[94vh] rounded-3xl theme-card border border-black/15 dark:border-white/15 p-4 sm:p-6 shadow-2xl flex flex-col gap-4 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/10 dark:border-white/10 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modal-tpl-title" class="font-display font-bold text-lg theme-heading truncate">Theme Canvas Showcase</h3>
+            <span id="modal-tpl-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">PRO ANIMATED</span>
+          </div>
+          <p id="modal-tpl-desc" class="text-xs theme-muted truncate">Live Home canvas preview with predesigned assets</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <!-- View Mode Tabs -->
+          <div class="flex items-center p-0.5 rounded-xl bg-black/10 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-bold">
+            <button type="button" id="modal-tab-live" onclick="window.switchModalTab('live')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer transition-all">Live Home Canvas</button>
+            <button type="button" id="modal-tab-assets" onclick="window.switchModalTab('assets')" class="px-3 py-1.5 rounded-lg theme-muted cursor-pointer transition-all">All Assets &amp; Images</button>
+          </div>
+          <!-- Viewport Switcher -->
+          <div id="modal-viewport-controls" class="hidden sm:flex items-center p-0.5 rounded-xl bg-black/10 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[11px] font-mono">
+            <button type="button" onclick="window.setModalViewport('desktop')" data-vp="desktop" class="modal-vp-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">Desktop</button>
+            <button type="button" onclick="window.setModalViewport('tablet')" data-vp="tablet" class="modal-vp-btn px-2.5 py-1 rounded-lg theme-muted cursor-pointer">Tablet</button>
+            <button type="button" onclick="window.setModalViewport('mobile')" data-vp="mobile" class="modal-vp-btn px-2.5 py-1 rounded-lg theme-muted cursor-pointer">Mobile</button>
+          </div>
+          <button onclick="window.closeTemplateModal()" aria-label="Close Preview" class="w-8 h-8 rounded-xl theme-secondary-btn flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Iframe Home Canvas Stage -->
+      <div id="modal-live-stage" class="flex-1 min-h-[480px] rounded-2xl relative overflow-hidden bg-slate-950 border border-black/10 dark:border-white/10 flex items-center justify-center p-2">
+        <iframe id="modal-live-iframe" src="about:blank" title="Live Theme Home Canvas" class="w-full h-full min-h-[480px] rounded-xl border border-white/10 bg-slate-950 transition-all duration-300"></iframe>
+        <img id="modal-tpl-img" src="" alt="Template View" class="hidden w-full h-full object-cover">
+      </div>
+
+      <!-- All Predesigned Images & Sample Store Assets Stage -->
+      <div id="modal-assets-stage" class="hidden flex-1 overflow-y-auto space-y-4 pr-1 max-h-[56vh]">
+        <div id="modal-assets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-black/10 dark:border-white/10 shrink-0">
+        <div class="text-xs theme-muted space-y-0.5">
+          <span class="font-bold theme-heading block" id="modal-tpl-fonts">Typography: Cinzel + Plus Jakarta Sans</span>
+          <span>12 Connected Pages • Synchronized Announcement, Header, Slider, Collections &amp; Product Cards</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="modal-visit-store-link" href="/preview/index.html" target="_blank" class="px-4 py-2.5 rounded-xl theme-secondary-btn font-bold text-xs transition-all flex items-center gap-1.5">
+            <span>Open Sample Store</span>
+            <span class="material-symbols-outlined text-xs notranslate" translate="no">open_in_new</span>
+          </a>
+          <a id="modal-use-builder-link" href="/builder" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">auto_fix_high</span>
+            <span>Use Theme in Builder</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MASTER VENDORA PLATFORM FOOTER                                          -->
+  <!-- ========================================================================= -->
+  <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-16 pb-12 transition-colors">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+      
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-black/10 dark:border-white/10">
+        
+        <!-- Brand & Mission Column -->
+        <div class="col-span-2 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <a href="/" class="flex items-center gap-2.5 group">
+              <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+              <span class="font-display text-xl font-bold theme-heading tracking-tight">SellerHub</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
+            </a>
+          </div>
+          <p class="text-xs theme-muted max-w-sm leading-relaxed">
+            The next-generation autonomous e-commerce engine for modern merchants, high-growth D2C brands, and global creators. Zero commission, sub-400ms edge checkout, and 12 autonomous AI swarm agents.
+          </p>
+          <div class="flex items-center gap-2 text-xs text-emerald-500 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>All Systems Operational (99.99% Edge Uptime)</span>
+          </div>
+        </div>
+
+        <!-- Platform Links Column -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Platform</p>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href="/" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Home Overview</a></li>
+            <li><a href="/features" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Exclusive Features</a></li>
+            <li><a href="/themes" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Themes Gallery</a></li>
+            <li><a href="/#calculator" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Fee Calculator</a></li>
+            <li><a href="/#pricing" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Pricing Plans</a></li>
+            <li><a href="/#faq" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">FAQ &amp; Guides</a></li>
+          </ul>
+        </div>
+
+        <!-- Trust & Governance Column -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Trust &amp; Governance</p>
+          <ul class="space-y-2.5 text-xs">
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-emerald-500 notranslate" translate="no">verified_user</span>Zero-Commission Guarantee</span></li>
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-indigo-500 notranslate" translate="no">lock</span>256-Bit TLS Bank Security</span></li>
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-amber-500 notranslate" translate="no">receipt_long</span>GST &amp; IRN e-Invoice Ready</span></li>
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-cyan-500 notranslate" translate="no">bolt</span>Sub-400ms Edge SLA</span></li>
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-purple-400 notranslate" translate="no">cloud_sync</span>Supabase Vendora Data Rail</span></li>
+          </ul>
+        </div>
+
+        <!-- Regional & Locale Column -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Regional &amp; Locale</p>
+          <button onclick="window.openRegionModal()" class="w-full flex items-center justify-between theme-card px-3.5 py-2.5 rounded-xl text-xs theme-heading transition-all cursor-pointer border border-black/10 dark:border-white/10 hover:border-indigo-500/40 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span id="footer-flag" class="notranslate" translate="no">🇮🇳</span>
+              <span id="footer-country">India (Bharat)</span>
+            </div>
+            <span id="footer-currency" class="font-mono text-emerald-500 font-bold notranslate" translate="no">₹ INR</span>
+          </button>
+          <p class="text-[11px] theme-muted mt-2">Dynamic multi-currency &amp; localized regional rails.</p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Sub-Footer Bar -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs theme-muted">
+        <p>© 2026 SellerHub Platform Inc. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" onclick="window.openLegalModal('privacy'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" onclick="window.openLegalModal('terms'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Terms of Service</a>
+          <a href="#" onclick="window.openLegalModal('security'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Security &amp; PCI-DSS</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    window.__GALLERY_THEMES__ = [];
+    window.__ACTIVE_FILTER__ = 'all';
+    window.__THEME_SEARCH__ = '';
+
+    function formatInrPaise(paise) {
+      return '₹' + Math.round(Number(paise || 0) / 100).toLocaleString('en-IN');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function matchesGalleryFilter(entry, filter) {
+      const q = String(window.__THEME_SEARCH__ || '').trim().toLowerCase();
+      if (q) {
+        const hay = `${entry.shortName} ${entry.name} ${entry.sampleStore?.name || ''} ${entry.sampleStore?.vertical || ''} ${entry.sampleStore?.city || ''} ${entry.sampleStore?.tagline || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (!filter || filter === 'all') return true;
+      if (filter === 'pro') return entry.tier === 'pro';
+      if (filter === 'dark') return entry.mode === 'dark';
+      if (filter === 'light') return entry.mode === 'light';
+      const cat = entry.sampleStore?.filterCategory || '';
+      if (filter === 'wellness') return cat === 'wellness' || cat === 'food';
+      if (filter === 'luxury') return cat === 'luxury' || cat === 'modern';
+      return cat === filter;
+    }
+
+    window.setThemeSearch = function (val) {
+      window.__THEME_SEARCH__ = String(val || '');
+      renderGalleryGrid();
+    };
+
+    function renderThemeCardHtml(entry) {
+      const s = entry.sampleStore;
+      const c = entry.colors;
+      const isDark = entry.mode === 'dark';
+      const btnText = isDark ? '#090D16' : '#FFFFFF';
+      const allAssets = [
+        { label: 'Hero Banner', img: s.heroImage },
+        { label: s.collectionTitles[0], img: s.carouselImages[0] },
+        { label: s.collectionTitles[1], img: s.carouselImages[1] },
+        { label: s.collectionTitles[2], img: s.carouselImages[2] },
+        { label: 'Brand Story', img: s.storyImage },
+        ...(s.products || []).slice(0, 3).map((p) => ({ label: p.name, img: p.images?.[0] || s.heroImage, price: formatInrPaise(p.price) })),
+      ];
+
+      return `
+        <article class="theme-card rounded-3xl overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:-translate-y-1" data-theme-id="${escapeHtml(entry.id)}" data-category="${escapeHtml(s.filterCategory)}">
+          <!-- Interactive Canvas Header Strip -->
+          <div class="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2 border-b border-black/10 dark:border-white/10">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${entry.tier === 'pro' ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30' : 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30'}">${entry.tier === 'pro' ? 'PRO ANIMATED' : 'STUDIO PRESET'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${isDark ? 'bg-slate-800 text-amber-300 border border-white/10' : 'bg-amber-50 text-slate-900 border border-amber-300'}">${entry.mode.toUpperCase()}</span>
+              </div>
+              <h3 class="font-display font-bold theme-heading text-base mt-1 truncate">${escapeHtml(entry.shortName)}</h3>
+              <div class="text-[11px] font-mono theme-muted truncate">Sample Store: <strong class="theme-heading">${escapeHtml(s.name)}</strong> · ${escapeHtml(s.city)}</div>
+            </div>
+            <button type="button" onclick="window.toggleCardLiveIframe('${escapeHtml(entry.id)}', this)" class="px-2.5 py-1.5 rounded-xl text-[10px] font-mono font-bold bg-indigo-500/15 hover:bg-indigo-600 text-indigo-400 hover:text-white border border-indigo-500/30 transition-all cursor-pointer shrink-0 flex items-center gap-1" title="Toggle real live Builder Home canvas inside this card">
+              <span class="material-symbols-outlined text-xs notranslate" translate="no">play_circle</span>
+              <span>Live Canvas</span>
+            </button>
+          </div>
+
+          <!-- Predesigned Home Canvas Preview (shows Hero, Announcement, Header, Carousel, Collections & Products Assets) -->
+          <div class="relative mx-4 mt-3 rounded-2xl overflow-hidden border" style="background:${c.background}; color:${c.text}; border-color:${c.border};">
+            <!-- Snapshot Home Canvas View -->
+            <div class="card-snapshot-canvas p-2.5 space-y-2">
+              <!-- Announcement Ticker -->
+              <div class="px-2.5 py-1 rounded-md text-[9px] font-mono font-bold flex items-center justify-between gap-2" style="background:${c.primary}; color:${btnText};">
+                <span class="truncate">${escapeHtml(s.announcementText)}</span>
+                <span class="px-1.5 py-0.2 rounded bg-black/15 shrink-0">${escapeHtml(s.promoCode)}</span>
+              </div>
+
+              <!-- Sticky Store Header -->
+              <div class="px-2.5 py-1.5 rounded-lg border flex items-center justify-between text-[10px]" style="background:${c.surface}; border-color:${c.border};">
+                <span class="font-bold truncate" style="color:${c.headingColor}; font-family:${escapeHtml(entry.typography.fontHeading)};">${escapeHtml(s.name)}</span>
+                <div class="flex items-center gap-2 text-[9px] opacity-80 font-mono shrink-0">
+                  <span>Shop</span>
+                  <span>Wishlist</span>
+                  <span>Account</span>
+                </div>
+              </div>
+
+              <!-- Predesigned Hero Canvas Image -->
+              <div class="relative h-36 rounded-xl overflow-hidden border" style="border-color:${c.border};">
+                <img src="${escapeHtml(s.heroImage)}" alt="${escapeHtml(s.name)} Hero" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 flex flex-col justify-end">
+                  <span class="inline-block w-fit px-2 py-0.5 rounded-full text-[8px] font-mono font-bold uppercase mb-1" style="background:${c.primary}; color:${btnText};">${escapeHtml(s.tagLabels[0])}</span>
+                  <div class="text-xs font-bold text-white leading-tight line-clamp-1">${escapeHtml(s.heroTitle)}</div>
+                  <div class="text-[10px] text-white/80 line-clamp-1 mt-0.5">${escapeHtml(s.vertical)}</div>
+                </div>
+              </div>
+
+              <!-- Carousel & Curated Collection Assets Strip (3 Slides/Collections + Story) -->
+              <div class="grid grid-cols-4 gap-1.5">
+                ${s.carouselImages.map((img, i) => `
+                  <div class="relative h-14 rounded-lg overflow-hidden border" style="border-color:${c.border};">
+                    <img src="${escapeHtml(img)}" alt="${escapeHtml(s.collectionTitles[i] || 'Collection')}" class="w-full h-full object-cover" loading="lazy">
+                    <div class="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-[8px] font-semibold text-white truncate">${escapeHtml(s.collectionTitles[i])}</div>
+                  </div>
+                `).join('')}
+                <div class="relative h-14 rounded-lg overflow-hidden border" style="border-color:${c.border};">
+                  <img src="${escapeHtml(s.storyImage)}" alt="Brand Story" class="w-full h-full object-cover" loading="lazy">
+                  <div class="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-[8px] font-semibold text-amber-300 truncate">Brand Story</div>
+                </div>
+              </div>
+
+              <!-- Sample Products Asset Row -->
+              <div class="grid grid-cols-4 gap-1.5">
+                ${(s.products || []).slice(0, 4).map((p) => `
+                  <div class="rounded-lg overflow-hidden border flex flex-col" style="background:${c.surface}; border-color:${c.border};">
+                    <div class="h-10 w-full overflow-hidden">
+                      <img src="${escapeHtml(p.images?.[0] || s.heroImage)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" loading="lazy">
+                    </div>
+                    <div class="p-1 space-y-0.5">
+                      <div class="text-[8px] font-semibold truncate" style="color:${c.headingColor};">${escapeHtml(p.name)}</div>
+                      <div class="text-[8px] font-mono font-bold" style="color:${c.primary};">${formatInrPaise(p.price)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- On-Demand Live Builder Home Canvas Iframe (hidden until user clicks Live Canvas) -->
+            <div class="card-live-iframe-wrap hidden h-[338px] w-full relative bg-slate-950 overflow-hidden">
+              <div class="w-[1280px] h-[960px] origin-top-left" style="transform: scale(0.32);">
+                <iframe data-src="${escapeHtml(entry.liveCanvasUrl)}" src="about:blank" title="${escapeHtml(s.name)} Live Home Canvas" class="w-full h-full border-0 bg-slate-950"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Metadata & Actions -->
+          <div class="p-4 space-y-3">
+            <div class="space-y-1">
+              <p class="text-xs theme-muted line-clamp-2 leading-relaxed">${escapeHtml(s.tagline)}</p>
+              <div class="pt-1 flex items-center justify-between gap-2 text-[11px] font-mono theme-muted">
+                <span class="truncate">${escapeHtml(s.effectsLabel)}</span>
+                <div class="flex items-center -space-x-1 shrink-0" title="Theme Color Tokens">
+                  ${[c.primary, c.secondary, c.accent, c.surface, c.background].map((col) => `<span class="w-3.5 h-3.5 rounded-full ring-1 ring-white/40 dark:ring-slate-900" style="background:${col}"></span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-black/10 dark:border-white/10 grid grid-cols-3 gap-2">
+              <button type="button" onclick="window.inspectThemeCanvas('${escapeHtml(entry.id)}')" class="py-2 px-2 rounded-xl theme-secondary-btn font-bold text-[11px] transition-all cursor-pointer truncate">
+                Inspect Canvas
+              </button>
+              <a href="${escapeHtml(entry.sampleStoreUrl)}" target="_blank" class="py-2 px-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 theme-heading font-bold text-[11px] text-center transition-all truncate">
+                Sample Store
+              </a>
+              <button type="button" onclick="window.useThemeWithSellerPipeline('${escapeHtml(entry.id)}', this)" class="py-2 px-2 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 hover:brightness-110 text-white font-bold text-[11px] text-center transition-all shadow-md truncate cursor-pointer">
+                Use Theme
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGalleryGrid() {
+      const grid = document.getElementById('themes-grid');
+      if (!grid) return;
+      const filtered = (window.__GALLERY_THEMES__ || []).filter((e) => matchesGalleryFilter(e, window.__ACTIVE_FILTER__));
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full py-12 text-center theme-muted text-sm">No themes match this category yet.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(renderThemeCardHtml).join('');
+    }
+
+    window.toggleCardLiveIframe = function (themeId, btn) {
+      const card = document.querySelector(`[data-theme-id="${themeId}"]`);
+      if (!card) return;
+      const snap = card.querySelector('.card-snapshot-canvas');
+      const liveWrap = card.querySelector('.card-live-iframe-wrap');
+      const iframe = liveWrap?.querySelector('iframe');
+      if (!snap || !liveWrap || !iframe) return;
+
+      const showingLive = !liveWrap.classList.contains('hidden');
+      if (showingLive) {
+        liveWrap.classList.add('hidden');
+        snap.classList.remove('hidden');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs notranslate" translate="no">play_circle</span><span>Live Canvas</span>';
+      } else {
+        if (iframe.getAttribute('src') === 'about:blank' && iframe.dataset.src) {
+          iframe.src = iframe.dataset.src;
+        }
+        snap.classList.add('hidden');
+        liveWrap.classList.remove('hidden');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs notranslate" translate="no">grid_view</span><span>Assets View</span>';
+      }
+    };
+
+    // Category Filter Logic
+    window.filterThemes = function (cat) {
+      window.__ACTIVE_FILTER__ = cat || 'all';
+      document.querySelectorAll('.theme-filter-btn').forEach((btn) => {
+        if (btn.dataset.category === cat) {
+          btn.className = 'theme-filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md cursor-pointer transition-all border border-indigo-600';
+        } else {
+          btn.className = 'theme-filter-btn px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all';
+        }
+      });
+      renderGalleryGrid();
+    };
+
+    window.switchModalTab = function (tab) {
+      const liveStage = document.getElementById('modal-live-stage');
+      const assetsStage = document.getElementById('modal-assets-stage');
+      const vpControls = document.getElementById('modal-viewport-controls');
+      const liveBtn = document.getElementById('modal-tab-live');
+      const assetsBtn = document.getElementById('modal-tab-assets');
+
+      if (tab === 'assets') {
+        liveStage?.classList.add('hidden');
+        assetsStage?.classList.remove('hidden');
+        vpControls?.classList.add('hidden');
+        if (assetsBtn) assetsBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer transition-all';
+        if (liveBtn) liveBtn.className = 'px-3 py-1.5 rounded-lg theme-muted cursor-pointer transition-all';
+      } else {
+        assetsStage?.classList.add('hidden');
+        liveStage?.classList.remove('hidden');
+        vpControls?.classList.remove('hidden');
+        if (liveBtn) liveBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer transition-all';
+        if (assetsBtn) assetsBtn.className = 'px-3 py-1.5 rounded-lg theme-muted cursor-pointer transition-all';
+      }
+    };
+
+    window.setModalViewport = function (vp) {
+      const iframe = document.getElementById('modal-live-iframe');
+      if (!iframe) return;
+      document.querySelectorAll('.modal-vp-btn').forEach((b) => {
+        b.className = b.dataset.vp === vp
+          ? 'modal-vp-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer'
+          : 'modal-vp-btn px-2.5 py-1 rounded-lg theme-muted cursor-pointer';
+      });
+      if (vp === 'mobile') {
+        iframe.style.width = '390px';
+      } else if (vp === 'tablet') {
+        iframe.style.width = '768px';
+      } else {
+        iframe.style.width = '100%';
+      }
+    };
+
+    window.inspectThemeCanvas = function (themeId) {
+      const entry = (window.__GALLERY_THEMES__ || []).find((t) => t.id === themeId);
+      if (!entry) return;
+      const s = entry.sampleStore;
+      const modal = document.getElementById('template-modal');
+      const tEl = document.getElementById('modal-tpl-title');
+      const bEl = document.getElementById('modal-tpl-badge');
+      const dEl = document.getElementById('modal-tpl-desc');
+      const fEl = document.getElementById('modal-tpl-fonts');
+      const iframe = document.getElementById('modal-live-iframe');
+      const img = document.getElementById('modal-tpl-img');
+      const visitLink = document.getElementById('modal-visit-store-link');
+      const builderLink = document.getElementById('modal-use-builder-link');
+      const assetsGrid = document.getElementById('modal-assets-grid');
+
+      if (tEl) tEl.innerText = `${entry.shortName} — ${s.name}`;
+      if (bEl) bEl.innerText = `${entry.tier === 'pro' ? 'PRO ANIMATED' : 'STUDIO PRESET'} • ${entry.mode.toUpperCase()}`;
+      if (dEl) dEl.innerText = `${s.vertical} (${s.city}) • ${s.effectsLabel}`;
+      if (fEl) fEl.innerText = `Typography Pairing: ${entry.typography.fontHeading} + ${entry.typography.fontBody}`;
+      if (visitLink) visitLink.href = entry.sampleStoreUrl;
+      if (builderLink) {
+        builderLink.href = `/?register=seller&selectedTheme=${encodeURIComponent(entry.id)}&next=builder`;
+        builderLink.onclick = function (ev) {
+          ev.preventDefault();
+          window.useThemeWithSellerPipeline(entry.id, builderLink);
+        };
+      }
+      if (img) img.classList.add('hidden');
+      if (iframe) {
+        iframe.classList.remove('hidden');
+        iframe.src = entry.liveCanvasUrl;
+      }
+
+      if (assetsGrid) {
+        const assetItems = [
+          { group: 'Hero Banner', title: s.heroTitle, img: s.heroImage, badge: s.tagLabels[0] },
+          ...s.carouselImages.map((u, idx) => ({ group: `Carousel / Collection ${idx + 1}`, title: s.collectionTitles[idx], img: u, badge: s.tagLabels[idx] || s.badgeTag })),
+          { group: 'Brand Story Banner', title: `${s.name} Craft Story`, img: s.storyImage, badge: s.badgeTag },
+          ...(s.products || []).map((p) => ({ group: p.category, title: `${p.name} (${formatInrPaise(p.price)})`, img: p.images?.[0] || s.heroImage, badge: `★ ${p.rating}` })),
+        ];
+        assetsGrid.innerHTML = assetItems.map((a) => `
+          <div class="rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden bg-black/5 dark:bg-white/[0.03] flex flex-col">
+            <div class="h-32 overflow-hidden bg-slate-900 relative">
+              <img src="${escapeHtml(a.img)}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover">
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[9px] font-mono text-white">${escapeHtml(a.badge)}</span>
+            </div>
+            <div class="p-2.5 space-y-0.5">
+              <div class="text-[10px] font-mono text-indigo-400 uppercase truncate">${escapeHtml(a.group)}</div>
+              <div class="text-xs font-bold theme-heading line-clamp-1">${escapeHtml(a.title)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.switchModalTab('live');
+      window.setModalViewport('desktop');
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    // Legacy compatibility helper
+    window.previewTemplate = function (title, img, desc, fonts) {
+      const matched = (window.__GALLERY_THEMES__ || []).find((t) =>
+        t.shortName.toLowerCase() === String(title || '').toLowerCase() ||
+        t.name.toLowerCase().includes(String(title || '').toLowerCase())
+      );
+      if (matched) {
+        window.inspectThemeCanvas(matched.id);
+        return;
+      }
+      const modal = document.getElementById('template-modal');
+      const tEl = document.getElementById('modal-tpl-title');
+      const dEl = document.getElementById('modal-tpl-desc');
+      const iEl = document.getElementById('modal-tpl-img');
+      const fEl = document.getElementById('modal-tpl-fonts');
+      const iframe = document.getElementById('modal-live-iframe');
+      if (tEl) tEl.innerText = title;
+      if (dEl) dEl.innerText = desc;
+      if (fEl) fEl.innerText = 'Typography Pairing: ' + fonts;
+      if (iframe) iframe.classList.add('hidden');
+      if (iEl) { iEl.src = img; iEl.classList.remove('hidden'); }
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    };
+
+    window.mapThemeToSuggestedCategory = function (filterCat, themeId) {
+      if (themeId === 'apex-kinetic') return 'footwear';
+      if (themeId === 'chola-spices') return 'gourmet';
+      if (themeId === 'kashi-silks' || themeId === 'kashi-parchment-light') return 'fashion';
+      if (themeId === 'botanical-vedic-sage' || themeId === 'botanica-organics') return 'wellness';
+      if (themeId === 'cyber-kinetic-neon' || themeId === 'lumina-spatial') return 'electronics';
+      if (themeId === 'monolith-bento-arch' || themeId === 'studio-pure-light') return 'home';
+      if (filterCat === 'apparel') return 'fashion';
+      if (filterCat === 'tech') return 'electronics';
+      if (filterCat === 'wellness') return 'wellness';
+      if (filterCat === 'food') return 'gourmet';
+      if (filterCat === 'modern') return 'home';
+      return 'heritage';
+    };
+
+    // Connects Seller Registration Pipeline <-> Selected Gallery Theme <-> Builder Canvas
+    window.useThemeWithSellerPipeline = async function (themeId, triggerEl) {
+      const entry = (window.__GALLERY_THEMES__ || []).find((t) => t.id === themeId);
+      const suggestedCategory = window.mapThemeToSuggestedCategory(entry?.sampleStore?.filterCategory, themeId);
+      const origHtml = triggerEl ? triggerEl.innerHTML : '';
+      if (triggerEl) {
+        triggerEl.disabled = true;
+        triggerEl.textContent = 'Connecting...';
+      }
+
+      try {
+        localStorage.setItem('sellerhub_selected_theme_intent', JSON.stringify({
+          themeId,
+          themeName: entry?.name || themeId,
+          shortName: entry?.shortName || themeId,
+          mode: entry?.mode || 'dark',
+          primaryColor: entry?.colors?.primary || '#10B981',
+          heroImage: entry?.sampleStore?.heroImage || '',
+          sampleStoreName: entry?.sampleStore?.name || '',
+          suggestedCategory,
+          postOnboardNext: 'builder',
+          source: 'themes_gallery',
+          selectedAt: Date.now()
+        }));
+      } catch {}
+
+      try {
+        const res = await fetch('/api/seller/context', { cache: 'no-store' });
+        const ctx = res.ok ? await res.json() : null;
+        if (ctx?.authenticated && ctx?.store?.slug) {
+          try {
+            const cur = JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}');
+            localStorage.setItem('sellerhub_current_store', JSON.stringify({
+              ...cur,
+              ...ctx.store,
+              themeId
+            }));
+          } catch {}
+          window.location.href = `/builder?store=${encodeURIComponent(ctx.store.slug)}&applyTheme=${encodeURIComponent(themeId)}`;
+          return;
+        }
+      } catch {}
+
+      if (triggerEl) {
+        triggerEl.disabled = false;
+        triggerEl.innerHTML = origHtml;
+      }
+      window.location.href = `/?register=seller&selectedTheme=${encodeURIComponent(themeId)}&next=builder`;
+    };
+
+    window.closeTemplateModal = function () {
+      const modal = document.getElementById('template-modal');
+      const iframe = document.getElementById('modal-live-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    // Theme Mode Toggle
+    window.toggleDarkMode = function () {
+      const html = document.documentElement;
+      const isDark = html.classList.contains("dark");
+      const icon = document.getElementById("mode-icon");
+      if (isDark) {
+        html.classList.remove("dark");
+        if (icon) icon.innerText = "dark_mode";
+        localStorage.setItem("sellerhub_mode", "light");
+      } else {
+        html.classList.add("dark");
+        if (icon) icon.innerText = "light_mode";
+        localStorage.setItem("sellerhub_mode", "dark");
+      }
+    };
+
+    // Init Theme Mode & Hydrate All 14 Builder Themes from /api/themes/gallery
+    (async function () {
+      const savedMode = localStorage.getItem("sellerhub_mode");
+      if (savedMode === "light") {
+        document.documentElement.classList.remove("dark");
+        const icon = document.getElementById("mode-icon");
+        if (icon) icon.innerText = "dark_mode";
+      }
+
+      try {
+        const res = await fetch('/api/themes/gallery', { cache: 'no-store' });
+        const data = await res.json();
+        if (res.ok && Array.isArray(data?.themes)) {
+          window.__GALLERY_THEMES__ = data.themes;
+          const totalCount = data.total || data.themes.length;
+          const proEl = document.getElementById('stat-pro-count');
+          const studioEl = document.getElementById('stat-studio-count');
+          const sampleEl = document.getElementById('stat-sample-count');
+          const heroBadgeEl = document.getElementById('stat-hero-badge');
+          const allBtn = document.getElementById('filter-btn-all');
+          const proBtn = document.getElementById('filter-btn-pro');
+          if (proEl) proEl.innerText = `${data.proCount || 5} Pro Animated Themes`;
+          if (studioEl) studioEl.innerText = `${data.studioCount || (totalCount - (data.proCount || 5))} Studio Themes`;
+          if (sampleEl) sampleEl.innerText = `${totalCount} Unique Sample Stores`;
+          if (heroBadgeEl) heroBadgeEl.innerText = `Live Builder Canvas Showcase • ${totalCount} Production Themes`;
+          if (allBtn) allBtn.innerText = `All Themes (${totalCount})`;
+          if (proBtn) proBtn.innerText = `✨ Pro Animated (${data.proCount || 5})`;
+          renderGalleryGrid();
+        }
+      } catch (err) {
+        const grid = document.getElementById('themes-grid');
+        if (grid) grid.innerHTML = '<div class="col-span-full py-12 text-center text-rose-400 text-sm">Unable to load /api/themes/gallery. Please refresh.</div>';
+      }
+    })();
+  </script>
+  <!-- Universal Translator -->
+  <script src="/static/universal_translator.js"></script>
+<script>
+// Parent-scroll embed: report content height to the SuperAdmin console shell.
+(function(){
+  var frameId='admin-themes-frame';
+  function post(){try{var h=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0,window.innerHeight);window.parent.postMessage({type:'sellerhub-embed-height',frameId:frameId,height:h},window.location.origin);}catch(e){}}
+  window.addEventListener('load',post);
+  window.addEventListener('resize',post);
+  document.addEventListener('DOMContentLoaded',function(){post();setTimeout(post,500);setTimeout(post,1500);});
+  if(window.ResizeObserver&&document.body){try{new ResizeObserver(post).observe(document.body);}catch(e){}}
+})();
+</script>
+</body>
+</html>

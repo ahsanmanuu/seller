@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions &amp; Wallet | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar,
+      header,
+      .no-print,
+      #wallet-toast,
+      #withdraw-modal,
+      #account-modal,
+      #receipt-modal {
+        display: none !important;
+      }
+      .lg\:pl-64,
+      .xl\:pl-72 {
+        padding-left: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <!-- Unified Scrollable Parent Seller Sidebar -->
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <!-- Main Shell (Offset for fixed sidebar) -->
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <!-- Parent Seller Dashboard Master Cockpit Header -->
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <!-- Print-only Statement Header -->
+      <div class="print-only-header hidden border-b-2 border-slate-900 pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">SellerHub Merchant Financial Statement</h1>
+            <p id="print-store-meta" class="text-xs text-slate-600">Store: -- | 0% Platform Commission</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <p id="print-generated-at">Generated: --</p>
+            <p>Verified Sovereign Ledger</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Header & Export / Payout Actions -->
+      <section class="print-card p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>0% Commission Ledger</span>
+              </span>
+              <span id="wallet-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Store: --
+              </span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
+              Transactions &amp; Wallet
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Real-time merchant settlements, order credits, UPI/Bank payouts, GST-ready financial statements, and instant exports.
+            </p>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="manualRefreshWallet()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="wallet-sync-label">Live Sync 20s</span>
+            </button>
+            <button type="button" onclick="printWalletStatement()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" onclick="exportWallet('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="exportWallet('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
+              <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="exportWallet('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
+              <span>CSV</span>
+            </button>
+            <button type="button" onclick="openWithdrawModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 shadow-md shadow-emerald-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">account_balance_wallet</span>
+              <span>Withdraw Funds</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 KPI Balance Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-card p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/5 to-white dark:to-[#0c101e] border border-emerald-500/30 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Available Balance</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">account_balance_wallet</span>
+            </span>
+          </div>
+          <div id="kpi-available-balance" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">₹0</div>
+          <div id="kpi-available-sub" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 mt-1">Ready for instant UPI/IMPS payout</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Pending Clearance</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">hourglass_top</span>
+            </span>
+          </div>
+          <div id="kpi-pending-balance" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">₹0</div>
+          <div id="kpi-pending-sub" class="text-[11px] font-mono text-amber-500 mt-1">0 orders in transit</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Total Gross Sales</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">payments</span>
+            </span>
+          </div>
+          <div id="kpi-gross-sales" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">₹0</div>
+          <div id="kpi-gross-sub" class="text-[11px] font-mono text-indigo-500 mt-1">0% SellerHub Fee (₹0 deducted)</div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
+            <span class="font-bold uppercase tracking-wider">Total Settled Payouts</span>
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg notranslate" translate="no">south_west</span>
+            </span>
+          </div>
+          <div id="kpi-withdrawn-total" class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tabular-nums">₹0</div>
+          <div id="kpi-withdrawn-sub" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">0 payouts completed</div>
+        </div>
+      </section>
+
+      <!-- Analytics Chart + Payout Destinations Grid -->
+      <section class="no-print grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <!-- 6-Month Cashflow Chart -->
+        <div class="xl:col-span-2 p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">6-Month Cashflow &amp; Settlements</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Net Order Credits vs Bank/UPI Payouts</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono">
+              <span class="inline-flex items-center gap-1.5 text-emerald-500"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Credits</span>
+              <span class="inline-flex items-center gap-1.5 text-indigo-500"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Payouts</span>
+            </div>
+          </div>
+          <div id="wallet-cashflow-chart" class="h-48 w-full flex items-center justify-center"></div>
+        </div>
+
+        <!-- Payout Destinations & Auto-Settlement Config -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Payout Accounts</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Verified UPI &amp; Bank destinations</p>
+            </div>
+            <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 whitespace-nowrap cursor-pointer">
+              + Add Account
+            </button>
+          </div>
+
+          <div id="payout-accounts-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+
+          <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">Settlement Cadence</span>
+              <select id="payout-cadence-select" onchange="saveSettlementCadence(this.value)" class="text-xs font-bold rounded-lg px-2.5 py-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">
+                <option value="INSTANT_UPI">Instant UPI</option>
+                <option value="DAILY_T1">Daily (T+1)</option>
+                <option value="WEEKLY">Weekly (Every Mon)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transactions Ledger Toolbar & Table -->
+      <section class="print-card rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
+        <div class="no-print p-4 sm:p-5 border-b border-slate-200 dark:border-white/10 space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- Type Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="setTxnTypeFilter('ALL')" id="txn-tab-ALL" class="txn-type-pill px-3.5 py-1.5 rounded-xl font-bold bg-indigo-600 text-white whitespace-nowrap cursor-pointer">All Ledger</button>
+              <button type="button" onclick="setTxnTypeFilter('ORDER_CREDIT')" id="txn-tab-ORDER_CREDIT" class="txn-type-pill px-3.5 py-1.5 rounded-xl font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap cursor-pointer">Order Credits</button>
+              <button type="button" onclick="setTxnTypeFilter('PAYOUT')" id="txn-tab-PAYOUT" class="txn-type-pill px-3.5 py-1.5 rounded-xl font-semibold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 whitespace-nowrap cursor-pointer">Payouts</button>
+              <button type="button" onclick="setTxnTypeFilter('REFUND')" id="txn-tab-REFUND" class="txn-type-pill px-3.5 py-1.5 rounded-xl font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap cursor-pointer">Refunds</button>
+            </div>
+
+            <!-- Search & Date Range -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 notranslate" translate="no">search</span>
+                <input id="wallet-search-input" type="text" placeholder="Search Ref ID, Order #, UTR..." oninput="handleWalletSearch(this.value)" class="pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+              </div>
+              <input id="wallet-from-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="From Date" />
+              <input id="wallet-to-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="To Date" />
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-black/30 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-3.5 px-4 whitespace-nowrap">Date &amp; Ref ID</th>
+                <th class="py-3.5 px-4 min-w-[210px]">Description</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Party / Destination</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Method / UTR</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Status</th>
+                <th class="py-3.5 px-4 text-right whitespace-nowrap">Net Amount</th>
+                <th class="py-3.5 px-4 text-right whitespace-nowrap no-print">Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-transactions-tbody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+
+        <div id="wallet-empty-state" class="hidden py-14 text-center space-y-2">
+          <span class="material-symbols-outlined text-4xl text-slate-400 notranslate" translate="no">receipt_long</span>
+          <h3 class="font-display font-bold text-sm text-slate-700 dark:text-slate-200">No matching wallet transactions</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">New order settlements and withdrawals appear here automatically in real time.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Withdraw Funds Modal -->
+  <div id="withdraw-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeWithdrawModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Withdraw Funds</h3>
+        <button type="button" onclick="closeWithdrawModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs">
+        <span class="font-semibold text-emerald-700 dark:text-emerald-300">Available to Withdraw</span>
+        <span id="withdraw-modal-avail" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">₹0</span>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Amount (INR)</label>
+          <input id="withdraw-amount-input" type="number" min="100" step="1" placeholder="Enter amount (min ₹100)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Destination Account</label>
+          <select id="withdraw-account-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-semibold"></select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Settlement Note (Optional)</label>
+          <input id="withdraw-notes-input" type="text" placeholder="e.g. Weekly inventory payout" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeWithdrawModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" id="submit-withdraw-btn" onclick="submitWithdrawPayout()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer">Confirm Payout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Payout Account Modal -->
+  <div id="account-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeAccountModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Add Payout Account</h3>
+        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Account Type</label>
+          <select id="account-type-select" onchange="toggleAccountTypeFields(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+            <option value="UPI">Instant UPI ID</option>
+            <option value="BANK">Bank Account (NEFT / IMPS)</option>
+          </select>
+        </div>
+        <div id="upi-fields">
+          <label class="block font-bold mb-1">UPI ID</label>
+          <input id="account-upi-input" type="text" placeholder="yourstore@okaxis" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+        </div>
+        <div id="bank-fields" class="hidden space-y-2.5">
+          <div>
+            <label class="block font-bold mb-1">Bank Name</label>
+            <input id="account-bank-input" type="text" placeholder="HDFC Bank / SBI" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Account Number</label>
+            <input id="account-number-input" type="text" placeholder="Account number" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">IFSC Code</label>
+            <input id="account-ifsc-input" type="text" placeholder="HDFC0001234" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAccountModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 cursor-pointer">Cancel</button>
+        <button type="button" onclick="submitAddAccount()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer">Save Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Receipt Modal -->
+  <div id="receipt-modal" class="fixed inset-0 z-[100000] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase text-indigo-500 font-bold">Ledger Receipt</span>
+          <h3 id="receipt-title" class="font-display font-bold text-base text-slate-900 dark:text-white">--</h3>
+        </div>
+        <button type="button" onclick="closeReceiptModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>
+        </button>
+      </div>
+      <div id="receipt-body" class="space-y-2 text-xs font-mono"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 inline-flex items-center gap-1.5 cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+          <span>Print Receipt</span>
+        </button>
+        <button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="wallet-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 shadow-2xl text-xs font-bold">
+    <span id="wallet-toast-msg">Updated</span>
+  </div>
+
+  <script>
+    let WALLET_STATE = null;
+    let ACTIVE_STORE_ID = '';
+    let currentTypeFilter = 'ALL';
+    let currentSearch = '';
+    let walletSyncCountdown = 20;
+    let walletSyncTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInr(val) {
+      return `₹${Math.round(Number(val || 0)).toLocaleString('en-IN')}`;
+    }
+
+    function resolveActiveStoreId() {
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) return parsed.slug;
+          if (parsed?.id) return parsed.id;
+        }
+      } catch {}
+      return ACTIVE_STORE_ID || '';
+    }
+
+    async function initStoreContext() {
+      try {
+        const res = await fetch('/api/seller/context');
+        if (res.ok) {
+          const data = await res.json();
+          ACTIVE_STORE_ID = data?.storeId || data?.slug || ACTIVE_STORE_ID;
+        }
+      } catch {}
+    }
+
+    function buildQueryParams() {
+      const params = new URLSearchParams();
+      const storeId = resolveActiveStoreId();
+      if (storeId) params.set('storeId', storeId);
+      if (currentTypeFilter && currentTypeFilter !== 'ALL') params.set('type', currentTypeFilter);
+      if (currentSearch) params.set('search', currentSearch);
+      const fromEl = document.getElementById('wallet-from-date');
+      const toEl = document.getElementById('wallet-to-date');
+      if (fromEl?.value) params.set('from', fromEl.value);
+      if (toEl?.value) params.set('to', toEl.value);
+      return params.toString();
+    }
+
+    async function loadWalletData(silent = false) {
+      try {
+        const qs = buildQueryParams();
+        const res = await fetch(`/api/seller/wallet${qs ? `?${qs}` : ''}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.success) {
+          WALLET_STATE = data;
+          renderWalletDashboard();
+        }
+      } catch (e) {
+        if (!silent) showWalletToast('Failed to sync wallet ledger');
+      }
+      walletSyncCountdown = 20;
+      updateWalletSyncLabel();
+    }
+
+    function manualRefreshWallet() {
+      const label = document.getElementById('wallet-sync-label');
+      if (label) label.textContent = 'Syncing...';
+      loadWalletData(false);
+    }
+
+    function updateWalletSyncLabel() {
+      const label = document.getElementById('wallet-sync-label');
+      if (label) label.textContent = `Live Sync ${walletSyncCountdown}s`;
+    }
+
+    function startWalletAutoSync() {
+      if (walletSyncTimer) clearInterval(walletSyncTimer);
+      walletSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        walletSyncCountdown -= 1;
+        if (walletSyncCountdown <= 0) {
+          loadWalletData(true);
+        } else {
+          updateWalletSyncLabel();
+        }
+      }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadWalletData(true);
+      });
+      window.addEventListener('focus', () => loadWalletData(true));
+    }
+
+    function renderWalletDashboard() {
+      if (!WALLET_STATE) return;
+      const b = WALLET_STATE.balances;
+      document.getElementById('wallet-store-pill').textContent = `Store: ${WALLET_STATE.storeName}`;
+      document.getElementById('print-store-meta').textContent = `Store: ${WALLET_STATE.storeName} (${WALLET_STATE.storeId}) | 0% Platform Commission`;
+      document.getElementById('print-generated-at').textContent = `Generated: ${new Date(WALLET_STATE.lastSyncedAt).toLocaleString('en-IN')}`;
+
+      document.getElementById('kpi-available-balance').textContent = formatInr(b.availableBalanceInr);
+      document.getElementById('kpi-pending-balance').textContent = formatInr(b.pendingClearanceInr);
+      document.getElementById('kpi-pending-sub').textContent = `${b.pendingOrdersCount} order(s) awaiting delivery clearance`;
+      document.getElementById('kpi-gross-sales').textContent = formatInr(b.totalGrossSalesInr);
+      document.getElementById('kpi-gross-sub').textContent = `0% Commission (${b.settledOrdersCount} settled orders)`;
+      document.getElementById('kpi-withdrawn-total').textContent = formatInr(b.totalWithdrawnInr);
+      document.getElementById('kpi-withdrawn-sub').textContent = `${(WALLET_STATE.payouts || []).length} payout(s) recorded`;
+
+      const cadenceEl = document.getElementById('payout-cadence-select');
+      if (cadenceEl && WALLET_STATE.payoutSettings?.cadence) {
+        cadenceEl.value = WALLET_STATE.payoutSettings.cadence;
+      }
+
+      renderCashflowChart(WALLET_STATE.monthlyCashflow || []);
+      renderPayoutAccounts(WALLET_STATE.payoutAccounts || []);
+      renderTransactionsTable(WALLET_STATE.transactions || []);
+    }
+
+    function renderCashflowChart(series) {
+      const container = document.getElementById('wallet-cashflow-chart');
+      if (!container) return;
+      if (!series.length) {
+        container.innerHTML = '<span class="text-xs text-slate-400">No cashflow history yet</span>';
+        return;
+      }
+      const maxVal = Math.max(1, ...series.map(p => Math.max(p.creditsInr, p.payoutsInr)));
+      const width = 560;
+      const height = 165;
+      const pad = 26;
+      const groupW = (width - pad * 2) / series.length;
+      const barW = Math.min(20, groupW * 0.32);
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+          <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>
+          ${series.map((p, idx) => {
+            const xBase = pad + idx * groupW + groupW * 0.18;
+            const h1 = Math.max(3, (p.creditsInr / maxVal) * (height - pad * 2));
+            const h2 = Math.max(3, (p.payoutsInr / maxVal) * (height - pad * 2));
+            return `
+              <rect x="${xBase}" y="${height - pad - h1}" width="${barW}" height="${h1}" rx="4" fill="#10b981">
+                <title>${escapeHtml(p.label)} Credits: ${formatInr(p.creditsInr)}</title>
+              </rect>
+              <rect x="${xBase + barW + 4}" y="${height - pad - h2}" width="${barW}" height="${h2}" rx="4" fill="#6366f1">
+                <title>${escapeHtml(p.label)} Payouts: ${formatInr(p.payoutsInr)}</title>
+              </rect>
+              <text x="${xBase + barW + 2}" y="${height - 8}" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">${escapeHtml(p.label)}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function renderPayoutAccounts(accounts) {
+      const list = document.getElementById('payout-accounts-list');
+      if (!list) return;
+      if (!accounts.length) {
+        list.innerHTML = '<div class="p-3 rounded-xl bg-slate-100 dark:bg-white/5 text-xs text-slate-500">No payout accounts added yet.</div>';
+        return;
+      }
+      list.innerHTML = accounts.map(acc => `
+        <div class="p-2.5 rounded-xl border ${acc.isDefault ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm ${acc.type === 'UPI' ? 'text-emerald-500' : 'text-indigo-500'} notranslate" translate="no">${acc.type === 'UPI' ? 'qr_code_2' : 'account_balance'}</span>
+              <span class="truncate">${escapeHtml(acc.label)}</span>
+            </div>
+            <div class="text-[10px] font-mono text-slate-500">${acc.isDefault ? 'Default Destination' : 'Verified Backup'}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${!acc.isDefault ? `<button type="button" onclick="setDefaultAccount('${escapeHtml(acc.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-500 cursor-pointer">Set Default</button>` : '<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">Primary</span>'}
+            <button type="button" onclick="removeAccount('${escapeHtml(acc.id)}')" class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer" title="Remove">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTransactionsTable(txns) {
+      const tbody = document.getElementById('wallet-transactions-tbody');
+      const empty = document.getElementById('wallet-empty-state');
+      if (!tbody) return;
+      if (!txns.length) {
+        tbody.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+      tbody.innerHTML = txns.map(t => {
+        const isCredit = t.direction === 'CREDIT';
+        const statusTone =
+          t.status === 'SETTLED'
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+            : t.status === 'FAILED'
+              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+        return `
+          <tr onclick="openReceiptModal('${escapeHtml(t.id)}')" class="hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="font-mono font-bold text-slate-900 dark:text-white">${escapeHtml(t.referenceId)}</div>
+              <div class="text-[10px] font-mono text-slate-500">${escapeHtml((t.createdAt || '').slice(0, 16).replace('T', ' '))}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(t.title)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t.subtitle)}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-700 dark:text-slate-200">${escapeHtml(t.customerOrBank)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="font-semibold">${escapeHtml(t.paymentMethod)}</div>
+              ${t.utr ? `<div class="text-[10px] font-mono text-indigo-500">UTR: ${escapeHtml(t.utr)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${statusTone}">${escapeHtml(t.status)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-mono font-bold ${isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${isCredit ? '+' : '-'}${formatInr(t.netInr)}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap no-print" onclick="event.stopPropagation()">
+              <button type="button" onclick="openReceiptModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 whitespace-nowrap cursor-pointer">
+                Receipt
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setTxnTypeFilter(type) {
+      currentTypeFilter = type;
+      document.querySelectorAll('.txn-type-pill').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white');
+      });
+      const active = document.getElementById(`txn-tab-${type}`);
+      if (active) active.classList.add('bg-indigo-600', 'text-white');
+      loadWalletData(false);
+    }
+
+    function handleWalletSearch(val) {
+      currentSearch = (val || '').trim();
+      loadWalletData(true);
+    }
+
+    function exportWallet(format) {
+      const qs = buildQueryParams();
+      window.location.href = `/api/seller/wallet/export?format=${encodeURIComponent(format)}${qs ? `&${qs}` : ''}`;
+      showWalletToast(`Downloading ${format.toUpperCase()} statement...`);
+    }
+
+    function printWalletStatement() {
+      window.print();
+    }
+
+    function openWithdrawModal() {
+      if (!WALLET_STATE) return;
+      document.getElementById('withdraw-modal-avail').textContent = formatInr(WALLET_STATE.balances.availableBalanceInr);
+      const sel = document.getElementById('withdraw-account-select');
+      sel.innerHTML = (WALLET_STATE.payoutAccounts || []).map(a => `<option value="${escapeHtml(a.id)}" ${a.isDefault ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('');
+      document.getElementById('withdraw-amount-input').value = '';
+      document.getElementById('withdraw-notes-input').value = '';
+      document.getElementById('withdraw-modal').classList.remove('hidden');
+    }
+
+    function closeWithdrawModal() {
+      document.getElementById('withdraw-modal').classList.add('hidden');
+    }
+
+    async function submitWithdrawPayout() {
+      const amountInr = Number(document.getElementById('withdraw-amount-input').value || 0);
+      const accountId = document.getElementById('withdraw-account-select').value;
+      const notes = document.getElementById('withdraw-notes-input').value;
+      const btn = document.getElementById('submit-withdraw-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/seller/wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'request_payout',
+            storeId: resolveActiveStoreId(),
+            amountInr,
+            accountId,
+            notes,
+            idempotencyKey: `ui_pay_${resolveActiveStoreId()}_${amountInr}_${Math.floor(Date.now() / 5000)}`
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Payout failed');
+        WALLET_STATE = data;
+        renderWalletDashboard();
+        closeWithdrawModal();
+        showWalletToast(`Payout ${data.payout.referenceId} (${formatInr(data.payout.amountInr)}) submitted!`);
+      } catch (e) {
+        showWalletToast(e.message || 'Withdrawal failed');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openAccountModal() {
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+    function closeAccountModal() {
+      document.getElementById('account-modal').classList.add('hidden');
+    }
+    function toggleAccountTypeFields(type) {
+      document.getElementById('upi-fields').classList.toggle('hidden', type !== 'UPI');
+      document.getElementById('bank-fields').classList.toggle('hidden', type !== 'BANK');
+    }
+
+    async function submitAddAccount() {
+      const type = document.getElementById('account-type-select').value;
+      const payload = {
+        action: 'add_account',
+        storeId: resolveActiveStoreId(),
+        type,
+        upiId: document.getElementById('account-upi-input').value,
+        bankName: document.getElementById('account-bank-input').value,
+        accountNumber: document.getElementById('account-number-input').value,
+        ifsc: document.getElementById('account-ifsc-input').value,
+      };
+      try {
+        const res = await fetch('/api/seller/wallet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Could not save account');
+        WALLET_STATE = data;
+        renderWalletDashboard();
+        closeAccountModal();
+        showWalletToast('Payout destination saved & verified!');
+      } catch (e) {
+        showWalletToast(e.message);
+      }
+    }
+
+    async function setDefaultAccount(accountId) {
+      const res = await fetch('/api/seller/wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_default_account', storeId: resolveActiveStoreId(), accountId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        WALLET_STATE = data;
+        renderWalletDashboard();
+        showWalletToast('Primary payout account updated');
+      }
+    }
+
+    async function removeAccount(accountId) {
+      const res = await fetch('/api/seller/wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_account', storeId: resolveActiveStoreId(), accountId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        WALLET_STATE = data;
+        renderWalletDashboard();
+        showWalletToast('Payout account removed');
+      }
+    }
+
+    async function saveSettlementCadence(cadence) {
+      const res = await fetch('/api/seller/wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_settings', storeId: resolveActiveStoreId(), cadence }),
+      });
+      const data = await res.json();
+      if (data.success) showWalletToast('Settlement cadence updated');
+    }
+
+    function openReceiptModal(txnId) {
+      const txn = (WALLET_STATE?.transactions || []).find(t => t.id === txnId);
+      if (!txn) return;
+      document.getElementById('receipt-title').textContent = `${txn.referenceId} • ${txn.title}`;
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Type</span><strong>${escapeHtml(txn.type)} (${escapeHtml(txn.direction)})</strong></div>
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Status</span><strong>${escapeHtml(txn.status)}</strong></div>
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Party / Bank</span><strong>${escapeHtml(txn.customerOrBank)}</strong></div>
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Method</span><strong>${escapeHtml(txn.paymentMethod)}</strong></div>
+        ${txn.utr ? `<div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>UTR</span><strong>${escapeHtml(txn.utr)}</strong></div>` : ''}
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Gross Amount</span><strong>${formatInr(txn.grossInr)}</strong></div>
+        <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Platform Fee</span><strong>₹0 (0%)</strong></div>
+        <div class="flex justify-between py-2 text-sm font-bold text-emerald-500"><span>Net Amount</span><span>${formatInr(txn.netInr)}</span></div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    function showWalletToast(msg) {
+      const toast = document.getElementById('wallet-toast');
+      document.getElementById('wallet-toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initStoreContext();
+      await loadWalletData(false);
+      startWalletAutoSync();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,916 @@
+
+<!-- Master Modal: merchant-profile-modal -->
+<div id="merchant-profile-modal" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+  <div class="relative w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    
+    <!-- Modal Header (Clean, Modern, No Three Dots, Responsive) -->
+    <div class="flex-shrink-0 px-5 sm:px-7 pt-5 pb-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shrink-0 shadow-sm notranslate" translate="no">
+          <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Merchant Authority Profile</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">BOM-01 Node</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Identity credentials, statutory KYC, settlement banking &amp; security passkeys</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="profile-kyc-badge" class="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hidden sm:flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+          <span>KYC VERIFIED</span>
+        </span>
+        <button onclick="window.closeMerchantProfileModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer" title="Close">
+          <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Body (Flex-1 scrollable with bounded height) -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-4 text-xs">
+      
+      <!-- Section 1: Profile Photo & Identity -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center justify-between">
+          <span>1. Merchant Identity &amp; Avatar</span>
+          <span class="text-emerald-400 font-bold">● Active Store Owner</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <div class="relative shrink-0">
+            <img id="profile-modal-avatar-img" alt="Merchant Avatar" class="w-20 h-20 rounded-2xl border-2 border-emerald-500/60 object-cover shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMbP1LK4X8q4vybo4RUr7mgajjFsUIscUUfHfrFWyXksTjcqNCMyac4mRR4ohR1qUQ61po5XWAhnbjLhiVD3g9BlGMpCDVU7vt2H1tszbF2blEkG1xuS9ovGPqRc1R5qZRFSOlLe94M6wSyhUXCovhz0NANP6mWfl8xefNwrxgPyybszub8cfK-rkUD3NK7_sTbxNB4_MZicXLjkAX7FYLzvtJRqfL0T_247BlsMnsn6vtbldcTOWRlyPA-Qmlte-LNFutemRAVmA">
+            <div id="profile-modal-avatar-initials" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-indigo-600 text-white font-extrabold text-2xl items-center justify-center hidden shadow-md">PS</div>
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-[#0c101e] flex items-center justify-center text-[10px] text-white font-bold notranslate" translate="no">✓</span>
+          </div>
+
+          <div class="space-y-2 text-center sm:text-left flex-1">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <label for="profile-photo-file-input" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-all cursor-pointer flex items-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">photo_camera</span>
+                <span>Change Photo</span>
+              </label>
+              <input type="file" id="profile-photo-file-input" accept="image/*" class="hidden" onchange="window.handleProfilePhotoUpload(event)">
+              <button type="button" onclick="window.handleProfilePhotoRemove()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-all cursor-pointer flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span>
+                <span>Remove Photo</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">Supports JPG, PNG, WebP up to 5MB. Photo updates in real time across the Cockpit.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Merchant Legal Name</label>
+            <input id="profile-merchant-name" type="text" value="Priya Sharma" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Business Entity Type</label>
+            <input id="profile-merchant-business-type" type="text" value="Proprietorship (MSME Registered)" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-medium text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Primary Email (Verified)</label>
+            <input id="profile-merchant-email" type="email" value="priya@artisancrafts.in" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Primary Mobile (WhatsApp Active)</label>
+            <input id="profile-merchant-phone" type="text" value="+91 98223 34455" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Secondary / Emergency Contact</label>
+            <input id="profile-merchant-secondary-phone" type="text" value="+91 98765 43210" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-medium text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Store Operational Status</label>
+            <select id="profile-store-status" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
+              <option value="ACTIVE" selected>ACTIVE (Live &amp; Accepting Orders)</option>
+              <option value="SUSPENDED">SUSPENDED (Temporary Maintenance)</option>
+              <option value="PENDING_KYC">PENDING_KYC (Under Compliance Review)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Store Registration Date & Longevity / Age -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">2. Store Lifecycle, Registration &amp; Longevity</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Store Registration Date</div>
+            <div id="profile-store-reg-date" class="text-xs font-bold font-mono text-white mt-0.5">14 October 2021</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Store Age / Longevity</div>
+            <div id="profile-store-age" class="text-xs font-bold font-mono text-emerald-400 mt-0.5 leading-snug">5 Years, 0 Months</div>
+            <div id="profile-store-age-sub" class="text-[10px] font-mono text-emerald-400/80 truncate">Established Sovereign Merchant</div>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Store ID &amp; Public Slug</div>
+            <div class="text-xs font-bold font-mono text-indigo-400 mt-0.5 truncate">store_artisan_01</div>
+            <div class="text-[10px] font-mono text-slate-400 truncate">/store/artisancrafts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Statutory Credentials (GST, PAN, Aadhaar) -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center justify-between">
+          <span>3. Statutory Identity &amp; Tax Credentials</span>
+          <span class="text-emerald-400 font-bold">● Government Registry Verified</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-300">GSTIN</label>
+              <span class="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">CBIC Valid</span>
+            </div>
+            <input id="profile-gstin" type="text" value="08AAACP1234F1Z8" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-300">PAN</label>
+              <span class="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">NSDL Valid</span>
+            </div>
+            <input id="profile-pan" type="text" value="AAACP1234F" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-300">Aadhaar (UIDAI)</label>
+              <span class="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">OTP Verified</span>
+            </div>
+            <input id="profile-aadhaar" type="text" value="XXXX-XXXX-4812" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Settlement Banking & Penny Drop Details -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center justify-between">
+          <span>4. Settlement Banking &amp; Payout Rails</span>
+          <span class="text-emerald-400 font-bold font-mono">Penny Drop: Verified ✓</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Bank Name</label>
+            <input id="profile-bank-name" type="text" value="HDFC Bank Ltd." class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Account Number</label>
+            <input id="profile-bank-account" type="text" value="•••• •••• •••• 9104" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">IFSC Code</label>
+            <input id="profile-bank-ifsc" type="text" value="HDFC0001248" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Account Holder Legal Name</label>
+            <input id="profile-bank-holder" type="text" value="Priya Sharma Enterprises Pvt Ltd" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Password & Passkey Security -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">5. Password &amp; WebAuthn Passkeys</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">New Password</label>
+            <input id="profile-new-password" type="password" placeholder="Enter new master password" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Confirm New Password</label>
+            <input id="profile-confirm-password" type="password" placeholder="Confirm new password" class="w-full px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-mono focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="window.updateMerchantPassword()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer">
+            Update Password
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Modal Pinned Footer Actions (Never scrolls off screen) -->
+    <div class="flex-shrink-0 px-5 sm:px-7 py-3.5 bg-slate-50/80 dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Statutory verification backed by GSTN &amp; NSDL APIs</span>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button type="button" onclick="window.closeMerchantProfileModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 transition-all cursor-pointer flex-1 sm:flex-none">
+          Cancel
+        </button>
+        <button type="button" onclick="window.saveMerchantProfileSilently()" id="profile-save-btn" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer flex-1 sm:flex-none flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">save</span>
+          <span>Save &amp; Update Credentials</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Master Modal: typography-studio-modal -->
+<div id="typography-studio-modal" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+  <div class="relative w-full max-w-2xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-indigo-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    
+    <!-- Modal Header -->
+    <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-500 shrink-0 shadow-sm notranslate" translate="no">
+          <span class="material-symbols-outlined text-2xl">format_size</span>
+        </div>
+        <div class="min-w-0">
+          <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Typography &amp; Interface Scaling Studio</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Calibrated font families, responsive scaling &amp; real-time cloud synchronization</p>
+        </div>
+      </div>
+      <button onclick="window.closeTypographyStudioModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer" title="Close">
+        <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+      </button>
+    </div>
+
+    <!-- Tab Selector -->
+    <div class="flex-shrink-0 px-6 pt-3 pb-0 bg-slate-50/40 dark:bg-black/10 border-b border-slate-200/60 dark:border-white/5 flex gap-4 text-xs font-bold">
+      <button id="typo-tab-btn-style" onclick="window.switchTypoTab('style')" class="pb-2.5 border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">font_download</span>
+        <span>Font Style</span>
+      </button>
+      <button id="typo-tab-btn-size" onclick="window.switchTypoTab('size')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">format_size</span>
+        <span>Interface Scaling</span>
+      </button>
+    </div>
+
+    <!-- Modal Body (Visible Scrollbar) -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6 text-xs modal-scrollable">
+      
+      <!-- TAB 1: FONT STYLE CHOICES -->
+      <div id="typo-tab-content-style" class="space-y-4">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Select Font Family</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          
+          <!-- Jakarta -->
+          <div onclick="window.selectFontFamily('plus-jakarta')" id="font-card-plus-jakarta" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 dark:text-white text-sm" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">Clean Sans</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+              Modern, clean, and balanced sans-serif optimized for Bharat D2C commerce dashboards.
+            </p>
+          </div>
+
+          <!-- Space Grotesk -->
+          <div onclick="window.selectFontFamily('space-grotesk')" id="font-card-space-grotesk" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 dark:text-white text-sm" style="font-family: 'Space Grotesk', sans-serif;">Space Grotesk</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-500 font-bold">Neo-Tech</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" style="font-family: 'Space Grotesk', sans-serif;">
+              Technical, high-contrast grotesque designed for algorithmic command centers.
+            </p>
+          </div>
+
+          <!-- JetBrains Mono -->
+          <div onclick="window.selectFontFamily('jetbrains-mono')" id="font-card-jetbrains-mono" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 dark:text-white text-sm" style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-500 font-bold">Developer</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed font-mono" style="font-family: 'JetBrains Mono', monospace;">
+              Monospaced clarity engineered for terminal telemetry, IRN hashes, and AWBs.
+            </p>
+          </div>
+
+          <!-- Outfit -->
+          <div onclick="window.selectFontFamily('outfit')" id="font-card-outfit" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 dark:text-white text-sm" style="font-family: 'Outfit', sans-serif;">Outfit</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-500 font-bold">Geometric</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" style="font-family: 'Outfit', sans-serif;">
+              Geometric elegance inspired by modern luxury storefronts and brand typography.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 2: INTERFACE SCALING CHOICES -->
+      <div id="typo-tab-content-size" class="space-y-4 hidden">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Select Interface &amp; Component Scale</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          
+          <!-- Compact -->
+          <div onclick="window.selectFontSize('compact')" id="size-card-compact" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-center space-y-1.5">
+            <div class="font-bold text-slate-900 dark:text-white text-sm">Compact</div>
+            <div class="text-[11px] font-mono text-indigo-500 font-bold">90% • 13px base</div>
+            <p class="text-[10px] text-slate-500">Maximum data density for high-volume order dispatches.</p>
+          </div>
+
+          <!-- Standard -->
+          <div onclick="window.selectFontSize('standard')" id="size-card-standard" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-center space-y-1.5">
+            <div class="font-bold text-slate-900 dark:text-white text-sm">Standard</div>
+            <div class="text-[11px] font-mono text-emerald-500 font-bold">100% • 14px base</div>
+            <p class="text-[10px] text-slate-500">Factory recommended balance for all desktop displays.</p>
+          </div>
+
+          <!-- Comfortable -->
+          <div onclick="window.selectFontSize('comfortable')" id="size-card-comfortable" class="p-4 rounded-2xl border-2 cursor-pointer transition-all hover:scale-[1.01] bg-slate-50/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-center space-y-1.5">
+            <div class="font-bold text-slate-900 dark:text-white text-sm">Comfortable</div>
+            <div class="text-[11px] font-mono text-amber-500 font-bold">110% • 15.5px base</div>
+            <p class="text-[10px] text-slate-500">Enhanced legibility with generous typography breathing room.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Live Interactive Preview Box -->
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-2">
+        <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Live Typography Preview</div>
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-base text-slate-900 dark:text-white">ArtisanCrafts by Priya</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">₹7,161,250 GMV</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+          Real-time telemetry synchronized across Shiprocket logistics, Razorpay/UPI gateway &amp; 12 autonomous AI agents.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Pinned Footer -->
+    <div class="flex-shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+        Preferences persist to cloud database &amp; localStorage
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.closeTypographyStudioModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">Close</button>
+        <button type="button" onclick="window.saveTypographyStudioPreferences()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">cloud_done</span>
+          <span>Apply &amp; Persist</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Master Modal: seasonal-festival-modal -->
+<div id="seasonal-festival-modal" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+  <div class="relative w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-amber-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    
+    <!-- Modal Header -->
+    <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 shadow-sm notranslate" translate="no">
+          <span class="text-2xl">🪔</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Seasonal &amp; Festival Intelligence Console</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">Live AI Telemetry</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Regional weather, courier dispatch SLAs, holiday calendar &amp; sales velocity</p>
+        </div>
+      </div>
+      <button onclick="window.closeSeasonalFestivalModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer" title="Close">
+        <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+      </button>
+    </div>
+
+    <!-- Tab Selector -->
+    <div class="flex-shrink-0 px-6 pt-3 pb-0 bg-slate-50/40 dark:bg-black/10 border-b border-slate-200/60 dark:border-white/5 flex gap-4 text-xs font-bold">
+      <button id="fest-tab-btn-seasonal" onclick="window.switchSeasonalFestivalTab('seasonal')" class="pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">routine</span>
+        <span>Seasonal Climate &amp; Logistics</span>
+      </button>
+      <button id="fest-tab-btn-festival" onclick="window.switchSeasonalFestivalTab('festival')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="text-sm notranslate" translate="no">🪔</span>
+        <span>Festival Commerce Surge</span>
+      </button>
+    </div>
+
+    <!-- Modal Body (Visible Scrollbar) -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6 text-xs modal-scrollable">
+      
+      <!-- TAB 1: SEASONAL CLIMATE & LOGISTICS -->
+      <div id="fest-tab-content-seasonal" class="space-y-4">
+        
+        <!-- Live Weather Card -->
+        <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-500 flex items-center justify-center text-2xl font-bold notranslate" translate="no">
+              <span class="material-symbols-outlined text-2xl">wb_sunny</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="seasonal-modal-temp" class="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white">24.5°C</span>
+                <span id="seasonal-modal-weather" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">Pleasant Autumn Skies</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                📍 <strong>Darbhanga, Bihar (26.13°N, 85.89°E • GPS Node)</strong> • Wind: <span id="seasonal-modal-wind">8.4 km/h</span>
+              </p>
+            </div>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-cyan-500/20 text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400">
+            Logistics: 100% Transit Health
+          </div>
+        </div>
+
+        <!-- Logistics Advisory -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-500">local_shipping</span> Air &amp; Surface Corridors</span>
+              <span class="text-emerald-500 font-mono text-[10px]">Optimal</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Delhivery, BlueDart Air, and Shadowfax road links between Bihar and Delhi NCR / Mumbai are operating without weather delay.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-500">inventory_2</span> Seasonal Stock Advisory</span>
+              <span class="text-amber-500 font-mono text-[10px]">High Velocity</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Accelerate fulfillment of festive artisan crafts, pure brass diyas, and handcrafted textiles ahead of festive couriers cutoff.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: FESTIVAL COMMERCE SURGE -->
+      <div id="fest-tab-content-festival" class="space-y-4 hidden">
+        
+        <!-- Active Festival Banner -->
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/35 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40">
+              CURRENT NATIONAL SURGE
+            </span>
+            <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">4.8x Surge Multiplier</span>
+          </div>
+          <h4 class="font-display font-black text-base text-slate-900 dark:text-white">Diwali &amp; Chhath Puja Mahotsav</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Darbhanga and Bihar region represent the primary commercial epicenter for traditional puja samagri, handloom sarees, and festive decor.
+          </p>
+        </div>
+
+        <!-- Upcoming Festive Calendar Table -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Upcoming Holiday &amp; Surge Milestones</div>
+          <div class="space-y-2">
+            
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🪔</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Chhath Puja (Sandhya &amp; Usha Arghya)</strong>
+                  <span class="text-[10px] text-slate-500">06 - 07 Nov 2026 • Bihar, UP &amp; National Purvanchal Hubs</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Massive Surge</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">✨</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Kartik Purnima &amp; Dev Deepawali</strong>
+                  <span class="text-[10px] text-slate-500">15 Nov 2026 • Pan-India Heritage Gifting</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-500">High Velocity</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🎄</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Christmas &amp; Year-End Mega Drop</strong>
+                  <span class="text-[10px] text-slate-500">25 Dec 2026 • Global &amp; Domestic D2C Clearance</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-500">Cross-Border</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Pinned Footer -->
+    <div class="flex-shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Free API feeds: Open-Meteo &amp; Nager.Date</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.closeSeasonalFestivalModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">Close</button>
+        <button type="button" onclick="window.toggleSeasonalBannerPreference()" id="seasonal-banner-pref-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">visibility</span>
+          <span>Toggle Top Banner</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Master Modal: region-modal -->
+<div id="region-modal" class="fixed inset-0 z-[100001] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 transition-all duration-200">
+  <div class="w-full max-w-md rounded-3xl bg-[#0c101e] border-2 border-emerald-500/40 p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+    <div class="flex items-center justify-between pb-3 border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-emerald-400 notranslate" translate="no">payments</span>
+        <h3 class="font-display font-bold text-white text-base">Select Settlement Currency</h3>
+      </div>
+      <button onclick="window.closeRegionModal()" class="p-1 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+      </button>
+    </div>
+    <p class="text-xs text-slate-400">All GMV, orders, product sales, and payout figures adapt dynamically to your chosen currency.</p>
+    
+    <div class="space-y-2">
+      <button onclick="window.applyRegion('IN', '₹', 'INR', '🇮🇳', 'India (Bharat)', 1)" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 flex items-center justify-between text-left text-xs transition-all cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl notranslate" translate="no">🇮🇳</span>
+          <div>
+            <strong class="block text-white font-bold">India (Bharat)</strong>
+            <span class="text-[11px] text-slate-400 font-mono">Indian Rupee (₹ INR) • Default Sovereign</span>
+          </div>
+        </div>
+        <span class="text-emerald-400 font-mono font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">Active Base</span>
+      </button>
+
+      <button onclick="window.applyRegion('US', '$', 'USD', '🇺🇸', 'United States', 0.012)" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 flex items-center justify-between text-left text-xs transition-all cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl notranslate" translate="no">🇺🇸</span>
+          <div>
+            <strong class="block text-white font-bold">United States</strong>
+            <span class="text-[11px] text-slate-400 font-mono">US Dollar ($ USD) • Global Benchmark</span>
+          </div>
+        </div>
+        <span class="text-indigo-400 font-mono text-[11px]">Rate: ~₹83.3</span>
+      </button>
+
+      <button onclick="window.applyRegion('EU', '€', 'EUR', '🇪🇺', 'European Union', 0.011)" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 flex items-center justify-between text-left text-xs transition-all cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl notranslate" translate="no">🇪🇺</span>
+          <div>
+            <strong class="block text-white font-bold">European Union</strong>
+            <span class="text-[11px] text-slate-400 font-mono">Euro (€ EUR) • SEPA Compliant</span>
+          </div>
+        </div>
+        <span class="text-indigo-400 font-mono text-[11px]">Rate: ~₹90.9</span>
+      </button>
+
+      <button onclick="window.applyRegion('GB', '£', 'GBP', '🇬🇧', 'United Kingdom', 0.0095)" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 flex items-center justify-between text-left text-xs transition-all cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl notranslate" translate="no">🇬🇧</span>
+          <div>
+            <strong class="block text-white font-bold">United Kingdom</strong>
+            <span class="text-[11px] text-slate-400 font-mono">British Pound (£ GBP) • BACS</span>
+          </div>
+        </div>
+        <span class="text-indigo-400 font-mono text-[11px]">Rate: ~₹105.2</span>
+      </button>
+
+      <button onclick="window.applyRegion('AE', 'د.إ', 'AED', '🇦🇪', 'United Arab Emirates', 0.044)" class="w-full p-3 rounded-xl bg-white/5 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 flex items-center justify-between text-left text-xs transition-all cursor-pointer">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl notranslate" translate="no">🇦🇪</span>
+          <div>
+            <strong class="block text-white font-bold">United Arab Emirates</strong>
+            <span class="text-[11px] text-slate-400 font-mono">Dirham (د.إ AED) • GCC Trade</span>
+          </div>
+        </div>
+        <span class="text-indigo-400 font-mono text-[11px]">Rate: ~₹22.7</span>
+      </button>
+    </div>
+
+    <div class="pt-2 border-t border-white/10 flex justify-end">
+      <button onclick="window.closeRegionModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-300 transition-all cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Master Modal: network-diagnostics-modal -->
+<div id="network-diagnostics-modal" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+    <div class="relative w-full max-w-2xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header (Clean, Modern, No Three Dots) -->
+      <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no">cell_tower</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Network Telemetry &amp; Signal Diagnostics</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Live browser connection metrics, packet latency &amp; gateway telemetry</p>
+          </div>
+        </div>
+        <button onclick="window.closeNetworkDiagnosticsModal()" aria-label="Close Diagnostics Modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable, Custom Scroll) -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scroll">
+        
+        <!-- Live Connection Status Card -->
+        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/40 to-white dark:from-emerald-950/30 dark:via-[#131926] dark:to-[#0c101e] border-2 border-emerald-400 dark:border-emerald-500/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span class="text-xs uppercase font-mono font-bold tracking-wider text-emerald-800 dark:text-emerald-400">Live Active Connection</span>
+            </div>
+            <div id="net-diag-type-val" class="text-2xl font-black font-display text-slate-900 dark:text-white">5G SA-Band (Low Latency)</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-medium" id="net-diag-status-val">Verified Connected • OMS Gateway 200 OK</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-end gap-1.5 h-8 px-2.5 py-1.5 rounded-xl bg-white dark:bg-black/30 border border-emerald-500/30 shadow-inner">
+              <span class="w-2 h-3 rounded-xs bg-emerald-500"></span>
+              <span class="w-2 h-4.5 rounded-xs bg-emerald-500"></span>
+              <span class="w-2 h-6 rounded-xs bg-emerald-500"></span>
+              <span class="w-2 h-7.5 rounded-xs bg-emerald-500 animate-pulse"></span>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase font-mono text-slate-500 dark:text-slate-400 font-bold">Signal Quality</div>
+              <div id="net-diag-quality-val" class="text-sm font-black font-mono text-emerald-700 dark:text-emerald-400">99.8% (Optimal)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Diagnostic Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 shadow-xs">
+            <span class="text-[10px] uppercase font-mono text-slate-500 dark:text-slate-400 font-bold block">Latency (RTT)</span>
+            <div id="net-diag-ping-val" class="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">14 ms</div>
+            <span class="text-[10px] text-slate-500 font-mono">OMS Probed</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 shadow-xs">
+            <span class="text-[10px] uppercase font-mono text-slate-500 dark:text-slate-400 font-bold block">Estimated Speed</span>
+            <div id="net-diag-downlink-val" class="text-xl font-black font-mono text-indigo-600 dark:text-indigo-400 mt-1">100 Mbps</div>
+            <span class="text-[10px] text-slate-500 font-mono">Downlink</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 shadow-xs">
+            <span class="text-[10px] uppercase font-mono text-slate-500 dark:text-slate-400 font-bold block">Round-Trip Time</span>
+            <div id="net-diag-rtt-val" class="text-xl font-black font-mono text-cyan-600 dark:text-cyan-400 mt-1">20 ms</div>
+            <span class="text-[10px] text-slate-500 font-mono">Browser RTT</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 shadow-xs">
+            <span class="text-[10px] uppercase font-mono text-slate-500 dark:text-slate-400 font-bold block">Packet Drops</span>
+            <div class="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">0.0%</div>
+            <span class="text-[10px] text-slate-500 font-mono">Zero Loss</span>
+          </div>
+        </div>
+
+        <!-- Detailed Telemetry Specs -->
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] p-4 space-y-2.5 text-xs font-mono">
+          <div class="flex items-center justify-between py-1 border-b border-slate-200 dark:border-white/5">
+            <span class="text-slate-500 dark:text-slate-400">OMS Gateway Protocol:</span>
+            <strong class="text-slate-900 dark:text-white">HTTP/2 + TLS 1.3 End-to-End</strong>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-200 dark:border-white/5">
+            <span class="text-slate-500 dark:text-slate-400">Telemetry API Engine:</span>
+            <strong class="text-emerald-700 dark:text-emerald-400">W3C Network Information API + Active Probe</strong>
+          </div>
+          <div class="flex items-center justify-between py-1 border-b border-slate-200 dark:border-white/5">
+            <span class="text-slate-500 dark:text-slate-400">Supported Network Bands:</span>
+            <strong class="text-slate-900 dark:text-white">Wi-Fi 6, 5G SA/NSA, 4G LTE, 3G HSPA+, 2G EDGE</strong>
+          </div>
+          <div class="flex items-center justify-between py-1">
+            <span class="text-slate-500 dark:text-slate-400">Sovereign Edge Node:</span>
+            <strong class="text-slate-900 dark:text-white">BOM-01 (Mumbai Edge PoP)</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer Action -->
+      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Auto-monitoring every 15s</span>
+        <button id="net-diag-reprobe-btn" type="button" onclick="window.probeNetworkDiagnostics(true)" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">speed</span>
+          <span>Run Real-Time Ping &amp; Speed Re-Probe</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+<!-- Master Modal: seller-notifications-popover -->
+<div id="seller-notifications-popover" class="hidden absolute top-full right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#0c101d] rounded-2xl border-2 border-slate-200 dark:border-white/10 shadow-2xl p-4 space-y-3 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-900 dark:text-white">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-mono">Operations Feed</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30">3 New</span>
+              </div>
+              <div class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/5 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                      <span class="material-symbols-outlined text-xs notranslate" translate="no">check_circle</span>
+                      COD Order Verified
+                    </span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">2m ago</span>
+                  </div>
+                  <p class="text-xs text-slate-700 dark:text-slate-300">Aarav Deshmukh confirmed ₹1,299 Brass Diya order via WhatsApp OTP.</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs">
+                <button onclick="document.getElementById('notif-badge').style.display='none';" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mark all read</button>
+                <button onclick="window.toggleNotificationsPopover()" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">Dismiss</button>
+              </div>
+            </div>
+
+<!-- Master Modal: membership-renew-modal -->
+<div id="membership-renew-modal" style="display: none;" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+    <div class="relative w-full max-w-lg bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no">autorenew</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Renew Sovereign Plan</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Extend your active subscription &amp; maintain zero-brokerage SLA</p>
+          </div>
+        </div>
+        <button onclick="window.closeRenewModal()" aria-label="Close Renew Modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 text-xs font-mono">
+        <div class="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 dark:text-slate-300">Active Plan:</span>
+            <strong class="text-emerald-800 dark:text-emerald-400 text-sm font-bold" id="renew-modal-plan-name">Sovereign Enterprise</strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 dark:text-slate-300">Current Expiry:</span>
+            <strong class="text-slate-900 dark:text-white" id="renew-modal-current-exp">31 Oct 2027</strong>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-emerald-500/20">
+            <span class="text-slate-600 dark:text-slate-300">New Extended Expiry:</span>
+            <strong class="text-indigo-600 dark:text-indigo-400 font-bold" id="renew-modal-new-exp">31 Oct 2028 (+1 Year)</strong>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Renewal Amount &amp; Payment Escrow</label>
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] flex items-center justify-between">
+            <div>
+              <div class="text-lg font-black text-slate-900 dark:text-white">₹29,999 <span class="text-xs font-normal text-slate-500 font-mono">/ 1 Year</span></div>
+              <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Diwali 0% Fee Privilege Locked ✓</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold text-[11px]">Instant UPI / Escrow</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-indigo-500 notranslate" translate="no">verified_user</span>
+            <span class="text-slate-700 dark:text-slate-300 font-medium">Auto-renew next billing cycle</span>
+          </div>
+          <input type="checkbox" id="renew-modal-autorenew-cb" checked class="w-4 h-4 accent-emerald-500 cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-end gap-3">
+        <button type="button" onclick="window.closeRenewModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
+        <button id="renew-modal-confirm-btn" type="button" onclick="window.handleMembershipRenew()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">check_circle</span>
+          <span>Confirm &amp; Extend 1-Year</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+<!-- Master Modal: membership-upgrade-modal -->
+<div id="membership-upgrade-modal" style="display: none;" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+    <div class="relative w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-indigo-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no">upgrade</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Upgrade Store Membership Tier</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Select an autonomous enterprise tier to scale products, agents &amp; zero brokerage</p>
+          </div>
+        </div>
+        <button onclick="window.closeUpgradeModal()" aria-label="Close Upgrade Modal" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (4 Tier Cards) -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          
+          <!-- Plan 1: Starter -->
+          <div id="upgrade-card-starter" onclick="window.selectUpgradePlan('starter')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <div>
+                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Starter Commerce</strong>
+                <span class="text-[10px] font-mono text-slate-500">Early Stage Sellers</span>
+              </div>
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">₹999 / mo</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
+              <div>• 2 AI Autonomous Agents</div>
+              <div>• 3.5% Gateway Platform Fee</div>
+              <div>• 50 SKU Catalog Limit</div>
+            </div>
+          </div>
+
+          <!-- Plan 2: Growth -->
+          <div id="upgrade-card-growth" onclick="window.selectUpgradePlan('growth')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <div>
+                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Growth D2C</strong>
+                <span class="text-[10px] font-mono text-slate-500">Scaling Indian Brands</span>
+              </div>
+              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">₹2,499 / mo</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
+              <div>• 4 AI Autonomous Agents</div>
+              <div>• 2.5% Gateway Platform Fee</div>
+              <div>• 200 SKU Catalog Limit</div>
+            </div>
+          </div>
+
+          <!-- Plan 3: Bharat Pro -->
+          <div id="upgrade-card-bharat_pro" onclick="window.selectUpgradePlan('bharat_pro')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+            <div class="flex items-center justify-between">
+              <div>
+                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Bharat Pro</strong>
+                <span class="text-[10px] font-mono text-slate-500">Vernacular High-Volume</span>
+              </div>
+              <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">₹9,999 / yr</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
+              <div>• 8 AI Autonomous Agents (+Logistics)</div>
+              <div>• 1.5% Gateway Platform Fee</div>
+              <div>• 1,000 SKU Catalog Limit</div>
+              <div>• ONDC Protocol Ready</div>
+            </div>
+          </div>
+
+          <!-- Plan 4: Sovereign Enterprise (Selected by Default) -->
+          <div id="upgrade-card-sovereign_enterprise" onclick="window.selectUpgradePlan('sovereign_enterprise')" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">👑</span>
+                <div>
+                  <strong class="text-sm font-bold text-slate-900 dark:text-white block">Sovereign Enterprise</strong>
+                  <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Current Plan • Full Swarms</span>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-black text-emerald-700 dark:text-emerald-400">₹29,999 / yr</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
+              <div>• 12/12 Full Autonomous Swarms</div>
+              <div>• <strong>0.0% Zero Platform Brokerage</strong></div>
+              <div>• <strong>Unlimited Catalogs &amp; SKUs</strong></div>
+              <div>• Dedicated 24/7 Account Concierge</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Plan changes take effect immediately</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.closeUpgradeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
+          <button id="upgrade-modal-apply-btn" type="button" onclick="window.handleMembershipUpgrade()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+            <span>Apply Selected Tier</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>

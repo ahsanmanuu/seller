@@ -1,0 +1,16 @@
+# Automatic HTTPS for SellerHub on VPS
+# Replace 'sellerhub.in' with your real domain or VPS public IP
+
+sellerhub.in, *.sellerhub.in {
+    reverse_proxy app:3000
+
+    encode gzip zstd
+
+    # Security headers
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+}
+

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="refresh" content="0; url=/store"/>
+  <title>Redirecting to Published Storefront...</title>
+  <script>
+    (function() {
+      var storeId = localStorage.getItem('sellerhub_active_store_id') || 'dtech-cart';
+      window.location.replace('/published/' + storeId + '/index.html');
+    })();
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 flex items-center justify-center min-h-screen font-sans">
+  <div class="text-center p-8 space-y-4">
+    <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+    <h1 class="text-xl font-bold">Redirecting to Published Storefront...</h1>
+    <p class="text-sm text-slate-400">Loading your latest published sovereign storefront.</p>
+    <a href="/store" class="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition">Click here if not redirected</a>
+  </div>
+</body>
+</html>

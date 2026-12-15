@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
+import { ordersService } from '@/lib/data/orders';
+import { buildInvoice, resolveStoreNameMap, storeNameFor } from '@/lib/data/invoice-service';
+
+export const dynamic = 'force-dynamic';
+
+// GET /api/buyer/orders/invoice?orderId=&email= (Bearer optional)
+// Auto-generated invoice for the buyer's own order (seller/admin mapped
+// via the same builder on their surfaces).
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    let email = String(searchParams.get('email') || '').trim().toLowerCase();
+    const authHeader = request.headers.get('authorization') || '';
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    if (bearer) {
+      const verified = verifyBuyerToken(bearer);
+      if (verified?.email) email = verified.email.toLowerCase();
+    }
+    const ref = String(searchParams.get('orderId') || searchParams.get('order') || '').trim();
+    if (!email || !ref) {
+      return NextResponse.json({ success: false, error: 'Email and orderId are required' }, { status: 400 });
+    }
+    const orders = (await ordersService.list().catch(() => [] as any[])) as any[];
+    const order = orders.find(
+      (o) => (o.id === ref || o.orderNumber === ref) && String(o.email || '').trim().toLowerCase() === email
+    );
+    if (!order) return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
+    const names = await resolveStoreNameMap();
+    return NextResponse.json(
+      { success: true, invoice: buildInvoice(order, storeNameFor(names, order)) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err?.message || 'Failed to generate invoice' }, { status: 500 });
+  }
+}

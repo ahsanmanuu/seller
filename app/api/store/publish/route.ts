@@ -1,0 +1,124 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { publishStorefront } from '@/lib/generator/publish';
+import { blueprintStorage } from '@/lib/data/blueprint-storage';
+import { prisma } from '@/lib/prisma';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+
+export async function POST(request: NextRequest) {
+  try {
+    let body: any = {};
+    try {
+      body = await request.json();
+    } catch { }
+
+    let blueprint = body.blueprint;
+    const explicitQuery = request.nextUrl?.searchParams?.get('storeId') || request.nextUrl?.searchParams?.get('store');
+    const explicitStoreId = extractStoreIdFromRequest(request, body);
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+
+    // Prevent stale/default 'artisancrafts' body payloads from overriding a signed seller session
+    // unless the caller explicitly passed ?store=artisancrafts in the URL or is authenticated as artisancrafts.
+    const rawStoreId =
+      explicitQuery && explicitQuery.trim()
+        ? explicitQuery.trim()
+        : explicitStoreId &&
+            (!isTenantMatch(explicitStoreId, 'artisancrafts') || !cookieStoreId || isTenantMatch(cookieStoreId, 'artisancrafts'))
+          ? explicitStoreId
+          : cookieStoreId ||
+            (blueprint?.store?.slug && blueprint.store.slug !== 'artisancrafts' ? blueprint.store.slug : undefined) ||
+            blueprint?.store?.id ||
+            blueprint?.store?.slug;
+
+    const requestedStoreId = rawStoreId
+      ? normalizeTenantStoreId(rawStoreId, 'artisancrafts')
+      : 'artisancrafts';
+
+    // If blueprint was not explicitly supplied, load latest saved from storage
+    if (!blueprint) {
+      const loadRes = await blueprintStorage.load({ storeId: requestedStoreId });
+      if (loadRes.success && loadRes.data) {
+        blueprint = loadRes.data.blueprint;
+      }
+    }
+
+    if (!blueprint) {
+      return NextResponse.json(
+        { success: false, error: 'No blueprint available to publish.' },
+        { status: 400 }
+      );
+    }
+
+    // Resolve canonical store slug strictly for requestedStoreId so stale/foreign blueprint.store.slug
+    // from another tenant or copied template can NEVER hijack the publish destination or returned URL.
+    let canonicalSlug = requestedStoreId;
+    let canonicalDbId: string | undefined;
+    try {
+      const dbStore = await prisma.store.findFirst({
+        where: {
+          OR: [{ id: requestedStoreId }, { slug: requestedStoreId }],
+        },
+        select: { id: true, slug: true },
+      });
+      if (dbStore) {
+        canonicalDbId = dbStore.id;
+        canonicalSlug = normalizeTenantStoreId(dbStore.slug || dbStore.id, requestedStoreId);
+      } else {
+        const bpSlug = blueprint?.store?.slug ? normalizeTenantStoreId(blueprint.store.slug) : '';
+        if (bpSlug && (!rawStoreId || isTenantMatch(bpSlug, requestedStoreId))) {
+          canonicalSlug = bpSlug;
+        }
+      }
+    } catch { }
+
+    if (blueprint?.store && canonicalSlug) {
+      blueprint = {
+        ...blueprint,
+        store: {
+          ...blueprint.store,
+          ...(canonicalDbId && (!blueprint.store.id || !isTenantMatch(blueprint.store.id, canonicalSlug))
+            ? { id: canonicalDbId }
+            : {}),
+          slug: canonicalSlug,
+        },
+      };
+    }
+
+    const result = await publishStorefront({
+      blueprint,
+      storeId: canonicalSlug,
+    });
+
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: result.error,
+          validationErrors: result.validationErrors,
+        },
+        { status: 400 }
+      );
+    }
+
+    const finalSlug = result.storeId || canonicalSlug;
+    return NextResponse.json({
+      success: true,
+      data: {
+        storeId: finalSlug,
+        storeSlug: finalSlug,
+        storeName: result.storeName,
+        url: result.url || `http://localhost:4100/${finalSlug}`,
+        localStoreUrl: `/published/${finalSlug}/index.html`,
+        port: result.port,
+        pagesGenerated: result.pagesGenerated,
+        publishedAt: result.publishedAt,
+      },
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message || 'Fatal error during storefront publication.' },
+      { status: 500 }
+    );
+  }
+}
+

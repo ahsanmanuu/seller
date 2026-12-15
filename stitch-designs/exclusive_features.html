@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Exclusive Platform Features — SellerHub Autonomous Commerce</title>
+  
+  <!-- Modern Typographic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #F1F5F9;
+      --text-heading: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border-card: rgba(0, 0, 0, 0.10);
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --gradient-title: linear-gradient(135deg, #4338CA 0%, #6D28D9 50%, #BE185D 100%);
+    }
+
+    html.dark {
+      --bg-page: #090D16;
+      --bg-surface: #121624;
+      --bg-surface-elevated: #1A2035;
+      --text-heading: #FFFFFF;
+      --text-body: #E2E8F0;
+      --text-muted: #94A3B8;
+      --border-card: rgba(255, 255, 255, 0.12);
+      --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(99, 102, 241, 0.15);
+      --gradient-title: linear-gradient(135deg, #C7D2FE 0%, #E9D5FF 50%, #FBCFE8 100%);
+    }
+
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        scroll-behavior: smooth;
+        background-color: var(--bg-page);
+        color: var(--text-body);
+        overflow-x: clip;
+      }
+      body {
+        overflow-y: visible;
+      }
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: #262a34; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #353943; }
+
+    .glass-card {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-body) !important;
+      border: 1px solid var(--border-card) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    .header-capsule {
+      background-color: var(--bg-surface) !important;
+      border: 1px solid var(--border-card) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    .theme-heading { color: var(--text-heading) !important; }
+    .theme-body { color: var(--text-body) !important; }
+    .theme-muted { color: var(--text-muted) !important; }
+    .theme-gradient-text {
+      background: var(--gradient-title);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.42; transform: scale(1.06); }
+    }
+    .animate-glow-pulse { animation: pulseGlow 10s ease-in-out infinite; }
+  </style>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Sora"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Platform Theme & Google Bar Suppression System -->
+  <link rel="stylesheet" href="/static/platform_theme.css">
+  <script src="/static/platform_theme.js"></script>
+</head>
+
+<body class="theme-bg-page theme-body font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative overflow-x-clip min-h-screen">
+
+  <!-- Ambient Glow Backgrounds -->
+  <div id="glow-sphere-1" class="fixed -top-32 -left-32 w-[650px] h-[650px] rounded-full bg-gradient-to-tr from-indigo-600/30 to-purple-600/20 blur-[150px] pointer-events-none -z-10 animate-glow-pulse"></div>
+  <div id="glow-sphere-2" class="fixed top-1/2 -right-40 w-[600px] h-[600px] rounded-full bg-gradient-to-bl from-purple-600/25 to-pink-600/20 blur-[160px] pointer-events-none -z-10 animate-glow-pulse" style="animation-delay: -5s;"></div>
+
+  <!-- MASTER PARENT STICKY HEADER -->
+  <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-5 py-2.5 transition-all duration-300">
+    <div class="max-w-[1440px] mx-auto relative">
+      <div class="master-header-capsule relative flex items-center justify-between h-auto 2xl:h-16 px-3 sm:px-4 rounded-2xl backdrop-blur-2xl flex-wrap 2xl:flex-nowrap gap-2 xl:gap-3">
+        
+        <!-- Left: Brand Logo -->
+        <div class="flex items-center gap-3.5 shrink-0">
+          <a href="/" class="flex items-center gap-2.5 group">
+            <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+            <span class="inline-block font-display text-lg sm:text-xl font-bold theme-heading tracking-tight">SellerHub</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
+          </a>
+        </div>
+
+        <!-- Center: Complete Vendora Platform Navigation Links -->
+        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-full 2xl:w-auto">
+          <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
+            <span>Home</span>
+          </a>
+          <a href="/features" class="px-2 xl:px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 rounded-lg shadow-sm flex items-center gap-1.5 whitespace-nowrap" title="Exclusive Features Matrix">
+            <span class="material-symbols-outlined text-sm  notranslate" translate="no">verified</span>
+            <span>Features</span>
+          </a>
+          <a href="/themes" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Themes Gallery (34 Free Production Themes)">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
+            <span>Themes Gallery</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
+          </a>
+          <a href="/registered-stores" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Live Registered Merchant Stores">
+            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">storefront</span>
+            <span>Registered Stores</span>
+          </a>
+          <a href="/#calculator" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Zero-Commission Fee Calculator">
+            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">calculate</span>
+            <span>Fees</span>
+          </a>
+          <a href="/#pricing" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Transparent Pricing Plans">
+            <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">payments</span>
+            <span>Pricing</span>
+          </a>
+          <a href="/#faq" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Frequently Asked Questions & Guides">
+            <span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">help</span>
+            <span>FAQ</span>
+          </a>
+          
+        </nav>
+
+        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Start Trial -->
+        <div class="header-action-cluster flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap ml-auto">
+          <!-- Language Selector -->
+          <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no" >translate</span>
+            <span id="header-lang-label" class="inline-block max-w-[85px] sm:max-w-[100px] xl:max-w-[120px] truncate align-middle">English</span>
+            <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no" >expand_more</span>
+          </button>
+
+          <!-- Region & Currency Selector -->
+          <button onclick="window.openRegionModal()" id="region-btn" aria-label="Region and Currency" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-mono font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span id="header-flag" class="notranslate" translate="no" >🇮🇳</span>
+            <span id="header-currency-label" class="hidden whitespace-nowrap notranslate" translate="no" >INR ₹</span>
+          </button>
+
+          <!-- Theme Settings (Dark & Light Mode) -->
+          <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-8 h-8 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
+          </button>
+
+          <!-- Sign In Button -->
+          <button onclick="window.toggleAuthModal('seller')" id="header-signin-btn" class="hidden 2xl:inline-block px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
+            Sign In
+          </button>
+
+          <!-- Start Free Trial CTA -->
+          <button onclick="window.toggleAuthModal('seller')" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
+            <span>Start Free Trial</span>
+            <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward</span>
+          </button>
+
+          <!-- Mobile Menu Toggle Button -->
+          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs cursor-pointer flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg notranslate" translate="no" id="mobile-menu-icon">menu</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-4 rounded-2xl bg-white dark:bg-[#0e121e] border border-black/10 dark:border-white/10 space-y-2 shadow-2xl">
+        <a href="/" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Home</a>
+        <a href="/features" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-bold text-white bg-indigo-600 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+          <span>Features</span>
+        </a>
+        <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
+          <span>Themes Gallery (20 Free)</span>
+        </a>
+        <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">storefront</span>
+          <span>Registered Stores (12 Active)</span>
+        </a>
+        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Fee Calculator</a>
+        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Pricing Plans</a>
+        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">FAQ &amp; Guides</a>
+        
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-8 pt-16 pb-12 text-center space-y-5">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>Autonomous Commerce Architecture</span>
+    </div>
+    <h1 class="font-display text-4xl sm:text-6xl font-extrabold theme-heading tracking-tight leading-tight">
+      Engineered for Independence.<br>
+      <span class="theme-gradient-text">Exclusive Capabilities Built to Outperform.</span>
+    </h1>
+    <p class="text-base sm:text-lg theme-body max-w-2xl mx-auto leading-relaxed">
+      Explore the six core sovereign architectural modules that eliminate platform commissions, accelerate checkout velocity, and automate operations end-to-end.
+    </p>
+  </section>
+
+  <!-- 6 UNIFORM EXCLUSIVE FEATURE PANELS -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-8 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      
+      <!-- Feature 1 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >bolt</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">Sub-400ms Edge Checkout</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            Eliminate checkout friction and cart abandonment. Pre-tokenized credentials with instant 1-tap Bharat UPI QR, Apple Pay, Google Pay, and localized bank rails deployed on edge CDN nodes globally.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> 0.38s average payment completion time</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> 36% higher mobile conversion rate benchmark</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> Zero extra gateway transaction markups</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">● Active on Edge Rails</span>
+          <span class="text-xs theme-muted font-mono">&lt; 0.4s SLA</span>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >smart_toy</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">12 Autonomous AI Swarm Agents</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            Replace costly 10-person agency retainers. Specialized autonomous agents write SEO copy, score fraud risks, recover abandoned carts via WhatsApp, optimize prices, and provide 24/7 customer support.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-base notranslate" translate="no" >check_circle</span> Vernacular Hinglish SEO copy generation</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-base notranslate" translate="no" >check_circle</span> Automated WhatsApp cart recovery with dynamic coupons</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-600 dark:text-purple-400 text-base notranslate" translate="no" >check_circle</span> Real-time RTO &amp; fraud telemetry scoring</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-purple-600 dark:text-purple-400 font-bold">● 12 Agents Synced</span>
+          <span class="text-xs theme-muted font-mono">24/7 Autopilot</span>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >palette</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">20 Production-Grade Themes</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            While legacy platforms charge $350+ for basic themes, SellerHub includes 20 fully responsive, mobile-first, and high-converting themes out of the box with real-time typography and color customizers.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> Vertical-specific designs (Jewelry, Apparel, Tech, Tea, Coffee)</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> Visual live preview customizer with responsive iframe</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> 1-Click live theme activation</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">● 20 Themes Unlocked</span>
+          <a href="/seller/themes" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Open Studio →</a>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >sync_alt</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">Omnichannel Inventory Ledger</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            Unified stock locking prevents stockouts and disputes. Mirror your entire product catalog across WhatsApp Commerce, Instagram Shop, TikTok Shop, Google Shopping, and Amazon with sub-second synchronization.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-600 dark:text-cyan-400 text-base notranslate" translate="no" >check_circle</span> Automated WhatsApp native cart catalog feeds</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-600 dark:text-cyan-400 text-base notranslate" translate="no" >check_circle</span> Distributed transactional locks across marketplaces</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-cyan-600 dark:text-cyan-400 text-base notranslate" translate="no" >check_circle</span> Consolidated multi-channel dispatch inbox</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-cyan-600 dark:text-cyan-400 font-bold">● 5 Channels Synced</span>
+          <span class="text-xs theme-muted font-mono">Zero Overselling</span>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >local_shipping</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">Smart Courier Auto-Allocation</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            Intelligently routes every shipment to BlueDart, Delhivery, DTDC, or Shadowfax based on real-time pincode performance and delivery SLA. Instant AWB generation and automatic GST tax e-invoicing.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-base notranslate" translate="no" >check_circle</span> Dynamic courier SLA scoring engine</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-base notranslate" translate="no" >check_circle</span> Automated GST IRN hash &amp; compliant tax invoice generation</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-600 dark:text-amber-400 text-base notranslate" translate="no" >check_circle</span> T+1 Predictable merchant bank payouts</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold">● Shiprocket Integrated</span>
+          <span class="text-xs theme-muted font-mono">Auto AWB</span>
+        </div>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="theme-card p-7 rounded-3xl transition-all flex flex-col justify-between space-y-6 group shadow-xl">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-2xl notranslate" translate="no" >account_balance_wallet</span>
+          </div>
+          <h3 class="font-display text-xl font-bold theme-heading tracking-tight">0% Vendora Commission</h3>
+          <p class="text-sm theme-body leading-relaxed">
+            Unlike traditional platforms taking up to a 2% cut per transaction plus costly app subscriptions, SellerHub operates on a pure 0% commission guarantee. Merchants retain 100% of their product margins.
+          </p>
+          <ul class="space-y-2 text-xs theme-muted pt-2 border-t border-black/10 dark:border-white/10">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> Save up to $16,560+ annually compared to legacy platforms</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> All 20 production themes included at zero fee</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-base notranslate" translate="no" >check_circle</span> All 12 autonomous AI agents included at zero fee</li>
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 flex items-center justify-between">
+          <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">● 0.0% Fee Guaranteed</span>
+          <a href="/#calculator" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Calculate Savings →</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="max-w-[1440px] mx-auto px-4 sm:px-8 py-16">
+    <div class="p-10 sm:p-14 rounded-3xl bg-indigo-500/10 border border-indigo-500/30 backdrop-blur-2xl text-center space-y-5">
+      <h2 class="font-display text-3xl sm:text-4xl font-extrabold theme-heading">Experience the Autonomous Commerce Advantage</h2>
+      <p class="text-sm sm:text-base theme-body max-w-xl mx-auto">Start your 14-day free trial today. No credit card required, instant deployment, 0% commission.</p>
+      <div class="pt-2">
+        <button onclick="window.toggleAuthModal('seller')" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-xl hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
+          <span>Get Started Free</span>
+          <span class="material-symbols-outlined text-base notranslate" translate="no" >arrow_forward</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOAST UTILITY (Mac-grade High Contrast in Light & Dark Mode) -->
+  <div id="seller-toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold opacity-0 pointer-events-none translate-y-3 transition-all duration-300 notranslate" translate="no">
+    <span id="toast-icon" class="material-symbols-outlined text-lg notranslate" translate="no">check_circle</span>
+    <span id="toast-text">Preferences updated</span>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MASTER VENDORA PLATFORM FOOTER                                          -->
+  <!-- ========================================================================= -->
+  <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-16 pb-12 transition-colors">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+      
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-black/10 dark:border-white/10">
+        
+        <!-- Brand & Mission Column -->
+        <div class="col-span-2 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <a href="/" class="flex items-center gap-2.5 group">
+              <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+              <span class="font-display text-xl font-bold theme-heading tracking-tight">SellerHub</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
+            </a>
+          </div>
+          <p class="text-xs theme-muted max-w-sm leading-relaxed">
+            The next-generation autonomous e-commerce engine for modern merchants, high-growth D2C brands, and global creators. Zero commission, sub-400ms edge checkout, and 12 autonomous AI swarm agents.
+          </p>
+          <div class="flex items-center gap-2 text-xs text-emerald-500 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>All Systems Operational (99.99% Edge Uptime)</span>
+          </div>
+        </div>
+
+        <!-- Platform Links Column -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Platform</p>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href="/" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Home Overview</a></li>
+            <li><a href="/features" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Exclusive Features</a></li>
+            <li><a href="/themes" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Themes Gallery</a></li>
+            <li><a href="/#calculator" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Fee Calculator</a></li>
+            <li><a href="/#pricing" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">Pricing Plans</a></li>
+            <li><a href="/#faq" class="theme-body hover:text-indigo-600 dark:hover:text-white transition-colors">FAQ &amp; Guides</a></li>
+          </ul>
+        </div>
+
+        <!-- Trust & Compliance Column (Public Vendora Infrastructure) -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Trust &amp; Governance</p>
+          <ul class="space-y-2.5 text-xs">
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">verified</span><span>Zero-Commission Guarantee</span></li>
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">lock</span><span>256-Bit Bank-Grade SSL</span></li>
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">receipt_long</span><span>GST &amp; IRN e-Invoice Ready</span></li>
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-cyan-500 notranslate" translate="no">bolt</span><span>Sub-400ms Bharat Edge SLA</span></li>
+            <li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">database</span><span>Supabase Vendora Data Rail</span></li>
+          </ul>
+        </div>
+
+        <!-- Regional & Locale Column -->
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider theme-heading mb-4">Regional &amp; Locale</p>
+          <button onclick="window.openRegionModal()" class="w-full flex items-center justify-between theme-card px-3.5 py-2.5 rounded-xl text-xs theme-heading transition-all cursor-pointer border border-black/10 dark:border-white/10 hover:border-indigo-500/40 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span id="footer-flag" class="notranslate" translate="no">🇮🇳</span>
+              <span id="footer-country">India (Bharat)</span>
+            </div>
+            <span id="footer-currency" class="font-mono text-emerald-500 font-bold notranslate" translate="no">₹ INR</span>
+          </button>
+          <p class="text-[11px] theme-muted mt-2">Dynamic multi-currency &amp; localized regional rails.</p>
+        </div>
+
+      </div>
+
+      <!-- Bottom Sub-Footer Bar -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs theme-muted">
+        <p>© 2026 SellerHub Platform Inc. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" onclick="window.openLegalModal('privacy'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" onclick="window.openLegalModal('terms'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Terms of Service</a>
+          <a href="#" onclick="window.openLegalModal('security'); return false;" class="hover:text-indigo-600 dark:hover:text-white transition-colors">Security &amp; PCI-DSS</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    // Theme Engine Synchronization
+    window.toggleDarkMode = function () {
+      const html = document.documentElement;
+      const isDark = html.classList.contains("dark");
+      const icon = document.getElementById("mode-icon");
+      if (isDark) {
+        html.classList.remove("dark");
+        if (icon) icon.innerText = "dark_mode";
+        localStorage.setItem("sellerhub_mode", "light");
+        if (window.sellerShowToast) window.sellerShowToast("Switched to Crisp Light Mode", "light_mode");
+      } else {
+        html.classList.add("dark");
+        if (icon) icon.innerText = "light_mode";
+        localStorage.setItem("sellerhub_mode", "dark");
+        if (window.sellerShowToast) window.sellerShowToast("Switched to Obsidian Dark Mode", "dark_mode");
+      }
+      try {
+        window.dispatchEvent(new CustomEvent('sellerhub_theme_change', { detail: { mode: isDark ? 'light' : 'dark' } }));
+      } catch(e) {}
+    };
+
+    // Auto-detect based on locale & timezone
+    (function () {
+      const savedMode = localStorage.getItem("sellerhub_mode");
+      if (savedMode === "light") {
+        document.documentElement.classList.remove("dark");
+        const icon = document.getElementById("mode-icon");
+        if (icon) icon.innerText = "dark_mode";
+      } else if (savedMode === "dark") {
+        document.documentElement.classList.add("dark");
+        const icon = document.getElementById("mode-icon");
+        if (icon) icon.innerText = "light_mode";
+      }
+    })();
+  </script>
+  <!-- Universal Translator -->
+  <script src="/static/universal_translator.js"></script>
+<script>
+// Parent-scroll embed: report content height to the SuperAdmin console shell.
+(function(){
+  var frameId='admin-features-frame';
+  function post(){try{var h=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0,window.innerHeight);window.parent.postMessage({type:'sellerhub-embed-height',frameId:frameId,height:h},window.location.origin);}catch(e){}}
+  window.addEventListener('load',post);
+  window.addEventListener('resize',post);
+  document.addEventListener('DOMContentLoaded',function(){post();setTimeout(post,500);setTimeout(post,1500);});
+  if(window.ResizeObserver&&document.body){try{new ResizeObserver(post).observe(document.body);}catch(e){}}
+})();
+</script>
+</body>
+</html>

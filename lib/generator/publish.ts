@@ -1,0 +1,347 @@
+import fs from 'fs';
+import path from 'path';
+import { StoreBlueprint, StoreBlueprintSchema } from '../schemas/blueprint';
+import { normalizeStoreBlueprint } from '../schemas/blueprint-normalizer';
+import { createDataSnapshot, writeDataSnapshot } from './data-snapshot';
+import { writeStoreCss } from './css';
+import { writeStoreJs } from './js';
+import { copyAssets } from './assets';
+import { generateAllHtmlPages } from './html';
+import { prisma } from '../prisma';
+import { sanitizeStoreId, validatePathSafety } from '../security/sanitize';
+import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { blueprintStorage } from '../data/blueprint-storage';
+import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
+import { writePaymentGatewaysToPublishedDir } from '../data/payment-gateways-service';
+import { writeDomainConfigToPublishedDir } from '../data/domain-service';
+import { writeNotificationsToPublishedDir } from '../data/notification-service';
+import { writeOfferSettingsToPublishedDir } from '../data/offer-settings-service';
+import { writeSupportSettingsToPublishedDir } from '../data/support-settings-service';
+import { writeInventorySettingsToPublishedDir } from '../data/inventory-settings-service';
+import { writeFinanceSettingsToPublishedDir } from '../data/finance-settings-service';
+import { writeSocialMediaToPublishedDir } from '../data/social-media-service';
+import { writeInvoiceSettingsToPublishedDir } from '../data/invoice-settings-service';
+import { writeAiAgentsSettingsToPublishedDir } from '../data/ai-agents-service';
+import { writeLeadSettingsToPublishedDir } from '../data/lead-generation-service';
+import { writeLogisticsConfigToPublishedDir } from '../data/logistics-aggregators-service';
+import { writeSecuritySettingsToPublishedDir } from '../data/security-settings-service';
+import { writeKycToPublishedDir } from '../data/kyc-service';
+
+export interface PublishResult {
+  success: boolean;
+  storeId?: string;
+  storeName?: string;
+  outputDir?: string;
+  url?: string;
+  port?: number;
+  pagesGenerated?: string[];
+  publishedAt?: string;
+  error?: string;
+  validationErrors?: any[];
+}
+
+export const PUBLISHED_DEFAULT_PORT = 4100;
+
+export async function publishStorefront(params: {
+  blueprint: StoreBlueprint;
+  storeId?: string;
+  customPort?: number;
+}): Promise<PublishResult> {
+  const blueprint = normalizeStoreBlueprint(params.blueprint);
+
+  // 1. Validate Blueprint Schema using Zod
+  const validation = StoreBlueprintSchema.safeParse(blueprint);
+  if (!validation.success) {
+    return {
+      success: false,
+      error: 'Cannot publish invalid blueprint. Schema validation failed.',
+      validationErrors: validation.error.issues,
+    };
+  }
+
+  // 2. Sanitize canonical publish slug and prevent Path Traversal
+  // Honor explicit params.storeId unless it is purely an internal seed/DB alias for the same store.
+  let safeStoreId: string;
+  try {
+    const bpSlug = blueprint.store?.slug ? normalizeTenantStoreId(blueprint.store.slug) : '';
+    const paramSlug = params.storeId ? normalizeTenantStoreId(params.storeId) : '';
+    const isParamInternalAlias =
+      paramSlug === 'store_artisan_01' ||
+      paramSlug === 'store_artisan_crafts' ||
+      (Boolean(blueprint.store?.id) && normalizeTenantStoreId(blueprint.store.id) === paramSlug) ||
+      isTenantMatch(bpSlug, paramSlug);
+    const useBpSlug =
+      Boolean(bpSlug) &&
+      (!paramSlug || (isParamInternalAlias && (bpSlug !== 'artisancrafts' || isTenantMatch(paramSlug, 'artisancrafts'))));
+    const rawStoreId = useBpSlug ? bpSlug : (paramSlug || bpSlug || 'artisancrafts');
+    safeStoreId = sanitizeStoreId(rawStoreId);
+  } catch (err: any) {
+    return {
+      success: false,
+      error: `Security Validation Failed: ${err.message}`,
+    };
+  }
+
+  const storeId = safeStoreId;
+  if (blueprint.store) {
+    blueprint.store.slug = storeId;
+  }
+  const storeName = blueprint.store.name || 'Vendora Store';
+  const port = params.customPort || PUBLISHED_DEFAULT_PORT;
+  const publishedAt = new Date().toISOString();
+
+  // Validate that output directory is strictly within published base directory
+  const basePublishedDir = path.resolve(process.cwd(), 'published');
+  let outputDir: string;
+  try {
+    outputDir = validatePathSafety(basePublishedDir, path.join(basePublishedDir, safeStoreId));
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err.message,
+    };
+  }
+
+  try {
+    // 2. Ensure base output directories exist
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
+
+    // 3. Freeze & generate Data Snapshot JSON files
+    const dataSnapshot = await createDataSnapshot(blueprint);
+    await writeDataSnapshot(outputDir, dataSnapshot);
+
+    // 4. Generate standalone CSS with CSS variables + store-level customCss
+    await writeStoreCss(outputDir, blueprint.theme, blueprint.customCss || (blueprint.theme as any)?.customCss);
+
+    // 5. Generate standalone client JS runtime
+    await writeStoreJs(outputDir, blueprint);
+
+    // 6. Copy assets, bespoke store favicon/logo & referenced uploaded media
+    const { normalizeStoreLogoHref } = await import('../branding/store-branding');
+    const masterHeaderLogo = (blueprint.pages || [])
+      .flatMap((p: any) => p?.sections || [])
+      .find((s: any) => s?.type === 'header' && normalizeStoreLogoHref(s?.props?.logoUrl, storeId))?.props?.logoUrl;
+    const effectiveLogoUrl =
+      normalizeStoreLogoHref(masterHeaderLogo, storeId) ||
+      normalizeStoreLogoHref(blueprint.store.logoUrl, storeId) ||
+      normalizeStoreLogoHref(dataSnapshot.settings?.logoUrl, storeId) ||
+      normalizeStoreLogoHref(dataSnapshot.store?.logoUrl, storeId) ||
+      '';
+    const effectiveFaviconUrl = blueprint.store.faviconUrl || dataSnapshot.settings?.faviconUrl || dataSnapshot.store?.faviconUrl || '';
+
+    const assetManifest = await copyAssets(outputDir, effectiveLogoUrl, blueprint, dataSnapshot, {
+      storeName,
+      storeSlug: storeId,
+      faviconUrl: effectiveFaviconUrl,
+      primaryColor: blueprint.theme?.colors?.primary,
+      secondaryColor: blueprint.theme?.colors?.secondary,
+      backgroundColor: blueprint.theme?.colors?.background,
+    });
+
+    // 7. Generate all static HTML pages (required, auth, policy & custom pages)
+    const pagesGenerated = await generateAllHtmlPages(outputDir, blueprint, dataSnapshot, assetManifest);
+
+    // 7b. Sync published blueprint back to blueprintStorage so future publishes & reloads retain every edit
+    try {
+      await blueprintStorage.save({
+        storeId,
+        blueprint,
+        dataSourceMode: 'live',
+      });
+    } catch { }
+
+    // 8. Record deployment in Prisma or fallback
+    const localUrl = `http://localhost:${port}/${storeId}`;
+
+    try {
+      // Find or create parent store
+      let storeRecord = await prisma.store.findFirst({
+        where: {
+          OR: [{ id: storeId }, { slug: blueprint.store.slug || storeId }],
+        },
+      });
+
+      if (!storeRecord) {
+        storeRecord = await prisma.store.create({
+          data: {
+            id: storeId,
+            name: storeName,
+            slug: blueprint.store.slug || storeId,
+            category: blueprint.store.category || 'General',
+          },
+        });
+      }
+
+      await prisma.publishedDeployment.create({
+        data: {
+          storeId: storeRecord.id,
+          outputDir,
+          url: localUrl,
+          port,
+        },
+      });
+    } catch (err: any) {
+      console.warn('[PublishEngine] Prisma record skipped, writing JSON manifest:', err.message);
+    }
+
+    // 8b. Silently mirror publish metadata & canonical URL into data/db.json and Supabase
+    try {
+      const dbJsonPath = path.resolve(process.cwd(), 'data', 'db.json');
+      if (fs.existsSync(dbJsonPath)) {
+        const db = JSON.parse(fs.readFileSync(dbJsonPath, 'utf-8'));
+        if (Array.isArray(db.stores)) {
+          const sIdx = db.stores.findIndex(
+            (s: any) => isTenantMatch(s.slug, storeId) || isTenantMatch(s.id, storeId)
+          );
+          if (sIdx !== -1) {
+            db.stores[sIdx] = {
+              ...db.stores[sIdx],
+              name: storeName,
+              slug: storeId,
+              logoUrl: effectiveLogoUrl || db.stores[sIdx].logoUrl || '',
+              faviconUrl: effectiveFaviconUrl || effectiveLogoUrl || db.stores[sIdx].faviconUrl || '',
+              themeId: blueprint.theme?.preset || db.stores[sIdx].themeId,
+              themeConfig: blueprint.theme,
+              preferences: {
+                ...(db.stores[sIdx].preferences || {}),
+                themeMode: blueprint.theme?.mode === 'dark' ? 'dark' : 'light',
+              },
+              isPublished: true,
+              publishedUrl: localUrl,
+              localStoreUrl: `/published/${storeId}/index.html`,
+              lastPublishedAt: publishedAt,
+            };
+            fs.writeFileSync(dbJsonPath, JSON.stringify(db, null, 2), 'utf-8');
+          }
+        }
+      }
+    } catch { }
+
+    if (isSupabaseConfigured() && supabaseAdmin) {
+      const masterFooter = (blueprint.pages || [])
+        .flatMap((p: any) => p?.sections || [])
+        .find((s: any) => s?.type === 'footer');
+      try {
+        await Promise.race([
+          Promise.allSettled([
+            supabaseAdmin
+              .from('stores')
+              .upsert(
+                {
+                  id: storeId,
+                  name: storeName,
+                  slug: storeId,
+                  logo_url: effectiveLogoUrl || null,
+                  favicon_url: effectiveFaviconUrl || effectiveLogoUrl || null,
+                  theme_config: blueprint.theme,
+                  is_published: true,
+                  published_url: localUrl,
+                  last_published_at: publishedAt,
+                  updated_at: publishedAt,
+                },
+                { onConflict: 'id' }
+              ),
+            (async () => {
+              const corePubThemeRow = {
+                id: `theme_${storeId}_${String(blueprint.theme?.preset || 'custom')}`,
+                store_id: storeId,
+                active_theme_id: String(blueprint.theme?.preset || 'custom'),
+                name: `${storeName} (${String(blueprint.theme?.preset || 'custom')})`,
+                primary_color: blueprint.theme?.colors?.primary || '#10B981',
+                secondary_color: blueprint.theme?.colors?.secondary || '#F59E0B',
+                background_color: blueprint.theme?.colors?.background || '#FAF7F2',
+                text_color: blueprint.theme?.colors?.text || '#0F172A',
+                font_family: blueprint.theme?.typography?.fontHeading || "'Cinzel', serif",
+                font_size: blueprint.theme?.typography?.fontSizeBase || '16px',
+                is_published: true,
+                ...(effectiveLogoUrl ? { logo_url: effectiveLogoUrl } : {}),
+                updated_at: publishedAt,
+              };
+              const { error: pubThemeErr } = await supabaseAdmin
+                .from('store_themes')
+                .upsert(
+                  {
+                    ...corePubThemeRow,
+                    mode: blueprint.theme?.mode === 'dark' ? 'dark' : 'light',
+                    surface_color: blueprint.theme?.colors?.surface || null,
+                    muted_color: blueprint.theme?.colors?.muted || null,
+                    border_color: blueprint.theme?.colors?.border || null,
+                    accent_color: blueprint.theme?.colors?.accent || null,
+                    heading_color: (blueprint.theme?.colors as any)?.headingColor || null,
+                    font_heading: blueprint.theme?.typography?.fontHeading || null,
+                    font_body: blueprint.theme?.typography?.fontBody || null,
+                    footer_styles: masterFooter?.styles || {},
+                  },
+                  { onConflict: 'store_id,active_theme_id' }
+                );
+              if (pubThemeErr) {
+                await supabaseAdmin
+                  .from('store_themes')
+                  .upsert(corePubThemeRow, { onConflict: 'store_id,active_theme_id' });
+              }
+            })(),
+            supabaseAdmin
+              .from('published_deployments')
+              .insert({
+                store_id: storeId,
+                store_slug: storeId,
+                url: localUrl,
+                port,
+                pages_generated: pagesGenerated,
+                published_at: publishedAt,
+              }),
+          ]),
+          new Promise((resolve) => setTimeout(resolve, 1500)),
+        ]);
+      } catch { }
+    }
+
+    // Write a manifest.json in the published folder
+    const manifest = {
+      storeId,
+      storeName,
+      logoUrl: effectiveLogoUrl || '',
+      faviconUrl: assetManifest.faviconHref,
+      version: blueprint.version || 1,
+      publishedAt,
+      url: localUrl,
+      port,
+      pagesGenerated,
+    };
+    fs.writeFileSync(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
+    writePaymentGatewaysToPublishedDir(storeId, outputDir);
+    writeDomainConfigToPublishedDir(storeId, outputDir);
+    writeNotificationsToPublishedDir(storeId, outputDir);
+    writeOfferSettingsToPublishedDir(storeId, outputDir);
+    writeSupportSettingsToPublishedDir(storeId, outputDir);
+    writeInventorySettingsToPublishedDir(storeId, outputDir);
+    writeFinanceSettingsToPublishedDir(storeId, outputDir);
+    writeSocialMediaToPublishedDir(storeId, outputDir);
+    writeInvoiceSettingsToPublishedDir(storeId, outputDir);
+    writeAiAgentsSettingsToPublishedDir(storeId, outputDir);
+    writeLeadSettingsToPublishedDir(storeId, outputDir);
+    writeLogisticsConfigToPublishedDir(storeId, outputDir);
+    writeSecuritySettingsToPublishedDir(storeId, outputDir);
+    writeKycToPublishedDir(storeId, outputDir);
+
+    return {
+      success: true,
+      storeId,
+      storeName,
+      outputDir,
+      url: localUrl,
+      port,
+      pagesGenerated,
+      publishedAt,
+    };
+  } catch (err: any) {
+    console.error('[PublishEngine] Fatal error during publish:', err);
+    return {
+      success: false,
+      error: `Publish pipeline failed: ${err.message}`,
+    };
+  }
+}
+

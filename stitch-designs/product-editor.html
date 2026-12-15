@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - Product Editor</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; }
+header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: 1.25rem; color: #10b981; }
+.btn { padding: 0.5rem 1rem; background: #10b981; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-secondary { background: #e5e7eb; color: #374151; }
+main { padding: 2rem; max-width: 800px; margin: 0 auto; }
+h2 { margin-bottom: 1.5rem; font-size: 1.5rem; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: #fff; padding: 1.5rem; border-radius: 8px; border: 1px solid #e5e7eb; }
+form.full { grid-template-columns: 1fr; }
+label { font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 0.25rem; display: block; }
+input, select, textarea { padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; width: 100%; }
+textarea { min-height: 80px; resize: vertical; }
+.full-width { grid-column: 1 / -1; }
+.status-group { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; }
+.status-group label { margin-bottom: 0; font-weight: 500; }
+button.submit { grid-column: 1 / -1; padding: 0.75rem; background: #10b981; color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.error { color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem; grid-column: 1 / -1; }
+.success { color: #15803d; font-size: 0.85rem; margin-top: 0.25rem; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SellerHub</div>
+  <a href="/products" class="btn btn-secondary">← Products</a>
+</header>
+<main>
+  <h2>Product Editor</h2>
+  <form id="productForm">
+    <div>
+      <label>Title *</label>
+      <input type="text" id="title" required />
+    </div>
+    <div>
+      <label>Handle (URL slug)</label>
+      <input type="text" id="handle" placeholder="auto-generated" />
+    </div>
+    <div class="full-width">
+      <label>Description</label>
+      <textarea id="description"></textarea>
+    </div>
+    <div>
+      <label>Category</label>
+      <input type="text" id="category" />
+    </div>
+    <div>
+      <label>Base Price (₹)</label>
+      <input type="number" id="basePrice" min="0" step="0.01" />
+    </div>
+    <div>
+      <label>Sale Price (₹)</label>
+      <input type="number" id="salePrice" min="0" step="0.01" />
+    </div>
+    <div class="full-width">
+      <label>Media URLs (comma-separated)</label>
+      <input type="text" id="media" placeholder="https://example.com/img1.jpg, ..." />
+    </div>
+    <div>
+      <label>Inventory Quantity</label>
+      <input type="number" id="inventory" min="0" value="0" />
+    </div>
+    <div class="status-group">
+      <label>Status</label>
+      <select id="status">
+        <option value="DRAFT">Draft</option>
+        <option value="ACTIVE">Active</option>
+        <option value="ARCHIVED">Archived</option>
+      </select>
+    </div>
+    <div class="full-width">
+      <label>SEO Title</label>
+      <input type="text" id="seoTitle" />
+    </div>
+    <div class="full-width">
+      <label>SEO Description</label>
+      <input type="text" id="seoDesc" />
+    </div>
+    <div id="error" class="error"></div>
+    <div id="success" class="success"></div>
+    <button type="submit" class="submit" id="saveBtn">Save Product</button>
+  </form>
+</main>
+<script>
+const form = document.getElementById('productForm');
+const titleInput = document.getElementById('title');
+const handleInput = document.getElementById('handle');
+titleInput.addEventListener('input', () => {
+  if (!handleInput.value) {
+    handleInput.value = titleInput.value.toLowerCase().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+  }
+});
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('saveBtn');
+  document.getElementById('error').textContent = '';
+  document.getElementById('success').textContent = '';
+  btn.disabled = true;
+  const mediaVal = document.getElementById('media').value;
+  const body = {
+    title: document.getElementById('title').value,
+    handle: handleInput.value || undefined,
+    description: document.getElementById('description').value || undefined,
+    category: document.getElementById('category').value || undefined,
+    pricing: { basePrice: parseFloat(document.getElementById('basePrice').value) || 0, salePrice: parseFloat(document.getElementById('salePrice').value) || null },
+    media: mediaVal ? mediaVal.split(',').map(s=>s.trim()).filter(Boolean) : [],
+    inventory: parseInt(document.getElementById('inventory').value) || 0,
+    status: document.getElementById('status').value,
+    seo: { title: document.getElementById('seoTitle').value || undefined, description: document.getElementById('seoDesc').value || undefined },
+  };
+  try {
+    const res = await fetch('/api/products', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Save failed');
+    document.getElementById('success').textContent = 'Product saved successfully!';
+    form.reset();
+  } catch (err) {
+    document.getElementById('error').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

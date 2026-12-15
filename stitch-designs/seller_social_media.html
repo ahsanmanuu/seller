@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Studio &amp; AI Post Hub | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <script src="/static/seller_settings_hub.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar, header, .no-print { display: none !important; }
+      .lg\:pl-64, .xl\:pl-72 { padding-left: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+  </style>
+
+<style>
+  /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
+     neutral KPI surfaces (semantic colour kept only in icons/deltas). */
+  html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
+  html.dark body > aside nav a > span.font-mono { background: rgba(255,255,255,.07) !important; color: #9fb0c3 !important; border-color: rgba(255,255,255,.12) !important; }
+  body > aside nav a { border-radius: 10px; }
+  .overflow-x-auto { min-width: 0; }
+  @media (max-width: 1023px) { html, body { overflow-x: clip !important; } }
+  table button { min-height: 36px; }
+  body > div[class*="ml-64"] { font-variant-numeric: tabular-nums; }
+  .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05) !important;
+  }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl {
+    background: #101623 !important;
+    border-color: rgba(255,255,255,.09) !important;
+    box-shadow: none !important;
+  }
+  .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
+  html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5">
+      <div class="max-w-[1720px] mx-auto">
+        <div class="master-header-capsule cockpit-header overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm gap-2"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-mono text-pink-500 font-bold uppercase tracking-wider">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">campaign</span>
+            <span>AI Social Media Studio &amp; Commerce Attribution</span>
+          </div>
+          <h1 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">Social Media Posts, AI Generator, Trends &amp; Purchase Links</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Create photo, video, text &amp; product posts using your Social Media AI Agent, track likes/dislikes, demand, and direct purchase-through-link conversions.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('social')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">settings</span>
+            <span>Social Settings &amp; API/MCP</span>
+          </button>
+          <span id="sm-live-badge" class="px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">● connecting…</span>
+          <button type="button" onclick="syncSocialStudioPublished()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Sync to Storefront</button>
+          <button type="button" onclick="exportSocialStudio('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
+          <button type="button" onclick="exportSocialStudio('xlsx')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Excel</button>
+          <button type="button" onclick="exportSocialStudio('pdf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">PDF</button>
+          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+        </div>
+      </div>
+
+      <!-- 6 Live Social Analytics & Demand KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Connected Channels</div><div id="sm-kpi-conn" class="text-lg font-bold text-emerald-500 mt-1">0 / 5</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Total Posts</div><div id="sm-kpi-posts" class="text-lg font-bold text-slate-900 dark:text-white mt-1">0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Likes / Dislikes</div><div id="sm-kpi-react" class="text-lg font-bold text-pink-500 mt-1">0 / 0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Trend &amp; Demand</div><div id="sm-kpi-trend" class="text-lg font-bold text-indigo-500 mt-1">RISING</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Link Purchases</div><div id="sm-kpi-rev" class="text-lg font-bold text-emerald-500 mt-1">₹0</div></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10"><div class="text-[11px] font-mono text-slate-400">Unread Messages</div><div id="sm-kpi-dm" class="text-lg font-bold text-amber-500 mt-1">0</div></div>
+      </div>
+
+      <!-- AI Social Post Creator (Photo, Video, Text, Product + Purchase Link) -->
+      <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-fuchsia-500 text-base notranslate" translate="no">auto_awesome</span>
+            <span>Create Photo, Video, Text or Product Post via Social Media AI Agent</span>
+          </h2>
+          <button type="button" onclick="generateWithSocialAiAgent()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 text-white flex items-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-xs notranslate" translate="no">smart_toy</span>
+            <span>Generate with AI Agent</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <select id="sm-post-type" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 font-semibold">
+            <option value="PRODUCT">Product Post (With Buy Link)</option>
+            <option value="PHOTO">Photo Showcase Post</option>
+            <option value="VIDEO">Video / Reel Post</option>
+            <option value="TEXT">Text / Announcement Post</option>
+          </select>
+          <select id="sm-product-select" onchange="onSocialProductPicked()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="">-- Link Store Product (Optional) --</option>
+          </select>
+          <input type="text" id="sm-post-title" placeholder="Post Headline / Topic" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input type="url" id="sm-post-media" placeholder="Photo/Video URL or Upload →" class="px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <div class="flex items-center gap-2">
+            <input type="file" id="sm-media-file" accept="image/*,video/*" onchange="uploadSocialStudioMedia(this)" class="hidden" />
+            <button type="button" onclick="document.getElementById('sm-media-file')?.click()" class="w-full px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">Upload Photo/Video</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+          <textarea id="sm-post-caption" rows="3" placeholder="AI-generated or custom post caption, hashtags &amp; CTA..." class="lg:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+          <div class="space-y-2">
+            <input type="text" id="sm-purchase-link" placeholder="Direct Purchase Link (/store/...)" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            <input type="datetime-local" id="sm-post-schedule" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="whatsapp" checked /><span>WhatsApp</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="facebook" checked /><span>Facebook</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="instagram" checked /><span>Instagram</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="youtube" /><span>YouTube</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="google_business" checked /><span>Google Business</span></label>
+          </div>
+          <span class="flex items-center gap-2">
+            <button type="button" onclick="publishSocialStudioPost('DRAFT')" class="px-4 py-2 rounded-xl font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Save Draft</button>
+            <button type="button" id="sm-publish-btn" onclick="publishSocialStudioPost()" class="px-5 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Publish / Schedule Post</button>
+          </span>
+        </div>
+        <div id="sm-editing-note" class="hidden text-[11px] font-mono text-indigo-400">Editing existing post — <button type="button" onclick="cancelSocialEdit()" class="underline cursor-pointer">cancel edit</button></div>
+        <div id="sm-media-preview" class="hidden items-center gap-3">
+          <img id="sm-media-thumb" alt="" class="h-14 w-20 object-cover rounded-lg border border-slate-200 dark:border-white/10 hidden" onerror="this.style.display='none'" />
+          <video id="sm-media-video" controls class="h-14 rounded-lg border border-slate-200 dark:border-white/10 hidden"></video>
+          <span id="sm-upload-status" class="text-[11px] font-mono text-slate-400"></span>
+          <button type="button" onclick="clearSocialMedia()" class="text-[11px] font-bold text-rose-500 cursor-pointer">Remove media</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3">
+          <h2 class="text-sm font-bold">Connected Channels</h2>
+          <div id="sm-accounts-strip" class="space-y-2 text-xs">Loading channels…</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Media Library</h2>
+            <button type="button" onclick="document.getElementById('sm-media-file')?.click()" class="text-[11px] font-bold text-indigo-500 cursor-pointer">+ Upload</button>
+          </div>
+          <div id="sm-media-library" class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-xs">Loading media…</div>
+        </div>
+      </div>
+
+      <!-- Filters + Posts Feed + Direct Messages -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="xl:col-span-2 p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Posts Analytics, Trend, Demand, Likes/Dislikes &amp; Purchase Links</h2>
+            <div class="flex items-center gap-2 text-xs">
+              <select id="sm-flt-plat" onchange="loadSocialStudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <option value="all">All Channels</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="youtube">YouTube</option>
+                <option value="google_business">Google Business</option>
+              </select>
+              <select id="sm-flt-status" onchange="loadSocialStudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <option value="all">All Statuses</option>
+                <option value="PUBLISHED">Published</option>
+                <option value="SCHEDULED">Scheduled</option>
+                <option value="DRAFT">Drafts</option>
+              </select>
+              <input type="text" id="sm-flt-search" oninput="debounceSocialSearch()" placeholder="Search posts..." class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            </div>
+          </div>
+          <div id="sm-posts-feed" class="space-y-3 text-xs">Loading social media studio...</div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Direct Messages &amp; Replies</h2>
+            <button type="button" onclick="markAllSocialRead()" class="text-[11px] font-bold text-indigo-500 cursor-pointer">Mark all read</button>
+          </div>
+          <div id="sm-dm-feed" class="space-y-3 text-xs">Loading messages...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+    let SM_DATA = null;
+    let SM_PRODUCTS = [];
+    let SM_EDITING_POST_ID = null;
+    let SM_SEARCH_TIMER = null;
+    let SM_EVENT_SOURCE = null;
+    let SM_LAST_HUB_AT = 0;
+
+    function activeStoreId() {
+      try {
+        const urlStore = new URLSearchParams(location.search).get('storeId');
+        if (urlStore) return urlStore;
+      } catch {}
+      return window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
+    }
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function smToast(msg, icon) {
+      if (window.sellerShowToast) window.sellerShowToast(msg, icon || 'info');
+    }
+
+    function debounceSocialSearch() {
+      clearTimeout(SM_SEARCH_TIMER);
+      SM_SEARCH_TIMER = setTimeout(function () { loadSocialStudio(); }, 400);
+    }
+
+    function smFilters() {
+      return {
+        platform: document.getElementById('sm-flt-plat')?.value || 'all',
+        status: document.getElementById('sm-flt-status')?.value || 'all',
+        search: document.getElementById('sm-flt-search')?.value || '',
+      };
+    }
+
+    function setLiveBadge(mode) {
+      const el = document.getElementById('sm-live-badge');
+      if (!el) return;
+      if (mode === 'live') {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+        el.textContent = '● live';
+      } else if (mode === 'polling') {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-sky-500/15 text-sky-500 border border-sky-500/30';
+        el.textContent = '● auto-refresh';
+      } else {
+        el.className = 'px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30';
+        el.textContent = '● connecting…';
+      }
+    }
+
+    async function smPost(body) {
+      const res = await fetch('/api/seller/social-media', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) throw new Error(data?.error || ('Request failed (' + res.status + ')'));
+      return data;
+    }
+
+    async function loadCatalogForSocial() {
+      try {
+        const res = await fetch('/api/seller/catalog?storeId=' + encodeURIComponent(activeStoreId()));
+        const data = await res.json();
+        SM_PRODUCTS = Array.isArray(data?.products) ? data.products : (Array.isArray(data?.items) ? data.items : []);
+        const sel = document.getElementById('sm-product-select');
+        if (sel) {
+          sel.innerHTML = '<option value="">-- Link Store Product (Optional) --</option>' +
+            SM_PRODUCTS.slice(0, 40).map(p => `<option value="${esc(p.id)}">${esc(p.title || p.name)} (₹${esc(p.price || p.priceInr || 999)})</option>`).join('');
+        }
+      } catch {}
+    }
+
+    function onSocialProductPicked() {
+      const pid = document.getElementById('sm-product-select')?.value;
+      const prod = SM_PRODUCTS.find(p => String(p.id) === String(pid));
+      if (!prod) return;
+      document.getElementById('sm-post-type').value = 'PRODUCT';
+      document.getElementById('sm-post-title').value = prod.title || prod.name || '';
+      if (prod.image || prod.imageUrl) {
+        document.getElementById('sm-post-media').value = prod.image || prod.imageUrl;
+        refreshMediaPreview();
+      }
+      document.getElementById('sm-purchase-link').value = `/store/${activeStoreId()}?product=${encodeURIComponent(prod.id)}`;
+    }
+
+    function refreshMediaPreview() {
+      const url = document.getElementById('sm-post-media')?.value?.trim() || '';
+      const wrap = document.getElementById('sm-media-preview');
+      const img = document.getElementById('sm-media-thumb');
+      const vid = document.getElementById('sm-media-video');
+      if (!wrap) return;
+      const isVideo = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url) || document.getElementById('sm-post-type')?.value === 'VIDEO';
+      wrap.classList.toggle('hidden', !url);
+      wrap.classList.toggle('flex', Boolean(url));
+      if (img) { img.classList.toggle('hidden', !url || isVideo); if (url && !isVideo) img.src = url; }
+      if (vid) { vid.classList.toggle('hidden', !url || !isVideo); if (url && isVideo) vid.src = url; }
+    }
+
+    function clearSocialMedia() {
+      const input = document.getElementById('sm-post-media');
+      if (input) input.value = '';
+      const status = document.getElementById('sm-upload-status');
+      if (status) status.textContent = '';
+      refreshMediaPreview();
+    }
+
+    async function uploadSocialStudioMedia(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('sm-upload-status');
+      if (status) status.textContent = 'Uploading ' + file.name + '…';
+      try {
+        const fd = new FormData();
+        fd.append('storeId', activeStoreId());
+        fd.append('assetType', file.type.startsWith('video/') ? 'videos' : 'media');
+        fd.append('file', file);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
+        const url = data?.urls?.[0] || data?.data?.publicUrl || data?.data?.url;
+        if (!res.ok || !url) throw new Error(data?.error || 'Upload failed');
+        document.getElementById('sm-post-media').value = url;
+        refreshMediaPreview();
+        if (status) status.textContent = 'Uploaded ✓';
+        smPost({ action: 'register_media', storeId: activeStoreId(), url, fileName: file.name, mimeType: file.type })
+          .then(function (d) { if (d?.success) { SM_DATA = d; renderSocialStudio(); } })
+          .catch(function () {});
+        smToast('Media uploaded ✓', 'check_circle');
+      } catch (e) {
+        if (status) status.textContent = '';
+        smToast('Upload failed: ' + (e?.message || e), 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function generateWithSocialAiAgent() {
+      const pid = document.getElementById('sm-product-select')?.value;
+      const prod = SM_PRODUCTS.find(p => String(p.id) === String(pid));
+      const firstPlatform = document.querySelector('.sm-plat:checked')?.value;
+      try {
+        const data = await smPost({
+          action: 'ai_generate_post',
+          storeId: activeStoreId(),
+          mediaType: document.getElementById('sm-post-type')?.value || 'PRODUCT',
+          platform: firstPlatform,
+          productId: prod?.id,
+          productTitle: prod?.title || prod?.name || document.getElementById('sm-post-title')?.value,
+          productPriceInr: prod?.price || prod?.priceInr,
+          topic: document.getElementById('sm-post-title')?.value,
+        });
+        if (data?.draft) {
+          document.getElementById('sm-post-title').value = data.draft.title;
+          document.getElementById('sm-post-caption').value = data.draft.caption;
+          document.getElementById('sm-purchase-link').value = data.draft.purchaseLink;
+          smToast(`AI draft ready (${data.draft.predictedTrend} • Demand ${data.draft.predictedDemandScore}% • Best: ${data.draft.bestTimeWindow || 'today evening'})`, 'smart_toy');
+        }
+      } catch (e) { smToast(e?.message || 'AI generation failed', 'error'); }
+    }
+
+    function startSocialEdit(postId) {
+      const post = (SM_DATA?.state?.posts || []).find(p => p.id === postId);
+      if (!post) return;
+      SM_EDITING_POST_ID = postId;
+      document.getElementById('sm-post-type').value = post.mediaType || 'TEXT';
+      document.getElementById('sm-post-title').value = post.title || '';
+      document.getElementById('sm-post-caption').value = post.caption || '';
+      document.getElementById('sm-post-media').value = post.mediaUrl || '';
+      document.getElementById('sm-purchase-link').value = post.purchaseLink || '';
+      document.getElementById('sm-post-schedule').value = post.scheduledFor ? String(post.scheduledFor).slice(0, 16) : '';
+      document.querySelectorAll('.sm-plat').forEach(el => { el.checked = el.value === post.platform; });
+      if (post.productId) {
+        const sel = document.getElementById('sm-product-select');
+        if (sel) sel.value = String(post.productId);
+      }
+      const note = document.getElementById('sm-editing-note');
+      if (note) note.classList.remove('hidden');
+      const btn = document.getElementById('sm-publish-btn');
+      if (btn) btn.textContent = 'Update Post';
+      refreshMediaPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelSocialEdit() {
+      SM_EDITING_POST_ID = null;
+      const note = document.getElementById('sm-editing-note');
+      if (note) note.classList.add('hidden');
+      const btn = document.getElementById('sm-publish-btn');
+      if (btn) btn.textContent = 'Publish / Schedule Post';
+    }
+
+    async function publishSocialStudioPost(forceStatus) {
+      const caption = document.getElementById('sm-post-caption')?.value?.trim() || '';
+      const title = document.getElementById('sm-post-title')?.value?.trim() || '';
+      if (!caption && !title) {
+        smToast('Enter a headline or caption first', 'error');
+        return;
+      }
+      const platforms = Array.from(document.querySelectorAll('.sm-plat:checked')).map(el => el.value);
+      if (!SM_EDITING_POST_ID && platforms.length === 0) {
+        smToast('Pick at least 1 platform', 'error');
+        return;
+      }
+      const pid = document.getElementById('sm-product-select')?.value;
+      const prod = SM_PRODUCTS.find(p => String(p.id) === String(pid));
+      const scheduledFor = document.getElementById('sm-post-schedule')?.value || undefined;
+      const base = {
+        storeId: activeStoreId(),
+        title: title || 'Store Showcase',
+        caption,
+        mediaType: document.getElementById('sm-post-type')?.value || 'PRODUCT',
+        mediaUrl: document.getElementById('sm-post-media')?.value?.trim() || undefined,
+        purchaseLink: document.getElementById('sm-purchase-link')?.value?.trim() || undefined,
+        productId: prod?.id,
+        productTitle: prod?.title || prod?.name,
+        productPriceInr: prod?.price || prod?.priceInr,
+      };
+      try {
+        let data;
+        if (SM_EDITING_POST_ID) {
+          data = await smPost({
+            ...base, action: 'update_post', postId: SM_EDITING_POST_ID,
+            status: forceStatus || (scheduledFor ? 'SCHEDULED' : undefined),
+            scheduledFor,
+          });
+          smToast('Post updated & synced ✓', 'check_circle');
+          cancelSocialEdit();
+        } else {
+          data = await smPost({
+            ...base, action: 'create_post', platforms,
+            status: forceStatus || (scheduledFor ? 'SCHEDULED' : 'PUBLISHED'),
+            scheduledFor,
+            aiGenerated: true,
+          });
+          smToast(forceStatus === 'DRAFT' ? 'Draft saved ✓' : scheduledFor ? 'Post scheduled ✓' : 'Social post published & synced ✓', 'campaign');
+        }
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Publish failed', 'error'); }
+    }
+
+    async function reactSocialStudio(postId, reaction) {
+      try {
+        const data = await smPost({ action: 'react_post', storeId: activeStoreId(), postId, reaction });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Reaction failed', 'error'); }
+    }
+
+    async function trackLinkOrder(postId, simulateConversion) {
+      try {
+        const data = await smPost({ action: 'track_purchase_click', storeId: activeStoreId(), postId, simulateConversion });
+        if (data?.success) {
+          SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio();
+          smToast(simulateConversion ? 'Purchase-through-link conversion recorded ✓' : 'Link click tracked ✓', 'shopping_bag');
+        }
+      } catch (e) { smToast(e?.message || 'Tracking failed', 'error'); }
+    }
+
+    async function buySocialPost(postId, url) {
+      window.open(url, '_blank', 'noopener');
+      trackLinkOrder(postId, false);
+    }
+
+    async function replySocialStudioDm(messageId) {
+      const txt = document.getElementById('sm-dm-inp-' + messageId)?.value?.trim();
+      if (!txt) return;
+      try {
+        const data = await smPost({ action: 'reply_message', storeId: activeStoreId(), messageId, replyText: txt });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Reply failed', 'error'); }
+    }
+
+    async function replySocialStudioComment(postId, commentId) {
+      const txt = document.getElementById('sm-cmt-inp-' + commentId)?.value?.trim();
+      if (!txt) return;
+      try {
+        const data = await smPost({ action: 'reply_comment', storeId: activeStoreId(), postId, commentId, replyText: txt });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Reply failed', 'error'); }
+    }
+
+    async function markSocialRead(messageId) {
+      try {
+        const data = await smPost({ action: 'mark_message_read', storeId: activeStoreId(), messageId });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Could not mark read', 'error'); }
+    }
+
+    async function markAllSocialRead() {
+      try {
+        const data = await smPost({ action: 'mark_message_read', storeId: activeStoreId() });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Could not mark read', 'error'); }
+    }
+
+    async function postAction(action, postId, extra) {
+      try {
+        const data = await smPost({ action, storeId: activeStoreId(), postId, ...(extra || {}) });
+        if (data?.success) {
+          SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio();
+          smToast(action === 'delete_post' ? 'Post deleted ✓' : action === 'duplicate_post' ? 'Post duplicated as draft ✓' : 'Post published ✓', 'check_circle');
+        }
+      } catch (e) { smToast(e?.message || 'Action failed', 'error'); }
+    }
+
+    async function deleteSocialPost(postId) {
+      if (!window.confirm('Delete this post everywhere (including published storefront snapshot)?')) return;
+      postAction('delete_post', postId);
+    }
+
+    async function deleteSocialAsset(assetId) {
+      try {
+        const data = await smPost({ action: 'delete_media', storeId: activeStoreId(), assetId });
+        if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio(); }
+      } catch (e) { smToast(e?.message || 'Could not remove media', 'error'); }
+    }
+
+    async function syncSocialStudioPublished() {
+      try {
+        const data = await smPost({ action: 'sync_published', storeId: activeStoreId() });
+        if (data?.success) {
+          SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio();
+          smToast('Synced to ' + ((data.syncedPublishedSlugs || []).length) + ' published store(s) ✓', 'sync');
+        }
+      } catch (e) { smToast(e?.message || 'Sync failed', 'error'); }
+    }
+
+    function pickLibraryMedia(url) {
+      const input = document.getElementById('sm-post-media');
+      if (input) input.value = url;
+      refreshMediaPreview();
+    }
+
+    function preserveFeedInputs() {
+      const saved = {};
+      document.querySelectorAll('#sm-posts-feed input[type="text"], #sm-dm-feed input[type="text"]').forEach(function (el) {
+        if (el.id) saved[el.id] = el.value;
+      });
+      return saved;
+    }
+
+    function restoreFeedInputs(saved) {
+      Object.keys(saved || {}).forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = saved[id];
+      });
+    }
+
+    function renderSocialStudio() {
+      if (!SM_DATA?.state) return;
+      const savedInputs = preserveFeedInputs();
+      const k = SM_DATA.kpis || {};
+      const posts = SM_DATA.state.posts || [];
+      const msgs = SM_DATA.state.messages || [];
+      const assets = SM_DATA.state.mediaAssets || [];
+      const totalRev = posts.reduce((s, p) => s + (p.revenueInr || 0), 0);
+
+      document.getElementById('sm-kpi-conn').textContent = `${k.connectedAccountsCount ?? 0} / 5`;
+      document.getElementById('sm-kpi-posts').textContent = `${k.totalPosts ?? 0}`;
+      document.getElementById('sm-kpi-react').textContent = `${k.totalLikes ?? 0} / ${k.totalDislikes ?? 0}`;
+      document.getElementById('sm-kpi-trend').textContent = `${k.overallTrend || 'RISING'} (${k.avgViralProbability ?? 0}%)`;
+      document.getElementById('sm-kpi-rev').textContent = `₹${totalRev.toLocaleString('en-IN')}`;
+      document.getElementById('sm-kpi-dm').textContent = `${k.unreadMessagesCount ?? 0}`;
+
+      const strip = document.getElementById('sm-accounts-strip');
+      if (strip) {
+        strip.innerHTML = (SM_DATA.state.accounts || []).map(function (a) {
+          return `<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+            <span class="font-bold capitalize">${esc(a.platform)}</span>
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${esc(a.handleOrUrl || '—')} • ${a.followerCount || 0} followers</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${a.connected ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/15 text-slate-400'}">${a.connected ? 'Connected' : 'Not connected'}${a.hasToken ? ' • token ✓' : ''}</span>
+          </div>`;
+        }).join('') || '<div class="text-slate-400">No channels.</div>';
+      }
+
+      const lib = document.getElementById('sm-media-library');
+      if (lib) {
+        lib.innerHTML = assets.length === 0
+          ? '<div class="col-span-full text-slate-400">No media yet — upload a photo or video above.</div>'
+          : assets.slice(0, 24).map(function (a) {
+              const inner = a.kind === 'VIDEO'
+                ? '<video src="' + esc(a.url) + '" class="w-full h-16 object-cover rounded-lg bg-black" preload="metadata"></video>'
+                : `<img src="${esc(a.url)}" alt="" class="w-full h-16 object-cover rounded-lg border border-slate-200 dark:border-white/10" onerror="this.style.display='none'" />`;
+              return `<div class="space-y-1">${inner}<div class="flex items-center justify-between gap-1">
+                <button type="button" onclick="pickLibraryMedia('${esc(a.url).replace(/'/g, "\\'")}')" class="text-[10px] font-bold text-indigo-500 cursor-pointer">Use</button>
+                <button type="button" onclick="deleteSocialAsset('${esc(a.id)}')" class="text-[10px] font-bold text-rose-500 cursor-pointer">Remove</button>
+              </div></div>`;
+            }).join('');
+      }
+
+      document.getElementById('sm-posts-feed').innerHTML = posts.length === 0
+        ? '<div class="text-slate-400 py-4">No posts match filters.</div>'
+        : posts.map(p => `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-mono text-[10px] uppercase font-bold">${esc(p.platform)} • ${esc(p.mediaType || 'POST')}</span>
+                <span class="font-bold text-sm">${esc(p.title)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.status === 'PUBLISHED' ? 'bg-emerald-500/15 text-emerald-500' : p.status === 'SCHEDULED' ? 'bg-sky-500/15 text-sky-500' : 'bg-slate-500/15 text-slate-400'}">${esc(p.status || 'PUBLISHED')}${p.scheduledFor ? ' • ' + esc(String(p.scheduledFor).slice(0, 16).replace('T', ' ')) : ''}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.trendDirection === 'RISING' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${esc(p.trendDirection)} • Demand ${p.demandScore ?? p.viralProbabilityScore}%</span>
+            </div>
+            ${p.mediaUrl ? (p.mediaType === 'VIDEO' || /\.(mp4|webm|mov)(\?|#|$)/i.test(p.mediaUrl)
+              ? `<video src="${esc(p.mediaUrl)}" controls class="w-full max-h-56 rounded-xl bg-black"></video>`
+              : `<img src="${esc(p.mediaUrl)}" alt="" class="max-h-44 rounded-xl object-cover border border-slate-200 dark:border-white/10" onerror="this.style.display='none'" />`) : ''}
+            <p class="text-slate-600 dark:text-slate-300 whitespace-pre-line">${esc(p.caption)}</p>
+            ${(p.comments || []).length ? `<div class="space-y-1.5 pt-1">${p.comments.map(function (c) {
+              return `<div class="p-2 rounded-lg bg-white/60 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/5">
+                <span class="font-bold">${esc(c.author)}</span> <span class="text-slate-500">• ${esc(c.sentiment || '')}</span>
+                <p class="text-slate-600 dark:text-slate-300">${esc(c.text)}</p>
+                ${c.replyText ? `<div class="text-emerald-500 font-semibold">↳ ${esc(c.replyText)}</div>`
+                  : `<div class="flex gap-1.5 mt-1"><input id="sm-cmt-inp-${esc(c.id)}" type="text" placeholder="Reply to comment..." class="flex-1 px-2 py-1 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" onkeydown="if(event.key==='Enter')replySocialStudioComment('${esc(p.id)}','${esc(c.id)}')" /><button type="button" onclick="replySocialStudioComment('${esc(p.id)}','${esc(c.id)}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">Reply</button></div>`}
+              </div>`;
+            }).join('')}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/5 text-[11px] font-mono">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="reactSocialStudio('${esc(p.id)}', 'like')" class="text-emerald-500 font-bold cursor-pointer">👍 ${p.likes}</button>
+                <button type="button" onclick="reactSocialStudio('${esc(p.id)}', 'dislike')" class="text-rose-500 font-bold cursor-pointer">👎 ${p.dislikes}</button>
+                <span>Reach: ${p.reach}</span>
+                <span>Clicks: ${p.clicks}</span>
+                <span>Shares: ${p.shares || 0}</span>
+                <span class="text-emerald-500 font-bold">Orders: ${p.conversionsCount ?? 0} (₹${(p.revenueInr ?? 0).toLocaleString('en-IN')})</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${p.status !== 'PUBLISHED' ? `<button type="button" onclick="postAction('publish_post','${esc(p.id)}')" class="px-2.5 py-1 rounded bg-sky-600 text-white text-[10px] font-bold cursor-pointer">Publish now</button>` : ''}
+                <button type="button" onclick="startSocialEdit('${esc(p.id)}')" class="px-2.5 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-bold cursor-pointer">Edit</button>
+                <button type="button" onclick="postAction('duplicate_post','${esc(p.id)}')" class="px-2.5 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-bold cursor-pointer">Duplicate</button>
+                <button type="button" onclick="deleteSocialPost('${esc(p.id)}')" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-500 text-[10px] font-bold cursor-pointer">Delete</button>
+                <button type="button" onclick="buySocialPost('${esc(p.id)}','${esc(p.purchaseLink || '/store/' + activeStoreId()).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded bg-indigo-600 text-white text-[10px] font-bold cursor-pointer">Buy Link ↗</button>
+                <button type="button" onclick="trackLinkOrder('${esc(p.id)}', true)" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">+ Record Order</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      document.getElementById('sm-dm-feed').innerHTML = msgs.length === 0
+        ? '<div class="text-slate-400">No messages.</div>'
+        : msgs.map(m => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-1.5 ${m.readAt ? 'opacity-70' : ''}">
+            <div class="flex items-center justify-between gap-2"><span class="font-bold">${esc(m.senderName)} <span class="font-mono font-normal text-slate-400">${esc(m.senderHandle || '')}</span></span><span class="text-[10px] font-mono text-indigo-400">${esc(m.platform)} • ${esc(m.status)}${m.readAt ? ' • read' : ''}</span></div>
+            <p class="text-slate-600 dark:text-slate-300">${esc(m.text)}</p>
+            ${m.replyText ? `<div class="text-emerald-500 font-semibold">↳ ${esc(m.replyText)}</div>` : `<div class="flex gap-1.5"><input id="sm-dm-inp-${esc(m.id)}" type="text" placeholder="Reply..." class="flex-1 px-2 py-1 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" onkeydown="if(event.key==='Enter')replySocialStudioDm('${esc(m.id)}')" /><button type="button" onclick="replySocialStudioDm('${esc(m.id)}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">Send</button>${m.readAt ? '' : `<button type="button" onclick="markSocialRead('${esc(m.id)}')" class="px-2.5 py-1 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold cursor-pointer">Mark read</button>`}</div>`}
+          </div>
+        `).join('');
+
+      restoreFeedInputs(savedInputs);
+    }
+
+    async function loadSocialStudio() {
+      const f = smFilters();
+      try {
+        const qs = new URLSearchParams({ storeId: activeStoreId(), platform: f.platform, status: f.status, search: f.search });
+        const res = await fetch(`/api/seller/social-media?${qs.toString()}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.success) {
+          SM_DATA = data; SM_LAST_HUB_AT = Date.now(); renderSocialStudio();
+          if (!SM_EVENT_SOURCE) setLiveBadge('polling');
+        }
+      } catch {}
+    }
+
+    function startSocialRealtime() {
+      try {
+        if (typeof EventSource === 'undefined') throw new Error('no EventSource');
+        const es = new EventSource('/api/seller/social-media/events?storeId=' + encodeURIComponent(activeStoreId()));
+        SM_EVENT_SOURCE = es;
+        es.addEventListener('hub', function (ev) {
+          try {
+            const data = JSON.parse(ev.data);
+            if (data?.success) { SM_DATA = data; SM_LAST_HUB_AT = Date.now(); setLiveBadge('live'); renderSocialStudio(); }
+          } catch {}
+        });
+        es.addEventListener('heartbeat', function () { SM_LAST_HUB_AT = Date.now(); setLiveBadge('live'); });
+        es.onerror = function () {
+          try { es.close(); } catch {}
+          SM_EVENT_SOURCE = null;
+          setLiveBadge('polling');
+        };
+      } catch {
+        SM_EVENT_SOURCE = null;
+        setLiveBadge('polling');
+      }
+      // Silent fallback / safety poll: only when tab visible and SSE has gone quiet.
+      setInterval(function () {
+        if (document.hidden) return;
+        if (SM_EVENT_SOURCE && Date.now() - SM_LAST_HUB_AT < 45000) return;
+        loadSocialStudio();
+      }, 20000);
+    }
+
+    function exportSocialStudio(format) {
+      const f = smFilters();
+      const qs = new URLSearchParams({ format, storeId: activeStoreId(), platform: f.platform, status: f.status, search: f.search });
+      window.location.href = `/api/seller/social-media/export?${qs.toString()}`;
+    }
+
+    document.getElementById('sm-post-media')?.addEventListener('input', refreshMediaPreview);
+    document.getElementById('sm-post-type')?.addEventListener('change', refreshMediaPreview);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCatalogForSocial();
+      loadSocialStudio();
+      startSocialRealtime();
+    });
+  </script>
+
+<script>
+  // Seller UX layer (presentation/observability only; all flows unchanged):
+  // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+  // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+  //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+  (function () {
+    function closeSellerModal(m) {
+      var btn = m.querySelector('button[onclick*="close" i]');
+      if (btn) btn.click();
+      else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    function visibleModals() {
+      return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+        var cs = getComputedStyle(m);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = visibleModals();
+      if (open.length) closeSellerModal(open[open.length - 1]);
+    });
+    document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+    });
+
+    function stampFreshness() {
+      var el = document.getElementById('seller-data-updated');
+      if (!el) {
+        var h = document.querySelector('h1');
+        if (!h) return;
+        el = document.createElement('span');
+        el.id = 'seller-data-updated';
+        el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+        h.appendChild(el);
+      }
+      try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    }
+    var origFetch = window.fetch;
+    var lastErrToast = 0;
+    window.fetch = function () {
+      var url = '';
+      try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) {}
+      var isSeller = url.indexOf('/api/seller/') >= 0;
+      var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc|social-media)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (isSeller && isList && res && res.ok) stampFreshness();
+        return res;
+      }).catch(function (err) {
+        if (isSeller && Date.now() - lastErrToast > 15000) {
+          lastErrToast = Date.now();
+          if (typeof window.sellerShowToast === 'function') {
+            try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) {}
+          }
+        }
+        throw err;
+      });
+    };
+  })();
+</script>
+</body>
+</html>

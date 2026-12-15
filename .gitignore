@@ -1,0 +1,31 @@
+# dependencies & build output
+node_modules/
+.next/
+dist/
+out/
+build/
+.vercel/
+
+# secrets & runtime state (never commit)
+.env
+.env.*
+!.env.example
+data/
+uploads/
+*.log
+debug.log
+*.tsbuildinfo
+
+# generated publish output & browser temp profiles
+published/
+temp_*/
+temp*/
+scratch/
+.DS_Store
+
+.data/
+
+prisma/dev.db
+*.db
+*.sqlite
+*.sqlite3

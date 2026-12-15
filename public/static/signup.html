@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellerHub - Sign Up</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; height: 100vh; display: flex; align-items: center; justify-content: center; }
+.card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+h1 { margin-bottom: 1rem; color: #111827; font-size: 1.5rem; }
+form { display: flex; flex-direction: column; gap: 0.75rem; }
+input { padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
+button { padding: 0.6rem; background: #10b981; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.error { color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem; }
+.link { margin-top: 1rem; font-size: 0.9rem; text-align: center; }
+.link a { color: #2563eb; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Create Account</h1>
+  <form id="signupForm">
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="password" id="password" placeholder="Password (min 8 chars)" required />
+    <button type="submit" id="signupBtn">Sign Up</button>
+    <div id="error" class="error"></div>
+  </form>
+  <div class="link">Already have an account? <a href="/login">Sign in</a></div>
+</div>
+<script>
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('signupBtn');
+  const errorEl = document.getElementById('error');
+  btn.disabled = true;
+  errorEl.textContent = '';
+  try {
+    const res = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        name: document.getElementById('name').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Signup failed');
+    alert('Account created. Redirecting to onboarding...');
+    window.location.href = data.redirect || '/onboarding';
+  } catch (err) {
+    errorEl.textContent = err.message;
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" fill="none">
+  <defs>
+    <linearGradient id="prod-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#prod-bg)"/>
+  <circle cx="200" cy="180" r="90" fill="url(#gold-grad)" opacity="0.15"/>
+  <path d="M140 240H260L230 290H170L140 240Z" fill="url(#gold-grad)"/>
+  <path d="M200 110C215 145 225 170 200 210C175 170 185 145 200 110Z" fill="url(#gold-grad)"/>
+  <circle cx="200" cy="165" r="12" fill="#FFFFFF" opacity="0.8"/>
+  <text x="200" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#94A3B8" letter-spacing="1">SELLERHUB ARTISAN CRAFT</text>
+</svg>
