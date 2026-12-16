@@ -1,6 +1,10 @@
+import fs from 'fs';
+import path from 'path';
 import { prisma } from '@/lib/prisma';
 import { listAllFeedbackReviews } from './feedback-service';
 import { isTenantMatch } from '../security/tenant';
+import { fetchSupabaseStoresAndSettings } from '../storage/supabase-settings-sync';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 
 // Mirrors the legacy Express registered-stores payloads
 // (src/routes/storeRoutes.ts) but reads the Next/Prisma store registry
@@ -44,6 +48,9 @@ export interface RegisteredStoreView {
   customDomain: string | null;
   gstin: string | null;
   status: string;
+  isPublished: boolean;
+  publishedUrl: string;
+  storefrontUrl: string;
   themeId: string | null;
   category: string;
   categorySlug: string;
@@ -57,17 +64,47 @@ export interface RegisteredStoreView {
 }
 
 export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
-  const rows = await prisma.store.findMany({
-    orderBy: { createdAt: 'asc' },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      category: true,
-      description: true,
-      createdAt: true,
-    },
-  });
+  const [dbRows, cloudBundle, pubDeploys] = await Promise.all([
+    prisma.store
+      .findMany({
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          category: true,
+          description: true,
+          createdAt: true,
+        },
+      })
+      .catch(() => [] as any[]),
+    fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
+    prisma.publishedDeployment.findMany({ select: { storeId: true } }).catch(() => [] as Array<{ storeId: string }>),
+  ]);
+
+  const seenSlugs = new Set<string>();
+  const rows: Array<{ id: string; name: string; slug: string; category?: string | null; description?: string | null; createdAt?: any }> = [];
+  for (const s of dbRows) {
+    const key = String(s.slug || s.id || '').toLowerCase();
+    if (!key || seenSlugs.has(key)) continue;
+    seenSlugs.add(key);
+    rows.push(s);
+  }
+  for (const cs of cloudBundle.stores || []) {
+    const key = String(cs.slug || cs.id || '').toLowerCase();
+    if (!key || seenSlugs.has(key)) continue;
+    seenSlugs.add(key);
+    rows.push({
+      id: String(cs.id || cs.slug),
+      name: String(cs.name || cs.slug || cs.id),
+      slug: String(cs.slug || cs.id),
+      category: cs.category || null,
+      description: cs.description || '',
+      createdAt: cs.created_at || new Date(),
+    });
+  }
+  const deployedStoreIds = new Set(pubDeploys.map((d) => String(d.storeId || '').toLowerCase()));
+  const publishedDir = path.resolve(process.cwd(), 'published');
 
   // Real per-store feedback aggregates from published buyer reviews (same
   // junk/dup filtering as the buyer reviews endpoint). Stores with no
@@ -91,6 +128,13 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
       ? Math.round((mine.filter((r) => Number(r.rating || 0) >= 4).length / totalReviews) * 1000) / 10
       : 0;
     const verifiedPurchaseCount = mine.filter((r) => r.verifiedPurchase).length;
+    const isPublished =
+      fs.existsSync(path.join(publishedDir, s.slug, 'index.html')) ||
+      deployedStoreIds.has(String(s.id || '').toLowerCase()) ||
+      deployedStoreIds.has(String(s.slug || '').toLowerCase());
+    const unifiedUrl = isPublished
+      ? resolvePublishedStoreUrl(s.slug)
+      : `/store/${encodeURIComponent(s.slug)}`;
     return {
       id: s.id,
       name: s.name,
@@ -98,6 +142,9 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
       customDomain: null,
       gstin: null,
       status: 'ACTIVE',
+      isPublished,
+      publishedUrl: unifiedUrl,
+      storefrontUrl: unifiedUrl,
       themeId: null,
       category: categorySlug,
       categorySlug,

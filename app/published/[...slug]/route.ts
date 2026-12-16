@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { validatePathSafety } from '@/lib/security/sanitize';
 import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 
 const MIME_MAP: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -42,11 +43,11 @@ export async function GET(
     // Redirect bare `/published/<slug>` (no trailing file) to `/published/<slug>/index.html`
     // so relative CSS/JS/asset URLs and HTML MIME types resolve identically on local disk and Render cloud storage.
     if (slugParts.length === 1 && !path.extname(slugParts[0])) {
-      const targetUrl = new URL(`/published/${slugParts[0]}/index.html`, request.url);
+      const targetUrl = new URL(`/published/${slugParts[0]}/index.html`, 'http://localhost');
       request.nextUrl.searchParams.forEach((val, key) => {
         targetUrl.searchParams.set(key, val);
       });
-      return NextResponse.redirect(targetUrl, 307);
+      return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
     }
 
     // If the path points to a directory (e.g. /published/artisancrafts), append index.html

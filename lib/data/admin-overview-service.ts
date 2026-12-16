@@ -1,9 +1,12 @@
+import fs from 'fs';
+import path from 'path';
 import { listAllKycRecords, MEMBERSHIP_PLAN_RULES, computeDaysRemaining, getKycLastMutatedAt, type StoreKycRecord } from './kyc-service';
 import { listAllSupportTickets, type SupportConversation } from './support-service';
 import { listAllWarranties, withStatus, type WarrantyRecord } from './warranty-service';
 import { ordersService } from './orders';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '../security/tenant';
 import { prisma } from '../prisma';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 import {
   fetchSupabaseDomainStates,
   fetchSupabaseStoresAndSettings,
@@ -17,13 +20,39 @@ async function loadMergedAdminStores(): Promise<{
   storeNames: Map<string, string>;
   registeredStoreIds: string[];
 }> {
-  const [dbStores, dbSettings, cloud] = await Promise.all([
+  const [dbStores, dbSettings, cloud, dbDeployments, dbArtifacts] = await Promise.all([
     prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }).catch(() => [] as any[]),
     prisma.storeSettings
       .findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } })
       .catch(() => [] as any[]),
     fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
+    prisma.publishedDeployment.findMany({ select: { storeId: true } }).catch(() => [] as any[]),
+    (prisma as any).publishedArtifact
+      ?.findMany?.({ where: { relativePath: 'index.html' }, select: { storeId: true } })
+      .catch(() => [] as any[]) ?? Promise.resolve([] as any[]),
   ]);
+
+  const publishedSlugSet = new Set<string>();
+  const addPublishedKey = (raw: any) => {
+    const clean = String(raw || '').trim().toLowerCase();
+    if (clean) publishedSlugSet.add(clean);
+    const norm = normalizeTenantStoreId(String(raw || ''), '').toLowerCase();
+    if (norm) publishedSlugSet.add(norm);
+  };
+  for (const d of dbDeployments || []) addPublishedKey(d?.storeId);
+  for (const a of dbArtifacts || []) addPublishedKey(a?.storeId);
+  try {
+    const pubDir = path.resolve(process.cwd(), 'published');
+    if (fs.existsSync(pubDir)) {
+      for (const entry of fs.readdirSync(pubDir, { withFileTypes: true })) {
+        if (entry.isDirectory() && fs.existsSync(path.join(pubDir, entry.name, 'index.html'))) {
+          addPublishedKey(entry.name);
+        }
+      }
+    }
+  } catch {
+    // ignore fs error
+  }
 
   const settingsByKey = new Map<string, any>();
   for (const st of dbSettings) {
@@ -53,11 +82,18 @@ async function loadMergedAdminStores(): Promise<{
     if (keys.some((k) => byKey.has(k))) return;
     const st = settingsByKey.get(id.toLowerCase()) || settingsByKey.get(slug.toLowerCase());
     const name = String(raw.name || slug || id || 'Store');
+    const isPublished =
+      publishedSlugSet.has(slug.toLowerCase()) ||
+      publishedSlugSet.has(id.toLowerCase()) ||
+      publishedSlugSet.has(normalizeTenantStoreId(slug, '').toLowerCase());
+    const unifiedUrl = slug ? (isPublished ? resolvePublishedStoreUrl(slug) : `/store/${slug}`) : '';
     const item = {
       id: id || slug,
       slug: slug || id,
       name,
-      storefrontUrl: slug ? `/store/${slug}` : '',
+      isPublished,
+      publishedUrl: isPublished && slug ? unifiedUrl : '',
+      storefrontUrl: unifiedUrl,
       logoUrl: String(st?.logoUrl || ''),
       address: st?.address ? String(st.address) : undefined,
       owner: {

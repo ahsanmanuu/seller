@@ -397,7 +397,7 @@
                 <span>Buy Top Product • Instant Checkout ⚡</span>
               </button>
 
-              <a href="/store/artisancrafts" class="px-5 py-4 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
+              <a href="/published/artisancrafts/index.html" class="px-5 py-4 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
                 <span class="material-symbols-outlined text-lg text-amber-500 notranslate" translate="no">storefront</span>
                 <span>Explore ArtisanCrafts (Rank #1)</span>
               </a>
@@ -3972,7 +3972,7 @@
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/store/" + targetStoreSlug;
+            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
           }, 600);
 
         } catch (err) {
@@ -4055,7 +4055,7 @@
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/store/" + targetStoreSlug;
+            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
           }, 600);
 
         } catch (err) {

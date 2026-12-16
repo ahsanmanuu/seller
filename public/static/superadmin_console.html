@@ -3092,6 +3092,24 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
   // Render Table Rows
   function escAdminRank(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+  window.__resolveVisitStoreUrl = function(storeOrSlug, rawUrl) {
+    const rawSlug = typeof storeOrSlug === 'string' ? storeOrSlug : (storeOrSlug?.slug || storeOrSlug?.id || 'artisancrafts');
+    const slug = encodeURIComponent(String(rawSlug).trim() || 'artisancrafts');
+    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const unifiedPublished = isLocal ? `/published/${slug}/index.html` : `${window.location.origin}/published/${slug}/index.html`;
+    const isPublishedFlag = typeof storeOrSlug === 'object' ? storeOrSlug?.isPublished : undefined;
+    const candidate = String(rawUrl || (typeof storeOrSlug === 'object' ? (storeOrSlug?.publishedUrl || storeOrSlug?.storefrontUrl || storeOrSlug?.url) : '') || '').trim();
+    if (candidate) {
+      if (!isLocal && /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\//i.test(candidate)) {
+        return unifiedPublished;
+      }
+      if (isPublishedFlag !== false && /^\/store\//i.test(candidate)) {
+        return unifiedPublished;
+      }
+      return candidate;
+    }
+    return isPublishedFlag === false ? `/store/${slug}` : unifiedPublished;
+  };
   function renderAdminStoresTable() {
     const tbody = document.getElementById('admin-stores-table-body');
     const noResults = document.getElementById('admin-no-stores-found');
@@ -3259,7 +3277,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
               <button onclick="openAdminStoreInsightsModal('${escAdminRank(store.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-primary bg-surface-container hover:bg-surface-container-high border border-outline-variant transition-colors" title="View Full Administrative Insights Dossier">
                 Insights
               </button>
-              <a href="/store/${store.slug}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors" title="Open Storefront in New Tab">
+              <a href="${escAdminRank(window.__resolveVisitStoreUrl(store))}" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors" title="Open Storefront in New Tab">
                 <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_new</span>
               </a>
             </div>
@@ -3430,7 +3448,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     document.getElementById('admin-modal-value').textContent = fb.valueForMoney != null ? `${fb.valueForMoney} ★` : '—';
 
     // Action Links
-    document.getElementById('admin-modal-visit-link').href = `/store/${store.slug}`;
+    document.getElementById('admin-modal-visit-link').href = window.__resolveVisitStoreUrl(store);
 
     // Fetch live KYC documents + Bank Details from /api/admin/kyc
     try {
@@ -3593,7 +3611,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
   window.shareCurrentStoreDossier = function() {
     if (!activeAdminStore) return;
-    const shareUrl = window.location.origin + '/store/' + activeAdminStore.slug;
+    const shareUrl = window.__resolveVisitStoreUrl
+      ? window.__resolveVisitStoreUrl(activeAdminStore)
+      : (window.location.origin + '/published/' + encodeURIComponent(activeAdminStore.slug) + '/index.html');
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).then(() => {
         if (window.showSovereignToast) {

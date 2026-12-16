@@ -347,12 +347,23 @@ export async function getStoreRankings(options?: {
     kycMap = {};
   }
 
-  const [prismaStores, cloudBundle, allOrders, allSettings] = await Promise.all([
+  const [prismaStores, cloudBundle, allOrders, allSettings, dbDeployments, dbArtifacts] = await Promise.all([
     prisma.store.findMany().catch(() => []),
     fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
     ordersService.list().catch(() => [] as OrderData[]),
     settingsService.list().catch(() => [] as StoreSettingsData[]),
+    (prisma as any).publishedDeployment?.findMany?.({ select: { storeId: true } }).catch(() => []) ?? Promise.resolve([]),
+    (prisma as any).publishedArtifact?.findMany?.({ where: { relativePath: 'index.html' }, select: { storeId: true } }).catch(() => []) ??
+      Promise.resolve([]),
   ]);
+  const cloudPublishedSlugSet = new Set<string>();
+  for (const row of [...(dbDeployments || []), ...(dbArtifacts || [])]) {
+    const rawKey = String(row?.storeId || '').trim();
+    if (!rawKey) continue;
+    cloudPublishedSlugSet.add(rawKey.toLowerCase());
+    const norm = normalizeTenantStoreId(rawKey, '');
+    if (norm) cloudPublishedSlugSet.add(norm.toLowerCase());
+  }
   const seenStoreKeys = new Set<string>();
   const dbStores: any[] = [];
   for (const s of [...prismaStores, ...(cloudBundle.stores || [])]) {
@@ -417,6 +428,7 @@ export async function getStoreRankings(options?: {
 
   for (const s of dbStores) registerSlug(s.slug || s.id, { dbStore: s });
   for (const slug of publishedSlugs) registerSlug(slug);
+  for (const pubSlug of cloudPublishedSlugSet) registerSlug(pubSlug);
   for (const st of allSettings) if (st.storeId) registerSlug(st.storeId, { settings: st });
   for (const o of allOrders) if (o.storeId) registerSlug(o.storeId);
   for (const p of catalogProducts) if (p.storeId) registerSlug(p.storeId);
@@ -447,6 +459,10 @@ export async function getStoreRankings(options?: {
 
   for (const [slug, entry] of storeRegistry.entries()) {
     const publishedMeta = readPublishedStoreMetadata(slug);
+    const isStorePublished =
+      publishedMeta.isPublished ||
+      cloudPublishedSlugSet.has(slug.toLowerCase()) ||
+      cloudPublishedSlugSet.has(String(entry.id || '').toLowerCase());
     const storeOrders = ordersByStore.get(slug) || [];
 
     // Merge catalog products + published JSON products cleanly by id
@@ -591,9 +607,9 @@ export async function getStoreRankings(options?: {
       established,
       rating,
       reviewCount,
-      verified: publishedMeta.isPublished || Boolean(entry.dbStore),
-      isPublished: publishedMeta.isPublished,
-      storefrontUrl: resolveStorefrontUrl(slug, publishedMeta.isPublished),
+      verified: isStorePublished || Boolean(entry.dbStore),
+      isPublished: isStorePublished,
+      storefrontUrl: resolveStorefrontUrl(slug, isStorePublished),
       metrics: {
         monthlyRevenueInr: Math.round(currentMonthSales),
         totalRevenueInr: Math.round(totalRevenueInr),

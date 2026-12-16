@@ -1108,7 +1108,7 @@
                 </div>
 
                 <!-- PROMINENT TOP-SIDE VISIT STORE BUTTON (OPENS IN NEW TAB) -->
-                <a href="/store/${store.slug}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="visit-store-btn-top inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 shadow-xl shadow-indigo-600/40 border border-indigo-400/50 backdrop-blur-md transition-all cursor-pointer group/btn shrink-0" title="Open ${store.name} in a new tab">
+                <a href="${window.resolveVisitStoreHref(store)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="visit-store-btn-top inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 shadow-xl shadow-indigo-600/40 border border-indigo-400/50 backdrop-blur-md transition-all cursor-pointer group/btn shrink-0" title="Open ${store.name} in a new tab">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>
                   <span>Visit Store</span>
                   <span class="material-symbols-outlined text-xs notranslate group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" translate="no">open_in_new</span>
@@ -1272,7 +1272,7 @@
                   <span class="text-[11px] theme-muted block font-bold uppercase tracking-wider">Catalog Pricing</span>
                   <span class="font-black text-sm sm:text-base theme-heading font-mono">${store.price || '₹999 – ₹2,499'}</span>
                 </div>
-                <a href="/store/${store.slug}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-95 transition-all flex items-center gap-1.5 shrink-0" title="Open ${store.name} in a new tab">
+                <a href="${window.resolveVisitStoreHref(store)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-95 transition-all flex items-center gap-1.5 shrink-0" title="Open ${store.name} in a new tab">
                   <span>Visit Store</span>
                   <span class="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
                 </a>
@@ -1288,12 +1288,31 @@
     // Track entries added from the live registry so removals can prune them
     // without touching the built-in directory entries.
     const SERVER_ADDED_STORE_KEYS = new Set();
+    window.resolveVisitStoreHref = function(store) {
+      const slug = encodeURIComponent(String(store?.slug || store?.id || 'artisancrafts').trim() || 'artisancrafts');
+      const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+      const unifiedPublished = isLocal ? `/published/${slug}/index.html` : `${window.location.origin}/published/${slug}/index.html`;
+      const raw = String(store?.publishedUrl || store?.storefrontUrl || '').trim();
+      if (raw) {
+        if (!isLocal && /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\//i.test(raw)) {
+          return unifiedPublished;
+        }
+        if (store?.isPublished !== false && /^\/store\//i.test(raw)) {
+          return unifiedPublished;
+        }
+        return raw;
+      }
+      return store?.isPublished === false ? `/store/${slug}` : unifiedPublished;
+    };
     function serverStoreKey(s) { return s.slug || s.id; }
     function normalizeServerStore(s) {
       return {
         id: s.id,
         name: s.name,
         slug: s.slug,
+        isPublished: Boolean(s.isPublished),
+        publishedUrl: s.publishedUrl || s.storefrontUrl || '',
+        storefrontUrl: s.storefrontUrl || s.publishedUrl || '',
         category: s.categorySlug || s.category || 'heritage',
         categorySlug: s.categorySlug || s.category || 'heritage',
         categoryDisplayName: s.categoryDisplayName || s.category || 'General',
@@ -1352,6 +1371,9 @@
               const local = STORES_CATALOG.find(l => (s.slug && l.slug === s.slug) || l.id === s.id);
               if (local) {
                 if (s.name) local.name = s.name;
+                if (typeof s.isPublished === 'boolean') local.isPublished = s.isPublished;
+                if (s.publishedUrl) local.publishedUrl = s.publishedUrl;
+                if (s.storefrontUrl) local.storefrontUrl = s.storefrontUrl;
                 local.category = s.categorySlug || s.category || local.category;
                 local.categorySlug = s.categorySlug || local.categorySlug;
                 local.categoryDisplayName = s.categoryDisplayName || local.categoryDisplayName;

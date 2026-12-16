@@ -1,8 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
+import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 
 // Product detail - dynamic for slug resolution, but can cache redirects for 5 minutes
 export const dynamic = 'force-dynamic';
@@ -40,20 +42,28 @@ export async function GET(
     } catch {}
   }
 
-  if (fs.existsSync(path.join(baseDir, targetSlug, 'product.html'))) {
-    const response = NextResponse.redirect(
-      new URL(`/published/${targetSlug}/product.html?id=${encodeURIComponent(id)}`, request.url),
-      307
+  const hasLocalProduct = fs.existsSync(path.join(baseDir, targetSlug, 'product.html'));
+  const hasCloudProduct = !hasLocalProduct
+    ? Boolean(await fetchPublishedArtifactFromCloud(targetSlug, 'product.html').catch(() => null))
+    : false;
+
+  if (hasLocalProduct || hasCloudProduct) {
+    return safeExternalRedirect(
+      `/published/${targetSlug}/product.html?id=${encodeURIComponent(id)}`,
+      request,
+      307,
+      { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' }
     );
-    response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-    return response;
   }
 
-  const embedUrl = new URL('/preview/shop.html', request.url);
+  const embedUrl = new URL('/preview/shop.html', 'http://localhost');
   embedUrl.searchParams.set('store', targetSlug);
   embedUrl.searchParams.set('product', id);
   embedUrl.searchParams.set('embed', '1');
-  const response = NextResponse.redirect(embedUrl, 307);
-  response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-  return response;
+  return safeExternalRedirect(
+    `${embedUrl.pathname}${embedUrl.search}`,
+    request,
+    307,
+    { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' }
+  );
 }

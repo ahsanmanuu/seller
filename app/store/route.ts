@@ -5,6 +5,8 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,18 +33,19 @@ export async function GET(request: NextRequest) {
           resolvedSlug = normalizeTenantStoreId(bpRes.data.blueprint.store.slug, resolvedSlug);
         }
       }
-    } catch {}
+    } catch { }
 
-    if (fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'))) {
-      const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, request.url);
+    const hasLocal = fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'));
+    const hasCloud = !hasLocal ? Boolean(await fetchPublishedArtifactFromCloud(resolvedSlug, 'index.html').catch(() => null)) : false;
+    if (hasLocal || hasCloud) {
+      const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, 'http://localhost');
       request.nextUrl.searchParams.forEach((val, key) => {
         if (key !== 'store' && key !== 'storeId') targetUrl.searchParams.set(key, val);
       });
-      return NextResponse.redirect(targetUrl, 307);
+      return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
     }
 
-    const previewUrl = new URL(`/preview/index.html?store=${encodeURIComponent(resolvedSlug)}`, request.url);
-    return NextResponse.redirect(previewUrl, 307);
+    return safeExternalRedirect(`/preview/index.html?store=${encodeURIComponent(resolvedSlug)}`, request, 307);
   }
 
   // 2. Unauthenticated anonymous fallback: check latest saved blueprint only when no session/param is set
@@ -53,16 +56,14 @@ export async function GET(request: NextRequest) {
         latestRes.data.blueprint?.store?.slug || latestRes.data.storeId;
       if (
         activeSlug &&
-        fs.existsSync(path.join(baseDir, activeSlug, 'index.html'))
+        (fs.existsSync(path.join(baseDir, activeSlug, 'index.html')) ||
+          Boolean(await fetchPublishedArtifactFromCloud(activeSlug, 'index.html').catch(() => null)))
       ) {
-        const targetUrl = new URL(
-          `/published/${activeSlug}/index.html`,
-          request.url
-        );
+        const targetUrl = new URL(`/published/${activeSlug}/index.html`, 'http://localhost');
         request.nextUrl.searchParams.forEach((val, key) => {
           targetUrl.searchParams.set(key, val);
         });
-        return NextResponse.redirect(targetUrl, 307);
+        return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
       }
     }
   } catch (err) {
@@ -75,11 +76,11 @@ export async function GET(request: NextRequest) {
     const preferredOrder = ['dtech-cart', 'artisancrafts'];
     for (const pref of preferredOrder) {
       if (fs.existsSync(path.join(baseDir, pref, 'index.html'))) {
-        const targetUrl = new URL(`/published/${pref}/index.html`, request.url);
+        const targetUrl = new URL(`/published/${pref}/index.html`, 'http://localhost');
         request.nextUrl.searchParams.forEach((val, key) => {
           targetUrl.searchParams.set(key, val);
         });
-        return NextResponse.redirect(targetUrl, 307);
+        return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
       }
     }
 
@@ -90,16 +91,13 @@ export async function GET(request: NextRequest) {
         fs.existsSync(path.join(baseDir, e.name, 'index.html'))
     );
     if (anyStore) {
-      const targetUrl = new URL(
-        `/published/${anyStore.name}/index.html`,
-        request.url
-      );
+      const targetUrl = new URL(`/published/${anyStore.name}/index.html`, 'http://localhost');
       request.nextUrl.searchParams.forEach((val, key) => {
         targetUrl.searchParams.set(key, val);
       });
-      return NextResponse.redirect(targetUrl, 307);
+      return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
     }
   }
 
-  return NextResponse.redirect(new URL('/preview/index.html', request.url), 307);
+  return safeExternalRedirect('/preview/index.html', request, 307);
 }

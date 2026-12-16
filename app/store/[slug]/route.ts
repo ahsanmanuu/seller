@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { getTenantStoreAliases } from '@/lib/security/tenant';
 import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ export async function GET(
 ) {
   const { slug: rawSlug } = await Promise.resolve(params);
   if (!rawSlug) {
-    return NextResponse.redirect(new URL('/store', request.url), 307);
+    return safeExternalRedirect('/store', request, 307);
   }
 
   let safeSlug = '';
@@ -33,11 +34,11 @@ export async function GET(
     const hasLocal = fs.existsSync(path.join(publishedStoreDir, 'index.html'));
     const hasCloud = !hasLocal ? Boolean(await fetchPublishedArtifactFromCloud(candidate, 'index.html').catch(() => null)) : false;
     if (hasLocal || hasCloud) {
-      const targetUrl = new URL(`/published/${candidate}/index.html`, request.url);
+      const targetUrl = new URL(`/published/${candidate}/index.html`, 'http://localhost');
       request.nextUrl.searchParams.forEach((val, key) => {
         targetUrl.searchParams.set(key, val);
       });
-      return NextResponse.redirect(targetUrl, 307);
+      return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
     }
   }
 
@@ -50,12 +51,14 @@ export async function GET(
     });
     if (dbStore?.slug) {
       resolvedSlug = sanitizeStoreId(dbStore.slug);
-      if (fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'))) {
-        const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, request.url);
+      const hasLocal = fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'));
+      const hasCloud = !hasLocal ? Boolean(await fetchPublishedArtifactFromCloud(resolvedSlug, 'index.html').catch(() => null)) : false;
+      if (hasLocal || hasCloud) {
+        const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, 'http://localhost');
         request.nextUrl.searchParams.forEach((val, key) => {
           targetUrl.searchParams.set(key, val);
         });
-        return NextResponse.redirect(targetUrl, 307);
+        return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
       }
     }
 
@@ -64,24 +67,26 @@ export async function GET(
       const bpSlug = loadRes.data.blueprint?.store?.slug || loadRes.data.storeId;
       if (bpSlug) {
         resolvedSlug = sanitizeStoreId(bpSlug);
-        if (fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'))) {
-          const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, request.url);
+        const hasLocal = fs.existsSync(path.join(baseDir, resolvedSlug, 'index.html'));
+        const hasCloud = !hasLocal ? Boolean(await fetchPublishedArtifactFromCloud(resolvedSlug, 'index.html').catch(() => null)) : false;
+        if (hasLocal || hasCloud) {
+          const targetUrl = new URL(`/published/${resolvedSlug}/index.html`, 'http://localhost');
           request.nextUrl.searchParams.forEach((val, key) => {
             targetUrl.searchParams.set(key, val);
           });
-          return NextResponse.redirect(targetUrl, 307);
+          return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
         }
       }
     }
-  } catch {}
+  } catch { }
 
   // 3. Fallback: THIS store's clean embed storefront canvas (never another
   // seller's store, and never the visual-editor draft preview chrome)
-  const embedUrl = new URL('/preview/index.html', request.url);
+  const embedUrl = new URL('/preview/index.html', 'http://localhost');
   embedUrl.searchParams.set('store', resolvedSlug || safeSlug);
   embedUrl.searchParams.set('embed', '1');
   request.nextUrl.searchParams.forEach((val, key) => {
     if (!embedUrl.searchParams.has(key)) embedUrl.searchParams.set(key, val);
   });
-  return NextResponse.redirect(embedUrl, 307);
+  return safeExternalRedirect(`${embedUrl.pathname}${embedUrl.search}`, request, 307);
 }

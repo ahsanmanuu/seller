@@ -6,7 +6,10 @@ import { POST as publishRoutePost } from '@/app/api/store/publish/route';
 import { GET as storeRootGet } from '@/app/store/route';
 import { GET as storeSlugGet } from '@/app/store/[slug]/route';
 import { GET as publishedGet } from '@/app/published/[...slug]/route';
+import { GET as adminGet } from '@/app/admin/route';
+import { safeExternalRedirect, resolveExternalOriginForRedirect } from '@/lib/branding/safe-redirect';
 import { normalizePublishedStoreHref, resolvePublishedStoreUrl } from '@/lib/branding/store-url';
+import { listRegisteredStores } from '@/lib/data/registered-stores';
 import { GET as sellerContextGet } from '@/app/api/seller/context/route';
 import { sampleStoreBlueprint } from '@/lib/data/sample-blueprint';
 import { signSellerToken, SELLER_SESSION_COOKIE } from '@/lib/auth/seller-auth';
@@ -171,5 +174,89 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(bareRes.headers.get('location')).toBe(
       'https://seller-j37x.onrender.com/published/artisancrafts/index.html'
     );
+  });
+
+  it('7. safeExternalRedirect and Render routes never emit https://localhost:10000 in Location headers', async () => {
+    // 7a. Render proxy forwards x-forwarded-host alongside internal https://localhost:10000 request.url
+    const forwardedReq = new NextRequest('https://localhost:10000/store/artisancrafts', {
+      headers: {
+        host: 'localhost:10000',
+        'x-forwarded-host': 'seller-j37x.onrender.com',
+        'x-forwarded-proto': 'https',
+      },
+    });
+    expect(resolveExternalOriginForRedirect(forwardedReq)).toBe('https://seller-j37x.onrender.com');
+    const storeFwdRes = await storeSlugGet(forwardedReq, { params: { slug: 'artisancrafts' } });
+    expect(storeFwdRes.status).toBe(307);
+    expect(storeFwdRes.headers.get('location')).toBe(
+      'https://seller-j37x.onrender.com/published/artisancrafts/index.html'
+    );
+
+    const adminFwdReq = new NextRequest('https://localhost:10000/admin', {
+      headers: {
+        host: 'localhost:10000',
+        'x-forwarded-host': 'seller-j37x.onrender.com',
+        'x-forwarded-proto': 'https',
+      },
+    });
+    const adminFwdRes = await adminGet(adminFwdReq);
+    expect(adminFwdRes.status).toBe(307);
+    expect(adminFwdRes.headers.get('location')).toBe('https://seller-j37x.onrender.com/admin/login?next=/admin');
+
+    // 7b. Missing x-forwarded-host while RENDER=true on internal port 10000 must still never leak localhost:10000
+    const origRender = process.env.RENDER;
+    const origExtUrl = process.env.RENDER_EXTERNAL_URL;
+    const origPubBase = process.env.NEXT_PUBLIC_PUBLISHED_BASE_URL;
+    const origAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    process.env.RENDER = 'true';
+    delete process.env.RENDER_EXTERNAL_URL;
+    delete process.env.NEXT_PUBLIC_PUBLISHED_BASE_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    try {
+      const bareInternalReq = new NextRequest('https://localhost:10000/published/artisancrafts', {
+        headers: { host: 'localhost:10000' },
+      });
+      const bareInternalRes = await publishedGet(bareInternalReq, { params: { slug: ['artisancrafts'] } });
+      expect(bareInternalRes.status).toBe(307);
+      const loc = bareInternalRes.headers.get('location') || '';
+      expect(loc).not.toContain('localhost:10000');
+      expect(loc).toBe('/published/artisancrafts/index.html');
+
+      const directRedirectRes = safeExternalRedirect('/published/artisancrafts/index.html', bareInternalReq);
+      expect(directRedirectRes.headers.get('location')).toBe('/published/artisancrafts/index.html');
+    } finally {
+      if (origRender === undefined) delete process.env.RENDER;
+      else process.env.RENDER = origRender;
+      if (origExtUrl === undefined) delete process.env.RENDER_EXTERNAL_URL;
+      else process.env.RENDER_EXTERNAL_URL = origExtUrl;
+      if (origPubBase === undefined) delete process.env.NEXT_PUBLIC_PUBLISHED_BASE_URL;
+      else process.env.NEXT_PUBLIC_PUBLISHED_BASE_URL = origPubBase;
+      if (origAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+      else process.env.NEXT_PUBLIC_APP_URL = origAppUrl;
+    }
+  });
+
+  it('8. listRegisteredStores & HTML portals unify Visit Store URL with Published Store URL', async () => {
+    const stores = await listRegisteredStores();
+    const artisan = stores.find((s) => s.slug === 'artisancrafts');
+    expect(artisan).toBeTruthy();
+    if (artisan && artisan.isPublished) {
+      expect(artisan.publishedUrl).toBeTruthy();
+      expect(artisan.storefrontUrl).toBe(artisan.publishedUrl);
+    }
+
+    const regHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'registered_stores.html'), 'utf-8');
+    expect(regHtml).toContain('window.resolveVisitStoreHref');
+    expect(regHtml).not.toContain('href="/store/${encodeURIComponent(store.slug)}"');
+
+    const superadminHtml = fs.readFileSync(
+      path.resolve(process.cwd(), 'public', 'static', 'superadmin_console.html'),
+      'utf-8'
+    );
+    expect(superadminHtml).toContain('window.__resolveVisitStoreUrl');
+
+    const landingHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'landing_page.html'), 'utf-8');
+    expect(landingHtml).toContain('href="/published/artisancrafts/index.html"');
+    expect(landingHtml).not.toContain('href="/store/artisancrafts"');
   });
 });
