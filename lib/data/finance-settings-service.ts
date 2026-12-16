@@ -303,28 +303,9 @@ export function writeFinanceSettingsToPublishedDir(storeId: string, outputDir: s
 
 async function syncFinanceSettingsToSupabaseSilently(state: StoreFinanceSettingsState): Promise<void> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseKey) return;
-
-    const { createClient } = await import('@supabase/supabase-js');
-    const client = createClient(supabaseUrl, supabaseKey);
-    const safeCfg = sanitizeConfigForClient(state);
-
-    await client
-      .from('store_settings')
-      .upsert(
-        {
-          id: `settings_${state.storeId}`,
-          store_id: state.storeId,
-          finance_settings: safeCfg,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      );
-  } catch {
-    // Non-blocking silent sync
-  }
+    const { syncStoreDomainSettingToSupabase } = await import('../storage/supabase-settings-sync');
+    await syncStoreDomainSettingToSupabase(state.storeId, 'finance', sanitizeConfigForClient(state));
+  } catch {}
 }
 
 export async function syncFinanceSettingsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {

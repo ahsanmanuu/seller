@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { prisma } from '../prisma';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from '../data/runtime-paths';
 import { isUserBlocked, buildUserBlockedMessage, getPlatformAdminContact } from '../data/user-block-service';
 import {
   deleteStoreMediaByUrl,
@@ -27,15 +28,15 @@ interface StoredBuyer extends BuyerUser {
   salt: string;
 }
 
-const FALLBACK_BUYERS_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json');
+const FALLBACK_BUYERS_FILE = resolveRuntimeDataFile('buyers.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'buyers.json'),
+]);
 const BUYER_JWT_SECRET = process.env.BUYER_AUTH_SECRET || 'sovereign_buyer_auth_secret_key_2026';
 
 function loadBuyersFromDisk(): StoredBuyer[] {
   try {
     if (!fs.existsSync(FALLBACK_BUYERS_FILE)) {
-      const dir = path.dirname(FALLBACK_BUYERS_FILE);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(FALLBACK_BUYERS_FILE, JSON.stringify([], null, 2), 'utf-8');
+      atomicWriteJsonFile(FALLBACK_BUYERS_FILE, []);
       return [];
     }
     const raw = fs.readFileSync(FALLBACK_BUYERS_FILE, 'utf-8');
@@ -47,9 +48,7 @@ function loadBuyersFromDisk(): StoredBuyer[] {
 
 function saveBuyersToDisk(buyers: StoredBuyer[]) {
   try {
-    const dir = path.dirname(FALLBACK_BUYERS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(FALLBACK_BUYERS_FILE, JSON.stringify(buyers, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_BUYERS_FILE, buyers);
   } catch (err) {
     console.warn('[BuyerAuth] Error writing buyers to disk:', err);
   }

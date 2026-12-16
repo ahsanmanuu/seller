@@ -5032,10 +5032,10 @@
       + '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
       + '</div>'
       + '<h2 id="buyer-block-title" style="margin:0 0 8px;font-size:20px;font-weight:900;letter-spacing:-.01em;color:#f8fafc!important;text-align:center!important;">Account Blocked</h2>'
-      + '<p id="buyer-block-message" style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#cbd5e1!important;text-align:center!important;">Your account has been blocked due to irregular activities. Please contact the admin at <a id="buyer-block-phone" href="tel:+919876543210" style="color:#818cf8;font-weight:700;text-decoration:none;">+91 98765 43210</a> and <a id="buyer-block-email" href="mailto:support@sellerhub.in" style="color:#818cf8;font-weight:700;text-decoration:none;">support@sellerhub.in</a>. Thank you for your patience.</p>'
+      + '<p id="buyer-block-message" style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#cbd5e1!important;text-align:center!important;">Your account has been blocked due to irregular activities. Please contact the admin at <a id="buyer-block-phone" href="tel:" style="color:#818cf8;font-weight:700;text-decoration:none;">Admin Support</a> and <a id="buyer-block-email" href="mailto:support@sellerhub.in" style="color:#818cf8;font-weight:700;text-decoration:none;">support@sellerhub.in</a>. Thank you for your patience.</p>'
       + '<p style="margin:0 0 18px;font-size:12px;line-height:1.6;color:#94a3b8!important;text-align:center!important;">This page is paused while your account is blocked. If the admin unblocks you, this screen will close automatically — no need to refresh.</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">'
-      + '<a id="buyer-block-call" href="tel:+919876543210" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;text-decoration:none;">Call admin</a>'
+      + '<a id="buyer-block-call" href="tel:" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:#4f46e5;color:#fff;font-size:13px;font-weight:800;text-decoration:none;">Call admin</a>'
       + '<a id="buyer-block-mail" href="mailto:support@sellerhub.in" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:rgba(129,140,248,.15);border:1px solid rgba(129,140,248,.45);color:#c7d2fe;font-size:13px;font-weight:800;text-decoration:none;">Email admin</a>'
       + '<button type="button" id="buyer-block-recheck" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:transparent;border:1px solid rgba(148,163,184,.4);color:#e2e8f0;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Check again</button>'
       + '</div></div>';
@@ -5046,14 +5046,14 @@
   }
   function applyContacts(d){
     if (!d) return;
-    var phone = d.contactPhone || '+91 98765 43210';
+    var phone = d.contactPhone || '';
     var email = d.contactEmail || 'support@sellerhub.in';
     var ph = document.getElementById('buyer-block-phone');
-    if (ph) { ph.textContent = phone; ph.href = 'tel:' + String(phone).replace(/[^+0-9]/g, ''); }
+    if (ph) { ph.textContent = phone || 'Admin Support'; ph.href = phone ? ('tel:' + String(phone).replace(/[^+0-9]/g, '')) : 'mailto:' + email; }
     var em = document.getElementById('buyer-block-email');
     if (em) { em.textContent = email; em.href = 'mailto:' + email; }
     var call = document.getElementById('buyer-block-call');
-    if (call) call.href = 'tel:' + String(phone).replace(/[^+0-9]/g, '');
+    if (call) { call.href = phone ? ('tel:' + String(phone).replace(/[^+0-9]/g, '')) : 'mailto:' + email; if (!phone) call.style.display = 'none'; else call.style.display = 'inline-flex'; }
     var mail = document.getElementById('buyer-block-mail');
     if (mail) mail.href = 'mailto:' + email;
     var msg = document.getElementById('buyer-block-message');

@@ -259,7 +259,7 @@
             <span class="material-symbols-outlined text-sm notranslate" translate="no">power_settings_new</span>
             <span>Turn ON for Storefront ⚡</span>
           </button>
-          <button onclick="(function(){ try { var s = JSON.parse(localStorage.getItem('sellerhub_current_store')||'{}'); var k = window.currentStoreSlug || s.slug || s.id || localStorage.getItem('sellerhub_active_store_id') || ''; window.location.href = k ? '/builder?store=' + encodeURIComponent(k) : '/builder'; } catch(e) { window.location.href = '/builder'; } })()" id="btn-studio-open-customizer" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
+          <button onclick="window.location.href='/builder'" id="btn-studio-open-customizer" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5 shrink-0">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">tune</span>
             <span>✨ Visual Customizer</span>
           </button>
@@ -654,7 +654,7 @@
 
   </div>
 
-  <!-- Universal Sovereign Platform HUD -->
+  <!-- Universal Vendora Platform HUD -->
   
 
   <!-- Interactive Theme Studio Logic -->
@@ -674,7 +674,7 @@
             <img alt="SellerHub Logo" class="h-8 w-8 object-contain" src="/static/sellerhub-logo.svg">
             <div>
               <div class="font-display font-black text-base tracking-tight text-slate-900 dark:text-white">SellerHub Cockpit</div>
-              <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Sovereign Node BOM-01</div>
+              <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Vendora Node BOM-01</div>
             </div>
           </div>
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -700,7 +700,7 @@
             <li><a href="/store-ranking" class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> Store Leaderboard & Benchmark</a></li>
             <li><a href="/seller/orders" class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> Orders &amp; Omnichannel Logistics</a></li>
             <li><a href="javascript:void(0)" class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> Razorpay / Cashfree UPI Zero-Brokerage</a></li>
-            <li><a href="/themes" class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> 20-Theme Sovereign Customizer</a></li>
+            <li><a href="/themes" class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> 20-Theme Vendora Customizer</a></li>
           </ul>
         </div>
 
@@ -764,7 +764,7 @@
       <!-- Bottom Bar -->
       <div class="pt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
         <div class="flex items-center gap-2 flex-wrap">
-          <span>© 2026 SellerHub Inc. All rights reserved. Sovereign E-Commerce Infrastructure.</span>
+          <span>© 2026 SellerHub Inc. All rights reserved. Vendora E-Commerce Infrastructure.</span>
           <span class="hidden sm:inline">•</span>
           <span class="text-emerald-600 dark:text-emerald-400 font-bold">Zero-Commission Bharat Engine</span>
         </div>
@@ -888,7 +888,7 @@
           <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
             <div class="text-[10px] text-slate-400 uppercase font-mono">Store Age / Longevity</div>
             <div id="profile-store-age" class="text-xs font-bold font-mono text-emerald-400 mt-0.5 leading-snug">5 Years, 0 Months</div>
-            <div id="profile-store-age-sub" class="text-[10px] font-mono text-emerald-400/80 truncate">Established Sovereign Merchant</div>
+            <div id="profile-store-age-sub" class="text-[10px] font-mono text-emerald-400/80 truncate">Established Vendora Merchant</div>
           </div>
           <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
             <div class="text-[10px] text-slate-400 uppercase font-mono">Store ID &amp; Public Slug</div>
@@ -1331,7 +1331,7 @@
           <span class="text-2xl notranslate" translate="no">🇮🇳</span>
           <div>
             <strong class="block text-white font-bold">India (Bharat)</strong>
-            <span class="text-[11px] text-slate-400 font-mono">Indian Rupee (₹ INR) • Default Sovereign</span>
+            <span class="text-[11px] text-slate-400 font-mono">Indian Rupee (₹ INR) • Default Vendora</span>
           </div>
         </div>
         <span class="text-emerald-400 font-mono font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">Active Base</span>
@@ -1476,7 +1476,7 @@
             <strong class="text-slate-900 dark:text-white">Wi-Fi 6, 5G SA/NSA, 4G LTE, 3G HSPA+, 2G EDGE</strong>
           </div>
           <div class="flex items-center justify-between py-1">
-            <span class="text-slate-500 dark:text-slate-400">Sovereign Edge Node:</span>
+            <span class="text-slate-500 dark:text-slate-400">Vendora Edge Node:</span>
             <strong class="text-slate-900 dark:text-white">BOM-01 (Mumbai Edge PoP)</strong>
           </div>
         </div>
@@ -1530,7 +1530,7 @@
             <span class="material-symbols-outlined text-2xl notranslate" translate="no">autorenew</span>
           </div>
           <div class="min-w-0">
-            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Renew Sovereign Plan</h3>
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Renew Vendora Plan</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Extend your active subscription &amp; maintain zero-brokerage SLA</p>
           </div>
         </div>
@@ -1544,7 +1544,7 @@
         <div class="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-slate-600 dark:text-slate-300">Active Plan:</span>
-            <strong class="text-emerald-800 dark:text-emerald-400 text-sm font-bold" id="renew-modal-plan-name">Sovereign Enterprise</strong>
+            <strong class="text-emerald-800 dark:text-emerald-400 text-sm font-bold" id="renew-modal-plan-name">Vendora Enterprise</strong>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-slate-600 dark:text-slate-300">Current Expiry:</span>
@@ -1661,13 +1661,13 @@
             </div>
           </div>
 
-          <!-- Plan 4: Sovereign Enterprise (Selected by Default) -->
+          <!-- Plan 4: Vendora Enterprise (Selected by Default) -->
           <div id="upgrade-card-sovereign_enterprise" onclick="window.selectUpgradePlan('sovereign_enterprise')" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <span class="text-sm">👑</span>
                 <div>
-                  <strong class="text-sm font-bold text-slate-900 dark:text-white block">Sovereign Enterprise</strong>
+                  <strong class="text-sm font-bold text-slate-900 dark:text-white block">Vendora Enterprise</strong>
                   <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Current Plan • Full Swarms</span>
                 </div>
               </div>
@@ -1710,31 +1710,10 @@
       let activeThemeId = 'royal-jaipur-luxe';
       let currentTheme = null;
       let activeCategory = 'ALL';
-      let studioStoreId = 'store_artisan_01';
-      let studioStoreSlug = 'artisancrafts';
-
-      try {
-        const sp = new URLSearchParams(window.location.search);
-        const qStore = sp.get('store') || sp.get('storeId');
-        const ctxUrl = qStore ? `/api/seller/${encodeURIComponent(qStore)}/context` : '/api/seller/context';
-        const ctxRes = await fetch(ctxUrl, { cache: 'no-store' });
-        if (ctxRes.ok) {
-          const ctxData = await ctxRes.json();
-          if (ctxData?.store) {
-            studioStoreId = ctxData.store.id || studioStoreId;
-            studioStoreSlug = ctxData.store.slug || studioStoreSlug;
-            window.currentStoreId = studioStoreId;
-            window.currentStoreSlug = studioStoreSlug;
-          }
-        }
-      } catch {}
 
       const listContainer = document.getElementById('theme-cards-list');
       const previewIframe = document.getElementById('store-preview-iframe');
       const previewWrapper = document.getElementById('preview-wrapper');
-      if (previewIframe && studioStoreSlug) {
-        previewIframe.src = `/store/${encodeURIComponent(studioStoreSlug)}?t=${Date.now()}`;
-      }
 
       // Form Elements
       const inputPrimary = document.getElementById('input-color-primary');
@@ -1790,7 +1769,7 @@
         catalog = data.themes || [];
 
         // Fetch current active theme
-        const activeRes = await fetch(`/api/themes/store/${encodeURIComponent(studioStoreId)}/active`);
+        const activeRes = await fetch('/api/themes/store/store_artisan_01/active');
         const activeData = await activeRes.json();
         activeThemeId = activeData.activeTheme?.id || 'royal-jaipur-luxe';
 
@@ -1878,13 +1857,13 @@
 
         try {
           // 1. Persist active theme in seller database
-          await fetch(`/api/seller/${encodeURIComponent(studioStoreId)}/theme/apply`, {
+          await fetch('/api/seller/store_artisan_01/theme/apply', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ themeId, storeId: studioStoreId })
+            body: JSON.stringify({ themeId, storeId: 'store_artisan_01' })
           });
           // 2. Persist active theme in ThemeManager
-          await fetch(`/api/themes/store/${encodeURIComponent(studioStoreId)}/apply`, {
+          await fetch('/api/themes/store/store_artisan_01/apply', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ themeId })
@@ -1900,7 +1879,7 @@
 
           // 4. Force reload storefront iframe to display live activated theme
           if (previewIframe) {
-            previewIframe.src = `/store/${encodeURIComponent(studioStoreSlug)}?t=` + Date.now();
+            previewIframe.src = '/store?t=' + Date.now();
           }
 
           const matched = catalog.find(t => t.id === themeId);
@@ -2046,7 +2025,7 @@
         };
 
         try {
-          const res = await fetch(`/api/themes/store/${encodeURIComponent(studioStoreId)}/apply`, {
+          const res = await fetch('/api/themes/store/store_artisan_01/apply', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2060,10 +2039,10 @@
             if (window.showSovereignToast) {
               window.showSovereignToast(
                 'Theme Published Live! 🚀',
-                `Storefront now rendering ${result.activeTheme.name}. Changes active at /store/${studioStoreSlug}.`
+                `Storefront now rendering ${result.activeTheme.name}. Changes active at /store.`
               );
             }
-            if (previewIframe) previewIframe.src = `/store/${encodeURIComponent(studioStoreSlug)}?t=` + Date.now();
+            if (previewIframe) previewIframe.src = '/store?t=' + Date.now();
           } else {
             alert('Failed to save theme: ' + result.message);
           }
@@ -2094,7 +2073,7 @@
       if (btnMob) btnMob.addEventListener('click', () => setViewport('375px', btnMob));
       if (reloadBtn) {
         reloadBtn.addEventListener('click', () => {
-          if (previewIframe) previewIframe.src = `/store/${encodeURIComponent(studioStoreSlug)}?t=` + Date.now();
+          if (previewIframe) previewIframe.src = '/store?t=' + Date.now();
         });
       }
 
@@ -2111,9 +2090,6 @@
       });
     });
   </script>
-
-  <!-- Universal Real-Time DOM Translator -->
-  <script src="/static/universal_translator.js"></script>
 
   <!-- Multi-Category Seller Settings Hub Overlay Controller -->
   <script src="/static/seller_settings_hub.js"></script>

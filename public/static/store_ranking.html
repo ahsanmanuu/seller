@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Store Ranking — Sovereign Merchant Leaderboard | SellerHub</title>
+  <title>Store Ranking — Vendora Merchant Leaderboard | SellerHub</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
@@ -137,7 +137,7 @@
         <div class="pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-indigo-500 text-lg notranslate" translate="no">leaderboard</span>
-            <span class="font-display font-extrabold text-sm theme-heading">Sovereign Directory</span>
+            <span class="font-display font-extrabold text-sm theme-heading">Vendora Directory</span>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-500">12 Stores</span>
         </div>
@@ -223,7 +223,7 @@
             <div class="flex items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                <span>Verified Sovereign Leaderboard</span>
+                <span>Verified Vendora Leaderboard</span>
               </span>
               <span class="text-xs theme-muted">• Sub-400ms Bharat UPI Checkout</span>
             </div>
@@ -502,7 +502,7 @@
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <h4 class="font-display font-black text-sm uppercase tracking-wider theme-heading">
-                Sovereign SLA &amp; Telemetry Dimensions
+                Vendora SLA &amp; Telemetry Dimensions
               </h4>
             </div>
             <div class="flex items-center gap-2">
@@ -620,12 +620,12 @@
     <span id="ranking-toast-msg">Link copied to clipboard!</span>
   </div>
 
-  <!-- Master Sovereign Footer -->
+  <!-- Master Vendora Footer -->
   <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-12 pb-8 mt-12 transition-colors">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-2">
         <img alt="SellerHub Logo" class="h-6 w-6 object-contain" src="/static/sellerhub-logo.svg">
-        <span class="font-display font-bold theme-heading">SellerHub Sovereign Leaderboard</span>
+        <span class="font-display font-bold theme-heading">SellerHub Vendora Leaderboard</span>
         <span>• 0% Platform Commission</span>
       </div>
       <div class="flex items-center gap-4">
@@ -1407,6 +1407,85 @@
 
   <!-- Universal Real-Time Translation Engine -->
   <script src="/static/universal_translator.js"></script>
+
+<script>
+  // Seller leaderboard card — only on /seller/leaderboard. Uses the page's existing
+  // ranking data/polling untouched; adds rank insights from /api/seller/leaderboard.
+  (function () {
+    if (!location.pathname.startsWith('/seller/leaderboard')) return;
+
+    function escHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function sparkline(history) {
+      if (!Array.isArray(history) || history.length < 2) return '';
+      var scores = history.map(function (h) { return Number(h.popularityScore || 0); });
+      var min = Math.min.apply(null, scores);
+      var max = Math.max.apply(null, scores);
+      var range = Math.max(1, max - min);
+      var w = 260, h = 48, pad = 4;
+      var pts = scores.map(function (s, i) {
+        var x = pad + (i * (w - pad * 2)) / (scores.length - 1);
+        var y = h - pad - ((s - min) / range) * (h - pad * 2);
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full max-w-xs h-12" aria-label="Popularity trend"><polyline points="' + pts + '" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    }
+
+    async function loadSellerCard() {
+      try {
+        var res = await fetch('/api/seller/leaderboard', { cache: 'no-store' });
+        var data = await res.json();
+        if (!data || !data.success) return;
+        var banner = document.getElementById('my-store-rank-banner');
+        var card = document.getElementById('seller-leaderboard-card');
+        if (!card) {
+          card = document.createElement('div');
+          card.id = 'seller-leaderboard-card';
+          card.className = 'mt-4 p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 text-xs';
+          if (banner && banner.parentNode) banner.parentNode.insertBefore(card, banner.nextSibling);
+          else document.body.appendChild(card);
+        }
+        if (!data.store) {
+          card.innerHTML = '<div class="font-bold">Your store is not on the leaderboard yet</div><div class="theme-muted">' + escHtml((data.tips || [])[0] || 'Publish your storefront and add products to appear.') + '</div>';
+          return;
+        }
+        var move = data.movement || {};
+        var moveText = move.delta === null || move.delta === undefined
+          ? 'First snapshot recorded today — check back tomorrow to see movement.'
+          : move.delta > 0 ? '▲ Up ' + move.delta + ' place(s) vs ' + escHtml(move.previousDate || '')
+          : move.delta < 0 ? '▼ Down ' + Math.abs(move.delta) + ' place(s) vs ' + escHtml(move.previousDate || '')
+          : 'No rank change vs ' + escHtml(move.previousDate || '');
+        var gap = data.gapToAbove
+          ? 'Next store above: <strong>' + escHtml(data.gapToAbove.name) + '</strong> — +' + escHtml(data.gapToAbove.popularityGap) + ' popularity points (₹' + Number(data.gapToAbove.revenueGapInr || 0).toLocaleString('en-IN') + ' revenue gap).'
+          : 'You are #1 overall. Defend the top spot!';
+        var cushion = data.cushionBelow
+          ? 'Cushion below: +' + escHtml(data.cushionBelow.popularityGap) + ' pts over ' + escHtml(data.cushionBelow.name) + '.'
+          : '';
+        card.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<span class="font-bold text-sm">Seller Leaderboard Insights</span>' +
+            '<span class="font-mono text-indigo-500">Rank #' + escHtml(data.rank) + ' overall • #' + escHtml(data.categoryRank) + ' in category • Top ' + escHtml(Math.max(0, 100 - Number(data.percentile || 0)).toFixed(1)) + '%</span>' +
+          '</div>' +
+          '<div class="theme-muted">' + moveText + ' • ' + gap + ' ' + cushion + '</div>' +
+          sparkline(data.history) +
+          ((data.tips || []).length
+            ? '<div><div class="font-bold mb-1">How to climb</div><ul class="list-disc pl-5 space-y-1 theme-muted">' + data.tips.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ul></div>'
+            : '') +
+          '<div class="flex gap-2"><a href="/seller" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Open Seller Dashboard</a><a href="/seller/catalog" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold">Improve Catalog</a></div>';
+      } catch (e) { /* page polling remains the fallback */ }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      loadSellerCard();
+      setInterval(loadSellerCard, 60000);
+    });
+  })();
+</script>
+
 </body>
 </html>
 

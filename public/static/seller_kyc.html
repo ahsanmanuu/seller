@@ -102,9 +102,6 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span id="kyc-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                ACTION REQUIRED
-              </span>
               <span id="kyc-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
                 Store: --
               </span>
@@ -120,7 +117,16 @@
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+          <div class="no-print flex flex-col items-stretch lg:items-end gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+              <span id="kyc-status-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950">
+                KYC: ACTION REQUIRED
+              </span>
+              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950" aria-live="polite">
+                Bank Account: --
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
             <button type="button" onclick="manualRefreshKyc()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="kyc-sync-label">Live Sync 20s</span>
@@ -141,6 +147,7 @@
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
               <span>CSV</span>
             </button>
+            </div>
           </div>
         </div>
       </section>
@@ -230,16 +237,20 @@
 
           <!-- Owner Photo Upload Row -->
           <div class="flex flex-wrap items-center gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
-            <img id="owner-photo-preview" src="/static/sellerhub-logo.svg" alt="Owner Photo" class="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-500/40 bg-slate-200 dark:bg-slate-800 shrink-0" />
+            <img id="owner-photo-preview" src="/static/sellerhub-logo.svg" alt="Owner Photo" title="Owner photo" onclick="if(this.dataset.hasPhoto==='1') window.open(this.src,'_blank','noopener')" class="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-500/40 bg-slate-200 dark:bg-slate-800 shrink-0" />
             <div class="flex-1 min-w-[200px] space-y-1.5">
               <div class="text-xs font-bold text-slate-900 dark:text-white">Merchant Portrait Photo</div>
               <div id="owner-photo-compression-badge" class="text-[11px] font-mono text-emerald-500">Ready for lossless WebP compression</div>
               <div class="no-print flex flex-wrap items-center gap-2">
                 <label class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 cursor-pointer inline-flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no">photo_camera</span>
-                  <span>Upload Owner Photo</span>
+                  <span id="owner-photo-upload-label-text">Upload Owner Photo</span>
                   <input type="file" accept="image/*" class="hidden" onchange="handleLosslessUpload(this, 'OWNER_PHOTO')" />
                 </label>
+                <button type="button" id="owner-photo-remove-btn" onclick="removeOwnerPhoto()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/30 hover:bg-rose-500/20 cursor-pointer inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span>
+                  <span>Remove Photo</span>
+                </button>
               </div>
             </div>
           </div>
@@ -284,7 +295,12 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400">Direct settlement destination for store revenue</p>
               </div>
             </div>
-            <button type="button" onclick="saveBankDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer whitespace-nowrap">Save &amp; Verify Bank</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950" aria-live="polite">
+                Bank Account: --
+              </span>
+              <button type="button" onclick="saveBankDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer whitespace-nowrap">Save &amp; Verify Bank</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -526,6 +542,8 @@
     let kycSyncCountdown = 20;
     let kycSyncTimer = null;
 
+    const MANDATORY_DOC_TYPES = ['PAN_CARD', 'AADHAAR_FRONT', 'AADHAAR_BACK', 'CANCELLED_CHEQUE'];
+
     const REQUIRED_DOCS = [
       { docType: 'PAN_CARD', label: 'PAN Card', icon: 'badge', color: 'text-indigo-500', optional: false },
       { docType: 'AADHAAR_FRONT', label: 'Aadhaar / ID (Front)', icon: 'credit_card', color: 'text-emerald-500', optional: false },
@@ -632,14 +650,42 @@
       }
 
       const badge = document.getElementById('kyc-status-badge');
-      badge.textContent = isRejected ? 'FAILED KYC • REUPLOAD' : k.verificationStatus.replace(/_/g, ' ');
+      badge.textContent = isRejected ? 'FAILED KYC • REUPLOAD' : `KYC: ${k.verificationStatus.replace(/_/g, ' ')}`;
+      badge.title = `KYC readiness ${k.readinessScore}%`;
       badge.className = isRejected
-        ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/40'
+        ? 'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-rose-500 border-rose-300 text-white'
         : k.verificationStatus === 'VERIFIED'
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+          ? 'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-emerald-500 border-emerald-300 text-white'
           : k.verificationStatus === 'IN_REVIEW'
-            ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30'
-            : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+            ? 'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-indigo-500 border-indigo-300 text-white'
+            : k.verificationStatus === 'REJECTED'
+              ? 'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-rose-500 border-rose-300 text-white'
+              : 'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950';
+
+      // Bank account status badge(s) — header pill + bank section (same live data)
+      const bankBadges = document.querySelectorAll('.bank-account-status-badge');
+      if (bankBadges.length && k.bank) {
+        const hasBankDetails = !!(k.bank.bankName || k.bank.accountNumberMasked || k.bank.accountNumber);
+        const bankText = k.bank.verified
+          ? `Bank Account: Verified${k.bank.bankName ? ' • ' + k.bank.bankName : ''}${k.bank.accountNumberMasked ? ' ' + k.bank.accountNumberMasked : ''}`
+          : hasBankDetails
+            ? 'Bank Account: Pending Verification'
+            : 'Bank Account: Not Added';
+        const bankClass = k.bank.verified
+          ? 'bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-emerald-500 border-emerald-300 text-white'
+          : hasBankDetails
+            ? 'bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950'
+            : 'bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-rose-500 border-rose-300 text-white';
+        bankBadges.forEach(el => {
+          el.textContent = bankText;
+          el.className = bankClass;
+          el.title = k.bank.verified
+            ? 'Settlement bank account verified'
+            : hasBankDetails
+              ? 'Bank details saved — verification pending'
+              : 'Add bank account & IFSC to receive settlements';
+        });
+      }
 
       document.getElementById('kpi-kyc-score').textContent = `${k.readinessScore}%`;
       document.getElementById('kpi-kyc-bar').style.width = `${k.readinessScore}%`;
@@ -657,12 +703,21 @@
       document.getElementById('owner-phone').value = k.owner.phone || '';
       document.getElementById('owner-pan').value = k.owner.panNumber || '';
       document.getElementById('owner-aadhaar').value = k.owner.aadhaarLast4 || '';
-      if (k.owner.profilePhotoUrl) {
-        document.getElementById('owner-photo-preview').src = k.owner.profilePhotoUrl;
-      }
-      if (k.owner.photoCompressedKb) {
-        document.getElementById('owner-photo-compression-badge').textContent =
-          `Lossless WebP: ${k.owner.photoOriginalKb} KB → ${k.owner.photoCompressedKb} KB (${k.owner.photoSavedPercent}% saved)`;
+      const hasOwnerPhoto = !!k.owner.profilePhotoUrl;
+      const photoImg = document.getElementById('owner-photo-preview');
+      photoImg.src = hasOwnerPhoto ? k.owner.profilePhotoUrl : '/static/sellerhub-logo.svg';
+      photoImg.dataset.hasPhoto = hasOwnerPhoto ? '1' : '0';
+      photoImg.style.cursor = hasOwnerPhoto ? 'zoom-in' : 'default';
+      photoImg.title = hasOwnerPhoto ? 'Click to view full photo' : 'Owner photo';
+      document.getElementById('owner-photo-compression-badge').textContent = (hasOwnerPhoto && k.owner.photoCompressedKb)
+        ? `Lossless WebP: ${k.owner.photoOriginalKb} KB → ${k.owner.photoCompressedKb} KB (${k.owner.photoSavedPercent}% saved)`
+        : 'Ready for lossless WebP compression';
+      const photoLabelText = document.getElementById('owner-photo-upload-label-text');
+      if (photoLabelText) photoLabelText.textContent = hasOwnerPhoto ? 'Replace Photo' : 'Upload Owner Photo';
+      const removePhotoBtn = document.getElementById('owner-photo-remove-btn');
+      if (removePhotoBtn) {
+        removePhotoBtn.classList.toggle('hidden', !hasOwnerPhoto);
+        removePhotoBtn.classList.toggle('inline-flex', hasOwnerPhoto);
       }
 
       // Bank
@@ -693,8 +748,6 @@
       renderKycDocsGrid();
       renderLocationsList();
     }
-
-    const MANDATORY_DOC_TYPES = ['PAN_CARD', 'AADHAAR_FRONT', 'AADHAAR_BACK', 'CANCELLED_CHEQUE'];
 
     function updateKycSubmitButtonState() {
       const btn = document.getElementById('submit-kyc-btn');
@@ -884,6 +937,36 @@
       }
     }
 
+    async function removeOwnerPhoto() {
+      try {
+        const res = await fetch('/api/seller/kyc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'save_owner',
+            storeId: resolveActiveStoreId(),
+            owner: { profilePhotoUrl: '' },
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to remove photo');
+
+        KYC_STATE = data.kyc;
+        renderKycDashboard();
+
+        try {
+          const stored = JSON.parse(localStorage.getItem('sellerhub_merchant_profile') || '{}');
+          delete stored.profilePhoto;
+          localStorage.setItem('sellerhub_merchant_profile', JSON.stringify(stored));
+          if (typeof window.syncMerchantProfileUi === 'function') window.syncMerchantProfileUi(stored);
+        } catch {}
+
+        showKycToast('Owner photo removed');
+      } catch (e) {
+        showKycToast(e.message || 'Failed to remove photo');
+      }
+    }
+
     async function saveOwnerDetails() {
       try {
         const res = await fetch('/api/seller/kyc', {
@@ -1041,6 +1124,37 @@
       }
     }
 
+    function openKycDocPreviewModal(url, title, mimeType) {
+      let modal = document.getElementById('kyc-doc-preview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'kyc-doc-preview-modal';
+        modal.className = 'fixed inset-0 z-[150] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4';
+        modal.innerHTML = `
+          <div class="bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-white/15 max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/10">
+              <div id="kyc-preview-title" class="text-sm font-bold text-slate-900 dark:text-white">Document Preview</div>
+              <div class="flex items-center gap-2">
+                <a id="kyc-preview-open-new" href="#" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Open Full</a>
+                <button type="button" onclick="document.getElementById('kyc-doc-preview-modal').classList.add('hidden');document.getElementById('kyc-doc-preview-modal').classList.remove('flex');" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-white cursor-pointer">Close</button>
+              </div>
+            </div>
+            <div id="kyc-preview-body" class="p-4 flex items-center justify-center bg-slate-100 dark:bg-black/40 max-h-[75vh] overflow-auto"></div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      document.getElementById('kyc-preview-title').textContent = title || 'KYC Document Preview';
+      document.getElementById('kyc-preview-open-new').href = url;
+      const body = document.getElementById('kyc-preview-body');
+      const isImg = String(mimeType || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(url || '');
+      body.innerHTML = isImg
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" class="max-h-[68vh] w-auto rounded-xl object-contain" />`
+        : `<iframe src="${escapeHtml(url)}" class="w-full h-[65vh] rounded-xl bg-white"></iframe>`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     function syncMembershipDropdownConstraints(preferredCycle, preferredDuration) {
       const planSelect = document.getElementById('membership-plan-select');
       const cycleSelect = document.getElementById('membership-cycle-select');
@@ -1158,37 +1272,6 @@
         renderKycDashboard();
         showKycToast('Membership plan & expiry updated & synced!');
       }
-    }
-
-    function openKycDocPreviewModal(url, title, mimeType) {
-      let modal = document.getElementById('kyc-doc-preview-modal');
-      if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'kyc-doc-preview-modal';
-        modal.className = 'fixed inset-0 z-[150] hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4';
-        modal.innerHTML = `
-          <div class="bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-white/15 max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/10">
-              <div id="kyc-preview-title" class="text-sm font-bold text-slate-900 dark:text-white">Document Preview</div>
-              <div class="flex items-center gap-2">
-                <a id="kyc-preview-open-new" href="#" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Open Full</a>
-                <button type="button" onclick="document.getElementById('kyc-doc-preview-modal').classList.add('hidden');document.getElementById('kyc-doc-preview-modal').classList.remove('flex');" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-white cursor-pointer">Close</button>
-              </div>
-            </div>
-            <div id="kyc-preview-body" class="p-4 flex items-center justify-center bg-slate-100 dark:bg-black/40 max-h-[75vh] overflow-auto"></div>
-          </div>
-        `;
-        document.body.appendChild(modal);
-      }
-      document.getElementById('kyc-preview-title').textContent = title || 'KYC Document Preview';
-      document.getElementById('kyc-preview-open-new').href = url;
-      const body = document.getElementById('kyc-preview-body');
-      const isImg = String(mimeType || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(url || '');
-      body.innerHTML = isImg
-        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" class="max-h-[68vh] w-auto rounded-xl object-contain" />`
-        : `<iframe src="${escapeHtml(url)}" class="w-full h-[65vh] rounded-xl bg-white"></iframe>`;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
     async function submitKycVerification() {

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { renderStitchHtml } from '@/lib/stitch-renderer';
 import { isAdminRequestAuthenticated } from '@/lib/auth/admin-auth';
 
-export const dynamic = 'force-dynamic';
+// Theme showcase - can be cached for 1 hour (ISR), except admin embed which needs auth
+export const revalidate = 3600;
 
 export async function GET(request: NextRequest) {
   const embedAdmin = request.nextUrl.searchParams.get('embed') === 'admin';

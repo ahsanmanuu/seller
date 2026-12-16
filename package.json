@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "node scripts/next-runner.mjs build",
+    "start": "node scripts/next-runner.mjs start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -16,6 +16,7 @@
     "server:dev": "tsx watch src/server.ts",
     "mcp": "tsx src/mcp/server.ts",
     "db:migrate": "tsx scripts/apply-migrations.ts",
+    "db:migrate-all": "tsx scripts/migrate-all-stores-and-db.ts",
     "verify:rls": "tsx scripts/verify-rls.ts",
     "stitch": "stitch"
   },

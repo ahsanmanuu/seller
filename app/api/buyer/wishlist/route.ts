@@ -4,6 +4,7 @@ import path from 'path';
 import { prisma } from '@/lib/prisma';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_DOT_DATA_DIR } from '@/lib/data/runtime-paths';
 import { extractStoreIdFromRequest, getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export interface WishlistRecord {
@@ -19,7 +20,9 @@ export interface WishlistRecord {
   createdAt: string;
 }
 
-const FALLBACK_FILE = path.join(process.cwd(), '.data', 'wishlist.json');
+const FALLBACK_FILE = resolveRuntimeDataFile('wishlist.json', [
+  path.join(LEGACY_DOT_DATA_DIR, 'wishlist.json'),
+]);
 
 function loadFallbackWishlist(): WishlistRecord[] {
   try {
@@ -33,9 +36,7 @@ function loadFallbackWishlist(): WishlistRecord[] {
 
 function saveFallbackWishlist(items: WishlistRecord[]): void {
   try {
-    const dir = path.dirname(FALLBACK_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(items, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_FILE, items);
   } catch (e) {
     console.warn('[WishlistAPI] Fallback save warning:', e);
   }

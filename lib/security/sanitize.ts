@@ -180,13 +180,19 @@ export function validateUploadedFile(file: {
     };
   }
 
-  // 4. SVG Content Security Check: SVG files must not contain inline <script> or event handlers
+  // 4. SVG Content Security Check: SVG files must not contain active script/XSS payloads
   if (ext === '.svg' && file.buffer) {
     const content = file.buffer.toString('utf-8');
-    if (/<script\b/i.test(content) || /\son[a-z]+\s*=/i.test(content)) {
+    if (
+      /<script\b/i.test(content) ||
+      /<\s*foreignObject\b/i.test(content) ||
+      /<\s*(?:iframe|object|embed)\b/i.test(content) ||
+      /(?:^|[\s<])on[a-z]+\s*=/i.test(content) ||
+      /javascript\s*:/i.test(content)
+    ) {
       return {
         valid: false,
-        error: 'SVG file contains prohibited embedded scripts or executable event handlers',
+        error: 'SVG file contains prohibited embedded scripts, foreign objects, or executable handlers',
       };
     }
   }
@@ -236,13 +242,19 @@ export function validateUploadedMedia(file: {
     };
   }
 
-  // 4. SVG Content Security Check: SVG files must not contain inline <script> or event handlers
+  // 4. SVG Content Security Check: SVG files must not contain active script/XSS payloads
   if (ext === '.svg' && file.buffer) {
     const content = file.buffer.toString('utf-8');
-    if (/<script\b/i.test(content) || /\son[a-z]+\s*=/i.test(content)) {
+    if (
+      /<script\b/i.test(content) ||
+      /<\s*foreignObject\b/i.test(content) ||
+      /<\s*(?:iframe|object|embed)\b/i.test(content) ||
+      /(?:^|[\s<])on[a-z]+\s*=/i.test(content) ||
+      /javascript\s*:/i.test(content)
+    ) {
       return {
         valid: false,
-        error: 'SVG file contains prohibited embedded scripts or executable event handlers',
+        error: 'SVG file contains prohibited embedded scripts, foreign objects, or executable handlers',
       };
     }
   }

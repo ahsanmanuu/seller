@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { prisma } from '../prisma';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export interface CustomerAddress {
@@ -24,7 +25,9 @@ export interface CustomerAddress {
   updatedAt: string;
 }
 
-const FALLBACK_ADDRESSES_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'addresses.json');
+const FALLBACK_ADDRESSES_FILE = resolveRuntimeDataFile('addresses.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'addresses.json'),
+]);
 
 export function isValidIndianPin(pin?: string | null): boolean {
   const clean = String(pin || '').trim().replace(/\s+/g, '');
@@ -127,9 +130,7 @@ export function validateAddressPayload(raw: any): {
 export function loadFallbackAddresses(): CustomerAddress[] {
   try {
     if (!fs.existsSync(FALLBACK_ADDRESSES_FILE)) {
-      const dir = path.dirname(FALLBACK_ADDRESSES_FILE);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(FALLBACK_ADDRESSES_FILE, JSON.stringify([], null, 2), 'utf-8');
+      atomicWriteJsonFile(FALLBACK_ADDRESSES_FILE, []);
       return [];
     }
     const raw = fs.readFileSync(FALLBACK_ADDRESSES_FILE, 'utf-8');
@@ -142,9 +143,7 @@ export function loadFallbackAddresses(): CustomerAddress[] {
 
 export function saveFallbackAddresses(addrs: CustomerAddress[]) {
   try {
-    const dir = path.dirname(FALLBACK_ADDRESSES_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(FALLBACK_ADDRESSES_FILE, JSON.stringify(addrs, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_ADDRESSES_FILE, addrs);
   } catch (e) {
     console.warn('[AddressesService] Fallback save error:', e);
   }
@@ -257,7 +256,7 @@ export async function listBuyerAddresses(email: string, storeId?: string): Promi
   if (isSupabaseConfigured() && supabaseAdmin) {
     try {
       const { data, error } = await supabaseAdmin
-        .from('buyer_addresses')
+        .from('sync_buyer_address')
         .select('*')
         .eq('customer_email', cleanEmail)
         .order('updated_at', { ascending: false });
@@ -463,11 +462,11 @@ export async function upsertBuyerAddress(raw: any): Promise<{
     try {
       if (savedAddress.isDefault) {
         await supabaseAdmin
-          .from('buyer_addresses')
+          .from('sync_buyer_address')
           .update({ is_default: false, updated_at: now })
           .eq('customer_email', savedAddress.customerEmail);
       }
-      await supabaseAdmin.from('buyer_addresses').upsert(
+      await supabaseAdmin.from('sync_buyer_address').upsert(
         {
           id: savedAddress.id,
           customer_email: savedAddress.customerEmail,
@@ -560,7 +559,7 @@ export async function deleteBuyerAddress(
 
   if (isSupabaseConfigured() && supabaseAdmin) {
     try {
-      await supabaseAdmin.from('buyer_addresses').delete().eq('id', cleanId);
+      await supabaseAdmin.from('sync_buyer_address').delete().eq('id', cleanId);
     } catch {}
   }
 

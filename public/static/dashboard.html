@@ -1,94 +1,486 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SellerHub - Dashboard</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; }
-header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-.logo { font-weight: 700; font-size: 1.25rem; color: #10b981; }
-nav a { margin-left: 1.5rem; color: #4b5563; text-decoration: none; font-size: 0.95rem; }
-nav a.active { color: #10b981; font-weight: 600; }
-main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
-h2 { margin-bottom: 1.5rem; font-size: 1.5rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-.card { background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e5e7eb; }
-.card .val { font-size: 2rem; font-weight: 700; color: #111827; }
-.card .lbl { font-size: 0.85rem; color: #6b7280; margin-top: 0.25rem; }
-.section { background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; padding: 1.25rem; margin-bottom: 1.5rem; }
-.section h3 { margin-bottom: 0.75rem; font-size: 1rem; color: #374151; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #f3f4f6; }
-th { color: #6b7280; font-weight: 600; }
-.ai { background: #f0fdf4; border-left: 4px solid #10b981; padding: 0.75rem; margin-top: 0.5rem; border-radius: 0 6px 6px 0; }
-.ai .t { font-weight: 600; color: #15803d; }
-.muted { color: #6b7280; font-size: 0.85rem; }
-</style>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>SellerHub - Merchant Dashboard & Overview</title>
+  
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              emerald: "#10b981",
+              indigo: "#6366f1",
+              gold: "#f59e0b"
+            }
+          },
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
+            display: ["'Space Grotesk'", "system-ui", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes shimmer {
+      0% { opacity: 0.5; }
+      50% { opacity: 0.9; }
+      100% { opacity: 0.5; }
+    }
+    .skeleton-shimmer { animation: shimmer 1.5s infinite ease-in-out; }
+  </style>
 </head>
-<body>
-<header>
-  <div class="logo">SellerHub</div>
-  <nav>
-    <a href="#" class="active">Dashboard</a>
-    <a href="/products">Products</a>
-    <a href="/catalog">Catalog</a>
-  </nav>
-</header>
-<main>
-  <h2>Store Overview</h2>
-  <div class="grid" id="statsGrid">
-    <div class="card"><div class="lbl">Total Revenue</div><div class="val" id="rev">₹0</div></div>
-    <div class="card"><div class="lbl">Orders Count</div><div class="val" id="orders">0</div></div>
-    <div class="card"><div class="lbl">Pending Orders</div><div class="val" id="pending">0</div></div>
-    <div class="card"><div class="lbl">Low Stock Products</div><div class="val" id="lowstock">0</div></div>
-  </div>
-  <div class="section">
-    <h3>Recent Orders</h3>
-    <table id="recentOrders">
-      <thead><tr><th>Order #</th><th>Customer</th><th>Status</th><th>Total</th><th>Date</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-  <div class="section">
-    <h3>Top Products</h3>
-    <table id="topProducts">
-      <thead><tr><th>Product</th><th>Orders</th><th>Revenue</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-  <div class="section">
-    <h3>AI Suggestions</h3>
-    <div id="aiSuggestions" class="ai"></div>
-  </div>
-</main>
-<script>
-async function loadStats() {
-  try {
-    const res = await fetch('/api/dashboard/stats');
-    const data = await res.json();
-    if (!data.success) return;
-    const s = data.stats;
-    document.getElementById('rev').textContent = '₹' + s.totalRevenue.toLocaleString();
-    document.getElementById('orders').textContent = s.ordersCount;
-    document.getElementById('pending').textContent = s.pendingOrders;
-    document.getElementById('lowstock').textContent = s.lowStockProducts;
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200 antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
 
-    const tbody = document.querySelector('#recentOrders tbody');
-    tbody.innerHTML = s.recentOrders.map(o => `
-      <tr><td>#${o.orderNumber || o.id}</td><td>${o.customer?.name || 'Guest'}</td><td>${o.orderStatus}</td><td>₹${o.total}</td><td>${new Date(o.createdAt).toLocaleDateString()}</td></tr>
-    `).join('');
+  <!-- TOP HEADER -->
+  <header class="w-full border-b border-white/10 bg-black/40 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      
+      <!-- Logo & Store Badge -->
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-black shadow-lg shadow-emerald-500/20">
+            <span class="material-symbols-outlined text-lg">storefront</span>
+          </div>
+          <span class="font-display font-black text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-emerald-400 bg-clip-text text-transparent">SellerHub</span>
+        </a>
+        <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-white/10">
+          <span id="headerStoreName" class="text-xs font-bold text-white">ArtisanCrafts by Priya</span>
+          <span id="headerPublishBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">DRAFT</span>
+        </div>
+      </div>
 
-    const ptbody = document.querySelector('#topProducts tbody');
-    ptbody.innerHTML = s.topProducts.map(p => `
-      <tr><td>${p.title}</td><td>${p.orderCount}</td><td>₹${p.totalRevenueInr}</td></tr>
-    `).join('');
+      <!-- Actions & Nav -->
+      <div class="flex items-center gap-2.5">
+        <!-- Live vs Sample Toggle -->
+        <button id="toggleDemoModeBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1.5 transition-all cursor-pointer" title="Switch between Live Data & Clean Empty State preview">
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="demoModeDot"></span>
+          <span id="demoModeLabel">Live Mode</span>
+        </button>
 
-    const ai = document.getElementById('aiSuggestions');
-    ai.innerHTML = s.aiSuggestions.map(a => `<div><span class="t">▸ ${a.text}</span> <span style="float:right;font-size:0.75rem;color:#6b7280">${a.priority}</span></div>`).join('');
-  } catch (e) { console.error(e); }
-}
-loadStats();
-</script>
+        <!-- AI Store Builder Link -->
+        <a href="/builder" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 transition-all flex items-center gap-1.5" title="Launch Vendora AI Store Builder">
+          <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+          <span class="hidden sm:inline">AI Store Builder</span>
+        </a>
+
+        <!-- See Published Storefront -->
+        <a id="headerStorefrontLink" href="/store/artisancrafts" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs transition-all flex items-center gap-1.5" title="Open Storefront in new tab">
+          <span class="material-symbols-outlined text-sm">open_in_new</span>
+          <span class="hidden md:inline">See Store</span>
+        </a>
+
+        <!-- Full Merchant Operations Terminal -->
+        <a href="/seller/dashboard" class="px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 font-bold text-xs transition-all flex items-center gap-1.5" title="Open Pro Operations Terminal">
+          <span class="material-symbols-outlined text-sm">terminal</span>
+          <span class="hidden lg:inline">Pro Terminal</span>
+        </a>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer" title="Toggle Theme">
+          <span class="material-symbols-outlined text-sm" id="themeIcon">light_mode</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- WELCOME HERO BANNER -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-indigo-950/40 border border-white/10 p-6 sm:p-8 shadow-xl">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0% PLATFORM FEE · VENDORA PROTOCOL</span>
+            <span class="text-xs text-slate-400 font-mono">ONDC Connected</span>
+          </div>
+          <h1 id="welcomeStoreTitle" class="text-2xl sm:text-3xl font-display font-black text-white tracking-tight">Merchant Cockpit</h1>
+          <p id="welcomeStoreSub" class="text-xs sm:text-sm text-slate-300 max-w-xl">Manage orders, synchronize GI catalog artifacts, monitor instant UPI settlements, and build your digital storefront.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/builder" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">brush</span>
+            <span>Customize Storefront</span>
+          </a>
+          <a href="/onboarding" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">add_business</span>
+            <span>Create New Store</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONBOARDING SETUP CHECKLIST -->
+    <div id="onboardingChecklistCard" class="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+            <span class="material-symbols-outlined text-base">checklist</span>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white">Store Launch Checklist</h2>
+            <p class="text-[11px] text-slate-400">Complete these steps to activate maximum discoverability & sales</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <span id="checklistPercentage" class="text-xs font-mono font-bold text-emerald-400">60% Completed</span>
+          <div class="w-28 h-1.5 bg-white/10 rounded-full mt-1 overflow-hidden">
+            <div id="checklistProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 60%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Items -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="checklistItemsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- STATS CARDS GRID -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="statsGrid">
+      <!-- Card 1 -->
+      <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Total Revenue</span>
+          <span class="material-symbols-outlined text-sm text-emerald-400">payments</span>
+        </div>
+        <div class="mt-2 text-2xl font-black text-white font-display" id="rev">₹0</div>
+        <div class="mt-1 text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
+          <span>+18.4%</span>
+          <span class="text-slate-500">this month</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Total Orders</span>
+          <span class="material-symbols-outlined text-sm text-indigo-400">shopping_bag</span>
+        </div>
+        <div class="mt-2 text-2xl font-black text-white font-display" id="orders">0</div>
+        <div class="mt-1 text-[11px] text-slate-400">
+          <span class="text-indigo-400 font-semibold">100%</span> direct UPI settled
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Pending Orders</span>
+          <span class="material-symbols-outlined text-sm text-amber-400">hourglass_top</span>
+        </div>
+        <div class="mt-2 text-2xl font-black text-white font-display" id="pending">0</div>
+        <div class="mt-1 text-[11px] text-amber-400 font-semibold">Awaiting Dispatch</div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-sm backdrop-blur-md">
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <span>Low Stock Items</span>
+          <span class="material-symbols-outlined text-sm text-rose-400">inventory_2</span>
+        </div>
+        <div class="mt-2 text-2xl font-black text-white font-display" id="lowstock">0</div>
+        <div class="mt-1 text-[11px] text-slate-400">Threshold: ≤ 5 units</div>
+      </div>
+    </div>
+
+    <!-- MAIN TWO COLUMN SECTION: ORDERS & PRODUCTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- ORDERS SECTION (2 cols) -->
+      <div class="lg:col-span-2 rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-400 text-lg">receipt_long</span>
+            <h3 class="text-sm font-bold text-white">Recent Customer Orders</h3>
+          </div>
+          <a href="/seller/orders" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">View All →</a>
+        </div>
+
+        <!-- Orders Table / Empty State Container -->
+        <div id="ordersContainer">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs" id="recentOrders">
+              <thead>
+                <tr class="border-b border-white/10 text-slate-400 font-mono text-[11px]">
+                  <th class="pb-2.5">ORDER #</th>
+                  <th class="pb-2.5">CUSTOMER</th>
+                  <th class="pb-2.5">STATUS</th>
+                  <th class="pb-2.5">TOTAL</th>
+                  <th class="pb-2.5">DATE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                <!-- Dynamically populated or replaced by Empty State -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- EMPTY STATE FOR ORDERS (Shown when 0 orders) -->
+        <div id="ordersEmptyState" class="hidden py-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-slate-400">
+            <span class="material-symbols-outlined text-xl">shopping_cart_checkout</span>
+          </div>
+          <h4 class="text-sm font-bold text-white">No Customer Orders Yet</h4>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto">Your storefront is ready. As soon as shoppers place orders, they will stream directly into this live terminal.</p>
+          <div class="pt-2 flex items-center justify-center gap-2">
+            <a href="/builder" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all">
+              Open AI Store Builder
+            </a>
+            <a id="emptyStateStorefrontBtn" href="/store/artisancrafts" target="_blank" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-all">
+              Preview Store
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP PRODUCTS & INVENTORY (1 col) -->
+      <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-emerald-400 text-lg">stars</span>
+            <h3 class="text-sm font-bold text-white">Top Catalog Items</h3>
+          </div>
+          <a href="/products" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold">Catalog →</a>
+        </div>
+
+        <div id="productsContainer">
+          <table class="w-full text-left text-xs" id="topProducts">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400 font-mono text-[11px]">
+                <th class="pb-2.5">PRODUCT</th>
+                <th class="pb-2.5 text-right">ORDERS</th>
+                <th class="pb-2.5 text-right">REVENUE</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- EMPTY STATE FOR PRODUCTS -->
+        <div id="productsEmptyState" class="hidden py-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-slate-400">
+            <span class="material-symbols-outlined text-xl">inventory_2</span>
+          </div>
+          <h4 class="text-sm font-bold text-white">No Products Added</h4>
+          <p class="text-xs text-slate-400 max-w-xs mx-auto">Start by adding your first handcrafted product with HSN code and GI certificate.</p>
+          <div class="pt-2">
+            <a href="/products" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition-all">
+              Add First Product
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- AI ADVISOR SUGGESTIONS -->
+    <div class="rounded-2xl border border-white/10 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-indigo-950/30 p-5 shadow-lg backdrop-blur-md space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-emerald-400 text-lg">psychology</span>
+        <h3 class="text-sm font-bold text-white">Vendora AI Merchant Advisor</h3>
+      </div>
+      <div id="aiSuggestions" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let isDemoEmptyMode = false;
+
+    // Theme toggle handling
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    function updateThemeIcon() {
+      const isLight = document.documentElement.classList.contains('light');
+      themeIcon.innerText = isLight ? 'dark_mode' : 'light_mode';
+    }
+    themeBtn?.addEventListener('click', () => {
+      if (document.documentElement.classList.contains('light')) {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('sellerhub_mode', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        localStorage.setItem('sellerhub_mode', 'light');
+      }
+      updateThemeIcon();
+    });
+    updateThemeIcon();
+
+    // Demo / Empty Mode toggle
+    const demoBtn = document.getElementById('toggleDemoModeBtn');
+    const demoLabel = document.getElementById('demoModeLabel');
+    const demoDot = document.getElementById('demoModeDot');
+
+    demoBtn?.addEventListener('click', () => {
+      isDemoEmptyMode = !isDemoEmptyMode;
+      demoLabel.textContent = isDemoEmptyMode ? 'Empty Mode' : 'Live Mode';
+      demoDot.className = isDemoEmptyMode ? 'w-2 h-2 rounded-full bg-amber-500' : 'w-2 h-2 rounded-full bg-emerald-500';
+      loadDashboardData();
+    });
+
+    async function loadDashboardData() {
+      try {
+        // Read active store from localStorage if present
+        const cachedStore = JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}');
+        const storeIdParam = cachedStore.id || cachedStore.slug ? `&storeId=${cachedStore.id || cachedStore.slug}` : '';
+        const modeParam = isDemoEmptyMode ? '?mode=empty' : '?mode=live';
+
+        const res = await fetch(`/api/dashboard/stats${modeParam}${storeIdParam}`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        const { stats, checklist, isEmpty, store } = data;
+
+        // Synchronize store titles
+        const activeName = (cachedStore.name) || (store && store.name) || 'Vendora Store';
+        const activeSlug = (cachedStore.slug) || (store && store.slug) || 'artisancrafts';
+        const isPub = (store && store.isPublished);
+
+        document.getElementById('headerStoreName').textContent = activeName;
+        document.getElementById('welcomeStoreTitle').textContent = `${activeName} Cockpit`;
+        document.getElementById('headerPublishBadge').textContent = isPub ? 'PUBLISHED' : 'DRAFT';
+        document.getElementById('headerPublishBadge').className = isPub 
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
+
+        const storeUrl = `/store/${activeSlug}`;
+        document.getElementById('headerStorefrontLink').setAttribute('href', storeUrl);
+        const emptyStoreBtn = document.getElementById('emptyStateStorefrontBtn');
+        if (emptyStoreBtn) emptyStoreBtn.setAttribute('href', storeUrl);
+
+        // Populate Stat Cards
+        document.getElementById('rev').textContent = '₹' + stats.totalRevenue.toLocaleString('en-IN');
+        document.getElementById('orders').textContent = stats.ordersCount;
+        document.getElementById('pending').textContent = stats.pendingOrders;
+        document.getElementById('lowstock').textContent = stats.lowStockProducts;
+
+        // Populate Checklist
+        if (checklist && checklist.length) {
+          const doneCount = checklist.filter(c => c.done).length;
+          const pct = Math.round((doneCount / checklist.length) * 100);
+          document.getElementById('checklistPercentage').textContent = `${pct}% Completed`;
+          document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+
+          const grid = document.getElementById('checklistItemsGrid');
+          grid.innerHTML = checklist.map(item => `
+            <a href="${item.href}" class="p-3 rounded-xl border ${item.done ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-white/10 bg-black/20 hover:border-emerald-500/40'} flex items-center gap-2.5 transition-all text-xs">
+              <span class="w-5 h-5 rounded-full ${item.done ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-white/10 text-slate-400'} flex items-center justify-center text-[10px] shrink-0">
+                ${item.done ? '✓' : '○'}
+              </span>
+              <span class="${item.done ? 'text-slate-300 line-through' : 'text-white font-semibold'} truncate">${item.label}</span>
+            </a>
+          `).join('');
+        }
+
+        // Render Recent Orders or Empty State
+        const tbody = document.querySelector('#recentOrders tbody');
+        const ordersTable = document.querySelector('#recentOrders');
+        const ordersEmpty = document.getElementById('ordersEmptyState');
+
+        if (isEmpty || !stats.recentOrders || stats.recentOrders.length === 0) {
+          ordersTable.classList.add('hidden');
+          ordersEmpty.classList.remove('hidden');
+        } else {
+          ordersEmpty.classList.add('hidden');
+          ordersTable.classList.remove('hidden');
+          tbody.innerHTML = stats.recentOrders.map(o => `
+            <tr class="hover:bg-white/[0.02] transition-colors">
+              <td class="py-3 font-mono font-bold text-white">#${o.orderNumber || o.id}</td>
+              <td class="py-3 text-slate-300">${o.customer?.name || 'Guest'}</td>
+              <td class="py-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  o.orderStatus === 'completed' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' :
+                  o.orderStatus === 'pending' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' :
+                  'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30'
+                }">
+                  ${(o.orderStatus || 'PAID').toUpperCase()}
+                </span>
+              </td>
+              <td class="py-3 font-bold text-white font-mono">₹${Number(o.total).toLocaleString('en-IN')}</td>
+              <td class="py-3 text-slate-400 font-mono text-[11px]">${new Date(o.createdAt).toLocaleDateString('en-IN')}</td>
+            </tr>
+          `).join('');
+        }
+
+        // Render Top Products or Empty State
+        const ptbody = document.querySelector('#topProducts tbody');
+        const prodTable = document.querySelector('#topProducts');
+        const prodEmpty = document.getElementById('productsEmptyState');
+
+        if (isEmpty || !stats.topProducts || stats.topProducts.length === 0) {
+          prodTable.classList.add('hidden');
+          prodEmpty.classList.remove('hidden');
+        } else {
+          prodEmpty.classList.add('hidden');
+          prodTable.classList.remove('hidden');
+          ptbody.innerHTML = stats.topProducts.map(p => `
+            <tr class="hover:bg-white/[0.02] transition-colors">
+              <td class="py-3">
+                <div class="font-bold text-white truncate max-w-[140px]">${p.title}</div>
+                <div class="text-[10px] text-slate-500 font-mono">₹${Number(p.price || 1200).toLocaleString('en-IN')}</div>
+              </td>
+              <td class="py-3 text-right font-mono font-bold text-indigo-400">${p.orderCount}</td>
+              <td class="py-3 text-right font-mono font-bold text-emerald-400">₹${Number(p.totalRevenueInr).toLocaleString('en-IN')}</td>
+            </tr>
+          `).join('');
+        }
+
+        // Render AI Suggestions
+        const aiContainer = document.getElementById('aiSuggestions');
+        if (stats.aiSuggestions && stats.aiSuggestions.length) {
+          aiContainer.innerHTML = stats.aiSuggestions.map(a => `
+            <div class="p-3.5 rounded-xl border border-white/10 bg-black/40 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono font-bold text-emerald-400 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">${a.priority}</span>
+                <span class="material-symbols-outlined text-xs text-slate-500">insights</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${a.text}</p>
+            </div>
+          `).join('');
+        }
+
+      } catch (err) {
+        console.error('[Dashboard] Error loading data:', err);
+      }
+    }
+
+    loadDashboardData();
+  </script>
 </body>
 </html>

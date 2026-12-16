@@ -9853,6 +9853,15 @@
     st.currentPage = Math.max(1, (st.currentPage || 1) - 1);
     window.__colApplyPage();
   };
+  window.setCollectionPageSize = function (val) {
+    var st = window.collectionState || (window.collectionState = {});
+    var clamped = Math.min(250, Math.max(10, Number(val) || 60));
+    var inp = document.getElementById('pageSizeInput');
+    if (inp) inp.value = String(clamped);
+    st.pageSize = clamped;
+    st.currentPage = 1;
+    window.__colApplyPage();
+  };
   window.nextCollectionPage = function () {
     var st = window.collectionState || (window.collectionState = {});
     st.currentPage = (st.currentPage || 1) + 1;

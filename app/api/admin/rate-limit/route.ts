@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { redis } from '@/lib/redis';
+import { requireAdminApiGate } from '@/lib/auth/admin-api-guard';
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_ATTEMPTS = 5;
@@ -78,6 +79,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'reset') {
+      const gate = requireAdminApiGate(request);
+      if (gate) return gate;
       const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
                  request.headers.get('x-real-ip') ||
                  'unknown';

@@ -3,10 +3,13 @@ import path from 'path';
 import { prisma } from '../prisma';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { OrderData, OrderItemData } from './types';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 export type { OrderData, OrderItemData };
 
-const FALLBACK_ORDERS_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'orders.json');
+const FALLBACK_ORDERS_FILE = resolveRuntimeDataFile('orders.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'orders.json'),
+]);
 
 function loadFallbackOrders(): OrderData[] {
   try {
@@ -23,9 +26,7 @@ function loadFallbackOrders(): OrderData[] {
 
 function saveFallbackOrders(orders: OrderData[]) {
   try {
-    const dir = path.dirname(FALLBACK_ORDERS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(FALLBACK_ORDERS_FILE, JSON.stringify(orders, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_ORDERS_FILE, orders);
   } catch (e) {
     console.warn('[OrdersService] Failed to persist fallback orders:', e);
   }

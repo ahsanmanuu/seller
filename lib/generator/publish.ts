@@ -11,7 +11,7 @@ import { prisma } from '../prisma';
 import { sanitizeStoreId, validatePathSafety } from '../security/sanitize';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { blueprintStorage } from '../data/blueprint-storage';
-import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
+import { supabaseAdmin, isSupabaseConfigured, syncPublishedBundleToCloud } from '../storage/supabase-storage';
 import { writePaymentGatewaysToPublishedDir } from '../data/payment-gateways-service';
 import { writeDomainConfigToPublishedDir } from '../data/domain-service';
 import { writeNotificationsToPublishedDir } from '../data/notification-service';
@@ -325,6 +325,14 @@ export async function publishStorefront(params: {
     writeLogisticsConfigToPublishedDir(storeId, outputDir);
     writeSecuritySettingsToPublishedDir(storeId, outputDir);
     writeKycToPublishedDir(storeId, outputDir);
+
+    // Sync published files & manifest to Prisma PublishedArtifact + Supabase Storage cleanly
+    try {
+      await Promise.race([
+        syncPublishedBundleToCloud(storeId, outputDir),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
+    } catch {}
 
     return {
       success: true,

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 
 export interface PromotionOffer {
   id: string;
@@ -17,7 +18,9 @@ export interface PromotionOffer {
   expiresAt?: string;
 }
 
-const FALLBACK_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'promotions.json');
+const FALLBACK_FILE = resolveRuntimeDataFile('promotions.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'promotions.json'),
+]);
 
 const DEFAULT_PROMOTIONS: PromotionOffer[] = [
   {
@@ -121,11 +124,7 @@ function loadPromotions(): PromotionOffer[] {
 
 function savePromotions(promotions: PromotionOffer[]): void {
   try {
-    const dir = path.dirname(FALLBACK_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(promotions, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_FILE, promotions);
   } catch (err) {
     console.warn('[promotionsService] Could not save promotions file:', err);
   }

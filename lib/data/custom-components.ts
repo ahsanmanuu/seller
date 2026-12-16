@@ -3,19 +3,15 @@
  * Supports CRUD on user-customized Bootstrap and HTML components via Prisma with memory/file fallback.
  */
 
-import { PrismaClient } from '@prisma/client';
 import fs from 'fs';
 import path from 'path';
+import { prisma as sharedPrisma } from '../prisma';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_DOT_DATA_DIR } from './runtime-paths';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-storage';
 
-// Singleton Prisma instance
-let prismaInstance: PrismaClient | null = null;
-function getPrisma(): PrismaClient {
-  if (!prismaInstance) {
-    prismaInstance = new PrismaClient();
-  }
-  return prismaInstance;
+function getPrisma() {
+  return sharedPrisma;
 }
 
 export interface CustomHtmlComponentRecord {
@@ -34,16 +30,14 @@ export interface CustomHtmlComponentRecord {
   updatedAt?: Date | string;
 }
 
-const FALLBACK_DIR = path.join(process.cwd(), '.data');
-const FALLBACK_FILE = path.join(FALLBACK_DIR, 'custom_html_components.json');
+const FALLBACK_FILE = resolveRuntimeDataFile('custom_html_components.json', [
+  path.join(LEGACY_DOT_DATA_DIR, 'custom_html_components.json'),
+]);
 
 function ensureFallbackFile(): CustomHtmlComponentRecord[] {
   try {
-    if (!fs.existsSync(FALLBACK_DIR)) {
-      fs.mkdirSync(FALLBACK_DIR, { recursive: true });
-    }
     if (!fs.existsSync(FALLBACK_FILE)) {
-      fs.writeFileSync(FALLBACK_FILE, JSON.stringify([], null, 2), 'utf-8');
+      atomicWriteJsonFile(FALLBACK_FILE, []);
       return [];
     }
     const raw = fs.readFileSync(FALLBACK_FILE, 'utf-8');
@@ -55,10 +49,7 @@ function ensureFallbackFile(): CustomHtmlComponentRecord[] {
 
 function writeFallbackFile(items: CustomHtmlComponentRecord[]): void {
   try {
-    if (!fs.existsSync(FALLBACK_DIR)) {
-      fs.mkdirSync(FALLBACK_DIR, { recursive: true });
-    }
-    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(items, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_FILE, items);
   } catch (e) {
     console.error('Failed to write custom html components fallback:', e);
   }

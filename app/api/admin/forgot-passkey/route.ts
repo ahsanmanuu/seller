@@ -114,9 +114,9 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Import and use admin-auth to rotate password
-      const { rotateAdminPassword } = await import('@/lib/auth/admin-auth');
-      const rotated = rotateAdminPassword(email, '', newPasskey);
+      // Import and use admin-auth to reset password after token verification
+      const { resetAdminPasswordWithToken } = await import('@/lib/auth/admin-auth');
+      const rotated = resetAdminPasswordWithToken(email, newPasskey);
 
       if (!rotated.success) {
         return NextResponse.json(

@@ -53,7 +53,9 @@ function persistStore(): void {
     for (const [k, v] of memStore.entries()) {
       if (!v.expiresAt || v.expiresAt > now) out[k] = v;
     }
-    fs.writeFileSync(KV_FILE, JSON.stringify(out, null, 2), 'utf-8');
+    const tmpFile = `${KV_FILE}.${process.pid}.${now}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(out, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, KV_FILE);
   } catch {}
 }
 

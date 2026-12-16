@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from '@/lib/data/runtime-paths';
 
-const SUBSCRIBERS_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'subscribers.json');
+const SUBSCRIBERS_FILE = resolveRuntimeDataFile('subscribers.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'subscribers.json'),
+]);
 
 interface Subscriber {
   id: string;
@@ -24,9 +27,7 @@ function loadSubscribers(): Subscriber[] {
 
 function saveSubscribers(subscribers: Subscriber[]): void {
   try {
-    const dir = path.dirname(SUBSCRIBERS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(SUBSCRIBERS_FILE, JSON.stringify(subscribers, null, 2), 'utf8');
+    atomicWriteJsonFile(SUBSCRIBERS_FILE, subscribers);
   } catch (e) {
     console.error('Failed to save subscribers to file:', e);
   }

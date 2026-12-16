@@ -5,6 +5,7 @@ import path from 'path';
 export const dynamic = 'force-dynamic';
 
 const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
+const LEGACY_UPLOADS_DIR = path.join(process.cwd(), 'uploads');
 
 const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -32,13 +33,21 @@ export async function GET(
 ) {
   const segments = params.path || [];
   const safePath = path.normalize(segments.join('/')).replace(/^(\.\.[\/\\])+/, '');
-  const filePath = path.join(UPLOADS_DIR, safePath);
+  const primaryPath = path.join(UPLOADS_DIR, safePath);
+  const legacyPath = path.join(LEGACY_UPLOADS_DIR, safePath);
 
-  if (!filePath.startsWith(UPLOADS_DIR)) {
+  if (!primaryPath.startsWith(UPLOADS_DIR) || !legacyPath.startsWith(LEGACY_UPLOADS_DIR)) {
     return new NextResponse('Forbidden', { status: 403 });
   }
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  const filePath =
+    fs.existsSync(primaryPath) && !fs.statSync(primaryPath).isDirectory()
+      ? primaryPath
+      : fs.existsSync(legacyPath) && !fs.statSync(legacyPath).isDirectory()
+        ? legacyPath
+        : '';
+
+  if (!filePath) {
     return new NextResponse('Asset Not Found', { status: 404 });
   }
 

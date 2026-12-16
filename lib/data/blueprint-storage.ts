@@ -8,6 +8,7 @@ import { DataSourceMode } from './binding';
 import { sanitizeStoreId } from '../security/sanitize';
 import { getTenantStoreAliases, isTenantMatch } from '../security/tenant';
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
+import { DATA_DIR, LEGACY_FALLBACK_DIR, resolveRuntimeDataFile, migrateLegacyDirToDataSubdir } from './runtime-paths';
 
 export interface SavedBlueprintEnvelope {
   storeId: string;
@@ -44,8 +45,11 @@ export interface BlueprintSummary {
   themePreset: string;
 }
 
-const FALLBACK_FILE_PATH = path.join(process.cwd(), 'lib/data/fallback/saved-blueprint.json');
-const SCOPED_FALLBACK_DIR = path.join(process.cwd(), 'lib/data/fallback/blueprints');
+const FALLBACK_FILE_PATH = resolveRuntimeDataFile('saved-blueprint.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'saved-blueprint.json'),
+]);
+const SCOPED_FALLBACK_DIR = path.join(DATA_DIR, 'blueprints');
+migrateLegacyDirToDataSubdir(path.join(LEGACY_FALLBACK_DIR, 'blueprints'), 'blueprints');
 
 function getScopedFallbackPath(storeId: string): string {
   const safe = sanitizeStoreId(storeId || 'store_artisan_crafts');

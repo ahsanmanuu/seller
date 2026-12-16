@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 
 // Shared access to the buyer wallet fallback store (same file the existing
 // /api/buyer/wallet route uses) for payout resolution + refund restoration.
@@ -31,7 +32,9 @@ export interface BuyerWalletRecord {
   updatedAt: string;
 }
 
-const FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'wallets.json');
+const FILE = resolveRuntimeDataFile('wallets.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'wallets.json'),
+]);
 
 export function loadBuyerWalletStore(): { customerWallets: BuyerWalletRecord[]; walletTransactions: BuyerWalletTxn[] } {
   try {
@@ -48,9 +51,7 @@ export function loadBuyerWalletStore(): { customerWallets: BuyerWalletRecord[]; 
 
 export function saveBuyerWalletStore(store: { customerWallets: BuyerWalletRecord[]; walletTransactions: BuyerWalletTxn[] }) {
   try {
-    const dir = path.dirname(FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(FILE, JSON.stringify(store, null, 2), 'utf-8');
+    atomicWriteJsonFile(FILE, store);
   } catch (e) {
     console.warn('[BuyerWalletStore] Save error:', e);
   }

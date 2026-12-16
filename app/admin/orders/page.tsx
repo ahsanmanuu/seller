@@ -220,7 +220,7 @@ export default function AdminOrdersPage() {
         </div>
 
         {/* Orders Table */}
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden shadow-xl">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-x-auto shadow-xl">
           {loading ? (
             <div className="p-12 text-center text-slate-400">Loading orders...</div>
           ) : filteredOrders.length === 0 ? (

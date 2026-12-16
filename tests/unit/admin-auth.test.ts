@@ -136,6 +136,9 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(consoleHtml).toContain('overflow:visible!important;flex-shrink:0!important');
     expect(consoleHtml).not.toContain('location.reload()');
     expect(consoleHtml).not.toContain("var VERSION = '2026-12-14-r19'");
+    expect(consoleHtml).not.toContain('bodymovin/6.9.6');
+    expect(consoleHtml).toContain('bodymovin/5.12.2');
+    expect(themeJs).toContain('window.showSovereignToast');
     expect(consoleHtml).toContain('nav-tab-stores');
     expect(consoleHtml).toContain('nav-tab-ranking');
     expect(consoleHtml).toContain('loadAdminFeaturesCatalog');
@@ -155,6 +158,8 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(publicStoresHtml).toBe(stitchStoresHtml);
     expect(stitchStoresHtml).toContain("sp.get('theme') === 'dark'");
     expect(stitchStoresHtml).toContain('overflow-x-clip');
+    expect(stitchStoresHtml).toContain('window.toggleCardTelemetry');
+    expect(stitchStoresHtml).toContain('window.toggleFaq');
     const stitchThemesHtml = fs.readFileSync(path.join(root, 'stitch-designs', 'themes_showcase.html'), 'utf-8');
     const publicThemesHtml = fs.readFileSync(path.join(root, 'public', 'static', 'themes_showcase.html'), 'utf-8');
     expect(publicThemesHtml).toBe(stitchThemesHtml);
@@ -165,6 +170,33 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     const rendererCode = fs.readFileSync(path.join(root, 'lib', 'stitch-renderer.ts'), 'utf-8');
     expect(rendererCode).toContain('overflow-y: visible !important');
     expect(rendererCode).toContain('overflow-x: clip !important');
+
+    const pkgJson = fs.readFileSync(path.join(root, 'package.json'), 'utf-8');
+    expect(pkgJson).toContain('scripts/next-runner.mjs');
+    const runnerJs = fs.readFileSync(path.join(root, 'scripts', 'next-runner.mjs'), 'utf-8');
+    expect(runnerJs).toContain("env.NODE_ENV = 'production'");
+    const adminAuthLib = fs.readFileSync(path.join(root, 'lib', 'auth', 'admin-auth.ts'), 'utf-8');
+    expect(adminAuthLib).toContain('resetAdminPasswordWithToken');
+    expect(adminAuthLib).not.toContain("return headerToken || cookieToken;");
+    const forgotRoute = fs.readFileSync(path.join(root, 'app', 'api', 'admin', 'forgot-passkey', 'route.ts'), 'utf-8');
+    expect(forgotRoute).toContain('resetAdminPasswordWithToken');
+    const rateLimitRoute = fs.readFileSync(path.join(root, 'app', 'api', 'admin', 'rate-limit', 'route.ts'), 'utf-8');
+    expect(rateLimitRoute).toContain('requireAdminApiGate');
+    const sanitizeLib = fs.readFileSync(path.join(root, 'lib', 'security', 'sanitize.ts'), 'utf-8');
+    expect(sanitizeLib).toContain('foreignObject');
+    const prismaSchema = fs.readFileSync(path.join(root, 'prisma', 'schema.prisma'), 'utf-8');
+    expect(prismaSchema).toContain('model SellerDomainConfig');
+    expect(prismaSchema).toContain('model PublishedArtifact');
+    expect(prismaSchema).toContain('model BuyerWallet');
+    const settingsSync = fs.readFileSync(path.join(root, 'lib', 'storage', 'supabase-settings-sync.ts'), 'utf-8');
+    expect(settingsSync).toContain('syncStoreDomainSettingToSupabase');
+    const addressesLib = fs.readFileSync(path.join(root, 'lib', 'data', 'addresses.ts'), 'utf-8');
+    expect(addressesLib).toContain('sync_buyer_address');
+    expect(addressesLib).not.toContain("'buyer_addresses'");
+    const pubRoute = fs.readFileSync(path.join(root, 'app', 'published', '[...slug]', 'route.ts'), 'utf-8');
+    expect(pubRoute).toContain('fetchPublishedArtifactFromCloud');
+    const migSql = fs.readFileSync(path.join(root, 'migrations', '012_unified_persistence_migration.sql'), 'utf-8');
+    expect(migSql).toContain('published_artifacts');
 
     const apiGuard = fs.readFileSync(path.join(root, 'lib', 'auth', 'admin-api-guard.ts'), 'utf-8');
     expect(apiGuard).toContain('resolveAdminSession');

@@ -6,6 +6,12 @@ import { PlatformThemeProvider } from '@/components/theme/PlatformThemeProvider'
 export const metadata: Metadata = {
   title: 'SellerHub - Vendora AI Store Builder & Merchant Cockpit',
   description: 'Autonomous multi-tenant commerce operating system and visual storefront studio',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'SellerHub',
+  },
 };
 
 export default function RootLayout({
@@ -16,8 +22,22 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Preconnect to critical third-party origins */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        
+        {/* DNS prefetch for other external resources */}
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+        <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+        
+        {/* Optimized Google Fonts loading with font-display: swap */}
+        <link
+          rel="preload"
+          as="style"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap"
+        />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap"
@@ -26,35 +46,81 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
         />
-        {/* Bootstrap 5.3.3 / 6 Framework CDN */}
+        
+        {/* Bootstrap CSS with Subresource Integrity */}
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossOrigin="anonymous"
         />
+        
+        {/* Bootstrap Icons with SRI */}
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD"
+          crossOrigin="anonymous"
         />
+        
+        {/* Bootstrap JS with SRI - loaded as module for better caching */}
         <script
+          type="module"
           src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossOrigin="anonymous"
           defer
         />
+        
+        {/* Theme initialization script - runs before hydration to prevent flash */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
                 try {
                   var saved = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme');
+                  var html = document.documentElement;
                   if (saved === 'light') {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.classList.add('light');
-                    document.documentElement.setAttribute('data-theme', 'light');
+                    html.classList.remove('dark');
+                    html.classList.add('light');
+                    html.setAttribute('data-theme', 'light');
                   } else {
-                    document.documentElement.classList.remove('light');
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.setAttribute('data-theme', 'dark');
+                    html.classList.remove('light');
+                    html.classList.add('dark');
+                    html.setAttribute('data-theme', 'dark');
                   }
                 } catch (e) {}
+              })();
+            `,
+          }}
+        />
+        
+        {/* Performance monitoring */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                if ('performance' in window && 'PerformanceObserver' in window) {
+                  try {
+                    var observer = new PerformanceObserver(function(list) {
+                      var entries = list.getEntries();
+                      entries.forEach(function(entry) {
+                        if (entry.entryType === 'largest-contentful-paint') {
+                          console.log('[Perf] LCP:', entry.startTime.toFixed(2) + 'ms');
+                        }
+                        if (entry.entryType === 'first-input') {
+                          console.log('[Perf] FID:', entry.processingStart - entry.startTime + 'ms');
+                        }
+                        if (entry.entryType === 'layout-shift' && !entry.hadRecentInput) {
+                          console.log('[Perf] CLS:', entry.value.toFixed(4));
+                        }
+                      });
+                    });
+                    observer.observe({ type: 'largest-contentful-paint', buffered: true });
+                    observer.observe({ type: 'first-input', buffered: true });
+                    observer.observe({ type: 'layout-shift', buffered: true });
+                  } catch (e) {}
+                }
               })();
             `,
           }}

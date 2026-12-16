@@ -13,8 +13,13 @@ type RlsIssue = {
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const migrationsDir = path.join(rootDir, "migrations");
 
+const rawCandidates = [
+  process.env.SUPABASE_DB_URL,
+  process.env.POSTGRES_URL,
+  process.env.DATABASE_URL,
+];
 const databaseUrl =
-  process.env.DATABASE_URL || process.env.SUPABASE_DB_URL || process.env.POSTGRES_URL || "";
+  rawCandidates.find((u) => u && /^postgres(ql)?:\/\//i.test(u.trim()))?.trim() || "";
 const only = process.argv.find((arg) => arg.startsWith("--only="))?.split("=")[1];
 
 async function main(): Promise<number> {

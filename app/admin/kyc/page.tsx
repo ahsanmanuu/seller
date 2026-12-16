@@ -398,7 +398,7 @@ export default function AdminKycPage() {
           <span className="ml-auto text-[11px] font-mono text-slate-500 dark:text-slate-400">{fmt(visible.length)} shown · {fmt(rows.length)} total</span>
         </div>
 
-        <div ref={tableWrapRef} className={`mt-3 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 ${embedded ? '' : 'max-h-[62vh] overflow-auto'}`}>
+        <div ref={tableWrapRef} className={`mt-3 rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40 ${embedded ? 'overflow-x-auto' : 'max-h-[62vh] overflow-auto'}`}>
           {loading && !rows.length ? (
             <div className="space-y-2 p-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-200 dark:bg-white/5" />)}</div>
           ) : !visible.length ? (

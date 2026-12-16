@@ -68,6 +68,10 @@ model Order {
   phone             String?
   status            String      @default("pending") // pending | confirmed | cancelled
   paymentStatus     String      @default("pending") // pending | paid | failed | refunded
+  paymentMethod     String?
+  discount          Int         @default(0)
+  promoCode         String?
+  invoiceNumber     String?
   fulfillmentStatus String      @default("unfulfilled") // unfulfilled | processing | shipped | delivered
   total             Int         // total order amount
   currency          String      @default("INR")
@@ -178,6 +182,8 @@ model BuyerAccount {
   storeId      String   @default("dtech-cart")
   passwordHash String
   salt         String
+  language     String   @default("en-IN")
+  gstin        String?
   isVerified   Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -244,4 +250,83 @@ model WishlistItem {
 
   @@unique([storeId, userEmail, productId])
   @@index([storeId, userEmail])
+}
+
+model SellerDomainConfig {
+  id          String   @id @default(uuid())
+  storeId     String
+  domain      String
+  payloadJson String   @default("{}")
+  updatedAt   DateTime @updatedAt
+
+  @@unique([storeId, domain])
+  @@index([storeId])
+}
+
+model SellerKycProfile {
+  id                 String   @id @default(uuid())
+  storeId            String   @unique
+  ownerName          String   @default("")
+  pan                String   @default("")
+  gstin              String   @default("")
+  verificationStatus String   @default("PENDING")
+  bankJson           String   @default("{}")
+  documentsJson      String   @default("{}")
+  locationsJson      String   @default("[]")
+  membershipJson     String   @default("{}")
+  updatedAt          DateTime @updatedAt
+}
+
+model BuyerWallet {
+  id             String   @id
+  customerEmail  String
+  storeId        String   @default("artisancrafts")
+  balance        Int      @default(0)
+  cashbackEarned Int      @default(0)
+  loyaltyTier    String   @default("Bronze")
+  updatedAt      DateTime @updatedAt
+
+  @@unique([customerEmail, storeId])
+  @@index([customerEmail])
+}
+
+model BuyerWalletTransaction {
+  id            String   @id
+  walletId      String
+  customerEmail String
+  storeId       String   @default("artisancrafts")
+  type          String
+  amount        Int      @default(0)
+  description   String   @default("")
+  orderId       String?
+  utrRef        String?
+  status        String   @default("completed")
+  createdAt     DateTime @default(now())
+
+  @@index([customerEmail])
+  @@index([storeId])
+}
+
+model AppStateRecord {
+  id          String   @id @default(uuid())
+  namespace   String
+  scopeKey    String
+  payloadJson String   @default("{}")
+  updatedAt   DateTime @updatedAt
+
+  @@unique([namespace, scopeKey])
+  @@index([namespace])
+}
+
+model PublishedArtifact {
+  id           String   @id @default(uuid())
+  storeId      String
+  relativePath String
+  contentType  String   @default("text/html")
+  storageUrl   String   @default("")
+  sizeBytes    Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([storeId, relativePath])
+  @@index([storeId])
 }

@@ -611,3 +611,135 @@ export async function listStoreMedia(
   }
 }
 
+const ARTIFACT_MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+};
+
+function collectFilesRecursive(dir: string, baseDir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir)) {
+    const full = path.join(dir, entry);
+    const stat = fs.statSync(full);
+    if (stat.isDirectory()) {
+      collectFilesRecursive(full, baseDir, out);
+    } else if (stat.isFile()) {
+      out.push(path.relative(baseDir, full).replace(/\\/g, '/'));
+    }
+  }
+  return out;
+}
+
+/**
+ * Indexes all published store bundle files into Prisma (`PublishedArtifact`) and
+ * mirrors them to Supabase Storage (`BUCKET_ASSETS/published/<storeId>/...`) when configured.
+ */
+export async function syncPublishedBundleToCloud(storeId: string, outputDir: string): Promise<{ indexed: number; uploaded: number }> {
+  const safeStoreId = sanitizeStoreId(storeId || 'default-store');
+  if (!outputDir || !fs.existsSync(outputDir)) return { indexed: 0, uploaded: 0 };
+
+  const relFiles = collectFilesRecursive(outputDir, outputDir);
+  let indexed = 0;
+  let uploaded = 0;
+  let supabaseReady = Boolean(supabaseAdmin && isSupabaseConfigured());
+
+  for (const relPath of relFiles) {
+    const fullPath = path.join(outputDir, relPath);
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(fullPath);
+    } catch {
+      continue;
+    }
+    if (stat.size > 10 * 1024 * 1024) continue;
+
+    const ext = path.extname(relPath).toLowerCase();
+    const contentType = ARTIFACT_MIME[ext] || 'application/octet-stream';
+    let storageUrl = `/published/${safeStoreId}/${relPath}`;
+
+    if (supabaseReady && supabaseAdmin) {
+      try {
+        const storagePath = `published/${safeStoreId}/${relPath}`;
+        const buf = fs.readFileSync(fullPath);
+        const { error } = await supabaseAdmin.storage
+          .from(BUCKET_ASSETS)
+          .upload(storagePath, buf, { contentType, upsert: true });
+        if (!error) {
+          const { data: pubData } = supabaseAdmin.storage.from(BUCKET_ASSETS).getPublicUrl(storagePath);
+          if (pubData?.publicUrl) storageUrl = pubData.publicUrl;
+          uploaded++;
+        } else if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN/i.test(String(error.message || ''))) {
+          supabaseReady = false;
+        }
+      } catch (err: any) {
+        if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN/i.test(String(err?.message || ''))) {
+          supabaseReady = false;
+        }
+      }
+    }
+
+    try {
+      await (prisma as any).publishedArtifact?.upsert?.({
+        where: { storeId_relativePath: { storeId: safeStoreId, relativePath: relPath } },
+        create: {
+          storeId: safeStoreId,
+          relativePath: relPath,
+          contentType,
+          storageUrl,
+          sizeBytes: stat.size,
+        },
+        update: {
+          contentType,
+          storageUrl,
+          sizeBytes: stat.size,
+        },
+      });
+      indexed++;
+    } catch {}
+  }
+
+  return { indexed, uploaded };
+}
+
+/**
+ * Rehydrates a published store artifact from Supabase Storage when missing on ephemeral local disk.
+ */
+export async function fetchPublishedArtifactFromCloud(storeSlug: string, relativePath: string): Promise<Buffer | null> {
+  if (!supabaseAdmin || !isSupabaseConfigured()) return null;
+  try {
+    const safeSlug = sanitizeStoreId(storeSlug || '');
+    const cleanRel = String(relativePath || '').replace(/^\/+/, '').replace(/\\/g, '/');
+    if (!safeSlug || !cleanRel || cleanRel.includes('..')) return null;
+
+    const storagePath = `published/${safeSlug}/${cleanRel}`;
+    const { data, error } = await supabaseAdmin.storage.from(BUCKET_ASSETS).download(storagePath);
+    if (error || !data) return null;
+    const ab = await data.arrayBuffer();
+    const buf = Buffer.from(ab);
+
+    try {
+      const localTarget = validatePathSafety(
+        path.resolve(process.cwd(), 'published', safeSlug),
+        path.resolve(process.cwd(), 'published', safeSlug, cleanRel)
+      );
+      const dir = path.dirname(localTarget);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(localTarget, buf);
+    } catch {}
+
+    return buf;
+  } catch {
+    return null;
+  }
+}
+

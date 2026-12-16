@@ -1171,8 +1171,8 @@ export const SupabaseStorage = {
     const assetId = `asset_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const relativeStoragePath = `${storeId}/${resolvedAssetType}/${Date.now()}-${cleanName}`;
     
-    // 1. Ensure local filesystem directory exists under uploads/<storeId>/<assetType>
-    const uploadsBase = path.join(process.cwd(), 'uploads', storeId, resolvedAssetType);
+    // 1. Ensure local filesystem directory exists under public/uploads/<storeId>/<assetType>
+    const uploadsBase = path.join(process.cwd(), 'public', 'uploads', storeId, resolvedAssetType);
     if (!fs.existsSync(uploadsBase)) {
       fs.mkdirSync(uploadsBase, { recursive: true });
     }

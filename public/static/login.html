@@ -1,80 +1,225 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="dark" lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SellerHub - Sign In</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; height: 100vh; display: flex; align-items: center; justify-content: center; }
-.card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-h1 { margin-bottom: 1rem; color: #111827; font-size: 1.5rem; }
-form { display: flex; flex-direction: column; gap: 0.75rem; }
-input { padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
-button { padding: 0.6rem; background: #10b981; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
-button:disabled { opacity: 0.6; cursor: not-allowed; }
-.error { color: #ef4444; font-size: 0.85rem; margin-top: 0.25rem; }
-.link { margin-top: 1rem; font-size: 0.9rem; text-align: center; }
-.link a { color: #2563eb; text-decoration: none; }
-.stores { margin-top: 1.5rem; border-top: 1px solid #e5e7eb; padding-top: 1rem; }
-.store-item { padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 0.5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-.store-item:hover { background: #f9fafb; }
-</style>
-</head>
-<body>
-<div class="card">
-  <h1>Sign In</h1>
-  <form id="loginForm">
-    <input type="email" id="email" placeholder="Email" required />
-    <input type="password" id="password" placeholder="Password" required />
-    <button type="submit" id="loginBtn">Sign In</button>
-    <div id="error" class="error"></div>
-  </form>
-  <div class="link">Don't have an account? <a href="/signup">Sign up</a></div>
-  <div class="stores">
-    <h3 style="margin-bottom:0.5rem; font-size:0.9rem; color:#6b7280;">Your Stores</h3>
-    <div id="storesList">Loading...</div>
-  </div>
-</div>
-<script>
-async function loadStores() {
-  try {
-    const res = await fetch('/api/auth/login');
-    const data = await res.json();
-    const list = document.getElementById('storesList');
-    if (data.stores && data.stores.length) {
-      list.innerHTML = data.stores.map(s => `
-        <div class="store-item" onclick="selectStore('${s.id}')">
-          <span>${s.name} (${s.slug})</span>
-          <span style="font-size:0.75rem; color:#6b7280;">${data.hasStore ? 'Dashboard' : 'Create Store'}</span>
-        </div>
-      `).join('');
-    } else {
-      list.innerHTML = '<p style="font-size:0.85rem;color:#6b7280;">No stores yet.</p>';
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SellerHub — Merchant Sign In</title>
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme');
+        if (mode === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", 'system-ui', 'sans-serif'],
+            display: ["'Space Grotesk'", 'system-ui', 'sans-serif'],
+            mono: ["'JetBrains Mono'", 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes authCardRise {
+      0% { opacity: 0; transform: translateY(16px) scale(0.975); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-  } catch (e) {}
-}
-async function selectStore(storeId) {
-  await fetch('/api/store/select', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ storeId }) });
-  window.location.href = '/dashboard';
-}
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('loginBtn');
-  btn.disabled = true;
-  try {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+    @keyframes floatAura {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(16px, -14px) scale(1.06); }
+    }
+    .auth-card-rise { animation: authCardRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .aurora-orb { animation: floatAura 9s ease-in-out infinite; }
+    .dot-grid {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-colors duration-200">
+  <!-- Ambient Gradient Mesh -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10 dot-grid">
+    <div class="aurora-orb absolute -top-28 -left-24 w-[26rem] h-[26rem] rounded-full bg-gradient-to-tr from-emerald-500/25 via-teal-400/20 to-cyan-500/20 blur-3xl"></div>
+    <div class="aurora-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-fuchsia-500/15 blur-3xl" style="animation-delay:-4s;"></div>
+  </div>
+
+  <!-- Minimal Top Nav -->
+  <header class="w-full max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5 group">
+      <div class="w-9 h-9 rounded-xl bg-white/90 dark:bg-white/10 border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-lg shadow-emerald-500/15 group-hover:scale-105 transition-transform p-1.5">
+        <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" class="w-full h-full object-contain" />
+      </div>
+      <div>
+        <span class="font-display font-bold text-lg tracking-tight">SellerHub</span>
+        <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">0% FEE</span>
+      </div>
+    </a>
+    <div class="flex items-center gap-2">
+      <a href="/admin/login" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-indigo-500 transition">Admin Login →</a>
+      <button id="authThemeToggle" type="button" class="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-emerald-500 flex items-center justify-center transition-all cursor-pointer shadow-sm" title="Switch Light / Dark Mode">
+        <span id="authThemeIcon" class="material-symbols-outlined text-base">light_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-6">
+    <div class="auth-card-rise w-full max-w-md rounded-3xl p-[1.5px] bg-gradient-to-br from-emerald-500/50 via-teal-400/35 to-indigo-500/50 shadow-2xl">
+    <div class="w-full rounded-[calc(1.5rem-1.5px)] bg-white/95 dark:bg-[#0b1020]/95 backdrop-blur-2xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-1.5 text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-mono font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Vendora Merchant Portal</span>
+        </div>
+        <h1 class="text-2xl font-display font-bold tracking-tight">Welcome Back</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sign in to manage orders, storefronts, and animated themes.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Merchant Email</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5">mail</span>
+            <input type="email" id="email" placeholder="you@yourbrand.in" required class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Password</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5">lock</span>
+            <input type="password" id="password" placeholder="Enter your passkey" required class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+            <button type="button" onclick="togglePasswordVisibility('password', this)" class="absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+              <span class="material-symbols-outlined text-base">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="error" class="text-xs font-semibold text-rose-500 min-h-[1rem]"></div>
+
+        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+          <span>Sign In to Cockpit</span>
+          <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-500 dark:text-slate-400">
+        New to SellerHub?
+        <a href="/signup" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline ml-1">Create Vendora Store →</a>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span>Quick Switch Stores</span>
+          <span class="font-mono text-emerald-500">Live Tenants</span>
+        </div>
+        <div id="storesList" class="space-y-2 text-xs text-slate-500 dark:text-slate-400">Loading active stores...</div>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <footer class="py-4 text-center text-[11px] text-slate-500 dark:text-slate-500 font-mono">
+    Zero-Commission Direct UPI Commerce • SellerHub
+  </footer>
+
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const icon = btn?.querySelector('.material-symbols-outlined');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (icon) icon.textContent = show ? 'visibility_off' : 'visibility';
+    }
+
+    (function initThemeToggle() {
+      const btn = document.getElementById('authThemeToggle');
+      const icon = document.getElementById('authThemeIcon');
+      function syncIcon() {
+        if (icon) icon.textContent = document.documentElement.classList.contains('light') ? 'dark_mode' : 'light_mode';
+      }
+      btn?.addEventListener('click', () => {
+        const isLight = document.documentElement.classList.contains('light');
+        document.documentElement.classList.toggle('light', !isLight);
+        document.documentElement.classList.toggle('dark', isLight);
+        localStorage.setItem('sellerhub_mode', isLight ? 'dark' : 'light');
+        syncIcon();
+      });
+      syncIcon();
+    })();
+
+    async function loadStores() {
+      try {
+        const res = await fetch('/api/auth/login');
+        const data = await res.json();
+        const list = document.getElementById('storesList');
+        if (data.stores && data.stores.length) {
+          list.innerHTML = data.stores.map(s => `
+            <div class="group p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-emerald-500/10 border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 cursor-pointer flex justify-between items-center transition-all" onclick="selectStore('${s.id}')">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 dark:text-white truncate">${s.name}</div>
+                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">/${s.slug}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                ${data.hasStore ? 'Open Cockpit' : 'Resume Setup'}
+              </span>
+            </div>
+          `).join('');
+        } else {
+          list.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400">No active stores found yet.</p>';
+        }
+      } catch (e) {}
+    }
+
+    async function selectStore(storeId) {
+      await fetch('/api/store/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId }) });
+      localStorage.setItem('sellerhub_active_store_id', storeId);
+      window.location.href = '/dashboard';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errorEl = document.getElementById('error');
+      btn.disabled = true;
+      errorEl.textContent = '';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        if (data.store) localStorage.setItem('sellerhub_current_store', JSON.stringify(data.store));
+        window.location.href = data.redirect || '/dashboard';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        btn.disabled = false;
+      }
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
-    window.location.href = data.redirect || '/dashboard';
-  } catch (err) {
-    document.getElementById('error').textContent = err.message;
-    btn.disabled = false;
-  }
-});
-loadStores();
-</script>
+    loadStores();
+  </script>
 </body>
 </html>

@@ -458,23 +458,9 @@ export function writeLeadSettingsToPublishedDir(storeId: string, outputDir: stri
 
 async function syncLeadsToSupabaseSilently(state: StoreLeadGenState): Promise<void> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseKey) return;
-    const { createClient } = await import('@supabase/supabase-js');
-    const client = createClient(supabaseUrl, supabaseKey);
-    await client.from('store_settings').upsert(
-      {
-        id: `settings_${state.storeId}`,
-        store_id: state.storeId,
-        lead_generation_settings: state.config,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'id' }
-    );
-  } catch {
-    // non-blocking
-  }
+    const { syncStoreDomainSettingToSupabase } = await import('../storage/supabase-settings-sync');
+    await syncStoreDomainSettingToSupabase(state.storeId, 'leads', state.config);
+  } catch {}
 }
 
 export async function syncLeadSettingsToPublishedStores(rawStoreId: string): Promise<string[]> {

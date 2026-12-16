@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 
 export interface ContactInquiryData {
   id: string;
@@ -15,7 +16,9 @@ export interface ContactInquiryData {
   updatedAt?: string;
 }
 
-const FALLBACK_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'inquiries.json');
+const FALLBACK_FILE = resolveRuntimeDataFile('inquiries.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'inquiries.json'),
+]);
 
 // Initial seed inquiries if no file exists
 const SEED_INQUIRIES: ContactInquiryData[] = [
@@ -58,11 +61,7 @@ function loadInquiries(): ContactInquiryData[] {
 
 function saveInquiries(inquiries: ContactInquiryData[]): void {
   try {
-    const dir = path.dirname(FALLBACK_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(inquiries, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_FILE, inquiries);
   } catch (err) {
     console.warn('[contactService] Could not save inquiries file:', err);
   }

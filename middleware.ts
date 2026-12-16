@@ -64,6 +64,18 @@ async function verifyAdminEdgeToken(token?: string): Promise<boolean> {
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
+  // Skip middleware for static assets, images, and public files
+  if (
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/static/') ||
+    pathname.startsWith('/public/') ||
+    pathname === '/favicon.ico' ||
+    pathname.startsWith('/api/') ||
+    pathname.match(/\.(ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$/)
+  ) {
+    return NextResponse.next();
+  }
+
   // Enforce server-side authentication on all protected /admin pages (including /admin/security/*)
   if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !PUBLIC_ADMIN_PATHS.has(pathname)) {
     const cookieToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -108,8 +120,10 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
+     * - static (local static files)
      * - favicon.ico (favicon file)
+     * - Public file extensions
      */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|static|favicon.ico|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$).*)',
   ],
 };

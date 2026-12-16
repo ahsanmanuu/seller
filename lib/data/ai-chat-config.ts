@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 
 export interface StoreAiChatConfig {
   storeId: string;
@@ -21,7 +22,9 @@ export interface StoreAiChatConfig {
   updatedAt: string;
 }
 
-const FALLBACK_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'ai-chat-config.json');
+const FALLBACK_FILE = resolveRuntimeDataFile('ai-chat-config.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'ai-chat-config.json'),
+]);
 
 const DEFAULT_CONFIGS: Record<string, StoreAiChatConfig> = {
   artisancrafts: {
@@ -68,11 +71,7 @@ function loadAllConfigs(): Record<string, StoreAiChatConfig> {
 
 function saveAllConfigs(configs: Record<string, StoreAiChatConfig>): void {
   try {
-    const dir = path.dirname(FALLBACK_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(FALLBACK_FILE, JSON.stringify(configs, null, 2), 'utf-8');
+    atomicWriteJsonFile(FALLBACK_FILE, configs);
   } catch (err) {
     console.warn('[aiChatConfigService] Could not save config file:', err);
   }

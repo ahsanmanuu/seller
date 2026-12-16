@@ -265,7 +265,7 @@
         <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
           <span>Themes Gallery</span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 notranslate" translate="no">20 Free</span>
+          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 notranslate" translate="no">34 Free</span>
         </a>
         <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-bold text-white bg-indigo-600 rounded-lg flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-emerald-300 notranslate" translate="no">storefront</span>
@@ -993,6 +993,27 @@
     };
 
     // Main Stores Directory Render Function (ZERO OVERFLOW DESIGN)
+    let hasInitialStoresFetched = false;
+    window.toggleCardTelemetry = function(storeId) {
+      const panel = document.getElementById(`telemetry-${storeId}`);
+      const icon = document.getElementById(`telemetry-icon-${storeId}`);
+      const label = document.getElementById(`telemetry-label-${storeId}`);
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (label) label.textContent = isHidden ? 'Hide Realtime Telemetry & SLAs' : 'View Realtime Telemetry & SLAs';
+    };
+
+    window.toggleFaq = function(idx) {
+      const ans = document.getElementById(`faq-ans-${idx}`);
+      const icon = document.getElementById(`faq-icon-${idx}`);
+      if (!ans) return;
+      const isHidden = ans.classList.contains('hidden');
+      ans.classList.toggle('hidden', !isHidden);
+      if (icon) icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
     function renderStoresDirectory() {
       const container = document.getElementById('stores-directory-grid');
       const noResults = document.getElementById('no-stores-found');
@@ -1040,7 +1061,7 @@
 
       if (filtered.length === 0) {
         container.innerHTML = '';
-        if (noResults) noResults.classList.remove('hidden');
+        if (noResults) noResults.classList.toggle('hidden', !hasInitialStoresFetched);
         return;
       }
 
@@ -1395,8 +1416,10 @@
       } catch (err) {
         // Silent background fallback
       } finally {
+        hasInitialStoresFetched = true;
         const loadingEl = document.getElementById('stores-loading');
         if (loadingEl) loadingEl.classList.add('hidden');
+        renderStoresDirectory();
       }
     }
 

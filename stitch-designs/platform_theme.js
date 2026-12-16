@@ -1,5 +1,5 @@
 /**
- * SellerHub Vendora Platform Theme & Global Controller
+ * SellerHub Sovereign Platform Theme & Global Controller
  * Synchronizes Theme Mode (Light/Dark), Suppresses Google Translate Bar,
  * Powers macOS-style Modals (Region, Auth, Live Stores), and Header Controls
  */
@@ -211,7 +211,7 @@
               </div>
               <div class="min-w-0">
                 <h3 class="font-display font-bold theme-heading text-base truncate">Regional Settings & Currency</h3>
-                <p class="text-[11px] theme-muted truncate">Vendora settlement currency & geo-pricing</p>
+                <p class="text-[11px] theme-muted truncate">Sovereign settlement currency & geo-pricing</p>
               </div>
             </div>
             <button onclick="window.closeRegionModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 theme-muted hover:text-indigo-600 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0" title="Close">
@@ -1242,7 +1242,7 @@
     }
   };
 
-  // VENDORA CATEGORIES DATA FOR CATEGORY POPUP
+  // SOVEREIGN CATEGORIES DATA FOR CATEGORY POPUP
   const MODAL_CATEGORIES_DATA = [
     {
       slug: 'all',
@@ -1646,7 +1646,7 @@
 
           <!-- Store Title & Theme on Bottom of Image -->
           <div class="absolute bottom-3.5 left-4 right-4">
-            <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'Vendora D2C'}</span>
+            <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'Sovereign D2C'}</span>
             <h3 class="font-display font-black text-xl text-white truncate drop-shadow-md flex items-center gap-2">
               <span class="truncate">${store.name}</span>
               <span class="material-symbols-outlined text-emerald-400 text-lg shrink-0 notranslate" translate="no">verified</span>
@@ -1971,7 +1971,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <h4 class="font-display font-black text-sm uppercase tracking-wider theme-heading">
-                  Vendora SLA &amp; Telemetry Dimensions
+                  Sovereign SLA &amp; Telemetry Dimensions
                 </h4>
               </div>
               <div class="flex items-center gap-2">
@@ -2253,7 +2253,7 @@
     const titleEl = document.getElementById('analytics-modal-title');
     if (titleEl) titleEl.textContent = `Store: ${store.name}`;
     const tagEl = document.getElementById('analytics-modal-tagline');
-    if (tagEl) tagEl.textContent = store.tagline || store.desc || 'Verified Vendora Merchant Direct-to-Consumer Storefront';
+    if (tagEl) tagEl.textContent = store.tagline || store.desc || 'Verified Sovereign Merchant Direct-to-Consumer Storefront';
     const iconEl = document.getElementById('analytics-modal-icon');
     if (iconEl) iconEl.textContent = getCategoryEmojiIcon(store.category || store.categorySlug);
     const catBadge = document.getElementById('analytics-modal-cat-badge');
@@ -2319,7 +2319,7 @@
     if (navigator.share) {
       navigator.share({
         title: storeTitle + ' • SellerHub Leaderboard',
-        text: 'Check out verified performance metrics for ' + storeTitle + ' on SellerHub Vendora Leaderboard.',
+        text: 'Check out verified performance metrics for ' + storeTitle + ' on SellerHub Sovereign Leaderboard.',
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -2378,9 +2378,966 @@
   // Close modal on Escape key
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      window.closeStoreAnalyticsModal();
+      if (typeof window.closeStoreAnalyticsModal === 'function') window.closeStoreAnalyticsModal();
     }
   });
+
+  // =========================================================================
+  // UNIFIED PARENT SELLER SIDEBAR MENU & REAL-TIME SYNC
+  // Ensures navigating across all Seller pages preserves the exact parent sidebar
+  // =========================================================================
+  const CANONICAL_MERCHANT_AVATAR =
+    'https://lh3.googleusercontent.com/aida-public/AB6AXuAMbP1LK4X8q4vybo4RUr7mgajjFsUIscUUfHfrFWyXksTjcqNCMyac4mRR4ohR1qUQ61po5XWAhnbjLhiVD3g9BlGMpCDVU7vt2H1tszbF2blEkG1xuS9ovGPqRc1R5qZRFSOlLe94M6wSyhUXCovhz0NANP6mWfl8xefNwrxgPyybszub8cfK-rkUD3NK7_sTbxNB4_MZicXLjkAX7FYLzvtJRqfL0T_247BlsMnsn6vtbldcTOWRlyPA-Qmlte-LNFutemRAVmA';
+
+  function getMerchantInitials(name) {
+    const parts = String(name || 'Priya Sharma').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'PS';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function resolveMerchantProfile() {
+    const fallback = {
+      name: 'Priya Sharma',
+      email: 'priya@artisancrafts.in',
+      role: 'Verified Owner • GST Active',
+      profilePhoto: CANONICAL_MERCHANT_AVATAR,
+    };
+    try {
+      const raw = localStorage.getItem('sellerhub_merchant_profile');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          name: parsed.name || fallback.name,
+          email: parsed.email || fallback.email,
+          role: parsed.role || fallback.role,
+          profilePhoto: parsed.profilePhoto !== undefined ? parsed.profilePhoto : fallback.profilePhoto,
+        };
+      }
+    } catch {}
+    return fallback;
+  }
+
+  window.syncMerchantProfileDOM = function (profile) {
+    const p = profile || resolveMerchantProfile();
+    const initials = getMerchantInitials(p.name);
+    const hasPhoto = Boolean(p.profilePhoto);
+
+    const hImg = document.getElementById('header-avatar-img');
+    const hInit = document.getElementById('header-avatar-initials');
+    const hBtn = document.getElementById('header-profile-avatar-btn');
+    if (hBtn) hBtn.setAttribute('title', p.name + ' • Merchant & Store Authority Credentials');
+    if (hImg) {
+      if (hasPhoto) {
+        hImg.src = p.profilePhoto;
+        hImg.alt = p.name + ' profile';
+        hImg.classList.remove('hidden');
+      } else {
+        hImg.classList.add('hidden');
+      }
+    }
+    if (hInit) {
+      hInit.textContent = initials;
+      if (hasPhoto) {
+        hInit.classList.add('hidden');
+      } else {
+        hInit.classList.remove('hidden');
+        hInit.style.display = 'flex';
+      }
+    }
+
+    const sImg = document.getElementById('sidebar-avatar-img');
+    const sInit = document.getElementById('sidebar-avatar-initials');
+    const sName = document.getElementById('sidebar-owner-name');
+    const sRole = document.getElementById('sidebar-owner-role');
+    if (sName) sName.textContent = p.name;
+    if (sRole) sRole.textContent = p.role || 'Verified Owner • GST Active';
+    if (sImg) {
+      if (hasPhoto) {
+        sImg.src = p.profilePhoto;
+        sImg.alt = p.name + ' profile';
+        sImg.classList.remove('hidden');
+      } else {
+        sImg.classList.add('hidden');
+      }
+    }
+    if (sInit) {
+      sInit.textContent = initials;
+      if (hasPhoto) {
+        sInit.classList.add('hidden');
+      } else {
+        sInit.classList.remove('hidden');
+        sInit.style.display = 'flex';
+      }
+    }
+  };
+
+  window.initUnifiedSellerSidebar = function () {
+    if (typeof window === 'undefined' || !window.location) return;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const sellerRoutes = [
+      '/seller',
+      '/seller/orders',
+      '/seller/customers',
+      '/seller/wallet',
+      '/seller/transactions',
+      '/seller/kyc',
+      '/seller/support',
+      '/seller/chat',
+      '/seller/feedback',
+      '/seller/ratings',
+      '/seller/promotions',
+      '/seller/offers',
+      '/seller/social-media',
+      '/seller/leads',
+      '/seller/payments',
+      '/seller/catalog',
+      '/seller/collections',
+      '/seller/policies',
+    ];
+    const fromSellerCtx =
+      sessionStorage.getItem('sellerhub_seller_nav_ctx') === '1' ||
+      /\/(seller|studio)/.test(document.referrer || '');
+    const isSellerNavPage =
+      sellerRoutes.includes(path) ||
+      path.startsWith('/seller/policies') ||
+      path.startsWith('/seller/collections') ||
+      ((path === '/store-ranking' || path === '/leaderboard' || path === '/ranking') && fromSellerCtx);
+
+    if (!isSellerNavPage) return;
+    sessionStorage.setItem('sellerhub_seller_nav_ctx', '1');
+
+    const aside = document.querySelector('aside');
+    if (!aside) return;
+
+    function resolveActiveStore() {
+      let slug = 'dtech-cart';
+      let name = 'SellerHub Store';
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) slug = parsed.slug;
+          else if (parsed?.id) slug = parsed.id;
+          if (parsed?.name) name = parsed.name;
+        }
+      } catch {}
+      return { slug, name };
+    }
+
+    const activeClass =
+      'flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold shadow-sm transition-all';
+    const idleClass =
+      'flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium';
+
+    const store = resolveActiveStore();
+    const merchant = resolveMerchantProfile();
+    const merchantInitials = getMerchantInitials(merchant.name);
+    const hasMerchantPhoto = Boolean(merchant.profilePhoto);
+    const isCatalog = path === '/seller/catalog';
+    const isCollectionsActive =
+      isCatalog && (window.location.hash === '#collections' || window.location.search.includes('tab=collections') || window.location.search.includes('view=collections'));
+
+    const existingSkuBadge = document.querySelector('#sidebar-sku-count-badge, #sidebar-main-catalog span:last-child');
+    const initialSkuText = existingSkuBadge?.textContent?.trim() || 'Live SKU';
+
+    aside.className =
+      'fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden';
+
+    aside.innerHTML = `
+      <div class="shrink-0 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20">
+        <a href="/seller" data-seller-nav="1" class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-black text-base">S</div>
+          <div class="min-w-0">
+            <div class="font-display font-bold text-slate-900 dark:text-white text-sm tracking-tight leading-none truncate">${store.name}</div>
+            <div class="text-[10px] text-emerald-500 dark:text-emerald-400 font-mono font-bold mt-1">Merchant Cockpit</div>
+          </div>
+        </a>
+        <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-white/5 grid grid-cols-2 gap-1.5">
+          <a id="unified-sidebar-see-store" href="/store/${encodeURIComponent(store.slug)}" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold flex items-center justify-center gap-1 transition-all">
+            <span class="material-symbols-outlined text-xs notranslate" translate="no">visibility</span>
+            <span>See Store</span>
+          </a>
+          <button type="button" id="unified-sidebar-kyc-btn" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 text-[10px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-xs notranslate" translate="no">badge</span>
+            <span>KYC Auth</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="space-y-4 flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 text-xs">
+        <div class="space-y-1">
+          <div class="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 font-mono px-2">Core Commerce</div>
+          <a href="/seller" data-seller-nav="1" class="${path === '/seller' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base notranslate" translate="no">dashboard</span>
+              <span>Dashboard</span>
+            </div>
+          </a>
+          <a href="/seller/orders" data-seller-nav="1" class="${path === '/seller/orders' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base notranslate" translate="no">local_shipping</span>
+              <span>Orders</span>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Live</span>
+          </a>
+          <a href="/seller/customers" data-seller-nav="1" class="${path === '/seller/customers' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base notranslate" translate="no">group</span>
+              <span>Customers</span>
+            </div>
+            <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">CRM</span>
+          </a>
+          <a href="/seller/wallet" data-seller-nav="1" class="${(path === '/seller/wallet' || path === '/seller/transactions') ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">account_balance_wallet</span>
+              <span>Transactions &amp; Wallet</span>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">0% Fee</span>
+          </a>
+          <a href="/seller/kyc" data-seller-nav="1" class="${path === '/seller/kyc' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-indigo-500 notranslate" translate="no">verified_user</span>
+              <span>KYC &amp; Bank</span>
+            </div>
+            <span class="text-[10px] font-mono text-indigo-500 dark:text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">Vault</span>
+          </a>
+          <a href="/seller/support" data-seller-nav="1" class="${(path === '/seller/support' || path === '/seller/chat') ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-cyan-500 notranslate" translate="no">support_agent</span>
+              <span>Support &amp; Live Chat</span>
+            </div>
+            <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">24/7</span>
+          </a>
+          <a href="/seller/feedback" data-seller-nav="1" class="${(path === '/seller/feedback' || path === '/seller/ratings') ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-amber-500 notranslate" translate="no">reviews</span>
+              <span>Feedback &amp; Ratings</span>
+            </div>
+            <span class="text-[10px] font-mono text-amber-500 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">Bonus</span>
+          </a>
+          <a href="/seller/promotions" data-seller-nav="1" class="${(path === '/seller/promotions' || path === '/seller/offers') ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-fuchsia-500 notranslate" translate="no">local_offer</span>
+              <span>Offers &amp; Promos</span>
+            </div>
+            <span class="text-[10px] font-mono text-fuchsia-500 dark:text-fuchsia-400 bg-fuchsia-500/10 px-1.5 py-0.5 rounded border border-fuchsia-500/20">Promo</span>
+          </a>
+          <a href="/seller/social-media" data-seller-nav="1" class="${path === '/seller/social-media' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-pink-500 notranslate" translate="no">campaign</span>
+              <span>Social Media Studio</span>
+            </div>
+            <span class="text-[10px] font-mono text-pink-500 dark:text-pink-400 bg-pink-500/10 px-1.5 py-0.5 rounded border border-pink-500/20">AI Post</span>
+          </a>
+          <a href="/seller/leads" data-seller-nav="1" class="${path === '/seller/leads' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-teal-500 notranslate" translate="no">ads_click</span>
+              <span>Lead Generation</span>
+            </div>
+            <span class="text-[10px] font-mono text-teal-500 dark:text-teal-400 bg-teal-500/10 px-1.5 py-0.5 rounded border border-teal-500/20">AI CRM</span>
+          </a>
+          <div class="space-y-0.5">
+            <a href="/seller/catalog" data-seller-nav="1" id="sidebar-main-catalog" class="${isCatalog ? activeClass : idleClass}">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">inventory_2</span>
+                <span>Products &amp; Catalog</span>
+              </div>
+              <span id="sidebar-sku-count-badge" class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 font-bold">${initialSkuText}</span>
+            </a>
+            <div class="pl-4 pr-1 py-1 space-y-1">
+              <a href="/seller/catalog" data-seller-nav="1" id="sidebar-sub-products" class="w-full text-left px-2.5 py-1 rounded-lg text-xs font-semibold ${isCatalog && !isCollectionsActive ? 'text-emerald-500 dark:text-emerald-400 bg-emerald-500/10' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'} transition-colors flex items-center justify-between">
+                <span>• Inventory &amp; SKUs</span>
+                <span id="sidebar-sub-sku-live" class="text-[9px] font-mono opacity-80">${initialSkuText}</span>
+              </a>
+              <a href="/seller/catalog?tab=collections" data-seller-nav="1" id="sidebar-sub-collections" class="w-full text-left px-2.5 py-1 rounded-lg text-xs font-semibold ${isCollectionsActive ? 'text-purple-400 bg-purple-500/10' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'} transition-colors flex items-center justify-between">
+                <span>• Collections</span>
+                <span class="text-[9px] font-mono text-purple-400 bg-purple-500/15 px-1 rounded border border-purple-500/20">Smart</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <a href="/store-ranking" data-seller-nav="1" class="${path === '/store-ranking' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-amber-400 notranslate" translate="no">leaderboard</span>
+              <span>Store Leaderboard</span>
+            </div>
+            <span class="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">#1 Top</span>
+          </a>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 font-mono px-2">Store Configuration</div>
+          <button type="button" id="sidebar-settings-btn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-800 dark:text-slate-100 bg-indigo-50/90 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/20 hover:border-indigo-500 transition-all font-semibold cursor-pointer text-left group shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-indigo-600 dark:text-indigo-400 group-hover:rotate-45 transition-transform duration-300 notranslate" translate="no">settings</span>
+              <span class="text-xs font-bold">Store Settings Hub</span>
+            </div>
+            <span class="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-500/15 px-2 py-0.5 rounded-full border border-indigo-500/30">12 Hubs</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 font-mono px-2">Legal &amp; Policies</div>
+          <button type="button" id="sidebar-policy-hub-btn" aria-expanded="${path.startsWith('/seller/policies') ? 'true' : 'false'}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-800 dark:text-slate-100 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-400 transition-all font-semibold cursor-pointer text-left group shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-amber-500 group-hover:scale-110 transition-transform notranslate" translate="no">gavel</span>
+              <span class="text-xs font-bold">Policies &amp; Legal Hub</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono font-bold text-amber-500 dark:text-amber-400 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">4 Hubs</span>
+              <span id="sidebar-policy-hub-chevron" class="material-symbols-outlined text-sm text-amber-500 transition-transform duration-200 ${path.startsWith('/seller/policies') ? 'rotate-180' : ''} notranslate" translate="no">expand_more</span>
+            </div>
+          </button>
+          <div id="sidebar-policy-hub-menu" class="${path.startsWith('/seller/policies') ? '' : 'hidden '}pl-3.5 space-y-1 pt-1 text-[11px]">
+            <a href="/seller/policies?tab=privacy" data-seller-nav="1" data-policy-tab="privacy" class="unified-policy-link w-full text-left px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-1.5"><span>🛡️</span> <span>Privacy Policy</span></span>
+              <span class="text-[9px] text-emerald-400 font-mono font-bold">Live</span>
+            </a>
+            <a href="/seller/policies?tab=transit" data-seller-nav="1" data-policy-tab="transit" class="unified-policy-link w-full text-left px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-1.5"><span>✈️</span> <span>Transit Insurance</span></span>
+              <span class="text-[9px] text-emerald-400 font-mono font-bold">Live</span>
+            </a>
+            <a href="/seller/policies?tab=faq" data-seller-nav="1" data-policy-tab="faq" class="unified-policy-link w-full text-left px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-1.5"><span>❓</span> <span>FAQ</span></span>
+              <span class="text-[9px] text-emerald-400 font-mono font-bold">Live</span>
+            </a>
+            <a href="/seller/policies?tab=terms" data-seller-nav="1" data-policy-tab="terms" class="unified-policy-link w-full text-left px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-1.5"><span>📜</span> <span>Terms of Services</span></span>
+              <span class="text-[9px] text-emerald-400 font-mono font-bold">Live</span>
+            </a>
+            <a href="/seller/policies?tab=custom" data-seller-nav="1" data-policy-tab="custom" class="unified-policy-link w-full text-left px-2 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-purple-400 hover:bg-slate-100 dark:hover:bg-white/5 transition flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-1.5"><span>✨</span> <span>+ Customize Section</span></span>
+              <span class="text-[9px] text-purple-400 font-mono font-bold">+ New</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-white/5 space-y-3">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span class="text-slate-400">Store Health</span>
+            <span class="text-emerald-400 font-bold">99.4% SLA</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+            <div class="w-[99.4%] h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+          </div>
+        </div>
+        <button type="button" id="unified-sidebar-profile-btn" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/5 flex items-center justify-between transition-all cursor-pointer group text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative shrink-0">
+              <img id="sidebar-avatar-img" alt="${merchant.name} profile" src="${hasMerchantPhoto ? merchant.profilePhoto : ''}" class="w-8 h-8 rounded-full border border-emerald-500/60 object-cover ${hasMerchantPhoto ? '' : 'hidden'}" />
+              <div id="sidebar-avatar-initials" class="w-8 h-8 rounded-full border border-emerald-500/60 bg-emerald-500/15 text-emerald-400 items-center justify-center font-bold text-xs ${hasMerchantPhoto ? 'hidden' : 'flex'}">${merchantInitials}</div>
+            </div>
+            <div class="min-w-0">
+              <div id="sidebar-owner-name" class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-400 transition-colors truncate">${merchant.name}</div>
+              <div id="sidebar-owner-role" class="text-[10px] text-slate-400 font-mono truncate">${merchant.role}</div>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-sm text-slate-400 group-hover:text-emerald-400 notranslate" translate="no">manage_accounts</span>
+        </button>
+      </div>
+    `;
+
+    // Wire in-page catalog view switching without full reload when already on /seller/catalog
+    if (isCatalog) {
+      const subProd = document.getElementById('sidebar-sub-products');
+      const subCol = document.getElementById('sidebar-sub-collections');
+      const mainCat = document.getElementById('sidebar-main-catalog');
+      if (subProd) {
+        subProd.addEventListener('click', function (e) {
+          if (typeof window.switchCatalogView === 'function') {
+            e.preventDefault();
+            window.switchCatalogView('products');
+          }
+        });
+      }
+      if (mainCat) {
+        mainCat.addEventListener('click', function (e) {
+          if (typeof window.switchCatalogView === 'function') {
+            e.preventDefault();
+            window.switchCatalogView('products');
+          }
+        });
+      }
+      if (subCol) {
+        subCol.addEventListener('click', function (e) {
+          if (typeof window.switchCatalogView === 'function') {
+            e.preventDefault();
+            window.switchCatalogView('collections');
+          }
+        });
+      }
+    }
+
+    const kycBtn = document.getElementById('unified-sidebar-kyc-btn');
+    if (kycBtn) {
+      kycBtn.addEventListener('click', function () {
+        window.location.href = '/seller/kyc';
+      });
+    }
+
+    const profileBtn = document.getElementById('unified-sidebar-profile-btn');
+    if (profileBtn) {
+      profileBtn.addEventListener('click', function () {
+        if (typeof window.openMerchantProfileModal === 'function') {
+          window.openMerchantProfileModal();
+        } else {
+          window.location.href = '/seller?openProfile=1';
+        }
+      });
+    }
+
+    const aiBtn = document.getElementById('unified-sidebar-ai-btn');
+    if (aiBtn) {
+      aiBtn.addEventListener('click', function () {
+        if (typeof window.openSellerSettingsOverlay === 'function') {
+          window.openSellerSettingsOverlay('ai');
+        } else {
+          window.location.href = '/seller?openSettings=ai';
+        }
+      });
+    }
+
+    const settingsBtn = document.getElementById('sidebar-settings-btn');
+    if (settingsBtn) {
+      settingsBtn.addEventListener('click', function () {
+        if (typeof window.openSellerSettingsOverlay === 'function') {
+          window.openSellerSettingsOverlay('logistics');
+          return;
+        }
+        // Auto-load Store Settings Hub script on any seller sub-page
+        if (!document.getElementById('sellerhub-settings-hub-script')) {
+          const s = document.createElement('script');
+          s.id = 'sellerhub-settings-hub-script';
+          s.src = '/static/seller_settings_hub.js';
+          s.onload = function () {
+            if (typeof window.openSellerSettingsOverlay === 'function') {
+              window.openSellerSettingsOverlay('logistics');
+            } else {
+              window.location.href = '/seller?openSettings=logistics';
+            }
+          };
+          s.onerror = function () {
+            window.location.href = '/seller?openSettings=logistics';
+          };
+          document.head.appendChild(s);
+        } else {
+          window.location.href = '/seller?openSettings=logistics';
+        }
+      });
+    }
+
+    const policyHubBtn = document.getElementById('sidebar-policy-hub-btn');
+    const policyHubMenu = document.getElementById('sidebar-policy-hub-menu');
+    const policyHubChevron = document.getElementById('sidebar-policy-hub-chevron');
+    if (policyHubBtn && policyHubMenu) {
+      policyHubBtn.addEventListener('click', function () {
+        const isHidden = policyHubMenu.classList.contains('hidden');
+        if (isHidden) {
+          policyHubMenu.classList.remove('hidden');
+          policyHubBtn.setAttribute('aria-expanded', 'true');
+          if (policyHubChevron) policyHubChevron.classList.add('rotate-180');
+        } else {
+          policyHubMenu.classList.add('hidden');
+          policyHubBtn.setAttribute('aria-expanded', 'false');
+          if (policyHubChevron) policyHubChevron.classList.remove('rotate-180');
+        }
+      });
+    }
+    aside.querySelectorAll('.unified-policy-link').forEach(function (link) {
+      link.addEventListener('click', function (ev) {
+        const tab = link.getAttribute('data-policy-tab') || 'privacy';
+        if (window.location.pathname.startsWith('/seller/policies') && typeof window.switchPoliciesTab === 'function') {
+          ev.preventDefault();
+          window.switchPoliciesTab(tab);
+        }
+      });
+    });
+
+    aside.querySelectorAll('a[data-seller-nav="1"]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        sessionStorage.setItem('sellerhub_seller_nav_ctx', '1');
+      });
+    });
+
+    function refreshSidebarLiveMetrics() {
+      const s = resolveActiveStore();
+      const seeStoreEl = document.getElementById('unified-sidebar-see-store');
+      if (seeStoreEl) seeStoreEl.setAttribute('href', '/store/' + encodeURIComponent(s.slug));
+      fetch('/api/seller/catalog?storeId=ALL&limit=1', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const total = data?.summary?.totalProducts ?? data?.total;
+          if (typeof total === 'number') {
+            const b1 = document.getElementById('sidebar-sku-count-badge');
+            const b2 = document.getElementById('sidebar-sub-sku-live');
+            if (b1) b1.textContent = total + ' SKU';
+            if (b2) b2.textContent = total + ' Live';
+          }
+        })
+        .catch(() => {});
+    }
+
+    refreshSidebarLiveMetrics();
+    try {
+      if ('BroadcastChannel' in window && !window._sovereignSidebarChannelBound) {
+        window._sovereignSidebarChannelBound = true;
+        const sbCh = new BroadcastChannel('sovereign_builder_sync');
+        sbCh.onmessage = function (ev) {
+          if (ev?.data?.type === 'CATALOG_PRODUCTS_UPDATED') refreshSidebarLiveMetrics();
+        };
+      }
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === 'sovereign_catalog_sync_ts' || ev.key === 'sellerhub_current_store') {
+          refreshSidebarLiveMetrics();
+        }
+      });
+    } catch {}
+  };
+
+  window.initUnifiedSellerHeader = function () {
+    if (typeof window === 'undefined' || !window.location) return;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    const sellerRoutes = [
+      '/seller',
+      '/seller/orders',
+      '/seller/customers',
+      '/seller/wallet',
+      '/seller/transactions',
+      '/seller/kyc',
+      '/seller/support',
+      '/seller/chat',
+      '/seller/feedback',
+      '/seller/ratings',
+      '/seller/promotions',
+      '/seller/offers',
+      '/seller/social-media',
+      '/seller/leads',
+      '/seller/payments',
+      '/seller/catalog',
+      '/seller/collections',
+      '/seller/policies',
+    ];
+    const fromSellerCtx =
+      sessionStorage.getItem('sellerhub_seller_nav_ctx') === '1' ||
+      /\/(seller|studio)/.test(document.referrer || '');
+    const isSellerNavPage =
+      sellerRoutes.includes(path) ||
+      path.startsWith('/seller/policies') ||
+      path.startsWith('/seller/collections') ||
+      ((path === '/store-ranking' || path === '/leaderboard' || path === '/ranking') && fromSellerCtx);
+
+    if (!isSellerNavPage) return;
+    if (document.body) document.body.classList.add('seller-dashboard-body');
+
+    // Seller dashboard home already owns the full canonical header + rich modals
+    if (path === '/seller' || path === '/seller/dashboard') return;
+
+    const targetCapsule = document.querySelector('.master-header-capsule');
+    const targetHeader = targetCapsule ? targetCapsule.closest('header') : document.querySelector('header');
+    if (!targetCapsule && !targetHeader) return;
+
+    let storeSlug = 'dtech-cart';
+    try {
+      const raw = localStorage.getItem('sellerhub_current_store');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.slug) storeSlug = parsed.slug;
+        else if (parsed?.id) storeSlug = parsed.id;
+      }
+    } catch {}
+
+    const currentLang = (localStorage.getItem('sellerhub_lang_label') || 'English').trim();
+    const currentCurrency = (localStorage.getItem('sellerhub_currency_label') || 'INR ₹').trim();
+    const currentFlag = (localStorage.getItem('sellerhub_currency_flag') || '🇮🇳').trim();
+    const isDark = document.documentElement.classList.contains('dark');
+    const merchant = resolveMerchantProfile();
+    const merchantInitials = getMerchantInitials(merchant.name);
+    const hasMerchantPhoto = Boolean(merchant.profilePhoto);
+
+    const headerHtml = `
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200">
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="unified-header-mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 inline-flex items-center justify-center cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-base notranslate" translate="no">menu</span>
+            </button>
+            <a id="header-visit-store-btn" href="/store/${encodeURIComponent(storeSlug)}" target="_blank" class="h-9 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 shadow-md shadow-emerald-600/25 transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0" title="Open live public store in new tab">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">visibility</span>
+              <span>See Store</span>
+              <span class="material-symbols-outlined text-xs opacity-80 notranslate" translate="no">open_in_new</span>
+            </a>
+            <button id="header-edit-store-btn" type="button" class="h-9 px-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 shadow-xs" title="Configure & edit store settings">
+              <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">settings</span>
+              <span>Edit Store</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap xl:flex-nowrap items-center justify-end gap-1.5 min-w-0">
+            <div class="relative shrink-0">
+              <button type="button" id="seller-notif-btn" aria-label="Notifications" class="relative w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-300 notranslate" translate="no">notifications</span>
+                <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center font-mono">0</span>
+              </button>
+              <div id="seller-notifications-popover" class="hidden absolute top-full right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#0c101d] rounded-2xl border-2 border-slate-200 dark:border-white/15 shadow-2xl p-3.5 space-y-2.5 z-[1200] text-xs text-slate-900 dark:text-white">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
+                  <div class="flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">notifications_active</span>
+                    <span>Real-time Alerts</span>
+                    <span id="notif-popover-unread" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-500">0</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.markAllSellerAlertsRead()" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Mark all read</button>
+                    <button type="button" onclick="window.refreshSellerNotificationsFeed()" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer" title="Refresh">↻</button>
+                    <button type="button" id="unified-notif-close" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">✕</button>
+                  </div>
+                </div>
+                <div id="notif-filter-tabs" class="flex items-center gap-1 overflow-x-auto pb-1">
+                  ${['ALL', 'BUYER', 'ORDER', 'ADMIN', 'SYSTEM'].map(src => `<button type="button" data-notif-src="${src}" onclick="window.setSellerNotifFilter('${src}')" class="px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition ${src === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'}">${src === 'ALL' ? 'All' : src.charAt(0) + src.slice(1).toLowerCase()}</button>`).join('')}
+                </div>
+                <div id="seller-notif-feed-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
+                  <div class="text-slate-500 dark:text-slate-400 py-4 text-center">Loading live alerts...</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="seasonal-alert-header-btn" aria-label="Seasonal Weather & Logistics Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-sm text-cyan-600 dark:text-cyan-400 notranslate" translate="no">routine</span>
+              <span id="seasonal-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-600 text-white shadow-xs max-w-[145px] truncate">...</span>
+            </button>
+
+            <button type="button" id="festival-alert-header-btn" aria-label="Festival & Holiday Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
+              <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
+              <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">Checking</span>
+            </button>
+
+            <button type="button" id="font-family-btn" aria-label="Switch Font Style" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Switch Font Style">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">font_download</span>
+            </button>
+
+            <button type="button" id="font-size-btn" aria-label="Adjust Font Size" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Adjust Font Size">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">format_size</span>
+            </button>
+
+            <button type="button" id="lang-btn" aria-label="Language" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-sm text-indigo-600 dark:text-indigo-400 notranslate" translate="no">translate</span>
+              <span id="header-lang-label" class="hidden sm:inline-block max-w-[68px] truncate align-middle">${currentLang}</span>
+            </button>
+
+            <button type="button" id="region-btn" aria-label="Region and Currency" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-mono font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-white/5 dark:hover:bg-white/10 border border-emerald-300 dark:border-white/10 text-emerald-800 dark:text-emerald-400 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              <span id="header-flag" class="text-sm notranslate" translate="no">${currentFlag}</span>
+              <span id="header-currency-label" class="whitespace-nowrap notranslate text-emerald-800 dark:text-emerald-400 font-bold" translate="no">${currentCurrency}</span>
+            </button>
+
+            <button type="button" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no" id="mode-icon">${isDark ? 'light_mode' : 'dark_mode'}</span>
+            </button>
+
+            <button type="button" id="header-profile-avatar-btn" class="h-9 inline-flex items-center pl-2 border-l border-slate-200 dark:border-white/10 shrink-0 cursor-pointer group" title="${merchant.name} • Merchant & Store Authority Credentials">
+              <div class="relative">
+                <img id="header-avatar-img" alt="${merchant.name} profile" class="w-9 h-9 rounded-full border-2 border-emerald-500/80 group-hover:border-emerald-400 object-cover transition-transform group-hover:scale-105 shadow-md ${hasMerchantPhoto ? '' : 'hidden'}" src="${hasMerchantPhoto ? merchant.profilePhoto : ''}" />
+                <div id="header-avatar-initials" class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-bold text-xs items-center justify-center ${hasMerchantPhoto ? 'hidden' : 'flex'}">${merchantInitials}</div>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-[#0c101e] flex items-center justify-center text-[8px] text-white font-bold notranslate" translate="no">✓</span>
+              </div>
+            </button>
+
+            <button type="button" id="header-logout-btn" class="h-9 px-3 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/25 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">logout</span>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (targetHeader) {
+      targetHeader.className = 'sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300';
+      targetHeader.innerHTML = headerHtml;
+    } else if (targetCapsule) {
+      targetCapsule.outerHTML = headerHtml;
+    }
+
+    const bind = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+
+    bind('unified-header-mobile-menu-btn', function () {
+      const aside = document.querySelector('aside');
+      if (aside) aside.classList.toggle('-translate-x-full');
+    });
+    bind('header-edit-store-btn', function () {
+      if (typeof window.openStoreConfigModal === 'function') window.openStoreConfigModal();
+      else window.location.href = '/seller?openSettings=identity';
+    });
+    let activeNotifFilter = 'ALL';
+
+    function resolveNotifStoreId() {
+      if (window.currentStoreId && String(window.currentStoreId).trim()) return String(window.currentStoreId).trim();
+      try {
+        const active = localStorage.getItem('sellerhub_active_store_id');
+        if (active && active.trim()) return active.trim();
+        const cur = localStorage.getItem('sellerhub_current_store');
+        if (cur) {
+          const p = JSON.parse(cur);
+          if (p?.slug) return p.slug;
+          if (p?.id) return p.id;
+        }
+      } catch {}
+      return 'artisancrafts';
+    }
+
+    function renderNotifFeedItems(data) {
+      const badge = document.getElementById('notif-badge');
+      const unreadPill = document.getElementById('notif-popover-unread');
+      const list = document.getElementById('seller-notif-feed-list');
+      const unread = Number(data?.unreadCount || 0);
+      if (badge) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        if (unread > 0) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+      }
+      if (unreadPill) unreadPill.textContent = String(unread);
+      if (!list) return;
+      const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
+      if (alerts.length === 0) {
+        list.innerHTML = '<div class="py-5 text-center text-slate-500 dark:text-slate-400">No alerts in this channel yet.</div>';
+        return;
+      }
+      list.innerHTML = alerts.map(a => {
+        const dotColor = a.severity === 'CRITICAL' ? 'bg-rose-500' : a.severity === 'WARN' ? 'bg-amber-500' : a.severity === 'SUCCESS' ? 'bg-emerald-500' : 'bg-indigo-500';
+        const unreadCls = a.read ? 'opacity-70 bg-slate-50 dark:bg-white/[0.02]' : 'bg-indigo-50/70 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30';
+        return `
+          <div onclick="window.markSellerAlertRead('${a.id}', '${a.actionUrl || ''}')" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 ${unreadCls} cursor-pointer hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+                <span class="font-bold text-slate-900 dark:text-white truncate">${a.title || 'Alert'}</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 shrink-0">${a.source || 'SYSTEM'}</span>
+            </div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-snug">${a.message || ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.refreshSellerNotificationsFeed = async function () {
+      try {
+        const storeId = resolveNotifStoreId();
+        const res = await fetch(`/api/seller/notifications/feed?storeId=${encodeURIComponent(storeId)}&source=${encodeURIComponent(activeNotifFilter)}`);
+        const data = await res.json();
+        if (data && data.success) renderNotifFeedItems(data);
+      } catch {}
+    };
+
+    window.setSellerNotifFilter = function (src) {
+      activeNotifFilter = src || 'ALL';
+      document.querySelectorAll('#notif-filter-tabs [data-notif-src]').forEach(btn => {
+        const active = btn.getAttribute('data-notif-src') === activeNotifFilter;
+        btn.className = `px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'}`;
+      });
+      window.refreshSellerNotificationsFeed();
+    };
+
+    window.markAllSellerAlertsRead = async function () {
+      try {
+        const storeId = resolveNotifStoreId();
+        const res = await fetch('/api/seller/notifications/feed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ storeId, action: 'mark_all_read' }),
+        });
+        const data = await res.json();
+        if (data && data.success) window.refreshSellerNotificationsFeed();
+      } catch {}
+    };
+
+    window.markSellerAlertRead = async function (alertId, actionUrl) {
+      try {
+        const storeId = resolveNotifStoreId();
+        await fetch('/api/seller/notifications/feed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ storeId, action: 'mark_read', alertId }),
+        });
+        await window.refreshSellerNotificationsFeed();
+        if (actionUrl) window.location.href = actionUrl;
+      } catch {}
+    };
+
+    window.toggleNotificationsPopover = function () {
+      const pop = document.getElementById('seller-notifications-popover');
+      if (!pop) return;
+      const willOpen = pop.classList.contains('hidden');
+      pop.classList.toggle('hidden');
+      if (willOpen) window.refreshSellerNotificationsFeed();
+    };
+
+    bind('seller-notif-btn', function (e) {
+      if (e) e.stopPropagation();
+      window.toggleNotificationsPopover();
+    });
+    bind('unified-notif-close', function () {
+      const pop = document.getElementById('seller-notifications-popover');
+      if (pop) pop.classList.add('hidden');
+    });
+
+    window.refreshSellerNotificationsFeed();
+    if (!window.__sellerNotifPollTimer) {
+      window.__sellerNotifPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') window.refreshSellerNotificationsFeed();
+      }, 25000);
+      window.addEventListener('sellerhub:notif-refresh', () => window.refreshSellerNotificationsFeed());
+    }
+    bind('seasonal-alert-header-btn', function () {
+      if (typeof window.handleHeaderSeasonalAlertClick === 'function') window.handleHeaderSeasonalAlertClick();
+      else window.location.href = '/seller';
+    });
+    bind('festival-alert-header-btn', function () {
+      if (typeof window.handleHeaderFestivalAlertClick === 'function') window.handleHeaderFestivalAlertClick();
+      else window.location.href = '/seller';
+    });
+    bind('font-family-btn', function () {
+      if (typeof window.openTypographyStudioModal === 'function') window.openTypographyStudioModal('font-style');
+      else {
+        const order = ['plus-jakarta', 'space-grotesk', 'jetbrains-mono', 'outfit'];
+        const cur = document.documentElement.getAttribute('data-font-family') || 'plus-jakarta';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        document.documentElement.setAttribute('data-font-family', next);
+        try { localStorage.setItem('sellerhub_font_family', next); } catch {}
+      }
+    });
+    bind('font-size-btn', function () {
+      if (typeof window.openTypographyStudioModal === 'function') window.openTypographyStudioModal('font-size');
+      else {
+        const order = ['compact', 'standard', 'comfortable'];
+        const map = { compact: '13.5px', standard: '15px', comfortable: '16.8px' };
+        const cur = document.documentElement.getAttribute('data-font-size') || 'standard';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        document.documentElement.setAttribute('data-font-size', next);
+        document.documentElement.style.fontSize = map[next];
+        try { localStorage.setItem('sellerhub_font_size', next); } catch {}
+      }
+    });
+    bind('lang-btn', function () {
+      if (typeof window.openLanguageModal === 'function') window.openLanguageModal();
+      else window.location.href = '/seller';
+    });
+    bind('region-btn', function () {
+      if (typeof window.openRegionModal === 'function') window.openRegionModal();
+      else window.location.href = '/seller';
+    });
+    bind('mode-toggle-btn', function () {
+      if (typeof window.toggleDarkMode === 'function') window.toggleDarkMode();
+      else {
+        const html = document.documentElement;
+        const nextDark = !html.classList.contains('dark');
+        html.classList.toggle('dark', nextDark);
+        html.classList.toggle('light', !nextDark);
+        try { localStorage.setItem('sellerhub_mode', nextDark ? 'dark' : 'light'); } catch {}
+        const ic = document.getElementById('mode-icon');
+        if (ic) ic.textContent = nextDark ? 'light_mode' : 'dark_mode';
+      }
+    });
+    bind('header-profile-avatar-btn', function () {
+      if (typeof window.openMerchantProfileModal === 'function') window.openMerchantProfileModal();
+      else window.location.href = '/seller?openProfile=1';
+    });
+    bind('header-logout-btn', function () {
+      if (typeof window.logoutSeller === 'function') window.logoutSeller();
+      else window.location.href = '/login';
+    });
+
+    // Hydrate seasonal & festival header badges silently via GPS + Open API
+    const fetchSeasonal = function (lat, lng) {
+      const qs = lat != null && lng != null ? '?lat=' + lat + '&lng=' + lng : '';
+      fetch('/api/seller/' + encodeURIComponent(storeSlug) + '/seasonal-intelligence' + qs, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          const d = json && (json.data || json);
+          const sBadge = document.getElementById('seasonal-header-badge');
+          if (sBadge && d && d.location && d.location.city) {
+            const seasonTemp = d.weather && d.weather.temperatureC != null ? d.weather.temperatureC : parseFloat(d.season && d.season.temperature);
+            const temp = Number.isFinite(seasonTemp) ? ' • ' + (Math.round(seasonTemp * 10) / 10) + '°C' : '';
+            sBadge.textContent = d.location.city + temp;
+          }
+          const fBadge = document.getElementById('festival-header-badge');
+          const fIcon = document.getElementById('festival-header-icon');
+          if (fBadge && d) {
+            if (d.hasFestivalAlert && d.activeFestival && d.activeFestival.name) {
+              fBadge.textContent = d.activeFestival.name;
+              fBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-600 text-white shadow-xs';
+              if (fIcon) fIcon.textContent = '🪔';
+            } else {
+              fBadge.textContent = 'No Alert';
+              fBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs';
+              if (fIcon) fIcon.textContent = '🗓️';
+            }
+          }
+        })
+        .catch(() => {});
+    };
+
+    // Automatic seller location: fresh cached GPS silently, otherwise let the server
+    // resolve from client IP / store profile — never prompt on page load.
+    let cachedCoords = null;
+    try {
+      const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || 'null');
+      if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
+        cachedCoords = cached;
+      }
+    } catch (e) {}
+    if (cachedCoords) {
+      fetchSeasonal(cachedCoords.lat, cachedCoords.lng);
+    } else {
+      fetchSeasonal(null, null);
+    }
+  };
+
+  function initUnifiedSellerShell() {
+    window.initUnifiedSellerSidebar();
+    window.initUnifiedSellerHeader();
+    try {
+      const stored = resolveMerchantProfile();
+      window.syncMerchantProfileDOM(stored);
+      let slug = 'dtech-cart';
+      try {
+        const raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.slug) slug = parsed.slug;
+          else if (parsed?.id) slug = parsed.id;
+        }
+      } catch {}
+      fetch('/api/seller/' + encodeURIComponent(slug) + '/profile', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.success && data.owner) {
+            const nextProfile = {
+              name: data.owner.name || stored.name,
+              email: data.owner.email || stored.email,
+              role: stored.role || 'Verified Owner • GST Active',
+              profilePhoto: data.owner.profilePhoto !== undefined ? data.owner.profilePhoto : stored.profilePhoto,
+            };
+            try { localStorage.setItem('sellerhub_merchant_profile', JSON.stringify(nextProfile)); } catch {}
+            window.syncMerchantProfileDOM(nextProfile);
+          }
+        })
+        .catch(() => {});
+    } catch {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUnifiedSellerShell);
+  } else {
+    initUnifiedSellerShell();
+  }
 
 })();
 
@@ -2591,4 +3548,166 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') window.closeLegalModal();
   });
+
+  // =========================================================================
+  // UNIVERSAL FALLBACKS: Sovereign Toast & Seller Membership / Profile Actions
+  // =========================================================================
+  if (typeof window.showSovereignToast !== 'function') {
+    window.showSovereignToast = function (title, message, type) {
+      try {
+        var existing = document.getElementById('sovereign-toast-node');
+        if (existing) existing.remove();
+        var t = document.createElement('div');
+        t.id = 'sovereign-toast-node';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        var isWarn = type === 'warning' || type === 'error';
+        t.className = 'fixed bottom-5 right-5 z-[210000] max-w-sm px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-start gap-2.5 text-xs transition-all duration-200 ' +
+          (isWarn
+            ? 'bg-rose-950/95 border-rose-500/40 text-rose-100'
+            : 'bg-slate-900/95 border-emerald-500/40 text-slate-100');
+        var icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined text-base shrink-0 mt-0.5 ' + (isWarn ? 'text-rose-400' : 'text-emerald-400');
+        icon.setAttribute('translate', 'no');
+        icon.textContent = isWarn ? 'warning' : 'verified';
+        var body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+        var h = document.createElement('div');
+        h.className = 'font-bold text-white leading-snug';
+        h.textContent = String(title || 'Notice');
+        body.appendChild(h);
+        if (message) {
+          var p = document.createElement('div');
+          p.className = 'text-[11px] opacity-85 mt-0.5 break-words';
+          p.textContent = String(message);
+          body.appendChild(p);
+        }
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Dismiss notification');
+        closeBtn.className = 'text-slate-400 hover:text-white cursor-pointer shrink-0';
+        closeBtn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>';
+        closeBtn.onclick = function () { t.remove(); };
+        t.appendChild(icon);
+        t.appendChild(body);
+        t.appendChild(closeBtn);
+        document.body.appendChild(t);
+        setTimeout(function () { if (t.parentNode) t.remove(); }, 4500);
+      } catch (e) {}
+    };
+  }
+
+  function resolveSellerStoreSlug() {
+    if (typeof window.currentStoreId === 'string' && window.currentStoreId) return window.currentStoreId;
+    try {
+      var qp = new URLSearchParams(window.location.search).get('storeId');
+      if (qp) return qp;
+    } catch (e) {}
+    return 'artisancrafts';
+  }
+
+  var _fallbackSelectedPlan = 'sovereign_enterprise';
+  if (typeof window.closeRenewModal !== 'function') {
+    window.closeRenewModal = function () {
+      var m = document.getElementById('membership-renew-modal');
+      if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+  }
+  if (typeof window.handleMembershipRenew !== 'function') {
+    window.handleMembershipRenew = async function () {
+      var btn = document.getElementById('renew-modal-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/renew', { method: 'POST' });
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok && data.success) {
+          window.closeRenewModal();
+          if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
+          window.showSovereignToast('Plan Renewed', data.message || 'Membership extended by 1 Year.', 'success');
+        } else {
+          window.showSovereignToast('Renewal Failed', data.error || 'Could not extend membership.', 'warning');
+        }
+      } catch (e) {}
+      finally { if (btn) btn.disabled = false; }
+    };
+  }
+  if (typeof window.selectUpgradePlan !== 'function') {
+    window.selectUpgradePlan = function (planId) {
+      _fallbackSelectedPlan = planId;
+      ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].forEach(function (p) {
+        var card = document.getElementById('upgrade-card-' + p);
+        if (!card) return;
+        card.className = p === planId
+          ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30'
+          : 'p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group';
+      });
+    };
+  }
+  if (typeof window.openUpgradeModal !== 'function') {
+    window.openUpgradeModal = function () {
+      var m = document.getElementById('membership-upgrade-modal');
+      if (!m) return;
+      m.style.display = 'flex'; m.classList.remove('hidden'); m.classList.add('flex');
+      window.selectUpgradePlan(_fallbackSelectedPlan);
+    };
+  }
+  if (typeof window.closeUpgradeModal !== 'function') {
+    window.closeUpgradeModal = function () {
+      var m = document.getElementById('membership-upgrade-modal');
+      if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+  }
+  if (typeof window.handleMembershipUpgrade !== 'function') {
+    window.handleMembershipUpgrade = async function () {
+      var btn = document.getElementById('upgrade-modal-apply-btn');
+      if (btn) btn.disabled = true;
+      try {
+        var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/upgrade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId: _fallbackSelectedPlan, billingCycle: 'ANNUAL' }),
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok && data.success) {
+          window.closeUpgradeModal();
+          if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
+          window.showSovereignToast('Plan Upgraded', data.message || 'Membership upgraded successfully.', 'success');
+        } else {
+          window.showSovereignToast('Upgrade Failed', data.error || 'Could not upgrade plan.', 'warning');
+        }
+      } catch (e) {}
+      finally { if (btn) btn.disabled = false; }
+    };
+  }
+  if (typeof window.updateMerchantPassword !== 'function') {
+    window.updateMerchantPassword = async function () {
+      var newPass = document.getElementById('profile-new-password')?.value;
+      var confirmPass = document.getElementById('profile-confirm-password')?.value;
+      if (!newPass || newPass.length < 6) return window.showSovereignToast('Invalid Password', 'Password must be at least 6 characters.', 'warning');
+      if (newPass !== confirmPass) return window.showSovereignToast('Mismatch', 'Passwords do not match.', 'warning');
+      try {
+        await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/profile/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newPassword: newPass, confirmPassword: confirmPass }),
+        });
+        window.showSovereignToast('Password Updated', 'Merchant password updated successfully.', 'success');
+      } catch (e) {}
+    };
+  }
+  if (typeof window.toggleSeasonalBannerPreference !== 'function') {
+    window.toggleSeasonalBannerPreference = function () {
+      var card = document.getElementById('seasonal-festival-alert-card');
+      if (!card) return;
+      var isHidden = card.style.display === 'none' || card.style.opacity === '0' || card.classList.contains('opacity-0');
+      if (isHidden) {
+        if (typeof window.showFestiveAlert === 'function') window.showFestiveAlert(8);
+        else { card.style.display = ''; card.style.opacity = '1'; card.classList.remove('opacity-0'); }
+      } else if (typeof window.minimizeFestiveAlert === 'function') {
+        window.minimizeFestiveAlert(true);
+      } else {
+        card.style.display = 'none';
+      }
+    };
+  }
 })();

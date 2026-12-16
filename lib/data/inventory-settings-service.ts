@@ -442,28 +442,9 @@ export function writeInventorySettingsToPublishedDir(storeId: string, outputDir:
 
 async function syncInventorySettingsToSupabaseSilently(state: StoreInventorySettingsState): Promise<void> {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseKey) return;
-
-    const { createClient } = await import('@supabase/supabase-js');
-    const client = createClient(supabaseUrl, supabaseKey);
-    const safeState = sanitizeStateForClient(state);
-
-    await client
-      .from('store_settings')
-      .upsert(
-        {
-          id: `settings_${state.storeId}`,
-          store_id: state.storeId,
-          inventory_settings: safeState,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      );
-  } catch {
-    // Non-blocking silent sync
-  }
+    const { syncStoreDomainSettingToSupabase } = await import('../storage/supabase-settings-sync');
+    await syncStoreDomainSettingToSupabase(state.storeId, 'inventory', sanitizeStateForClient(state));
+  } catch {}
 }
 
 export async function syncInventorySettingsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {

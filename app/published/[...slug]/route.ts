@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { validatePathSafety } from '@/lib/security/sanitize';
+import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 
 const MIME_MAP: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -50,13 +51,21 @@ export async function GET(
     // Path Traversal Security Protection
     validatePathSafety(baseDir, resolvedFilePath);
 
-    if (!fs.existsSync(resolvedFilePath) || fs.statSync(resolvedFilePath).isDirectory()) {
-      return new NextResponse(`File not found: ${targetRelative}`, { status: 404 });
-    }
-
     const ext = path.extname(resolvedFilePath).toLowerCase();
     const contentType = MIME_MAP[ext] || 'application/octet-stream';
-    let fileBuffer: Buffer = fs.readFileSync(resolvedFilePath);
+    let fileBuffer: Buffer | null = null;
+
+    if (fs.existsSync(resolvedFilePath) && !fs.statSync(resolvedFilePath).isDirectory()) {
+      fileBuffer = fs.readFileSync(resolvedFilePath);
+    } else if (slugParts.length >= 1) {
+      const storeSlug = slugParts[0];
+      const relInsideStore = slugParts.slice(1).join('/') || 'index.html';
+      fileBuffer = await fetchPublishedArtifactFromCloud(storeSlug, relInsideStore);
+    }
+
+    if (!fileBuffer) {
+      return new NextResponse(`File not found: ${targetRelative}`, { status: 404 });
+    }
 
     // Universally apply the admin-controlled privacy/consent runtime to
     // already-published stores without republishing their files. The

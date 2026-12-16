@@ -3,8 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from '@/lib/data/runtime-paths';
 
-const FALLBACK_WALLETS_FILE = path.join(process.cwd(), 'lib', 'data', 'fallback', 'wallets.json');
+const FALLBACK_WALLETS_FILE = resolveRuntimeDataFile('wallets.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'wallets.json'),
+]);
 
 // Wallet grouping must also unify hyphenated legacy slugs
 // (e.g. store-artisan-crafts-01) with the canonical artisancrafts wallet.
@@ -50,10 +53,8 @@ interface WalletDataStore {
 function loadWalletStore(): WalletDataStore {
   try {
     if (!fs.existsSync(FALLBACK_WALLETS_FILE)) {
-      const dir = path.dirname(FALLBACK_WALLETS_FILE);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
       const initial: WalletDataStore = { customerWallets: [], walletTransactions: [] };
-      fs.writeFileSync(FALLBACK_WALLETS_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+      atomicWriteJsonFile(FALLBACK_WALLETS_FILE, initial);
       return initial;
     }
     const raw = fs.readFileSync(FALLBACK_WALLETS_FILE, 'utf-8');

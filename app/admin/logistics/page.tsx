@@ -195,7 +195,7 @@ export default function AdminLogisticsPage() {
         </div>
 
         {/* Methods Table */}
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden shadow-xl">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-x-auto shadow-xl">
           {loading ? (
             <div className="p-12 text-center text-slate-400">Loading shipping methods...</div>
           ) : methods.length === 0 ? (
@@ -252,11 +252,10 @@ export default function AdminLogisticsPage() {
                       <button
                         type="button"
                         onClick={() => toggleActive(m)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border transition ${
-                          m.active
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border transition ${m.active
                             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                             : 'bg-slate-800 text-slate-500 border-slate-700'
-                        }`}
+                          }`}
                       >
                         {m.active ? 'Active' : 'Disabled'}
                       </button>

@@ -1455,10 +1455,11 @@
                   <th class="py-3 px-3 text-right">Quick Actions</th>
                 </tr>
               </thead>
-              <tbody id="catalog-table-body" class="divide-y divide-slate-100 dark:divide-white/5">
-                <!-- Populated via Javascript -->
+              <tbody id="catalog-table-body" class="divide-y divide-slate-100 dark:divide-white/5" aria-busy="true" aria-label="Loading catalog products">
+                <tr aria-hidden="true"><td colspan="8" class="py-4 px-3"><div class="animate-pulse space-y-2"><div class="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-1/2 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-3/5 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-1/3 rounded bg-slate-200 dark:bg-slate-700/60"></div></div></td></tr>
               </tbody>
             </table>
+            <div id="catalog-scroll-sentinel" class="h-4 w-full" aria-hidden="true"></div>
           </div>
 
           <!-- Telemetry Footer Showing Count -->
@@ -2000,7 +2001,7 @@
               <div>
                 <div class="font-display font-black text-base tracking-tight text-slate-900 dark:text-white">SellerHub
                   Cockpit</div>
-                <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Sovereign Node
+                <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Vendora Node
                   BOM-01</div>
               </div>
             </div>
@@ -2039,7 +2040,7 @@
                   Cashfree UPI Zero-Brokerage</a></li>
               <li><a href="/themes"
                   class="hover:text-emerald-500 transition-colors flex items-center gap-1.5"><span>•</span> 20-Theme
-                  Sovereign Customizer</a></li>
+                  Vendora Customizer</a></li>
             </ul>
           </div>
 
@@ -2109,7 +2110,7 @@
         <div
           class="pt-6 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono">
           <div class="flex items-center gap-2 flex-wrap">
-            <span>© 2026 SellerHub Inc. All rights reserved. Sovereign E-Commerce Infrastructure.</span>
+            <span>© 2026 SellerHub Inc. All rights reserved. Vendora E-Commerce Infrastructure.</span>
             <span class="hidden sm:inline">•</span>
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">Zero-Commission Bharat Engine</span>
           </div>
@@ -2209,26 +2210,43 @@
         class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-2">
         <span
           class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px] font-mono">Pricing,
-          COGS &amp; Gross Margin</span>
+          COGS &amp; Gross Margin (Editable)</span>
         <div class="grid grid-cols-4 gap-2 text-center pt-1">
           <div class="p-2 rounded-lg bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
-            <div class="text-[10px] text-slate-400">Selling Price</div>
-            <div id="drawer-price" class="font-display font-extrabold text-sm text-slate-900 dark:text-white">₹2,499
-            </div>
+            <div class="text-[10px] text-slate-400 mb-1">Selling (₹)</div>
+            <input id="drawer-edit-price" type="number" min="0" oninput="window.recalcDrawerMargin()" class="w-full text-center font-display font-extrabold text-xs bg-transparent border-b border-slate-300 dark:border-white/15 focus:outline-none text-slate-900 dark:text-white" value="2499" />
           </div>
           <div class="p-2 rounded-lg bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
-            <div class="text-[10px] text-slate-400">MRP</div>
-            <div id="drawer-mrp" class="font-display font-extrabold text-sm text-slate-400 line-through">₹3,999</div>
+            <div class="text-[10px] text-slate-400 mb-1">MRP (₹)</div>
+            <input id="drawer-edit-mrp" type="number" min="0" class="w-full text-center font-display font-extrabold text-xs bg-transparent border-b border-slate-300 dark:border-white/15 focus:outline-none text-slate-500" value="3999" />
           </div>
           <div class="p-2 rounded-lg bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
-            <div class="text-[10px] text-slate-400">Cost Price (COGS)</div>
-            <div id="drawer-cost" class="font-display font-extrabold text-sm text-slate-900 dark:text-white">₹1,100
-            </div>
+            <div class="text-[10px] text-slate-400 mb-1">COGS (₹)</div>
+            <input id="drawer-edit-cost" type="number" min="0" oninput="window.recalcDrawerMargin()" class="w-full text-center font-display font-extrabold text-xs bg-transparent border-b border-slate-300 dark:border-white/15 focus:outline-none text-slate-900 dark:text-white" value="1100" />
           </div>
           <div class="p-2 rounded-lg bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
             <div class="text-[10px] text-slate-400">Gross Margin</div>
-            <div id="drawer-margin" class="font-display font-extrabold text-sm text-emerald-500">56.0%</div>
+            <div id="drawer-margin" class="font-display font-extrabold text-sm text-emerald-500 mt-1">56.0%</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Editable Product Details -->
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-2.5">
+        <span class="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10px] font-mono">Product Details (Editable)</span>
+        <div class="space-y-2">
+          <input id="drawer-edit-title" type="text" placeholder="Product Title" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="drawer-edit-sku" type="text" placeholder="SKU" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs font-mono" />
+            <input id="drawer-edit-cat" type="text" placeholder="Category" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs" />
+            <input id="drawer-edit-hsn" type="text" placeholder="HSN Code" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs font-mono" />
+            <select id="drawer-edit-status" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="ARCHIVED">ARCHIVED</option>
+            </select>
+          </div>
+          <textarea id="drawer-edit-desc" rows="2" placeholder="Product description..." class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/10 text-xs"></textarea>
         </div>
       </div>
 
@@ -2303,7 +2321,11 @@
           <span>View on Store</span>
           <span class="material-symbols-outlined text-xs notranslate" translate="no">open_in_new</span>
         </a>
-        <button onclick="window.closeProductDrawer()"
+        <button type="button" onclick="window.saveDrawerProductDetails()"
+          class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors cursor-pointer">
+          Save Details
+        </button>
+        <button type="button" onclick="window.closeProductDrawer()"
           class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors cursor-pointer">
           Done
         </button>
@@ -3764,7 +3786,7 @@
               <div id="profile-store-age" class="text-xs font-bold font-mono text-emerald-400 mt-0.5 leading-snug">5
                 Years, 0 Months</div>
               <div id="profile-store-age-sub" class="text-[10px] font-mono text-emerald-400/80 truncate">Established
-                Sovereign Merchant</div>
+                Vendora Merchant</div>
             </div>
             <div class="p-3 rounded-xl bg-white/[0.02] border border-white/5">
               <div class="text-[10px] text-slate-400 uppercase font-mono">Store ID &amp; Public Slug</div>
@@ -4321,7 +4343,7 @@
             <span class="text-2xl notranslate" translate="no">🇮🇳</span>
             <div>
               <strong class="block text-white font-bold">India (Bharat)</strong>
-              <span class="text-[11px] text-slate-400 font-mono">Indian Rupee (₹ INR) • Default Sovereign</span>
+              <span class="text-[11px] text-slate-400 font-mono">Indian Rupee (₹ INR) • Default Vendora</span>
             </div>
           </div>
           <span
@@ -4499,7 +4521,7 @@
             <strong class="text-slate-900 dark:text-white">Wi-Fi 6, 5G SA/NSA, 4G LTE, 3G HSPA+, 2G EDGE</strong>
           </div>
           <div class="flex items-center justify-between py-1">
-            <span class="text-slate-500 dark:text-slate-400">Sovereign Edge Node:</span>
+            <span class="text-slate-500 dark:text-slate-400">Vendora Edge Node:</span>
             <strong class="text-slate-900 dark:text-white">BOM-01 (Mumbai Edge PoP)</strong>
           </div>
         </div>
@@ -4750,7 +4772,7 @@
   </div>
 
   <!-- Modal 4: Product Detail Modal (for khameera & collection items) -->
-  <div id="product-detail-modal"
+  <div id="product-detail-modal" onclick="if(event.target === this) window.closeProductDetailModal()"
     class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div
       class="relative w-full max-w-xl bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
@@ -4880,8 +4902,82 @@
         }, 4000);
       };
 
+      // Catalog table & dynamic card loading/suspend/resume presentation
+      function setCatalogTableBusy(busy) {
+        const tbody = document.getElementById('catalog-table-body');
+        if (tbody) tbody.setAttribute('aria-busy', busy ? 'true' : 'false');
+        const colGrid = document.getElementById('collections-cards-grid');
+        if (colGrid) {
+          colGrid.setAttribute('aria-busy', busy ? 'true' : 'false');
+          colGrid.classList.toggle('pointer-events-none', Boolean(busy));
+          colGrid.classList.toggle('opacity-70', Boolean(busy));
+        }
+        const filterControls = document.querySelectorAll('#catalog-search, #catalog-sort, .catalog-filter-pill');
+        filterControls.forEach((el) => {
+          el.disabled = Boolean(busy);
+          el.classList.toggle('opacity-60', Boolean(busy));
+        });
+      }
+      function renderCatalogSkeletonRows(count = 4, append = false) {
+        const tbody = document.getElementById('catalog-table-body');
+        if (!tbody) return;
+        const rowsHtml = Array.from({ length: count }).map((_, i) => `
+          <tr class="catalog-skeleton-row animate-pulse" aria-hidden="true">
+            <td class="py-3 px-3"><div class="w-4 h-4 rounded bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700/60 shrink-0"></div><div class="space-y-1.5 flex-1"><div class="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-2.5 w-24 rounded bg-slate-200 dark:bg-slate-700/40"></div></div></div></td>
+            <td class="py-3 px-3"><div class="h-3.5 w-16 rounded bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="h-3.5 w-12 rounded bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="h-3.5 w-12 rounded bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="h-3.5 w-10 rounded bg-slate-200 dark:bg-slate-700/60"></div></td>
+            <td class="py-3 px-3"><div class="h-6 w-16 rounded-lg bg-slate-200 dark:bg-slate-700/60 ml-auto"></div></td>
+          </tr>
+        `).join('');
+        if (append) {
+          tbody.querySelectorAll('.catalog-skeleton-row').forEach(n => n.remove());
+          tbody.insertAdjacentHTML('beforeend', rowsHtml);
+        } else {
+          tbody.innerHTML = rowsHtml;
+        }
+      }
+      function renderCollectionSkeletonCards(count = 4, append = false) {
+        const grid = document.getElementById('collections-cards-grid');
+        if (!grid) return;
+        const cardsHtml = Array.from({ length: count }).map(() => `
+          <div class="collection-skeleton-card p-4 rounded-2xl bg-white dark:bg-[#0f1422] border border-slate-200 dark:border-white/10 space-y-3 animate-pulse" aria-hidden="true">
+            <div class="aspect-video w-full rounded-xl bg-slate-200 dark:bg-slate-700/60"></div>
+            <div class="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-700/60"></div>
+            <div class="h-3 w-full rounded bg-slate-200 dark:bg-slate-700/40"></div>
+            <div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700/40"></div>
+          </div>
+        `).join('');
+        if (append) {
+          grid.querySelectorAll('.collection-skeleton-card').forEach(n => n.remove());
+          grid.insertAdjacentHTML('beforeend', cardsHtml);
+        } else {
+          grid.innerHTML = cardsHtml;
+        }
+      }
+      function renderCatalogErrorRow() {
+        const tbody = document.getElementById('catalog-table-body');
+        if (!tbody) return;
+        tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="text-center py-12 text-rose-500" role="alert">
+                <span class="material-symbols-outlined text-3xl notranslate" translate="no">cloud_off</span>
+                <div class="mt-2 text-sm font-medium">Could not load the catalog</div>
+                <div class="text-xs text-slate-500">Check your connection and try again.</div>
+                <button type="button" onclick="window.fetchCatalogSilently(true)" class="mt-3 px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer">Retry</button>
+              </td>
+            </tr>
+          `;
+      }
+
       // Fetch Catalog Silently
       window.fetchCatalogSilently = async function (isManual = false) {
+        const hasLoadedProducts = (window.catalogState?.products || []).length > 0;
+        setCatalogTableBusy(true);
+        if (!hasLoadedProducts) renderCatalogSkeletonRows();
         try {
           const res = await fetch('/api/seller/catalog?storeId=' + window.catalogState.storeId);
           if (!res.ok) throw new Error('Failed to fetch catalog');
@@ -4910,6 +5006,9 @@
           }
         } catch (err) {
           console.warn('[Catalog Sync Notice]', err.message);
+          if (!hasLoadedProducts) renderCatalogErrorRow();
+        } finally {
+          setCatalogTableBusy(false);
         }
       };
 
@@ -5010,16 +5109,42 @@
         }
 
         window.catalogState.filteredProducts = list;
+        window.catalogState.visibleLimit = 20;
+        window.catalogState.isLoadingMore = false;
         renderCatalogTable(list);
+      }
+
+      function setupCatalogScrollObserver() {
+        const sentinel = document.getElementById('catalog-scroll-sentinel');
+        if (!sentinel || window.__catalogScrollObserver) return;
+        window.__catalogScrollObserver = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          if (!entry || !entry.isIntersecting) return;
+          const all = window.catalogState?.filteredProducts || [];
+          const curLimit = window.catalogState?.visibleLimit || 20;
+          if (curLimit >= all.length || window.catalogState?.isLoadingMore) return;
+          window.catalogState.isLoadingMore = true;
+          setCatalogTableBusy(true);
+          renderCatalogSkeletonRows(3, true);
+          setTimeout(() => {
+            window.catalogState.visibleLimit = Math.min(all.length, curLimit + 20);
+            window.catalogState.isLoadingMore = false;
+            renderCatalogTable(all);
+          }, 260);
+        }, { rootMargin: '140px' });
+        window.__catalogScrollObserver.observe(sentinel);
       }
 
       // Render Catalog Table
       function renderCatalogTable(products) {
+        setCatalogTableBusy(false);
         const tbody = document.getElementById('catalog-table-body');
         const telemetry = document.getElementById('table-showing-telemetry');
+        const visibleLimit = window.catalogState?.visibleLimit || 20;
+        const visibleProducts = (products || []).slice(0, visibleLimit);
         if (telemetry) {
           const labelName = window.catalogState.storeName || 'Store Catalog';
-          telemetry.textContent = `Showing ${products.length} of ${window.catalogState.products.length} products in ${labelName}`;
+          telemetry.textContent = `Showing ${visibleProducts.length} of ${products.length} (${window.catalogState.products.length} total) products in ${labelName}`;
         }
         if (!tbody) return;
 
@@ -5036,7 +5161,7 @@
           return;
         }
 
-        tbody.innerHTML = products.map(p => {
+        tbody.innerHTML = visibleProducts.map(p => {
           const imgUrl = p.coverImageUrl || (p.images && p.images[0]) || 'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80';
           const isBlocked = p.status === 'BLOCKED';
           const isLowStock = (p.stockQuantity || 0) <= (p.lowStockThreshold || 5);
@@ -5134,6 +5259,7 @@
             </tr>
           `;
         }).join('');
+        setupCatalogScrollObserver();
       }
 
       // Open Product Telemetry Drawer
@@ -5158,9 +5284,17 @@
         setTxt('drawer-product-title', product.title);
         setTxt('drawer-product-sku', product.sku || product.id);
         setTxt('drawer-product-status', product.status || 'ACTIVE');
-        setTxt('drawer-price', '₹' + product.basePrice.toLocaleString('en-IN'));
-        setTxt('drawer-mrp', '₹' + product.baseMrp.toLocaleString('en-IN'));
-        setTxt('drawer-cost', '₹' + (product.costPrice || Math.round(product.basePrice * 0.45)).toLocaleString('en-IN'));
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        const costVal = product.costPrice || Math.round((product.basePrice || 0) * 0.45);
+        setVal('drawer-edit-price', product.basePrice || 0);
+        setVal('drawer-edit-mrp', product.baseMrp || 0);
+        setVal('drawer-edit-cost', costVal);
+        setVal('drawer-edit-title', product.title || '');
+        setVal('drawer-edit-sku', product.sku || '');
+        setVal('drawer-edit-cat', product.category || 'General');
+        setVal('drawer-edit-hsn', product.hsnCode || '');
+        setVal('drawer-edit-status', product.status || 'ACTIVE');
+        setVal('drawer-edit-desc', product.description || '');
         setTxt('drawer-margin', (product.marginPercent || 50) + '%');
         setTxt('drawer-stock-badge', (product.stockQuantity || 0) + ' Units in Stock');
 
@@ -5184,13 +5318,23 @@
           if (vidBox) vidBox.classList.add('hidden');
         }
 
-        // Specifications List
+        // Specifications List (Editable)
         const specList = document.getElementById('drawer-specifications-list');
-        if (specList && product.specifications) {
-          specList.innerHTML = Object.entries(product.specifications).map(([k, v]) => `
-            <div class="flex items-center justify-between p-1.5 rounded bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
-              <span class="text-slate-400 font-mono">${k}:</span>
-              <span class="font-bold text-slate-800 dark:text-slate-200">${v}</span>
+        if (specList) {
+          const defaultSpecs = {
+            'SKU': product.sku || 'ART-KHM-01',
+            'Country of Origin': 'India',
+            'Stock Status': `In Stock (${product.stockQuantity ?? 45} units ready)`,
+            'Cash on Delivery': 'Available Across India',
+            'Warranty': '1-Year Artisan Craftsmanship Warranty',
+            'Return Policy': '7-Day Hassle-Free Returns & Replacements',
+            'Dispatch Timeline': 'Dispatches within 24–48 Business Hours via Insured Air Courier',
+          };
+          const mergedSpecs = { ...defaultSpecs, ...(product.specifications || {}) };
+          specList.innerHTML = Object.entries(mergedSpecs).map(([k, v]) => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2 rounded-lg bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
+              <span class="text-slate-400 font-mono shrink-0">${k}:</span>
+              <input type="text" data-spec-key="${String(k).replace(/"/g, '&quot;')}" value="${String(v ?? '').replace(/"/g, '&quot;')}" class="drawer-spec-input flex-1 sm:text-right px-2 py-1 rounded bg-slate-50 dark:bg-[#121722] border border-slate-200 dark:border-white/10 font-semibold text-slate-800 dark:text-slate-200 text-[11px]" />
             </div>
           `).join('');
         }
@@ -5226,11 +5370,64 @@
         if (drawer) drawer.classList.remove('translate-x-full');
       };
 
+      window.recalcDrawerMargin = function () {
+        const price = Number(document.getElementById('drawer-edit-price')?.value || 0);
+        const cost = Number(document.getElementById('drawer-edit-cost')?.value || 0);
+        const margin = price > 0 ? Math.round(((price - cost) / price) * 1000) / 10 : 0;
+        const el = document.getElementById('drawer-margin');
+        if (el) el.textContent = margin + '%';
+      };
+
+      window.saveDrawerProductDetails = async function () {
+        const product = window.catalogState?.activeProductForDrawer;
+        if (!product) return;
+        try {
+          const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01';
+          const specifications = {};
+          document.querySelectorAll('#drawer-specifications-list .drawer-spec-input').forEach((inp) => {
+            const k = inp.getAttribute('data-spec-key');
+            if (k) specifications[k] = inp.value.trim();
+          });
+          const payload = {
+            storeId,
+            title: document.getElementById('drawer-edit-title')?.value?.trim() || product.title,
+            basePrice: Number(document.getElementById('drawer-edit-price')?.value || product.basePrice || 0),
+            baseMrp: Number(document.getElementById('drawer-edit-mrp')?.value || product.baseMrp || 0),
+            costPrice: Number(document.getElementById('drawer-edit-cost')?.value || product.costPrice || 0),
+            sku: document.getElementById('drawer-edit-sku')?.value?.trim() || product.sku,
+            category: document.getElementById('drawer-edit-cat')?.value?.trim() || product.category,
+            hsnCode: document.getElementById('drawer-edit-hsn')?.value?.trim() || product.hsnCode,
+            status: document.getElementById('drawer-edit-status')?.value || product.status || 'ACTIVE',
+            description: document.getElementById('drawer-edit-desc')?.value?.trim() || '',
+            stockQuantity: Number(document.getElementById('drawer-stock-input')?.value ?? product.stockQuantity ?? 0),
+            specifications,
+          };
+          const res = await fetch(`/api/seller/catalog/${encodeURIComponent(product.id)}?storeId=${encodeURIComponent(storeId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (res.ok && data?.success && data.product) {
+            const idx = (window.catalogState.products || []).findIndex(p => p.id === product.id);
+            if (idx >= 0) window.catalogState.products[idx] = data.product;
+            window.catalogState.activeProductForDrawer = data.product;
+            if (typeof window.renderCatalogTable === 'function') window.renderCatalogTable();
+            if (typeof window.renderCatalogGrid === 'function') window.renderCatalogGrid();
+            if (window.showCatalogToast) window.showCatalogToast('✓ Product details saved & synced!', 'success');
+          } else {
+            if (window.showCatalogToast) window.showCatalogToast(data?.error || 'Failed to save product details', 'error');
+          }
+        } catch {
+          if (window.showCatalogToast) window.showCatalogToast('Failed to save product details', 'error');
+        }
+      };
+
       // Close Product Drawer
       window.closeProductDrawer = function () {
         const drawer = document.getElementById('product-drawer');
         const backdrop = document.getElementById('product-drawer-backdrop');
-        if (drawer) drawer.classList.add('translate- x-full');
+        if (drawer) drawer.classList.add('translate-x-full');
         if (backdrop) backdrop.classList.add('hidden');
       };
 
@@ -8049,6 +8246,10 @@
     };
 
     window.loadCollections = async function (autoLoadDefaultDetail = false) {
+      setCatalogTableBusy(true);
+      if ((window.collectionState?.collections || []).length === 0) {
+        renderCollectionSkeletonCards(4, false);
+      }
       try {
         const res = await fetch('/api/admin/collections?storeId=' + encodeURIComponent(window.catalogState?.storeId || 'artisancrafts'));
         if (!res.ok) throw new Error('Failed to load collections');
@@ -8077,6 +8278,8 @@
         }
       } catch (err) {
         console.warn('[Collections]', err.message);
+      } finally {
+        setCatalogTableBusy(false);
       }
     };
 
@@ -8219,6 +8422,11 @@
     };
 
     window.fetchCollectionProducts = async function (collectionId) {
+      const container = document.getElementById('col-products-container');
+      if (container) {
+        container.setAttribute('aria-busy', 'true');
+        container.innerHTML = '<div class="col-span-full animate-pulse space-y-2" aria-hidden="true"><div class="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-1/2 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-3/5 rounded bg-slate-200 dark:bg-slate-700/60"></div></div>';
+      }
       try {
         const res = await fetch('/api/admin/collections/' + collectionId + '/products?storeId=' + (window.catalogState?.storeId || 'store_artisan_01'));
         if (!res.ok) throw new Error('Failed to load collection products');
@@ -8227,6 +8435,11 @@
         window.renderCollectionProducts();
       } catch (err) {
         console.warn('[Collection Products]', err.message);
+        if (container) {
+          container.innerHTML = '<div class="col-span-full p-8 text-center text-rose-500" role="alert"><div class="text-sm font-medium">Could not load collection products</div><div class="text-xs text-slate-500">Please try again.</div></div>';
+        }
+      } finally {
+        if (container) container.setAttribute('aria-busy', 'false');
       }
     };
 
@@ -8584,8 +8797,6 @@
       container.innerHTML = rules.map((r, idx) => `
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs bg-slate-50 dark:bg-[#121722] p-2 rounded-xl border border-slate-200 dark:border-white/10">
             <select onchange="window.updateConditionRow(${idx}, 'column', this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-medium max-w-[140px]">
-              ${window.buildSmartRuleColumnOptions(r.column)}
-            </select>
             <select onchange="window.updateConditionRow(${idx}, 'relation', this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] max-w-[125px]">
               ${window.buildSmartRuleRelationOptions(r.relation)}
             </select>
@@ -8795,37 +9006,135 @@
       const modal = document.getElementById('product-detail-modal');
       const titleEl = document.getElementById('product-detail-modal-title');
       const bodyEl = document.getElementById('product-detail-modal-body');
-      if (titleEl) titleEl.textContent = prod.title;
+      if (titleEl) titleEl.textContent = `Edit Product: ${prod.title}`;
       if (bodyEl) {
         const imgUrl = (prod.images && prod.images[0]) || '';
+        const tagsStr = Array.isArray(prod.tags) ? prod.tags.join(', ') : '';
         bodyEl.innerHTML = `
+          <div class="space-y-4 text-xs">
             <div class="flex flex-col sm:flex-row gap-4 items-start">
-              ${imgUrl ? `<img src="${imgUrl}" alt="${prod.title}" class="w-32 h-32 rounded-2xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />` : ''}
-              <div class="space-y-2 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-base font-bold text-slate-900 dark:text-white">₹${Number(prod.basePrice || 0).toLocaleString('en-IN')}</span>
-                  <span class="text-xs line-through text-slate-400">₹${Number(prod.baseMrp || 0).toLocaleString('en-IN')}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400">${prod.status || 'ACTIVE'}</span>
+              <div class="w-24 h-24 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 overflow-hidden shrink-0 flex items-center justify-center">
+                ${imgUrl ? `<img id="pd-edit-img-prev" src="${imgUrl}" alt="${prod.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : '<span class="material-symbols-outlined text-slate-400">image</span>'}
+              </div>
+              <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Product Title</label>
+                  <input id="pd-edit-title" type="text" value="${String(prod.title || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-semibold" />
                 </div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${prod.description || 'Generational handcrafted product essence.'}</p>
-                <div class="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400 pt-1">
-                  <div>SKU: <strong class="text-slate-200">${prod.sku || 'N/A'}</strong></div>
-                  <div>Stock: <strong class="text-slate-200">${prod.stockQuantity || 0} units</strong></div>
-                  <div>Category: <strong class="text-slate-200">${prod.category || 'General'}</strong></div>
-                  <div>HSN: <strong class="text-slate-200">${prod.hsnCode || 'N/A'}</strong></div>
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Selling Price (INR)</label>
+                  <input id="pd-edit-price" type="number" value="${Number(prod.basePrice || 0)}" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
                 </div>
-                <div class="flex flex-wrap gap-1 pt-1">
-                  ${(prod.tags || []).map(t => `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-400">#${t}</span>`).join('')}
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">MRP (INR)</label>
+                  <input id="pd-edit-mrp" type="number" value="${Number(prod.baseMrp || 0)}" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
                 </div>
               </div>
-            </div>`;
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">SKU</label>
+                <input id="pd-edit-sku" type="text" value="${String(prod.sku || '').replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Stock Qty</label>
+                <input id="pd-edit-stock" type="number" value="${Number(prod.stockQuantity || 0)}" min="0" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+                <input id="pd-edit-cat" type="text" value="${String(prod.category || 'General').replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Status</label>
+                <select id="pd-edit-status" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                  <option value="ACTIVE" ${prod.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+                  <option value="DRAFT" ${prod.status === 'DRAFT' ? 'selected' : ''}>DRAFT</option>
+                  <option value="ARCHIVED" ${prod.status === 'ARCHIVED' ? 'selected' : ''}>ARCHIVED</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">HSN Code</label>
+                <input id="pd-edit-hsn" type="text" value="${String(prod.hsnCode || '').replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Tags (comma-separated)</label>
+                <input id="pd-edit-tags" type="text" value="${tagsStr.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Primary Image URL</label>
+              <input id="pd-edit-img" type="url" value="${imgUrl.replace(/"/g, '&quot;')}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Description</label>
+              <textarea id="pd-edit-desc" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">${String(prod.description || '')}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
+              <button type="button" onclick="window.closeProductDetailModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 font-bold cursor-pointer">Close</button>
+              <button type="button" onclick="window.saveProductDetailModal('${prod.id}')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">Save &amp; Sync Product</button>
+            </div>
+          </div>`;
       }
-      if (modal) modal.classList.remove('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+    };
+
+    window.saveProductDetailModal = async function (productId) {
+      try {
+        const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01';
+        const imgUrl = document.getElementById('pd-edit-img')?.value?.trim();
+        const tagsRaw = document.getElementById('pd-edit-tags')?.value || '';
+        const payload = {
+          storeId,
+          title: document.getElementById('pd-edit-title')?.value?.trim() || 'Untitled Product',
+          basePrice: Number(document.getElementById('pd-edit-price')?.value || 0),
+          baseMrp: Number(document.getElementById('pd-edit-mrp')?.value || 0),
+          sku: document.getElementById('pd-edit-sku')?.value?.trim() || '',
+          stockQuantity: Number(document.getElementById('pd-edit-stock')?.value || 0),
+          category: document.getElementById('pd-edit-cat')?.value?.trim() || 'General',
+          status: document.getElementById('pd-edit-status')?.value || 'ACTIVE',
+          hsnCode: document.getElementById('pd-edit-hsn')?.value?.trim() || '',
+          tags: tagsRaw.split(',').map(s => s.trim()).filter(Boolean),
+          description: document.getElementById('pd-edit-desc')?.value?.trim() || '',
+          ...(imgUrl ? { images: [imgUrl] } : {}),
+        };
+        const res = await fetch(`/api/seller/catalog/${encodeURIComponent(productId)}?storeId=${encodeURIComponent(storeId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data?.success && data.product) {
+          const idx1 = (window.catalogState?.products || []).findIndex(p => p.id === productId);
+          if (idx1 >= 0) window.catalogState.products[idx1] = data.product;
+          const idx2 = (window.collectionState?.collectionProducts || []).findIndex(p => p.id === productId);
+          if (idx2 >= 0) window.collectionState.collectionProducts[idx2] = data.product;
+          if (typeof window.renderCatalogGrid === 'function') window.renderCatalogGrid();
+          window.closeProductDetailModal();
+          if (window.showCatalogToast) window.showCatalogToast('✓ Product properties saved & synced!', 'success');
+        } else {
+          if (window.showCatalogToast) window.showCatalogToast(data?.error || 'Failed to update product', 'error');
+        }
+      } catch (err) {
+        if (window.showCatalogToast) window.showCatalogToast('Failed to update product', 'error');
+      }
     };
 
     window.closeProductDetailModal = function () {
       const modal = document.getElementById('product-detail-modal');
-      if (modal) modal.classList.add('hidden');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
     };
 
     window.setCollectionItemViewMode = function (mode) {
@@ -9544,6 +9853,15 @@
     st.currentPage = Math.max(1, (st.currentPage || 1) - 1);
     window.__colApplyPage();
   };
+  window.setCollectionPageSize = function (val) {
+    var st = window.collectionState || (window.collectionState = {});
+    var clamped = Math.min(250, Math.max(10, Number(val) || 60));
+    var inp = document.getElementById('pageSizeInput');
+    if (inp) inp.value = String(clamped);
+    st.pageSize = clamped;
+    st.currentPage = 1;
+    window.__colApplyPage();
+  };
   window.nextCollectionPage = function () {
     var st = window.collectionState || (window.collectionState = {});
     st.currentPage = (st.currentPage || 1) + 1;
@@ -9629,6 +9947,105 @@
     };
   })();
 </script>
+
+<script>
+  // Catalog realtime layer (additive; existing 20s polling/focus refresh unchanged):
+  // SSE push from /api/seller/catalog/events refreshes via the page's own silent
+  // loader — but never while the seller is editing (modal open or form focused).
+  (function () {
+    function resolveStore() {
+      try {
+        var q = new URLSearchParams(location.search);
+        var fromUrl = q.get('storeId') || q.get('store');
+        if (fromUrl) return fromUrl;
+      } catch (e) {}
+      try {
+        var raw = localStorage.getItem('sellerhub_current_store');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          var v = parsed && (parsed.slug || parsed.id);
+          if (v) return v;
+        }
+      } catch (e) {}
+      try {
+        var saved = localStorage.getItem('sellerhub_active_store_id');
+        if (saved) return saved;
+      } catch (e) {}
+      return 'store_artisan_01';
+    }
+
+    var badge = document.createElement('div');
+    badge.id = 'catalog-live-badge';
+    badge.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:9999;padding:5px 10px;border-radius:999px;font:700 11px ui-monospace,monospace;background:rgba(245,158,11,.15);color:#d97706;border:1px solid rgba(245,158,11,.4)';
+    badge.textContent = '● connecting…';
+    document.body.appendChild(badge);
+
+    function setBadge(mode) {
+      if (mode === 'live') {
+        badge.style.background = 'rgba(16,185,129,.15)';
+        badge.style.color = '#059669';
+        badge.style.borderColor = 'rgba(16,185,129,.4)';
+        badge.textContent = '● live';
+      } else {
+        badge.style.background = 'rgba(14,165,233,.15)';
+        badge.style.color = '#0284c7';
+        badge.style.borderColor = 'rgba(14,165,233,.4)';
+        badge.textContent = '● auto-refresh';
+      }
+    }
+
+    var pendingRefresh = false;
+    function isEditing() {
+      try {
+        var modals = document.querySelectorAll('[id$="-modal"], .modal.open, [role="dialog"]');
+        for (var i = 0; i < modals.length; i++) {
+          var m = modals[i];
+          var cs = getComputedStyle(m);
+          if (cs.display !== 'none' && cs.visibility !== 'hidden' && m.offsetParent !== null) return true;
+        }
+      } catch (e) {}
+      var a = document.activeElement;
+      return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
+    }
+
+    function refreshCatalog() {
+      try {
+        if (typeof window.fetchCatalogSilently === 'function') {
+          var r = window.fetchCatalogSilently(false);
+          if (r && r.catch) r.catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && pendingRefresh && !isEditing()) {
+        pendingRefresh = false;
+        refreshCatalog();
+      }
+    });
+
+    try {
+      if (typeof EventSource === 'undefined') throw new Error('no EventSource');
+      var es = new EventSource('/api/seller/catalog/events?storeId=' + encodeURIComponent(resolveStore()));
+      es.addEventListener('hub', function () {
+        setBadge('live');
+        if (isEditing()) {
+          pendingRefresh = true;
+          return;
+        }
+        refreshCatalog();
+      });
+      es.addEventListener('heartbeat', function () { setBadge('live'); });
+      es.onerror = function () {
+        try { es.close(); } catch (e) {}
+        setBadge('polling');
+      };
+    } catch (e) {
+      setBadge('polling');
+    }
+  })();
+</script>
+
 </body>
 
 </html>

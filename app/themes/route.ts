@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { renderStitchHtml } from '@/lib/stitch-renderer';
 import { isAdminRequestAuthenticated } from '@/lib/auth/admin-auth';
 
+// Dynamic because ?embed=admin gates against live SuperAdmin cookie state
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {

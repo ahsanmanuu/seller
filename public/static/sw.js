@@ -4,7 +4,7 @@
  * and Network-First caching with offline fallback for APIs.
  */
 
-const CACHE_NAME = 'sellerhub-cache-v3';
+const CACHE_NAME = 'sellerhub-cache-v4';
 const PUBLIC_API_PREFIXES = ['/api/themes', '/api/stores', '/api/store/', '/api/geo', '/api/free-resources'];
 const STATIC_ASSETS = [
   '/',
@@ -64,9 +64,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Static Assets (CSS, JS, Fonts, SVGs): Cache-First
+  // 1. Static Assets (CSS, JS, Fonts, SVGs): Network-First for /static/ (avoids stale deploys), Cache-First for CDN fonts
+  if (url.pathname.startsWith('/static/')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   if (
-    url.pathname.startsWith('/static/') ||
     url.hostname.includes('fonts.googleapis.com') ||
     url.hostname.includes('fonts.gstatic.com') ||
     url.hostname.includes('cdn.tailwindcss.com')

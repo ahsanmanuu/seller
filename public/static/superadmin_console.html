@@ -195,6 +195,9 @@
     html.light main .text-fuchsia-300,
     html.light main .text-fuchsia-400 { color: #a21caf !important; }
     html.light main .text-rose-300 { color: #be123c !important; }
+    html.light header .text-indigo-400 { color: #4338ca !important; }
+    html.light header .text-emerald-300,
+    html.light header .text-emerald-400 { color: #047857 !important; }
 
     /* UI-Skills: tabular numerals for jitter-free KPI & ledger alignment */
     .text-data-metric,
@@ -841,7 +844,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
     <!-- Center: Admin Navigation (Features, Themes & Registered Store gated by Admin Login) -->
     <nav role="tablist" aria-label="Admin sections" class="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-white/[0.04] p-1 rounded-xl border border-slate-200/80 dark:border-white/10 flex-wrap min-[1480px]:flex-nowrap shrink-0">
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-overview" aria-label="Overview" onclick="switchAdminTab('overview')" class="px-2.5 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-lg shadow-sm transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+      <button type="button" role="tab" aria-selected="true" id="hdr-tab-overview" aria-label="Overview" onclick="switchAdminTab('overview')" class="px-2.5 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-lg shadow-sm transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">dashboard</span>
         <span>Overview</span>
       </button>
@@ -6611,11 +6614,6 @@ var pauseState = {};
           tip.innerHTML = '<div style="font-weight:800;margin-bottom:2px;white-space:nowrap">' + esc(pts[idx].date) + '</div>' + rowsHtml;
           var leftPx = (cx / W) * rect.width;
           tip.style.left = Math.max(4, Math.min(rect.width - 138, leftPx + 10)) + 'px';
-          tip.style.top = '6px';
-          tip.style.opacity = '1';
-        }
-      });
-      hitEl.addEventListener('mouseleave', function(){
         var crossEl = wrap.querySelector('#sa-cross');
         if (crossEl) crossEl.setAttribute('opacity', '0');
         ['ok','warn','error'].forEach(function(k){ var cEl = wrap.querySelector('#sa-cross-' + k); if (cEl) cEl.setAttribute('opacity', '0'); });
@@ -11278,7 +11276,7 @@ var pauseState = {};
   };
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/6.9.6/lottie.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
 <script>
 // Per-zone Lottie loaders (r90): individual loader per card/view/panel/embed — transparent, compact for cards, icons cycle per section.
 (function(){

@@ -49,7 +49,7 @@ ul.list li:last-child { border-bottom: none; }
       <button type="submit" class="button primary">Add Category</button>
     </form>
     <div id="errorCat" class="error"></div>
-    <ul class="list" id="catList">Loading...</ul>
+    <ul class="list" id="catList" aria-busy="true"><li><span role="status" aria-live="polite">Loading categories…</span></li></ul>
   </div>
   <div id="collections" class="tab-content">
     <h3>Collections</h3>
@@ -63,7 +63,7 @@ ul.list li:last-child { border-bottom: none; }
       <button type="submit" class="button primary">Add Collection</button>
     </form>
     <div id="errorCol" class="error"></div>
-    <ul class="list" id="colList">Loading...</ul>
+    <ul class="list" id="colList" aria-busy="true"><li><span role="status" aria-live="polite">Loading collections…</span></li></ul>
   </div>
 </main>
 <script>
@@ -74,20 +74,38 @@ function showTab(tab) {
   document.querySelector(`button[onclick="showTab('${tab}')"]`).classList.add('active');
 }
 async function loadCategories() {
+  const list = document.getElementById('catList');
+  list.setAttribute('aria-busy', 'true');
   try {
     const res = await fetch('/api/catalog/categories');
+    if (!res.ok) throw new Error('Failed to load categories');
     const data = await res.json();
-    const list = document.getElementById('catList');
-    list.innerHTML = (data.items || []).map(c => `<li><span>${c.name}</span><span class="tag">${c.slug}</span></li>`).join('');
-  } catch(e) {}
+    const items = data.items || [];
+    list.innerHTML = items.length
+      ? items.map(c => `<li><span>${c.name}</span><span class="tag">${c.slug}</span></li>`).join('')
+      : '<li><span>No categories yet.</span></li>';
+  } catch(e) {
+    list.innerHTML = '<li><span role="alert" class="error">Failed to load categories. Please try again.</span></li>';
+  } finally {
+    list.removeAttribute('aria-busy');
+  }
 }
 async function loadCollections() {
+  const list = document.getElementById('colList');
+  list.setAttribute('aria-busy', 'true');
   try {
     const res = await fetch('/api/catalog/collections');
+    if (!res.ok) throw new Error('Failed to load collections');
     const data = await res.json();
-    const list = document.getElementById('colList');
-    list.innerHTML = (data.items || []).map(c => `<li><span>${c.name} (${c.type})</span><span class="tag">${c.slug}</span></li>`).join('');
-  } catch(e) {}
+    const items = data.items || [];
+    list.innerHTML = items.length
+      ? items.map(c => `<li><span>${c.name} (${c.type})</span><span class="tag">${c.slug}</span></li>`).join('')
+      : '<li><span>No collections yet.</span></li>';
+  } catch(e) {
+    list.innerHTML = '<li><span role="alert" class="error">Failed to load collections. Please try again.</span></li>';
+  } finally {
+    list.removeAttribute('aria-busy');
+  }
 }
 document.getElementById('catForm').addEventListener('submit', async (e) => {
   e.preventDefault();

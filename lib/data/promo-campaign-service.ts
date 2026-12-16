@@ -89,8 +89,12 @@ export interface PromoDashboardResponse {
   lastSyncedAt: string;
 }
 
-const PROMOS_STORE_FILE = path.resolve(process.cwd(), 'data', 'seller-promotions.json');
-const CHECKOUT_PROMOS_FILE = path.resolve(process.cwd(), 'lib', 'data', 'fallback', 'promotions.json');
+import { DATA_DIR, LEGACY_FALLBACK_DIR, resolveRuntimeDataFile } from './runtime-paths';
+
+const PROMOS_STORE_FILE = path.join(DATA_DIR, 'seller-promotions.json');
+const CHECKOUT_PROMOS_FILE = resolveRuntimeDataFile('promotions.json', [
+  path.join(LEGACY_FALLBACK_DIR, 'promotions.json'),
+]);
 
 function readAllPromoStates(): Record<string, StorePromoState> {
   try {

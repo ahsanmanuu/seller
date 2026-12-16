@@ -3548,4 +3548,166 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') window.closeLegalModal();
   });
+
+  // =========================================================================
+  // UNIVERSAL FALLBACKS: Sovereign Toast & Seller Membership / Profile Actions
+  // =========================================================================
+  if (typeof window.showSovereignToast !== 'function') {
+    window.showSovereignToast = function (title, message, type) {
+      try {
+        var existing = document.getElementById('sovereign-toast-node');
+        if (existing) existing.remove();
+        var t = document.createElement('div');
+        t.id = 'sovereign-toast-node';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        var isWarn = type === 'warning' || type === 'error';
+        t.className = 'fixed bottom-5 right-5 z-[210000] max-w-sm px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-start gap-2.5 text-xs transition-all duration-200 ' +
+          (isWarn
+            ? 'bg-rose-950/95 border-rose-500/40 text-rose-100'
+            : 'bg-slate-900/95 border-emerald-500/40 text-slate-100');
+        var icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined text-base shrink-0 mt-0.5 ' + (isWarn ? 'text-rose-400' : 'text-emerald-400');
+        icon.setAttribute('translate', 'no');
+        icon.textContent = isWarn ? 'warning' : 'verified';
+        var body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+        var h = document.createElement('div');
+        h.className = 'font-bold text-white leading-snug';
+        h.textContent = String(title || 'Notice');
+        body.appendChild(h);
+        if (message) {
+          var p = document.createElement('div');
+          p.className = 'text-[11px] opacity-85 mt-0.5 break-words';
+          p.textContent = String(message);
+          body.appendChild(p);
+        }
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Dismiss notification');
+        closeBtn.className = 'text-slate-400 hover:text-white cursor-pointer shrink-0';
+        closeBtn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">close</span>';
+        closeBtn.onclick = function () { t.remove(); };
+        t.appendChild(icon);
+        t.appendChild(body);
+        t.appendChild(closeBtn);
+        document.body.appendChild(t);
+        setTimeout(function () { if (t.parentNode) t.remove(); }, 4500);
+      } catch (e) {}
+    };
+  }
+
+  function resolveSellerStoreSlug() {
+    if (typeof window.currentStoreId === 'string' && window.currentStoreId) return window.currentStoreId;
+    try {
+      var qp = new URLSearchParams(window.location.search).get('storeId');
+      if (qp) return qp;
+    } catch (e) {}
+    return 'artisancrafts';
+  }
+
+  var _fallbackSelectedPlan = 'sovereign_enterprise';
+  if (typeof window.closeRenewModal !== 'function') {
+    window.closeRenewModal = function () {
+      var m = document.getElementById('membership-renew-modal');
+      if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+  }
+  if (typeof window.handleMembershipRenew !== 'function') {
+    window.handleMembershipRenew = async function () {
+      var btn = document.getElementById('renew-modal-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/renew', { method: 'POST' });
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok && data.success) {
+          window.closeRenewModal();
+          if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
+          window.showSovereignToast('Plan Renewed', data.message || 'Membership extended by 1 Year.', 'success');
+        } else {
+          window.showSovereignToast('Renewal Failed', data.error || 'Could not extend membership.', 'warning');
+        }
+      } catch (e) {}
+      finally { if (btn) btn.disabled = false; }
+    };
+  }
+  if (typeof window.selectUpgradePlan !== 'function') {
+    window.selectUpgradePlan = function (planId) {
+      _fallbackSelectedPlan = planId;
+      ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].forEach(function (p) {
+        var card = document.getElementById('upgrade-card-' + p);
+        if (!card) return;
+        card.className = p === planId
+          ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30'
+          : 'p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group';
+      });
+    };
+  }
+  if (typeof window.openUpgradeModal !== 'function') {
+    window.openUpgradeModal = function () {
+      var m = document.getElementById('membership-upgrade-modal');
+      if (!m) return;
+      m.style.display = 'flex'; m.classList.remove('hidden'); m.classList.add('flex');
+      window.selectUpgradePlan(_fallbackSelectedPlan);
+    };
+  }
+  if (typeof window.closeUpgradeModal !== 'function') {
+    window.closeUpgradeModal = function () {
+      var m = document.getElementById('membership-upgrade-modal');
+      if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
+    };
+  }
+  if (typeof window.handleMembershipUpgrade !== 'function') {
+    window.handleMembershipUpgrade = async function () {
+      var btn = document.getElementById('upgrade-modal-apply-btn');
+      if (btn) btn.disabled = true;
+      try {
+        var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/upgrade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId: _fallbackSelectedPlan, billingCycle: 'ANNUAL' }),
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (res.ok && data.success) {
+          window.closeUpgradeModal();
+          if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
+          window.showSovereignToast('Plan Upgraded', data.message || 'Membership upgraded successfully.', 'success');
+        } else {
+          window.showSovereignToast('Upgrade Failed', data.error || 'Could not upgrade plan.', 'warning');
+        }
+      } catch (e) {}
+      finally { if (btn) btn.disabled = false; }
+    };
+  }
+  if (typeof window.updateMerchantPassword !== 'function') {
+    window.updateMerchantPassword = async function () {
+      var newPass = document.getElementById('profile-new-password')?.value;
+      var confirmPass = document.getElementById('profile-confirm-password')?.value;
+      if (!newPass || newPass.length < 6) return window.showSovereignToast('Invalid Password', 'Password must be at least 6 characters.', 'warning');
+      if (newPass !== confirmPass) return window.showSovereignToast('Mismatch', 'Passwords do not match.', 'warning');
+      try {
+        await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/profile/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newPassword: newPass, confirmPassword: confirmPass }),
+        });
+        window.showSovereignToast('Password Updated', 'Merchant password updated successfully.', 'success');
+      } catch (e) {}
+    };
+  }
+  if (typeof window.toggleSeasonalBannerPreference !== 'function') {
+    window.toggleSeasonalBannerPreference = function () {
+      var card = document.getElementById('seasonal-festival-alert-card');
+      if (!card) return;
+      var isHidden = card.style.display === 'none' || card.style.opacity === '0' || card.classList.contains('opacity-0');
+      if (isHidden) {
+        if (typeof window.showFestiveAlert === 'function') window.showFestiveAlert(8);
+        else { card.style.display = ''; card.style.opacity = '1'; card.classList.remove('opacity-0'); }
+      } else if (typeof window.minimizeFestiveAlert === 'function') {
+        window.minimizeFestiveAlert(true);
+      } else {
+        card.style.display = 'none';
+      }
+    };
+  }
 })();

@@ -4,7 +4,9 @@ import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 
+// Product detail - dynamic for slug resolution, but can cache redirects for 5 minutes
 export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export async function GET(
   request: NextRequest,
@@ -39,15 +41,19 @@ export async function GET(
   }
 
   if (fs.existsSync(path.join(baseDir, targetSlug, 'product.html'))) {
-    return NextResponse.redirect(
+    const response = NextResponse.redirect(
       new URL(`/published/${targetSlug}/product.html?id=${encodeURIComponent(id)}`, request.url),
       307
     );
+    response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    return response;
   }
 
   const embedUrl = new URL('/preview/shop.html', request.url);
   embedUrl.searchParams.set('store', targetSlug);
   embedUrl.searchParams.set('product', id);
   embedUrl.searchParams.set('embed', '1');
-  return NextResponse.redirect(embedUrl, 307);
+  const response = NextResponse.redirect(embedUrl, 307);
+  response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+  return response;
 }
