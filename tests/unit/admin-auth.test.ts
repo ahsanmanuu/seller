@@ -16,6 +16,7 @@ import {
   verifyTotpToken,
 } from '@/lib/auth/admin-auth';
 import { redis } from '@/lib/redis';
+import { buildPremiumMembership } from '@/lib/data/admin-overview-service';
 
 describe('SuperAdmin Route & Session Auth Guard', () => {
   it('signs and verifies HMAC SuperAdmin tokens and rejects tampered or expired tokens', () => {
@@ -253,5 +254,54 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(await redis.ttl(kvKey)).toBeGreaterThan(0);
     await redis.del(kvKey);
     expect(await redis.get(kvKey)).toBeNull();
+  });
+
+  it('terminates popup table loaders cleanly on empty/error states and builds Premium Membership Registry safely', () => {
+    for (const dir of ['stitch-designs', 'public/static']) {
+      const html = fs.readFileSync(path.resolve(process.cwd(), dir, 'superadmin_console.html'), 'utf-8');
+      expect(html).toContain("hasRows||errShown||emptyMsgShown||busyAttr==='false'");
+      expect(html).not.toContain('if(skelShown||empty)window.__admChartLoader');
+      expect(html).toContain('.ts-bar-fill');
+      expect(html).toContain('AbortController');
+      expect(html).toContain('window.openStoreApiStatus');
+      const re = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(html)) !== null) {
+        if (m[1].trim()) expect(() => new Function(m![1])).not.toThrow();
+      }
+    }
+
+    const migrationSql = fs.readFileSync(
+      path.resolve(process.cwd(), 'migrations', '013_premium_memberships_and_kyc.sql'),
+      'utf-8'
+    );
+    expect(migrationSql).toContain('CREATE TABLE IF NOT EXISTS public.premium_memberships');
+    expect(migrationSql).toContain('CREATE TABLE IF NOT EXISTS public.seller_kyc_profiles');
+
+    const emptyReg = buildPremiumMembership({ registeredRows: [], kycs: [] });
+    expect(emptyReg.rows).toEqual([]);
+    expect(emptyReg.stats.stores).toBe(0);
+
+    const populated = buildPremiumMembership({
+      registeredRows: [
+        {
+          storeId: 'artisancrafts',
+          slug: 'artisancrafts',
+          name: 'ArtisanCrafts by Priya',
+          membershipType: 'PRO_MERCHANT',
+          membershipLabel: 'Pro Merchant Plan',
+          membershipStart: '2026-01-01T00:00:00.000Z',
+          membershipExpiry: '2027-01-01T00:00:00.000Z',
+          daysRemaining: 200,
+          membershipTimesTaken: 1,
+          accountStatus: 'ACTIVE',
+          kycStatus: 'VERIFIED',
+        },
+      ],
+      kycs: [],
+    });
+    expect(populated.rows).toHaveLength(1);
+    expect(populated.rows[0].payment.status).toBe('OK');
+    expect(populated.stats.premiumActive).toBe(1);
   });
 });

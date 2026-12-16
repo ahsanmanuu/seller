@@ -189,6 +189,11 @@ function saveSupportState(state: StoreSupportState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllSupport(all);
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    import('../storage/supabase-settings-sync')
+      .then((m) => m.syncSupportTicketsToSupabaseSilently(state.storeId, state.conversations || []))
+      .catch(() => {});
+  }
 }
 
 export async function getStoreSupportDashboard(

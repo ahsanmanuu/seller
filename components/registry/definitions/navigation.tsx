@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks -- registry renderer callbacks invoke hooks in host render scope by design; runtime behavior unchanged */
 import React from 'react';
-import Link from 'next/link';
 import { ComponentDefinition } from '../types';
 import { convertStylesToCss, detectSurfaceTone } from '../helpers';
 import { bindAnnouncementBar, bindHeader, bindFooter } from '@/lib/data/binding';

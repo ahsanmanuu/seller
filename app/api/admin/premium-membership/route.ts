@@ -11,7 +11,8 @@ export async function GET(request: NextRequest) {
   const gate = requireAdminApiGate(request);
   if (gate) return gate;
   try {
-    const data = await getPremiumMembership();
+    const fresh = request.nextUrl.searchParams.get('fresh') === '1';
+    const data = await getPremiumMembership(fresh);
     return NextResponse.json({ success: true, ...data }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err: any) {
     return NextResponse.json(

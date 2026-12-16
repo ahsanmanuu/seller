@@ -63,6 +63,11 @@ function writeAll(records: WarrantyRecord[]) {
   const dir = path.dirname(FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(records, null, 2), 'utf-8');
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    import('../storage/supabase-settings-sync')
+      .then((m) => m.syncWarrantiesToSupabaseSilently(records))
+      .catch(() => {});
+  }
 }
 
 export function parseWarrantyMonths(texts: Array<string | undefined | null>): { months: number | null; text: string } | null {

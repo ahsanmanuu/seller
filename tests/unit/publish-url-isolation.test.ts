@@ -107,4 +107,32 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(themeStudioHtml).not.toContain("fetch('/api/themes/store/store_artisan_01/");
     expect(themeStudioHtml).toContain('studioStoreSlug');
   });
+
+  it('5. SSR publish renderer avoids "use client" client-reference proxy objects in registry/skeleton', () => {
+    const skeletonSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'components', 'registry', 'definitions', 'skeleton.tsx'),
+      'utf-8'
+    );
+    expect(skeletonSrc).not.toMatch(/^\s*['"]use client['"]/);
+
+    const navSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'components', 'registry', 'definitions', 'navigation.tsx'),
+      'utf-8'
+    );
+    expect(navSrc).not.toContain("from 'next/link'");
+
+    const compRendererSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'components', 'preview', 'ComponentRenderer.tsx'),
+      'utf-8'
+    );
+    expect(compRendererSrc).toContain("typeof CanvasComponentToolbar === 'function'");
+
+    const commerceSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'components', 'registry', 'definitions', 'commerce.tsx'),
+      'utf-8'
+    );
+    expect(commerceSrc).toContain("typeof LiveCartSummary === 'function'");
+    expect(commerceSrc).toContain("typeof LiveCheckoutSummary === 'function'");
+    expect(commerceSrc).toContain("typeof LiveUserAccountPortal === 'function'");
+  });
 });

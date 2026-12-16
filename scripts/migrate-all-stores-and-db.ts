@@ -13,8 +13,15 @@ import {
   migrateLegacyDirToDataSubdir,
   resolveRuntimeDataFile,
 } from '../lib/data/runtime-paths';
-import { syncStoreDomainSettingToSupabase, syncAppStateRecordSilently } from '../lib/storage/supabase-settings-sync';
-import { syncPublishedBundleToCloud } from '../lib/storage/supabase-storage';
+import {
+  syncStoreDomainSettingToSupabase,
+  syncAppStateRecordSilently,
+  syncKycAndMembershipToSupabase,
+  syncSupportTicketsToSupabaseSilently,
+  syncWarrantiesToSupabaseSilently,
+} from '../lib/storage/supabase-settings-sync';
+import { getStoreKyc } from '../lib/data/kyc-service';
+import { isSupabaseConfigured, supabaseAdmin, syncPublishedBundleToCloud } from '../lib/storage/supabase-storage';
 
 function readJsonSafe(filePath: string): any {
   try {
@@ -84,47 +91,101 @@ async function main() {
     ['seller-payment-gateways.json', 'paymentGateways'],
     ['seller-domains.json', 'domains'],
   ];
+  const isTestKey = (k: string) =>
+    /^(kyc_iso_|kyc_guard_|support_iso_|sup_a_|sup_b_|sup_exp_|ld_|polstore|polver|antigravity_e2e_|test[-_]|audit[-_]|smoke[-_]|crm_test_|ord_test_|int_test_)/i.test(
+      k
+    );
   let domainCount = 0;
   for (const [fileName, domainKey] of domainFiles) {
     const data = readJsonSafe(path.join(DATA_DIR, fileName));
     if (data && typeof data === 'object' && !Array.isArray(data)) {
-      for (const [storeId, state] of Object.entries(data)) {
-        await syncStoreDomainSettingToSupabase(storeId, domainKey, state);
-        domainCount++;
+      const entries = Object.entries(data).filter(([storeId]) => !isTestKey(storeId));
+      for (let i = 0; i < entries.length; i += 10) {
+        await Promise.all(
+          entries.slice(i, i + 10).map(async ([storeId, state]: [string, any]) => {
+            if (domainKey === 'leads' && state && typeof state === 'object') {
+              const leadsArr = Array.isArray(state.leads) ? state.leads : [];
+              await syncStoreDomainSettingToSupabase(storeId, 'leads', {
+                storeId,
+                updatedAt: state.updatedAt || new Date().toISOString(),
+                config: state.config || {},
+                summary: {
+                  totalLeads: leadsArr.length,
+                  hotLeadsCount: leadsArr.filter((l: any) => (l.potentialScore || 0) >= (state.config?.highPotentialThreshold || 75)).length,
+                  convertedCount: leadsArr.filter((l: any) => l.status === 'CONVERTED').length,
+                  newCount: leadsArr.filter((l: any) => l.status === 'NEW').length,
+                  pipelineValueInr: leadsArr.filter((l: any) => l.status !== 'LOST').reduce((n: number, l: any) => n + (l.estimatedValueInr || 0), 0),
+                },
+                leads: leadsArr.slice(0, 200),
+                competitors: state.competitors || [],
+              });
+            } else {
+              await syncStoreDomainSettingToSupabase(storeId, domainKey, state);
+            }
+            domainCount++;
+          })
+        );
       }
     }
   }
 
-  // KYC profiles
+  // Support tickets & live chat conversations -> Supabase store_settings + customer_tickets
+  const supportAll = readJsonSafe(path.join(DATA_DIR, 'seller-support.json'));
+  if (supportAll && typeof supportAll === 'object' && !Array.isArray(supportAll)) {
+    for (const [storeId, st] of Object.entries<any>(supportAll)) {
+      if (isTestKey(storeId) || !st?.conversations) continue;
+      await syncSupportTicketsToSupabaseSilently(storeId, st.conversations);
+    }
+  }
+
+  // Warranties -> Supabase store_settings + customer_warranties
+  const warrantiesAll = readJsonSafe(path.join(DATA_DIR, 'warranties.json'));
+  if (Array.isArray(warrantiesAll) && warrantiesAll.length > 0) {
+    await syncWarrantiesToSupabaseSilently(warrantiesAll);
+  }
+
+  // KYC profiles & Premium Membership Registry -> Prisma + Supabase (`store_settings`, `stores`, `premium_memberships`)
   const kycAll = readJsonSafe(path.join(DATA_DIR, 'seller-kyc.json'));
+  const syncedKycIds = new Set<string>();
   if (kycAll && typeof kycAll === 'object') {
     for (const [storeId, rec] of Object.entries<any>(kycAll)) {
       if (!rec) continue;
-      await (prisma as any).sellerKycProfile?.upsert?.({
-        where: { storeId },
-        create: {
-          storeId,
-          ownerName: String(rec.ownerName || ''),
-          pan: String(rec.panNumber || rec.pan || ''),
-          gstin: String(rec.gstNumber || rec.gstin || ''),
-          verificationStatus: String(rec.verificationStatus || 'PENDING'),
-          bankJson: JSON.stringify(rec.bank || {}),
-          documentsJson: JSON.stringify(rec.documents || {}),
-          locationsJson: JSON.stringify(rec.locations || []),
-          membershipJson: JSON.stringify(rec.membership || {}),
-        },
-        update: {
-          ownerName: String(rec.ownerName || ''),
-          pan: String(rec.panNumber || rec.pan || ''),
-          gstin: String(rec.gstNumber || rec.gstin || ''),
-          verificationStatus: String(rec.verificationStatus || 'PENDING'),
-          bankJson: JSON.stringify(rec.bank || {}),
-          documentsJson: JSON.stringify(rec.documents || {}),
-          locationsJson: JSON.stringify(rec.locations || []),
-          membershipJson: JSON.stringify(rec.membership || {}),
-        },
+      syncedKycIds.add(storeId.toLowerCase());
+      await syncKycAndMembershipToSupabase({
+        storeId,
+        storeName: String(rec.storeName || storeId),
+        verificationStatus: String(rec.verificationStatus || 'ACTION_REQUIRED'),
+        readinessScore: Number(rec.readinessScore || 0),
+        owner: rec.owner || {},
+        bank: rec.bank || {},
+        documents: Array.isArray(rec.documents) ? rec.documents : [],
+        locations: Array.isArray(rec.locations) ? rec.locations : [],
+        membership: rec.membership || {},
+        adminReview: rec.adminReview,
+        submittedAt: rec.submittedAt,
+        updatedAt: rec.updatedAt,
       });
     }
+  }
+
+  // Ensure every registered Supabase store also has a baseline KYC + Premium Membership entry synced
+  if (isSupabaseConfigured() && supabaseAdmin) {
+    try {
+      const { data: cloudStores } = await supabaseAdmin.from('stores').select('id,slug,name,owner_email,phone');
+      if (Array.isArray(cloudStores)) {
+        for (const st of cloudStores) {
+          const slugOrId = String(st.slug || st.id || '').trim();
+          if (!slugOrId) continue;
+          const rec = await getStoreKyc(slugOrId);
+          if (!rec.owner.email && st.owner_email) rec.owner.email = st.owner_email;
+          if (!rec.owner.phone && st.phone) rec.owner.phone = st.phone;
+          if (st.name && (!rec.storeName || rec.storeName.toLowerCase() === slugOrId.toLowerCase())) {
+            rec.storeName = st.name;
+          }
+          await syncKycAndMembershipToSupabase(rec);
+        }
+      }
+    } catch {}
   }
 
   // Buyer wallets

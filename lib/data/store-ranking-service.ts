@@ -6,6 +6,7 @@ import { getCatalogProducts, CatalogProduct } from './catalog-service';
 import { settingsService, StoreSettingsData } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { getStoreStatusOverride } from './store-status-service';
+import { fetchSupabaseStoresAndSettings } from '../storage/supabase-settings-sync';
 
 export interface StoreRankingMetrics {
   monthlyRevenueInr: number;
@@ -346,11 +347,20 @@ export async function getStoreRankings(options?: {
     kycMap = {};
   }
 
-  const [dbStores, allOrders, allSettings] = await Promise.all([
+  const [prismaStores, cloudBundle, allOrders, allSettings] = await Promise.all([
     prisma.store.findMany().catch(() => []),
+    fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
     ordersService.list().catch(() => [] as OrderData[]),
     settingsService.list().catch(() => [] as StoreSettingsData[]),
   ]);
+  const seenStoreKeys = new Set<string>();
+  const dbStores: any[] = [];
+  for (const s of [...prismaStores, ...(cloudBundle.stores || [])]) {
+    const key = String(s?.slug || s?.id || '').toLowerCase();
+    if (!key || seenStoreKeys.has(key)) continue;
+    seenStoreKeys.add(key);
+    dbStores.push(s);
+  }
 
   let catalogProducts: CatalogProduct[] = [];
   try {

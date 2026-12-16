@@ -3729,7 +3729,7 @@ export const cartSummaryDefinition: ComponentDefinition = {
         ...node.styles,
       })
     );
-    if (!interactive && typeof window !== 'undefined') {
+    if (!interactive && typeof window !== 'undefined' && typeof LiveCartSummary === 'function') {
       return (
         <LiveCartSummary
           nodeId={node.id}
@@ -4013,7 +4013,7 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
         ...node.styles,
       })
     );
-    if (!interactive && typeof window !== 'undefined') {
+    if (!interactive && typeof window !== 'undefined' && typeof LiveCheckoutSummary === 'function') {
       return (
         <LiveCheckoutSummary
           nodeId={node.id}
@@ -8418,7 +8418,7 @@ export const userAccountDefinition: ComponentDefinition = {
     explicitStoreName: dataContext?.store?.name || dataContext?.settings?.storeName,
     explicitLogoUrl: dataContext?.store?.logoUrl || dataContext?.settings?.logoUrl,
   });
-    if (!interactive && hasMounted) {
+    if (!interactive && hasMounted && typeof window !== 'undefined' && typeof LiveUserAccountPortal === 'function') {
       return (
         <LiveUserAccountPortal
           nodeId={node.id}

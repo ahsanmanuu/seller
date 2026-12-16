@@ -411,7 +411,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
               : ''
           }`}
         >
-          {isSelected && (
+          {isSelected && typeof CanvasComponentToolbar === 'function' && (
             <CanvasComponentToolbar node={node} label={node.name || 'Embedded Custom Section'} />
           )}
           {customCss && <style dangerouslySetInnerHTML={{ __html: customCss }} />}
@@ -475,7 +475,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
           : ''
       }`}
     >
-      {isSelected && (
+      {isSelected && typeof CanvasComponentToolbar === 'function' && (
         <CanvasComponentToolbar node={node} label={definition.label} />
       )}
       {isSelected && interactive && !node.locked && (

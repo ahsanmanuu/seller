@@ -1,9 +1,150 @@
-import { listAllKycRecords, MEMBERSHIP_PLAN_RULES, computeDaysRemaining, type StoreKycRecord } from './kyc-service';
+import { listAllKycRecords, MEMBERSHIP_PLAN_RULES, computeDaysRemaining, getKycLastMutatedAt, type StoreKycRecord } from './kyc-service';
 import { listAllSupportTickets, type SupportConversation } from './support-service';
 import { listAllWarranties, withStatus, type WarrantyRecord } from './warranty-service';
 import { ordersService } from './orders';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '../security/tenant';
 import { prisma } from '../prisma';
+import {
+  fetchSupabaseDomainStates,
+  fetchSupabaseStoresAndSettings,
+  fetchSupabaseSupportTickets,
+  fetchSupabaseUsers,
+  fetchSupabaseWarranties,
+} from '../storage/supabase-settings-sync';
+
+async function loadMergedAdminStores(): Promise<{
+  rankings: any[];
+  storeNames: Map<string, string>;
+  registeredStoreIds: string[];
+}> {
+  const [dbStores, dbSettings, cloud] = await Promise.all([
+    prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }).catch(() => [] as any[]),
+    prisma.storeSettings
+      .findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } })
+      .catch(() => [] as any[]),
+    fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
+  ]);
+
+  const settingsByKey = new Map<string, any>();
+  for (const st of dbSettings) {
+    if (st?.storeId) settingsByKey.set(String(st.storeId).toLowerCase(), st);
+  }
+  for (const row of cloud.settingsRows || []) {
+    const key = String(row.store_id || '').toLowerCase();
+    const s = row.settings || {};
+    if (key && !settingsByKey.has(key)) {
+      settingsByKey.set(key, {
+        storeId: row.store_id,
+        email: s.email || s.kyc?.owner?.email || '',
+        phone: s.phone || s.kyc?.owner?.phone || '',
+        address: s.address || '',
+        logoUrl: s.theme?.logoUrl || s.theme?.baseSettings?.logo?.logo_url || '',
+      });
+    }
+  }
+
+  const byKey = new Map<string, any>();
+  const storeNames = new Map<string, string>();
+  const addStore = (raw: { id?: string; slug?: string; name?: string; ownerEmail?: string; phone?: string }) => {
+    const id = String(raw.id || raw.slug || '').trim();
+    const slug = String(raw.slug || raw.id || '').trim();
+    if (!id && !slug) return;
+    const keys = [id.toLowerCase(), slug.toLowerCase()].filter(Boolean);
+    if (keys.some((k) => byKey.has(k))) return;
+    const st = settingsByKey.get(id.toLowerCase()) || settingsByKey.get(slug.toLowerCase());
+    const name = String(raw.name || slug || id || 'Store');
+    const item = {
+      id: id || slug,
+      slug: slug || id,
+      name,
+      storefrontUrl: slug ? `/store/${slug}` : '',
+      logoUrl: String(st?.logoUrl || ''),
+      address: st?.address ? String(st.address) : undefined,
+      owner: {
+        name: '',
+        phone: String(st?.phone || raw.phone || ''),
+        email: String(st?.email || raw.ownerEmail || ''),
+      },
+    };
+    for (const k of keys) {
+      byKey.set(k, item);
+      storeNames.set(k, name);
+    }
+  };
+
+  for (const s of dbStores) addStore(s);
+  for (const s of cloud.stores || []) {
+    addStore({ id: s.id, slug: s.slug, name: s.name, ownerEmail: s.owner_email, phone: s.phone });
+  }
+
+  const rankings = Array.from(new Set(byKey.values()));
+  const registeredStoreIds = rankings.flatMap((s) => [s.id, s.slug]).filter(Boolean);
+  return { rankings, storeNames, registeredStoreIds };
+}
+
+function mergeDomainStatesByStore<T extends { storeId?: string }>(localStates: T[], cloudStates: T[]): T[] {
+  const out: T[] = [...(localStates || [])];
+  const seen = new Set<string>();
+  for (const item of out) {
+    for (const a of getTenantStoreAliases(String(item?.storeId || ''))) seen.add(a.toLowerCase());
+  }
+  for (const item of cloudStates || []) {
+    const aliases = getTenantStoreAliases(String(item?.storeId || '')).map((a) => a.toLowerCase());
+    if (aliases.length && aliases.some((a) => seen.has(a))) continue;
+    out.push(item);
+    for (const a of aliases) seen.add(a);
+  }
+  return out;
+}
+
+async function loadMergedSupportTickets(): Promise<SupportConversation[]> {
+  const [localList, cloudList] = await Promise.all([
+    Promise.resolve().then(() => listAllSupportTickets()).catch(() => [] as SupportConversation[]),
+    fetchSupabaseSupportTickets().catch(() => [] as SupportConversation[]),
+  ]);
+  const byId = new Map<string, SupportConversation>();
+  for (const t of localList) if (t?.id) byId.set(String(t.id), t);
+  for (const t of cloudList) if (t?.id && !byId.has(String(t.id))) byId.set(String(t.id), t);
+  return Array.from(byId.values()).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+}
+
+async function loadMergedWarranties(): Promise<WarrantyRecord[]> {
+  const [localList, cloudList] = await Promise.all([
+    Promise.resolve().then(() => listAllWarranties()).catch(() => [] as WarrantyRecord[]),
+    fetchSupabaseWarranties().catch(() => [] as WarrantyRecord[]),
+  ]);
+  const byId = new Map<string, WarrantyRecord>();
+  for (const w of localList) if (w?.id) byId.set(String(w.id), w);
+  for (const w of cloudList) if (w?.id && !byId.has(String(w.id))) byId.set(String(w.id), withStatus(w));
+  return Array.from(byId.values()).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+}
+
+async function loadMergedBuyers(): Promise<any[]> {
+  const [dbBuyers, cloudBuyers] = await Promise.all([
+    prisma.buyerAccount
+      .findMany({ select: { id: true, email: true, name: true, phone: true, createdAt: true, storeId: true } })
+      .catch(() => [] as any[]) as Promise<any[]>,
+    fetchSupabaseUsers().catch(() => [] as any[]),
+  ]);
+  const merged: any[] = [];
+  const seen = new Set<string>();
+  const pushBuyer = (b: any) => {
+    const em = String(b?.email || '').trim().toLowerCase();
+    if (!em || seen.has(em)) return;
+    seen.add(em);
+    merged.push(b);
+  };
+  for (const b of dbBuyers) pushBuyer(b);
+  for (const b of cloudBuyers) pushBuyer(b);
+  try {
+    const fsMod = await import('fs');
+    const pathMod = await import('path');
+    const diskRaw = fsMod.readFileSync(pathMod.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json'), 'utf-8');
+    const diskBuyers = JSON.parse(diskRaw);
+    for (const b of Array.isArray(diskBuyers) ? diskBuyers : []) pushBuyer(b);
+  } catch {}
+  return merged;
+}
 
 // Additive SuperAdmin overview aggregation. Read-only: reuses the existing
 // KYC / support / warranty / order pipelines without altering them.
@@ -645,25 +786,19 @@ export async function getAdminActivity() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, tickets, kycs, buyers] = await Promise.all([
+  const [orders, tickets, kycs, buyers, mergedStores] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
-    safe(() => listAllSupportTickets(), [] as SupportConversation[]),
+    safe(() => loadMergedSupportTickets(), [] as SupportConversation[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
-    safe(() => prisma.buyerAccount.findMany({ select: { id: true, email: true, name: true, createdAt: true, storeId: true } }) as any, [] as any[]),
+    safe(() => loadMergedBuyers(), [] as any[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
   let reviews: any[] = [];
   try {
     const { listAllFeedbackReviews } = await import('./feedback-service');
     reviews = listAllFeedbackReviews();
   } catch {}
-  const storeNames = new Map<string, string>();
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true } }) as any[];
-    for (const s of stores) {
-      if (s.id) storeNames.set(String(s.id).toLowerCase(), s.name);
-      if (s.slug) storeNames.set(String(s.slug).toLowerCase(), s.name);
-    }
-  } catch {}
+  const storeNames = new Map<string, string>(mergedStores.storeNames);
   for (const k of kycs) storeNames.set(String(k.storeId).toLowerCase(), k.storeName);
   const data = buildAdminActivity({ orders, tickets, reviews, kycs, buyers, storeNames });
   activityCache = { at: Date.now(), data };
@@ -1073,48 +1208,41 @@ export async function getLeadsOverview(from: Date, to: Date) {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, kycs] = await Promise.all([
+  const [orders, kycs, mergedStores, cloudLeads] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
+    safe(() => fetchSupabaseDomainStates<any>('leads'), [] as any[]),
   ]);
-  // Lightweight store identity source (avoid full rankings computation here):
-  // name/url come from Prisma stores; owner/contact fall back to KYC records in the builder.
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    // Seller contact enrichment from the existing StoreSettings pipeline
-    // (store email/phone/address/logo) for stores without KYC owner records.
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: {
-          name: '',
-          phone: String(st?.phone || ''),
-          email: String(st?.email || s.ownerEmail || ''),
-        },
-      };
-    });
-  } catch {}
+  const rankings: any[] = mergedStores.rankings;
   const leadsByStore = new Map<string, { channels: Record<string, number>; total: number; latestLead?: { name: string; phone: string; email: string; productInterest?: string; at?: string } | null }>();
   try {
-    // Single-pass read-only channel counts: avoids per-store hub fan-out
-    // (N x full-file reads + N x Prisma lookups) that stalls under load.
     const { listAllLeadChannelCounts } = await import('./lead-generation-service');
     for (const s of listAllLeadChannelCounts()) {
       leadsByStore.set(String(s.storeId), { channels: s.channels || {}, total: Number(s.total || 0), latestLead: s.latestLead || null });
     }
   } catch {}
+  for (const cs of cloudLeads) {
+    const sid = String(cs.storeId || '');
+    if (!sid) continue;
+    const aliases = getTenantStoreAliases(sid).map((a) => a.toLowerCase());
+    if (Array.from(leadsByStore.keys()).some((k) => aliases.includes(k.toLowerCase()))) continue;
+    const leadsList = Array.isArray(cs.leads) ? cs.leads : [];
+    const channels: Record<string, number> = {};
+    let latestLead: any = null;
+    for (const l of leadsList) {
+      const ch = String(l.source || l.channel || 'OTHER').toUpperCase();
+      channels[ch] = (channels[ch] || 0) + 1;
+      const t = String(l.updatedAt || l.createdAt || '');
+      if (!latestLead || t > String(latestLead.at || '')) {
+        latestLead = { name: String(l.name || ''), phone: String(l.phone || ''), email: String(l.email || ''), productInterest: String(l.productInterest || ''), at: t };
+      }
+    }
+    const total = Math.max(leadsList.length, Number(cs.summary?.totalLeads || 0));
+    if (total > 0 || Object.keys(channels).length > 0) {
+      leadsByStore.set(sid, { channels, total, latestLead });
+    }
+  }
   const data = buildLeadsOverview({ orders, rankings, kycs, leadsByStore, from, to });
   leadsOverviewCache = { at: Date.now(), key: cacheKey, data };
   return data;
@@ -1378,33 +1506,18 @@ export async function getAgentLoadOverview() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const kycs = await safe(() => listAllKycRecords(), [] as StoreKycRecord[]);
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: { name: '', phone: String(st?.phone || ''), email: String(st?.email || s.ownerEmail || '') },
-      };
-    });
-  } catch {}
-  let aiStates: any[] = [];
+  const [kycs, mergedStores, cloudAiStates] = await Promise.all([
+    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
+    safe(() => fetchSupabaseDomainStates<any>('aiAgents'), [] as any[]),
+  ]);
+  const rankings: any[] = mergedStores.rankings;
+  let localAiStates: any[] = [];
   try {
     const { listAllAiAgentStates } = await import('./ai-agents-service');
-    aiStates = listAllAiAgentStates() as any[];
+    localAiStates = listAllAiAgentStates() as any[];
   } catch {}
+  const aiStates = mergeDomainStatesByStore(localAiStates, cloudAiStates);
   const data = buildAgentLoadOverview({ aiStates, rankings, kycs });
   agentLoadCache = { at: Date.now(), data };
   return data;
@@ -1686,34 +1799,25 @@ export async function getStoreApiStatus(from: Date, to: Date) {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const kycs = await safe(() => listAllKycRecords(), [] as StoreKycRecord[]);
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: { name: '', phone: String(st?.phone || ''), email: String(st?.email || s.ownerEmail || '') },
-      };
-    });
-  } catch {}
-  const [notifStates, socialStates, paymentStates, aiStates] = await Promise.all([
+  const [kycs, mergedStores, cloudNotif, cloudSocial, cloudPay, cloudAi] = await Promise.all([
+    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
+    safe(() => fetchSupabaseDomainStates<any>('notifications'), [] as any[]),
+    safe(() => fetchSupabaseDomainStates<any>('socialMedia'), [] as any[]),
+    safe(() => fetchSupabaseDomainStates<any>('paymentGateways'), [] as any[]),
+    safe(() => fetchSupabaseDomainStates<any>('aiAgents'), [] as any[]),
+  ]);
+  const rankings: any[] = mergedStores.rankings;
+  const [localNotif, localSocial, localPay, localAi] = await Promise.all([
     (async () => { try { const m = await import('./notification-service'); return m.listAllNotificationStates() as any[]; } catch { return []; } })(),
     (async () => { try { const m = await import('./social-media-service'); return m.listAllSocialMediaStates() as any[]; } catch { return []; } })(),
     (async () => { try { const m = await import('./payment-gateways-service'); return m.listAllPaymentGatewayStates() as any[]; } catch { return []; } })(),
     (async () => { try { const m = await import('./ai-agents-service'); return m.listAllAiAgentStates() as any[]; } catch { return []; } })(),
   ]);
+  const notifStates = mergeDomainStatesByStore(localNotif, cloudNotif);
+  const socialStates = mergeDomainStatesByStore(localSocial, cloudSocial);
+  const paymentStates = mergeDomainStatesByStore(localPay, cloudPay);
+  const aiStates = mergeDomainStatesByStore(localAi, cloudAi);
   const data = buildStoreApiStatus({ notifStates, socialStates, paymentStates, aiStates, rankings, kycs, from, to });
   storeApiCache = { at: Date.now(), key: cacheKey, data };
   return data;
@@ -1890,9 +1994,10 @@ export function buildRegisteredStores(input: {
 
 let registeredCache: { at: number; key: string; data: ReturnType<typeof buildRegisteredStores> } | null = null;
 
-export async function getRegisteredStores(from: Date, to: Date) {
+export async function getRegisteredStores(from: Date, to: Date, forceRefresh = false) {
   const cacheKey = from.toISOString() + '|' + to.toISOString();
-  if (registeredCache && registeredCache.key === cacheKey && Date.now() - registeredCache.at < 35000) {
+  const mutatedAt = getKycLastMutatedAt();
+  if (!forceRefresh && registeredCache && registeredCache.key === cacheKey && Date.now() - registeredCache.at < 35000 && registeredCache.at >= mutatedAt) {
     return registeredCache.data;
   }
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
@@ -2250,31 +2355,12 @@ export async function getComplaintsRegistry() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [tickets, kycs] = await Promise.all([
-    safe(() => listAllSupportTickets(), [] as any[]),
+  const [tickets, kycs, mergedStores] = await Promise.all([
+    safe(() => loadMergedSupportTickets(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: { name: '', phone: String(st?.phone || ''), email: String(st?.email || s.ownerEmail || '') },
-      };
-    });
-  } catch {}
+  const rankings: any[] = mergedStores.rankings;
   const data = buildComplaintsRegistry({ tickets, rankings, kycs });
   complaintsCache = { at: Date.now(), data };
   return data;
@@ -2388,13 +2474,14 @@ export function buildPremiumMembership(input: {
 
 let premiumCache: { at: number; data: ReturnType<typeof buildPremiumMembership> } | null = null;
 
-export async function getPremiumMembership() {
-  if (premiumCache && Date.now() - premiumCache.at < 35000) return premiumCache.data;
+export async function getPremiumMembership(forceRefresh = false) {
+  const mutatedAt = getKycLastMutatedAt();
+  if (!forceRefresh && premiumCache && Date.now() - premiumCache.at < 35000 && premiumCache.at >= mutatedAt) return premiumCache.data;
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
   const [registered, kycs] = await Promise.all([
-    safe(() => getRegisteredStores(new Date(0), new Date()), { rows: [] } as any),
+    safe(() => getRegisteredStores(new Date(0), new Date(), forceRefresh), { rows: [] } as any),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
   ]);
   const data = buildPremiumMembership({ registeredRows: registered.rows || [], kycs });
@@ -2540,31 +2627,12 @@ export async function getLiveChatRegistry() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [tickets, kycs] = await Promise.all([
-    safe(() => listAllSupportTickets(), [] as any[]),
+  const [tickets, kycs, mergedStores] = await Promise.all([
+    safe(() => loadMergedSupportTickets(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: { name: '', phone: String(st?.phone || ''), email: String(st?.email || s.ownerEmail || '') },
-      };
-    });
-  } catch {}
+  const rankings: any[] = mergedStores.rankings;
   const data = buildLiveChatRegistry({ tickets, rankings, kycs });
   liveChatCache = { at: Date.now(), data };
   return data;
@@ -2723,32 +2791,13 @@ export async function getWarrantyRegistry() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [warranties, orders, kycs] = await Promise.all([
-    safe(() => listAllWarranties(), [] as any[]),
+  const [warranties, orders, kycs, mergedStores] = await Promise.all([
+    safe(() => loadMergedWarranties(), [] as any[]),
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
-  let rankings: any[] = [];
-  try {
-    const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }) as any[];
-    let settingsByKey = new Map<string, any>();
-    try {
-      const settings = await prisma.storeSettings.findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } }) as any[];
-      for (const st of settings) settingsByKey.set(String(st.storeId || '').toLowerCase(), st);
-    } catch {}
-    rankings = stores.map((s) => {
-      const st = settingsByKey.get(String(s.id || '').toLowerCase()) || settingsByKey.get(String(s.slug || '').toLowerCase());
-      return {
-        id: s.id,
-        slug: s.slug,
-        name: s.name,
-        storefrontUrl: s.slug ? `/store/${s.slug}` : '',
-        logoUrl: String(st?.logoUrl || ''),
-        address: st?.address ? String(st.address) : undefined,
-        owner: { name: '', phone: String(st?.phone || ''), email: String(st?.email || s.ownerEmail || '') },
-      };
-    });
-  } catch {}
+  const rankings: any[] = mergedStores.rankings;
   const data = buildWarrantyRegistry({ warranties, orders, rankings, kycs });
   warrantyCache = { at: Date.now(), data };
   return data;
@@ -2958,36 +3007,13 @@ export async function getUsersRegistry() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, wishlistItems] = await Promise.all([
+  const [orders, wishlistItems, buyers, mergedStores] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
     safe(async () => (await prisma.wishlistItem.findMany()) as any[], [] as any[]),
+    safe(() => loadMergedBuyers(), [] as any[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
-  let buyers: any[] = [];
-  try {
-    buyers = (await prisma.buyerAccount.findMany()) as any[];
-  } catch {}
-  try {
-    const fsMod = await import('fs');
-    const pathMod = await import('path');
-    const diskRaw = fsMod.readFileSync(pathMod.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json'), 'utf-8');
-    const diskBuyers = JSON.parse(diskRaw);
-    const seen = new Set(buyers.map((b: any) => String(b.email || '').trim().toLowerCase()));
-    for (const b of Array.isArray(diskBuyers) ? diskBuyers : []) {
-      const em = String(b.email || '').trim().toLowerCase();
-      if (em && !seen.has(em)) {
-        buyers.push(b);
-        seen.add(em);
-      }
-    }
-  } catch {}
-  const storeNames = new Map<string, string>();
-  try {
-    const stores = (await prisma.store.findMany({ select: { id: true, slug: true, name: true } })) as any[];
-    for (const s of stores) {
-      if (s.id) storeNames.set(String(s.id).toLowerCase(), s.name);
-      if (s.slug) storeNames.set(String(s.slug).toLowerCase(), s.name);
-    }
-  } catch {}
+  const storeNames = new Map<string, string>(mergedStores.storeNames);
   const blockedByKey = new Map<string, { blocked: boolean; updatedAt: string }>();
   try {
     const { getUserBlockOverride } = await import('./user-block-service');
@@ -3028,19 +3054,27 @@ export async function getAdminOverview() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [kycs, tickets, warranties, orders] = await Promise.all([
+  const [kycs, tickets, warranties, orders, mergedStores, cloudLeads] = await Promise.all([
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
-    safe(() => listAllSupportTickets(), [] as SupportConversation[]),
-    safe(() => listAllWarranties(), [] as WarrantyRecord[]),
+    safe(() => loadMergedSupportTickets(), [] as SupportConversation[]),
+    safe(() => loadMergedWarranties(), [] as WarrantyRecord[]),
     safe(() => ordersService.list(), [] as any[]),
+    safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
+    safe(() => fetchSupabaseDomainStates<any>('leads'), [] as any[]),
   ]);
-  let registeredStoreIds: string[] = [];
+  let registeredStoreIds: string[] = [...mergedStores.registeredStoreIds];
   try {
     const { getStoreRankings } = await import('./store-ranking-service');
     const r = await getStoreRankings();
-    registeredStoreIds = (r.rankings || []).flatMap((s: any) => [s.id, s.slug]).filter(Boolean);
+    registeredStoreIds = Array.from(
+      new Set([
+        ...registeredStoreIds,
+        ...(r.rankings || []).flatMap((s: any) => [s.id, s.slug]).filter(Boolean),
+      ])
+    );
   } catch { /* union with KYC ids still yields a truthful total */ }
   let leads = { total: 0, hot: 0, converted: 0, newCount: 0, pipelineValueInr: 0, byChannel: {} as Record<string, number> };
+  const countedLeadStoreAliases = new Set<string>();
   try {
     const { listAllLeadOverviews, getLeadGenerationHub } = await import('./lead-generation-service');
     const overviews = listAllLeadOverviews();
@@ -3050,6 +3084,7 @@ export async function getAdminOverview() {
       pipelineValueInr: acc.pipelineValueInr + (s.pipelineValueInr || 0), byChannel: acc.byChannel,
     }), leads);
     await Promise.all(overviews.map(async (s: any) => {
+      for (const a of getTenantStoreAliases(String(s.storeId || ''))) countedLeadStoreAliases.add(a.toLowerCase());
       try {
         const hub: any = await getLeadGenerationHub(s.storeId);
         for (const l of hub?.state?.leads || hub?.leads || []) {
@@ -3059,6 +3094,22 @@ export async function getAdminOverview() {
       } catch {}
     }));
   } catch {}
+  for (const cs of cloudLeads) {
+    const aliases = getTenantStoreAliases(String(cs.storeId || '')).map((a) => a.toLowerCase());
+    if (aliases.some((a) => countedLeadStoreAliases.has(a))) continue;
+    for (const a of aliases) countedLeadStoreAliases.add(a);
+    const leadsList = Array.isArray(cs.leads) ? cs.leads : [];
+    const sum = cs.summary || {};
+    leads.total += Number(sum.totalLeads ?? leadsList.length ?? 0);
+    leads.hot += Number(sum.hotLeadsCount ?? 0);
+    leads.converted += Number(sum.convertedCount ?? 0);
+    leads.newCount += Number(sum.newCount ?? 0);
+    leads.pipelineValueInr += Number(sum.pipelineValueInr ?? 0);
+    for (const l of leadsList) {
+      const ch = String(l.source || l.channel || 'OTHER').toUpperCase();
+      leads.byChannel[ch] = (leads.byChannel[ch] || 0) + 1;
+    }
+  }
   const data = buildAdminOverview({ kycs, tickets, warranties, orders, registeredStoreIds, leads });
   overviewCache = { at: Date.now(), data };
   return data;

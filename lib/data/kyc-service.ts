@@ -6,6 +6,11 @@ import { settingsService } from './settings';
 import { savePayoutAccount } from './wallet-service';
 import { pushStoreAlertNotification } from './notification-service';
 import { normalizeTenantStoreId } from '../security/tenant';
+import {
+  fetchAllKycAndMembershipsFromSupabase,
+  invalidateSupabaseKycCache,
+  syncKycAndMembershipToSupabase,
+} from '../storage/supabase-settings-sync';
 
 export type KycDocType =
   | 'OWNER_PHOTO'
@@ -487,6 +492,11 @@ export async function getStoreKyc(rawStoreId: string): Promise<StoreKycRecord> {
   return created;
 }
 
+let kycLastMutatedAt = 0;
+export function getKycLastMutatedAt(): number {
+  return kycLastMutatedAt;
+}
+
 function persistRecord(record: StoreKycRecord): StoreKycRecord {
   record.readinessScore = computeKycReadiness(record);
   record.membership.daysRemaining = computeDaysRemaining(record.membership.expiresAt);
@@ -507,10 +517,15 @@ function persistRecord(record: StoreKycRecord): StoreKycRecord {
     record.verificationStatus = 'IN_REVIEW';
   }
   record.updatedAt = new Date().toISOString();
+  kycLastMutatedAt = Date.now();
   const all = readAllKyc();
   all[record.storeId] = record;
   writeAllKyc(all);
   syncKycToBuilderBlueprintSilently(record);
+  invalidateSupabaseKycCache();
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    void syncKycAndMembershipToSupabase(record).catch(() => undefined);
+  }
   return record;
 }
 
@@ -1004,11 +1019,95 @@ export async function adminVerifyBankSettings(
 
 export async function listAllKycRecords(): Promise<StoreKycRecord[]> {
   const all = readAllKyc();
-  const out: StoreKycRecord[] = [];
+  const outByKey = new Map<string, StoreKycRecord>();
+
   for (const id of Object.keys(all)) {
-    out.push(await getStoreKyc(id));
+    const rec = await getStoreKyc(id);
+    outByKey.set(rec.storeId.toLowerCase(), rec);
   }
-  return out.sort((a, b) => (a.readinessScore || 0) - (b.readinessScore || 0));
+
+  // Merge Prisma SellerKycProfile entries when local JSON is absent or partial (cloud/ephemeral FS safety)
+  try {
+    const dbProfiles = await (prisma as any).sellerKycProfile?.findMany?.();
+    if (Array.isArray(dbProfiles)) {
+      for (const row of dbProfiles) {
+        const key = String(row.storeId || '').trim();
+        if (!key || outByKey.has(key.toLowerCase())) continue;
+        const base = buildDefaultRecord(key, row.ownerName || key);
+        try {
+          const parsedBank = JSON.parse(row.bankJson || '{}');
+          if (parsedBank && typeof parsedBank === 'object') base.bank = { ...base.bank, ...parsedBank };
+        } catch {}
+        try {
+          const parsedDocs = JSON.parse(row.documentsJson || '[]');
+          if (Array.isArray(parsedDocs)) base.documents = parsedDocs;
+        } catch {}
+        try {
+          const parsedLocs = JSON.parse(row.locationsJson || '[]');
+          if (Array.isArray(parsedLocs) && parsedLocs.length > 0) base.locations = parsedLocs;
+        } catch {}
+        try {
+          const parsedMem = JSON.parse(row.membershipJson || '{}');
+          if (parsedMem && typeof parsedMem === 'object' && parsedMem.planType) {
+            base.membership = { ...base.membership, ...parsedMem };
+          }
+        } catch {}
+        if (row.verificationStatus) base.verificationStatus = row.verificationStatus as any;
+        base.membership.daysRemaining = computeDaysRemaining(base.membership.expiresAt);
+        base.readinessScore = computeKycReadiness(base);
+        outByKey.set(key.toLowerCase(), base);
+      }
+    }
+  } catch {}
+
+  // Hydrate live Supabase entries (store_settings / stores / premium_memberships)
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    try {
+      const cloudRows = await fetchAllKycAndMembershipsFromSupabase();
+      for (const cloud of cloudRows) {
+        const key = String(cloud.storeId || '').trim();
+        if (!key) continue;
+        const existing = outByKey.get(key.toLowerCase());
+        if (existing) {
+          if (cloud.membership?.planType && !existing.membership?.startedAt) {
+            existing.membership = {
+              ...existing.membership,
+              ...(cloud.membership as any),
+              daysRemaining: computeDaysRemaining(String(cloud.membership.expiresAt || existing.membership.expiresAt)),
+            };
+          }
+          continue;
+        }
+        const hydrated = buildDefaultRecord(
+          key,
+          cloud.storeName || key,
+          String(cloud.owner?.email || '')
+        );
+        if (cloud.verificationStatus) hydrated.verificationStatus = cloud.verificationStatus as any;
+        if (cloud.owner) hydrated.owner = { ...hydrated.owner, ...(cloud.owner as any) };
+        if (cloud.bank) hydrated.bank = { ...hydrated.bank, ...(cloud.bank as any) };
+        if (Array.isArray(cloud.documents) && cloud.documents.length > 0) hydrated.documents = cloud.documents as any;
+        if (Array.isArray(cloud.locations) && cloud.locations.length > 0) hydrated.locations = cloud.locations as any;
+        if (cloud.membership && cloud.membership.planType) {
+          hydrated.membership = {
+            ...hydrated.membership,
+            ...(cloud.membership as any),
+            daysRemaining: computeDaysRemaining(String(cloud.membership.expiresAt || hydrated.membership.expiresAt)),
+          };
+        }
+        hydrated.membership.status =
+          hydrated.membership.daysRemaining <= 0
+            ? 'EXPIRED'
+            : hydrated.membership.daysRemaining <= 30
+              ? 'EXPIRING_SOON'
+              : 'ACTIVE';
+        hydrated.readinessScore = computeKycReadiness(hydrated);
+        outByKey.set(key.toLowerCase(), hydrated);
+      }
+    } catch {}
+  }
+
+  return Array.from(outByKey.values()).sort((a, b) => (a.readinessScore || 0) - (b.readinessScore || 0));
 }
 
 export async function reviewKyc(

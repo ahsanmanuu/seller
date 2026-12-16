@@ -3912,6 +3912,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     if(cid==='ov-kyc'){if(window.openKycRegistry){window.openKycRegistry();}else{window.scrollAdminOverviewSection && window.scrollAdminOverviewSection('admin-section-kyc');}return;}
     if(cid==='ov-bank'){if(window.openBankingRegistry){window.openBankingRegistry();}else{window.scrollAdminOverviewSection && window.scrollAdminOverviewSection('admin-section-kyc');}return;}
     if(cid==='ov-membership'){if(window.openPremiumMembership){window.openPremiumMembership();}else{window.scrollAdminOverviewSection && window.scrollAdminOverviewSection('admin-section-kyc');}return;}
+    if(cid==='ov-apistatus'){if(window.openStoreApiStatus){window.openStoreApiStatus();}else{gotoOps('admin-stores-table-body');}return;}
     window.scrollAdminOverviewSection && window.scrollAdminOverviewSection('admin-section-kyc');
   };
   function render(o){
@@ -6614,6 +6615,11 @@ var pauseState = {};
           tip.innerHTML = '<div style="font-weight:800;margin-bottom:2px;white-space:nowrap">' + esc(pts[idx].date) + '</div>' + rowsHtml;
           var leftPx = (cx / W) * rect.width;
           tip.style.left = Math.max(4, Math.min(rect.width - 138, leftPx + 10)) + 'px';
+          tip.style.top = '8px';
+          tip.style.opacity = '1';
+        }
+      });
+      hitEl.addEventListener('mouseleave', function(){
         var crossEl = wrap.querySelector('#sa-cross');
         if (crossEl) crossEl.setAttribute('opacity', '0');
         ['ok','warn','error'].forEach(function(k){ var cEl = wrap.querySelector('#sa-cross-' + k); if (cEl) cEl.setAttribute('opacity', '0'); });
@@ -6755,9 +6761,12 @@ var pauseState = {};
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('sa-scroll-area')) return;
     if (!state.from) { var t = today(); var f = new Date(t); f.setDate(t.getDate() - 29); state.from = isoDate(f); state.to = isoDate(t); }
     setLoading(true);
-    fetch('/api/admin/store-api-status?from=' + state.from + '&to=' + state.to, { cache: 'no-store' })
-      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
+    var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = ac ? setTimeout(function(){ try { ac.abort(); } catch(e){} }, 15000) : null;
+    fetch('/api/admin/store-api-status?from=' + state.from + '&to=' + state.to, { cache: 'no-store', credentials: 'include', signal: ac ? ac.signal : undefined })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (to) clearTimeout(to);
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -6773,7 +6782,7 @@ var pauseState = {};
         setLoading(false);
         var sig = state.rows.map(function(r){ return r.storeId + ':' + r.overall + ':' + r.connectedCount + ':' + r.errorCount; }).join('|')
           + '#' + state.series.reduce(function(n, p){ return n + p.ok + p.warn + p.error; }, 0);
-        if (sig === state.sig) return;
+        if (sig === state.sig && state.rows.length > 0) return;
         state.sig = sig;
         renderChart(state.series);
         var scA = $('sa-scroll-area'); var scAT = scA ? scA.scrollTop : 0;
@@ -6781,14 +6790,16 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (to) clearTimeout(to);
         setLoading(false);
+        renderChart(state.series || []);
         var er = $('sa-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
         var tw = $('sa-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
   function loadApiCard(){
     var t = today(); var f = new Date(t); f.setDate(t.getDate() - 29);
-    fetch('/api/admin/store-api-status?from=' + isoDate(f) + '&to=' + isoDate(t), { cache: 'no-store' })
+    fetch('/api/admin/store-api-status?from=' + isoDate(f) + '&to=' + isoDate(t), { cache: 'no-store', credentials: 'include' })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (!d || !d.success) return;
@@ -9135,14 +9146,18 @@ var pauseState = {};
   function loadPremium(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('pm-scroll-area')) return;
     setLoading(true);
-    fetch('/api/admin/premium-membership', { cache: 'no-store' })
-      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
+    var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = ac ? setTimeout(function(){ try { ac.abort(); } catch(e){} }, 15000) : null;
+    var url = '/api/admin/premium-membership' + (silent ? '' : '?fresh=1');
+    fetch(url, { cache: 'no-store', credentials: 'include', signal: ac ? ac.signal : undefined })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok && d && d.success, status: r.status, data: d }; }); })
       .then(function(res){
-        if (!res.ok) throw new Error('load failed');
+        if (to) clearTimeout(to);
+        if (!res.ok) throw new Error((res.data && res.data.error) || 'load failed (' + res.status + ')');
         var d = res.data;
         var s = d.stats || {};
         state.stats = s;
-        state.rows = d.rows || [];
+        state.rows = Array.isArray(d.rows) ? d.rows : [];
         $('pm-stat-ok').textContent = inr.format(s.ok || 0);
         $('pm-stat-pending').textContent = inr.format(s.pending || 0);
         $('pm-stat-fail').textContent = inr.format(s.fail || 0);
@@ -9150,7 +9165,7 @@ var pauseState = {};
         $('pm-updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN');
         setLoading(false);
         var sig = state.rows.map(function(r){ return r.storeId + ':' + r.payment.status + ':' + r.daysRemaining + ':' + r.timesTaken; }).join('|');
-        if (sig === state.sig) return;
+        if (sig === state.sig && state.rows.length > 0) return;
         state.sig = sig;
         populatePlans(s.byPlan || {});
         renderChart(s);
@@ -9159,9 +9174,16 @@ var pauseState = {};
         updateSelCount();
         if (scA) scA.scrollTop = scAT;
       })
-      .catch(function(){
+      .catch(function(err){
+        if (to) clearTimeout(to);
         setLoading(false);
-        var er = $('pm-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
+        renderChart(state.stats || { byPlan: {} });
+        var er = $('pm-error');
+        if (er) {
+          var span = er.querySelector('span');
+          if (span) span.textContent = (err && err.name === 'AbortError') ? 'Premium membership request timed out. Please retry.' : 'Could not load premium memberships.';
+          er.classList.remove('hidden'); er.classList.add('flex');
+        }
         var tw = $('pm-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
@@ -11485,8 +11507,8 @@ var pauseState = {};
     var real=[];
     el.childNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('adm-zone-loader'))return;real.push(n);});
     var txt=real.map(function(n){return n.textContent||'';}).join('');
-    var hasChart=!!el.querySelector('svg,canvas,.tx-bar,.rk-line,.esc-line,.rk-bar');
-    var loading=!hasChart&&(!real.length||/Loading|Syncing/.test(txt));
+    var hasChart=!!el.querySelector('svg,canvas,.tx-bar,.rk-line,.esc-line,.rk-bar,.ts-bar-fill');
+    var loading=!hasChart&&(!real.length||/^(Loading|Syncing)/.test(txt.trim()));
     if(loading)mount(el,key,false); else unmount(el);
   }
   window.__admChartLoader=function(el,key,hold){if(el)mount(el,key||'overview',hold);};
@@ -11557,32 +11579,66 @@ var pauseState = {};
       },400);
     });
   });
-  // 4) Popup dynamic tables: zone loader while skeleton visible / tbody empty; hide when rows land
+  // 4) Popup dynamic tables: zone loader ONLY while actively loading (skeleton visible or aria-busy="true"); terminate immediately on rows, empty state, error state, or timeout.
   var MODALS=[
     ['gmv','overview'],['so','stores'],['ts','ranking'],['ld','inbound'],['al','operations'],['sa','operations'],
     ['rs','stores'],['kr','kyc'],['bk','kyc'],['cp','operations'],['pm','escrow'],['lc','operations'],['wr','operations'],['tu','overview'],['tx','escrow']
   ];
+  var modalLoadStartedAt={};
   function syncModal(prefix,key){
     var wrap=document.getElementById(prefix+'-table-wrap');
     var skel=document.getElementById(prefix+'-skeleton');
     var tbody=document.getElementById(prefix+'-tbody');
+    var errEl=document.getElementById(prefix+'-error');
+    var emptyEl=document.getElementById(prefix+'-empty');
     if(!wrap||!window.__admChartLoader)return;
     var modal=wrap.closest('[role="dialog"]');
-    if(modal&&modal.classList.contains('hidden')){window.__admHideChartLoader(wrap);return;}
-    var skelShown=skel&&!skel.classList.contains('hidden');
-    var empty=tbody&&!tbody.children.length;
-    if(skelShown||empty)window.__admChartLoader(wrap,key,true);
-    else window.__admHideChartLoader(wrap);
+    if(modal&&modal.classList.contains('hidden')){delete modalLoadStartedAt[prefix];window.__admHideChartLoader(wrap);return;}
+    var busyAttr=modal&&modal.getAttribute('aria-busy');
+    var errShown=!!(errEl&&!errEl.classList.contains('hidden'));
+    var emptyMsgShown=!!(emptyEl&&!emptyEl.classList.contains('hidden'));
+    var skelShown=!!(skel&&!skel.classList.contains('hidden'));
+    var hasRows=!!(tbody&&tbody.children.length>0);
+    if(hasRows||errShown||emptyMsgShown||busyAttr==='false'){
+      delete modalLoadStartedAt[prefix];
+      window.__admHideChartLoader(wrap);
+      return;
+    }
+    var activelyLoading=(busyAttr==='true')||skelShown;
+    if(activelyLoading){
+      if(!modalLoadStartedAt[prefix])modalLoadStartedAt[prefix]=Date.now();
+      if(Date.now()-modalLoadStartedAt[prefix]>15000){
+        if(skel)skel.classList.add('hidden');
+        if(modal)modal.setAttribute('aria-busy','false');
+        if(wrap.classList.contains('hidden')&&!errShown)wrap.classList.remove('hidden');
+        if(emptyEl&&!hasRows)emptyEl.classList.remove('hidden');
+        window.__admHideChartLoader(wrap);
+        return;
+      }
+      window.__admChartLoader(wrap,key,true);
+    }else{
+      delete modalLoadStartedAt[prefix];
+      window.__admHideChartLoader(wrap);
+    }
   }
   function watchModals(){
     MODALS.forEach(function(pair){
-      var tbody=document.getElementById(pair[0]+'-tbody');
-      var skel=document.getElementById(pair[0]+'-skeleton');
-      if(tbody&&window.MutationObserver)new MutationObserver(function(){syncModal(pair[0],pair[1]);}).observe(tbody,{childList:true});
-      if(skel&&window.MutationObserver)new MutationObserver(function(){syncModal(pair[0],pair[1]);}).observe(skel,{attributes:true,attributeFilter:['class']});
-      syncModal(pair[0],pair[1]);
+      var prefix=pair[0],key=pair[1];
+      var tbody=document.getElementById(prefix+'-tbody');
+      var skel=document.getElementById(prefix+'-skeleton');
+      var wrap=document.getElementById(prefix+'-table-wrap');
+      var errEl=document.getElementById(prefix+'-error');
+      var emptyEl=document.getElementById(prefix+'-empty');
+      var modal=wrap?wrap.closest('[role="dialog"]'):null;
+      var trigger=function(){syncModal(prefix,key);};
+      if(tbody&&window.MutationObserver)new MutationObserver(trigger).observe(tbody,{childList:true});
+      [skel,wrap,errEl,emptyEl].forEach(function(el){
+        if(el&&window.MutationObserver)new MutationObserver(trigger).observe(el,{attributes:true,attributeFilter:['class']});
+      });
+      if(modal&&window.MutationObserver)new MutationObserver(trigger).observe(modal,{attributes:true,attributeFilter:['class','aria-busy']});
+      syncModal(prefix,key);
     });
-    setInterval(function(){MODALS.forEach(function(pair){syncModal(pair[0],pair[1]);});},2000);
+    setInterval(function(){MODALS.forEach(function(pair){syncModal(pair[0],pair[1]);});},1200);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchModals);
   else watchModals();

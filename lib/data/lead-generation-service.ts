@@ -459,7 +459,22 @@ export function writeLeadSettingsToPublishedDir(storeId: string, outputDir: stri
 async function syncLeadsToSupabaseSilently(state: StoreLeadGenState): Promise<void> {
   try {
     const { syncStoreDomainSettingToSupabase } = await import('../storage/supabase-settings-sync');
-    await syncStoreDomainSettingToSupabase(state.storeId, 'leads', state.config);
+    const summary = {
+      totalLeads: state.leads?.length || 0,
+      hotLeadsCount: (state.leads || []).filter((l) => l.potentialScore >= (state.config?.highPotentialThreshold || 75)).length,
+      convertedCount: (state.leads || []).filter((l) => l.status === 'CONVERTED').length,
+      newCount: (state.leads || []).filter((l) => l.status === 'NEW').length,
+      pipelineValueInr: (state.leads || []).filter((l) => l.status !== 'LOST').reduce((n, l) => n + (l.estimatedValueInr || 0), 0),
+    };
+    await syncStoreDomainSettingToSupabase(state.storeId, 'leads', {
+      storeId: state.storeId,
+      updatedAt: state.updatedAt,
+      config: state.config,
+      summary,
+      leads: (state.leads || []).slice(0, 200),
+      competitors: state.competitors || [],
+      syncedPublishedSlugs: state.syncedPublishedSlugs || [],
+    });
   } catch {}
 }
 
