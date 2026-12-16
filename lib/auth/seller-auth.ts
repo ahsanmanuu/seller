@@ -11,6 +11,7 @@ import { sanitizeStoreId } from '../security/sanitize';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { sanitizeCollectionPropsForStore } from '../security/tenant-placeholders';
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
@@ -677,7 +678,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   const acceptedAt = String(body.agreementAcceptedAt || new Date().toISOString());
   const { hash, salt } = hashSellerPassword(pwd);
   const localStoreUrl = `/preview/index.html?store=${encodeURIComponent(slug)}`;
-  const publishedUrl = `http://localhost:4100/${slug}`;
+  const publishedUrl = resolvePublishedStoreUrl(slug);
 
   // 1. Prisma Store
   try {
@@ -1282,7 +1283,7 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
   }
 
   const localStoreUrl = `/preview/index.html?store=${encodeURIComponent(finalSlug)}`;
-  const publishedUrl = `http://localhost:4100/${finalSlug}`;
+  const publishedUrl = resolvePublishedStoreUrl(finalSlug);
 
   const latestStore = await prisma.store.findFirst({ where: { id: targetStoreId } }).catch(() => null);
   const effectiveCategory = catMeta || (latestStore?.category ? getCategoryMeta(latestStore.category) : undefined);

@@ -6,8 +6,9 @@ import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
 import { settingsService } from '@/lib/data/settings';
-import { listStoreMedia } from '@/lib/storage/supabase-storage';
+import { listStoreMedia, fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,14 +91,19 @@ export async function GET(request: NextRequest) {
   }
 
   const baseDir = path.resolve(process.cwd(), 'published');
-  const isPublished = fs.existsSync(path.join(baseDir, storeSlug, 'index.html'));
+  const hasLocalPublish = fs.existsSync(path.join(baseDir, storeSlug, 'index.html'));
+  const hasCloudPublish =
+    !hasLocalPublish && !process.env.VITEST
+      ? Boolean(await fetchPublishedArtifactFromCloud(storeSlug, 'index.html').catch(() => null))
+      : false;
+  const isPublished = hasLocalPublish || hasCloudPublish;
 
   const localStoreUrl = isPublished
     ? `/published/${storeSlug}/index.html`
     : `/preview/index.html?store=${encodeURIComponent(storeSlug)}`;
 
   const publishedUrl = isPublished
-    ? `http://localhost:4100/${storeSlug}`
+    ? resolvePublishedStoreUrl(storeSlug, { request })
     : `/published/${storeSlug}/index.html`;
 
   const builderUrl = `/builder?store=${encodeURIComponent(storeSlug)}`;

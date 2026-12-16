@@ -4,6 +4,7 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 export async function POST(request: NextRequest) {
   try {
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest) {
     const result = await publishStorefront({
       blueprint,
       storeId: canonicalSlug,
+      request,
     });
 
     if (!result.success) {
@@ -107,7 +109,7 @@ export async function POST(request: NextRequest) {
         storeId: finalSlug,
         storeSlug: finalSlug,
         storeName: result.storeName,
-        url: result.url || `http://localhost:4100/${finalSlug}`,
+        url: result.url || resolvePublishedStoreUrl(finalSlug, { request }),
         localStoreUrl: `/published/${finalSlug}/index.html`,
         port: result.port,
         pagesGenerated: result.pagesGenerated,

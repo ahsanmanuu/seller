@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip';
 import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 import {
   FREE_NOTIFICATION_PROVIDERS,
   FreeNotificationProviderInfo,
@@ -698,7 +699,7 @@ export async function sendTestOfferDispatch(
     bonus_points: String(state.defaultBonusPoints || 50),
     expires_at: 'Tonight 11:59 PM',
     store_name: storeName,
-    checkout_url: `http://localhost:4100/${storeId}/shop.html?promo=FESTIVE15`,
+    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'shop.html?promo=FESTIVE15' }),
   };
 
   if (params.channel === 'email') {

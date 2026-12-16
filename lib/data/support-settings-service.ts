@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip';
 import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 import {
   ApiMcpOverrideConfig,
   FREE_NOTIFICATION_PROVIDERS,
@@ -736,9 +737,9 @@ export async function sendTestSupportDispatch(
     courier_name: 'Delhivery Express',
     awb_number: 'DLV99284120IN',
     store_name: storeName,
-    tracking_url: `http://localhost:4100/${storeId}/track.html?order=ORD-88412`,
-    support_url: `http://localhost:4100/${storeId}/contact.html`,
-    csat_url: `http://localhost:4100/${storeId}/contact.html?rate=TKT-4092`,
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
+    support_url: resolvePublishedStoreUrl(storeId, { page: 'contact.html' }),
+    csat_url: resolvePublishedStoreUrl(storeId, { page: 'contact.html?rate=TKT-4092' }),
   };
 
   if (params.channel === 'email') {

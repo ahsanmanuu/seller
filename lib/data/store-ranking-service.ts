@@ -7,6 +7,7 @@ import { settingsService, StoreSettingsData } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { getStoreStatusOverride } from './store-status-service';
 import { fetchSupabaseStoresAndSettings } from '../storage/supabase-settings-sync';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 
 export interface StoreRankingMetrics {
   monthlyRevenueInr: number;
@@ -319,9 +320,8 @@ function formatSlugAsStoreName(slug: string): string {
 }
 
 function resolveStorefrontUrl(slug: string, isPublished: boolean): string {
-  if (!isPublished) return `http://localhost:3000/builder?store=${encodeURIComponent(slug)}`;
-  const publishedBase = process.env.NEXT_PUBLIC_PUBLISHED_BASE_URL || 'http://localhost:4100';
-  return `${publishedBase.replace(/\/$/, '')}/${encodeURIComponent(slug)}/`;
+  if (!isPublished) return `/builder?store=${encodeURIComponent(slug)}`;
+  return resolvePublishedStoreUrl(slug);
 }
 
 export async function getStoreRankings(options?: {

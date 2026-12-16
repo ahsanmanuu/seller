@@ -5,6 +5,7 @@ import { normalizeStoreBlueprint } from '@/lib/schemas/blueprint-normalizer';
 import { settingsService } from '@/lib/data/settings';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { isLegacyArtisanStore } from '@/lib/branding/store-branding';
+import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -358,7 +359,7 @@ export async function POST(request: NextRequest) {
       owner_email: email || 'merchant@sellerhub.in',
       isPublished: false,
       localStoreUrl: `/preview/index.html?store=${encodeURIComponent(cleanSlug)}`,
-      publishedUrl: `http://localhost:4100/${cleanSlug}`,
+      publishedUrl: resolvePublishedStoreUrl(cleanSlug, { request }),
       onboardingCompleted: true,
       createdAt: new Date().toISOString(),
     };

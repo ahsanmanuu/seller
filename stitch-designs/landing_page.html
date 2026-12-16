@@ -2695,7 +2695,7 @@
                   </button>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">localhost:4100/</span>
+                  <span id="reg-url-prefix" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">store/</span>
                   <input id="reg-store-slug" type="text" placeholder="my-store" oninput="window.handleRegSlugManualInput(this.value)" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-300 focus:outline-none focus:border-indigo-500">
                   <button type="button" onclick="window.copyRegStoreUrl()" class="px-2 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">Copy</button>
                 </div>
@@ -4420,7 +4420,8 @@
 
       window.copyRegStoreUrl = function () {
         const slug = document.getElementById("reg-store-slug")?.value.trim() || window.deriveRegSlug(document.getElementById("reg-store-name")?.value || "");
-        const url = `http://localhost:4100/${slug || "my-store"}`;
+        const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+        const url = isLocal ? `http://localhost:4100/${slug || "my-store"}` : `${window.location.origin}/published/${slug || "my-store"}/index.html`;
         navigator.clipboard?.writeText(url);
         window.sellerShowToast("Copied Storefront URL: " + url, "content_copy");
       };

@@ -5,6 +5,7 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { getTenantStoreAliases } from '@/lib/security/tenant';
+import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,10 +27,12 @@ export async function GET(
 
   const baseDir = path.resolve(process.cwd(), 'published');
 
-  // 1. Check direct folder or tenant aliases (e.g. store_artisan_01 <-> artisancrafts) strictly for THIS store
+  // 1. Check direct folder or cloud artifact or tenant aliases strictly for THIS store
   for (const candidate of Array.from(new Set([safeSlug, ...getTenantStoreAliases(safeSlug)]))) {
     const publishedStoreDir = path.join(baseDir, candidate);
-    if (fs.existsSync(path.join(publishedStoreDir, 'index.html'))) {
+    const hasLocal = fs.existsSync(path.join(publishedStoreDir, 'index.html'));
+    const hasCloud = !hasLocal ? Boolean(await fetchPublishedArtifactFromCloud(candidate, 'index.html').catch(() => null)) : false;
+    if (hasLocal || hasCloud) {
       const targetUrl = new URL(`/published/${candidate}/index.html`, request.url);
       request.nextUrl.searchParams.forEach((val, key) => {
         targetUrl.searchParams.set(key, val);

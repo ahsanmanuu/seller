@@ -17,6 +17,7 @@ import { useBuilderStore } from '@/stores/builder-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { usePlatformTheme } from '@/components/theme/PlatformThemeProvider';
 import { isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { normalizePublishedStoreHref } from '@/lib/branding/store-url';
 import { useSupabaseRealtimeSync } from '@/hooks/useSupabaseRealtimeSync';
 import { THEME_PRESETS_CATALOG, buildModeSwitchedColors } from '@/lib/theme/presets';
 import { findProStudioTheme } from '@/lib/theme/studio-themes';
@@ -270,7 +271,7 @@ export const EditorShell: React.FC = () => {
             themeId: curState.blueprint.theme?.preset || storeObj?.themeId,
             primaryColor: curState.blueprint.theme?.colors?.primary || storeObj?.primaryColor,
             localStoreUrl: storeObj?.localStoreUrl || `/published/${finalCanonicalSlug}/index.html`,
-            publishedUrl: storeObj?.publishedUrl || `http://localhost:4100/${finalCanonicalSlug}`,
+            publishedUrl: normalizePublishedStoreHref(storeObj?.publishedUrl, finalCanonicalSlug),
           };
           localStorage.setItem('sellerhub_active_store_id', nextStoreObj.id);
           localStorage.setItem('sellerhub_current_store', JSON.stringify(nextStoreObj));

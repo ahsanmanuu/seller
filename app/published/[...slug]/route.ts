@@ -39,6 +39,16 @@ export async function GET(
     const baseDir = path.resolve(process.cwd(), 'published');
     let targetRelative = path.join(...slugParts);
 
+    // Redirect bare `/published/<slug>` (no trailing file) to `/published/<slug>/index.html`
+    // so relative CSS/JS/asset URLs and HTML MIME types resolve identically on local disk and Render cloud storage.
+    if (slugParts.length === 1 && !path.extname(slugParts[0])) {
+      const targetUrl = new URL(`/published/${slugParts[0]}/index.html`, request.url);
+      request.nextUrl.searchParams.forEach((val, key) => {
+        targetUrl.searchParams.set(key, val);
+      });
+      return NextResponse.redirect(targetUrl, 307);
+    }
+
     // If the path points to a directory (e.g. /published/artisancrafts), append index.html
     const candidatePath = path.join(baseDir, targetRelative);
     let resolvedFilePath = candidatePath;
@@ -51,7 +61,8 @@ export async function GET(
     // Path Traversal Security Protection
     validatePathSafety(baseDir, resolvedFilePath);
 
-    const ext = path.extname(resolvedFilePath).toLowerCase();
+    const relInsideStore = slugParts.slice(1).join('/') || 'index.html';
+    const ext = (path.extname(resolvedFilePath) || path.extname(relInsideStore) || '.html').toLowerCase();
     const contentType = MIME_MAP[ext] || 'application/octet-stream';
     let fileBuffer: Buffer | null = null;
 
@@ -59,7 +70,6 @@ export async function GET(
       fileBuffer = fs.readFileSync(resolvedFilePath);
     } else if (slugParts.length >= 1) {
       const storeSlug = slugParts[0];
-      const relInsideStore = slugParts.slice(1).join('/') || 'index.html';
       fileBuffer = await fetchPublishedArtifactFromCloud(storeSlug, relInsideStore);
     }
 

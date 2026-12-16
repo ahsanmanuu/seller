@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip';
 import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 import { inventoryService } from './inventory';
 import {
   ApiMcpOverrideConfig,
@@ -789,8 +790,8 @@ export async function sendTestInventoryDispatch(
     low_stock_count: '2',
     out_of_stock_count: '1',
     store_name: storeName,
-    catalog_url: `http://localhost:3000/seller/catalog`,
-    product_url: `http://localhost:4100/${storeId}/shop.html`,
+    catalog_url: `/seller/catalog`,
+    product_url: resolvePublishedStoreUrl(storeId, { page: 'shop.html' }),
   };
 
   if (params.channel === 'email') {

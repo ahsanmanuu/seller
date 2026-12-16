@@ -7,6 +7,7 @@ import { useBuilderStore } from '@/stores/builder-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { usePlatformTheme } from '@/components/theme/PlatformThemeProvider';
 import { isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { normalizePublishedStoreHref, resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 import { THEME_PRESETS_CATALOG, buildModeSwitchedColors } from '@/lib/theme/presets';
 
 interface TopToolbarProps {
@@ -310,7 +311,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
       const json = await res.json();
       if (json.success && json.data) {
         const resolvedSlug = normalizeTenantStoreId(json.data.storeSlug || json.data.storeId || targetStoreId, targetStoreId);
-        const liveUrl = json.data.url || `http://localhost:4100/${resolvedSlug}`;
+        const liveUrl = normalizePublishedStoreHref(json.data.url || resolvePublishedStoreUrl(resolvedSlug), resolvedSlug);
         const localUrl = json.data.localStoreUrl || `/published/${resolvedSlug}/index.html`;
         setHasSaved(true);
         setPublishedUrl(liveUrl);
@@ -752,11 +753,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               </Link>
 
               <a
-                href={
-                  publishedUrl && publishedUrl.endsWith(`/${canonicalSlug}`)
-                    ? publishedUrl
-                    : `http://localhost:4100/${canonicalSlug}`
-                }
+                href={normalizePublishedStoreHref(publishedUrl, canonicalSlug)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMoreMenuOpen(false)}
@@ -771,12 +768,16 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                       <span>Live Published Storefront</span>
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Production static build serving customers on Port 4100
+                      {typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+                        ? 'Production static storefront hosted on current domain'
+                        : 'Production static build serving customers on Port 4100'}
                     </div>
                   </div>
                 </div>
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
-                  Port 4100 ⚡
+                  {typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+                    ? 'Live ⚡'
+                    : 'Port 4100 ⚡'}
                 </span>
               </a>
             </div>

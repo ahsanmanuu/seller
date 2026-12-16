@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip';
 import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 
 export type NotificationEmailFormat = 'HTML_BRANDED' | 'PLAIN_TEXT' | 'INVOICE_CARD';
 export type NotificationWhatsAppFormat = 'TEXT' | 'INTERACTIVE_BUTTONS' | 'MEDIA_HEADER';
@@ -979,8 +980,8 @@ export async function sendTestNotification(
     order_total: '₹2,499',
     store_name: storeName,
     items_summary: 'Handcrafted Brass Diya Set (x2)',
-    tracking_url: `http://localhost:4100/${storeId}/track.html?order=ORD-88412`,
-    checkout_url: `http://localhost:4100/${storeId}/checkout.html`,
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
+    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'checkout.html' }),
     courier_name: 'Delhivery Express',
     awb_number: 'DLV99284120IN',
     coupon_code: 'WELCOME15',

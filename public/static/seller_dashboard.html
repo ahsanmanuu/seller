@@ -5932,9 +5932,28 @@
     window.handleOnboardStoreNameInput(document.getElementById('onboard-store-name')?.value || '');
   };
 
+  window.resolveStoreLiveHref = function(rawUrl, slug, page) {
+    const cleanSlug = String(slug || window.currentStoreSlug || 'artisancrafts').trim() || 'artisancrafts';
+    const cleanPage = page ? String(page).replace(/^\/+/, '') : 'index.html';
+    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const defaultUrl = isLocal
+      ? `http://localhost:4100/${cleanSlug}${cleanPage !== 'index.html' ? '/' + cleanPage : ''}`
+      : `${window.location.origin}/published/${cleanSlug}/${cleanPage}`;
+    const raw = String(rawUrl || '').trim();
+    if (!raw) return defaultUrl;
+    const m = raw.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\/([^?#\s]+)(.*)$/i);
+    if (m && !isLocal) {
+      const parts = m[1].split('/').filter(Boolean);
+      const sSlug = parts[0] || cleanSlug;
+      const sPage = parts.slice(1).join('/') || cleanPage;
+      return `${window.location.origin}/published/${sSlug}/${sPage}${m[2] || ''}`;
+    }
+    return raw;
+  };
+
   window.copyOnboardStoreUrl = function() {
     const slug = document.getElementById('onboard-store-slug')?.value.trim() || window.deriveOnboardSlug(document.getElementById('onboard-store-name')?.value || '');
-    const url = `http://localhost:4100/${slug}`;
+    const url = window.resolveStoreLiveHref(null, slug);
     navigator.clipboard?.writeText(url);
     if (window.sellerShowToast) window.sellerShowToast('Store URL copied: ' + url, 'content_copy');
   };
@@ -6329,7 +6348,7 @@
     const derived = window.deriveOnboardSlug(nameVal);
     const slug = (rawSlugInput || derived).replace(/^-|-$/g, '') || derived;
     const previewUrl = `${window.location.origin}/preview/index.html?store=${encodeURIComponent(slug)}`;
-    const liveUrl = `http://localhost:4100/${slug}`;
+    const liveUrl = window.resolveStoreLiveHref(null, slug);
 
     const urlDisplay = document.getElementById('onboard-local-url-display');
     const finalUrl = document.getElementById('onboard-final-store-url');
@@ -6573,7 +6592,7 @@
         themeId: activeThemeId,
         onboardingCompleted: true,
         localStoreUrl: `/preview/index.html?store=${encodeURIComponent(slugVal)}`,
-        publishedUrl: `http://localhost:4100/${slugVal}`,
+        publishedUrl: window.resolveStoreLiveHref(null, slugVal),
       };
 
       // Update local storage and DOM cleanly
@@ -6662,7 +6681,7 @@
         if (document.getElementById('config-store-color')) document.getElementById('config-store-color').value = store.themeConfig?.primaryColor || '#10b981';
         if (document.getElementById('config-store-about')) document.getElementById('config-store-about').value = store.preferences?.aboutText || '';
         const link = document.getElementById('config-store-link');
-        const localUrl = store.localStoreUrl || `http://localhost:3000/store/${store.slug}`;
+        const localUrl = window.resolveStoreLiveHref(store.localStoreUrl || store.publishedUrl, store.slug);
         if (link) {
           link.href = localUrl;
           link.innerText = localUrl;
@@ -6826,7 +6845,7 @@
         const membershipStore = document.getElementById('membership-store-id');
         if (membershipStore) membershipStore.textContent = store.id;
 
-        const liveStoreUrl = store.publishedUrl || store.localStoreUrl || `/published/${store.slug}/index.html`;
+        const liveStoreUrl = window.resolveStoreLiveHref(store.publishedUrl || store.localStoreUrl, store.slug);
 
         const headerVisit = document.getElementById('header-visit-store-btn');
         if (headerVisit) {
@@ -6867,7 +6886,7 @@
       }
 
       if (isFresh && store) {
-        applyFreshStoreZeroState(store, data ? (data.publishedUrl || data.localStoreUrl) : `/store/${store.slug}`);
+        applyFreshStoreZeroState(store, window.resolveStoreLiveHref(data ? (data.publishedUrl || data.localStoreUrl) : null, store.slug));
       }
     } catch(err) {
       console.warn('[initializeActiveStoreContext] Notice:', err);

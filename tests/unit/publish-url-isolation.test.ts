@@ -5,6 +5,8 @@ import path from 'path';
 import { POST as publishRoutePost } from '@/app/api/store/publish/route';
 import { GET as storeRootGet } from '@/app/store/route';
 import { GET as storeSlugGet } from '@/app/store/[slug]/route';
+import { GET as publishedGet } from '@/app/published/[...slug]/route';
+import { normalizePublishedStoreHref, resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 import { GET as sellerContextGet } from '@/app/api/seller/context/route';
 import { sampleStoreBlueprint } from '@/lib/data/sample-blueprint';
 import { signSellerToken, SELLER_SESSION_COOKIE } from '@/lib/auth/seller-auth';
@@ -134,5 +136,40 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(commerceSrc).toContain("typeof LiveCartSummary === 'function'");
     expect(commerceSrc).toContain("typeof LiveCheckoutSummary === 'function'");
     expect(commerceSrc).toContain("typeof LiveUserAccountPortal === 'function'");
+  });
+
+  it('6. resolves non-localhost Render origins to /published/<slug>/index.html instead of localhost:4100', async () => {
+    const renderReq = new NextRequest('https://seller-j37x.onrender.com/api/store/publish', {
+      headers: {
+        host: 'seller-j37x.onrender.com',
+        'x-forwarded-proto': 'https',
+        'x-forwarded-host': 'seller-j37x.onrender.com',
+      },
+    });
+    expect(resolvePublishedStoreUrl('artisancrafts', { request: renderReq })).toBe(
+      'https://seller-j37x.onrender.com/published/artisancrafts/index.html'
+    );
+    expect(
+      normalizePublishedStoreHref('http://localhost:4100/artisancrafts', 'artisancrafts')
+    ).toBe('http://localhost:4100/artisancrafts');
+
+    const origRender = process.env.RENDER;
+    process.env.RENDER = 'true';
+    try {
+      expect(
+        normalizePublishedStoreHref('http://localhost:4100/artisancrafts', 'artisancrafts')
+      ).toBe('/published/artisancrafts/index.html');
+    } finally {
+      if (origRender === undefined) delete process.env.RENDER;
+      else process.env.RENDER = origRender;
+    }
+
+    // Bare /published/artisancrafts must redirect to /published/artisancrafts/index.html
+    const bareReq = new NextRequest('https://seller-j37x.onrender.com/published/artisancrafts');
+    const bareRes = await publishedGet(bareReq, { params: { slug: ['artisancrafts'] } });
+    expect(bareRes.status).toBe(307);
+    expect(bareRes.headers.get('location')).toBe(
+      'https://seller-j37x.onrender.com/published/artisancrafts/index.html'
+    );
   });
 });

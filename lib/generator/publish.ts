@@ -26,6 +26,7 @@ import { writeLeadSettingsToPublishedDir } from '../data/lead-generation-service
 import { writeLogisticsConfigToPublishedDir } from '../data/logistics-aggregators-service';
 import { writeSecuritySettingsToPublishedDir } from '../data/security-settings-service';
 import { writeKycToPublishedDir } from '../data/kyc-service';
+import { resolvePublishedStoreUrl } from '../branding/store-url';
 
 export interface PublishResult {
   success: boolean;
@@ -46,6 +47,7 @@ export async function publishStorefront(params: {
   blueprint: StoreBlueprint;
   storeId?: string;
   customPort?: number;
+  request?: { headers?: { get(name: string): string | null }; url?: string } | null;
 }): Promise<PublishResult> {
   const blueprint = normalizeStoreBlueprint(params.blueprint);
 
@@ -153,7 +155,7 @@ export async function publishStorefront(params: {
     } catch { }
 
     // 8. Record deployment in Prisma or fallback
-    const localUrl = `http://localhost:${port}/${storeId}`;
+    const localUrl = resolvePublishedStoreUrl(storeId, { request: params.request, port });
 
     try {
       // Find or create parent store

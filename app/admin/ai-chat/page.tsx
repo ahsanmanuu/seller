@@ -209,7 +209,7 @@ export default function AdminAiChatPage() {
             📬 Inquiries Hub
           </Link>
           <a
-            href="http://localhost:4100/artisancrafts/"
+            href="/published/artisancrafts/index.html"
             target="_blank"
             rel="noreferrer"
             className="text-xs px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 font-medium transition-colors"
