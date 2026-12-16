@@ -227,7 +227,7 @@ export const bootstrapElementDefinition: ComponentDefinition = {
             try { cleanupFn(); } catch { }
           }
         };
-      }, [node.id, htmlMarkup, customJs, interactive]);
+      }, [node.id, htmlMarkup, customJs, interactive, containerRef]);
     }
 
     const sanitizedHtml = sanitizeCustomHtml(htmlMarkup);

@@ -21,7 +21,7 @@ function loadSubscribers(): Subscriber[] {
       const data = fs.readFileSync(SUBSCRIBERS_FILE, 'utf8');
       return JSON.parse(data);
     }
-  } catch {}
+  } catch { }
   return [];
 }
 
@@ -108,8 +108,8 @@ export async function POST(request: NextRequest) {
         source: 'STOREFRONT_FORM',
         productInterest: 'Newsletter Subscription',
         message: 'Subscribed via storefront newsletter',
-      }).catch(() => {});
-    } catch {}
+      }).catch(() => { });
+    } catch { }
 
     return NextResponse.json(
       {

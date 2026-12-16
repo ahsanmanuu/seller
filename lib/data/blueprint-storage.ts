@@ -218,12 +218,12 @@ export const blueprintStorage = {
         blueprint.store.slug === resolvedSlug
           ? blueprint
           : {
-              ...blueprint,
-              store: {
-                ...blueprint.store,
-                slug: resolvedSlug,
-              },
-            };
+            ...blueprint,
+            store: {
+              ...blueprint.store,
+              slug: resolvedSlug,
+            },
+          };
 
       if (!storeRecord) {
         storeRecord = await prisma.store.create({

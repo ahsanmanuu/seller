@@ -5,9 +5,20 @@ import { prisma } from '../prisma';
 import { sanitizeStoreId, validatePathSafety, validateUploadedMedia } from '../security/sanitize';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 
-const SUPABASE_URL = process.env.SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+function normalizeValidHttpUrl(raw?: string): string {
+  const trimmed = String(raw || '').trim().replace(/^["']|["']$/g, '');
+  if (!trimmed || /placeholder|your-project|your_supabase/i.test(trimmed)) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : '';
+  } catch {
+    return '';
+  }
+}
+
+const SUPABASE_URL = normalizeValidHttpUrl(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
+const SUPABASE_ANON_KEY = String(process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 export const BUCKET_ASSETS = process.env.SUPABASE_BUCKET_ASSETS || 'store-assets';
 export const BUCKET_PRODUCTS = process.env.SUPABASE_BUCKET_PRODUCTS || 'product-images';
@@ -21,25 +32,30 @@ export type StoreAssetType = 'logos' | 'banners' | 'media' | 'videos' | 'product
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     SUPABASE_URL &&
-    (SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY) &&
-    !SUPABASE_URL.includes('placeholder') &&
-    !SUPABASE_URL.includes('your-project')
+    (SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY)
   );
 }
 
+function createSafeSupabaseAdmin(): SupabaseClient | null {
+  if (!isSupabaseConfigured()) return null;
+  try {
+    return createClient(
+      SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
+  } catch {
+    return null;
+  }
+}
+
 // Admin client for elevated operations
-export const supabaseAdmin: SupabaseClient | null = isSupabaseConfigured()
-  ? createClient(
-    SUPABASE_URL,
-    SUPABASE_SERVICE_ROLE_KEY || SUPABASE_ANON_KEY,
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
-    }
-  )
-  : null;
+export const supabaseAdmin: SupabaseClient | null = createSafeSupabaseAdmin();
 
 export interface UploadMediaResult {
   success: boolean;

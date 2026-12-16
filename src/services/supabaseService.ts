@@ -7,9 +7,20 @@ import path from 'path';
  * Unifies Authentication, PostgreSQL Relational Database, and Object Storage
  */
 
-const SUPABASE_URL = process.env.SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+function normalizeValidHttpUrl(raw?: string): string {
+  const trimmed = String(raw || '').trim().replace(/^["']|["']$/g, '');
+  if (!trimmed || /placeholder|your-project|your_supabase/i.test(trimmed)) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : '';
+  } catch {
+    return '';
+  }
+}
+
+const SUPABASE_URL = normalizeValidHttpUrl(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
+const SUPABASE_ANON_KEY = String(process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 export const BUCKET_PRODUCTS = process.env.SUPABASE_BUCKET_PRODUCTS || 'product-images';
 export const BUCKET_DOCUMENTS = process.env.SUPABASE_BUCKET_DOCS || 'order-documents';
@@ -21,8 +32,7 @@ export const BUCKET_ASSETS = process.env.SUPABASE_BUCKET_ASSETS || 'store-assets
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     SUPABASE_URL &&
-    (SUPABASE_ANON_KEY || SUPABASE_SERVICE_ROLE_KEY) &&
-    !SUPABASE_URL.includes('your-project')
+    (SUPABASE_ANON_KEY || SUPABASE_SERVICE_ROLE_KEY)
   );
 }
 

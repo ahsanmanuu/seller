@@ -583,7 +583,7 @@ export const productGridDefinition: ComponentDefinition = {
         window.removeEventListener('sovereign-preview-nav', syncUrl);
         window.removeEventListener('popstate', syncUrl);
       };
-    }, []);
+    }, [setUrlQueryState]);
 
     // Check if data is loading from DataContext
     const isLoading = Boolean(dataContext?.isLoading);

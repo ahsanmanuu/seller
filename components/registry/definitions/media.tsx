@@ -183,12 +183,13 @@ export const heroDefinition: ComponentDefinition = {
     const [activeBannerIdx, setActiveBannerIdx] = useSafeState<number>(0);
     const safeIdx = rawBannerList.length > 0 ? activeBannerIdx % rawBannerList.length : 0;
     const imageUrl = rawBannerList[safeIdx] || primaryImageUrl;
+    const bannerListKey = rawBannerList.join('|');
 
     if (typeof window !== 'undefined' && typeof React.useEffect === 'function') {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       React.useEffect(() => {
         setActiveBannerIdx(0);
-      }, [primaryImageUrl, rawBannerList.join('|')]);
+      }, [primaryImageUrl, bannerListKey, setActiveBannerIdx]);
 
       // eslint-disable-next-line react-hooks/rules-of-hooks
       React.useEffect(() => {
@@ -197,7 +198,7 @@ export const heroDefinition: ComponentDefinition = {
           setActiveBannerIdx((prev) => (prev + 1) % rawBannerList.length);
         }, 4500);
         return () => window.clearInterval(timer);
-      }, [rawBannerList.length, node.props.bannerAutoRotate]);
+      }, [rawBannerList.length, node.props.bannerAutoRotate, setActiveBannerIdx]);
     }
 
     const bannerOpacity =
@@ -616,7 +617,7 @@ const CarouselRenderer: React.FC<{ node: any; activeViewport?: 'desktop' | 'lapt
         setActiveIndex((prev) => (prev + 1) % totalSlides);
       }, autoPlayInterval);
       return () => window.clearInterval(id);
-    }, [autoPlayEnabled, autoPlayInterval, pauseOnHover, isPaused, totalSlides]);
+    }, [autoPlayEnabled, autoPlayInterval, pauseOnHover, isPaused, totalSlides, setActiveIndex]);
   }
 
   const handleNext = () => setActiveIndex((prev) => (prev + 1) % totalSlides);
@@ -1988,7 +1989,7 @@ export const customHtmlDefinition: ComponentDefinition = {
             try { cleanupFn(); } catch {}
           }
         };
-      }, [node.id, interpolated, customJs, interactive]);
+      }, [node.id, interpolated, customJs, interactive, containerRef]);
     }
 
     return (

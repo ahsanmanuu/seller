@@ -443,7 +443,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           setActiveSlide((prev) => (prev + 1) % rawItems.length);
         }, rotatorInterval * 1000);
         return () => window.clearInterval(timer);
-      }, [displayMode, rawItems.length, rotatorInterval]);
+      }, [displayMode, rawItems.length, rotatorInterval, setActiveSlide]);
 
       React.useEffect(() => {
         if (!hasCountdowns) return;
@@ -451,7 +451,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           setTick((t) => t + 1);
         }, 1000);
         return () => window.clearInterval(timer);
-      }, [hasCountdowns]);
+      }, [hasCountdowns, setTick]);
     }
 
     if (dismissed && !interactive) return null;
@@ -1119,7 +1119,7 @@ const HeaderRenderer: React.FC<{
         unsubAuth();
         unsubCommerce();
       };
-    }, []);
+    }, [setBuyerUser, setHasMounted, setIsAuth, setLiveCartCount, setLiveWishlistCount]);
   }
 
   const openAuthModal = (tab?: any) => {
@@ -1138,7 +1138,7 @@ const HeaderRenderer: React.FC<{
       if (!interactive || (selectedComponentId && selectedComponentId !== node.id)) {
         setEditingItem(null);
       }
-    }, [node.id, selectedComponentId, interactive]);
+    }, [node.id, selectedComponentId, interactive, setEditingItem]);
 
     // eslint-disable-next-line react-hooks/rules-of-hooks
     React.useEffect(() => {
@@ -1164,7 +1164,7 @@ const HeaderRenderer: React.FC<{
         document.removeEventListener('click', handleOutsidePress, true);
         document.removeEventListener('keydown', handleKeyDown);
       };
-    }, [isMobileMenuOpen]);
+    }, [isMobileMenuOpen, setIsMobileMenuOpen]);
   }
 
   // Viewport mode resolution (supports on-canvas builder simulation + published storefront)
@@ -3264,7 +3264,7 @@ export const footerDefinition: ComponentDefinition = {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       React.useEffect(() => {
         setHasMounted(true);
-      }, []);
+      }, [setHasMounted]);
     }
     const bound = bindFooter(dataContext?.settings);
     const liveFooterStoreName = String(dataContext?.settings?.storeName || dataContext?.store?.name || bound.storeName || '').trim();

@@ -84,29 +84,29 @@ export const aiChatConfigService = {
     const baseDefault: StoreAiChatConfig = isArtisan
       ? DEFAULT_CONFIGS.artisancrafts
       : {
-          storeId,
-          enabled: true,
-          conciergeName: 'Live Support',
-          conciergeTitle: 'Customer Care',
-          avatarIcon: '💬',
-          greetingMessage:
-            'Hello! Welcome to Live Support. Ask anything about tracking your orders, active offers, or product details.',
-          personaTone: 'warm-concierge',
-          quickQuestions: [
-            '🏷️ Current Store Offers & Discount Codes',
-            '🚚 Shipping & delivery timeline',
-            '🔄 Return & warranty policy',
-            '💬 Connect with Store Support',
-          ],
-          enableVoice: true,
-          speechRate: 0.92,
-          speechPitch: 1.0,
-          enableMediaUpload: true,
-          handoverWhatsapp: '',
-          handoverEmail: '',
-          announcePromos: true,
-          updatedAt: new Date().toISOString(),
-        };
+        storeId,
+        enabled: true,
+        conciergeName: 'Live Support',
+        conciergeTitle: 'Customer Care',
+        avatarIcon: '💬',
+        greetingMessage:
+          'Hello! Welcome to Live Support. Ask anything about tracking your orders, active offers, or product details.',
+        personaTone: 'warm-concierge',
+        quickQuestions: [
+          '🏷️ Current Store Offers & Discount Codes',
+          '🚚 Shipping & delivery timeline',
+          '🔄 Return & warranty policy',
+          '💬 Connect with Store Support',
+        ],
+        enableVoice: true,
+        speechRate: 0.92,
+        speechPitch: 1.0,
+        enableMediaUpload: true,
+        handoverWhatsapp: '',
+        handoverEmail: '',
+        announcePromos: true,
+        updatedAt: new Date().toISOString(),
+      };
     const existing = all[storeId] || baseDefault;
     return {
       ...baseDefault,

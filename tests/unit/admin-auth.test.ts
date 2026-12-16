@@ -197,6 +197,11 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(pubRoute).toContain('fetchPublishedArtifactFromCloud');
     const migSql = fs.readFileSync(path.join(root, 'migrations', '012_unified_persistence_migration.sql'), 'utf-8');
     expect(migSql).toContain('published_artifacts');
+    const storageLib = fs.readFileSync(path.join(root, 'lib', 'storage', 'supabase-storage.ts'), 'utf-8');
+    expect(storageLib).toContain('normalizeValidHttpUrl');
+    expect(storageLib).toContain('createSafeSupabaseAdmin');
+    const expressSupabase = fs.readFileSync(path.join(root, 'src', 'services', 'supabaseService.ts'), 'utf-8');
+    expect(expressSupabase).toContain('normalizeValidHttpUrl');
 
     const apiGuard = fs.readFileSync(path.join(root, 'lib', 'auth', 'admin-api-guard.ts'), 'utf-8');
     expect(apiGuard).toContain('resolveAdminSession');
