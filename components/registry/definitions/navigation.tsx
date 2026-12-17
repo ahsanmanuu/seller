@@ -788,7 +788,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Ticker"
           style={barStyle}
-          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-0 overflow-hidden ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 overflow-hidden flex items-center justify-between gap-2 flex-wrap ${placementClasses}`}
         >
           <div className="sovereign-ticker-viewport w-full max-w-full min-w-0 overflow-hidden whitespace-nowrap flex items-center gap-2 px-2" style={innerMaxWidth ? { maxWidth: innerMaxWidth, margin: '0 auto' } : undefined}>
             {renderPinnedMedia('left')}
@@ -840,7 +840,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Slider"
           style={barStyle}
-          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
         >
           <div
             className="w-full mx-auto flex items-center justify-between gap-3"
@@ -907,7 +907,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Split Bar"
           style={barStyle}
-          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
         >
           <div
             className="w-full mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-2 sm:gap-4"
@@ -943,7 +943,7 @@ export const announcementBarDefinition: ComponentDefinition = {
         role="region"
         aria-label="Store Announcement"
         style={barStyle}
-        className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
+        className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
       >
         <div
           className={`w-full mx-auto flex ${
@@ -1046,7 +1046,6 @@ export const announcementBarDefinition: ComponentDefinition = {
       const inner = marqueeItems
         .map((h) => `${h}${separatorChar ? ` <span class="opacity-40">${separatorChar}</span>` : ''}`)
         .join(' ');
-      console.log('DEBUG MARQUEE RENDERER CALLED');
       return `<aside role="banner" data-component-id="${node.id}" data-display-mode="marquee" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl py-2 px-3 sm:px-4 text-sm font-semibold overflow-hidden flex items-center justify-between gap-2 flex-wrap" style="${styleStr}">
         ${leftStaticHtml}
         <div class="sovereign-ticker-viewport flex-1 min-w-0 overflow-hidden">
@@ -1556,7 +1555,7 @@ const HeaderRenderer: React.FC<{
           {logoUrl ? (
             <a
               href="index.html"
-              className={`flex items-center shrink-0 min-w-0 truncate max-w-[155px] sm:max-w-xs no-underline ${logoPosition === 'center'
+              className={`flex items-center shrink-0 min-w-0 truncate max-w-[140px] sm:max-w-xs no-underline ${logoPosition === 'center'
                 ? 'order-2 mx-auto'
                 : logoPosition === 'right'
                   ? 'order-last ml-auto'
@@ -1575,7 +1574,7 @@ const HeaderRenderer: React.FC<{
             <a
               href="index.html"
               style={brandColor ? { color: brandColor } : undefined}
-              className={`font-heading font-bold text-[15px] sm:text-lg md:text-xl tracking-tight text-white break-words leading-tight cursor-pointer no-underline ${logoPosition === 'center'
+              className={`font-heading font-bold text-[15px] sm:text-lg md:text-xl tracking-tight text-white break-words leading-tight cursor-pointer no-underline truncate max-w-[140px] sm:max-w-xs ${logoPosition === 'center'
                 ? 'order-2 mx-auto'
                 : logoPosition === 'right'
                   ? 'order-last ml-auto'

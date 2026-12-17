@@ -828,7 +828,7 @@ export const productGridDefinition: ComponentDefinition = {
       sectionAlign === 'center' ? 'text-center items-center' : sectionAlign === 'right' ? 'text-right items-end' : '';
     const cardPosition = node.props.cardPosition || node.props.cardAlignment || 'stretch';
     const cardWrapClass =
-      cardPosition === 'stretch' ? 'w-full' : 'w-full max-w-sm';
+      cardPosition === 'stretch' ? 'w-full max-w-sm' : 'w-full max-w-sm';
     const stGrid = (node.styles || {}) as Record<string, any>;
 
     return (
@@ -1939,7 +1939,7 @@ export const productCardDefinition: ComponentDefinition = {
     const cardPosition = node.props.cardPosition || node.props.cardAlignment || 'stretch';
     const cardPosClass =
       cardPosition === 'stretch'
-        ? 'w-full'
+        ? 'w-full max-w-sm'
         : cardPosition === 'left'
           ? 'w-full max-w-sm mr-auto ml-0'
           : cardPosition === 'right'
@@ -3754,7 +3754,7 @@ export const cartSummaryDefinition: ComponentDefinition = {
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
               COMMERCE PIPELINE
             </span>
-            <h1 className="font-heading text-xl sm:text-3xl font-bold text-white tracking-tight break-words">
+            <h1 className="font-heading text-xl sm:text-3xl font-bold text-white tracking-tight break-words truncate max-w-[200px] sm:max-w-md">
               {title}
             </h1>
           </div>
