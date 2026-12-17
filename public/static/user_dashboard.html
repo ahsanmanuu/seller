@@ -1188,22 +1188,22 @@
       <input type="hidden" id="address-modal-id">
       
       <!-- 1-Click 100% Free Geolocation Auto-Detect Banner -->
-      <div id="addr-geo-banner" class="p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-surface-container-high to-primary/5 border border-primary/30 flex items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-primary/20 text-primary border border-primary/30 flex items-center justify-center shrink-0">
+      <div id="addr-geo-banner" class="p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-surface-container-high to-primary/5 border border-primary/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-start sm:items-center gap-2.5 min-w-0 w-full sm:w-auto">
+          <div class="w-8 h-8 rounded-xl bg-primary/20 text-primary border border-primary/30 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
             <span class="material-symbols-outlined text-lg notranslate" translate="no">near_me</span>
           </div>
-          <div class="min-w-0 text-left">
-            <div class="flex items-center gap-2">
+          <div class="min-w-0 text-left flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span class="font-bold text-xs text-on-surface">Use my current location</span>
-              <span id="addr-geo-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary/20 text-primary border border-primary/30">
+              <span id="addr-geo-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary/20 text-primary border border-primary/30 whitespace-nowrap">
                 GPS
               </span>
             </div>
-            <p class="text-[11px] text-on-surface-variant truncate" id="addr-geo-desc">Auto-fills country, city, state and pincode from your device location.</p>
+            <p class="text-[11px] text-on-surface-variant leading-relaxed mt-0.5" id="addr-geo-desc">Auto-fills country, city, state and pincode from your device location.</p>
           </div>
         </div>
-        <button type="button" onclick="window.autoDetectAddressModalGeolocation()" id="btn-addr-auto-detect" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-sm">
+        <button type="button" onclick="window.autoDetectAddressModalGeolocation()" id="btn-addr-auto-detect" class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-sm">
           <span class="material-symbols-outlined text-sm notranslate" translate="no">my_location</span>
           <span id="btn-addr-detect-text">Detect</span>
         </button>
