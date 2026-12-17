@@ -63,7 +63,9 @@ export interface RegisteredStoreView {
   feedback: typeof DEFAULT_STOREFRONT_FEEDBACK;
 }
 
-export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
+export async function listRegisteredStores(options?: {
+  request?: { headers?: { get(name: string): string | null }; url?: string } | null;
+}): Promise<RegisteredStoreView[]> {
   const [dbRows, cloudBundle, pubDeploys] = await Promise.all([
     prisma.store
       .findMany({
@@ -136,7 +138,7 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
       deployedStoreIds.has(String(s.id || '').toLowerCase()) ||
       deployedStoreIds.has(String(s.slug || '').toLowerCase());
     const unifiedUrl = isPublished
-      ? resolvePublishedStoreUrl(s.slug)
+      ? resolvePublishedStoreUrl(s.slug, { request: options?.request })
       : `/store/${encodeURIComponent(s.slug)}`;
     return {
       id: s.id,

@@ -75,6 +75,37 @@ function findMatchingPage(blueprint: StoreBlueprint, slugOrPath?: string): PageM
 
   if (matched) return matched;
 
+  // Resolve common sub-page aliases (e.g. `/story` -> `/about`, `/catalog` -> `/shop`, `/bag` -> `/cart`)
+  const previewAliases: Record<string, string> = {
+    story: 'about',
+    'our-story': 'about',
+    heritage: 'about',
+    'brand-story': 'about',
+    'about-us': 'about',
+    atelier: 'about',
+    catalog: 'shop',
+    products: 'shop',
+    collections: 'shop',
+    collection: 'shop',
+    bag: 'cart',
+    'shopping-bag': 'cart',
+    faqs: 'faq',
+    'contact-us': 'contact',
+    signin: 'login',
+    signup: 'register',
+    profile: 'account',
+    orders: 'account',
+  };
+  const aliasTarget = previewAliases[clean];
+  if (aliasTarget) {
+    const aliasMatched = blueprint.pages.find((p) => {
+      const pPath = p.path.replace(/\.html$/, '').replace(/^\//, '').toLowerCase();
+      const pId = p.id.toLowerCase();
+      return pPath === aliasTarget || pId === `page_${aliasTarget}`;
+    });
+    if (aliasMatched) return aliasMatched;
+  }
+
   // If not found in blueprint, create high-fidelity fallback PageModel
   const headerLogo =
     blueprint.pages
