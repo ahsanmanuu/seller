@@ -429,6 +429,9 @@ export async function createDataSnapshot(
         });
 
         productsData = uniqueProducts;
+      } else {
+        // No products from Prisma — use fallback data for any store
+        productsData = (fallbackProductsData as any[]).map(mapFallbackItem);
       }
     } catch {
       // Fallback strictly for legacy artisan seed store only
@@ -453,13 +456,13 @@ export async function createDataSnapshot(
           paymentMethods: typeof dbSettings.paymentMethods === 'string' ? JSON.parse(dbSettings.paymentMethods) : dbSettings.paymentMethods,
           policies: typeof dbSettings.policies === 'string' ? JSON.parse(dbSettings.policies) : dbSettings.policies,
         };
-      } else if (isTenantMatch('artisancrafts', storeId)) {
+      } else {
         settingsData = fallbackSettingsData as Record<string, any>;
       }
     } catch {
       settingsData = isTenantMatch('artisancrafts', storeId)
         ? (fallbackSettingsData as Record<string, any>)
-        : {};
+        : fallbackSettingsData as Record<string, any>;
     }
   }
 
@@ -489,11 +492,11 @@ export async function createDataSnapshot(
       });
       if (dbLogistics.length > 0) {
         logisticsData = dbLogistics;
-      } else if (isTenantMatch('artisancrafts', storeId)) {
+      } else {
         logisticsData = fallbackLogisticsData as any[];
       }
     } catch {
-      logisticsData = isTenantMatch('artisancrafts', storeId) ? (fallbackLogisticsData as any[]) : [];
+      logisticsData = (fallbackLogisticsData as any[]);
     }
   }
 
