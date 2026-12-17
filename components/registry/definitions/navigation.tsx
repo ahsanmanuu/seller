@@ -839,7 +839,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Slider"
           style={barStyle}
-          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-6 transition-colors ${placementClasses}`}
+          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
         >
           <div
             className="w-full mx-auto flex items-center justify-between gap-3"
@@ -906,7 +906,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Split Bar"
           style={barStyle}
-          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-6 transition-colors ${placementClasses}`}
+          className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
         >
           <div
             className="w-full mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-2 sm:gap-4"
@@ -942,7 +942,7 @@ export const announcementBarDefinition: ComponentDefinition = {
         role="region"
         aria-label="Store Announcement"
         style={barStyle}
-        className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-6 transition-colors ${placementClasses}`}
+        className={`sovereign-announcement-bar w-full ${barSizeClass} py-2 px-3 sm:px-4 transition-colors ${placementClasses}`}
       >
         <div
           className={`w-full mx-auto flex ${
@@ -1075,7 +1075,7 @@ export const announcementBarDefinition: ComponentDefinition = {
       return `<aside role="banner" data-component-id="${node.id}" data-display-mode="stacked" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-4 text-sm font-semibold flex flex-col items-center justify-center gap-1.5" style="${styleStr}">${itemHtmlList.join('')}${dismissBtnHtml}</aside>`;
     }
 
-    return `<aside role="banner" data-component-id="${node.id}" data-display-mode="${displayMode}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-4 text-center text-sm font-semibold flex items-center ${displayMode === 'split' ? 'justify-between' : 'justify-center'} gap-4 flex-wrap" style="${styleStr}">${itemHtmlList.join(separatorChar ? ` <span class="opacity-40">${separatorChar}</span> ` : ' ')}${dismissBtnHtml}</aside>`;
+    return `<aside role="banner" data-component-id="${node.id}" data-display-mode="${displayMode}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-center text-sm font-semibold flex items-center ${displayMode === 'split' ? 'justify-between' : 'justify-center'} gap-4 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${itemHtmlList.join(separatorChar ? ` <span class="opacity-40">${separatorChar}</span> ` : ' ')}${dismissBtnHtml}</aside>`;
   },
 };
 
@@ -1537,7 +1537,7 @@ const HeaderRenderer: React.FC<{
               setIsMobileMenuOpen(!isMobileMenuOpen);
             }}
             style={actionBtnInlineStyle}
-            className={`mobile-menu-btn sovereign-action-btn ${mobileMenuBtnDisplayClass} items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
+            className={`mobile-menu-btn ${mobileMenuBtnDisplayClass} sovereign-action-btn items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
             aria-label="Toggle navigation menu"
             aria-expanded={isMobileMenuOpen ? 'true' : 'false'}
           >
@@ -3152,7 +3152,7 @@ export const headerDefinition: ComponentDefinition = {
       : '';
 
     return `<header data-component-id="${node.id}" class="sovereign-header border-b border-slate-800 ${navLayout === 'compact-minimal' ? 'px-3 sm:px-5 py-2 sm:py-2.5' : 'px-3 sm:px-6 py-2.5 sm:py-4'} flex flex-col z-[9990] transition-all ${node.props.sticky !== false ? (headerBackdrop === 'glass-blur' ? 'sticky top-0 backdrop-blur-md' : 'sticky top-0') : (headerBackdrop === 'glass-blur' ? 'relative backdrop-blur-md' : 'relative')
-      }" data-nav-layout="${navLayout}" data-logo-position="${logoPosition}" data-header-backdrop="${headerBackdrop}" data-nav-active-style="${navActiveStyle}" data-drawer-position="${drawerPosition}" role="banner" style="${headerGrad}background-color:${headerBg};--nav-hover-color:${navHoverColor};--nav-active-color:${navActiveColor};--link-color:${navColor};${headerBorder}${headerShadow}${headerFont}"><style>.sovereign-header[data-component-id="${node.id}"] .sovereign-desktop-nav-link:hover{color:${navHoverColor} !important;}.sovereign-header[data-component-id="${node.id}"] .sovereign-desktop-nav-link.nav-link-active{color:${navActiveColor} !important;font-weight:700 !important;}</style><div class="w-full flex items-center justify-between gap-2 sm:gap-4"><div class="flex items-center gap-2 sm:gap-4 lg:gap-8 min-w-0 ${logoPosition === 'center' ? 'flex-1 justify-between' : navLayout === 'center-nav' || navLayout === 'split-center-logo' ? 'flex-1' : ''} ${navLayout === 'split-center-logo' && logoPosition === 'left' ? 'justify-between mr-3' : ''} ${logoPosition === 'right' ? 'flex-1' : ''}"><button type="button" class="mobile-menu-btn lg:hidden flex items-center justify-center p-2 text-slate-300 hover:text-white rounded-xl hover:bg-slate-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors" aria-label="Toggle navigation menu" aria-expanded="false"><svg class="w-5 h-5 hamburger-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button><a href="index.html" class="flex items-center min-w-0 truncate max-w-[140px] sm:max-w-xs ${logoPosition === 'center' ? 'order-2 mx-auto' : logoPosition === 'right' ? 'order-last ml-auto' : 'order-1'}">${logoImg}</a><nav aria-label="Primary Navigation" style="gap:${navGap};" class="sovereign-desktop-nav sovereign-nav-links hidden lg:flex items-center min-w-0 ${logoPosition === 'center' || logoPosition === 'right' ? 'order-1' : navLayout === 'center-nav' ? 'order-2 mx-auto justify-center' : 'order-2'}">${navHtml}</nav></div><div class="flex items-center gap-1.5 sm:gap-2.5 text-slate-300 shrink-0 flex-nowrap ${actionsPosition === 'left' ? 'order-first mr-2' : ''}">${headerCtaHtml}${searchOrderedHtml}${authHtml}${wishlistOrderedHtml}${cartBtnHtml}</div></div>${mobileDrawerHtml}${mobileSearchHtml}</header>`;
+      }" data-nav-layout="${navLayout}" data-logo-position="${logoPosition}" data-header-backdrop="${headerBackdrop}" data-nav-active-style="${navActiveStyle}" data-drawer-position="${drawerPosition}" role="banner" style="${headerGrad}background-color:${headerBg};--nav-hover-color:${navHoverColor};--nav-active-color:${navActiveColor};--link-color:${navColor};${headerBorder}${headerShadow}${headerFont}"><style>.sovereign-header[data-component-id="${node.id}"] .sovereign-desktop-nav-link:hover{color:${navHoverColor} !important;}.sovereign-header[data-component-id="${node.id}"] .sovereign-desktop-nav-link.nav-link-active{color:${navActiveColor} !important;font-weight:700 !important;}</style><div class="w-full flex items-center justify-between gap-2 sm:gap-4"><div class="flex items-center gap-2 sm:gap-4 lg:gap-8 min-w-0 ${logoPosition === 'center' ? 'flex-1 justify-between' : navLayout === 'center-nav' || navLayout === 'split-center-logo' ? 'flex-1' : ''} ${navLayout === 'split-center-logo' && logoPosition === 'left' ? 'justify-between mr-3' : ''} ${logoPosition === 'right' ? 'flex-1' : ''}"><button type="button" class="mobile-menu-btn flex lg:hidden items-center justify-center p-2 text-slate-300 hover:text-white rounded-xl hover:bg-slate-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors" aria-label="Toggle navigation menu" aria-expanded="false"><svg class="w-5 h-5 hamburger-icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button><a href="index.html" class="flex items-center min-w-0 truncate max-w-[140px] sm:max-w-xs ${logoPosition === 'center' ? 'order-2 mx-auto' : logoPosition === 'right' ? 'order-last ml-auto' : 'order-1'}">${logoImg}</a><nav aria-label="Primary Navigation" style="gap:${navGap};" class="sovereign-desktop-nav sovereign-nav-links hidden lg:flex items-center min-w-0 ${logoPosition === 'center' || logoPosition === 'right' ? 'order-1' : navLayout === 'center-nav' ? 'order-2 mx-auto justify-center' : 'order-2'}">${navHtml}</nav></div><div class="flex items-center gap-1.5 sm:gap-2.5 text-slate-300 shrink-0 flex-nowrap ${actionsPosition === 'left' ? 'order-first mr-2' : ''}">${headerCtaHtml}${searchOrderedHtml}${authHtml}${wishlistOrderedHtml}${cartBtnHtml}</div></div>${mobileDrawerHtml}${mobileSearchHtml}</header>`;
   },
 };
 
