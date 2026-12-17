@@ -375,7 +375,7 @@ export async function syncKycAndMembershipToSupabase(
 
     const membershipPayload = {
       planType: String(m.planType || 'SOVEREIGN_FREE_0_COMM'),
-      planLabel: String(m.planLabel || 'Sovereign 0% Commission Plan'),
+      planLabel: String(m.planLabel || 'Vendora 0% Commission Plan'),
       billingCycle: String(m.billingCycle || 'ANNUAL'),
       durationMonths: Number(m.durationMonths || 12),
       startedAt: m.startedAt || now,
@@ -565,7 +565,7 @@ export async function fetchAllKycAndMembershipsFromSupabase(
           locations: Array.isArray(row.metadata?.locations) ? row.metadata.locations : [],
           membership: {
             planType: String(row.plan_type || 'SOVEREIGN_FREE_0_COMM'),
-            planLabel: String(row.plan_label || 'Sovereign 0% Commission Plan'),
+            planLabel: String(row.plan_label || 'Vendora 0% Commission Plan'),
             billingCycle: String(row.billing_cycle || 'ANNUAL'),
             durationMonths: Number(row.duration_months || 12),
             startedAt: row.started_at || undefined,
@@ -630,7 +630,7 @@ export async function fetchAllKycAndMembershipsFromSupabase(
         locations: Array.isArray(st.preferences?.locations) ? st.preferences.locations : [],
         membership: {
           planType: String(mem?.planType || 'SOVEREIGN_FREE_0_COMM'),
-          planLabel: String(mem?.planLabel || 'Sovereign 0% Commission Plan'),
+          planLabel: String(mem?.planLabel || 'Vendora 0% Commission Plan'),
           billingCycle: String(mem?.billingCycle || 'ANNUAL'),
           durationMonths: Number(mem?.durationMonths || 12),
           startedAt,

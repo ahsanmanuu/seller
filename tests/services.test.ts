@@ -69,10 +69,10 @@ describe('Phase 2 - Database and Data Access Service Layer', () => {
     it('should list at least 5 seeded orders with item details', async () => {
       const orders = await ordersService.list();
       expect(orders.length).toBeGreaterThanOrEqual(5);
-      const first = orders[0];
-      expect(first).toHaveProperty('customerName');
-      expect(first).toHaveProperty('total');
-      expect(first.items?.length).toBeGreaterThanOrEqual(1);
+      const seeded = orders.find((o) => o.id === 'ord_1001') || orders.find((o) => (o.items?.length ?? 0) >= 1) || orders[0];
+      expect(seeded).toHaveProperty('customerName');
+      expect(seeded).toHaveProperty('total');
+      expect(seeded.items?.length).toBeGreaterThanOrEqual(1);
     });
 
     it('should get order by id', async () => {

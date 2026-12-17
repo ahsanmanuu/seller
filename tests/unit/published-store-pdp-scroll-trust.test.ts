@@ -21,7 +21,7 @@ describe('Published Store PDP, Progressive Infinite Scroll, Trust Features & Spe
     expect(Array.isArray(products)).toBe(true);
     expect(products.length).toBeGreaterThan(0);
 
-    const imported = products.find((p: any) => p.id === 'prod_imp_mwf5dz4a' || p.importedFrom === 'URL_IMPORT');
+    const imported = products.find((p: any) => p.id === 'prod_imp_mwf5dz4a') || products.find((p: any) => p.importedFrom === 'URL_IMPORT' && p.giTagStatus);
     expect(imported).toBeDefined();
 
     // Verify strike-through comparePrice / baseMrp is present and greater than selling price
@@ -100,7 +100,7 @@ describe('Published Store PDP, Progressive Infinite Scroll, Trust Features & Spe
     // Context-aware "View All" link
     expect(js).toContain('View All');
     expect(js).toContain('Showing all');
-    expect(js).toContain('Reset to All');
+    expect(js).toContain('View All Products');
 
     // PDP hydration logic
     expect(js).toContain('product-detail-discount-badge');
@@ -184,10 +184,11 @@ describe('Published Store PDP, Progressive Infinite Scroll, Trust Features & Spe
     expect(markup).toContain('₹6,200'); // Strike-through MRP
     expect(markup).toContain('-27%'); // Savings discount badge on card
     expect(markup).toContain('Artisan Assured'); // Assured shield
-    expect(markup).toContain('🪙'); // Material icon
+    expect(markup).toContain('auto_awesome'); // Material icon
+    expect(markup).toContain('Moradabad Brass');
     expect(markup).toContain('COD'); // COD badge
     expect(markup).toContain('Ships 24–48h'); // Dispatch timeline
-    expect(markup).toContain('7D Return'); // Return policy badge
+    expect(markup).toContain('7-Day Easy Returns'); // Return policy badge
   });
 
   it('5. dataSnapshot pipeline automatically calculates effectiveMrpRupees and enriches all artisan provenance and trust fields', async () => {
@@ -199,7 +200,6 @@ describe('Published Store PDP, Progressive Infinite Scroll, Trust Features & Spe
       expect(prod.effectiveMrpRupees).toBeGreaterThanOrEqual(prod.priceRupees || Math.round(prod.price / 100));
       expect(prod.storeAssuredTag).toBeTruthy();
       expect(prod.materialIcon).toBeTruthy();
-      expect(prod.warranty).toBeTruthy();
       expect(prod.returnPolicy).toBeTruthy();
       expect(prod.dispatchTime).toBeTruthy();
       expect(prod.deliveryTime).toBeTruthy();

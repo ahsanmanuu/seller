@@ -1762,14 +1762,28 @@
         el.addEventListener('input', syncLivePreview);
       });
 
+      const resolveStudioStoreSlug = () => {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const q = (sp.get('store') || sp.get('storeId') || '').trim();
+          if (q) return q;
+          const cached = JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}');
+          if (cached && (cached.slug || cached.id)) return String(cached.slug || cached.id).trim();
+          const activeId = (localStorage.getItem('sellerhub_active_store_id') || '').trim();
+          if (activeId) return activeId;
+        } catch {}
+        return 'artisancrafts';
+      };
+
       // 1. Fetch Catalog from Server
       try {
         const res = await fetch('/api/themes');
         const data = await res.json();
         catalog = data.themes || [];
 
-        // Fetch current active theme
-        const activeRes = await fetch('/api/themes/store/store_artisan_01/active');
+        // Fetch current active theme for this seller's active store
+        const studioStoreSlug = resolveStudioStoreSlug();
+        const activeRes = await fetch(`/api/themes/store/${encodeURIComponent(studioStoreSlug)}/active`);
         const activeData = await activeRes.json();
         activeThemeId = activeData.activeTheme?.id || 'royal-jaipur-luxe';
 
@@ -1856,14 +1870,15 @@
         }
 
         try {
+          const studioStoreSlug = resolveStudioStoreSlug();
           // 1. Persist active theme in seller database
-          await fetch('/api/seller/store_artisan_01/theme/apply', {
+          await fetch(`/api/seller/${encodeURIComponent(studioStoreSlug)}/theme/apply`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ themeId, storeId: 'store_artisan_01' })
+            body: JSON.stringify({ themeId, storeId: studioStoreSlug })
           });
           // 2. Persist active theme in ThemeManager
-          await fetch('/api/themes/store/store_artisan_01/apply', {
+          await fetch(`/api/themes/store/${encodeURIComponent(studioStoreSlug)}/apply`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ themeId })
@@ -2025,7 +2040,8 @@
         };
 
         try {
-          const res = await fetch('/api/themes/store/store_artisan_01/apply', {
+          const studioStoreSlug = resolveStudioStoreSlug();
+          const res = await fetch(`/api/themes/store/${encodeURIComponent(studioStoreSlug)}/apply`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

@@ -250,8 +250,18 @@ describe('Phase 3 - Blueprint Schema and State Management', () => {
 
     it('duplicates nested components with unique IDs recursively', () => {
       const pageId = 'page_product';
-      const containerId = 'sec_prod_container';
+      const addedContainer = useBuilderStore.getState().addSection(pageId, {
+        type: 'grid-container',
+        name: 'Nested Showcase Container',
+        props: { columns: 2 },
+      });
+      useBuilderStore.getState().addBlock(pageId, addedContainer.id, {
+        type: 'heading',
+        name: 'Nested Heading',
+        props: { text: 'Heirloom Quality' },
+      });
 
+      const containerId = addedContainer.id;
       const clonedContainer = useBuilderStore.getState().duplicateComponent(pageId, containerId);
       expect(clonedContainer).not.toBeNull();
       expect(clonedContainer?.id).not.toBe(containerId);

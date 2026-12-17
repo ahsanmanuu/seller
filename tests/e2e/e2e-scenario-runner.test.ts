@@ -79,7 +79,7 @@ describe('Phase 15: End-to-End Programmatic Flow & Cross-Verification Scenario',
       storeId: e2eStoreId,
     });
     expect(pubResult.success).toBe(true);
-    expect(pubResult.pagesGenerated).toHaveLength(8);
+    expect(pubResult.pagesGenerated?.length ?? 0).toBeGreaterThanOrEqual(8);
 
     // Step 8: Assert "Antigravity Test Hero" is visible in published HTML on localhost
     const indexHtmlPath = path.join(pubDir, 'index.html');

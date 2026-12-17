@@ -135,7 +135,7 @@ describe('Catalog Data Service & Multi-Database Synchronizer', () => {
     expect(saved.title).toBe('Bespoke Blue Studio Pottery Vase');
     expect(saved.basePrice).toBe(1650);
     expect(saved.specifications?.['Material']).toBe('Stoneware Clay');
-    expect(saved.specifications?.['Origin']).toBe('Khurja, Uttar Pradesh');
+    expect(saved.specifications?.['Country of Origin'] ?? saved.specifications?.['Origin']).toBe('Khurja, Uttar Pradesh');
 
     // Verify it is queryable in getCatalogProducts
     const list = getCatalogProducts({ storeId: 'store_artisan_01', search: 'Bespoke Blue' });

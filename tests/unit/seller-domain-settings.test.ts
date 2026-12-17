@@ -112,29 +112,32 @@ describe('Seller Store Settings -> Custom Domain Connect & Local Domain Override
   });
 
   it('resolves buyer hostnames & exposes admin domain oversight across tenant stores', async () => {
-    const storeId = `dom_map_${Date.now()}`;
+    const uniq = Date.now();
+    const storeId = `dom_map_${uniq}`;
+    const customDomain = `shop-${uniq}.royalheritage.in`;
+    const localDomain = `royal-${uniq}.localhost`;
     await updateDomainConfiguration(storeId, {
-      subdomain: 'royalheritage',
-      customDomain: 'shop.royalheritage.in',
-      localDomain: 'royal.localhost',
+      subdomain: `royalheritage-${uniq}`,
+      customDomain,
+      localDomain,
       enableLocalOverride: true,
       forceHttps: true,
     });
 
-    const byCustom = resolveBuyerStoreByDomainHost('shop.royalheritage.in');
+    const byCustom = resolveBuyerStoreByDomainHost(customDomain);
     expect(byCustom.resolved).toBe(true);
     expect(byCustom.storeId).toBe(storeId);
     expect(byCustom.matchedBy).toBe('customDomain');
     expect(byCustom.storefrontPath).toBe(`/store/${storeId}`);
 
-    const byLocal = resolveBuyerStoreByDomainHost('royal.localhost:4100');
+    const byLocal = resolveBuyerStoreByDomainHost(`${localDomain}:4100`);
     expect(byLocal.resolved).toBe(true);
     expect(byLocal.storeId).toBe(storeId);
     expect(byLocal.matchedBy).toBe('localDomain');
 
     const overview = await getAdminDomainsOverview();
     expect(overview.totalStoresConfigured).toBeGreaterThanOrEqual(1);
-    expect(overview.stores.some((s) => s.storeId === storeId && s.customDomain === 'shop.royalheritage.in')).toBe(true);
+    expect(overview.stores.some((s) => s.storeId === storeId && s.customDomain === customDomain)).toBe(true);
 
     expect(fs.existsSync(path.resolve(process.cwd(), 'app', 'api', 'domain', 'resolve', 'route.ts'))).toBe(true);
     expect(fs.existsSync(path.resolve(process.cwd(), 'app', 'api', 'admin', 'domains', 'route.ts'))).toBe(true);

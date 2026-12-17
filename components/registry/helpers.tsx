@@ -296,6 +296,8 @@ export const ImagePlaceholder: React.FC<{ label?: string; className?: string; sh
 }) => {
   return (
     <div
+      aria-label={label || 'Image Placeholder'}
+      title={label || undefined}
       className={`bg-slate-900 border border-slate-800 rounded-lg flex flex-col items-center justify-center text-slate-500 p-4 select-none ${className}`}
     >
       <svg

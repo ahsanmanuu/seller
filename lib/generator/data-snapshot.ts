@@ -430,8 +430,10 @@ export async function createDataSnapshot(
 
         productsData = uniqueProducts;
       } else {
-        // No products from Prisma — use fallback data for any store
-        productsData = (fallbackProductsData as any[]).map(mapFallbackItem);
+        // Strictly scope sample catalog fallback to the legacy artisan seed store only
+        productsData = isTenantMatch('artisancrafts', storeId)
+          ? (fallbackProductsData as any[]).map(mapFallbackItem)
+          : [];
       }
     } catch {
       // Fallback strictly for legacy artisan seed store only
@@ -456,13 +458,43 @@ export async function createDataSnapshot(
           paymentMethods: typeof dbSettings.paymentMethods === 'string' ? JSON.parse(dbSettings.paymentMethods) : dbSettings.paymentMethods,
           policies: typeof dbSettings.policies === 'string' ? JSON.parse(dbSettings.policies) : dbSettings.policies,
         };
-      } else {
+      } else if (isTenantMatch('artisancrafts', storeId)) {
         settingsData = fallbackSettingsData as Record<string, any>;
+      } else {
+        settingsData = {
+          id: `settings_${storeId}`,
+          storeId,
+          storeName: blueprint.store.name || storeId,
+          logoUrl: '',
+          faviconUrl: '',
+          currency: blueprint.store.currency || 'INR',
+          locale: 'en-IN',
+          email: '',
+          phone: '',
+          address: '',
+          socialLinks: {},
+          paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
+          policies: {},
+        };
       }
     } catch {
       settingsData = isTenantMatch('artisancrafts', storeId)
         ? (fallbackSettingsData as Record<string, any>)
-        : fallbackSettingsData as Record<string, any>;
+        : {
+            id: `settings_${storeId}`,
+            storeId,
+            storeName: blueprint.store.name || storeId,
+            logoUrl: '',
+            faviconUrl: '',
+            currency: blueprint.store.currency || 'INR',
+            locale: 'en-IN',
+            email: '',
+            phone: '',
+            address: '',
+            socialLinks: {},
+            paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
+            policies: {},
+          };
     }
   }
 
@@ -493,10 +525,10 @@ export async function createDataSnapshot(
       if (dbLogistics.length > 0) {
         logisticsData = dbLogistics;
       } else {
-        logisticsData = fallbackLogisticsData as any[];
+        logisticsData = isTenantMatch('artisancrafts', storeId) ? (fallbackLogisticsData as any[]) : [];
       }
     } catch {
-      logisticsData = (fallbackLogisticsData as any[]);
+      logisticsData = isTenantMatch('artisancrafts', storeId) ? (fallbackLogisticsData as any[]) : [];
     }
   }
 

@@ -567,7 +567,7 @@ export const productGridDefinition: ComponentDefinition = {
       collection: '',
     });
 
-    React.useEffect(() => {
+    useSafeEffect(() => {
       if (typeof window === 'undefined') return;
       const syncUrl = () => {
         const sp = new URLSearchParams(window.location.search);
@@ -8024,6 +8024,29 @@ export const productDetailDefinition: ComponentDefinition = {
             })()}
           </div>
         </div>
+
+        {/* Related & Suggested Creations from Atelier Section (populated dynamically via store.js) */}
+        <div id="product-related-creations" className="hidden mt-14 pt-10 border-t border-slate-800/80 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">
+                CURATED ARTISAN ACCOMPANIMENTS
+              </span>
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-white mt-0.5 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-lg text-emerald-400 notranslate" translate="no">auto_awesome</span>
+                <span>Related Creations from the Atelier</span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Companion hand-cast artifacts and textile treasures crafted with matching ancestral techniques
+              </p>
+            </div>
+            <a href="shop.html" className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold underline underline-offset-4 flex items-center gap-1 shrink-0">
+              <span>View Entire Catalog</span>
+              <span>→</span>
+            </a>
+          </div>
+          <div id="product-related-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" />
+        </div>
       </section>
     );
   },
@@ -8363,6 +8386,29 @@ export const productDetailDefinition: ComponentDefinition = {
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Related & Suggested Creations from Atelier Section (populated dynamically via store.js) -->
+        <div id="product-related-creations" class="hidden mt-14 pt-10 border-t border-slate-800/80 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">
+                CURATED ARTISAN ACCOMPANIMENTS
+              </span>
+              <h2 class="font-heading text-xl sm:text-2xl font-bold text-white mt-0.5 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-lg text-emerald-400 notranslate" translate="no">auto_awesome</span>
+                <span>Related Creations from the Atelier</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Companion hand-cast artifacts and textile treasures crafted with matching ancestral techniques
+              </p>
+            </div>
+            <a href="shop.html" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold underline underline-offset-4 flex items-center gap-1 shrink-0">
+              <span>View Entire Catalog</span>
+              <span>→</span>
+            </a>
+          </div>
+          <div id="product-related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </div>
       </section>
     `;

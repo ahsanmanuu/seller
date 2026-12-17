@@ -7,18 +7,28 @@ import { publishStorefront } from '../lib/generator/publish';
 import { generateStoreCss } from '../lib/generator/css';
 import { generateStoreJs } from '../lib/generator/js';
 import { startServer } from '../scripts/serve-published.mjs';
+import { saveCatalogProduct, deleteCatalogProduct } from '../lib/data/catalog-service';
+import { logisticsService } from '../lib/data/logistics';
 
 describe('Phase 13: Publish Pipeline and Localhost Server', () => {
   const testStoreId = 'store_test_publisher';
   const publishedOutputDir = path.join(process.cwd(), 'published', testStoreId);
   let activeServers: http.Server[] = [];
+  let seededProductId: string | null = null;
+  let seededLogisticsId: string | null = null;
 
-  afterAll(() => {
+  afterAll(async () => {
     // Close any opened test servers
     for (const server of activeServers) {
       try {
         server.close();
       } catch {}
+    }
+    if (seededProductId) {
+      try { await deleteCatalogProduct(seededProductId, testStoreId); } catch {}
+    }
+    if (seededLogisticsId) {
+      try { await logisticsService.delete(seededLogisticsId, testStoreId); } catch {}
     }
   });
 
@@ -125,6 +135,33 @@ describe('Phase 13: Publish Pipeline and Localhost Server', () => {
 
     // 2. Change primary color, publish, verify CSS variable updated
     it('Matrix 2: Change primary color, publish, verify CSS variable updated in store.css', async () => {
+      const seededProd = await saveCatalogProduct(
+        {
+          id: `pub_test_prod_${Date.now()}`,
+          title: 'Publisher Verification Brass Lamp',
+          category: 'Handicrafts & Brass',
+          basePrice: 1899,
+          baseMrp: 2499,
+          description: 'Tenant-scoped product seeded for publish pipeline snapshot verification.',
+          stockQuantity: 12,
+        },
+        testStoreId
+      );
+      seededProductId = seededProd.id;
+
+      const seededLog = await logisticsService.create({
+        storeId: testStoreId,
+        name: 'Publisher Express Air (BlueDart)',
+        estimatedDays: '2-4 Days',
+        cost: 12000,
+        freeAbove: 199900,
+        codAvailable: true,
+        pickupAvailable: false,
+        zones: ['All India'],
+        active: true,
+      });
+      seededLogisticsId = seededLog.id;
+
       const blueprint = JSON.parse(JSON.stringify(sampleStoreBlueprint));
       blueprint.store.slug = testStoreId;
 

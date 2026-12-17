@@ -15,22 +15,20 @@ describe('Checkout Experience, Product Details Showcase, and Canvas Toolbar', ()
     expect(html).toContain('product-tabs-header');
     expect(html).toContain('data-product-tab="desc"');
     expect(html).toContain('data-product-tab="specs"');
-    expect(html).toContain('data-product-tab="provenance"');
+    expect(html).toContain('data-product-tab="manufacturing"');
 
     // Panes
     expect(html).toContain('product-tab-pane-desc');
     expect(html).toContain('product-tab-pane-specs');
-    expect(html).toContain('product-tab-pane-provenance');
+    expect(html).toContain('product-tab-pane-manufacturing');
+    expect(html).toContain('product-provenance-container');
 
-    // Specifications attributes
-    expect(html).toContain('product-spec-sku');
-    expect(html).toContain('product-spec-material');
-    expect(html).toContain('product-spec-dimensions');
-    expect(html).toContain('product-spec-weight');
-    expect(html).toContain('product-spec-origin');
-    expect(html).toContain('product-spec-technique');
-    expect(html).toContain('product-spec-stock');
-    expect(html).toContain('product-spec-dispatch');
+    // Specifications & trust attributes
+    expect(html).toContain('product-specifications-grid');
+    expect(html).toContain('product-spec-card');
+    expect(html).toContain('product-manufacturing-grid');
+    expect(html).toContain('product-warranty-grid');
+    expect(html).toContain('product-detail-trust-ribbon');
   });
 
   it('should include Related Creations from Atelier grid below product details', () => {
@@ -50,7 +48,8 @@ describe('Checkout Experience, Product Details Showcase, and Canvas Toolbar', ()
     expect(Array.isArray(products)).toBe(true);
     expect(products.length).toBeGreaterThan(0);
 
-    const p = products[0];
+    const p = products.find((item: any) => item.material && item.dimensions && item.weight && item.craftTechnique) || products[0];
+    expect(p).toBeDefined();
     expect(p).toHaveProperty('name');
     expect(p).toHaveProperty('description');
     expect(p).toHaveProperty('sku');

@@ -125,7 +125,7 @@ describe('Builder Canvas: Cards & Texts Color Changing Properties', () => {
     expect(html).toContain('Toggle No Fill (Transparent)');
   });
 
-  it('renders Card & Text Colors section in ContentTab side panel inspector', () => {
+  it('renders Card & Text Colors section in ContentTab and DesignTab side panel inspector', async () => {
     const mockNode: any = {
       id: 'test-node-2',
       type: 'product-grid',
@@ -149,13 +149,21 @@ describe('Builder Canvas: Cards & Texts Color Changing Properties', () => {
       })
     );
 
-    expect(html).toContain('Card &amp; Text Colors');
-    expect(html).toContain('Card / Surface Fill');
-    expect(html).toContain('Primary Text Color');
-    expect(html).toContain('Heading Color');
-    expect(html).toContain('Card Border Color');
-    expect(html).toContain('Accent &amp; Price Highlight Color');
-    expect(html).toContain('Full Design');
+    expect(html).toContain('Colors, typography &amp; card shape');
+    expect(html).toContain('Style in Design');
+
+    const { DesignTab } = await import('../../components/editor/tabs/DesignTab');
+    const designHtml = renderToStaticMarkup(
+      React.createElement(DesignTab, {
+        node: mockNode,
+        onUpdateProps: () => {},
+        onUpdateStyles: () => {},
+      })
+    );
+    expect(designHtml).toContain('Primary Text Color');
+    expect(designHtml).toContain('Heading Color');
+    expect(designHtml).toContain('Card Border Color');
+    expect(designHtml).toContain('Accent / Price Color');
   });
 
   it('renders comprehensive Card & Typography Color properties in DesignTab', () => {

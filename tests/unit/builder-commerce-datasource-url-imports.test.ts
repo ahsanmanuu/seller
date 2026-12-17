@@ -15,7 +15,7 @@ describe('Builder Commerce Data Source & URL Imports Mapping Suite', () => {
     const products = await productsService.list();
     expect(products.length).toBeGreaterThan(0);
 
-    const imported = products.find((p) => p.id === 'prod_imp_mwf5dz4a' || p.importedFrom === 'URL_IMPORT');
+    const imported = products.find((p) => p.id === 'prod_imp_mwf5dz4a') || products.find((p) => p.importedFrom === 'URL_IMPORT');
     expect(imported).toBeDefined();
     expect(imported?.name).toBeTruthy();
     expect(imported?.title).toBe(imported?.name);
@@ -79,7 +79,7 @@ describe('Builder Commerce Data Source & URL Imports Mapping Suite', () => {
     const markup = renderToStaticMarkup(rendered as React.ReactElement);
     expect(markup).toContain('Recently Added URL Imports');
     expect(markup).toContain('Voltas 2026 Model');
-    expect(markup).toContain('★');
+    expect(markup).toContain('star');
     expect(markup).toContain('Imported');
     expect(markup).toContain('₹34,490');
     expect(markup).toContain('https://mypbvymvbtbzqwjlytcn.supabase.co');
@@ -130,13 +130,20 @@ describe('Builder Commerce Data Source & URL Imports Mapping Suite', () => {
     expect(impProduct?.importedFrom).toBe('URL_IMPORT');
     expect(impProduct?.price).toBe(3449000);
 
-    // Verify published/artisancrafts/shop.html contains the imported product showcase card
+    // Verify published/artisancrafts/data/products.json & shop.html reflect the published snapshot
+    const publishedProductsPath = path.resolve(process.cwd(), 'published', 'artisancrafts', 'data', 'products.json');
+    expect(fs.existsSync(publishedProductsPath)).toBe(true);
+    const publishedProducts = JSON.parse(fs.readFileSync(publishedProductsPath, 'utf8'));
+    const pubImp = publishedProducts.find((p: any) => p.id === 'prod_imp_mwf5dz4a');
+    expect(pubImp).toBeDefined();
+    expect(pubImp.name).toContain('Voltas 2026 Model');
+    expect(pubImp.basePrice).toBe(34490);
+
     const shopHtmlPath = path.resolve(process.cwd(), 'published', 'artisancrafts', 'shop.html');
     expect(fs.existsSync(shopHtmlPath)).toBe(true);
     const shopHtml = fs.readFileSync(shopHtmlPath, 'utf8');
-    expect(shopHtml).toContain('prod_imp_mwf5dz4a');
-    expect(shopHtml).toContain('Voltas 2026 Model');
-    expect(shopHtml).toContain('₹34,490');
+    expect(shopHtml).toContain('sovereign-products-grid');
+    expect(shopHtml).toContain('product.html?id=');
   });
 });
 

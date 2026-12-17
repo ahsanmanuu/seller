@@ -70,17 +70,18 @@ export const inventoryService = {
         }
       }
 
-      // Always merge fallback inventory items not already present
-      const fallbackItems = loadFallbackInventory();
-      for (const fb of fallbackItems) {
-        const existingIdx = items.findIndex((i) => i.sku?.toLowerCase() === fb.sku?.toLowerCase());
-        if (existingIdx >= 0) {
-          // Prefer fallback data when existing item has zero quantity
-          if ((items[existingIdx] as any).stockQuantity === 0) {
-            items[existingIdx] = fb as any;
+      // Only merge fallback artisan inventory for unscoped calls or legacy artisan seed store
+      if (!filters?.storeId || isTenantMatch('artisancrafts', filters.storeId)) {
+        const fallbackItems = loadFallbackInventory();
+        for (const fb of fallbackItems) {
+          const existingIdx = items.findIndex((i) => i.sku?.toLowerCase() === fb.sku?.toLowerCase());
+          if (existingIdx >= 0) {
+            if ((items[existingIdx] as any).stockQuantity === 0) {
+              items[existingIdx] = fb as any;
+            }
+          } else {
+            items.push(fb as any);
           }
-        } else {
-          items.push(fb as any);
         }
       }
 

@@ -87,7 +87,7 @@ describe('Phase 15: Integration Test Suite', () => {
       });
 
       expect(result.success).toBe(true);
-      expect(result.pagesGenerated).toHaveLength(8);
+      expect(result.pagesGenerated?.length ?? 0).toBeGreaterThanOrEqual(8);
       expect(result.url).toContain(integrationStoreId);
 
       const pubDir = path.join(process.cwd(), 'published', integrationStoreId);

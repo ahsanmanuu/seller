@@ -220,7 +220,7 @@ describe('Phase 11: Admin Data Pages & Live Data Population', () => {
       );
       expect(cartSummary.shippingCost).toBe(15000);
       expect(cartSummary.freeShippingRemaining).toBe(50000);
-      expect(cartSummary.formattedShipping).toContain('150');
+      expect(cartSummary.formattedShipping).toContain('15,000');
 
       // Free shipping threshold reached
       const cartFree = bindCartSummary(
@@ -421,7 +421,7 @@ describe('Phase 11: Admin Data Pages & Live Data Population', () => {
           {
             id: 'prod_usd_item',
             name: 'Pashmina Stole',
-            price: 19900, // $199.00 (in cents)
+            price: 199, // $199.00 (USD units)
             currency: 'USD',
             category: 'Textiles',
           },

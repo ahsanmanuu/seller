@@ -25,8 +25,8 @@ describe('Builder Modals Height Clamping & Wide Concierge Menu Suite', () => {
       const html = renderToStaticMarkup(React.createElement(IconGalleryModal));
 
       // Container strict height clamping & overflow hidden
-      expect(html).toContain('h-[88vh]');
-      expect(html).toContain('max-h-[88vh]');
+      expect(html).toContain('h-[min(88vh,calc(100dvh-1rem))]');
+      expect(html).toContain('max-h-[calc(100dvh-1rem)]');
       expect(html).toContain('overflow-hidden');
       expect(html).toContain('flex flex-col');
 
@@ -47,8 +47,8 @@ describe('Builder Modals Height Clamping & Wide Concierge Menu Suite', () => {
       const html = renderToStaticMarkup(React.createElement(AddSectionModal));
 
       // Strict height clamping to avoid exceeding screen height on any display
-      expect(html).toContain('h-[88vh]');
-      expect(html).toContain('max-h-[88vh]');
+      expect(html).toContain('h-[min(88vh,calc(100dvh-1rem))]');
+      expect(html).toContain('max-h-[calc(100dvh-1rem)]');
       expect(html).toContain('overflow-hidden');
       expect(html).toContain('flex flex-col');
 
@@ -107,13 +107,13 @@ describe('Builder Modals Height Clamping & Wide Concierge Menu Suite', () => {
     it('should clamp AddPageModal and KeyboardShortcutsModal to max-h-[88vh]', () => {
       useEditorStore.getState().openAddPageModal();
       const pageHtml = renderToStaticMarkup(React.createElement(AddPageModal));
-      expect(pageHtml).toContain('max-h-[88vh]');
+      expect(pageHtml).toContain('max-h-[calc(100dvh-1rem)]');
       expect(pageHtml).toContain('overflow-y-auto');
 
       const shortcutsHtml = renderToStaticMarkup(
         React.createElement(KeyboardShortcutsModal, { isOpen: true, onClose: () => {} })
       );
-      expect(shortcutsHtml).toContain('max-h-[88vh]');
+      expect(shortcutsHtml).toContain('max-h-[calc(100dvh-1rem)]');
       expect(shortcutsHtml).toContain('overflow-y-auto');
     });
   });

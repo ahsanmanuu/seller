@@ -710,13 +710,15 @@ describe('Builder Global vs Local Precedence & Multi-Tenant Isolation', () => {
     expect(masterCommonJs).not.toContain("'27AABCU9603R1ZM'");
   });
 
-  it('authenticates both seller and user/buyer cleanly and fixes landing_page prefilled passkey', async () => {
+  it('authenticates both seller and user/buyer cleanly and keeps demo passkey out of default DOM', async () => {
     for (const relPath of [
       ['stitch-designs', 'landing_page.html'],
       ['public', 'static', 'landing_page.html'],
     ]) {
       const landingHtml = fs.readFileSync(path.join(process.cwd(), ...relPath), 'utf8');
-      expect(landingHtml).toContain('id="auth-password" type="password" value="sellerhub-secure-passkey"');
+      expect(landingHtml).toContain('id="auth-password" type="password"');
+      expect(landingHtml).toContain('window.quickFillCredentials()');
+      expect(landingHtml).not.toContain('value="sellerhub-secure-passkey"');
     }
 
     const demoSeller = await loginSeller({

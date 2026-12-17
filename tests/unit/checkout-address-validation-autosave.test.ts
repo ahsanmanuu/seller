@@ -74,9 +74,9 @@ describe('Checkout Signed-In No-Default Address, Mandatory Validation & Auto-Sav
     expect(js).toContain('if (!orderRes.ok || (resData && resData.success === false))');
     expect(js).toContain('if (orderRejected)');
 
-    // Null guard for Cart.getActiveAddress when drawer quick pincode button clicked
-    expect(js).toContain('const cur = Cart.getActiveAddress();');
-    expect(js).toContain('if (!cur)');
+    // Fallback guard for Cart.getActiveAddress when drawer quick pincode button clicked
+    expect(js).toContain('const cur = Cart.getActiveAddress() ||');
+    expect(js).toContain('postalCode:');
   });
 
   it('3. POST /api/orders rejects missing or incomplete shipping addresses with HTTP 400', async () => {

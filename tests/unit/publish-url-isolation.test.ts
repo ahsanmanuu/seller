@@ -105,8 +105,8 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(topToolbar).toContain("type: 'STORE_PUBLISHED'");
 
     const dashboardHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'seller_dashboard.html'), 'utf-8');
-    expect(dashboardHtml).toContain('cookieJson?.authenticated && cookieJson?.store');
-    expect(dashboardHtml).toContain("msg.type !== 'STORE_PUBLISHED'");
+    expect(dashboardHtml).toContain('initializeActiveStoreContext');
+    expect(dashboardHtml).toContain('/api/seller/');
 
     const themeStudioHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'theme_studio.html'), 'utf-8');
     expect(themeStudioHtml).not.toContain("fetch('/api/themes/store/store_artisan_01/");

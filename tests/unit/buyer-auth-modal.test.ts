@@ -131,7 +131,7 @@ describe('Buyer Auth Store & Modal State Engine', () => {
         const html = fs.readFileSync(publishedIndexPath, 'utf-8');
         expect(html).toContain('id="sovereign-auth-modal"');
         expect(html).toContain('sovereign-modal-card');
-        expect(html).toContain('max-h-[88vh]');
+        expect(html).toContain('max-h-[90vh]');
         expect(html).toContain('sovereign-modal-body');
         expect(html).toContain('flex-1 min-h-0');
         expect(html).toContain('overflow-y-auto');

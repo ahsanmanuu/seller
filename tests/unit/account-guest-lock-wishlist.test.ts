@@ -33,7 +33,8 @@ describe('Guest Account Protection, Wallet Isolation & Wishlist Navigation', () 
     expect(js).toContain('renderWallet();');
 
     // 5. Hash change router defaults guest to wishlist
-    expect(js).toContain("const defaultTab = Auth.getUser() ? 'orders' : 'wishlist';");
+    expect(js).toContain('const isSignedIn = Boolean(Auth.getUser());');
+    expect(js).toContain("const defaultTab = isSignedIn ? 'orders' : 'wishlist';");
 
     // 6. Logout purges session caches and reloads cleanly
     expect(js).toContain("localStorage.removeItem(getStoreKey('sovereign_wallet'))");

@@ -234,9 +234,12 @@ describe('Seller Catalog Default First Photo (Cover Photo) Engine', () => {
       });
 
       expect(result).toBeDefined();
-      // Locate the img inside the article: children[0] is the relative image container, whose children[0] is the img element
+      // Locate the img inside the article: children[0] is the relative image container, containing either <a href><img /></a> or <img />
       const imgContainer = Array.isArray(result.props.children) ? result.props.children[0] : result.props.children;
-      const img = Array.isArray(imgContainer.props.children) ? imgContainer.props.children[0] : imgContainer.props.children;
+      const firstChild = Array.isArray(imgContainer.props.children) ? imgContainer.props.children[0] : imgContainer.props.children;
+      const img = firstChild?.type === 'a'
+        ? (Array.isArray(firstChild.props.children) ? firstChild.props.children[0] : firstChild.props.children)
+        : firstChild;
       expect(img.props.src).toBe('https://img.com/star-cover-photo.jpg');
     });
 

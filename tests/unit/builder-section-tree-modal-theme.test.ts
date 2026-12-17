@@ -66,7 +66,7 @@ describe('Builder Section Tree, Icon Modal Dimensions & Global Theme Options Sui
       const html = renderToStaticMarkup(React.createElement(IconGalleryModal));
 
       // Container bounding checks
-      expect(html).toContain('max-h-[88vh]');
+      expect(html).toContain('max-h-[calc(100dvh-1rem)]');
       expect(html).toContain('overflow-hidden');
       expect(html).toContain('flex flex-col');
     });

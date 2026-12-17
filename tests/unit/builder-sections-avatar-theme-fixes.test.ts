@@ -21,8 +21,8 @@ describe('Builder Sections, Avatar Upload & Dynamic Theme Contrast Suite', () =>
       expect(html).toContain('Sections on Home');
       // Verify tree node contains truncate and whitespace-nowrap
       expect(html).toContain('truncate whitespace-nowrap overflow-hidden text-ellipsis');
-      // Ensure the "Sections on Home" header card is rendered with clear styling
-      expect(html).toContain('bg-slate-50/90 dark:bg-slate-900/50');
+      // Ensure the "Sections on Home" accordion header card is rendered cleanly
+      expect(html).toContain('data-accordion-id="sections"');
       expect(html).toContain('Add Section');
     });
 

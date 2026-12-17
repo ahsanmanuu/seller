@@ -7,7 +7,8 @@ describe('Health Check API Route', () => {
     expect(response.status).toBe(200);
 
     const data = await response.json();
-    expect(data).toEqual({ status: 'ok' });
+    expect(data.status).toBe('UP');
+    expect(data.database?.status).toBe('healthy');
   });
 });
 

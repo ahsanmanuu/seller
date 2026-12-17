@@ -1,5 +1,5 @@
 /**
- * SellerHub Sovereign Platform Design System
+ * SellerHub Vendora Platform Design System
  * Universal Theme Tokens (Light & Dark), Glassmorphic Components & Google Translate Suppression
  */
 
@@ -9,7 +9,7 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 /* ========================================================================= */
-/* LOCAL SOVEREIGN ICON FONT ENGINE (Zero External Network CDN Dependency)   */
+/* LOCAL VENDORA ICON FONT ENGINE (Zero External Network CDN Dependency)     */
 /* ========================================================================= */
 @font-face {
   font-family: 'Material Symbols Outlined';
@@ -20,7 +20,7 @@
 }
 
 /* ========================================================================= */
-/* URDU JAMEEL NOORI NASTALEEQ FONT ENGINE (Sovereign Local Font)            */
+/* URDU JAMEEL NOORI NASTALEEQ FONT ENGINE (Vendora Local Font)              */
 /* ========================================================================= */
 @font-face {
   font-family: 'Jameel Noori Nastaleeq';
@@ -1024,7 +1024,7 @@ span[class*="rounded-lg"] {
   display: none;
 }
 
-/* Sovereign Clean Scrollbar Engine & Zero-Fat Scrollbar Utilities */
+/* Vendora Clean Scrollbar Engine & Zero-Fat Scrollbar Utilities */
 ::-webkit-scrollbar {
   width: 6px;
   height: 5px;
