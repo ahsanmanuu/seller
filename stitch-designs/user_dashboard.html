@@ -172,6 +172,10 @@
     .dash-empty p { font-size:.8125rem; font-weight:600; max-width:26rem; }
     td.dash-empty-cell { text-align:center; padding:1.75rem 1rem !important; color:#55657d; font-weight:600; background:rgba(255,255,255,.65); }
     html.dark td.dash-empty-cell { color:#a8b6c8; background:rgba(15,23,42,.5); }
+    /* Address modal geolocation banner: the dark via-surface-container-high gradient
+       segment made light-mode on-surface text unreadable. Pin a readable tint in light mode. */
+    html:not(.dark) #addr-geo-banner { background: linear-gradient(90deg, rgba(16,185,129,.13), rgba(16,185,129,.05)) !important; border-color: rgba(5,150,105,.35) !important; }
+    html:not(.dark) #addr-geo-banner .text-primary { color: #047857 !important; }
     @media (max-width:640px) {
       #portal-orders-list .flex.flex-wrap { row-gap:.5rem; }
       /* Mobile readability pass (presentation only — no layout/workflow changes) */
@@ -1184,7 +1188,7 @@
       <input type="hidden" id="address-modal-id">
       
       <!-- 1-Click 100% Free Geolocation Auto-Detect Banner -->
-      <div class="p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-surface-container-high to-primary/5 border border-primary/30 flex items-center justify-between gap-3 shadow-sm">
+      <div id="addr-geo-banner" class="p-3 rounded-2xl bg-gradient-to-r from-primary/10 via-surface-container-high to-primary/5 border border-primary/30 flex items-center justify-between gap-3 shadow-sm">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-primary/20 text-primary border border-primary/30 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-lg notranslate" translate="no">near_me</span>
@@ -2050,7 +2054,19 @@
     window.updateSellerHomeLinks = function(slug, name) {
       let queryStore = '';
       try { queryStore = new URLSearchParams(window.location.search).get('store') || ''; } catch (_) {}
-      const cleanSlug = String(slug || queryStore || '').trim();
+      const cleanSlug = String(slug || queryStore || '').trim() || (() => {
+        // Fallback chain so Home always returns to the storefront the shopper came from,
+        // even when ?store= and last-seller context are missing (e.g. direct portal visits).
+        try {
+          const cs = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+          if (cs && cs.slug) return String(cs.slug).trim();
+        } catch (_) {}
+        try {
+          const bs = JSON.parse(localStorage.getItem('sellerhub_buyer_session') || 'null');
+          if (bs && bs.storeId) return String(bs.storeId).trim();
+        } catch (_) {}
+        return '';
+      })();
       const rawName = String(name || '').trim();
       const cleanName = cleanSlug
         ? (rawName && rawName !== 'SellerHub' ? rawName : cleanSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()))
