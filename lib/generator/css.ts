@@ -2383,9 +2383,9 @@ body:not(:has(.sovereign-footer)) {
   caret-color: #10B981 !important;
 }
 
-[data-theme="dark"] input::placeholder,
+[data-theme="dark"] input:not([type="search"])::placeholder,
 [data-theme="dark"] textarea::placeholder {
-  color: #CBD5E1 !important;
+  color: #94A3B8 !important;
   opacity: 1 !important;
 }
 
