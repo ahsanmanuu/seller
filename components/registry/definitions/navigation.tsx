@@ -408,8 +408,8 @@ export const announcementBarDefinition: ComponentDefinition = {
   dataBindingSlots: ['settings.announcementMessage', 'logistics.freeAbove'],
   allowedParents: ['page', 'header'],
   allowedChildren: ['custom-html', 'bootstrap-element', 'image', 'badge', 'button', 'rich-text', 'icon-box'],
-  renderer: ({ node, dataContext, interactive, renderChild }) => {
-    const [dismissed, setDismissed] = useSafeState(false);
+      console.log('DEBUG: renderer called');
+      const [dismissed, setDismissed] = useSafeState(false);
     const [activeSlide, setActiveSlide] = useSafeState(0);
     const [copiedPromo, setCopiedPromo] = useSafeState<string | null>(null);
     const [, setTick] = useSafeState(0);
@@ -1045,7 +1045,8 @@ export const announcementBarDefinition: ComponentDefinition = {
       const inner = marqueeItems
         .map((h) => `${h}${separatorChar ? ` <span class="opacity-40">${separatorChar}</span>` : ''}`)
         .join(' ');
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="marquee" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar w-full max-w-full py-2 px-3 text-sm font-semibold overflow-hidden flex items-center justify-between gap-2" style="${styleStr}">
+      console.log('DEBUG MARQUEE RENDERER CALLED');
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="marquee" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl py-2 px-3 sm:px-4 text-sm font-semibold overflow-hidden flex items-center justify-between gap-2 flex-wrap" style="${styleStr}">
         ${leftStaticHtml}
         <div class="sovereign-ticker-viewport flex-1 min-w-0 overflow-hidden">
           <div class="sovereign-ticker-track ${pauseClass}" style="animation-duration:${speed}s;animation-direction:${dir};">
@@ -1068,11 +1069,11 @@ export const announcementBarDefinition: ComponentDefinition = {
       const nextBtn = node.props.showArrows !== false && itemHtmlList.length > 1
         ? `<button type="button" data-ann-next="true" aria-label="Next announcement" class="p-1 rounded hover:bg-black/15 cursor-pointer shrink-0 inline-flex items-center"><span class="material-symbols-outlined text-sm">chevron_right</span></button>`
         : '';
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="rotator" data-announcement-rotator="true" data-rotator-interval="${intervalSec}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-4 text-sm font-semibold flex items-center justify-center gap-3" style="${styleStr}">${prevBtn}<div class="flex-1 flex items-center justify-center min-w-0">${slidesHtml}</div>${nextBtn}${dismissBtnHtml}</aside>`;
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="rotator" data-announcement-rotator="true" data-rotator-interval="${intervalSec}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-sm font-semibold flex items-center justify-center gap-3 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${prevBtn}<div class="flex-1 flex items-center justify-center min-w-0">${slidesHtml}</div>${nextBtn}${dismissBtnHtml}</aside>`;
     }
 
     if (displayMode === 'stacked') {
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="stacked" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-4 text-sm font-semibold flex flex-col items-center justify-center gap-1.5" style="${styleStr}">${itemHtmlList.join('')}${dismissBtnHtml}</aside>`;
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="stacked" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-sm font-semibold flex flex-col items-center justify-center gap-1.5 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${itemHtmlList.join('')}${dismissBtnHtml}</aside>`;
     }
 
     return `<aside role="banner" data-component-id="${node.id}" data-display-mode="${displayMode}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-center text-sm font-semibold flex items-center ${displayMode === 'split' ? 'justify-between' : 'justify-center'} gap-4 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${itemHtmlList.join(separatorChar ? ` <span class="opacity-40">${separatorChar}</span> ` : ' ')}${dismissBtnHtml}</aside>`;
@@ -1537,7 +1538,7 @@ const HeaderRenderer: React.FC<{
               setIsMobileMenuOpen(!isMobileMenuOpen);
             }}
             style={actionBtnInlineStyle}
-            className={`mobile-menu-btn ${mobileMenuBtnDisplayClass} sovereign-action-btn items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
+            className={`mobile-menu-btn flex ${mobileMenuBtnDisplayClass === 'flex' ? '' : mobileMenuBtnDisplayClass} sovereign-action-btn items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
             aria-label="Toggle navigation menu"
             aria-expanded={isMobileMenuOpen ? 'true' : 'false'}
           >
