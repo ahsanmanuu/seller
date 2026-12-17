@@ -4925,6 +4925,40 @@ body:has(#product-lightbox-modal:not(.hidden)) #sovereign-ai-chat-btn {
   color: #0F172A !important;
 }
 
+/* Mobile account popmenu: 2-column tile grid instead of a tall vertical stack.
+   Restructures the existing menu (no markup change): identity header, divider and
+   sign-out span both columns; the 8 account links become centered icon tiles. */
+@media (max-width: 640px) {
+  #header-user-popmenu { width: min(92vw, 340px) !important; }
+  #header-user-popmenu.hidden { display: none !important; }
+  #header-user-popmenu:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px !important;
+  }
+  #header-user-popmenu > div,
+  #header-user-popmenu > button { grid-column: 1 / -1; }
+  #header-user-popmenu > a {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    padding: 10px 6px !important;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.55);
+    min-height: 66px;
+  }
+  #header-user-popmenu > a:hover { background: rgba(51, 65, 85, 0.8); }
+  #header-user-popmenu > a > .material-symbols-outlined { font-size: 20px; }
+  #header-user-popmenu > a > .flex-1 { flex: none !important; font-size: 10px; line-height: 1.25; font-weight: 600; }
+  #header-user-popmenu > a > span[id$="-badge"] { font-size: 9px; padding: 1px 6px; }
+  [data-theme="light"] #header-user-popmenu > a { background: #F1F5F9; }
+  [data-theme="light"] #header-user-popmenu > a:hover { background: #E2E8F0 !important; }
+}
+
 /* Contact page & Rich text section contrast in light & dark modes (respecting custom backgrounds/colors) */
 [data-theme="light"] [data-section-id="sec_contact_info"] > div > div:not([style*="background"]),
 [data-theme="light"] [data-component-id="sec_contact_info"]:not([style*="background"]),
