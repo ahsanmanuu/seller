@@ -1735,10 +1735,12 @@ body:not(:has(.sovereign-footer)) {
     max-width: 100% !important;
     overflow-x: hidden !important;
   }
-  .sovereign-header:not([style*="padding"]) {
+  .sovereign-header:not([style*="padding"]),
+  .sovereign-header {
     padding: 12px 16px !important;
   }
-  .sovereign-footer:not([style*="padding"]) {
+  .sovereign-footer:not([style*="padding"]),
+  .sovereign-footer {
     padding: 32px 16px !important;
   }
   .hero-headline, .sovereign-hero-title {
