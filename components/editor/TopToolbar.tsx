@@ -376,7 +376,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
   };
 
   return (
-    <header className="h-12 sm:h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-1 sm:gap-2 relative overflow-visible">
+    <header className="min-h-12 sm:h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex flex-wrap sm:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1 sm:gap-x-2 gap-y-1.5 py-1.5 sm:py-0 relative overflow-visible">
       {/* Left: Brand & Page Switcher */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-visible">
         <Link
@@ -432,7 +432,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           </button>
 
           {isPanelsMenuOpen && (
-            <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 z-[9999] flex flex-col gap-1.5 text-xs select-none">
+            <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 z-[9999] flex flex-col gap-1.5 text-xs select-none max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] max-sm:overflow-y-auto">
               <div className="px-2 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>Workspace Layout Panels</span>
                 <span className="text-[9px] text-emerald-500 font-mono font-bold">Studio</span>
@@ -556,7 +556,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
       </div>
 
       {/* Right: Store Preview, Concierge & Enquiries Dropdown Menu, Theme Toggle, Save & Publish */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 overflow-visible">
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 overflow-visible w-full sm:w-auto justify-end sm:justify-start">
         {/* Store Preview Button (Live Draft + Real-time Sync) */}
         <a
           href={previewHref}
@@ -598,7 +598,6 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           >
             <span className="material-symbols-outlined text-base text-emerald-500 shrink-0 notranslate" translate="no">support_agent</span>
             <span className="font-semibold text-xs whitespace-nowrap hidden sm:inline">Concierge &amp; Enquiries</span>
-            <span className="font-semibold text-xs whitespace-nowrap sm:hidden">Concierge</span>
             {inquiryCount > 0 ? (
               <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold animate-pulse shrink-0">
                 {inquiryCount}
@@ -609,7 +608,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
 
           {/* Wide, Well-Formatted, Structured Concierge & Tools Popup Menu */}
           <div
-            className={`absolute right-0 top-full mt-2 w-[340px] sm:w-[440px] md:w-[470px] max-w-[calc(100vw-1rem)] rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3 z-[9999] flex flex-col gap-2.5 text-xs max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain ${
+            className={`absolute right-0 top-full mt-2 w-[340px] sm:w-[440px] md:w-[470px] max-w-[calc(100vw-1rem)] rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3 z-[9999] flex flex-col gap-2.5 text-xs max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] ${
               isMoreMenuOpen ? 'block' : 'hidden'
             }`}
           >
@@ -981,7 +980,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               {isSaving ? (
                 <>
                   <span className="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span>
-                  <span>Saving...</span>
+                  <span className="hidden sm:inline">Saving...</span>
                 </>
               ) : isError ? (
                 <>
@@ -992,21 +991,21 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               ) : isSaved ? (
                 <>
                   <span className="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">check_circle</span>
-                  <span>Saved v{builderState.savedVersion || 1}</span>
+                  <span className="hidden sm:inline">Saved v{builderState.savedVersion || 1}</span>
                   <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-[10px] flex items-center justify-center leading-none" title="Saved">✓</span>
                   <span className="sr-only">Save Draft</span>
                 </>
               ) : isUnsaved ? (
                 <>
                   <span className="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">save</span>
-                  <span>Save Draft</span>
+                  <span className="hidden sm:inline">Save Draft</span>
                   <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-[10px] flex items-center justify-center leading-none" title="Unsaved changes">✕</span>
                   <span className="sr-only">Unsaved</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined text-sm notranslate" translate="no">save</span>
-                  <span>Save Draft</span>
+                  <span className="hidden sm:inline">Save Draft</span>
                 </>
               )}
             </button>
