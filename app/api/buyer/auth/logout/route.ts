@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export const BUYER_SESSION_COOKIE = 'sovereign_buyer_session';
+const BUYER_SESSION_COOKIE = 'sovereign_buyer_session';
 
 export async function POST() {
   const res = NextResponse.json({ success: true }, { status: 200 });
