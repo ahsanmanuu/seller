@@ -1114,7 +1114,7 @@ export function generateStoreJs(blueprint?: any): string {
           }
 
           Auth.setSession(data.token, data.user);
-          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'account.html';
+          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
           window.location.href = redirectTarget;
         } catch (err) {
           clearTimeout(timeoutId);
@@ -1128,7 +1128,7 @@ export function generateStoreJs(blueprint?: any): string {
             createdAt: new Date().toISOString(),
           };
           Auth.setSession('token_simulated_' + Date.now(), fallbackUser);
-          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'account.html';
+          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
           window.location.href = redirectTarget;
         } finally {
           if (loginBtn) {
@@ -1187,7 +1187,7 @@ export function generateStoreJs(blueprint?: any): string {
           }
 
           Auth.setSession(data.token, data.user);
-          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'account.html';
+          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
           window.location.href = redirectTarget;
         } catch (err) {
           clearTimeout(timeoutId);
@@ -1202,7 +1202,7 @@ export function generateStoreJs(blueprint?: any): string {
             createdAt: new Date().toISOString(),
           };
           Auth.setSession('token_simulated_' + Date.now(), fallbackUser);
-          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'account.html';
+          const redirectTarget = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
           window.location.href = redirectTarget;
         } finally {
           if (regBtn) {
@@ -3003,12 +3003,8 @@ export function generateStoreJs(blueprint?: any): string {
               }
             } else if (redirectParam) {
               window.location.href = redirectParam;
-            } else if (
-              window.location.pathname.endsWith('account.html') ||
-              window.location.pathname.endsWith('login.html') ||
-              window.location.pathname.endsWith('register.html')
-            ) {
-              window.location.href = 'account.html';
+            } else if (!window.location.pathname.endsWith('index.html')) {
+              window.location.href = 'index.html';
             }
           }, 600);
         } catch (err) {
@@ -3040,12 +3036,8 @@ export function generateStoreJs(blueprint?: any): string {
               }
             } else if (redirectParam) {
               window.location.href = redirectParam;
-            } else if (
-              window.location.pathname.endsWith('account.html') ||
-              window.location.pathname.endsWith('login.html') ||
-              window.location.pathname.endsWith('register.html')
-            ) {
-              window.location.href = 'account.html';
+            } else if (!window.location.pathname.endsWith('index.html')) {
+              window.location.href = 'index.html';
             }
           }, 600);
         } finally {
@@ -3126,12 +3118,8 @@ export function generateStoreJs(blueprint?: any): string {
               }
             } else if (redirectParam) {
               window.location.href = redirectParam;
-            } else if (
-              window.location.pathname.endsWith('account.html') ||
-              window.location.pathname.endsWith('login.html') ||
-              window.location.pathname.endsWith('register.html')
-            ) {
-              window.location.href = 'account.html';
+            } else if (!window.location.pathname.endsWith('index.html')) {
+              window.location.href = 'index.html';
             }
           }, 600);
         } catch (err) {
@@ -3163,12 +3151,8 @@ export function generateStoreJs(blueprint?: any): string {
               }
             } else if (redirectParam) {
               window.location.href = redirectParam;
-            } else if (
-              window.location.pathname.endsWith('account.html') ||
-              window.location.pathname.endsWith('login.html') ||
-              window.location.pathname.endsWith('register.html')
-            ) {
-              window.location.href = 'account.html';
+            } else if (!window.location.pathname.endsWith('index.html')) {
+              window.location.href = 'index.html';
             }
           }, 600);
         } finally {

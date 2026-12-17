@@ -3967,13 +3967,15 @@
             window.initHeaderBuyerSession();
           }
 
-          const targetStoreSlug = buyerObj.storeId || (window.activeCheckoutProduct && window.activeCheckoutProduct.storeSlug) || (window.activeFeaturedStore && window.activeFeaturedStore.slug) || "artisancrafts";
-          window.sellerShowToast(`✓ Welcome, ${buyerObj.name}! Opening Storefront...`, "storefront");
+          try { localStorage.removeItem("sellerhub_last_seller_store"); } catch (_) {}
+          window.sellerShowToast(`✓ Welcome back, ${buyerObj.name}!`, "verified");
+
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = "Sign In to Customer Account";
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
-          }, 600);
+          }, 500);
 
         } catch (err) {
           if (feedback) {
@@ -4050,13 +4052,15 @@
             window.initHeaderBuyerSession();
           }
 
-          const targetStoreSlug = buyerObj.storeId || (window.activeCheckoutProduct && window.activeCheckoutProduct.storeSlug) || (window.activeFeaturedStore && window.activeFeaturedStore.slug) || "artisancrafts";
-          window.sellerShowToast(`🎉 Account created! Welcome, ${buyerObj.name}! Opening Storefront...`, "celebration");
+          try { localStorage.removeItem("sellerhub_last_seller_store"); } catch (_) {}
+          window.sellerShowToast(`🎉 Account created! Welcome, ${buyerObj.name}!`, "celebration");
+
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = "Create User Account →";
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
-          }, 600);
+          }, 500);
 
         } catch (err) {
           if (feedback) {
@@ -6717,7 +6721,15 @@
       window.handleHeaderBuyerLogout = function() {
         fetch('/api/buyer/auth/logout', { method: 'POST' }).catch(() => {});
         localStorage.removeItem('sellerhub_buyer_session');
+        localStorage.removeItem('sellerhub_buyer_token');
         localStorage.removeItem('sellerhub_latest_order_id');
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (/^sovereign_(auth_user|auth_token|wallet|addresses|orders|selected_address|last_shipping_address)/i.test(k)) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
         window.sellerShowToast("Signed out of Buyer Account", "logout");
         window.initHeaderBuyerSession();
       };

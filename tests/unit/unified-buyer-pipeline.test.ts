@@ -107,4 +107,21 @@ describe('Unified Landing & Published Store Buyer Account Pipeline', () => {
     expect(setCookie).toContain('sovereign_buyer_session=');
     expect(setCookie).toContain('Max-Age=0');
   });
+
+  it('keeps landing page logins on landing page and keeps published store logins on store home page (index.html)', () => {
+    const landingHtml = fs.readFileSync(path.resolve(process.cwd(), 'stitch-designs/landing_page.html'), 'utf-8');
+    const loginBlockStart = landingHtml.indexOf('window.handleUserAuthLogin = async');
+    const forgotStart = landingHtml.indexOf('window.handleUserForgotSubmit', loginBlockStart);
+    expect(loginBlockStart).toBeGreaterThan(-1);
+    expect(forgotStart).toBeGreaterThan(loginBlockStart);
+    const authSection = landingHtml.slice(loginBlockStart, forgotStart);
+    expect(authSection).not.toContain('window.location.href = "/published/"');
+    expect(authSection).toContain('window.closeAuthModal()');
+    expect(authSection).toContain('window.initHeaderBuyerSession()');
+
+    const js = generateStoreJs();
+    expect(js).not.toContain("|| 'account.html'");
+    expect(js).toContain("|| 'index.html'");
+    expect(js).toContain("window.location.href = 'index.html'");
+  });
 });
