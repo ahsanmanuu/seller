@@ -1538,7 +1538,7 @@ const HeaderRenderer: React.FC<{
               setIsMobileMenuOpen(!isMobileMenuOpen);
             }}
             style={actionBtnInlineStyle}
-            className={`mobile-menu-btn flex ${mobileMenuBtnDisplayClass === 'flex' ? '' : mobileMenuBtnDisplayClass} sovereign-action-btn items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
+            className={`mobile-menu-btn ${mobileMenuBtnDisplayClass === 'flex' ? 'flex' : mobileMenuBtnDisplayClass} sovereign-action-btn items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-100 hover:text-white rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 shrink-0 cursor-pointer transition-colors`}
             aria-label="Toggle navigation menu"
             aria-expanded={isMobileMenuOpen ? 'true' : 'false'}
           >
