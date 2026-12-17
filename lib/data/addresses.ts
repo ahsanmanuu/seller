@@ -34,6 +34,13 @@ export function isValidIndianPin(pin?: string | null): boolean {
   return /^\d{6}$/.test(clean);
 }
 
+export function isValidPostalCode(pin?: string | null, country?: string | null): boolean {
+  const clean = String(pin || '').trim().replace(/\s+/g, '');
+  const isIndia = !country || /^india$/i.test(String(country).trim());
+  if (isIndia) return isValidIndianPin(clean);
+  return /^[A-Za-z0-9-]{2,12}$/.test(clean);
+}
+
 export function validateAddressPayload(raw: any): {
   valid: boolean;
   error?: string;
@@ -72,12 +79,14 @@ export function validateAddressPayload(raw: any): {
   const latitude = typeof raw?.latitude === 'number' ? raw.latitude : (raw?.lat !== undefined ? Number(raw.lat) : null);
   const longitude = typeof raw?.longitude === 'number' ? raw.longitude : (raw?.lon !== undefined ? Number(raw.lon) : null);
 
+  const isIndia = /^india$/i.test(country);
+  const validPin = isValidPostalCode(postalCode, country);
   const missingFields = {
     recipientName: recipientName.length < 2,
     addressLine1: addressLine1.length < 3,
     city: city.length < 2,
     state: state.length < 2,
-    postalCode: !isValidIndianPin(postalCode),
+    postalCode: !validPin,
   };
 
   if (
@@ -89,9 +98,11 @@ export function validateAddressPayload(raw: any): {
   ) {
     return {
       valid: false,
-      error: !isValidIndianPin(postalCode)
-        ? 'Valid 6-digit PIN code and complete delivery address (recipient name, street, city, state) are required.'
-        : 'Recipient name, street address, city, state, and 6-digit postal code are required.',
+      error: !validPin
+        ? isIndia
+          ? 'Valid 6-digit PIN code and complete delivery address (recipient name, street, city, state) are required.'
+          : 'Valid postal code and complete delivery address (recipient name, street, city, state) are required.'
+        : 'Recipient name, street address, city, state, and postal code are required.',
       missingFields,
     };
   }

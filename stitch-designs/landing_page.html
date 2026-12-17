@@ -232,7 +232,7 @@
         </div>
 
         <!-- Center: Complete Vendora Platform Navigation Links -->
-        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-full 2xl:w-auto">
+        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-auto">
           <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 rounded-lg shadow-sm flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
             <span>Home</span>
           </a>
@@ -307,49 +307,81 @@
           </button>
 
           <!-- Mobile Menu Toggle Button -->
-          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs cursor-pointer flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg notranslate" translate="no" id="mobile-menu-icon">menu</span>
+          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-slate-100 cursor-pointer flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg text-slate-900 dark:text-slate-100 notranslate" translate="no" id="mobile-menu-icon">menu</span>
           </button>
         </div>
 
       </div>
 
       <!-- Mobile Navigation Drawer -->
-      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-4 rounded-2xl bg-white dark:bg-[#0e121e] border border-black/10 dark:border-white/10 space-y-2 shadow-2xl">
-        <a href="/" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Home</a>
-        <a href="/features" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">verified</span>
-          <span>Features</span>
+      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-3.5 rounded-2xl bg-white/95 dark:bg-[#0e121e]/95 border border-black/10 dark:border-white/10 space-y-1.5 shadow-2xl">
+        <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-black/10 dark:border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-muted">Platform Navigation</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">0% Commission</span>
+        </div>
+        <a href="/" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl font-bold text-white bg-indigo-600 shadow-md transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-white/20 text-white"><span class="material-symbols-outlined text-base notranslate" translate="no">home</span></span>
+            <span>Home</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Active</span>
         </a>
-        <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center justify-between">
-          <span class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
+        <a href="/features" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><span class="material-symbols-outlined text-base notranslate" translate="no">verified</span></span>
+            <span>Features</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <a href="/themes" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-purple-500/15 text-purple-600 dark:text-purple-400"><span class="material-symbols-outlined text-base notranslate" translate="no">palette</span></span>
             <span>Themes Gallery</span>
           </span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
         </a>
-        <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center justify-between">
-          <span class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">storefront</span>
+        <a href="/registered-stores" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><span class="material-symbols-outlined text-base notranslate" translate="no">storefront</span></span>
             <span>Registered Stores</span>
           </span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 notranslate" translate="no">Live</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 notranslate" translate="no">Live</span>
         </a>
-        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">calculate</span>
-          <span>Fees</span>
+        <a href="/#calculator" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><span class="material-symbols-outlined text-base notranslate" translate="no">calculate</span></span>
+            <span>Fees</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">payments</span>
-          <span>Pricing</span>
+        <a href="/#pricing" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-amber-500/15 text-amber-600 dark:text-amber-400"><span class="material-symbols-outlined text-base notranslate" translate="no">payments</span></span>
+            <span>Pricing</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">help</span>
-          <span>FAQ</span>
+        <a href="/#faq" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-sky-500/15 text-sky-600 dark:text-sky-400"><span class="material-symbols-outlined text-base notranslate" translate="no">help</span></span>
+            <span>FAQ</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">
-          <button onclick="window.toggleAuthModal('user')" class="flex-1 py-2 rounded-xl text-center text-xs font-semibold theme-body bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 text-indigo-500">Sign In</button>
-          <button onclick="window.toggleAuthModal('register')" class="flex-1 py-2 rounded-xl text-center text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md">Create Store</button>
+        <div class="pt-2.5 mt-1 border-t border-black/10 dark:border-white/10 grid grid-cols-2 gap-2">
+          <button onclick="window.openRegionModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">public</span>
+            <span>Currency / Region</span>
+          </button>
+          <button onclick="window.openLanguageModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">translate</span>
+            <span>Language</span>
+          </button>
+        </div>
+        <div class="pt-2 flex items-center gap-2.5">
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('user')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 cursor-pointer">Sign In</button>
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('register')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md cursor-pointer">Create Store</button>
         </div>
       </div>
 
