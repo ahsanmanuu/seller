@@ -2,7 +2,7 @@
 <html class="dark" lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
   <title>SellerHub - Merchant Operations Terminal</title>
   
   <script>
@@ -93,14 +93,15 @@
   <style>
     /* Seller mobile layout: fixed sidebar becomes a scrollable top panel and the
        permanent 256px main offset is removed below lg. Presentation only. */
-    #seller-parent-sidebar button { min-height: 36px; }
+    #seller-parent-sidebar button { min-height: 40px !important; }
     @media (max-width: 1023px) {
-      body.seller-dashboard-body { flex-direction: column; }
-      #seller-parent-sidebar { position: relative !important; width: 100% !important; height: auto !important; max-height: 48vh; overflow-y: auto; transform: none !important; }
+      body.seller-dashboard-body { flex-direction: column !important; }
+      #seller-parent-sidebar { position: relative !important; width: 100% !important; height: auto !important; max-height: 38vh; overflow-y: auto; transform: none !important; }
       #seller-parent-sidebar > div { max-height: none !important; height: auto !important; overflow: visible !important; }
       #seller-settings-drawer > aside { width: 100% !important; height: auto !important; max-height: 34vh; overflow-y: auto; flex-shrink: 0; }
       #seller-settings-drawer > main { width: 100% !important; height: auto !important; flex: 1 1 auto !important; min-height: 0; }
       body > div[class*="ml-64"] { margin-left: 0 !important; }
+      #seller-parent-sidebar nav a, #seller-parent-sidebar nav button { min-height: 40px !important; }
     }
 
     /* Festive Alert Entrance & Exit Transition Keyframes */
@@ -465,20 +466,6 @@
   <script src="/static/universal_translator.js"></script>
 
 <style>
-  /* Seller section mobile layout: fixed sidebar becomes a scrollable top panel;
-     permanent main offset removed below lg. Mirrors seller_dashboard.html. */
-  body > aside:first-of-type button { min-height: 36px; }
-  @media (max-width: 1023px) {
-    body { flex-direction: column !important; }
-    body > aside:first-of-type { position: relative !important; width: 100% !important; height: auto !important; max-height: 48vh; overflow-y: auto; transform: none !important; }
-    body > aside:first-of-type > div { max-height: none !important; height: auto !important; overflow: visible !important; }
-    body > div[class*="ml-64"] { margin-left: 0 !important; }
-    #seller-settings-drawer > aside { width: 100% !important; height: auto !important; max-height: 34vh; overflow-y: auto; flex-shrink: 0; }
-    #seller-settings-drawer > main { width: 100% !important; height: auto !important; flex: 1 1 auto !important; min-height: 0; }
-  }
-</style>
-
-<style>
   /* Seller pro polish: unified neutral sidebar badges, tabular numerals,
      neutral KPI surfaces (semantic colour kept only in icons/deltas). */
   html:not(.dark) body > aside nav a > span.font-mono { background: #eef2f7 !important; color: #52627a !important; border-color: #dde5ee !important; }
@@ -500,6 +487,54 @@
   }
   .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { height: 3px !important; background: #cbd5e1 !important; }
   html.dark .xl\:grid-cols-4 > div.rounded-2xl > div.absolute { background: rgba(255,255,255,.18) !important; }
+</style>
+
+<style>
+  /* Seller mobile UX layer: readability floor, dark-mode contrast, safe areas
+     and phone header decluttering. Presentation only — no IDs, data, scripts
+     or interactions change. */
+
+  /* Notch / home-indicator safe areas; env() resolves to 0 when no inset */
+  @media (max-width: 1023px) {
+    body.seller-dashboard-body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    body.seller-dashboard-body > header {
+      padding-top: calc(0.625rem + env(safe-area-inset-top));
+    }
+    body.seller-dashboard-body main {
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 1023px) {
+    /* Legibility floor for sub-11px labels on phones (standard scale only;
+       the compact/comfortable user scales above stay untouched) */
+    html[data-font-size="standard"] body.seller-dashboard-body .text-\[9px\] { font-size: 10px !important; }
+    html[data-font-size="standard"] body.seller-dashboard-body .text-\[10px\] { font-size: 11px !important; }
+    html[data-font-size="comfortable"] body.seller-dashboard-body .text-\[9px\] { font-size: 10px !important; }
+
+    /* De-duplicate the store CTA: the header keeps the single primary
+       "See Store" action; the sidebar card keeps store identity + KYC */
+    body.seller-dashboard-body #unified-sidebar-see-store,
+    body.seller-dashboard-body #sidebar-visit-store-btn { display: none !important; }
+    /* The KYC action spans the freed grid column once "See Store" is hidden */
+    body.seller-dashboard-body #seller-parent-sidebar .grid > button:last-child { grid-column: 1 / -1; }
+  }
+
+  /* Contrast: plain slate-500 supporting text falls below WCAG AA on the
+     dark surfaces (#94a3b8 keeps the hue family and reaches ~7:1) */
+  html.dark body.seller-dashboard-body .text-slate-500 { color: #94a3b8 !important; }
+
+  @media (max-width: 767px) {
+    /* Phone header decluttering: Typography Studio stays reachable from the
+       footer "Cockpit Controls & Security" column. Selector mirrors the shared
+       capsule rule so this !important override wins on specificity. */
+    body.seller-dashboard-body .master-header-capsule.cockpit-header #font-family-btn,
+    body.seller-dashboard-body .master-header-capsule.cockpit-header #font-size-btn { display: none !important; }
+  }
 </style>
 </head>
 
