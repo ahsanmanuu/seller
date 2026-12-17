@@ -18,6 +18,8 @@ export const RightSidePanel: React.FC = () => {
   const storeBlueprint = useBuilderStore((s) => s.blueprint);
   const storeCurrentPageId = useBuilderStore((s) => s.currentPageId);
   const storeSelectedComponentId = useBuilderStore((s) => s.selectedComponentId);
+  const isSSR = typeof window === 'undefined';
+  const ssrSnapshot = isSSR ? useBuilderStore.getState() : null;
   const selectComponent = useBuilderStore((s) => s.selectComponent);
   const findComponent = useBuilderStore((s) => s.findComponent);
   const updateComponentProps = useBuilderStore((s) => s.updateComponentProps);
@@ -35,13 +37,14 @@ export const RightSidePanel: React.FC = () => {
 
   const storeSidePanelTab = useEditorStore.getState().sidePanelTab;
   const setSidePanelTab = useEditorStore((s) => s.setSidePanelTab);
-  const isRightSidePanelCollapsed = useEditorStore((s) => s.isRightSidePanelCollapsed);
+  const hookRightSidePanelCollapsed = useEditorStore((s) => s.isRightSidePanelCollapsed);
+  const isRightSidePanelCollapsed = isSSR ? useEditorStore.getState().isRightSidePanelCollapsed : hookRightSidePanelCollapsed;
   const toggleRightSidePanel = useEditorStore((s) => s.toggleRightSidePanel);
   const isOverlayMode = useEditorStore((s) => s.isOverlayMode);
 
-  const blueprint = storeBlueprint;
-  const currentPageId = storeCurrentPageId;
-  const selectedComponentId = storeSelectedComponentId;
+  const blueprint = ssrSnapshot ? ssrSnapshot.blueprint : storeBlueprint;
+  const currentPageId = ssrSnapshot ? ssrSnapshot.currentPageId : storeCurrentPageId;
+  const selectedComponentId = ssrSnapshot ? ssrSnapshot.selectedComponentId : storeSelectedComponentId;
   const sidePanelTab = storeSidePanelTab;
   const updateComponentResponsiveStyles = useBuilderStore((s) => s.updateComponentResponsiveStyles);
 

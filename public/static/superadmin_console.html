@@ -1645,6 +1645,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <p class="text-xs theme-muted mt-1">Gateways offered to sellers when they subscribe to a plan. Configure keys, test connectivity, enable or disable.</p>
       </div>
       <button onclick="window.loadAdminWalletGateways()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer">Refresh Gateways</button>
+      <button onclick="window.twAddGateway()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 cursor-pointer">Add Gateway</button>
     </div>
     <div id="tw-gateways" class="space-y-2"><p class="text-xs theme-muted">Loading gateways…</p></div>
   </div>
@@ -1934,6 +1935,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         '<button onclick="window.twToggleGateway(' + i + ')" class="tw-act" title="' + (g.enabled === false ? 'Enable' : 'Disable') + '"><span class="material-symbols-outlined text-base notranslate" translate="no">' + (g.enabled === false ? 'toggle_off' : 'toggle_on') + '</span></button>' +
         '<button onclick="window.twTestGateway(' + i + ')" class="tw-act text-cyan-400" title="Test connection"><span class="material-symbols-outlined text-base notranslate" translate="no">network_check</span></button>' +
         '<button onclick="window.twConfigureGateway(' + i + ')" class="tw-act text-indigo-400" title="Configure"><span class="material-symbols-outlined text-base notranslate" translate="no">edit</span></button>' +
+        '<button onclick="window.twDeleteGateway(' + i + ')" class="tw-act text-rose-400" title="Delete"><span class="material-symbols-outlined text-base notranslate" translate="no">delete</span></button>' +
         '</div></div>';
     }).join('');
   }
@@ -1954,6 +1956,41 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         var d = await res.json();
         if (d && d.success) { toast('Gateway saved', g.name + ' synced to ' + ((d.syncedSlugs || []).length) + ' store(s)', 'success'); window.loadAdminWalletGateways(); } else toast('Save failed', (d && d.error) || '', 'error');
       } catch (e) { toast('Save failed', e.message, 'error'); }
+    })();
+  };
+  window.twDeleteGateway = async function (i) {
+    var g = (st.gateways || [])[i]; if (!g) return;
+    if (!confirm('Delete gateway "' + esc(g.name || g.id) + '"? This removes it from all synced stores.')) return;
+    try {
+      var res = await fetch('/api/admin/payment-gateways', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), gatewayId: g.id || g.gatewayId }) });
+      var d = await res.json();
+      if (d && d.success) { toast('Gateway deleted', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Delete failed', (d && d.error) || '', 'error');
+    } catch (e) { toast('Delete failed', e.message, 'error'); }
+  };
+  window.twAddGateway = async function () {
+    var gid = prompt('New gateway ID (e.g. my_gateway):', ''); if (!gid || gid === null) return;
+    var name = prompt('Gateway display name:', gid); if (!name || name === null) return;
+    var mode = prompt('Mode (SANDBOX / LIVE):', 'SANDBOX'); if (mode === null) return;
+    var key = prompt('Merchant key / API key (optional):', ''); if (key === null) return;
+    var sec = prompt('Merchant secret (optional):', ''); if (sec === null) return;
+    var vpa = prompt('UPI VPA (optional):', ''); if (vpa === null) return;
+    (async function () {
+      try {
+        var payload = {
+          storeId: 'artisancrafts',
+          action: 'add_gateway',
+          gatewayId: gid.trim(),
+          name: name.trim(),
+          mode: mode,
+          enabled: true,
+          merchantKey: key || undefined,
+          merchantSecret: sec || undefined,
+          upiVpa: vpa || undefined,
+        };
+        var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        var d = await res.json();
+        if (d && d.success) { toast('Gateway added', name + ' synced to ' + ((d.syncedSlugs || []).length) + ' store(s)', 'success'); window.loadAdminWalletGateways(); } else toast('Add failed', (d && d.error) || '', 'error');
+      } catch (e) { toast('Add failed', e.message, 'error'); }
     })();
   };
 

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   configurePaymentGateway,
+  addPaymentGateway,
+  deletePaymentGateway,
   getAdminPaymentGatewaysOverview,
   getPaymentGatewaysHub,
   syncPaymentGatewaysToSellerPublishedStores,
@@ -40,6 +42,30 @@ export async function POST(request: NextRequest) {
       await updateCheckoutPaymentPreferences(storeId, body.preferences || body);
     } else if (action === 'sync_published') {
       await syncPaymentGatewaysToSellerPublishedStores(storeId);
+    } else if (action === 'add_gateway') {
+      await addPaymentGateway(storeId, {
+        gatewayId: String(body.gatewayId || ''),
+        name: String(body.name || body.gatewayId || ''),
+        shortCode: body.shortCode,
+        protocol: body.protocol,
+        mode: body.mode,
+        enabled: body.enabled,
+        merchantKey: body.merchantKey,
+        merchantSecret: body.merchantSecret,
+        upiVpa: body.upiVpa,
+        mcpEndpoint: body.mcpEndpoint,
+        webhookUrl: body.webhookUrl,
+        supportsUpi: body.supportsUpi,
+        supportsCards: body.supportsCards,
+        supportsNetbanking: body.supportsNetbanking,
+        supportsWallets: body.supportsWallets,
+        homeUrl: body.homeUrl,
+        signupUrl: body.signupUrl,
+        docsUrl: body.docsUrl,
+        apiBaseUrl: body.apiBaseUrl,
+        feeSummary: body.feeSummary,
+        isFreeSetup: body.isFreeSetup,
+      });
     } else {
       await configurePaymentGateway(storeId, {
         gatewayId: String(body.gatewayId || ''),
@@ -60,6 +86,25 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message || 'Admin payment gateways update failed' },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const storeId = normalizeTenantStoreId(String(body.storeId || 'artisancrafts'));
+    const gatewayId = String(body.gatewayId || '');
+    if (!gatewayId) {
+      return NextResponse.json({ success: false, error: 'gatewayId is required' }, { status: 400 });
+    }
+    const result = await deletePaymentGateway(storeId, gatewayId);
+    const hub = await getPaymentGatewaysHub(storeId);
+    return NextResponse.json({ success: true, ...result, ...hub });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Admin payment gateway delete failed' },
       { status: 400 }
     );
   }

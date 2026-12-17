@@ -241,6 +241,7 @@ export const blueprintStorage = {
         const latestRecord = await tx.blueprintRecord.findFirst({
           where: { storeId: storeRecord.id },
           orderBy: { version: 'desc' },
+          select: { version: true },
         });
 
         const computedVersion = (latestRecord?.version || 0) + 1;
@@ -539,21 +540,37 @@ export const blueprintStorage = {
    */
   async list(storeId?: string): Promise<{ success: boolean; data: BlueprintSummary[] }> {
     try {
-      const records = await prisma.blueprintRecord.findMany({
+      const metaRecords = await prisma.blueprintRecord.findMany({
         where: storeId ? { storeId } : undefined,
-        include: { store: true },
+        select: {
+          id: true,
+          storeId: true,
+          version: true,
+          updatedAt: true,
+          store: { select: { name: true } },
+        },
         orderBy: { updatedAt: 'desc' },
         take: 20,
       });
 
-      if (records.length > 0) {
-        const summaries: BlueprintSummary[] = records.map((r) => {
+      if (metaRecords.length > 0) {
+        const ids = metaRecords.map((r) => r.id);
+        const jsonRows = await prisma.blueprintRecord.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, blueprintJson: true },
+        });
+        const jsonById = new Map(jsonRows.map((row) => [row.id, row.blueprintJson]));
+
+        const summaries: BlueprintSummary[] = metaRecords.map((r) => {
           let pageCount = 1;
           let themePreset = 'heritage-gold';
           try {
-            const envelope = JSON.parse(r.blueprintJson) as SavedBlueprintEnvelope;
-            pageCount = envelope.blueprint?.pages?.length || 1;
-            themePreset = envelope.blueprint?.theme?.preset || 'heritage-gold';
+            const rawJson = jsonById.get(r.id);
+            if (rawJson) {
+              const envelope = JSON.parse(rawJson) as SavedBlueprintEnvelope;
+              pageCount = envelope.blueprint?.pages?.length || 1;
+              themePreset = envelope.blueprint?.theme?.preset || 'heritage-gold';
+            }
           } catch { }
 
           return {

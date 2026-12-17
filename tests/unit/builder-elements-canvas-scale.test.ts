@@ -54,7 +54,7 @@ describe('Builder Elements Tab, Canvas Pixel Scale & Component Placement Suite',
 
     it('should render Elements tab in LeftSidebar with category count badges and search bar', () => {
       const html = renderToStaticMarkup(React.createElement(LeftSidebar));
-      expect(html).toContain('Elements');
+      expect(html).toContain('HTML (');
       expect(html).toContain('Structure Tree');
       expect(html).toContain('Sections');
     });

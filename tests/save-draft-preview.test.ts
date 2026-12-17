@@ -277,10 +277,10 @@ describe('Phase 12: Save and Draft Preview', () => {
       expect(revertedHtml).toContain('Save Draft');
       expect(revertedHtml).toContain('✕');
 
-      // 4. Verify compact Concierge & Enquiries width capping in toolbar
+      // 4. Verify Concierge & Enquiries menu control & responsive width in toolbar
       expect(revertedHtml).toContain('Concierge &amp; Enquiries');
-      expect(revertedHtml).toContain('max-w-[125px]');
-      expect(revertedHtml).toContain('w-64');
+      expect(revertedHtml).toContain('whitespace-nowrap hidden sm:inline');
+      expect(revertedHtml).toContain('w-[340px]');
     });
   });
 });

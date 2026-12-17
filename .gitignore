@@ -30,5 +30,7 @@ render.env
 # Local SQLite database (exceeds GitHub file-size limit; recreated by prisma db push)
 prisma/dev.db
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3

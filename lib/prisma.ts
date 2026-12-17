@@ -22,3 +22,15 @@ export const prisma =
 
 if (nodeEnv !== 'production') globalForPrisma.prisma = prisma;
 
+// Configure SQLite WAL mode & busy_timeout once to avoid multi-query lock/timeout errors under load.
+const sqliteInitKey = '__sellerhubSqlitePragmaInitialized' as const;
+if (!(globalForPrisma as any)[sqliteInitKey]) {
+  (globalForPrisma as any)[sqliteInitKey] = true;
+  Promise.resolve()
+    .then(async () => {
+      await prisma.$queryRawUnsafe('PRAGMA journal_mode = WAL;');
+      await prisma.$queryRawUnsafe('PRAGMA busy_timeout = 10000;');
+    })
+    .catch(() => {});
+}
+

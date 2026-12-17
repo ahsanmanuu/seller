@@ -48,7 +48,8 @@ describe('Phase 7 & Phase 8: Visual Editor Shell & Side Panel Inspector', () => 
   it('should render LeftSidebar with pages, active sections, and component library', () => {
     const html = renderToStaticMarkup(React.createElement(LeftSidebar));
 
-    expect(html).toContain('Pages (5)');
+    expect(html).toContain('Pages');
+    expect(html).toContain(`>${sampleStoreBlueprint.pages.length}<`);
     expect(html).toContain('Home');
     expect(html).toContain('Shop');
     expect(html).toContain('Product Details');
@@ -306,7 +307,7 @@ describe('Phase 7 & Phase 8: Visual Editor Shell & Side Panel Inspector', () => 
   it('Cross-verification: should verify side panel is populated correctly for header, footer, hero, carousel, product cards, badges, announcement, images', () => {
     const testTypes = [
       { id: 'sec_home_header', type: 'header', expected: 'Brand Logo Text' },
-      { id: 'sec_home_announcement', type: 'announcement-bar', expected: 'Ticker Message' },
+      { id: 'sec_home_announcement', type: 'announcement-bar', expected: 'Announcement Bar Multi-Element Studio' },
       { id: 'sec_home_hero', type: 'hero', expected: 'Headline' },
     ];
 

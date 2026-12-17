@@ -641,6 +641,91 @@ export async function configurePaymentGateway(
   return { gateway: gw, syncedSlugs };
 }
 
+export async function addPaymentGateway(
+  rawStoreId: string,
+  input: {
+    gatewayId: string;
+    name: string;
+    shortCode?: string;
+    protocol?: PaymentGatewayProtocol;
+    mode?: PaymentGatewayMode;
+    enabled?: boolean;
+    merchantKey?: string;
+    merchantSecret?: string;
+    upiVpa?: string;
+    mcpEndpoint?: string;
+    webhookUrl?: string;
+    supportsUpi?: boolean;
+    supportsCards?: boolean;
+    supportsNetbanking?: boolean;
+    supportsWallets?: boolean;
+    homeUrl?: string;
+    signupUrl?: string;
+    docsUrl?: string;
+    apiBaseUrl?: string;
+    feeSummary?: string;
+    isFreeSetup?: boolean;
+  }
+): Promise<{ gateway: CustomerPaymentGatewayConfig; syncedSlugs: string[] }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = getOrCreateState(storeId);
+  if (state.gateways.find((g) => g.id === input.gatewayId)) {
+    throw new Error(`Payment gateway '${input.gatewayId}' already exists for store '${storeId}'.`);
+  }
+
+  const webhookBase = `https://api.sellerhub.in/webhooks/payments/${storeId}`;
+  const mcpBase = `https://mcp.sellerhub.in/payments/${storeId}`;
+  const newGateway: CustomerPaymentGatewayConfig = {
+    id: input.gatewayId,
+    name: input.name || input.gatewayId,
+    shortCode: input.shortCode || input.gatewayId.toUpperCase().slice(0, 3),
+    feeSummary: input.feeSummary || 'Custom Setup',
+    isFreeSetup: input.isFreeSetup ?? false,
+    protocol: input.protocol || 'HYBRID_MCP_API',
+    mode: input.mode || 'SANDBOX',
+    enabled: input.enabled ?? true,
+    priorityRank: (state.gateways.length || 0) + 1,
+    supportsUpi: input.supportsUpi ?? false,
+    supportsCards: input.supportsCards ?? false,
+    supportsNetbanking: input.supportsNetbanking ?? false,
+    supportsWallets: input.supportsWallets ?? false,
+    homeUrl: input.homeUrl || '',
+    signupUrl: input.signupUrl || '',
+    docsUrl: input.docsUrl || '',
+    apiBaseUrl: input.apiBaseUrl || '',
+    mcpEndpoint: input.mcpEndpoint || `${mcpBase}/${input.gatewayId}`,
+    webhookUrl: input.webhookUrl || `${webhookBase}/${input.gatewayId}`,
+    upiVpa: input.upiVpa,
+    connectionStatus: 'DISCONNECTED',
+  };
+
+  state.gateways.push(newGateway);
+  saveState(state);
+  const syncedSlugs = state.preferences.autoSyncPublishedStores
+    ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
+    : state.syncedPublishedSlugs;
+
+  return { gateway: newGateway, syncedSlugs };
+}
+
+export async function deletePaymentGateway(
+  rawStoreId: string,
+  gatewayId: string
+): Promise<{ deleted: boolean; syncedSlugs: string[] }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = getOrCreateState(storeId);
+  const idx = state.gateways.findIndex((g) => g.id === gatewayId);
+  if (idx === -1) throw new Error(`Payment gateway '${gatewayId}' not found for store '${storeId}'.`);
+
+  const deleted = state.gateways.splice(idx, 1)[0];
+  saveState(state);
+  const syncedSlugs = state.preferences.autoSyncPublishedStores
+    ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
+    : state.syncedPublishedSlugs;
+
+  return { deleted: !!deleted, syncedSlugs };
+}
+
 export async function testPaymentGatewayConnection(
   rawStoreId: string,
   gatewayId: string
