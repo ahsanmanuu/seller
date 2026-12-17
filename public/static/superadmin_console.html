@@ -1578,6 +1578,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <button type="button" onclick="window.twPdf()" class="tw-btn tw-btn-pdf" title="Download PDF (save as PDF)"><span class="material-symbols-outlined notranslate" translate="no">picture_as_pdf</span><span>PDF</span></button>
         <button type="button" onclick="window.twShare()" class="tw-btn tw-btn-share" title="Share summary"><span class="material-symbols-outlined notranslate" translate="no">share</span><span>Share</span></button>
         <button type="button" onclick="window.loadAdminWalletView()" class="tw-btn" title="Refresh"><span class="material-symbols-outlined notranslate" translate="no">refresh</span></button>
+        <button type="button" onclick="window.openAdminInvoiceTemplates()" class="tw-btn tw-btn-share" title="Customize invoice templates with live sample previews"><span class="material-symbols-outlined notranslate" translate="no">dashboard_customize</span><span>Templates</span></button>
       </div>
       <div class="relative flex-1 min-w-[240px] w-full">
         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-base notranslate" translate="no">search</span>
@@ -1897,15 +1898,15 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   window.twSendInvoice = async function () {
     var inv = st.invoice; if (!inv) return;
     var note = ($('tw-invoice-note') || {}).value || '';
+    var orderId = inv.orderId || inv.orderNumber || '';
     try {
-      var res = await fetch('/api/admin/transactions/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: inv.storeId, channel: 'email', note: note }) });
+      var res = await fetch('/api/admin/invoice/dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: orderId, storeId: inv.storeId, note: note }) });
       var d = await res.json();
       if (d && d.success) {
-        if (d.sent === false && d.error === 'no-open-items') { toast('Saved', 'No open items to email — use Print / Save PDF for the invoice copy', 'info'); window.closeTwInvoice(); }
-        else if (d.sent) { toast('Sent to seller', 'Email dispatched to ' + (d.storeId || inv.storeName || inv.storeId), 'success'); window.closeTwInvoice(); }
-        else { toast('Queued', (d.mode || 'provider_queue') + (d.previewUrl ? ' — preview ready' : ''), 'warning'); }
-      } else { toast('Send failed', (d && d.error) || '', 'error'); }
-    } catch (e) { toast('Send failed', e.message, 'error'); }
+        if (d.sent) { toast('Invoice emailed', 'Sent to ' + (d.sellerEmail || inv.storeName || inv.storeId) + (d.previewUrl ? ' — sandbox preview ready' : ''), 'success'); window.closeTwInvoice(); }
+        else { toast('Email queued', (d.mode || d.provider || 'provider_queue'), 'warning'); }
+      } else { toast('Dispatch failed', (d && d.error) || '', 'error'); }
+    } catch (e) { toast('Dispatch failed', e.message, 'error'); }
   };
 
   /* ---- Payment gateway configuration ---- */
@@ -1968,6 +1969,141 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   });
 })();
 </script>
+
+<!-- Invoice template customization modal (sample templates + live preview) -->
+<div id="admin-invoice-templates-modal" role="dialog" aria-modal="true" aria-labelledby="tw-tpl-title" class="fixed inset-0 z-[100003] hidden bg-slate-950/85 backdrop-blur-md items-center justify-center p-3 sm:p-6">
+  <div class="theme-card w-full max-w-5xl max-h-[92vh] flex flex-col rounded-3xl border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden bg-surface-container-lowest">
+    <div class="p-4 sm:p-5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 id="tw-tpl-title" class="text-base font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">dashboard_customize</span> Invoice Template Customization</h3>
+        <p class="text-[11px] theme-muted mt-0.5">Applying a template updates the store's invoice settings and auto-syncs to its published seller storefront &amp; admin views.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-[10px] font-bold theme-muted uppercase" for="tw-tpl-store">Store</label>
+        <input id="tw-tpl-store" value="artisancrafts" class="px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono w-40 focus:outline-none focus:border-primary"/>
+        <button type="button" onclick="window.closeAdminInvoiceTemplates()" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer" aria-label="Close"><span class="material-symbols-outlined text-xl notranslate" translate="no">close</span></button>
+      </div>
+    </div>
+    <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
+      <div id="tw-tpl-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Invoice template customization =================
+   Renders 4 sample invoice templates (matching the invoiceTheme styles in
+   invoice-settings-service) with live previews; Apply persists via
+   POST /api/admin/invoice-settings which auto-syncs to published stores. */
+(function () {
+  var SAMPLE = {
+    invoiceNumber: 'INV-2026-24815', invoiceGeneratedAt: new Date().toISOString(),
+    orderNumber: 'ORD-9821', storeName: 'ArtisanCrafts', storeId: 'artisancrafts',
+    buyer: { name: 'Verified Vendora Customer', email: 'customer@example.com', phone: '+91 98220 11223' },
+    address: { recipientName: 'Verified Vendora Customer', lines: ['42, Johari Bazaar'], city: 'Jaipur', state: 'Rajasthan', postalCode: '302003' },
+    items: [{ title: 'Blue Pottery Vase (Handcrafted)', quantity: 2, price: 2100, amount: 4200 }, { title: 'Brass Diya (Set of 4)', quantity: 1, price: 1299, amount: 1299 }],
+    subtotal: 5499, discount: 0, paymentMethod: 'UPI (GPay)', paymentStatus: 'paid', total: 5499, gstin: '08AABCU9603R1ZM'
+  };
+  var THEMES = [
+    { id: 'CLASSIC_GST', cls: 'twt-classic', name: 'Classic GST Tax', desc: 'Formal tax invoice, bordered ledger tables, GST breakdown.' },
+    { id: 'MODERN_MINIMAL', cls: 'twt-modern', name: 'Modern Minimal', desc: 'Clean card layout, soft sans-serif, generous spacing.' },
+    { id: 'THERMAL_POS', cls: 'twt-thermal', name: 'Thermal POS 80mm', desc: 'Compact monospace receipt for 80mm thermal printers.' },
+    { id: 'LUXE_EDITORIAL', cls: 'twt-luxe', name: 'Luxe Editorial', desc: 'Elegant serif editorial with accent rules & letter-spaced heads.' }
+  ];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function twtHtml(inv, cls) {
+    var items = (inv.items || []).map(function (it, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.title) + '</td><td style="text-align:center">' + it.quantity + '</td><td style="text-align:right">' + inr(it.price) + '</td><td style="text-align:right">' + inr(it.amount) + '</td></tr>'; }).join('');
+    return '<div class="twt ' + cls + '">'
+      + '<div class="inv-head"><div><div class="inv-store">' + esc(inv.storeName) + '</div><div class="inv-sub">Tax Invoice · ' + esc(inv.storeId) + '</div></div><div style="text-align:right"><div class="inv-no">' + esc(inv.invoiceNumber) + '</div><div class="inv-sub">' + new Date(inv.invoiceGeneratedAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + '</div></div></div>'
+      + '<div class="inv-parties"><div><div class="inv-lbl">Billed To</div><div class="inv-strong">' + esc(inv.buyer.name) + '</div><div>' + esc(inv.buyer.email) + '</div><div>' + esc(inv.buyer.phone) + '</div></div><div><div class="inv-lbl">Deliver To</div><div class="inv-strong">' + esc(inv.address.recipientName || inv.buyer.name) + '</div><div>' + esc((inv.address.lines || []).join(', ')) + '</div><div>' + esc([inv.address.city, inv.address.state, inv.address.postalCode].filter(Boolean).join(', ')) + '</div></div></div>'
+      + '<table class="inv-items"><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>' + items + '</tbody></table>'
+      + '<div class="inv-totals"><div><span>Subtotal</span><span>' + inr(inv.subtotal) + '</span></div><div class="inv-grand"><span>Total</span><span>' + inr(inv.total) + '</span></div><div class="inv-sub inv-payrow"><span>' + esc(inv.paymentMethod) + '</span><span>' + esc(inv.paymentStatus) + '</span></div></div>'
+      + (inv.gstin ? '<div class="inv-gst">GSTIN: ' + esc(inv.gstin) + '</div>' : '')
+      + '<div class="inv-foot">Generated by SellerHub · Goods carry the manufacturer warranty · Returns per store policy.</div></div>';
+  }
+  window.openAdminInvoiceTemplates = function () {
+    var grid = document.getElementById('tw-tpl-grid');
+    if (grid && !grid.getAttribute('data-rendered')) {
+      grid.innerHTML = THEMES.map(function (t) {
+        return '<div class="p-3 rounded-2xl border border-outline-variant bg-surface-container/50 flex flex-col gap-2">'
+          + '<div class="twt-preview"><div class="twt-scale">' + twtHtml(SAMPLE, t.cls) + '</div></div>'
+          + '<div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-on-surface text-sm">' + esc(t.name) + '</div><div class="text-[10px] theme-muted">' + esc(t.desc) + '</div></div>'
+          + '<button type="button" onclick="window.twTplApply(\'' + t.id + '\',\'' + esc(t.name) + '\')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors cursor-pointer shrink-0">Apply</button></div></div>';
+      }).join('');
+      grid.setAttribute('data-rendered', '1');
+    }
+    var m = document.getElementById('admin-invoice-templates-modal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); document.body.style.overflow = 'hidden'; }
+  };
+  window.closeAdminInvoiceTemplates = function () { var m = document.getElementById('admin-invoice-templates-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow = ''; } };
+  window.twTplApply = async function (themeId, themeName) {
+    var el = document.getElementById('tw-tpl-store');
+    var storeId = (el && el.value.trim()) || 'artisancrafts';
+    if (window.showSovereignToast) window.showSovereignToast('Applying…', themeName + ' → ' + storeId, 'info');
+    try {
+      var res = await fetch('/api/admin/invoice-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: storeId, invoiceTheme: themeId }) });
+      var d = await res.json();
+      if (d && d.success) {
+        var synced = (d.syncedSlugs && d.syncedSlugs.length) ? d.syncedSlugs.join(', ') : storeId;
+        if (window.showSovereignToast) window.showSovereignToast('Template applied', themeName + ' synced to: ' + synced, 'success');
+      } else if (window.showSovereignToast) window.showSovereignToast('Apply failed', (d && d.error) || 'try again', 'error');
+    } catch (e) { if (window.showSovereignToast) window.showSovereignToast('Apply failed', e.message, 'error'); }
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var m = document.getElementById('admin-invoice-templates-modal');
+    if (m) m.addEventListener('click', function (e) { if (e.target === m) window.closeAdminInvoiceTemplates(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m && !m.classList.contains('hidden')) window.closeAdminInvoiceTemplates(); });
+  });
+})();
+</script>
+
+<style>
+/* Invoice template sample previews */
+.twt-preview { height: 230px; overflow: hidden; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.28); background: #fff; }
+.twt-scale { width: 380px; transform: scale(0.6); transform-origin: top left; }
+.twt { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0f172a; background: #fff; padding: 18px; font-size: 11px; line-height: 1.5; }
+.twt .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.twt .inv-store { font-size: 16px; font-weight: 800; }
+.twt .inv-sub { font-size: 9px; opacity: 0.65; }
+.twt .inv-no { font-weight: 700; }
+.twt .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.twt .inv-lbl { font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; font-weight: 700; margin-bottom: 2px; }
+.twt .inv-strong { font-weight: 700; }
+.twt table.inv-items { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.twt .inv-items th { font-size: 8px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; text-align: left; padding: 5px 4px; border-bottom: 1px solid rgba(0, 0, 0, 0.15); }
+.twt .inv-items td { padding: 5px 4px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); vertical-align: top; }
+.twt .inv-totals { margin-left: auto; width: 58%; display: flex; flex-direction: column; gap: 3px; }
+.twt .inv-totals > div { display: flex; justify-content: space-between; }
+.twt .inv-payrow { display: flex; justify-content: space-between; }
+.twt .inv-grand { font-weight: 800; font-size: 13px; border-top: 1px solid rgba(0, 0, 0, 0.2); padding-top: 3px; }
+.twt .inv-gst { font-size: 9px; opacity: 0.7; margin-top: 8px; }
+.twt .inv-foot { font-size: 8px; opacity: 0.6; margin-top: 10px; border-top: 1px dashed rgba(0, 0, 0, 0.15); padding-top: 6px; }
+.twt.twt-classic { font-family: Georgia, 'Times New Roman', serif; border: 1px solid #cbd5e1; }
+.twt.twt-classic .inv-head { border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; }
+.twt.twt-classic .inv-store { color: #1e3a8a; }
+.twt.twt-classic .inv-items th { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; opacity: 1; }
+.twt.twt-classic .inv-items td { border: 1px solid #dbeafe; }
+.twt.twt-classic .inv-grand { color: #1e3a8a; }
+.twt.twt-modern { background: #f8fafc; }
+.twt.twt-modern .inv-store { color: #059669; }
+.twt.twt-modern .inv-parties > div { background: #fff; border-radius: 10px; padding: 8px; }
+.twt.twt-modern .inv-grand { color: #059669; }
+.twt.twt-modern .inv-foot { border-top: 1px solid #e2e8f0; }
+.twt.twt-thermal { font-family: 'Courier New', monospace; max-width: 300px; margin: 0 auto; border: 1px dashed #999; }
+.twt.twt-thermal .inv-head { flex-direction: column; align-items: center; text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; }
+.twt.twt-thermal .inv-parties { grid-template-columns: 1fr; }
+.twt.twt-thermal .inv-items th { text-align: center; border-bottom: 1px dashed #000; opacity: 1; }
+.twt.twt-thermal .inv-grand { font-size: 14px; border-top: 1px dashed #000; }
+.twt.twt-thermal .inv-foot { text-align: center; border-top: 1px dashed #000; }
+.twt.twt-luxe { font-family: Georgia, serif; background: #fffdf7; color: #1c1917; padding: 24px; }
+.twt.twt-luxe .inv-head { border-bottom: 1px solid #d6c7a1; padding-bottom: 12px; margin-bottom: 16px; }
+.twt.twt-luxe .inv-store { letter-spacing: 0.14em; text-transform: uppercase; font-size: 14px; color: #92700c; }
+.twt.twt-luxe .inv-items th { border-bottom: 1px solid #d6c7a1; color: #92700c; letter-spacing: 0.08em; opacity: 1; }
+.twt.twt-luxe .inv-items td { border-bottom: 1px solid #eee7d5; }
+.twt.twt-luxe .inv-grand { color: #92700c; border-top: 1px solid #d6c7a1; }
+.twt.twt-luxe .inv-foot { border-top: 1px solid #d6c7a1; letter-spacing: 0.04em; }
+</style>
 <style>
 /* Transactions & Wallet view — toolbar / table / KPI polish (mirrors #rk-toolbar pattern) */
 #tw-toolbar .tw-btn, #tw-toolbar .tw-select {
