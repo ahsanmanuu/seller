@@ -114,16 +114,12 @@ export async function GET(request: NextRequest) {
     }
 
     const normalizedEmail = userEmail.toLowerCase();
-    const isDemo =
-      walletStoreMatch('artisancrafts', targetStoreId) &&
-      (normalizedEmail === 'user.demo@artisancrafts.in' || normalizedEmail === 'patron.demo@artisancrafts.in');
     const store = loadWalletStore();
 
     let wallet = store.customerWallets.find(
       (w) =>
         walletStoreMatch(w.storeId, targetStoreId) &&
-        (w.customerEmail.toLowerCase() === normalizedEmail ||
-          (isDemo && (w.customerEmail === 'patron.demo@artisancrafts.in' || w.customerEmail === 'user.demo@artisancrafts.in')))
+        w.customerEmail.toLowerCase() === normalizedEmail
     );
 
     // Consolidate legacy alias wallets (e.g. store-artisan-crafts-01 + artisancrafts)
@@ -155,14 +151,10 @@ export async function GET(request: NextRequest) {
         id: `wal_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         customerEmail: normalizedEmail,
         storeId: targetStoreId,
-        balance: isDemo ? 2450 : 0,
-        cashbackEarned: isDemo ? 250 : 0,
-        loyaltyTier: isDemo ? 'GOLD_USER' : 'BRONZE_USER',
-        spendingHistory: isDemo ? [
-          { month: 'Sep 26', spent: 3400, cashback: 340 },
-          { month: 'Oct 26', spent: 5800, cashback: 580 },
-          { month: 'Nov 26', spent: 2100, cashback: 210 },
-        ] : [],
+        balance: 0,
+        cashbackEarned: 0,
+        loyaltyTier: 'BRONZE_USER',
+        spendingHistory: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -173,40 +165,8 @@ export async function GET(request: NextRequest) {
     let transactions = store.walletTransactions.filter(
       (t) =>
         walletStoreMatch(t.storeId, targetStoreId) &&
-        (t.customerEmail.toLowerCase() === normalizedEmail ||
-          (isDemo && (t.customerEmail === 'patron.demo@artisancrafts.in' || t.customerEmail === 'user.demo@artisancrafts.in')))
+        t.customerEmail.toLowerCase() === normalizedEmail
     );
-
-    if (transactions.length === 0 && isDemo) {
-      transactions = [
-        {
-          id: `tx_init_01_${Date.now()}`,
-          walletId: wallet.id,
-          customerEmail: normalizedEmail,
-          storeId: targetStoreId,
-          type: 'CREDIT',
-          amount: 2000,
-          description: 'Direct Wallet Top-up (Instant Settlement)',
-          status: 'Completed',
-          utrRef: 'UTR-CB-88129',
-          createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-        },
-        {
-          id: `tx_init_02_${Date.now()}`,
-          walletId: wallet.id,
-          customerEmail: normalizedEmail,
-          storeId: targetStoreId,
-          type: 'CREDIT',
-          amount: 450,
-          description: '5% Instant Cashback (Catalog Order #ORD-7712)',
-          status: 'Completed',
-          utrRef: 'UTR-TOPUP-99301',
-          createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-        },
-      ];
-      store.walletTransactions.push(...transactions);
-      saveWalletStore(store);
-    }
 
     transactions.sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -358,7 +318,7 @@ export async function POST(request: NextRequest) {
         storeId: targetStoreId,
         balance: 0,
         cashbackEarned: 0,
-        loyaltyTier: 'GOLD_USER',
+        loyaltyTier: 'BRONZE_USER',
         spendingHistory: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

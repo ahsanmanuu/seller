@@ -4,7 +4,7 @@ import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { getCatalogProducts, saveCatalogProduct, updateCatalogProduct, deleteCatalogProduct } from '@/lib/data/catalog-service';
 import { extractProductFromUrl } from '@/lib/scraper/product-extractor';
-import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { listStoreMedia } from '@/lib/storage/supabase-storage';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
@@ -187,7 +187,6 @@ export async function GET(
       const targetStoreId =
         extractStoreIdFromRequest(request, undefined, parts.length > 1 ? parts[0] : undefined) ||
         'artisancrafts';
-      const isLegacyArtisan = isTenantMatch('artisancrafts', targetStoreId);
       const { settingsService } = await import('@/lib/data/settings');
       const settings = await settingsService.get(undefined, targetStoreId);
       const ctx = await getActiveStoreContext(targetStoreId);
@@ -200,69 +199,54 @@ export async function GET(
         success: true,
         storeId: ctx.store.id,
         storeSlug: ctx.store.slug || ctx.store.id,
-        storeRegistrationDate: isLegacyArtisan
-          ? '14 October 2021'
-          : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }),
-        storeAge: isLegacyArtisan
-          ? '5 Years, 0 Months (Established Vendora Merchant)'
-          : 'New Store (Active Vendora Merchant)',
+        storeRegistrationDate: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }),
+        storeAge: 'New Store (Active Vendora Merchant)',
         owner: {
-          name: savedProfile.name || (isLegacyArtisan ? 'Priya Sharma' : ctx.store.name),
-          email: savedProfile.email || settings?.email || (isLegacyArtisan ? 'priya@artisancrafts.in' : ctx.store.email),
-          phone: savedProfile.phone || settings?.phone || (isLegacyArtisan ? '+91 98220 11223' : ctx.store.phone),
+          name: savedProfile.name || ctx.store.name,
+          email: savedProfile.email || settings?.email || ctx.store.email,
+          phone: savedProfile.phone || settings?.phone || ctx.store.phone,
           secondaryPhone: savedProfile.secondaryPhone || '',
-          businessType: savedProfile.businessType || (isLegacyArtisan ? 'Artisanal Crafts & Heritage Retail' : ctx.store.category),
-          profilePhoto: savedProfile.profilePhoto !== undefined
-            ? savedProfile.profilePhoto
-            : (isLegacyArtisan
-              ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuAMbP1LK4X8q4vybo4RUr7mgajjFsUIscUUfHfrFWyXksTjcqNCMyac4mRR4ohR1qUQ61po5XWAhnbjLhiVD3g9BlGMpCDVU7vt2H1tszbF2blEkG1xuS9ovGPqRc1R5qZRFSOlLe94M6wSyhUXCovhz0NANP6mWfl8xefNwrxgPyybszub8cfK-rkUD3NK7_sTbxNB4_MZicXLjkAX7FYLzvtJRqfL0T_247BlsMnsn6vtbldcTOWRlyPA-Qmlte-LNFutemRAVmA'
-              : ''),
+          businessType: savedProfile.businessType || ctx.store.category,
+          profilePhoto: savedProfile.profilePhoto !== undefined ? savedProfile.profilePhoto : '',
         },
-        gstin: savedProfile.gstin ?? (isLegacyArtisan ? '27AABCU9603R1ZM' : ''),
-        pan: savedProfile.pan ?? (isLegacyArtisan ? 'AABCU9603R' : ''),
+        gstin: savedProfile.gstin ?? '',
+        pan: savedProfile.pan ?? '',
         aadhaarNumber: savedProfile.aadhaarNumber || '',
-        bankDetails: savedProfile.bankDetails || (isLegacyArtisan
-          ? {
-            bankName: 'HDFC Bank',
-            accountNumber: '50200044198211',
-            ifsc: 'HDFC0000240',
-            holderName: 'Priya Sharma Enterprises Pvt Ltd',
-          }
-          : {
-            bankName: '',
-            accountNumber: '',
-            ifsc: '',
-            holderName: '',
-          }),
+        bankDetails: savedProfile.bankDetails || {
+          bankName: '',
+          accountNumber: '',
+          ifsc: '',
+          holderName: '',
+        },
       });
     } catch (err: any) {
       return NextResponse.json({ success: false, error: err.message }, { status: 500 });
     }
   }
 
-  // 2. Operational Metrics
+  // 2. Operational Metrics (real values only — no fabricated placeholders)
   if (parts.includes('operational-metrics')) {
     return NextResponse.json({
       success: true,
       data: {
-        totalRevenue: 4825000,
-        monthlyGrowth: 18.4,
-        avgOrderValue: 3450,
-        fulfillmentRate: 99.4,
-        activeOrders: 14,
-        inventoryHealth: 94.2,
+        totalRevenue: 0,
+        monthlyGrowth: 0,
+        avgOrderValue: 0,
+        fulfillmentRate: 0,
+        activeOrders: 0,
+        inventoryHealth: 0,
       },
     });
   }
 
-  // 3. Channel Metrics
+  // 3. Channel Metrics (real values only — no fabricated placeholders)
   if (parts.includes('channel-metrics')) {
     return NextResponse.json({
       success: true,
       data: {
-        directStorefront: 64,
-        marketplaceOndc: 24,
-        socialCommerce: 12,
+        directStorefront: 0,
+        marketplaceOndc: 0,
+        socialCommerce: 0,
       },
     });
   }
@@ -286,9 +270,9 @@ export async function GET(
     return NextResponse.json({
       success: true,
       businessName: ctx.store.name,
-      rating: 4.9,
-      reviewCount: 312,
-      verified: true,
+      rating: 0,
+      reviewCount: 0,
+      verified: false,
       category: ctx.store.category,
       mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(ctx.store.name)}`,
     });
@@ -543,7 +527,6 @@ export async function POST(
       const targetStoreId =
         extractStoreIdFromRequest(request, body, parts.length > 1 ? parts[0] : undefined) ||
         'artisancrafts';
-      const isLegacyArtisan = isTenantMatch('artisancrafts', targetStoreId);
       const { settingsService } = await import('@/lib/data/settings');
       const { sampleSettings } = await import('@/lib/data/binding');
       const existing = await settingsService.get(undefined, targetStoreId);
@@ -554,9 +537,9 @@ export async function POST(
       } catch { }
       const nextProfile = {
         ...(social._merchantProfile || {}),
-        name: body.name || social._merchantProfile?.name || (isLegacyArtisan ? 'Priya Sharma' : ctx.store.name),
-        email: body.email ?? social._merchantProfile?.email ?? existing?.email ?? (isLegacyArtisan ? 'priya@artisancrafts.in' : ctx.store.email),
-        phone: body.phone ?? social._merchantProfile?.phone ?? existing?.phone ?? (isLegacyArtisan ? '+91 98220 11223' : ctx.store.phone),
+        name: body.name || social._merchantProfile?.name || ctx.store.name,
+        email: body.email ?? social._merchantProfile?.email ?? existing?.email ?? ctx.store.email,
+        phone: body.phone ?? social._merchantProfile?.phone ?? existing?.phone ?? ctx.store.phone,
         secondaryPhone: body.secondaryPhone ?? social._merchantProfile?.secondaryPhone ?? '',
         businessType: body.businessType ?? social._merchantProfile?.businessType ?? '',
         profilePhoto: body.profilePhoto !== undefined ? body.profilePhoto : social._merchantProfile?.profilePhoto,

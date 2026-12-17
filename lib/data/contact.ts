@@ -20,31 +20,8 @@ const FALLBACK_FILE = resolveRuntimeDataFile('inquiries.json', [
   path.join(LEGACY_FALLBACK_DIR, 'inquiries.json'),
 ]);
 
-// Initial seed inquiries if no file exists
-const SEED_INQUIRIES: ContactInquiryData[] = [
-  {
-    id: 'inq_1730970000000_seed1',
-    fullName: 'Maharaja Craft Collector',
-    email: 'collector@artisancrafts.in',
-    phone: '+91 98765 43210',
-    topic: 'custom-craft',
-    inquiry: 'Interested in commissioning a bespoke 24-inch brass Urli with custom temple engravings and temple bell rims.',
-    status: 'unread',
-    storeId: 'artisancrafts',
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-  },
-  {
-    id: 'inq_1730960000000_seed2',
-    fullName: 'Ananya Deshmukh',
-    email: 'ananya@heritagefabrics.org',
-    phone: '+91 91234 56789',
-    topic: 'bulk-order',
-    inquiry: 'Requesting wholesale catalog and artisan provenance certificates for 50 Banarasi silk stoles for an international cultural summit.',
-    status: 'contacted',
-    storeId: 'artisancrafts',
-    createdAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-  },
-];
+// No seed inquiries — the inbox starts empty and fills only from real submissions.
+const SEED_INQUIRIES: ContactInquiryData[] = [];
 
 function loadInquiries(): ContactInquiryData[] {
   try {

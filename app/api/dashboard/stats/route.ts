@@ -110,8 +110,8 @@ export async function GET(request: NextRequest) {
     }));
 
     const topProducts = products.slice(0, 5).map((p) => {
-      const orderCount = (p as any).orderCount || Math.floor(Math.random() * 20 + 8);
-      const totalRevenueInr = ((p.price || 1200) * orderCount);
+      const orderCount = Number((p as any).orderCount) || 0;
+      const totalRevenueInr = ((p.price || 0) * orderCount);
       let img = '';
       try {
         if (typeof p.images === 'string') {
@@ -132,20 +132,19 @@ export async function GET(request: NextRequest) {
       };
     });
 
-    const aiSuggestions = [
-      {
-        text: 'Demand surge detected for Handcrafted Brass Dhokra artifacts (+24% this week). Suggest featuring them on your homepage banner.',
-        priority: 'TRENDING',
-      },
-      {
-        text: 'Two inventory items are approaching low-stock threshold. Restock recommended to maintain 99.4% fulfillment score.',
+    const aiSuggestions = [];
+    if (lowStockProducts > 0) {
+      aiSuggestions.push({
+        text: `${lowStockProducts} inventory item${lowStockProducts === 1 ? '' : 's'} approaching the low-stock threshold. Restock recommended to keep fulfillment reliable.`,
         priority: 'STOCK ALERT',
-      },
-      {
-        text: 'ONDC Bharat E-Commerce network synchronization is active. 14 orders routed through zero-commission network.',
-        priority: 'NETWORK',
-      },
-    ];
+      });
+    }
+    if (!products.length) {
+      aiSuggestions.push({
+        text: 'Add your first handcrafted product to start selling on your storefront.',
+        priority: 'GETTING STARTED',
+      });
+    }
 
     const checklist = [
       { id: 'identity', label: 'Store Identity & Namespace registered', done: true, href: '/seller/dashboard' },
