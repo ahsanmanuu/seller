@@ -7,21 +7,48 @@ import path from 'path';
  */
 
 // Safe image extensions and MIME types
-export const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif'];
+export const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.avif', '.ico'];
 export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/png',
   'image/jpeg',
   'image/webp',
   'image/svg+xml',
   'image/gif',
+  'image/avif',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
 ];
 
 // Safe video extensions and MIME types
 export const ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov'];
 export const ALLOWED_VIDEO_MIME_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
-export const ALLOWED_MEDIA_EXTENSIONS = [...ALLOWED_IMAGE_EXTENSIONS, ...ALLOWED_VIDEO_EXTENSIONS];
-export const ALLOWED_MEDIA_MIME_TYPES = [...ALLOWED_IMAGE_MIME_TYPES, ...ALLOWED_VIDEO_MIME_TYPES];
+// Safe document / manifest / import extensions and MIME types
+export const ALLOWED_DOCUMENT_EXTENSIONS = ['.pdf', '.csv', '.xlsx', '.xls', '.json', '.txt', '.html', '.zip'];
+export const ALLOWED_DOCUMENT_MIME_TYPES = [
+  'application/pdf',
+  'text/csv',
+  'application/csv',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'application/json',
+  'text/plain',
+  'text/html',
+  'application/zip',
+  'application/x-zip-compressed',
+  'application/octet-stream',
+];
+
+export const ALLOWED_MEDIA_EXTENSIONS = [
+  ...ALLOWED_IMAGE_EXTENSIONS,
+  ...ALLOWED_VIDEO_EXTENSIONS,
+  ...ALLOWED_DOCUMENT_EXTENSIONS,
+];
+export const ALLOWED_MEDIA_MIME_TYPES = [
+  ...ALLOWED_IMAGE_MIME_TYPES,
+  ...ALLOWED_VIDEO_MIME_TYPES,
+  ...ALLOWED_DOCUMENT_MIME_TYPES,
+];
 
 export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB for standard images
 export const MAX_MEDIA_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB for media/video

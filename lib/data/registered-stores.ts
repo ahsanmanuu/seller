@@ -83,7 +83,7 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
   ]);
 
   const seenSlugs = new Set<string>();
-  const rows: Array<{ id: string; name: string; slug: string; category?: string | null; description?: string | null; createdAt?: any }> = [];
+  const rows: Array<{ id: string; name: string; slug: string; category?: string | null; description?: string | null; preferences?: any; createdAt?: any }> = [];
   for (const s of dbRows) {
     const key = String(s.slug || s.id || '').toLowerCase();
     if (!key || seenSlugs.has(key)) continue;
@@ -100,6 +100,7 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
       slug: String(cs.slug || cs.id),
       category: cs.category || null,
       description: cs.description || '',
+      preferences: cs.preferences || {},
       createdAt: cs.created_at || new Date(),
     });
   }
@@ -128,7 +129,9 @@ export async function listRegisteredStores(): Promise<RegisteredStoreView[]> {
       ? Math.round((mine.filter((r) => Number(r.rating || 0) >= 4).length / totalReviews) * 1000) / 10
       : 0;
     const verifiedPurchaseCount = mine.filter((r) => r.verifiedPurchase).length;
+    const cloudStoreMatch = cloudBundle.storeByKey?.get(String(s.slug || '').toLowerCase()) || cloudBundle.storeByKey?.get(String(s.id || '').toLowerCase());
     const isPublished =
+      Boolean(s.preferences?.isPublished || cloudStoreMatch?.preferences?.isPublished) ||
       fs.existsSync(path.join(publishedDir, s.slug, 'index.html')) ||
       deployedStoreIds.has(String(s.id || '').toLowerCase()) ||
       deployedStoreIds.has(String(s.slug || '').toLowerCase());

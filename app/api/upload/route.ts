@@ -22,10 +22,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const validAssetTypes: StoreAssetType[] = ['logos', 'banners', 'media', 'videos', 'products', 'icons', 'documents', 'avatars'];
+    const validAssetTypes: StoreAssetType[] = [
+      'logos',
+      'banners',
+      'media',
+      'videos',
+      'products',
+      'icons',
+      'documents',
+      'avatars',
+      'kyc',
+      'invoices',
+      'manifests',
+      'slips',
+      'reports',
+      'imports',
+      'themes',
+      'admin',
+    ];
     const assetType: StoreAssetType = validAssetTypes.includes(rawAssetType as StoreAssetType)
       ? (rawAssetType as StoreAssetType)
       : 'media';
+    const rawRole = String(formData.get('ownerRole') || '').toUpperCase();
+    const ownerRole = rawRole === 'USER' || rawRole === 'SUPERADMIN' ? rawRole : 'SELLER';
 
     const uploadedItems = [];
     const errors: string[] = [];
@@ -40,6 +59,7 @@ export async function POST(request: NextRequest) {
         fileName: file.name,
         fileBuffer: buffer,
         mimeType: file.type,
+        ownerRole: ownerRole as 'USER' | 'SELLER' | 'SUPERADMIN',
       });
 
       if (result.success) {

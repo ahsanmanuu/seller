@@ -291,53 +291,94 @@ export async function POST(request: NextRequest) {
       }
 
       const { supabaseAdmin, isSupabaseConfigured } = await import('@/lib/storage/supabase-storage');
-      if (supabaseAdmin && isSupabaseConfigured()) {
+      if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
         const nowIso = new Date().toISOString();
+        const ownerEmailClean = email ? String(email).trim().toLowerCase() : 'merchant@sellerhub.in';
+        const settingsJson = {
+          storeName: name.trim(),
+          logoUrl: effectiveLogoUrl || '',
+          faviconUrl: effectiveFaviconUrl || '',
+          currency,
+          locale,
+          email: ownerEmailClean,
+          phone: phone ? String(phone).trim() : '',
+          socialLinks: mergedSocial,
+          blueprint: finalBlueprint,
+          updatedAt: nowIso,
+        };
         try {
-          await supabaseAdmin.from('stores').upsert(
+          const { error: storeErr } = await supabaseAdmin.from('stores').upsert(
             {
               id: storeId,
               name: name.trim(),
               slug: cleanSlug,
               category,
-              logo_url: effectiveLogoUrl || null,
-              favicon_url: effectiveFaviconUrl || null,
-              owner_email: email ? String(email).trim() : 'merchant@sellerhub.in',
+              owner_email: ownerEmailClean,
+              phone: phone ? String(phone).trim() : null,
+              gst_number: cleanGstin || null,
               theme_config: finalBlueprint.theme,
-              updated_at: nowIso,
+              preferences: {
+                logoUrl: effectiveLogoUrl || '',
+                faviconUrl: effectiveFaviconUrl || '',
+                upi_id: upiId || '',
+                gstMode,
+                gstin: cleanGstin,
+                msmeUdyam: cleanMsme,
+                onboarding_status: 'COMPLETED',
+              },
+              settings: settingsJson,
             },
             { onConflict: 'id' }
           );
-          await supabaseAdmin.from('store_settings').upsert(
-            {
-              id: `settings_${storeId}`,
-              store_id: storeId,
-              store_name: name.trim(),
-              logo_url: effectiveLogoUrl || null,
-              favicon_url: effectiveFaviconUrl || null,
-              currency,
-              locale,
-              email: email ? String(email).trim() : 'merchant@sellerhub.in',
-              phone: phone ? String(phone).trim() : '',
-              social_links: mergedSocial,
-              updated_at: nowIso,
-            },
-            { onConflict: 'store_id' }
-          );
-          await supabaseAdmin.from('store_themes').upsert(
-            {
-              id: `theme_${storeId}_${finalBlueprint.theme.preset || 'heritage-gold'}`,
-              store_id: storeId,
-              active_theme_id: finalBlueprint.theme.preset || 'heritage-gold',
-              name: `${name.trim()} Theme`,
-              primary_color: primaryColor || '#10b981',
-              logo_url: effectiveLogoUrl || null,
-              is_published: false,
-              updated_at: nowIso,
-            },
-            { onConflict: 'store_id,active_theme_id' }
-          );
-        } catch {}
+          if (storeErr) console.warn('[api/onboarding/store] stores upsert error:', storeErr.message);
+
+          if (ownerEmailClean && ownerEmailClean !== 'merchant@sellerhub.in') {
+            const { error: sellerErr } = await supabaseAdmin.from('sellers').upsert(
+              {
+                store_id: storeId,
+                email: ownerEmailClean,
+                phone: phone ? String(phone).trim() : '',
+                full_name: name.trim(),
+                store_name: name.trim(),
+                role: 'SELLER',
+                onboarding_status: 'COMPLETED',
+                onboarding_step: 4,
+                theme_id: finalBlueprint.theme.preset || 'heritage-gold',
+                upi_id: upiId || '',
+                gstin: cleanGstin || null,
+                updated_at: nowIso,
+              },
+              { onConflict: 'email' }
+            );
+            if (sellerErr) console.warn('[api/onboarding/store] sellers upsert error:', sellerErr.message);
+          }
+
+          await Promise.allSettled([
+            supabaseAdmin.from('store_settings').upsert(
+              {
+                store_id: storeId,
+                settings: settingsJson,
+                updated_at: nowIso,
+              },
+              { onConflict: 'store_id' }
+            ),
+            supabaseAdmin.from('store_themes').upsert(
+              {
+                id: `theme_${storeId}_${finalBlueprint.theme.preset || 'heritage-gold'}`,
+                store_id: storeId,
+                active_theme_id: finalBlueprint.theme.preset || 'heritage-gold',
+                name: `${name.trim()} Theme`,
+                primary_color: primaryColor || '#10b981',
+                logo_url: effectiveLogoUrl || null,
+                is_published: false,
+                updated_at: nowIso,
+              },
+              { onConflict: 'id' }
+            ),
+          ]);
+        } catch (sbErr: any) {
+          console.warn('[api/onboarding/store] Supabase sync warning:', sbErr?.message || sbErr);
+        }
       }
     } catch { }
 

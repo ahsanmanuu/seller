@@ -27,6 +27,9 @@ export function renderStitchHtml(
     const snippet = '<script src="/static/cookie-consent.js" defer></script>';
     html = injectBeforeBodyEnd(snippet);
   }
+  if (!html.includes('realtime-sync.js')) {
+    html = injectBeforeBodyEnd('<script src="/static/realtime-sync.js" defer></script>');
+  }
 
   if (options?.embedAdmin) {
     const embedHeadCss = `

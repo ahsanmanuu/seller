@@ -269,23 +269,35 @@ export const blueprintStorage = {
       // Also sync to JSON fallback file
       writeFallbackFile(envelope);
 
-      // Dual-sync to Supabase store_blueprints when configured (non-fatal if table not provisioned)
-      if (supabaseAdmin && isSupabaseConfigured()) {
+      // Dual-sync to Supabase store_settings.settings.blueprint (live) + store_blueprints (optional)
+      if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
         try {
+          const { syncStoreDomainSettingToSupabase } = await import('@/lib/storage/supabase-settings-sync');
           await Promise.race([
-            supabaseAdmin.from('store_blueprints').upsert(
-              {
-                store_id: storeRecord.id,
-                store_name: storeName,
+            Promise.allSettled([
+              syncStoreDomainSettingToSupabase(storeRecord.id, 'blueprint', {
+                storeId: storeRecord.id,
+                storeName,
+                blueprint: safeBlueprint,
+                dataSourceMode,
+                selectedPageId: selectedPageId || 'page_home',
                 version: nextVersion,
-                data_source_mode: dataSourceMode,
-                selected_page_id: selectedPageId || 'page_home',
-                blueprint_json: safeBlueprint,
-                updated_at: nowIso,
-              },
-              { onConflict: 'store_id,version' }
-            ),
-            new Promise((resolve) => setTimeout(resolve, 1500)),
+                lastEditedAt: nowIso,
+              }),
+              supabaseAdmin.from('store_blueprints').upsert(
+                {
+                  store_id: storeRecord.id,
+                  store_name: storeName,
+                  version: nextVersion,
+                  data_source_mode: dataSourceMode,
+                  selected_page_id: selectedPageId || 'page_home',
+                  blueprint_json: safeBlueprint,
+                  updated_at: nowIso,
+                },
+                { onConflict: 'store_id' }
+              ),
+            ]),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
           ]);
         } catch { }
       }
@@ -405,9 +417,37 @@ export const blueprintStorage = {
       console.warn('[BlueprintStorage.load] Prisma error, checking fallback file:', err.message);
     }
 
-    // Try Supabase store_blueprints if Prisma had no record or failed
-    if (supabaseAdmin && isSupabaseConfigured()) {
+    // Try Supabase store_settings.settings.blueprint & store_blueprints if Prisma had no record
+    if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
       try {
+        if (storeId) {
+          const { data: ssRows } = (await Promise.race([
+            supabaseAdmin
+              .from('store_settings')
+              .select('store_id,settings,updated_at')
+              .in('store_id', getTenantStoreAliases(storeId))
+              .limit(2),
+            new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 1800)),
+          ])) as any;
+          const bpEntry = Array.isArray(ssRows)
+            ? ssRows.find((r: any) => r?.settings?.blueprint?.blueprint)?.settings?.blueprint
+            : null;
+          if (bpEntry?.blueprint) {
+            return {
+              success: true,
+              data: {
+                storeId: bpEntry.storeId || storeId,
+                storeName: bpEntry.storeName || 'Vendora Store',
+                blueprint: normalizeStoreBlueprint(bpEntry.blueprint),
+                dataSourceMode: bpEntry.dataSourceMode || 'sample',
+                selectedPageId: bpEntry.selectedPageId || 'page_home',
+                version: Number(bpEntry.version || 1),
+                lastEditedAt: bpEntry.lastEditedAt || new Date().toISOString(),
+              },
+            };
+          }
+        }
+
         let query = supabaseAdmin.from('store_blueprints').select('*');
         if (storeId && version) {
           query = query.in('store_id', getTenantStoreAliases(storeId)).eq('version', version);

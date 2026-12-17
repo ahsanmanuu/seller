@@ -453,9 +453,11 @@ export function getMaterialMeta(material: string = '', category: string = ''): {
  * Sync a product to Supabase PostgreSQL table public.products
  */
 export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean> {
+  if (process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1') return false;
   if (!isSupabaseConfigured() || !supabaseAdmin) return false;
 
-  const safeStoreId = normalizeTenantStoreId(p.storeId, 'artisancrafts');
+  const rawStoreId = normalizeTenantStoreId(p.storeId, 'artisancrafts');
+  const safeStoreId = rawStoreId === 'artisancrafts' ? 'store_artisan_01' : rawStoreId;
   const profile = normalizeProductSpecificationProfile(p);
   const matMeta = getMaterialMeta(profile.material || p.material, p.category);
 
@@ -464,7 +466,7 @@ export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean>
     await supabaseAdmin
       .from('stores')
       .upsert(
-        { id: safeStoreId, name: safeStoreId, slug: safeStoreId },
+        { id: safeStoreId, name: safeStoreId, slug: rawStoreId === 'artisancrafts' ? 'artisancrafts' : safeStoreId },
         { onConflict: 'id', ignoreDuplicates: true }
       );
   } catch {}
@@ -540,7 +542,7 @@ export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean>
     const { error: coreErr } = await supabaseAdmin.from('products').upsert(coreSpecRow, { onConflict: 'id' });
     if (!coreErr) return true;
 
-    // Fallback 2: Minimal legacy columns
+    // Fallback 2: Exact live base columns (no cover_image_url / extended cols)
     const minimalRow = {
       id: p.id,
       store_id: safeStoreId,
@@ -553,13 +555,13 @@ export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean>
       category: p.category || 'General',
       tags: Array.isArray(p.tags) ? p.tags : [],
       images: Array.isArray(p.images) ? p.images : [],
-      cover_image_url: p.coverImageUrl || (p.images && p.images[0]) || null,
       video_url: profile.videoUrl || null,
       status: p.status || 'ACTIVE',
       rto_count: p.rtoCount || 0,
       units_sold: p.orderCount || 0,
     };
     const { error: fbErr } = await supabaseAdmin.from('products').upsert(minimalRow, { onConflict: 'id' });
+    if (fbErr) console.warn('[syncProductToSupabase] minimalRow warning:', fbErr.message);
     return !fbErr;
   } catch (err: any) {
     console.warn('[syncProductToSupabase] Warning:', err?.message);

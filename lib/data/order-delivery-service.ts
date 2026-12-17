@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { normalizeTenantStoreId } from '../security/tenant';
 
 // Delivery meta per order: milestone timestamps, carrier/AWB copy,
 // delivery instructions, contact numbers, and the delivery OTP.
@@ -86,6 +88,32 @@ function upsert(orderId: string, patch: Partial<OrderDeliveryMeta>): OrderDelive
   };
   all[orderId] = next;
   writeAll(all);
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    const sid = normalizeTenantStoreId(next.storeId || 'artisancrafts', 'artisancrafts');
+    void (async () => {
+      try {
+        const { data: existing } = await supabaseAdmin!
+          .from('store_settings')
+          .select('settings')
+          .eq('store_id', sid)
+          .maybeSingle();
+        const prev = (existing?.settings && typeof existing.settings === 'object' ? existing.settings : {}) as Record<string, any>;
+        const prevDeliveries = (prev.orderDeliveries && typeof prev.orderDeliveries === 'object' ? prev.orderDeliveries : {}) as Record<string, any>;
+        await supabaseAdmin!.from('store_settings').upsert(
+          {
+            store_id: sid,
+            settings: {
+              ...prev,
+              orderDeliveries: { ...prevDeliveries, [orderId]: next },
+              updatedAt: now,
+            },
+            updated_at: now,
+          },
+          { onConflict: 'store_id' }
+        );
+      } catch {}
+    })();
+  }
   return next;
 }
 

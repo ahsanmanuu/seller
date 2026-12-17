@@ -469,6 +469,31 @@ export async function getStoreKyc(rawStoreId: string): Promise<StoreKycRecord> {
     return rec;
   }
 
+  // Hydrate from Supabase before synthesizing a default record (protects against Render sleep/restart)
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    try {
+      const cloudList = await fetchAllKycAndMembershipsFromSupabase(true);
+      const match = cloudList.find(
+        (c) => normalizeTenantStoreId(c.storeId, '') === storeId
+      );
+      if (match) {
+        const hydrated = buildDefaultRecord(storeId, match.storeName || storeId, match.owner?.email || '');
+        hydrated.verificationStatus = (match.verificationStatus as any) || hydrated.verificationStatus;
+        hydrated.owner = { ...hydrated.owner, ...(match.owner || {}) };
+        hydrated.bank = { ...hydrated.bank, ...(match.bank || {}) };
+        if (Array.isArray(match.documents) && match.documents.length > 0) hydrated.documents = match.documents;
+        if (Array.isArray(match.locations) && match.locations.length > 0) hydrated.locations = match.locations;
+        if (match.membership) hydrated.membership = { ...hydrated.membership, ...(match.membership as any) };
+        if (match.adminReview) hydrated.adminReview = match.adminReview as any;
+        if (match.submittedAt) hydrated.submittedAt = match.submittedAt;
+        hydrated.readinessScore = computeKycReadiness(hydrated);
+        all[storeId] = hydrated;
+        writeAllKyc(all);
+        return hydrated;
+      }
+    } catch {}
+  }
+
   let storeName = storeId.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let ownerEmail = '';
 

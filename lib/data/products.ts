@@ -383,7 +383,7 @@ export const productsService = {
 
       // 3. Query Supabase PostgreSQL public.products if available
       let mappedSupabase: ProductData[] = [];
-      if (isSupabaseConfigured() && supabaseAdmin) {
+      if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
         try {
           let supaQuery = supabaseAdmin.from('products').select('*').limit(1000);
           if (storeAliases) {
@@ -521,7 +521,7 @@ export const productsService = {
     }
 
     // 2. Check Supabase
-    if (isSupabaseConfigured() && supabaseAdmin) {
+    if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
       try {
         let supaQuery = supabaseAdmin
           .from('products')
@@ -681,12 +681,13 @@ export const productsService = {
         else allCatalog.unshift(newEntry);
         writeDbJsonProducts(allCatalog);
       } catch { }
-      if (isSupabaseConfigured() && supabaseAdmin) {
+      if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
         try {
+          const sbStoreId = targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId;
           const baseRupees = created.price > 999 && created.price % 100 === 0 ? Math.round(created.price / 100) : created.price;
-          await supabaseAdmin.from('products').upsert({
+          const fullProductPayload = {
             id: created.id,
-            store_id: targetStoreId,
+            store_id: sbStoreId,
             title: created.name,
             sku: savedCatalogEntry?.sku || (productFields as any).sku || `SKU-${created.id.slice(-6).toUpperCase()}`,
             base_price: baseRupees,
@@ -714,7 +715,22 @@ export const productsService = {
             support_hours: savedCatalogEntry?.supportHours || productFields.supportHours || null,
             specifications: savedCatalogEntry?.specifications || productFields.specifications || {},
             status: created.active ? 'ACTIVE' : 'BLOCKED',
-          }, { onConflict: 'id' });
+          };
+          const { error: prodErr } = await supabaseAdmin.from('products').upsert(fullProductPayload, { onConflict: 'id' });
+          if (prodErr) {
+            const { error: minErr } = await supabaseAdmin.from('products').upsert({
+              id: created.id,
+              store_id: sbStoreId,
+              title: created.name,
+              sku: savedCatalogEntry?.sku || (productFields as any).sku || `SKU-${created.id.slice(-6).toUpperCase()}`,
+              base_price: baseRupees,
+              stock_quantity: stockQuantity ?? 10,
+              category: created.category || 'General',
+              images: uploadedImages,
+              status: created.active ? 'ACTIVE' : 'BLOCKED',
+            }, { onConflict: 'id' });
+            if (minErr) console.warn('[ProductsService.create] Supabase products upsert warning:', minErr.message);
+          }
         } catch { }
       }
       if (savedCatalogEntry) {
@@ -890,7 +906,7 @@ export const productsService = {
         data: prismaSafeData,
         include: { inventory: true },
       });
-      if (isSupabaseConfigured() && supabaseAdmin) {
+      if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
         try {
           const patch: Record<string, any> = { updated_at: new Date().toISOString() };
           if (updated.name) patch.title = updated.name;
@@ -918,7 +934,17 @@ export const productsService = {
           if (productFields.supportEmail !== undefined) patch.support_email = productFields.supportEmail;
           if (productFields.supportWhatsapp !== undefined) patch.support_whatsapp = productFields.supportWhatsapp;
           if (productFields.supportHours !== undefined) patch.support_hours = productFields.supportHours;
-          await supabaseAdmin.from('products').update(patch).eq('id', id);
+          const { error: upErr } = await supabaseAdmin.from('products').update(patch).eq('id', id);
+          if (upErr) {
+            const minPatch: Record<string, any> = {};
+            if (updated.name) minPatch.title = updated.name;
+            if (updated.category) minPatch.category = updated.category;
+            if (uploadedImages !== undefined) minPatch.images = uploadedImages;
+            if (typeof stockQuantity === 'number') minPatch.stock_quantity = stockQuantity;
+            if (Object.keys(minPatch).length > 0) {
+              await supabaseAdmin.from('products').update(minPatch).eq('id', id);
+            }
+          }
         } catch { }
       }
       const catalogItem = readDbJsonProducts().find((x) => x.id === id);

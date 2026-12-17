@@ -168,6 +168,15 @@ export async function POST(request: NextRequest) {
           footer_styles: masterFooter?.styles || {},
         };
 
+        const mergedSettingsPayload = {
+          ...(syncedSettings || settingsPatch || {}),
+          storeName: storeMeta.name || targetStoreId,
+          ...(rawLogo !== undefined ? { logoUrl: logoUrl || '' } : {}),
+          ...(rawFav !== undefined ? { faviconUrl: faviconUrl || '' } : {}),
+          blueprint,
+          updatedAt: nowIso,
+        };
+
         await Promise.race([
           Promise.allSettled([
             supabaseAdmin
@@ -178,39 +187,35 @@ export async function POST(request: NextRequest) {
                   slug: storeMeta.slug || targetStoreId,
                   name: storeMeta.name || targetStoreId,
                   ...(storeMeta.category ? { category: storeMeta.category } : {}),
-                  ...(rawLogo !== undefined ? { logo_url: logoUrl || null } : {}),
-                  ...(rawFav !== undefined ? { favicon_url: faviconUrl || null } : {}),
                   theme_config: themeMeta,
-                  settings: syncedSettings || settingsPatch,
-                  updated_at: nowIso,
+                  settings: mergedSettingsPayload,
                 },
                 { onConflict: 'id' }
-              ),
+              )
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] stores upsert error:', r.error.message);
+              }),
             supabaseAdmin
               .from('store_settings')
               .upsert(
                 {
                   store_id: targetStoreId,
-                  ...(storeMeta.name ? { store_name: storeMeta.name } : {}),
-                  ...(rawLogo !== undefined ? { logo_url: logoUrl || null } : {}),
-                  ...(rawFav !== undefined ? { favicon_url: faviconUrl || null } : {}),
-                  settings: syncedSettings || settingsPatch,
+                  settings: mergedSettingsPayload,
                   updated_at: nowIso,
                 },
                 { onConflict: 'store_id' }
-              ),
-            (async () => {
-              const { error: extErr } = await supabaseAdmin
-                .from('store_themes')
-                .upsert(extendedThemeRow, { onConflict: 'store_id,active_theme_id' });
-              if (extErr) {
-                await supabaseAdmin
-                  .from('store_themes')
-                  .upsert(coreThemeRow, { onConflict: 'store_id,active_theme_id' });
-              }
-            })(),
+              )
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] store_settings upsert error:', r.error.message);
+              }),
+            supabaseAdmin
+              .from('store_themes')
+              .upsert(coreThemeRow, { onConflict: 'id' })
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] store_themes upsert error:', r.error.message);
+              }),
           ]),
-          new Promise((resolve) => setTimeout(resolve, 1500)),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
         ]);
       }
 

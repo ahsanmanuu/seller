@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { saveCatalogProduct } from '@/lib/data/catalog-service';
+import { uploadStoreMedia } from '@/lib/storage/supabase-storage';
 import {
   parseCsvMatrix,
   parseXlsxMatrix,
@@ -29,6 +30,15 @@ export async function POST(request: NextRequest) {
         const fileObj = file as File;
         const buf = Buffer.from(await fileObj.arrayBuffer());
         const fileName = (fileObj.name || '').toLowerCase();
+        // Archive bulk import file to Supabase order-documents bucket
+        void uploadStoreMedia({
+          storeId,
+          assetType: 'imports',
+          fileName: fileObj.name || `catalog_import_${Date.now()}.csv`,
+          fileBuffer: buf,
+          mimeType: fileObj.type || (fileName.endsWith('.xlsx') ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv'),
+          ownerRole: 'SELLER',
+        }).catch(() => undefined);
         if (fileName.endsWith('.xlsx') || fileName.endsWith('.xlsm')) {
           const matrix = parseXlsxMatrix(buf);
           parsedProducts = mapMatrixToCatalogPayloads(matrix);

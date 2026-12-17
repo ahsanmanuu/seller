@@ -5,6 +5,8 @@ import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage
 import { OrderData, OrderItemData } from './types';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+import { persistOrderInvoiceToSupabase } from '../storage/invoice-manifest-storage';
 export type { OrderData, OrderItemData };
 
 const FALLBACK_ORDERS_FILE = resolveRuntimeDataFile('orders.json', [
@@ -87,6 +89,7 @@ export const ordersService = {
     fulfillmentStatus?: string;
     storeId?: string;
   }): Promise<OrderData[]> {
+    await ensureHydratedFromSupabase().catch(() => false);
     const fallbackOrders = loadFallbackOrders();
     const fallbackById = new Map<string, OrderData>();
     for (const o of fallbackOrders) {
@@ -142,6 +145,7 @@ export const ordersService = {
    * Get an order by ID (optionally scoped by tenant storeId)
    */
   async get(id: string, storeId?: string): Promise<OrderData | null> {
+    await ensureHydratedFromSupabase().catch(() => false);
     const fallbackOrders = loadFallbackOrders();
     const fbMatch = fallbackOrders.find((o) => o.id === id);
 
@@ -273,28 +277,60 @@ export const ordersService = {
       console.warn('[OrdersService.create] Prisma persistence warning (saved to fallback JSON):', err);
     }
 
-    // Best-effort non-fatal sync to Supabase public.orders
-    if (isSupabaseConfigured() && supabaseAdmin) {
+    // Sync to Supabase public.orders + public.order_items using exact live schema columns
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
-        await supabaseAdmin.from('orders').insert({
-          store_id: targetStoreId,
-          order_number: orderNumber,
-          total: data.total,
-          status: (data.status || 'CONFIRMED').toUpperCase(),
-          currency: data.currency || 'INR',
-          payment_status: (data.paymentStatus || 'PAID').toUpperCase(),
-          fulfillment_status: data.fulfillmentStatus || 'processing',
-          customer_name: data.customerName,
-          customer_email: data.email,
-          customer_phone: data.phone || data.shippingAddress?.phone || '',
-          awb: data.awb || null,
-          shipping_address: data.shippingAddress || {},
-          billing_address: data.shippingAddress || {},
-          source: 'storefront',
-          created_at: now,
-          updated_at: now,
-        });
-      } catch { }
+        const mappedStoreId =
+          targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId;
+        const { error: ordErr } = await supabaseAdmin.from('orders').upsert(
+          {
+            id: orderId,
+            order_number: orderNumber,
+            store_id: mappedStoreId,
+            total_amount: Number(data.total || 0),
+            currency: data.currency || 'INR',
+            status: (data.status || 'CONFIRMED').toUpperCase(),
+            payment_method: (data as any).paymentMethod || (String(data.paymentStatus || '').toLowerCase() === 'pending' ? 'COD' : 'UPI'),
+            payment_status: (data.paymentStatus || 'PAID').toUpperCase(),
+            customer_name: data.customerName,
+            customer_email: data.email,
+            customer_phone: data.phone || data.shippingAddress?.phone || '',
+            customer_city: data.shippingAddress?.city || '',
+            customer_state: data.shippingAddress?.state || '',
+            customer_pincode: data.shippingAddress?.postalCode || (data.shippingAddress as any)?.pincode || '',
+            carrier: (data as any).carrier || 'BlueDart Air',
+            awb_number: data.awb || null,
+            sla_adherence: data.fulfillmentStatus || 'ON_SCHEDULE',
+            created_at: now,
+          },
+          { onConflict: 'id' }
+        );
+        if (ordErr) {
+          console.warn('[OrdersService.create] Supabase orders upsert notice:', ordErr.message);
+        } else if (rawItems.length > 0) {
+          const lineItems = rawItems.map((it: any, idx: number) => {
+            const qty = Number(it.quantity) || 1;
+            const price = Number(it.price) || 0;
+            return {
+              order_id: orderId,
+              product_id: String(it.productId || it.id || `item_${idx + 1}`),
+              title: String(it.name || it.title || it.product?.name || 'Product'),
+              sku: String(it.sku || `SKU-${it.productId || idx + 1}`),
+              quantity: qty,
+              unit_price: price,
+              total_price: price * qty,
+            };
+          });
+          const { error: itemErr } = await supabaseAdmin.from('order_items').insert(lineItems);
+          if (itemErr) {
+            console.warn('[OrdersService.create] Supabase order_items insert notice:', itemErr.message);
+          }
+        }
+        // Automatically generate and persist invoice PDF + order_invoices row in Supabase
+        void persistOrderInvoiceToSupabase(fullOrderRecord).catch(() => undefined);
+      } catch (sbEx: any) {
+        console.warn('[OrdersService.create] Supabase sync warning:', sbEx?.message || sbEx);
+      }
     }
 
     return fullOrderRecord;
@@ -343,6 +379,12 @@ export const ordersService = {
       updatedDb = normalizePrismaOrder(updated);
     } catch { }
 
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+      try {
+        await supabaseAdmin.from('orders').delete().eq('id', id);
+      } catch {}
+    }
+
     const fallbackList = loadFallbackOrders();
     const fbIdx = fallbackList.findIndex((o) => o.id === id);
     if (fbIdx >= 0) {
@@ -379,6 +421,12 @@ export const ordersService = {
         deletedAny = true;
       }
     } catch { }
+
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+      try {
+        await supabaseAdmin.from('orders').delete().eq('id', id);
+      } catch {}
+    }
 
     const fallbackList = loadFallbackOrders();
     const nextFallback = fallbackList.filter((o) => o.id !== id);

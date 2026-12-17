@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 // Shared access to the buyer wallet fallback store (same file the existing
 // /api/buyer/wallet route uses) for payout resolution + refund restoration.
@@ -47,6 +48,53 @@ export function loadBuyerWalletStore(): { customerWallets: BuyerWalletRecord[]; 
   } catch {
     return { customerWallets: [], walletTransactions: [] };
   }
+}
+
+function syncWalletTxnToSupabase(wallet: BuyerWalletRecord | null, txn: BuyerWalletTxn): void {
+  if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) return;
+  const rawSid = txn.storeId || wallet?.storeId || 'artisancrafts';
+  const sbStoreId = rawSid === 'artisancrafts' ? 'store_artisan_01' : rawSid;
+  const email = String(txn.customerEmail || wallet?.customerEmail || '').toLowerCase();
+  if (wallet) {
+    void supabaseAdmin
+      .from('customer_wallets')
+      .upsert(
+        {
+          id: wallet.id,
+          customer_email: email,
+          store_id: sbStoreId,
+          balance: Number(wallet.balance || 0),
+          cashback_earned: Number(wallet.cashbackEarned || 0),
+          loyalty_tier: wallet.loyaltyTier || 'BRONZE_USER',
+          spending_history: wallet.spendingHistory || [],
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+      .then((r) => {
+        if (r.error) console.warn('[BuyerWalletStore] customer_wallets upsert notice:', r.error.message);
+      });
+  }
+  void supabaseAdmin
+    .from('wallet_transactions')
+    .upsert(
+      {
+        id: txn.id,
+        wallet_id: txn.walletId || null,
+        customer_email: email,
+        store_id: sbStoreId,
+        type: txn.type,
+        amount: txn.amount,
+        description: txn.description,
+        order_id: txn.orderId || null,
+        utr_ref: txn.utrRef || null,
+        created_at: txn.createdAt,
+      },
+      { onConflict: 'id' }
+    )
+    .then((r) => {
+      if (r.error) console.warn('[BuyerWalletStore] wallet_transactions upsert notice:', r.error.message);
+    });
 }
 
 export function saveBuyerWalletStore(store: { customerWallets: BuyerWalletRecord[]; walletTransactions: BuyerWalletTxn[] }) {
@@ -117,6 +165,7 @@ export function createBuyerWalletTransaction(input: {
     wallet.updatedAt = new Date().toISOString();
   }
   saveBuyerWalletStore(store);
+  syncWalletTxnToSupabase(wallet, txn);
   return txn;
 }
 
@@ -164,6 +213,7 @@ export function resolvePayoutRequest(txnId: string, decision: 'approve' | 'rejec
     }
   }
   saveBuyerWalletStore(store);
+  syncWalletTxnToSupabase(wallet, txn);
   return txn;
 }
 

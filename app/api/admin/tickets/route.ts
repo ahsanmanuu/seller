@@ -6,6 +6,7 @@ import {
   listAllSupportTickets,
   updateSupportTicketMeta,
 } from '@/lib/data/support-service';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ const adminGate = requireAdminApiGate;
 export async function GET(request: NextRequest) {
   const gate = adminGate(request);
   if (gate) return gate;
+  await ensureHydratedFromSupabase().catch(() => false);
   const tickets = listAllSupportTickets();
   const kpis = {
     total: tickets.length,

@@ -2,6 +2,7 @@ import { prisma } from '../prisma';
 import fallbackSettingsData from './fallback/settings.json';
 import { StoreSettingsData } from './types';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 export type { StoreSettingsData };
 
 function loadFallbackSettings(): StoreSettingsData | null {
@@ -15,7 +16,11 @@ export const settingsService = {
   async list(storeId?: string): Promise<StoreSettingsData[]> {
     try {
       const where: any = storeId ? { storeId: { in: getTenantStoreAliases(storeId) } } : undefined;
-      const records = await prisma.storeSettings.findMany(where ? { where } : undefined);
+      let records = await prisma.storeSettings.findMany(where ? { where } : undefined);
+      if (records.length === 0) {
+        await ensureHydratedFromSupabase().catch(() => false);
+        records = await prisma.storeSettings.findMany(where ? { where } : undefined);
+      }
       if (records.length > 0) return records as StoreSettingsData[];
     } catch (err) {
       console.warn('[SettingsService.list] Prisma error, using fallback JSON:', err);
@@ -35,15 +40,29 @@ export const settingsService = {
     try {
       if (storeId) {
         const aliases = getTenantStoreAliases(storeId);
-        const settings = await prisma.storeSettings.findFirst({
+        let settings = await prisma.storeSettings.findFirst({
           where: id ? { id, storeId: { in: aliases } } : { storeId: { in: aliases } },
         });
+        if (!settings) {
+          await ensureHydratedFromSupabase().catch(() => false);
+          settings = await prisma.storeSettings.findFirst({
+            where: id ? { id, storeId: { in: aliases } } : { storeId: { in: aliases } },
+          });
+        }
         if (settings) return settings as StoreSettingsData;
       } else if (id) {
-        const settings = await prisma.storeSettings.findUnique({ where: { id } });
+        let settings = await prisma.storeSettings.findUnique({ where: { id } });
+        if (!settings) {
+          await ensureHydratedFromSupabase().catch(() => false);
+          settings = await prisma.storeSettings.findUnique({ where: { id } });
+        }
         if (settings) return settings as StoreSettingsData;
       } else {
-        const settings = await prisma.storeSettings.findFirst();
+        let settings = await prisma.storeSettings.findFirst();
+        if (!settings) {
+          await ensureHydratedFromSupabase().catch(() => false);
+          settings = await prisma.storeSettings.findFirst();
+        }
         if (settings) return settings as StoreSettingsData;
       }
     } catch (err) {

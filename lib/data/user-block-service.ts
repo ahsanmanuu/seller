@@ -1,4 +1,5 @@
 import { redis } from '../redis';
+import { ensureHydratedFromSupabase, syncPlatformAdminStateToSupabase } from '../storage/supabase-hydration';
 
 // Persisted SuperAdmin buyer block/unblock overrides (additive KV store,
 // same pattern as store-status-service). Buyer login checks this override.
@@ -31,6 +32,17 @@ export async function getUserBlockOverride(
       }
     } catch {}
   }
+  await ensureHydratedFromSupabase().catch(() => false);
+  for (const raw of ids) {
+    if (!raw) continue;
+    try {
+      const value = await redis.get(keyOf(slugKey(raw)));
+      if (value) {
+        const parsed = JSON.parse(value);
+        if (parsed && typeof parsed.blocked === 'boolean') return parsed as UserBlockOverride;
+      }
+    } catch {}
+  }
   return null;
 }
 
@@ -47,9 +59,11 @@ export async function setUserBlockOverride(
   const raw = JSON.stringify(record);
   for (const k of keys) {
     if (!k) continue;
+    const sk = slugKey(k);
     try {
-      await redis.set(keyOf(slugKey(k)), raw);
+      await redis.set(keyOf(sk), raw);
     } catch {}
+    await syncPlatformAdminStateToSupabase('userBlocks', sk, record).catch(() => undefined);
   }
   return record;
 }

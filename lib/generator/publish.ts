@@ -221,10 +221,7 @@ export async function publishStorefront(params: {
       }
     } catch { }
 
-    if (isSupabaseConfigured() && supabaseAdmin) {
-      const masterFooter = (blueprint.pages || [])
-        .flatMap((p: any) => p?.sections || [])
-        .find((s: any) => s?.type === 'footer');
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
         await Promise.race([
           Promise.allSettled([
@@ -235,67 +232,39 @@ export async function publishStorefront(params: {
                   id: storeId,
                   name: storeName,
                   slug: storeId,
-                  logo_url: effectiveLogoUrl || null,
-                  favicon_url: effectiveFaviconUrl || effectiveLogoUrl || null,
                   theme_config: blueprint.theme,
+                  preferences: {
+                    logoUrl: effectiveLogoUrl || '',
+                    faviconUrl: effectiveFaviconUrl || effectiveLogoUrl || '',
+                    isPublished: true,
+                    publishedUrl: localUrl,
+                    lastPublishedAt: publishedAt,
+                  },
+                },
+                { onConflict: 'id' }
+              ),
+            supabaseAdmin
+              .from('store_themes')
+              .upsert(
+                {
+                  id: `theme_${storeId}_${String(blueprint.theme?.preset || 'custom')}`,
+                  store_id: storeId,
+                  active_theme_id: String(blueprint.theme?.preset || 'custom'),
+                  name: `${storeName} (${String(blueprint.theme?.preset || 'custom')})`,
+                  primary_color: blueprint.theme?.colors?.primary || '#10B981',
+                  secondary_color: blueprint.theme?.colors?.secondary || '#F59E0B',
+                  background_color: blueprint.theme?.colors?.background || '#FAF7F2',
+                  text_color: blueprint.theme?.colors?.text || '#0F172A',
+                  font_family: blueprint.theme?.typography?.fontHeading || "'Cinzel', serif",
+                  font_size: blueprint.theme?.typography?.fontSizeBase || '16px',
                   is_published: true,
-                  published_url: localUrl,
-                  last_published_at: publishedAt,
+                  ...(effectiveLogoUrl ? { logo_url: effectiveLogoUrl } : {}),
                   updated_at: publishedAt,
                 },
                 { onConflict: 'id' }
               ),
-            (async () => {
-              const corePubThemeRow = {
-                id: `theme_${storeId}_${String(blueprint.theme?.preset || 'custom')}`,
-                store_id: storeId,
-                active_theme_id: String(blueprint.theme?.preset || 'custom'),
-                name: `${storeName} (${String(blueprint.theme?.preset || 'custom')})`,
-                primary_color: blueprint.theme?.colors?.primary || '#10B981',
-                secondary_color: blueprint.theme?.colors?.secondary || '#F59E0B',
-                background_color: blueprint.theme?.colors?.background || '#FAF7F2',
-                text_color: blueprint.theme?.colors?.text || '#0F172A',
-                font_family: blueprint.theme?.typography?.fontHeading || "'Cinzel', serif",
-                font_size: blueprint.theme?.typography?.fontSizeBase || '16px',
-                is_published: true,
-                ...(effectiveLogoUrl ? { logo_url: effectiveLogoUrl } : {}),
-                updated_at: publishedAt,
-              };
-              const { error: pubThemeErr } = await supabaseAdmin
-                .from('store_themes')
-                .upsert(
-                  {
-                    ...corePubThemeRow,
-                    mode: blueprint.theme?.mode === 'dark' ? 'dark' : 'light',
-                    surface_color: blueprint.theme?.colors?.surface || null,
-                    muted_color: blueprint.theme?.colors?.muted || null,
-                    border_color: blueprint.theme?.colors?.border || null,
-                    accent_color: blueprint.theme?.colors?.accent || null,
-                    heading_color: (blueprint.theme?.colors as any)?.headingColor || null,
-                    font_heading: blueprint.theme?.typography?.fontHeading || null,
-                    font_body: blueprint.theme?.typography?.fontBody || null,
-                    footer_styles: masterFooter?.styles || {},
-                  },
-                  { onConflict: 'store_id,active_theme_id' }
-                );
-              if (pubThemeErr) {
-                await supabaseAdmin
-                  .from('store_themes')
-                  .upsert(corePubThemeRow, { onConflict: 'store_id,active_theme_id' });
-              }
-            })(),
-            supabaseAdmin
-              .from('published_deployments')
-              .insert({
-                store_id: storeId,
-                store_slug: storeId,
-                url: localUrl,
-                port,
-                pages_generated: pagesGenerated,
-                published_at: publishedAt,
-              }),
           ]),
-          new Promise((resolve) => setTimeout(resolve, 1500)),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
         ]);
       } catch { }
     }

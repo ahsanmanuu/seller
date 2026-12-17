@@ -131,10 +131,10 @@ async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supab
     console.warn('[BuyerAuth] Prisma sync warning:', dbErr?.message);
   }
 
-  // 2. Supabase public.buyer_accounts
+  // 2. Supabase public.buyer_accounts + public.customers + auth.users
   let supabaseSynced = false;
   let supabaseError: string | undefined;
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
       const supabaseHash = storedLocalSalt
         ? encodeSupabasePasswordHash(storedLocalSalt, storedLocalHash)
@@ -159,6 +159,43 @@ async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supab
       } else {
         supabaseSynced = true;
       }
+
+      // Mirror into public.customers for store CRM visibility (non-blocking)
+      const targetStoreId = buyer.storeId || 'store_artisan_01';
+      await supabaseAdmin
+        .from('customers')
+        .upsert(
+          {
+            id: `cust_${buyer.id}`,
+            store_id: targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId,
+            name: buyer.name,
+            email: buyer.email,
+            phone: buyer.phone || '',
+          },
+          { onConflict: 'id' }
+        )
+        .then(() => undefined, () => undefined);
+
+      // Provision auth.users identity if not already present (best-effort)
+      try {
+        const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+        const existingAuth = (listData?.users || []).find(
+          (u: any) => String(u.email || '').toLowerCase() === buyer.email.toLowerCase()
+        );
+        if (!existingAuth) {
+          await supabaseAdmin.auth.admin.createUser({
+            email: buyer.email,
+            email_confirm: true,
+            user_metadata: {
+              full_name: buyer.name,
+              phone: buyer.phone || '',
+              store_id: buyer.storeId || 'artisancrafts',
+              avatar_url: buyer.avatar || '',
+              role: 'BUYER',
+            },
+          });
+        }
+      } catch { }
     } catch (e: any) {
       supabaseError = e?.message;
       console.warn('[BuyerAuth] Supabase sync warning:', e?.message);
@@ -176,10 +213,10 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
   let buyer =
     (storeId
       ? buyers.find(
-          (b) =>
-            b.email === normalizedEmail &&
-            (!b.storeId || b.storeId.toLowerCase() === storeId.toLowerCase())
-        )
+        (b) =>
+          b.email === normalizedEmail &&
+          (!b.storeId || b.storeId.toLowerCase() === storeId.toLowerCase())
+      )
       : null) ||
     buyers.find((b) => b.email === normalizedEmail) ||
     null;
@@ -209,7 +246,7 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
         }
       }
     }
-  } catch {}
+  } catch { }
 
   // Check Supabase public.buyer_accounts only when not yet present locally
   if (!buyer && isSupabaseConfigured() && supabaseAdmin) {
@@ -233,7 +270,7 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
           createdAt: data.created_at || new Date().toISOString(),
         };
       }
-    } catch {}
+    } catch { }
   }
 
   return buyer;
@@ -450,7 +487,7 @@ export async function updateBuyerProfile(params: {
         if (uploadRes.success && uploadRes.publicUrl) {
           resolvedAvatar = uploadRes.publicUrl;
         }
-      } catch {}
+      } catch { }
     }
   }
 

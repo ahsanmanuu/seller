@@ -183,33 +183,52 @@ export class Database {
   }
 
   public async syncToSupabase() {
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured() || process.env.VITEST) return;
     try {
-      // Upsert stores
-      for (const s of this.stores) {
+      // Upsert stores (exact live columns only)
+      for (const s of this.stores as any[]) {
         try {
-          await supabaseAdmin.from('stores').upsert({
-            id: s.id, name: s.name, slug: s.slug, owner_email: s.owner_email || s.ownerId,
-            gstin: s.gstin, custom_domain: s.customDomain, status: s.status,
-            theme_id: s.themeId, theme_config: s.themeConfig, metrics: s.metrics,
-            updated_at: new Date().toISOString(),
+          const { error } = await supabaseAdmin.from('stores').upsert({
+            id: s.id,
+            name: s.name,
+            slug: s.slug,
+            owner_email: s.owner_email || s.ownerId || null,
+            phone: s.phone || null,
+            gst_number: s.gstin || s.gst_number || null,
+            category: s.category || null,
+            theme_config: s.themeConfig || s.theme_config || {},
+            preferences: {
+              ...(s.preferences || {}),
+              ...(s.status ? { status: s.status } : {}),
+              ...(s.customDomain ? { customDomain: s.customDomain } : {}),
+              ...(s.themeId ? { themeId: s.themeId } : {}),
+              ...(s.metrics ? { metrics: s.metrics } : {}),
+            },
           }, { onConflict: 'id' });
+          if (error) console.warn('[Database.syncToSupabase] stores warning:', error.message);
         } catch {}
       }
-      // Upsert buyer accounts
+      // Upsert buyer accounts (exact live columns: full_name, password_hash, is_verified)
       for (const b of this.buyerAccounts as any[]) {
+        if (!b?.email) continue;
         try {
-          await supabaseAdmin.from('buyer_accounts').upsert({
-            id: b.id, email: b.email, name: b.name, role: b.role,
-            is_active: b.isActive, store_id: b.storeId,
+          const { error } = await supabaseAdmin.from('buyer_accounts').upsert({
+            id: b.id,
+            email: String(b.email).toLowerCase(),
+            full_name: b.full_name || b.name || 'Buyer',
+            phone: b.phone || '',
+            avatar_url: b.avatar || b.avatar_url || null,
+            password_hash: b.passwordHash || b.password_hash || 'external_auth',
+            is_verified: b.isActive !== false,
             updated_at: new Date().toISOString(),
           }, { onConflict: 'email' });
+          if (error) console.warn('[Database.syncToSupabase] buyer_accounts warning:', error.message);
         } catch {}
       }
-      // Upsert products
+      // Upsert products (exact live columns only)
       for (const p of this.products as any[]) {
         try {
-          await supabaseAdmin.from('products').upsert({
+          const { error } = await supabaseAdmin.from('products').upsert({
             id: p.id,
             store_id: p.storeId || 'store_artisan_01',
             title: p.title || p.name || 'Untitled Product',
@@ -225,45 +244,27 @@ export class Database {
             status: p.status || 'ACTIVE',
             rto_count: p.rtoCount || 0,
             units_sold: p.orderCount || 0,
-            description: p.description || '',
-            specifications: p.specifications || {},
-            cost_price: p.costPrice || null,
-            margin_percent: p.marginPercent || null,
-            hsn_code: p.hsnCode || null,
-            gst_rate: p.gstRate || null,
-            source_url: p.sourceUrl || null,
-            source_domain: p.sourceDomain || null,
-            updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
-        } catch {
-          try {
-            await supabaseAdmin.from('products').upsert({
-              id: p.id,
-              store_id: p.storeId || 'store_artisan_01',
-              title: p.title || p.name || 'Untitled Product',
-              sku: p.sku || `SKU-${p.id}`,
-              base_price: p.basePrice || p.price || 0,
-              base_mrp: p.baseMrp || p.comparePrice || null,
-              stock_quantity: p.stockQuantity !== undefined ? p.stockQuantity : (p.inventory || 0),
-              low_stock_threshold: p.lowStockThreshold || 5,
-              category: p.category || 'General',
-              tags: Array.isArray(p.tags) ? p.tags : [],
-              images: Array.isArray(p.images) ? p.images : (p.media ? [p.media] : []),
-              video_url: p.videoUrl || null,
-              status: p.status || 'ACTIVE',
-            }, { onConflict: 'id' });
-          } catch {}
-        }
+          if (error) console.warn('[Database.syncToSupabase] products warning:', error.message);
+        } catch {}
       }
-      // Upsert orders
+      // Upsert orders (exact live columns only)
       for (const o of this.orders as any[]) {
         try {
-          await supabaseAdmin.from('orders').upsert({
-            id: o.id, order_number: o.orderNumber, store_id: o.storeId,
-            customer_id: o.customerId, total_amount: o.total,
-            status: o.orderStatus, currency: o.currency || 'INR',
-            updated_at: new Date().toISOString(),
+          const { error } = await supabaseAdmin.from('orders').upsert({
+            id: o.id,
+            order_number: o.orderNumber || o.id,
+            store_id: o.storeId || 'store_artisan_01',
+            total_amount: o.total ?? o.totalAmount ?? 0,
+            status: o.orderStatus || o.status || 'PENDING',
+            currency: o.currency || 'INR',
+            payment_status: o.paymentStatus || 'PAID',
+            customer_name: o.customerName || o.customer?.name || null,
+            customer_email: o.email || o.customer?.email || null,
+            customer_phone: o.phone || o.customer?.phone || null,
+            awb_number: o.awb || o.logistics?.awbNumber || null,
           }, { onConflict: 'id' });
+          if (error) console.warn('[Database.syncToSupabase] orders warning:', error.message);
         } catch {}
       }
       // Upsert collections matching Supabase public.collections schema
@@ -617,7 +618,106 @@ export class Database {
     this.seedDefaults();
     this.stores.forEach(s => this.enrichStoreMetadata(s));
     this.syncCategoriesFromStores();
-    this.save();
+    // Hydrate from Supabase before saving defaults so Render cold starts never overwrite live data
+    if (isSupabaseConfigured() && !process.env.VITEST) {
+      void this.hydrateFromSupabase().catch(() => undefined);
+    } else {
+      this.save();
+    }
+  }
+
+  public async hydrateFromSupabase(): Promise<void> {
+    if (!isSupabaseConfigured() || process.env.VITEST) return;
+    try {
+      const [storesRes, productsRes, ordersRes, buyersRes] = await Promise.all([
+        supabaseAdmin.from('stores').select('*'),
+        supabaseAdmin.from('products').select('*').limit(1000),
+        supabaseAdmin.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
+        supabaseAdmin.from('buyer_accounts').select('*'),
+      ]);
+      const existingStoreIds = new Set(this.stores.map((s) => s.id));
+      for (const s of (storesRes.data || []) as any[]) {
+        if (s?.id && !existingStoreIds.has(s.id)) {
+          this.stores.push({
+            id: s.id,
+            name: s.name || s.slug,
+            slug: s.slug || s.id,
+            owner_email: s.owner_email || '',
+            phone: s.phone || '',
+            gstin: s.gst_number || '',
+            category: s.category || 'General',
+            themeConfig: s.theme_config || {},
+            preferences: s.preferences || {},
+            createdAt: s.created_at,
+          } as any);
+          existingStoreIds.add(s.id);
+        }
+      }
+      const existingProdIds = new Set(this.products.map((p) => p.id));
+      for (const p of (productsRes.data || []) as any[]) {
+        if (p?.id && !existingProdIds.has(p.id)) {
+          this.products.push({
+            id: p.id,
+            storeId: p.store_id,
+            title: p.title,
+            sku: p.sku,
+            basePrice: p.base_price,
+            baseMrp: p.base_mrp,
+            stockQuantity: p.stock_quantity,
+            category: p.category,
+            tags: p.tags || [],
+            images: p.images || [],
+            videoUrl: p.video_url,
+            status: p.status || 'ACTIVE',
+            createdAt: p.created_at,
+          } as any);
+          existingProdIds.add(p.id);
+        }
+      }
+      const existingOrderIds = new Set(this.orders.map((o) => o.id));
+      for (const o of (ordersRes.data || []) as any[]) {
+        if (o?.id && !existingOrderIds.has(o.id)) {
+          this.orders.push({
+            id: o.id,
+            orderNumber: o.order_number,
+            storeId: o.store_id,
+            total: o.total_amount,
+            totalAmount: o.total_amount,
+            orderStatus: o.status,
+            currency: o.currency || 'INR',
+            paymentStatus: o.payment_status,
+            createdAt: o.created_at,
+          } as any);
+          existingOrderIds.add(o.id);
+        }
+      }
+      const existingBuyerEmails = new Set((this.buyerAccounts as any[]).map((b) => String(b.email || '').toLowerCase()));
+      for (const b of (buyersRes.data || []) as any[]) {
+        const em = String(b?.email || '').toLowerCase();
+        if (em && !existingBuyerEmails.has(em)) {
+          (this.buyerAccounts as any[]).push({
+            id: b.id,
+            email: em,
+            name: b.full_name || 'Buyer',
+            phone: b.phone || '',
+            avatar: b.avatar_url || '',
+            isActive: b.is_verified !== false,
+            createdAt: b.created_at,
+          });
+          existingBuyerEmails.add(em);
+        }
+      }
+      fs.writeFileSync(path.join(DATA_DIR, "db.json"), JSON.stringify({
+        stores: this.stores,
+        products: this.products,
+        orders: this.orders,
+        buyerAccounts: this.buyerAccounts,
+        customers: this.customers,
+        collections: this.collections,
+      }, null, 2), "utf8");
+    } catch (e) {
+      console.warn('[Database.hydrateFromSupabase] warning:', e);
+    }
   }
 
   public enrichStoreMetadata(s: Store): boolean {

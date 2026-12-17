@@ -626,6 +626,24 @@ export async function executeSellerOrderAction(
         try {
           const ord = allOrders.find((o) => o.id === id);
           updateDeliveryFields(id, { awb, carrier, orderNumber: ord?.orderNumber || ord?.id, storeId });
+          if (ord) {
+            const { persistManifestSlipToSupabase } = await import('../storage/invoice-manifest-storage');
+            void persistManifestSlipToSupabase({
+              orderId: ord.id,
+              orderNumber: ord.orderNumber || ord.id,
+              storeId,
+              carrier,
+              awb,
+              customerName: ord.customer?.name,
+              customerPhone: ord.customer?.phone,
+              customerEmail: ord.customer?.email,
+              address: { city: ord.customer?.city, state: ord.customer?.state, pincode: ord.customer?.pincode },
+              items: ord.items,
+              totalAmount: ord.totalAmount,
+              paymentMethod: ord.paymentMethod,
+              paymentStatus: ord.paymentStatus,
+            }).catch(() => undefined);
+          }
         } catch {}
         updatedCount++;
       }
@@ -652,6 +670,22 @@ export async function executeSellerOrderAction(
         await syncToOrdersService(o.id, nextStatus, awb);
         try {
           updateDeliveryFields(o.id, { awb, carrier, orderNumber: o.orderNumber || o.id, storeId });
+          const { persistManifestSlipToSupabase } = await import('../storage/invoice-manifest-storage');
+          void persistManifestSlipToSupabase({
+            orderId: o.id,
+            orderNumber: o.orderNumber || o.id,
+            storeId,
+            carrier,
+            awb,
+            customerName: o.customer?.name,
+            customerPhone: o.customer?.phone,
+            customerEmail: o.customer?.email,
+            address: { city: o.customer?.city, state: o.customer?.state, pincode: o.customer?.pincode },
+            items: o.items,
+            totalAmount: o.totalAmount,
+            paymentMethod: o.paymentMethod,
+            paymentStatus: o.paymentStatus,
+          }).catch(() => undefined);
         } catch {}
         updatedCount++;
       }

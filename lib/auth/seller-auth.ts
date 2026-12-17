@@ -816,23 +816,96 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   db.stores = [storeObj, ...db.stores.filter((s: any) => s.id !== storeId && s.slug !== slug)];
   writeDbJsonSafe(db);
 
-  // 5. Bounded Supabase sync (non-blocking if offline)
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  // 5. Bounded Supabase sync (sequential stores -> auth.users -> sellers -> store_members -> store_settings)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    const sbAdmin = supabaseAdmin;
     try {
-      await Promise.race([
-        Promise.allSettled([
-          supabaseAdmin.from('stores').upsert({
+      const syncSellerRegistration = async () => {
+        const nowIso = new Date().toISOString();
+        const sellerPreferences = {
+          ...(storeObj.preferences || {}),
+          _sellerAuth: { email: userEmail, passwordHash: hash, salt },
+          gstMode,
+          gstin,
+          msmeUdyam,
+        };
+        const mergedSettings = {
+          storeName: userStoreName,
+          email: userEmail,
+          phone: rawMobile,
+          currency: 'INR',
+          locale: 'en-IN',
+          socialLinks: socialPayload,
+          paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
+          _sellerAuth: { email: userEmail, passwordHash: hash, salt },
+          updatedAt: nowIso,
+        };
+
+        // Step A: Provision or update auth.users first to obtain user_id
+        let authUserId: string | null = null;
+        try {
+          const { data: listData } = await sbAdmin.auth.admin.listUsers();
+          const existingAuth = (listData?.users || []).find(
+            (u: any) => String(u.email || '').toLowerCase() === userEmail
+          );
+          if (existingAuth) {
+            authUserId = existingAuth.id;
+            await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
+              password: pwd,
+              user_metadata: {
+                ...(existingAuth.user_metadata || {}),
+                full_name: userStoreName,
+                phone: rawMobile,
+                store_id: storeId,
+                store_name: userStoreName,
+                role: 'SELLER',
+              },
+            });
+          } else {
+            const { data: createdAuth, error: authErr } = await sbAdmin.auth.admin.createUser({
+              email: userEmail,
+              password: pwd,
+              email_confirm: true,
+              user_metadata: {
+                full_name: userStoreName,
+                phone: rawMobile,
+                store_id: storeId,
+                store_name: userStoreName,
+                agreement_accepted: true,
+                agreement_accepted_at: acceptedAt,
+                role: 'SELLER',
+              },
+            });
+            if (authErr) console.warn('[SellerAuth] auth.admin.createUser notice:', authErr.message);
+            else authUserId = createdAuth?.user?.id || null;
+          }
+        } catch (authEx: any) {
+          console.warn('[SellerAuth] Auth provisioning notice:', authEx?.message || authEx);
+        }
+
+        // Step B: Upsert public.stores FIRST (exact live columns) so FK stores(id) exists before sellers/store_members
+        const { error: storeErr } = await sbAdmin.from('stores').upsert(
+          {
             id: storeId,
             name: userStoreName,
             slug,
+            ...(authUserId ? { owner_id: authUserId } : {}),
             owner_email: userEmail,
             phone: rawMobile,
             gst_number: gstin || null,
             category: catMeta.value,
             theme_config: blueprint.theme || {},
-            preferences: storeObj.preferences,
-          }, { onConflict: 'id' }),
-          supabaseAdmin.from('sellers').upsert({
+            preferences: sellerPreferences,
+            settings: mergedSettings,
+          },
+          { onConflict: 'id' }
+        );
+        if (storeErr) console.warn('[SellerAuth] Supabase stores upsert error:', storeErr.message);
+
+        // Step C: Upsert public.sellers (exact live columns — no nonexistent password_hash/password_salt)
+        const { error: sellerErr } = await sbAdmin.from('sellers').upsert(
+          {
+            ...(authUserId ? { user_id: authUserId } : {}),
             store_id: storeId,
             email: userEmail,
             phone: rawMobile,
@@ -844,25 +917,58 @@ export async function registerSellerAndStore(body: Record<string, any>) {
             onboarding_status: 'IN_PROGRESS',
             onboarding_step: 1,
             theme_id: themeId,
-            password_hash: hash,
-            password_salt: salt,
-          }, { onConflict: 'email' }),
-          supabaseAdmin.from('store_settings').upsert({
-            id: `settings_${storeId}`,
-            store_id: storeId,
-            store_name: userStoreName,
-            logo_url: '',
-            email: userEmail,
-            phone: rawMobile,
-            address: '',
-            social_links: socialPayload,
-            payment_methods: ['upi', 'cards', 'netbanking', 'cod'],
-            policies: {},
-          }, { onConflict: 'id' }),
-        ]),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
+            gstin: gstin || null,
+            updated_at: nowIso,
+          },
+          { onConflict: 'email' }
+        );
+        if (sellerErr) console.warn('[SellerAuth] Supabase sellers upsert error:', sellerErr.message);
+
+        // Step D: Upsert public.store_members & public.store_settings (exact live columns)
+        const ops: Array<PromiseLike<any>> = [
+          sbAdmin
+            .from('store_settings')
+            .upsert(
+              {
+                store_id: storeId,
+                settings: mergedSettings,
+                updated_at: nowIso,
+              },
+              { onConflict: 'store_id' }
+            )
+            .then((r) => {
+              if (r.error) console.warn('[SellerAuth] store_settings upsert error:', r.error.message);
+            }),
+        ];
+        if (authUserId) {
+          ops.push(
+            sbAdmin
+              .from('store_members')
+              .upsert(
+                {
+                  store_id: storeId,
+                  user_id: authUserId,
+                  role: 'owner',
+                  is_active: true,
+                  updated_at: nowIso,
+                },
+                { onConflict: 'store_id,user_id' }
+              )
+              .then((r) => {
+                if (r.error) console.warn('[SellerAuth] store_members upsert notice:', r.error.message);
+              })
+          );
+        }
+        await Promise.allSettled(ops);
+      };
+
+      await Promise.race([
+        syncSellerRegistration(),
+        new Promise((resolve) => setTimeout(resolve, 4500)),
       ]);
-    } catch {}
+    } catch (syncEx: any) {
+      console.warn('[SellerAuth] Supabase sync error:', syncEx?.message || syncEx);
+    }
   }
 
   const token = signSellerToken({ email: userEmail, storeId });
@@ -979,67 +1085,44 @@ export async function loginSeller(body: Record<string, any>) {
     }
   } catch {}
 
-  // 3. Check Supabase sellers / store_settings fallback
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  // 3. Check Supabase sellers / store_settings / stores fallback (after Render sleep)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
       const sbSeller = await Promise.race([
         supabaseAdmin
           .from('sellers')
-          .select('store_id, store_name, email, phone, password_hash, password_salt')
+          .select('store_id, store_name, email, phone')
           .eq('email', email)
           .limit(1)
           .maybeSingle(),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 1500)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 2500)),
       ]);
       const sellerRow = (sbSeller as any)?.data;
-      if (sellerRow && sellerRow.password_hash && sellerRow.password_salt) {
-        if (!requestedStoreId || isTenantMatch(requestedStoreId, sellerRow.store_id)) {
-          if (!verifySellerPassword(password, sellerRow.password_hash, sellerRow.password_salt)) {
-            return { status: 401, success: false, error: 'Invalid merchant email or password.' };
-          }
-          const storeObj = {
-            id: sellerRow.store_id,
-            slug: sellerRow.store_id,
-            name: sellerRow.store_name || sellerRow.store_id,
-            category: 'general',
-            owner_email: email,
-            phone: sellerRow.phone || '',
-          };
-          const token = signSellerToken({ email, storeId: storeObj.slug });
-          return {
-            status: 200,
-            success: true,
-            token,
-            user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
-            store: storeObj,
-          };
-        }
-      }
 
-      // 3b. Check Supabase store_settings.social_links._sellerAuth
-      const sbSettings = await Promise.race([
+      // 3b. Check Supabase stores (owner_email -> preferences._sellerAuth / settings._sellerAuth)
+      const sbStoresRes = await Promise.race([
         supabaseAdmin
-          .from('store_settings')
-          .select('store_id, store_name, email, phone, social_links')
-          .eq('email', email)
+          .from('stores')
+          .select('id, slug, name, category, owner_email, phone, preferences, settings')
+          .eq('owner_email', email)
           .limit(5),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 1500)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 2500)),
       ]);
-      const sbRows = Array.isArray((sbSettings as any)?.data) ? (sbSettings as any).data : [];
-      for (const st of sbRows) {
-        if (requestedStoreId && !isTenantMatch(requestedStoreId, st.store_id)) continue;
-        const auth = st.social_links?._sellerAuth;
+      const sbStores = Array.isArray((sbStoresRes as any)?.data) ? (sbStoresRes as any).data : [];
+      for (const st of sbStores) {
+        if (requestedStoreId && !isTenantMatch(requestedStoreId, st.id || st.slug)) continue;
+        const auth = st.preferences?._sellerAuth || st.settings?._sellerAuth;
         if (auth && String(auth.email || '').trim().toLowerCase() === email && auth.passwordHash && auth.salt) {
           if (!verifySellerPassword(password, auth.passwordHash, auth.salt)) {
             return { status: 401, success: false, error: 'Invalid merchant email or password.' };
           }
           const storeObj = {
-            id: st.store_id,
-            slug: st.store_id,
-            name: st.store_name || st.store_id,
-            category: 'general',
+            id: st.id,
+            slug: st.slug || st.id,
+            name: st.name || st.slug,
+            category: st.category || 'general',
             owner_email: email,
-            phone: st.phone || '',
+            phone: st.phone || sellerRow?.phone || '',
           };
           const token = signSellerToken({ email, storeId: storeObj.slug });
           return {
@@ -1052,11 +1135,11 @@ export async function loginSeller(body: Record<string, any>) {
         }
       }
 
-      // 3c. Bounded Supabase Auth password verification fallback (for sellers created via SupabaseAuth.signUpSeller)
+      // 3c. Check Supabase Auth password verification fallback (for sellers in auth.users)
       const authClientRes = await Promise.race([
         supabaseAdmin.auth.signInWithPassword({ email, password }),
         new Promise<{ data: null; error: { message: string } }>((resolve) =>
-          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 1500)
+          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 2500)
         ),
       ]);
       const authUser = (authClientRes as any)?.data?.user;
@@ -1321,50 +1404,122 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
   }
   writeDbJsonSafe(db);
 
-  // Sync Supabase best-effort
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  // Sync Supabase reliably (sequential stores -> sellers -> store_themes -> store_settings, exact live columns)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    const sbAdmin = supabaseAdmin;
     try {
       const nowIso = new Date().toISOString();
-      await Promise.race([
-        Promise.allSettled([
-          supabaseAdmin.from('stores').upsert({
+      const syncOnboarding = async () => {
+        const { data: existingStore } = await sbAdmin
+          .from('stores')
+          .select('preferences,settings,owner_email')
+          .eq('id', targetStoreId)
+          .maybeSingle();
+
+        const prevPrefs = (existingStore?.preferences && typeof existingStore.preferences === 'object')
+          ? existingStore.preferences
+          : {};
+        const prevSettings = (existingStore?.settings && typeof existingStore.settings === 'object')
+          ? existingStore.settings
+          : {};
+        const resolvedEmail = String(body.email || existingStore?.owner_email || latestStore?.ownerEmail || '').trim().toLowerCase();
+
+        const nextPrefs = {
+          ...prevPrefs,
+          onboarding_status: status,
+          onboarding_step: step,
+          upi_id: upiId || prevPrefs.upi_id || '',
+          gstin: gstin || prevPrefs.gstin || '',
+          gstMode,
+          msmeUdyam,
+          payment_verified: Boolean(body.paymentVerified ?? prevPrefs.payment_verified),
+          utr_number: body.utrNumber || prevPrefs.utr_number || null,
+          ...(body.logoUrl ? { logoUrl: String(body.logoUrl).trim() } : {}),
+          ...(body.faviconUrl || body.logoUrl ? { faviconUrl: String(body.faviconUrl || body.logoUrl).trim() } : {}),
+        };
+        const nextSettings = {
+          ...prevSettings,
+          storeName: updatedStore.name,
+          category: updatedStore.category,
+          ...(resolvedEmail ? { email: resolvedEmail } : {}),
+          ...(phone ? { phone } : {}),
+          ...(body.logoUrl ? { logoUrl: String(body.logoUrl).trim() } : {}),
+          ...(body.faviconUrl || body.logoUrl ? { faviconUrl: String(body.faviconUrl || body.logoUrl).trim() } : {}),
+          updatedAt: nowIso,
+        };
+
+        const { error: stErr } = await sbAdmin.from('stores').upsert(
+          {
             id: targetStoreId,
             name: updatedStore.name,
             slug: finalSlug,
+            ...(resolvedEmail ? { owner_email: resolvedEmail } : {}),
             phone: phone || null,
             gst_number: gstin || null,
             category: updatedStore.category,
-            ...(body.logoUrl ? { logo_url: String(body.logoUrl).trim() } : {}),
-            ...(body.faviconUrl || body.logoUrl ? { favicon_url: String(body.faviconUrl || body.logoUrl).trim() } : {}),
             ...(Object.keys(resolvedBlueprintTheme).length ? { theme_config: resolvedBlueprintTheme } : {}),
-            updated_at: nowIso,
-          }, { onConflict: 'id' }),
-          supabaseAdmin.from('store_themes').upsert({
-            id: `theme_${targetStoreId}_${resolvedThemeId}`,
-            store_id: targetStoreId,
-            active_theme_id: resolvedThemeId,
-            name: `${updatedStore.name} Theme`,
-            primary_color: resolvedBlueprintTheme?.colors?.primary || '#10b981',
-            ...(body.logoUrl ? { logo_url: String(body.logoUrl).trim() } : {}),
-            is_published: false,
-            updated_at: nowIso,
-          }, { onConflict: 'store_id,active_theme_id' }),
-          body.email
-            ? supabaseAdmin.from('sellers').update({
+            preferences: nextPrefs,
+            settings: nextSettings,
+          },
+          { onConflict: 'id' }
+        );
+        if (stErr) console.warn('[SellerAuth.onboarding] stores upsert error:', stErr.message);
+
+        if (resolvedEmail) {
+          const { error: slErr } = await sbAdmin.from('sellers').upsert(
+            {
+              store_id: targetStoreId,
+              email: resolvedEmail,
+              phone: phone || '',
+              full_name: updatedStore.name,
+              store_name: updatedStore.name,
+              onboarding_status: status,
+              onboarding_step: step,
+              theme_id: updatedStore.themeId,
+              upi_id: upiId || '',
+              gstin: gstin || null,
+              updated_at: nowIso,
+            },
+            { onConflict: 'email' }
+          );
+          if (slErr) console.warn('[SellerAuth.onboarding] sellers upsert error:', slErr.message);
+        }
+
+        await Promise.allSettled([
+          sbAdmin
+            .from('store_themes')
+            .upsert(
+              {
+                id: `theme_${targetStoreId}_${resolvedThemeId}`,
                 store_id: targetStoreId,
-                store_name: updatedStore.name,
-                onboarding_status: status,
-                onboarding_step: step,
-                theme_id: updatedStore.themeId,
-                upi_id: upiId || '',
-                payment_verified: Boolean(body.paymentVerified),
-                utr_number: body.utrNumber || null,
-              }).eq('email', String(body.email).trim().toLowerCase())
-            : Promise.resolve(),
-        ]),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
+                active_theme_id: resolvedThemeId,
+                name: `${updatedStore.name} Theme`,
+                primary_color: resolvedBlueprintTheme?.colors?.primary || '#10b981',
+                ...(body.logoUrl ? { logo_url: String(body.logoUrl).trim() } : {}),
+                is_published: false,
+                updated_at: nowIso,
+              },
+              { onConflict: 'id' }
+            ),
+          sbAdmin
+            .from('store_settings')
+            .upsert(
+              {
+                store_id: targetStoreId,
+                settings: nextSettings,
+                updated_at: nowIso,
+              },
+              { onConflict: 'store_id' }
+            ),
+        ]);
+      };
+      await Promise.race([
+        syncOnboarding(),
+        new Promise((resolve) => setTimeout(resolve, 4000)),
       ]);
-    } catch {}
+    } catch (syncErr: any) {
+      console.warn('[SellerAuth.onboarding] Supabase sync warning:', syncErr?.message || syncErr);
+    }
   }
 
   const refreshedToken = signSellerToken({

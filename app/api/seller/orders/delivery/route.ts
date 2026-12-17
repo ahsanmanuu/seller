@@ -10,6 +10,7 @@ import {
   verifyDeliveryOtp,
   type MilestoneKey,
 } from '@/lib/data/order-delivery-service';
+import { persistManifestSlipToSupabase } from '@/lib/storage/invoice-manifest-storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +65,26 @@ export async function POST(request: NextRequest) {
       } else if (milestone === 'dispatched' || milestone === 'out_for_delivery') {
         await ordersService.update(order.id, { storeId: order.storeId, fulfillmentStatus: milestone }).catch(() => null);
       }
-      return NextResponse.json({ success: true, delivery });
+      let manifestUrl: string | undefined;
+      if (milestone === 'dispatched' || milestone === 'out_for_delivery' || body.awb) {
+        const slip = await persistManifestSlipToSupabase({
+          orderId: order.id,
+          orderNumber: order.orderNumber || order.id,
+          storeId: order.storeId,
+          carrier: body.carrier || delivery.carrier,
+          awb: body.awb || delivery.awb || order.awb,
+          customerName: order.customerName,
+          customerPhone: order.phone,
+          customerEmail: order.email,
+          address: order.shippingAddress,
+          items: order.items,
+          totalAmount: order.total,
+          paymentStatus: order.paymentStatus,
+          slipType: milestone === 'out_for_delivery' ? 'OUT_FOR_DELIVERY_MANIFEST' : 'DISPATCH_MANIFEST',
+        }).catch(() => ({ success: false, manifestUrl: undefined }));
+        manifestUrl = slip.manifestUrl;
+      }
+      return NextResponse.json({ success: true, delivery, ...(manifestUrl ? { manifestUrl } : {}) });
     }
     if (action === 'update_fields') {
       const delivery = updateDeliveryFields(order.id, {
@@ -75,7 +95,45 @@ export async function POST(request: NextRequest) {
         orderNumber: order.orderNumber || order.id,
         storeId: order.storeId,
       });
-      return NextResponse.json({ success: true, delivery });
+      let manifestUrl: string | undefined;
+      if (body.awb || body.carrier) {
+        const slip = await persistManifestSlipToSupabase({
+          orderId: order.id,
+          orderNumber: order.orderNumber || order.id,
+          storeId: order.storeId,
+          carrier: body.carrier || delivery.carrier,
+          awb: body.awb || delivery.awb || order.awb,
+          customerName: order.customerName,
+          customerPhone: order.phone,
+          customerEmail: order.email,
+          address: order.shippingAddress,
+          items: order.items,
+          totalAmount: order.total,
+          paymentStatus: order.paymentStatus,
+          slipType: 'DISPATCH_MANIFEST',
+        }).catch(() => ({ success: false, manifestUrl: undefined }));
+        manifestUrl = slip.manifestUrl;
+      }
+      return NextResponse.json({ success: true, delivery, ...(manifestUrl ? { manifestUrl } : {}) });
+    }
+    if (action === 'generate_manifest') {
+      const delivery = getOrderDelivery(order.id);
+      const slip = await persistManifestSlipToSupabase({
+        orderId: order.id,
+        orderNumber: order.orderNumber || order.id,
+        storeId: order.storeId,
+        carrier: body.carrier || delivery?.carrier,
+        awb: body.awb || delivery?.awb || order.awb,
+        customerName: order.customerName,
+        customerPhone: order.phone,
+        customerEmail: order.email,
+        address: order.shippingAddress,
+        items: order.items,
+        totalAmount: order.total,
+        paymentStatus: order.paymentStatus,
+        slipType: String(body.slipType || 'DISPATCH_MANIFEST'),
+      });
+      return NextResponse.json({ ...slip, success: true, delivery });
     }
     if (action === 'generate_otp') {
       const delivery = issueDeliveryOtp(order.id, { orderNumber: order.orderNumber || order.id, storeId: order.storeId });

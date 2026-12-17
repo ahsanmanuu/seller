@@ -2,6 +2,9 @@ import { prisma } from '../prisma';
 import fs from 'fs';
 import path from 'path';
 
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+
 export interface StoreData {
   id: string;
   name: string;
@@ -32,12 +35,35 @@ export const storeService = {
    */
   async list(): Promise<StoreData[]> {
     try {
-      const stores = await prisma.store.findMany({
+      let stores = await prisma.store.findMany({
         orderBy: { createdAt: 'desc' },
       });
+      if (stores.length === 0) {
+        await ensureHydratedFromSupabase().catch(() => false);
+        stores = await prisma.store.findMany({
+          orderBy: { createdAt: 'desc' },
+        });
+      }
       if (stores.length > 0) return stores as StoreData[];
     } catch (err) {
       console.warn('[StoreService.list] Prisma error, using fallback JSON:', err);
+    }
+
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+      try {
+        const { data } = await supabaseAdmin.from('stores').select('*').order('created_at', { ascending: false });
+        if (Array.isArray(data) && data.length > 0) {
+          return data.map((s: any) => ({
+            id: s.id,
+            name: s.name,
+            slug: s.slug,
+            category: s.category,
+            ownerId: s.owner_id,
+            ownerEmail: s.owner_email,
+            createdAt: s.created_at,
+          }));
+        }
+      } catch {}
     }
 
     const fallback = loadFallbackStore();
@@ -50,14 +76,26 @@ export const storeService = {
   async get(idOrSlug?: string): Promise<StoreData | null> {
     try {
       if (idOrSlug) {
-        const store = await prisma.store.findFirst({
+        let store = await prisma.store.findFirst({
           where: {
             OR: [{ id: idOrSlug }, { slug: idOrSlug }],
           },
         });
+        if (!store) {
+          await ensureHydratedFromSupabase().catch(() => false);
+          store = await prisma.store.findFirst({
+            where: {
+              OR: [{ id: idOrSlug }, { slug: idOrSlug }],
+            },
+          });
+        }
         if (store) return store as StoreData;
       } else {
-        const store = await prisma.store.findFirst();
+        let store = await prisma.store.findFirst();
+        if (!store) {
+          await ensureHydratedFromSupabase().catch(() => false);
+          store = await prisma.store.findFirst();
+        }
         if (store) return store as StoreData;
       }
     } catch (err) {

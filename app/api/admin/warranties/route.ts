@@ -6,6 +6,7 @@ import {
   resolveWarrantyClaim,
   withStatus,
 } from '@/lib/data/warranty-service';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,7 @@ const adminGate = requireAdminApiGate;
 export async function GET(request: NextRequest) {
   const gate = adminGate(request);
   if (gate) return gate;
+  await ensureHydratedFromSupabase().catch(() => false);
   const warranties = listAllWarranties();
   return NextResponse.json(
     { success: true, count: warranties.length, warranties },

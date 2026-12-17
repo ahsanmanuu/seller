@@ -1,5 +1,6 @@
 import { redis } from '../redis';
 import { getTenantStoreAliases } from '../security/tenant';
+import { ensureHydratedFromSupabase, syncPlatformAdminStateToSupabase } from '../storage/supabase-hydration';
 
 // Persisted SuperAdmin activate/deactivate overrides (additive KV store).
 // Rankings, stores-overview and the seller lock gate all read the same source.
@@ -31,6 +32,19 @@ export async function getStoreStatusOverride(...ids: Array<string | undefined | 
       } catch {}
     }
   }
+  await ensureHydratedFromSupabase().catch(() => false);
+  for (const raw of ids) {
+    if (!raw) continue;
+    for (const alias of getTenantStoreAliases(slugKey(raw))) {
+      try {
+        const value = await redis.get(keyOf(alias.toLowerCase()));
+        if (value) {
+          const parsed = JSON.parse(value);
+          if (parsed && typeof parsed.isActive === 'boolean') return parsed as StoreStatusOverride;
+        }
+      } catch {}
+    }
+  }
   return null;
 }
 
@@ -38,9 +52,11 @@ export async function setStoreStatusOverride(rawId: string, isActive: boolean): 
   const slug = slugKey(rawId);
   const record: StoreStatusOverride = { isActive: Boolean(isActive), updatedAt: new Date().toISOString() };
   for (const alias of getTenantStoreAliases(slug)) {
+    const k = alias.toLowerCase();
     try {
-      await redis.set(keyOf(alias.toLowerCase()), JSON.stringify(record));
+      await redis.set(keyOf(k), JSON.stringify(record));
     } catch {}
+    await syncPlatformAdminStateToSupabase('storeStatusOverrides', k, record).catch(() => undefined);
   }
   return record;
 }

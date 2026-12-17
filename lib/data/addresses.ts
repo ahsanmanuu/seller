@@ -252,8 +252,20 @@ export async function listBuyerAddresses(email: string, storeId?: string): Promi
     console.warn('[AddressesService.list] Prisma read warning:', err);
   }
 
-  // 3. Best-effort read from Supabase
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  // 3. Read from Supabase live `customer_addresses` (and optional `sync_buyer_address`)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    try {
+      const { data: caRows, error: caErr } = await supabaseAdmin
+        .from('customer_addresses')
+        .select('*')
+        .eq('customer_email', cleanEmail)
+        .order('updated_at', { ascending: false });
+      if (!caErr && Array.isArray(caRows)) {
+        for (const row of caRows) {
+          addRecord(mapSupabaseAddress(row));
+        }
+      }
+    } catch { }
     try {
       const { data, error } = await supabaseAdmin
         .from('sync_buyer_address')
@@ -265,7 +277,7 @@ export async function listBuyerAddresses(email: string, storeId?: string): Promi
           addRecord(mapSupabaseAddress(row));
         }
       }
-    } catch {}
+    } catch { }
   }
 
   return Array.from(mergedMap.values()).sort((a, b) => {
@@ -314,22 +326,22 @@ export async function upsertBuyerAddress(raw: any): Promise<{
       where: { customerEmail: input.customerEmail },
     });
     hasExistingDbAddress = existingCount > 0;
-  } catch {}
+  } catch { }
 
   const cleanStreet = input.addressLine1.trim().toLowerCase();
   const cleanPostal = input.postalCode.trim();
 
   const existingFallbackIdx = input.id
     ? fallbackList.findIndex(
-        (a) => a.id === input.id && a.customerEmail.toLowerCase() === input.customerEmail
-      )
+      (a) => a.id === input.id && a.customerEmail.toLowerCase() === input.customerEmail
+    )
     : fallbackList.findIndex(
-        (a) =>
-          a.customerEmail.toLowerCase() === input.customerEmail &&
-          cleanStreet.length > 0 &&
-          a.addressLine1.trim().toLowerCase() === cleanStreet &&
-          a.postalCode.trim() === cleanPostal
-      );
+      (a) =>
+        a.customerEmail.toLowerCase() === input.customerEmail &&
+        cleanStreet.length > 0 &&
+        a.addressLine1.trim().toLowerCase() === cleanStreet &&
+        a.postalCode.trim() === cleanPostal
+    );
 
   const isFirstAddressForCustomer = userAddresses.length === 0 && !hasExistingDbAddress;
   const resolvedIsDefault = isFirstAddressForCustomer ? true : input.isDefault;
@@ -378,7 +390,7 @@ export async function upsertBuyerAddress(raw: any): Promise<{
         if (dbExisting && dbExisting.addressLine1.trim().toLowerCase() === cleanStreet) {
           matchedId = dbExisting.id;
         }
-      } catch {}
+      } catch { }
     }
 
     savedAddress = {
@@ -457,9 +469,38 @@ export async function upsertBuyerAddress(raw: any): Promise<{
     console.warn('[AddressesService.upsert] Prisma persistence warning:', err);
   }
 
-  // 3. Best-effort sync to Supabase public.buyer_addresses
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  // 3. Sync to Supabase live `customer_addresses` (and optional `sync_buyer_address`)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
+      const sbStoreId = savedAddress.storeId === 'artisancrafts' ? 'store_artisan_01' : savedAddress.storeId;
+      if (savedAddress.isDefault) {
+        await supabaseAdmin
+          .from('customer_addresses')
+          .update({ is_default: false, updated_at: now })
+          .eq('customer_email', savedAddress.customerEmail);
+      }
+      const { error: caErr } = await supabaseAdmin.from('customer_addresses').upsert(
+        {
+          id: savedAddress.id,
+          customer_email: savedAddress.customerEmail,
+          store_id: sbStoreId,
+          label: savedAddress.label,
+          recipient_name: savedAddress.recipientName,
+          phone: savedAddress.phone,
+          address_line1: savedAddress.addressLine1,
+          address_line2: savedAddress.addressLine2 || '',
+          landmark: savedAddress.landmark || '',
+          city: savedAddress.city,
+          state: savedAddress.state,
+          pincode: savedAddress.postalCode,
+          is_default: savedAddress.isDefault,
+          created_at: savedAddress.createdAt,
+          updated_at: savedAddress.updatedAt,
+        },
+        { onConflict: 'id' }
+      );
+      if (caErr) console.warn('[AddressesService] customer_addresses upsert notice:', caErr.message);
+
       if (savedAddress.isDefault) {
         await supabaseAdmin
           .from('sync_buyer_address')
@@ -489,7 +530,7 @@ export async function upsertBuyerAddress(raw: any): Promise<{
         },
         { onConflict: 'id' }
       );
-    } catch {}
+    } catch { }
   }
 
   const allUserAddresses = await listBuyerAddresses(savedAddress.customerEmail);
@@ -521,7 +562,7 @@ export async function deleteBuyerAddress(
         targetOwnerEmail = dbRow.customerEmail;
         wasDefault = Boolean(dbRow.isDefault);
       }
-    } catch {}
+    } catch { }
   }
 
   if (
@@ -555,12 +596,15 @@ export async function deleteBuyerAddress(
         });
       }
     }
-  } catch {}
+  } catch { }
 
-  if (isSupabaseConfigured() && supabaseAdmin) {
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
-      await supabaseAdmin.from('sync_buyer_address').delete().eq('id', cleanId);
-    } catch {}
+      await Promise.allSettled([
+        supabaseAdmin.from('customer_addresses').delete().eq('id', cleanId),
+        supabaseAdmin.from('sync_buyer_address').delete().eq('id', cleanId),
+      ]);
+    } catch { }
   }
 
   return { success: true };

@@ -56,6 +56,8 @@ export async function POST(request: NextRequest) {
       fileName: `${sessionUser.id || 'buyer'}_${sanitizedName}`,
       fileBuffer: buffer,
       mimeType: file.type || 'image/png',
+      ownerRole: 'USER',
+      metadata: { buyerId: sessionUser.id, buyerEmail: sessionUser.email },
     });
 
     if (!uploadResult.success || !uploadResult.publicUrl) {

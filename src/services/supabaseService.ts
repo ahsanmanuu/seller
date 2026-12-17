@@ -25,6 +25,9 @@ const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY |
 export const BUCKET_PRODUCTS = process.env.SUPABASE_BUCKET_PRODUCTS || 'product-images';
 export const BUCKET_DOCUMENTS = process.env.SUPABASE_BUCKET_DOCS || 'order-documents';
 export const BUCKET_ASSETS = process.env.SUPABASE_BUCKET_ASSETS || 'store-assets';
+export const BUCKET_USER_AVATARS = process.env.SUPABASE_BUCKET_USER_AVATARS || 'user-avatars';
+export const BUCKET_KYC = process.env.SUPABASE_BUCKET_KYC || 'kyc-documents';
+export const BUCKET_ADMIN = process.env.SUPABASE_BUCKET_ADMIN || 'admin-assets';
 
 /**
  * Check if real Supabase credentials are configured
@@ -466,7 +469,7 @@ export const SupabaseDB = {
     try {
       const { data, error } = await supabaseAdmin
         .from('products')
-        .update({ stock: newStock, updated_at: new Date().toISOString() })
+        .update({ stock_quantity: newStock })
         .eq('id', productId)
         .select()
         .single();
@@ -489,8 +492,8 @@ export const SupabaseDB = {
         .from('products')
         .select('*')
         .eq('store_id', storeId)
-        .lte('stock', threshold)
-        .order('stock', { ascending: true });
+        .lte('stock_quantity', threshold)
+        .order('stock_quantity', { ascending: true });
 
       if (error) throw error;
       return data;
@@ -883,7 +886,7 @@ export const SupabaseDB = {
           city: addr.city,
           state: addr.state,
           pincode: addr.pincode,
-          address_type: addr.addressType || 'HOME',
+          label: addr.addressType || addr.label || 'HOME',
           is_default: Boolean(addr.isDefault),
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' })
@@ -1168,7 +1171,7 @@ export const SupabaseStorage = {
     fileBuffer: Buffer,
     fileName: string,
     storeId: string,
-    assetType: 'images' | 'videos' | 'invoices' | 'pdfs' | 'reports' | 'logos' | 'banners' | 'icons' = 'images',
+    assetType: 'images' | 'videos' | 'invoices' | 'pdfs' | 'reports' | 'logos' | 'banners' | 'icons' | 'manifests' | 'kyc' | 'avatars' | 'admin' = 'images',
     mimeType = 'image/png',
     metadata: any = {}
   ) {
@@ -1177,12 +1180,13 @@ export const SupabaseStorage = {
       assetType === 'videos';
 
     const resolvedAssetType = isVideo ? 'videos' : assetType;
+    const safeStoreId = String(storeId || 'default-store').replace(/[^a-zA-Z0-9_-]/g, '_');
     const cleanName = fileName.replace(/[^a-zA-Z0-9.-]/g, '_');
     const assetId = `asset_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const relativeStoragePath = `${storeId}/${resolvedAssetType}/${Date.now()}-${cleanName}`;
+    const relativeStoragePath = `${safeStoreId}/${resolvedAssetType}/${Date.now()}-${cleanName}`;
     
-    // 1. Ensure local filesystem directory exists under public/uploads/<storeId>/<assetType>
-    const uploadsBase = path.join(process.cwd(), 'public', 'uploads', storeId, resolvedAssetType);
+    // 1. Ensure local filesystem directory exists under public/uploads/<safeStoreId>/<assetType>
+    const uploadsBase = path.join(process.cwd(), 'public', 'uploads', safeStoreId, resolvedAssetType);
     if (!fs.existsSync(uploadsBase)) {
       fs.mkdirSync(uploadsBase, { recursive: true });
     }
@@ -1194,55 +1198,74 @@ export const SupabaseStorage = {
       console.warn('[SupabaseStorage] Local write warning:', fsErr);
     }
 
-    let publicUrl = `/uploads/${storeId}/${resolvedAssetType}/${localFileName}`;
+    let publicUrl = `/uploads/${safeStoreId}/${resolvedAssetType}/${localFileName}`;
     let storageType: 'local_disk' | 'supabase_cloud' = 'local_disk';
 
-    // 2. Routing: Videos stay strictly local on disk; Lightweight assets upload to Supabase Storage
-    if (!isVideo && isSupabaseConfigured()) {
+    // 2. Upload to isolated Supabase Storage bucket (including videos, manifests, KYC, avatars, admin)
+    if (isSupabaseConfigured()) {
       try {
-        const bucket = (resolvedAssetType === 'invoices' || resolvedAssetType === 'reports' || resolvedAssetType === 'pdfs') 
-          ? BUCKET_DOCUMENTS 
-          : BUCKET_ASSETS;
+        const isDoc = resolvedAssetType === 'invoices' || resolvedAssetType === 'reports' || resolvedAssetType === 'pdfs' || resolvedAssetType === 'manifests';
+        const bucket = resolvedAssetType === 'kyc'
+          ? BUCKET_KYC
+          : resolvedAssetType === 'avatars'
+            ? BUCKET_USER_AVATARS
+            : resolvedAssetType === 'admin'
+              ? BUCKET_ADMIN
+              : isDoc
+                ? BUCKET_DOCUMENTS
+                : BUCKET_ASSETS;
 
-        const { data, error } = await supabaseAdmin.storage
+        let { data, error } = await supabaseAdmin.storage
           .from(bucket)
           .upload(relativeStoragePath, fileBuffer, {
             contentType: mimeType,
             upsert: true
           });
 
+        if (error && /bucket|not found|does not exist|404/i.test(error.message || '')) {
+          await supabaseAdmin.storage.createBucket(bucket, {
+            public: bucket === BUCKET_ASSETS || bucket === BUCKET_PRODUCTS || bucket === BUCKET_USER_AVATARS,
+          }).catch(() => undefined);
+          const retry = await supabaseAdmin.storage
+            .from(bucket)
+            .upload(relativeStoragePath, fileBuffer, { contentType: mimeType, upsert: true });
+          data = retry.data;
+          error = retry.error;
+        }
+
         if (!error && data?.path) {
           storageType = 'supabase_cloud';
-          if (resolvedAssetType === 'invoices' || resolvedAssetType === 'reports' || resolvedAssetType === 'pdfs') {
-            const { data: signed } = await supabaseAdmin.storage.from(bucket).createSignedUrl(data.path, 86400); // 24 hr signed
-            if (signed?.signedUrl) publicUrl = signed.signedUrl;
+          if (isDoc || bucket === BUCKET_KYC || bucket === BUCKET_ADMIN) {
+            publicUrl = `/api/storage/file?bucket=${encodeURIComponent(bucket)}&path=${encodeURIComponent(data.path)}`;
           } else {
             const { data: pubData } = supabaseAdmin.storage.from(bucket).getPublicUrl(data.path);
             if (pubData?.publicUrl) publicUrl = pubData.publicUrl;
           }
+        } else if (error) {
+          console.warn(`[SupabaseStorage] Bucket upload warning (${bucket}):`, error.message);
         }
       } catch (cloudErr: any) {
         console.warn('[SupabaseStorage] Supabase bucket upload fallback to local:', cloudErr?.message);
       }
     }
 
-    // 3. Register asset entry in public.store_assets
+    // 3. Register asset entry in public.store_assets (exact live columns)
     const assetRecord = {
       id: assetId,
-      store_id: storeId,
+      store_id: safeStoreId,
       asset_type: resolvedAssetType,
       file_name: cleanName,
       file_path: relativeStoragePath,
       public_url: publicUrl,
-      storage_type: storageType,
       mime_type: isVideo && mimeType === 'image/png' ? 'video/mp4' : mimeType,
       size_bytes: fileBuffer.length,
-      metadata: { ...metadata, isVideo, storageLocation: storageType === 'local_disk' ? 'local_seller_directory' : 'supabase_storage', uploadedAt: new Date().toISOString() }
+      metadata: { ...metadata, isVideo, storageType, storageLocation: storageType === 'local_disk' ? 'local_seller_directory' : 'supabase_storage', uploadedAt: new Date().toISOString() }
     };
 
     if (isSupabaseConfigured()) {
       try {
-        await supabaseAdmin.from('store_assets').upsert([assetRecord]);
+        const { error: saErr } = await supabaseAdmin.from('store_assets').upsert([assetRecord]);
+        if (saErr) console.warn('[SupabaseStorage] store_assets upsert notice:', saErr.message);
       } catch (dbErr) {}
     }
 
@@ -1277,9 +1300,13 @@ export const SupabaseStorage = {
       } catch (e) {}
     }
 
-    // 2. Scan local uploads directory (always includes local videos & local image caches)
-    const storeDir = path.join(process.cwd(), 'uploads', storeId);
-    if (fs.existsSync(storeDir)) {
+    // 2. Scan local uploads directory (public/uploads and legacy uploads)
+    const candidateDirs = [
+      path.join(process.cwd(), 'public', 'uploads', storeId),
+      path.join(process.cwd(), 'uploads', storeId),
+    ];
+    for (const storeDir of candidateDirs) {
+      if (fs.existsSync(storeDir)) {
       const types = assetType ? [assetType] : fs.readdirSync(storeDir);
       for (const t of types) {
         const typeDir = path.join(storeDir, t);
@@ -1309,6 +1336,7 @@ export const SupabaseStorage = {
           }
         }
       }
+    }
     }
 
     const assets = Array.from(assetsMap.values()).sort((a, b) => {

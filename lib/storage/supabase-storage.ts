@@ -23,8 +23,86 @@ const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY |
 export const BUCKET_ASSETS = process.env.SUPABASE_BUCKET_ASSETS || 'store-assets';
 export const BUCKET_PRODUCTS = process.env.SUPABASE_BUCKET_PRODUCTS || 'product-images';
 export const BUCKET_DOCUMENTS = process.env.SUPABASE_BUCKET_DOCS || 'order-documents';
+export const BUCKET_USER_AVATARS = process.env.SUPABASE_BUCKET_USER_AVATARS || 'user-avatars';
+export const BUCKET_KYC = process.env.SUPABASE_BUCKET_KYC || 'kyc-documents';
+export const BUCKET_ADMIN = process.env.SUPABASE_BUCKET_ADMIN || 'admin-assets';
 
-export type StoreAssetType = 'logos' | 'banners' | 'media' | 'videos' | 'products' | 'icons' | 'documents' | 'avatars';
+export type StoreAssetType =
+  | 'logos'
+  | 'banners'
+  | 'media'
+  | 'videos'
+  | 'products'
+  | 'icons'
+  | 'documents'
+  | 'avatars'
+  | 'kyc'
+  | 'invoices'
+  | 'manifests'
+  | 'slips'
+  | 'reports'
+  | 'imports'
+  | 'themes'
+  | 'admin';
+
+const PRIVATE_BUCKETS = new Set([BUCKET_DOCUMENTS, BUCKET_KYC, BUCKET_ADMIN]);
+let storeMediaAssetsTableMissingUntil = 0;
+
+function shouldSyncToSupabaseStorage(): boolean {
+  if (process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1') return false;
+  return Boolean(supabaseAdmin && isSupabaseConfigured());
+}
+
+async function resolveLiveStoreFkId(rawStoreId: string): Promise<string> {
+  const clean = String(rawStoreId || '').trim();
+  if (!clean || clean === 'artisancrafts' || clean === 'default' || clean === 'default-store' || clean === '__platform_admin__') {
+    return 'store_artisan_01';
+  }
+  if (!supabaseAdmin) return clean;
+  try {
+    const { data } = await supabaseAdmin
+      .from('stores')
+      .select('id')
+      .or(`id.eq.${clean},slug.eq.${clean}`)
+      .limit(1)
+      .maybeSingle();
+    if (data?.id) return String(data.id);
+  } catch {}
+  return clean;
+}
+
+export function resolveBucketForAssetType(assetType: StoreAssetType): string {
+  switch (assetType) {
+    case 'products':
+      return BUCKET_PRODUCTS;
+    case 'avatars':
+      return BUCKET_USER_AVATARS;
+    case 'kyc':
+      return BUCKET_KYC;
+    case 'admin':
+      return BUCKET_ADMIN;
+    case 'documents':
+    case 'invoices':
+    case 'manifests':
+    case 'slips':
+    case 'reports':
+    case 'imports':
+      return BUCKET_DOCUMENTS;
+    default:
+      return BUCKET_ASSETS;
+  }
+}
+
+export function buildCanonicalStorageUrl(bucket: string, storagePath: string): string {
+  if (PRIVATE_BUCKETS.has(bucket)) {
+    return `/api/storage/file?bucket=${encodeURIComponent(bucket)}&path=${encodeURIComponent(storagePath)}`;
+  }
+  if (supabaseAdmin) {
+    const { data } = supabaseAdmin.storage.from(bucket).getPublicUrl(storagePath);
+    if (data?.publicUrl) return data.publicUrl;
+  }
+  return `/uploads/${storagePath}`;
+}
 
 /**
  * Check if real Supabase credentials are configured
@@ -61,6 +139,9 @@ export interface UploadMediaResult {
   success: boolean;
   url?: string;
   publicUrl?: string;
+  signedUrl?: string;
+  storageBucket?: string;
+  storagePath?: string;
   relativePath?: string;
   fileName?: string;
   assetType?: StoreAssetType;
@@ -92,7 +173,24 @@ export function ensureStoreStorageHierarchy(storeId: string): { basePath: string
   const safeStoreId = sanitizeStoreId(storeId || 'default-store');
   const uploadsBase = path.resolve(process.cwd(), 'public', 'uploads', safeStoreId);
 
-  const assetTypes: StoreAssetType[] = ['logos', 'banners', 'media', 'videos', 'products', 'icons', 'documents', 'avatars'];
+  const assetTypes: StoreAssetType[] = [
+    'logos',
+    'banners',
+    'media',
+    'videos',
+    'products',
+    'icons',
+    'documents',
+    'avatars',
+    'kyc',
+    'invoices',
+    'manifests',
+    'slips',
+    'reports',
+    'imports',
+    'themes',
+    'admin',
+  ];
   const paths = {} as Record<StoreAssetType, string>;
 
   if (!fs.existsSync(uploadsBase)) {
@@ -120,9 +218,10 @@ export async function uploadStoreMedia(options: {
   fileName: string;
   fileBuffer: Buffer;
   mimeType: string;
+  ownerRole?: 'USER' | 'SELLER' | 'SUPERADMIN';
   metadata?: Record<string, any>;
 }): Promise<UploadMediaResult> {
-  const { storeId, assetType, fileName, fileBuffer, mimeType, metadata } = options;
+  const { storeId, assetType, fileName, fileBuffer, mimeType, ownerRole, metadata } = options;
 
   try {
     const safeStoreId = sanitizeStoreId(storeId || 'default-store');
@@ -166,19 +265,23 @@ export async function uploadStoreMedia(options: {
     } catch { }
 
     let publicUrl = `/uploads/${safeStoreId}/${assetType}/${safeFileName}`;
+    let signedUrl: string | undefined;
     let storageType: 'local_disk' | 'supabase_storage' = 'local_disk';
+    const bucket = resolveBucketForAssetType(assetType);
+    const relativeStoragePath = `${safeStoreId}/${assetType}/${safeFileName}`;
 
-    // 3. Supabase Cloud Storage Upload (multi-tenant bucket folder isolation for images, videos, and documents)
-    if (supabaseAdmin && isSupabaseConfigured()) {
+    // 3. Supabase Cloud Storage Upload (isolated buckets for User, Seller, KYC, Documents, Admin)
+    if (shouldSyncToSupabaseStorage() && supabaseAdmin) {
       try {
-        const bucket = (assetType === 'documents') ? BUCKET_DOCUMENTS : (assetType === 'products' ? BUCKET_PRODUCTS : BUCKET_ASSETS);
-        const relativeStoragePath = `${safeStoreId}/${assetType}/${safeFileName}`;
-
+        const isPublicBucket = !PRIVATE_BUCKETS.has(bucket);
         const ensureBucket = async () => {
           try {
             const { error: getErr } = await supabaseAdmin!.storage.getBucket(bucket);
             if (getErr) {
-              await supabaseAdmin!.storage.createBucket(bucket, { public: bucket !== BUCKET_DOCUMENTS });
+              await supabaseAdmin!.storage.createBucket(bucket, {
+                public: isPublicBucket,
+                fileSizeLimit: 50 * 1024 * 1024,
+              });
             }
           } catch { }
         };
@@ -186,7 +289,7 @@ export async function uploadStoreMedia(options: {
         let { data, error } = await supabaseAdmin.storage
           .from(bucket)
           .upload(relativeStoragePath, fileBuffer, {
-            contentType: mimeType,
+            contentType: mimeType || 'application/octet-stream',
             upsert: true,
           });
 
@@ -196,7 +299,7 @@ export async function uploadStoreMedia(options: {
           const retry = await supabaseAdmin.storage
             .from(bucket)
             .upload(relativeStoragePath, fileBuffer, {
-              contentType: mimeType,
+              contentType: mimeType || 'application/octet-stream',
               upsert: true,
             });
           data = retry.data;
@@ -205,12 +308,14 @@ export async function uploadStoreMedia(options: {
 
         if (!error && data?.path) {
           storageType = 'supabase_storage';
-          if (bucket === BUCKET_DOCUMENTS) {
+          if (PRIVATE_BUCKETS.has(bucket)) {
+            // Persist stable canonical URL (never an expiring token), and return a fresh signed URL too
+            publicUrl = buildCanonicalStorageUrl(bucket, data.path);
             const { data: signedData } = await supabaseAdmin.storage
               .from(bucket)
-              .createSignedUrl(data.path, 60 * 60 * 24 * 7);
+              .createSignedUrl(data.path, 60 * 60 * 24);
             if (signedData?.signedUrl) {
-              publicUrl = signedData.signedUrl;
+              signedUrl = signedData.signedUrl;
             }
           } else {
             const { data: pubData } = supabaseAdmin.storage.from(bucket).getPublicUrl(data.path);
@@ -226,7 +331,7 @@ export async function uploadStoreMedia(options: {
       }
     }
 
-    // 4. Persist metadata in Prisma StoreMediaAsset & Supabase DB (non-blocking)
+    // 4. Persist metadata in Prisma StoreMediaAsset & Supabase DB (`store_assets` + optional `store_media_assets`)
     try {
       await (prisma as any).storeMediaAsset?.create?.({
         data: {
@@ -243,26 +348,66 @@ export async function uploadStoreMedia(options: {
       });
     } catch { }
 
-    if (supabaseAdmin) {
+    if (shouldSyncToSupabaseStorage() && supabaseAdmin) {
+      const assetId = `ast_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const nowIso = new Date().toISOString();
+      const fkStoreId = await resolveLiveStoreFkId(safeStoreId);
       try {
-        await supabaseAdmin.from('store_media_assets').insert({
-          store_id: safeStoreId,
-          file_name: safeFileName,
-          url: publicUrl,
-          relative_path: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
-          asset_type: assetType,
-          mime_type: mimeType,
-          size: fileBuffer.length,
-          is_video: isVideo,
-          storage_type: storageType,
-        });
+        const { error: saErr } = await supabaseAdmin.from('store_assets').upsert(
+          {
+            id: assetId,
+            store_id: fkStoreId,
+            asset_type: assetType,
+            file_name: safeFileName,
+            file_path: relativeStoragePath,
+            public_url: publicUrl,
+            mime_type: mimeType || 'application/octet-stream',
+            size_bytes: fileBuffer.length,
+            metadata: {
+              ...(metadata || {}),
+              tenantStoreId: safeStoreId,
+              bucket,
+              storageType,
+              isVideo,
+              ownerRole: ownerRole || (assetType === 'avatars' ? 'USER' : assetType === 'admin' ? 'SUPERADMIN' : 'SELLER'),
+              relativePath: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
+            },
+            updated_at: nowIso,
+          },
+          { onConflict: 'id' }
+        );
+        if (saErr) {
+          console.warn('[SupabaseStorage] store_assets upsert notice:', saErr.message);
+        }
       } catch { }
+
+      if (Date.now() >= storeMediaAssetsTableMissingUntil) {
+        try {
+          const { error: smaErr } = await supabaseAdmin.from('store_media_assets').insert({
+            store_id: safeStoreId,
+            file_name: safeFileName,
+            url: publicUrl,
+            relative_path: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
+            asset_type: assetType,
+            mime_type: mimeType,
+            size: fileBuffer.length,
+            is_video: isVideo,
+            storage_type: storageType,
+          });
+          if (smaErr && /Could not find the table|relation .* does not exist/i.test(smaErr.message)) {
+            storeMediaAssetsTableMissingUntil = Date.now() + 60000;
+          }
+        } catch { }
+      }
     }
 
     return {
       success: true,
       url: publicUrl,
       publicUrl,
+      ...(signedUrl ? { signedUrl } : {}),
+      storageBucket: bucket,
+      storagePath: relativeStoragePath,
       relativePath: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
       fileName: safeFileName,
       assetType,
@@ -299,19 +444,33 @@ export async function deleteStoreMediaByUrl(url?: string | null, storeId?: strin
   let removed = false;
   let candidateRelativePath = '';
 
-  // 1. Delete from Supabase Storage if URL points to Supabase public or signed storage
+  // 1. Delete from Supabase Storage if URL points to Supabase public/signed storage or /api/storage/file
   try {
-    const match = cleanUrl.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+)$/);
-    if (match) {
-      const bucket = match[1];
-      const objectPath = decodeURIComponent(match[2]);
+    if (cleanUrl.startsWith('/api/storage/file')) {
+      const parsed = new URL(cleanUrl, 'http://localhost');
+      const bucket = parsed.searchParams.get('bucket') || '';
+      const objectPath = (parsed.searchParams.get('path') || '').replace(/^\/+/, '');
       candidateRelativePath = objectPath;
-      if (!pathBelongsToTenant(objectPath)) {
+      if (objectPath && !pathBelongsToTenant(objectPath)) {
         return false;
       }
       if (supabaseAdmin && bucket && objectPath) {
         const { error } = await supabaseAdmin.storage.from(bucket).remove([objectPath]);
         if (!error) removed = true;
+      }
+    } else {
+      const match = cleanUrl.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.+)$/);
+      if (match) {
+        const bucket = match[1];
+        const objectPath = decodeURIComponent(match[2]);
+        candidateRelativePath = objectPath;
+        if (!pathBelongsToTenant(objectPath)) {
+          return false;
+        }
+        if (supabaseAdmin && bucket && objectPath) {
+          const { error } = await supabaseAdmin.storage.from(bucket).remove([objectPath]);
+          if (!error) removed = true;
+        }
       }
     }
   } catch { }
@@ -355,17 +514,28 @@ export async function deleteStoreMediaByUrl(url?: string | null, storeId?: strin
     if (deleted.count > 0) removed = true;
   } catch { }
 
-  if (supabaseAdmin && storeAliases) {
+  if (shouldSyncToSupabaseStorage() && supabaseAdmin) {
     try {
-      const relOr = candidateRelativePath
-        ? `,relative_path.eq./uploads/${candidateRelativePath},relative_path.eq.${candidateRelativePath}`
-        : '';
-      await supabaseAdmin
-        .from('store_media_assets')
-        .delete()
-        .in('store_id', storeAliases)
-        .or(`url.eq.${cleanUrl},url.eq.${url}${relOr}`);
+      let saDel = supabaseAdmin.from('store_assets').delete();
+      const fkAliases = storeAliases ? Array.from(new Set([...storeAliases, 'store_artisan_01'])) : null;
+      if (fkAliases) saDel = saDel.in('store_id', fkAliases);
+      const orParts = [`public_url.eq.${cleanUrl}`, `public_url.eq.${url}`];
+      if (candidateRelativePath) {
+        orParts.push(`file_path.eq.${candidateRelativePath}`);
+      }
+      await saDel.or(orParts.join(','));
     } catch { }
+
+    if (Date.now() >= storeMediaAssetsTableMissingUntil) {
+      try {
+        const relOr = candidateRelativePath
+          ? `,relative_path.eq./uploads/${candidateRelativePath},relative_path.eq.${candidateRelativePath}`
+          : '';
+        let smaDel = supabaseAdmin.from('store_media_assets').delete();
+        if (storeAliases) smaDel = smaDel.in('store_id', storeAliases);
+        await smaDel.or(`url.eq.${cleanUrl},url.eq.${url}${relOr}`);
+      } catch { }
+    }
   }
 
   return removed;
@@ -384,7 +554,23 @@ export async function listStoreMedia(
   try {
     const safeStoreId = normalizeTenantStoreId(storeId || 'default-store');
     const storeAliases = getTenantStoreAliases(safeStoreId);
-    const allTypes: StoreAssetType[] = ['logos', 'banners', 'media', 'videos', 'products', 'icons', 'avatars', 'documents'];
+    const allTypes: StoreAssetType[] = [
+      'logos',
+      'banners',
+      'media',
+      'videos',
+      'products',
+      'icons',
+      'avatars',
+      'documents',
+      'kyc',
+      'invoices',
+      'manifests',
+      'slips',
+      'reports',
+      'imports',
+      'themes',
+    ];
     const typesToScan: StoreAssetType[] =
       !options?.includeAllTypes && assetType ? [assetType] : allTypes;
 
@@ -499,49 +685,83 @@ export async function listStoreMedia(
       }
     } catch { }
 
-    // 2. Query Supabase public.store_media_assets table & Storage buckets strictly for this store
-    if (supabaseAdmin) {
+    // 2. Query Supabase public.store_assets (live), public.store_media_assets (optional), & Storage buckets
+    if (shouldSyncToSupabaseStorage() && supabaseAdmin) {
       let supabaseReachable = true;
       try {
-        let sbQuery = supabaseAdmin
-          .from('store_media_assets')
+        let saQuery = supabaseAdmin
+          .from('store_assets')
           .select('*')
           .in('store_id', storeAliases)
           .order('created_at', { ascending: false })
           .limit(150);
         if (!options?.includeAllTypes && assetType) {
-          sbQuery = sbQuery.eq('asset_type', assetType);
+          saQuery = saQuery.eq('asset_type', assetType);
         }
-        const sbRes: any = await withTimeout(sbQuery as any, 1800);
-        if (!sbRes || sbRes.error) {
-          const msg = String(sbRes?.error?.message || '');
-          if (!sbRes || /fetch failed|ENOTFOUND|ECONNREFUSED|timeout/i.test(msg)) {
-            supabaseReachable = false;
-          }
-        } else if (Array.isArray(sbRes.data)) {
-          for (const row of sbRes.data) {
+        const saRes: any = await withTimeout(saQuery as any, 1800);
+        if (saRes && !saRes.error && Array.isArray(saRes.data)) {
+          for (const row of saRes.data) {
+            if (row.asset_type === 'published' || row.asset_type === 'kyc') continue;
             addItem({
-              id: row.id || `sb_row_${row.url}`,
-              name: row.file_name || path.basename(String(row.url || 'asset')),
-              url: row.url,
+              id: row.id,
+              name: row.file_name || path.basename(String(row.public_url || 'asset')),
+              url: row.public_url,
               assetType: (row.asset_type || 'media') as StoreAssetType,
-              size: Number(row.size || 0),
+              size: Number(row.size_bytes || 0),
               mimeType: row.mime_type || 'image/png',
-              isVideo: Boolean(row.is_video),
-              storageType: (row.storage_type || 'supabase_storage') as 'local_disk' | 'supabase_storage',
+              isVideo: Boolean(row.metadata?.isVideo || String(row.mime_type || '').startsWith('video/')),
+              storageType: 'supabase_storage',
               createdAt: row.created_at || new Date().toISOString(),
             }, row.store_id);
           }
         }
-      } catch {
-        supabaseReachable = false;
+      } catch { }
+
+      if (Date.now() >= storeMediaAssetsTableMissingUntil) {
+        try {
+          let sbQuery = supabaseAdmin
+            .from('store_media_assets')
+            .select('*')
+            .in('store_id', storeAliases)
+            .order('created_at', { ascending: false })
+            .limit(150);
+          if (!options?.includeAllTypes && assetType) {
+            sbQuery = sbQuery.eq('asset_type', assetType);
+          }
+          const sbRes: any = await withTimeout(sbQuery as any, 1800);
+          if (!sbRes || sbRes.error) {
+            const msg = String(sbRes?.error?.message || '');
+            if (sbRes?.error && /Could not find the table|relation .* does not exist/i.test(msg)) {
+              storeMediaAssetsTableMissingUntil = Date.now() + 60000;
+            } else if (!sbRes || /fetch failed|ENOTFOUND|ECONNREFUSED|timeout/i.test(msg)) {
+              supabaseReachable = false;
+            }
+          } else if (Array.isArray(sbRes.data)) {
+            for (const row of sbRes.data) {
+              addItem({
+                id: row.id || `sb_row_${row.url}`,
+                name: row.file_name || path.basename(String(row.url || 'asset')),
+                url: row.url,
+                assetType: (row.asset_type || 'media') as StoreAssetType,
+                size: Number(row.size || 0),
+                mimeType: row.mime_type || 'image/png',
+                isVideo: Boolean(row.is_video),
+                storageType: (row.storage_type || 'supabase_storage') as 'local_disk' | 'supabase_storage',
+                createdAt: row.created_at || new Date().toISOString(),
+              }, row.store_id);
+            }
+          }
+        } catch {
+          supabaseReachable = false;
+        }
       }
 
       if (supabaseReachable) {
         const scanSupabaseFolder = async (targetStore: string, scanTypes: StoreAssetType[]) => {
           await Promise.all(
             scanTypes.map(async (t) => {
-              const bucket = t === 'documents' ? BUCKET_DOCUMENTS : t === 'products' ? BUCKET_PRODUCTS : BUCKET_ASSETS;
+              if (t === 'kyc') return; // Never leak private KYC docs in general media listing
+              const bucket = resolveBucketForAssetType(t);
               try {
                 const listRes: any = await withTimeout(
                   supabaseAdmin!.storage.from(bucket).list(`${targetStore}/${t}`, {
@@ -554,14 +774,14 @@ export async function listStoreMedia(
                   for (const f of listRes.data) {
                     if (!f.name || f.name === '.emptyFolderPlaceholder') continue;
                     const objectPath = `${targetStore}/${t}/${f.name}`;
-                    const { data: pubData } = supabaseAdmin!.storage.from(bucket).getPublicUrl(objectPath);
-                    if (pubData?.publicUrl) {
+                    const resolvedUrl = buildCanonicalStorageUrl(bucket, objectPath);
+                    if (resolvedUrl) {
                       const ext = path.extname(f.name).toLowerCase();
                       const isVideo = ['.mp4', '.webm', '.mov'].includes(ext);
                       addItem({
                         id: `sb_${targetStore}_${t}_${f.name}`,
                         name: f.name,
-                        url: pubData.publicUrl,
+                        url: resolvedUrl,
                         assetType: t,
                         size: Number((f.metadata as any)?.size || 0),
                         mimeType: String((f.metadata as any)?.mimetype || 'image/png'),
@@ -667,7 +887,7 @@ export async function syncPublishedBundleToCloud(storeId: string, outputDir: str
   const relFiles = collectFilesRecursive(outputDir, outputDir);
   let indexed = 0;
   let uploaded = 0;
-  let supabaseReady = Boolean(supabaseAdmin && isSupabaseConfigured());
+  let supabaseReady = Boolean(shouldSyncToSupabaseStorage());
 
   for (const relPath of relFiles) {
     const fullPath = path.join(outputDir, relPath);
@@ -704,27 +924,92 @@ export async function syncPublishedBundleToCloud(storeId: string, outputDir: str
       }
     }
 
-    try {
-      await (prisma as any).publishedArtifact?.upsert?.({
-        where: { storeId_relativePath: { storeId: safeStoreId, relativePath: relPath } },
-        create: {
-          storeId: safeStoreId,
-          relativePath: relPath,
-          contentType,
-          storageUrl,
-          sizeBytes: stat.size,
-        },
-        update: {
-          contentType,
-          storageUrl,
-          sizeBytes: stat.size,
-        },
-      });
-      indexed++;
-    } catch {}
+      try {
+        await (prisma as any).publishedArtifact?.upsert?.({
+          where: { storeId_relativePath: { storeId: safeStoreId, relativePath: relPath } },
+          create: {
+            storeId: safeStoreId,
+            relativePath: relPath,
+            contentType,
+            storageUrl,
+            sizeBytes: stat.size,
+          },
+          update: {
+            contentType,
+            storageUrl,
+            sizeBytes: stat.size,
+          },
+        });
+        indexed++;
+      } catch {}
+
+      if (supabaseReady && supabaseAdmin) {
+        try {
+          await supabaseAdmin.from('store_assets').upsert(
+            {
+              id: `pub_${safeStoreId}_${relPath.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120),
+              store_id: safeStoreId,
+              asset_type: 'published',
+              file_name: path.basename(relPath),
+              file_path: `published/${safeStoreId}/${relPath}`,
+              public_url: storageUrl,
+              mime_type: contentType,
+              size_bytes: stat.size,
+              metadata: { bucket: BUCKET_ASSETS, relativePath: relPath },
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'id' }
+          );
+        } catch {}
+      }
   }
 
   return { indexed, uploaded };
+}
+
+/**
+ * Rehydrates an uploaded `/uploads/<storeId>/<assetType>/<file>` asset from Supabase Storage
+ * when missing on ephemeral local disk after Render sleep/restart.
+ */
+export async function fetchUploadAssetFromCloud(relativeUploadPath: string): Promise<Buffer | null> {
+  if (!supabaseAdmin || !isSupabaseConfigured()) return null;
+  const cleanRel = String(relativeUploadPath || '').replace(/^\/+/, '').replace(/\\/g, '/');
+  if (!cleanRel || cleanRel.includes('..')) return null;
+
+  const segments = cleanRel.split('/');
+  const assetType = (segments[1] || 'media') as StoreAssetType;
+  const candidateBuckets = Array.from(
+    new Set([
+      resolveBucketForAssetType(assetType),
+      BUCKET_ASSETS,
+      BUCKET_PRODUCTS,
+      BUCKET_USER_AVATARS,
+      BUCKET_DOCUMENTS,
+      BUCKET_KYC,
+      BUCKET_ADMIN,
+    ])
+  );
+
+  for (const bucket of candidateBuckets) {
+    try {
+      const { data, error } = await supabaseAdmin.storage.from(bucket).download(cleanRel);
+      if (!error && data) {
+        const buf = Buffer.from(await data.arrayBuffer());
+        try {
+          const localTarget = validatePathSafety(
+            path.resolve(process.cwd(), 'public', 'uploads'),
+            path.resolve(process.cwd(), 'public', 'uploads', cleanRel)
+          );
+          const dir = path.dirname(localTarget);
+          if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(localTarget, buf);
+        } catch {}
+        return buf;
+      }
+    } catch {}
+  }
+
+  return null;
 }
 
 /**

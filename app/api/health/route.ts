@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { isSupabaseConfigured } from '@/lib/storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const start = Date.now();
+  void ensureHydratedFromSupabase().catch(() => false);
   
   // Check database connectivity
   let dbStatus = 'unknown';
@@ -33,6 +36,9 @@ export async function GET() {
     database: {
       status: dbStatus,
       latencyMs: dbLatency,
+    },
+    supabase: {
+      configured: isSupabaseConfigured(),
     },
     nodeEnv: process.env.NODE_ENV,
     version: process.env.npm_package_version ?? '1.0.0',

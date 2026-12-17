@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { ordersService } from '@/lib/data/orders';
-import { buildInvoice, resolveStoreNameMap, storeNameFor } from '@/lib/data/invoice-service';
+import { resolveStoreNameMap, storeNameFor } from '@/lib/data/invoice-service';
+import { persistOrderInvoiceToSupabase } from '@/lib/storage/invoice-manifest-storage';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,8 +43,13 @@ export async function GET(request: NextRequest) {
     const order = orders.find((o) => o.id === ref || o.orderNumber === ref);
     if (!order) return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
     const names = await resolveStoreNameMap();
+    const { invoice, pdfUrl } = await persistOrderInvoiceToSupabase(order, storeNameFor(names, order));
+    const wantsPdf = new URL(request.url).searchParams.get('format') === 'pdf';
+    if (wantsPdf && pdfUrl) {
+      return NextResponse.redirect(new URL(pdfUrl, request.url));
+    }
     return NextResponse.json(
-      { success: true, invoice: buildInvoice(order, storeNameFor(names, order)) },
+      { success: true, invoice, ...(pdfUrl ? { pdfUrl } : {}) },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err: any) {

@@ -48,10 +48,12 @@ export async function POST(request: NextRequest) {
 
     const uploadResult = await uploadStoreMedia({
       storeId,
-      assetType: docType === 'OWNER_PHOTO' ? 'logos' : 'banners',
+      assetType: 'kyc',
       fileName: file.name || `${docType.toLowerCase()}.webp`,
       fileBuffer: buffer,
       mimeType: file.type || 'image/webp',
+      ownerRole: 'SELLER',
+      metadata: { docType, privateKyc: true },
     });
 
     const assetUrl = uploadResult.publicUrl || uploadResult.url;
