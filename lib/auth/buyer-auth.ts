@@ -417,7 +417,7 @@ export async function loginBuyer(params: {
         (normalizedEmail === 'arjun.sharma@example.com'
           ? 'Arjun Sharma'
           : normalizedEmail.startsWith('user')
-            ? 'Verified Vendora Patron'
+            ? 'Vendora Customer'
             : 'Princess Gayatri Devi'),
       phone: existingDemo?.phone || '+91 98765 43210',
       avatar: existingDemo?.avatar || '',
