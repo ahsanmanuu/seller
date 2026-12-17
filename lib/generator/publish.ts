@@ -301,7 +301,7 @@ export async function publishStorefront(params: {
     try {
       await Promise.race([
         syncPublishedBundleToCloud(storeId, outputDir),
-        new Promise((resolve) => setTimeout(resolve, 2500)),
+        new Promise((resolve) => setTimeout(resolve, 15000)),
       ]);
     } catch {}
 

@@ -10734,6 +10734,89 @@ export function generateStoreJs(blueprint?: any): string {
       }, 1200);
     })();
 
+    // Self-healing relative navigation interceptor for published storefronts (Render / custom links)
+    document.addEventListener('click', function (e) {
+      try {
+        var anchor = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!anchor) return;
+        var rawHref = anchor.getAttribute('href') || '';
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('?') || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\/\/)/i.test(rawHref)) return;
+
+        var pathMatch = window.location.pathname.match(/^\/published\/([^/]+)\//i);
+        if (!pathMatch) return;
+        var basePublishedPrefix = '/published/' + pathMatch[1] + '/';
+
+        var hashIdx = rawHref.indexOf('#');
+        var hashPart = hashIdx >= 0 ? rawHref.slice(hashIdx) : '';
+        var withoutHash = hashIdx >= 0 ? rawHref.slice(0, hashIdx) : rawHref;
+        var qIdx = withoutHash.indexOf('?');
+        var queryPart = qIdx >= 0 ? withoutHash.slice(qIdx) : '';
+        var cleanPath = (qIdx >= 0 ? withoutHash.slice(0, qIdx) : withoutHash).trim();
+        if (!cleanPath || cleanPath.startsWith('assets/') || cleanPath.startsWith('/api/') || cleanPath.startsWith('/static/') || cleanPath.startsWith('/uploads/') || cleanPath.startsWith('/published/') || cleanPath.startsWith('/store/') || cleanPath.startsWith('/admin') || cleanPath.startsWith('/builder') || cleanPath.startsWith('/preview')) return;
+
+        var aliasMap = {
+          '': 'index.html',
+          'home': 'index.html',
+          'index': 'index.html',
+          'shop': 'shop.html',
+          'products': 'shop.html',
+          'catalog': 'shop.html',
+          'collections': 'shop.html',
+          'collection': 'shop.html',
+          'about': 'about.html',
+          'about-us': 'about.html',
+          'story': 'story.html',
+          'our-story': 'story.html',
+          'heritage': 'story.html',
+          'contact': 'contact.html',
+          'contact-us': 'contact.html',
+          'faq': 'faq.html',
+          'faqs': 'faq.html',
+          'cart': 'cart.html',
+          'bag': 'cart.html',
+          'checkout': 'checkout.html',
+          'login': 'login.html',
+          'signin': 'login.html',
+          'register': 'register.html',
+          'signup': 'register.html',
+          'account': 'account.html',
+          'profile': 'account.html#profile',
+          'orders': 'account.html#orders',
+          'wishlist': 'wishlist.html',
+          'privacy': 'privacy.html',
+          'terms': 'terms.html',
+          'transit-insurance': 'transit-insurance.html'
+        };
+
+        var isRootRel = cleanPath.startsWith('/');
+        var trimmed = cleanPath.split('/').filter(Boolean).join('/');
+        var lower = trimmed.toLowerCase();
+        var mapped = aliasMap[lower];
+
+        if (!mapped && lower.startsWith('product/')) {
+          var pid = trimmed.slice('product/'.length);
+          mapped = 'product.html';
+          queryPart = (queryPart ? queryPart + '&' : '?') + 'id=' + encodeURIComponent(pid);
+        } else if (!mapped && (lower.startsWith('collections/') || lower.startsWith('collection/'))) {
+          var cid = trimmed.split('/').slice(1).join('/');
+          mapped = 'shop.html';
+          queryPart = (queryPart ? queryPart + '&' : '?') + 'collection=' + encodeURIComponent(cid);
+        } else if (!mapped && isRootRel && trimmed.indexOf('/') === -1) {
+          mapped = lower.endsWith('.html') ? lower : (lower + '.html');
+        } else if (!mapped && trimmed.indexOf('.') === -1 && trimmed.indexOf('/') === -1) {
+          mapped = lower + '.html';
+        }
+
+        if (mapped) {
+          e.preventDefault();
+          var targetUrl = mapped.indexOf('#') !== -1 && !hashPart
+            ? (basePublishedPrefix + mapped.replace('#', queryPart + '#'))
+            : (basePublishedPrefix + mapped + queryPart + hashPart);
+          window.location.href = targetUrl;
+        }
+      } catch (_) {}
+    }, true);
+
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       ['sovereign-quickview-modal', 'sovereign-cart-drawer', 'sovereign-auth-modal', 'product-lightbox-modal'].forEach(function (id) {

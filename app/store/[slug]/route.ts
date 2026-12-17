@@ -7,6 +7,7 @@ import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { getTenantStoreAliases } from '@/lib/security/tenant';
 import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
+import { rehydratePublishedStoreIfNeeded } from '@/lib/generator/rehydrate';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,6 +78,20 @@ export async function GET(
           return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
         }
       }
+    }
+
+    // 2b. Self-heal published store from DB/Supabase/Blueprint on cold start
+    const rehydrateRes = await rehydratePublishedStoreIfNeeded({
+      storeSlug: resolvedSlug || safeSlug,
+      missingRelativePath: 'index.html',
+      request,
+    });
+    if (rehydrateRes.rehydrated) {
+      const targetUrl = new URL(`/published/${rehydrateRes.canonicalSlug}/index.html`, 'http://localhost');
+      request.nextUrl.searchParams.forEach((val, key) => {
+        targetUrl.searchParams.set(key, val);
+      });
+      return safeExternalRedirect(`${targetUrl.pathname}${targetUrl.search}`, request, 307);
     }
   } catch { }
 

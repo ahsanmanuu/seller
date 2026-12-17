@@ -889,15 +889,15 @@ export async function syncPublishedBundleToCloud(storeId: string, outputDir: str
   let uploaded = 0;
   let supabaseReady = Boolean(shouldSyncToSupabaseStorage());
 
-  for (const relPath of relFiles) {
+  const processFile = async (relPath: string) => {
     const fullPath = path.join(outputDir, relPath);
     let stat: fs.Stats;
     try {
       stat = fs.statSync(fullPath);
     } catch {
-      continue;
+      return;
     }
-    if (stat.size > 10 * 1024 * 1024) continue;
+    if (stat.size > 10 * 1024 * 1024) return;
 
     const ext = path.extname(relPath).toLowerCase();
     const contentType = ARTIFACT_MIME[ext] || 'application/octet-stream';
@@ -924,44 +924,50 @@ export async function syncPublishedBundleToCloud(storeId: string, outputDir: str
       }
     }
 
-      try {
-        await (prisma as any).publishedArtifact?.upsert?.({
-          where: { storeId_relativePath: { storeId: safeStoreId, relativePath: relPath } },
-          create: {
-            storeId: safeStoreId,
-            relativePath: relPath,
-            contentType,
-            storageUrl,
-            sizeBytes: stat.size,
-          },
-          update: {
-            contentType,
-            storageUrl,
-            sizeBytes: stat.size,
-          },
-        });
-        indexed++;
-      } catch {}
+    try {
+      await (prisma as any).publishedArtifact?.upsert?.({
+        where: { storeId_relativePath: { storeId: safeStoreId, relativePath: relPath } },
+        create: {
+          storeId: safeStoreId,
+          relativePath: relPath,
+          contentType,
+          storageUrl,
+          sizeBytes: stat.size,
+        },
+        update: {
+          contentType,
+          storageUrl,
+          sizeBytes: stat.size,
+        },
+      });
+      indexed++;
+    } catch {}
 
-      if (supabaseReady && supabaseAdmin) {
-        try {
-          await supabaseAdmin.from('store_assets').upsert(
-            {
-              id: `pub_${safeStoreId}_${relPath.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120),
-              store_id: safeStoreId,
-              asset_type: 'published',
-              file_name: path.basename(relPath),
-              file_path: `published/${safeStoreId}/${relPath}`,
-              public_url: storageUrl,
-              mime_type: contentType,
-              size_bytes: stat.size,
-              metadata: { bucket: BUCKET_ASSETS, relativePath: relPath },
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'id' }
-          );
-        } catch {}
-      }
+    if (supabaseReady && supabaseAdmin) {
+      try {
+        await supabaseAdmin.from('store_assets').upsert(
+          {
+            id: `pub_${safeStoreId}_${relPath.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120),
+            store_id: safeStoreId,
+            asset_type: 'published',
+            file_name: path.basename(relPath),
+            file_path: `published/${safeStoreId}/${relPath}`,
+            public_url: storageUrl,
+            mime_type: contentType,
+            size_bytes: stat.size,
+            metadata: { bucket: BUCKET_ASSETS, relativePath: relPath },
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'id' }
+        );
+      } catch {}
+    }
+  };
+
+  // Upload & index in concurrent batches so Render publish completes before timeout
+  const BATCH_SIZE = 6;
+  for (let i = 0; i < relFiles.length; i += BATCH_SIZE) {
+    await Promise.allSettled(relFiles.slice(i, i + BATCH_SIZE).map((relPath) => processFile(relPath)));
   }
 
   return { indexed, uploaded };
@@ -1016,29 +1022,36 @@ export async function fetchUploadAssetFromCloud(relativeUploadPath: string): Pro
  * Rehydrates a published store artifact from Supabase Storage when missing on ephemeral local disk.
  */
 export async function fetchPublishedArtifactFromCloud(storeSlug: string, relativePath: string): Promise<Buffer | null> {
-  if (!supabaseAdmin || !isSupabaseConfigured()) return null;
+  if (!shouldSyncToSupabaseStorage() || !supabaseAdmin) return null;
   try {
-    const safeSlug = sanitizeStoreId(storeSlug || '');
     const cleanRel = String(relativePath || '').replace(/^\/+/, '').replace(/\\/g, '/');
-    if (!safeSlug || !cleanRel || cleanRel.includes('..')) return null;
+    if (!cleanRel || cleanRel.includes('..')) return null;
 
-    const storagePath = `published/${safeSlug}/${cleanRel}`;
-    const { data, error } = await supabaseAdmin.storage.from(BUCKET_ASSETS).download(storagePath);
-    if (error || !data) return null;
-    const ab = await data.arrayBuffer();
-    const buf = Buffer.from(ab);
+    const aliases = Array.from(
+      new Set([sanitizeStoreId(storeSlug || ''), ...getTenantStoreAliases(storeSlug || '').map((a) => sanitizeStoreId(a))])
+    ).filter(Boolean);
 
-    try {
-      const localTarget = validatePathSafety(
-        path.resolve(process.cwd(), 'published', safeSlug),
-        path.resolve(process.cwd(), 'published', safeSlug, cleanRel)
-      );
-      const dir = path.dirname(localTarget);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(localTarget, buf);
-    } catch {}
+    for (const candidateSlug of aliases) {
+      const storagePath = `published/${candidateSlug}/${cleanRel}`;
+      const { data, error } = await supabaseAdmin.storage.from(BUCKET_ASSETS).download(storagePath);
+      if (!error && data) {
+        const ab = await data.arrayBuffer();
+        const buf = Buffer.from(ab);
 
-    return buf;
+        try {
+          const localTarget = validatePathSafety(
+            path.resolve(process.cwd(), 'published', candidateSlug),
+            path.resolve(process.cwd(), 'published', candidateSlug, cleanRel)
+          );
+          const dir = path.dirname(localTarget);
+          if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(localTarget, buf);
+        } catch {}
+
+        return buf;
+      }
+    }
+    return null;
   } catch {
     return null;
   }

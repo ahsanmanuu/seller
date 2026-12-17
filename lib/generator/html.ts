@@ -7,6 +7,7 @@ import { PageRenderer } from '../../components/preview/PageRenderer';
 import { GeneratedDataSnapshot } from './data-snapshot';
 import { cleanBuilderAttributes } from '../security/sanitize';
 import { normalizePolicyHub, buildPolicyHtmlFromDoc, sanitizePolicySlug } from '../data/policy-service';
+import { normalizePublishedHtmlLinks } from '../branding/published-links';
 import type { GeneratedAssetManifest } from './assets';
 import {
   escapeHtmlAttr,
@@ -1887,7 +1888,7 @@ export function wrapHtmlDocument(params: {
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <main id="main-content" role="main">
-    ${bodyHtml}
+    ${normalizePublishedHtmlLinks(bodyHtml, safeStoreSlug)}
   </main>
 
   <!-- Standalone Cart Drawer -->
@@ -2454,6 +2455,7 @@ export function wrapHtmlDocument(params: {
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="assets/js/store.js?v=${assetVersion}"></script>
   <script src="/static/cookie-consent.js" defer></script>
+  <script src="/static/realtime-sync.js" defer></script>
 </body>
 </html>`;
 }
@@ -3165,6 +3167,68 @@ export async function generateAllHtmlPages(
     fs.writeFileSync(path.join(outputDir, fileName), fullExtraHtml, 'utf-8');
     generatedFiles.push(fileName);
   }
+
+  // 9. Ensure canonical companion pages (`story.html` and `wishlist.html`) exist on disk & cloud
+  // even when blueprint.pages didn't explicitly create `/story` or `/wishlist`, so Hero/Nav links never 404.
+  const ensureAliasHtmlFile = (
+    targetFile: string,
+    pagePath: string,
+    defaultTitle: string,
+    sourceFallbackFile: string
+  ) => {
+    const destPath = path.join(outputDir, targetFile);
+    if (fs.existsSync(destPath)) return;
+
+    const explicitAliasPage = blueprint.pages.find(
+      (p) =>
+        p.path?.toLowerCase() === pagePath ||
+        p.id === `page_${targetFile.replace('.html', '')}`
+    );
+
+    if (explicitAliasPage) {
+      const sanitizedAlias: PageModel = JSON.parse(JSON.stringify(explicitAliasPage));
+      syncPageMasterChrome(sanitizedAlias, masterHeader, masterFooter, masterAnnouncement, blueprint);
+      const rawAliasMarkup = safeRenderToStaticMarkup(
+        React.createElement(PageRenderer, {
+          page: sanitizedAlias,
+          theme: blueprint.theme,
+          dataContext: dataContext as any,
+          interactive: false,
+        })
+      );
+      const renderedAliasMarkup = cleanBuilderAttributes(rawAliasMarkup);
+      const fullAliasHtml = wrapHtmlDocument({
+        title: formatBrowserTabTitle({
+          pageTitle: sanitizedAlias.title,
+          seoTitle: sanitizedAlias.seo?.title,
+          storeName: blueprint.store.name,
+          storeSlug: blueprint.store.slug || '',
+          pageName: sanitizedAlias.name || defaultTitle,
+          pagePath: sanitizedAlias.path || pagePath,
+          category: blueprint.store.category,
+        }),
+        description: sanitizedAlias.seo?.description || `${blueprint.store.name} — ${defaultTitle}`,
+        bodyHtml: renderedAliasMarkup,
+        storeName: blueprint.store.name,
+        logoUrl: masterHeader?.props.logoUrl || effectiveStoreLogo,
+        faviconUrl: effectiveStoreFavicon,
+        assetManifest,
+        theme: blueprint.theme,
+        page: sanitizedAlias,
+        storeSlug: blueprint.store.slug || blueprint.store.id || '',
+      });
+      fs.writeFileSync(destPath, fullAliasHtml, 'utf-8');
+      return;
+    }
+
+    const fallbackSourcePath = path.join(outputDir, sourceFallbackFile);
+    if (fs.existsSync(fallbackSourcePath)) {
+      fs.copyFileSync(fallbackSourcePath, destPath);
+    }
+  };
+
+  ensureAliasHtmlFile('story.html', '/story', 'Our Story & Heritage', 'about.html');
+  ensureAliasHtmlFile('wishlist.html', '/wishlist', 'Saved Wishlist', 'account.html');
 
   return generatedFiles;
 }
