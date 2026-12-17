@@ -746,6 +746,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <span id="sidebar-ranking-chip" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30 font-bold">…</span>
 </button>
+<!-- Tab 1b3: Transactions & Wallet Ledger (cross-store money, invoices, gateways) -->
+<button type="button" id="nav-tab-wallet" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('wallet')" title="Cross-Store Transactions, Wallet Ledger, Invoices &amp; Payment Gateways (Admin Auth)">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="account_balance_wallet">account_balance_wallet</span></span>
+<span>Transactions &amp; Wallet</span>
+</div>
+<span id="sidebar-wallet-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">…</span>
+</button>
 <!-- Tab 1c: Platform Features Hub -->
 <button type="button" id="nav-tab-features" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('features')" title="Admin Feature Flags, AI Modules &amp; Stack Governance">
 <div class="flex items-center gap-2.5">
@@ -884,6 +892,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-ranking" aria-label="Store ranking" onclick="window.openAdminGuardedSection('ranking')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-amber-400 notranslate" translate="no">leaderboard</span>
         <span>Ranking</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" id="hdr-tab-wallet" aria-label="Transactions and wallet" onclick="window.openAdminGuardedSection('wallet')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+        <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">account_balance_wallet</span>
+        <span>Wallet</span>
       </button>
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-operations" aria-label="Operations and support" onclick="window.openAdminGuardedSection('operations')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-sky-400 hover:bg-sky-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-sky-400 notranslate" translate="no">hub</span>
@@ -1535,6 +1547,447 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
 </div>
 <!-- END TAB VIEW 2: STORE RANKING & MERCHANT OVERSIGHT -->
+
+<!-- ========================================================================= -->
+<!-- TAB VIEW 2b: TRANSACTIONS & WALLET — cross-store money ledger, invoices & gateways -->
+<!-- ========================================================================= -->
+<div id="admin-view-wallet" class="space-y-space-lg hidden">
+
+  <!-- A. HEADER + ONE-LINE TOOLBAR + KPI STRIP -->
+  <div class="px-4 py-3 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 shrink-0">
+          <span class="material-symbols-outlined text-xs notranslate" translate="no">account_balance_wallet</span><span>Vendora Money Ledger</span>
+        </span>
+        <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Transactions &amp; Wallet</h2>
+        <span id="tw-updated" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-surface-container text-on-surface-variant border border-outline-variant whitespace-nowrap">Loading…</span>
+      </div>
+      <div id="tw-toolbar" class="tw-toolbar flex items-center flex-wrap gap-1.5 shrink-0" role="toolbar" aria-label="Transactions tools">
+        <select id="tw-days" onchange="window.onTwDays(this.value)" class="tw-select" aria-label="Date range">
+          <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option>
+        </select>
+        <select id="tw-type" onchange="window.onTwType(this.value)" class="tw-select" aria-label="Transaction type">
+          <option value="ALL">All types</option><option value="CREDIT">Credits</option><option value="DEBIT">Debits</option><option value="REFUND">Refunds</option><option value="SETTLED">Settled</option><option value="CANCELLED">Cancelled</option>
+        </select>
+        <select id="tw-sort" onchange="window.onTwSort(this.value)" class="tw-select" aria-label="Sort">
+          <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount_desc">Amount: High → Low</option><option value="amount_asc">Amount: Low → High</option>
+        </select>
+        <button type="button" onclick="window.twDownloadCsv()" class="tw-btn tw-btn-csv" title="Download CSV (all filtered rows)"><span class="material-symbols-outlined notranslate" translate="no">table_chart</span><span>CSV</span></button>
+        <button type="button" onclick="window.twPrint()" class="tw-btn tw-btn-print" title="Print report"><span class="material-symbols-outlined notranslate" translate="no">print</span><span>Print</span></button>
+        <button type="button" onclick="window.twPdf()" class="tw-btn tw-btn-pdf" title="Download PDF (save as PDF)"><span class="material-symbols-outlined notranslate" translate="no">picture_as_pdf</span><span>PDF</span></button>
+        <button type="button" onclick="window.twShare()" class="tw-btn tw-btn-share" title="Share summary"><span class="material-symbols-outlined notranslate" translate="no">share</span><span>Share</span></button>
+        <button type="button" onclick="window.loadAdminWalletView()" class="tw-btn" title="Refresh"><span class="material-symbols-outlined notranslate" translate="no">refresh</span></button>
+      </div>
+      <div class="relative flex-1 min-w-[240px] w-full">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-base notranslate" translate="no">search</span>
+        <input id="tw-search" type="text" oninput="window.onTwSearch(this.value)" placeholder="Search store, owner, mobile, order number or plan…" class="w-full pl-10 pr-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface placeholder:text-outline text-xs focus:outline-none focus:border-primary transition-all font-sans"/>
+      </div>
+    </div>
+    <div id="tw-kpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-gutter" aria-label="Wallet key figures"></div>
+  </div>
+
+  <!-- B. TREND CHART -->
+  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <h3 class="text-sm font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary text-lg notranslate" translate="no">show_chart</span> Credit · Debit · Profit · Loss trend</h3>
+      <div class="flex items-center gap-3 text-[11px] font-mono text-on-surface-variant">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span>Credit</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400 inline-block"></span>Debit</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-400 inline-block"></span>Profit</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Loss</span>
+        <span id="tw-growth" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">—</span>
+      </div>
+    </div>
+    <div id="tw-chart" class="relative mt-2" role="img" aria-label="Money trend line chart"></div>
+  </div>
+
+  <!-- C. TRANSACTIONS TABLE -->
+  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+    <div class="overflow-x-auto custom-scrollbar">
+      <table class="w-full text-left border-collapse min-w-[1280px]">
+        <thead>
+          <tr class="border-b border-outline-variant bg-surface-container-low text-[11px] font-bold text-outline uppercase tracking-wider">
+            <th class="py-3.5 px-4 min-w-[200px]">Store</th>
+            <th class="py-3.5 px-4">Location</th>
+            <th class="py-3.5 px-4">Owner</th>
+            <th class="py-3.5 px-4">Mobile</th>
+            <th class="py-3.5 px-4">Plan</th>
+            <th class="py-3.5 px-4">Start</th>
+            <th class="py-3.5 px-4">Expiry</th>
+            <th class="py-3.5 px-4 text-right">Transaction</th>
+            <th class="py-3.5 px-4 text-right">Refund</th>
+            <th class="py-3.5 px-4 text-center">Cancel</th>
+            <th class="py-3.5 px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tw-tbody" class="divide-y divide-outline-variant text-xs"></tbody>
+      </table>
+    </div>
+    <div id="tw-empty" class="hidden py-16 text-center space-y-3">
+      <span class="material-symbols-outlined text-4xl text-outline notranslate" translate="no">receipt_long</span>
+      <h3 class="text-base font-bold text-on-surface">No transactions match your search or filter</h3>
+      <p class="text-xs text-on-surface-variant">Try a different range, type or keyword.</p>
+    </div>
+    <div id="tw-error" class="hidden py-10 text-center space-y-3">
+      <span class="material-symbols-outlined text-4xl text-rose-400 notranslate" translate="no">wifi_off</span>
+      <p class="text-xs text-on-surface-variant">Couldn’t load the ledger. Check your connection and retry.</p>
+      <button onclick="window.loadAdminWalletView()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors">Retry</button>
+    </div>
+  </div>
+
+  <!-- D. PAYMENT GATEWAY CONFIGURATION -->
+  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="font-display text-lg font-extrabold theme-heading flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">payments</span> Payment Gateway Configuration</h3>
+        <p class="text-xs theme-muted mt-1">Gateways offered to sellers when they subscribe to a plan. Configure keys, test connectivity, enable or disable.</p>
+      </div>
+      <button onclick="window.loadAdminWalletGateways()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer">Refresh Gateways</button>
+    </div>
+    <div id="tw-gateways" class="space-y-2"><p class="text-xs theme-muted">Loading gateways…</p></div>
+  </div>
+</div>
+
+<!-- Invoice preview modal (SellerHub-branded tax invoice) -->
+<div id="admin-invoice-preview-modal" role="dialog" aria-modal="true" aria-labelledby="tw-invoice-title" class="fixed inset-0 z-[100002] hidden bg-slate-950/85 backdrop-blur-md items-center justify-center p-3 sm:p-6">
+  <div class="theme-card w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl border border-black/10 dark:border-white/10 shadow-2xl overflow-hidden bg-surface-container-lowest">
+    <div class="p-4 sm:p-5 border-b border-outline-variant flex items-center justify-between gap-3">
+      <h3 id="tw-invoice-title" class="text-base font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">request_quote</span> Invoice Preview</h3>
+      <button type="button" onclick="window.closeTwInvoice()" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer" aria-label="Close invoice preview"><span class="material-symbols-outlined text-xl notranslate" translate="no">close</span></button>
+    </div>
+    <div id="tw-invoice-body" class="p-5 overflow-y-auto custom-scrollbar text-xs text-on-surface"></div>
+    <div class="px-4 sm:p-5 py-3 border-t border-outline-variant flex items-center justify-end gap-2">
+      <button onclick="window.closeTwInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer">Close</button>
+      <button onclick="window.twPrintInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= Transactions & Wallet view controller =================
+   Reuses existing admin APIs: /api/admin/transactions (?days=), /api/admin/transactions/notify,
+   /api/admin/invoice, /api/admin/payment-gateways. Presentation + wiring only. */
+(function () {
+  var st = { rows: [], series: [], stats: null, days: 30, search: '', type: 'ALL', sort: 'newest', gateways: null, timer: null, invoice: null };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(p) { return '₹' + (Number(p || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 }); }
+  function toast(t, m, k) { if (window.showSovereignToast) window.showSovereignToast(t, m, k); }
+  function fmtDate(s) { if (!s) return '—'; try { return new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return String(s); } }
+
+  function twTypeOf(r) {
+    if (r.refund && r.refund.status !== 'none') return 'REFUND';
+    var ps = String((r.payment && r.payment.status) || '').toLowerCase();
+    if (ps === 'failed' || ps === 'cancelled') return 'CANCELLED';
+    if (r.bankSettle && r.bankSettle.status === 'SETTLED') return 'SETTLED';
+    return 'CREDIT';
+  }
+  function amtOf(r) { return Number((r.payment && r.payment.amountPaise) || 0); }
+
+  function twFiltered() {
+    var q = st.search.trim().toLowerCase();
+    var rows = st.rows.filter(function (r) {
+      if (st.type !== 'ALL' && twTypeOf(r) !== st.type) return false;
+      if (!q) return true;
+      var hay = [r.storeName, r.storeId, r.slug, r.location, r.owner && r.owner.name, r.owner && r.owner.phone, r.orderNumber, r.membership && r.membership.label].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    rows.sort(function (a, b) {
+      var da = new Date(a.createdAt || 0).getTime(), db = new Date(b.createdAt || 0).getTime();
+      if (st.sort === 'oldest') return da - db;
+      if (st.sort === 'amount_desc') return amtOf(b) - amtOf(a);
+      if (st.sort === 'amount_asc') return amtOf(a) - amtOf(b);
+      return db - da;
+    });
+    return rows;
+  }
+
+  function twKpis() {
+    var s = st.stats || {};
+    var deposits = Number(s.paidPaise || 0);
+    var credits = Number(s.settledPaise || 0);
+    var debits = Number(s.refundPaise || 0);
+    var avg = deposits / Math.max(1, Number(s.transactions || 1));
+    var loss = debits + Math.round(avg * Number(s.failedPayments || 0));
+    var profit = deposits - debits;
+    return [
+      { label: 'Wallet Deposits', val: deposits, sub: 'Customer payments in', color: 'emerald', icon: 'savings' },
+      { label: 'Credits Settled', val: credits, sub: 'Settled to sellers', color: 'teal', icon: 'add_circle' },
+      { label: 'Debits / Refunds', val: debits, sub: Number(s.refunds || 0) + ' refunds', color: 'rose', icon: 'remove_circle' },
+      { label: 'Profit', val: profit, sub: 'Net of refunds', color: 'indigo', icon: 'trending_up' },
+      { label: 'Loss', val: loss, sub: 'Refunds + failed', color: 'amber', icon: 'trending_down' }
+    ];
+  }
+
+  function twRenderKpis() {
+    var el = $('tw-kpis'); if (!el) return;
+    el.innerHTML = twKpis().map(function (k) {
+      var neg = k.val < 0;
+      return '<div class="admin-kpi-card p-4 bg-surface-container-lowest/95 border border-' + k.color + '-500/25 flex flex-col justify-between relative overflow-hidden">' +
+        '<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-' + k.color + '-400 to-' + k.color + '-600"></div>' +
+        '<div class="flex items-start justify-between"><div><span class="font-mono text-[10px] font-bold text-' + k.color + '-400 uppercase tracking-wider">' + esc(k.label) + '</span>' +
+        '<div class="text-data-metric font-data-metric text-on-surface mt-1 ' + (neg ? 'text-rose-400' : '') + '">' + (neg ? '-' : '') + inr(Math.abs(k.val)) + '</div></div>' +
+        '<div class="w-9 h-9 rounded-xl bg-' + k.color + '-500/15 border border-' + k.color + '-500/30 flex items-center justify-center text-' + k.color + '-400"><span class="material-symbols-outlined text-lg notranslate" translate="no">' + k.icon + '</span></div></div>' +
+        '<div class="mt-3 pt-2 border-t border-outline-variant/60 text-[10px] font-mono text-on-surface-variant">' + esc(k.sub) + '</div></div>';
+    }).join('');
+  }
+
+  function twChartSeries() {
+    return (st.series || []).map(function (d) {
+      var credit = Number(d.paidPaise || 0);
+      var debit = Number(d.refundPaise || 0) + Number(d.settledPaise || 0);
+      var loss = Number(d.refundPaise || 0);
+      var profit = credit - Number(d.refundPaise || 0) - Number(d.settledPaise || 0);
+      return { label: d.label, credit: credit, debit: debit, profit: profit, loss: loss };
+    });
+  }
+
+  function twRenderChart() {
+    var el = $('tw-chart'); if (!el) return;
+    var data = twChartSeries();
+    var growthEl = $('tw-growth');
+    if (!data.length) { el.innerHTML = '<p class="text-xs theme-muted py-8 text-center">No trend data for this range yet.</p>'; if (growthEl) growthEl.textContent = '—'; return; }
+    var keys = [['credit', '#34d399'], ['debit', '#fb7185'], ['profit', '#818cf8'], ['loss', '#fbbf24']];
+    var max = 1; data.forEach(function (d) { keys.forEach(function (k) { max = Math.max(max, Math.abs(d[k[0]])); }); });
+    var W = 900, H = 190, PL = 56, PR = 12, PT = 12, PB = 26;
+    var iw = W - PL - PR, ih = H - PT - PB;
+    var n = data.length;
+    var x = function (i) { return PL + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw); };
+    var y = function (v) { return PT + ih - (Math.abs(v) / max) * ih; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full tw-svg" height="' + H + '" preserveAspectRatio="none">';
+    for (var g = 0; g <= 4; g++) { var gy = PT + (g / 4) * ih; svg += '<line x1="' + PL + '" y1="' + gy + '" x2="' + (W - PR) + '" y2="' + gy + '" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/><text x="' + (PL - 6) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.5">₹' + Math.round(max * (1 - g / 4) / 100) + 'k</text>'; }
+    var expected = data.reduce(function (a, d) { return a + d.credit; }, 0) / n;
+    svg += '<line x1="' + PL + '" y1="' + y(expected) + '" x2="' + (W - PR) + '" y2="' + y(expected) + '" stroke="#94a3b8" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="6 5"/>';
+    keys.forEach(function (k) {
+      var pts = data.map(function (d, i) { return x(i) + ',' + y(d[k[0]]); }).join(' ');
+      svg += '<polyline points="' + pts + '" fill="none" stroke="' + k[1] + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      data.forEach(function (d, i) { svg += '<rect x="' + (x(i) - 2.5) + '" y="' + (y(d[k[0]]) - 2.5) + '" width="5" height="5" rx="1" fill="' + k[1] + '"/>'; });
+    });
+    data.forEach(function (d, i) { if (n <= 8 || i % Math.ceil(n / 8) === 0) svg += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.55">' + esc(d.label) + '</text>'; });
+    svg += '</svg>';
+    el.innerHTML = svg;
+    if (growthEl) {
+      var first = data[0].credit, last = data[n - 1].credit;
+      var gr = first > 0 ? Math.round(((last - first) / first) * 100) : 0;
+      growthEl.textContent = (gr >= 0 ? '▲ +' : '▼ ') + gr + '% credits';
+      growthEl.className = 'px-2 py-0.5 rounded-full border font-bold ' + (gr >= 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30');
+    }
+  }
+
+  function twRenderTable() {
+    var tb = $('tw-tbody'); if (!tb) return;
+    var rows = twFiltered();
+    $('tw-empty') && $('tw-empty').classList.toggle('hidden', rows.length > 0);
+    var chip = { CREDIT: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', DEBIT: 'bg-rose-500/15 text-rose-400 border-rose-500/30', REFUND: 'bg-amber-500/15 text-amber-400 border-amber-500/30', SETTLED: 'bg-teal-500/15 text-teal-400 border-teal-500/30', CANCELLED: 'bg-slate-500/15 text-slate-400 border-slate-500/30' };
+    tb.innerHTML = rows.map(function (r, idx) {
+      var m = r.membership || {}; var o = r.owner || {}; var p = r.payment || {};
+      var type = twTypeOf(r);
+      var mStat = String(m.status || '').toUpperCase();
+      var mColor = mStat === 'ACTIVE' ? 'text-emerald-400' : mStat === 'EXPIRING_SOON' ? 'text-amber-400' : 'text-rose-400';
+      return '<tr style="animation-delay:' + Math.min(idx * 20, 240) + 'ms" class="hover:bg-surface-container-high transition-colors">' +
+        '<td class="py-3 px-4"><div class="font-bold text-on-surface">' + esc(r.storeName || r.slug || r.storeId) + '</div><div class="text-[10px] font-mono text-on-surface-variant">' + esc(r.storeId) + ' · #' + esc(r.orderNumber || r.txnId || '') + '</div></td>' +
+        '<td class="py-3 px-4 text-on-surface-variant">' + esc(r.location || '—') + '</td>' +
+        '<td class="py-3 px-4 text-on-surface">' + esc(o.name || '—') + '</td>' +
+        '<td class="py-3 px-4 font-mono text-on-surface-variant whitespace-nowrap">' + esc(o.phone || '—') + '</td>' +
+        '<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-outline-variant bg-surface-container text-on-surface">' + esc(m.label || m.type || '—') + '</span></td>' +
+        '<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">' + fmtDate(m.start) + '</td>' +
+        '<td class="py-3 px-4 whitespace-nowrap"><div class="' + mColor + ' font-semibold">' + fmtDate(m.expiry) + '</div><div class="text-[10px] font-mono ' + mColor + '">' + esc(m.status || '') + (m.remainingDays != null ? ' · ' + m.remainingDays + 'd' : '') + '</div></td>' +
+        '<td class="py-3 px-4 text-right"><div class="font-mono font-bold text-on-surface">' + inr(p.amountPaise) + '</div><span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ' + (chip[type] || chip.CREDIT) + '">' + esc(type) + '</span><div class="text-[10px] text-on-surface-variant">' + esc(p.method || '') + '</div></td>' +
+        '<td class="py-3 px-4 text-right font-mono ' + (r.refund ? 'text-amber-400' : 'text-on-surface-variant') + '">' + (r.refund ? inr(r.refund.amountPaise) : '—') + '</td>' +
+        '<td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono border border-outline-variant bg-surface-container text-on-surface-variant">' + esc(r.cancelStatus || 'active') + '</span></td>' +
+        '<td class="py-3 px-4 text-right whitespace-nowrap">' +
+          '<div class="inline-flex items-center gap-1">' +
+          '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'email\')" class="tw-act text-emerald-400" title="Remind by email"><span class="material-symbols-outlined text-base notranslate" translate="no">mail</span></button>' +
+          '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'whatsapp\')" class="tw-act text-teal-400" title="Remind by WhatsApp"><span class="material-symbols-outlined text-base notranslate" translate="no">chat</span></button>' +
+          '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'sms\')" class="tw-act text-sky-400" title="Remind by SMS"><span class="material-symbols-outlined text-base notranslate" translate="no">sms</span></button>' +
+          '<button onclick="window.twInvoicePreview(\'' + esc(r.orderId || r.orderNumber || '') + '\',\'' + esc(r.storeId) + '\')" class="tw-act text-indigo-400" title="Invoice preview & dispatch"><span class="material-symbols-outlined text-base notranslate" translate="no">request_quote</span></button>' +
+          '</div></td></tr>';
+    }).join('');
+    var chipEl = $('sidebar-wallet-chip'); if (chipEl) chipEl.textContent = rows.length + ' txns';
+  }
+
+  window.loadAdminWalletView = async function (silent) {
+    var errEl = $('tw-error');
+    try {
+      var res = await fetch('/api/admin/transactions?days=' + st.days, { cache: 'no-store' });
+      var data = await res.json();
+      if (!data || data.success === false) throw new Error((data && data.error) || 'load failed');
+      st.rows = data.rows || []; st.series = data.series || []; st.stats = data.stats || {};
+      if (errEl) errEl.classList.add('hidden');
+      twRenderKpis(); twRenderChart(); twRenderTable();
+      var up = $('tw-updated'); if (up) up.textContent = 'Updated ' + new Date(data.generatedAt || Date.now()).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' · ' + st.days + 'd';
+    } catch (e) {
+      if (errEl) errEl.classList.remove('hidden');
+      var tb = $('tw-tbody'); if (tb && !silent) tb.innerHTML = '';
+      if (!silent) toast('Ledger load failed', e.message || 'Try again', 'warning');
+    }
+  };
+
+  window.onTwDays = function (v) { st.days = Number(v) || 30; window.loadAdminWalletView(); };
+  window.onTwType = function (v) { st.type = v; twRenderTable(); };
+  window.onTwSort = function (v) { st.sort = v; twRenderTable(); };
+  window.onTwSearch = function (v) { st.search = v; twRenderTable(); };
+
+  function twCsvRows(list) {
+    var head = ['Store', 'Store ID', 'Location', 'Owner', 'Mobile', 'Plan', 'Start', 'Expiry', 'Status', 'Transaction (INR)', 'Refund (INR)', 'Cancel', 'Order', 'Date'];
+    var lines = [head.join(',')];
+    list.forEach(function (r) {
+      var m = r.membership || {}, o = r.owner || {}, p = r.payment || {};
+      lines.push([r.storeName, r.storeId, r.location, o.name, o.phone, m.label, m.start, m.expiry, twTypeOf(r), (Number(p.amountPaise || 0) / 100), r.refund ? (Number(r.refund.amountPaise || 0) / 100) : 0, r.cancelStatus || 'active', r.orderNumber || r.txnId, r.createdAt].map(function (v) { var s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','));
+    });
+    return lines.join('\n');
+  }
+  function twDownload(name, text, mime) { var b = new Blob([text], { type: mime || 'text/csv' }); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 800); }
+  window.twDownloadCsv = function () { var list = twFiltered(); if (!list.length) return toast('Nothing to export', 'No rows match', 'warning'); twDownload('sellerhub_transactions_' + st.days + 'd.csv', twCsvRows(list)); toast('CSV downloaded', list.length + ' rows', 'success'); };
+  function twPrintHtml(list, title) {
+    var rows = list.map(function (r) { var m = r.membership || {}, o = r.owner || {}, p = r.payment || {}; return '<tr><td>' + esc(r.storeName) + '<br><small>' + esc(r.storeId) + '</small></td><td>' + esc(r.location || '') + '</td><td>' + esc(o.name || '') + '<br><small>' + esc(o.phone || '') + '</small></td><td>' + esc(m.label || '') + '</td><td>' + fmtDate(m.start) + '</td><td>' + fmtDate(m.expiry) + '</td><td style="text-align:right">' + inr(p.amountPaise) + '<br><small>' + esc(twTypeOf(r)) + '</small></td><td style="text-align:right">' + (r.refund ? inr(r.refund.amountPaise) : '—') + '</td></tr>'; }).join('');
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}h1{font-size:18px}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:12px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f3f4f6;text-transform:uppercase;font-size:9px}small{color:#666}</style></head><body><h1>SellerHub — Transactions & Wallet (' + st.days + ' days)</h1><p>Generated ' + new Date().toLocaleString('en-IN') + ' · ' + list.length + ' transactions</p><table><thead><tr><th>Store</th><th>Location</th><th>Owner</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Transaction</th><th>Refund</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+    return html;
+  }
+  window.twPrint = function () { var list = twFiltered(); if (!list.length) return toast('Nothing to print', '', 'warning'); var w = window.open('', '_blank'); if (!w) return toast('Popup blocked', 'Allow popups to print', 'warning'); w.document.write(twPrintHtml(list, 'Transactions')); w.document.close(); setTimeout(function () { w.print(); }, 350); };
+  window.twPdf = function () { window.twPrint(); toast('PDF report', 'Choose “Save as PDF” in the print dialog', 'info'); };
+  window.twShare = function () {
+    var s = st.stats || {}; var text = 'SellerHub Wallet (' + st.days + 'd): Deposits ' + inr(s.paidPaise) + ', Refunds ' + inr(s.refundPaise) + ', ' + (s.transactions || 0) + ' txns.';
+    if (navigator.share) navigator.share({ title: 'SellerHub Transactions', text: text, url: location.href }).catch(function () { });
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + location.href).then(function () { toast('Copied', 'Summary on clipboard', 'success'); });
+  };
+
+  window.twRemind = async function (storeId, channel) {
+    try {
+      toast('Sending ' + channel + '…', storeId, 'info');
+      var res = await fetch('/api/admin/transactions/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: storeId, channel: channel }) });
+      var d = await res.json();
+      if (d && d.success) {
+        if (d.sent === false && d.error === 'no-open-items') toast('No open items', storeId + ' has nothing pending', 'info');
+        else if (d.sent) toast('Reminder sent', (channel === 'email' ? 'Email' : channel === 'sms' ? 'SMS' : 'WhatsApp') + ' → ' + (d.storeId || storeId) + (d.previewUrl ? ' (preview)' : ''), 'success');
+        else toast('Queued', (d.mode || 'provider_queue') + (d.error ? ': ' + d.error : ''), 'warning');
+      } else toast('Reminder failed', (d && d.error) || 'try again', 'error');
+    } catch (e) { toast('Reminder failed', e.message, 'error'); }
+  };
+
+  window.twInvoicePreview = async function (orderId, storeId) {
+    var body = $('tw-invoice-body'); var modal = $('admin-invoice-preview-modal');
+    if (!modal) return;
+    body.innerHTML = '<p class="theme-muted">Loading invoice…</p>';
+    modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.style.overflow = 'hidden';
+    try {
+      var res = await fetch('/api/admin/invoice?orderId=' + encodeURIComponent(orderId) + '&storeId=' + encodeURIComponent(storeId || ''), { cache: 'no-store' });
+      var d = await res.json();
+      var inv = d && (d.invoice || d.data || (d.success ? d : null));
+      if (!d || d.success === false || !inv) throw new Error((d && d.error) || 'invoice unavailable');
+      st.invoice = inv;
+      body.innerHTML = twInvoiceHtml(inv);
+    } catch (e) { body.innerHTML = '<p class="text-rose-400">Could not load invoice: ' + esc(e.message) + '</p>'; }
+  };
+  function twInvoiceHtml(inv) {
+    var buyer = inv.buyer || {}; var addr = inv.address || {}; var items = inv.items || [];
+    return '<div class="space-y-4">' +
+      '<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><img src="/static/sellerhub-logo.svg" alt="SellerHub" class="w-9 h-9 object-contain"><div><div class="font-bold text-on-surface">SellerHub</div><div class="text-[10px] theme-muted">Tax Invoice / Receipt</div></div></div><div class="text-right"><div class="font-mono font-bold text-on-surface">' + esc(inv.invoiceNumber || '—') + '</div><div class="text-[10px] theme-muted">' + fmtDate(inv.invoiceGeneratedAt || inv.placedAt) + '</div></div></div>' +
+      '<div class="grid grid-cols-2 gap-3 text-[11px]"><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Billed To</div><div class="font-semibold text-on-surface">' + esc(buyer.name || '—') + '</div><div class="theme-muted">' + esc(buyer.email || '') + '</div><div class="theme-muted">' + esc(buyer.phone || '') + '</div></div><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Store / Seller</div><div class="font-semibold text-on-surface">' + esc(inv.storeName || '—') + '</div><div class="theme-muted">Order ' + esc(inv.orderNumber || inv.orderId || '') + '</div></div></div>' +
+      (addr.lines || addr.city ? '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[11px]"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Delivery Address</div><div class="text-on-surface">' + esc([addr.recipientName,].concat(addr.lines || [], [addr.city, addr.state, addr.postalCode, addr.country]).filter(Boolean).join(', ')) + '</div></div>' : '') +
+      '<table class="w-full text-[11px]"><thead><tr class="border-b border-outline-variant text-outline uppercase text-[9px]"><th class="py-2 text-left">Item</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Price</th><th class="py-2 text-right">Amount</th></tr></thead><tbody>' + (items.map(function (it) { return '<tr class="border-b border-outline-variant/50"><td class="py-2">' + esc(it.title) + '</td><td class="py-2 text-center">' + esc(it.quantity) + '</td><td class="py-2 text-right font-mono">' + inr(it.price) + '</td><td class="py-2 text-right font-mono">' + inr(it.amount) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="py-3 text-center theme-muted">No line items</td></tr>') + '</tbody></table>' +
+      '<div class="flex justify-end"><div class="text-right space-y-1"><div class="theme-muted">Subtotal <span class="font-mono text-on-surface ml-2">' + inr(inv.subtotal) + '</span></div>' + (inv.discount ? '<div class="theme-muted">Discount <span class="font-mono text-emerald-400 ml-2">-' + inr(inv.discount) + '</span></div>' : '') + '<div class="font-bold text-on-surface text-sm">Total <span class="font-mono ml-2">' + inr(inv.total) + '</span></div><div class="text-[10px] theme-muted">' + esc(inv.paymentMethod || '') + ' · ' + esc(inv.paymentStatus || '') + '</div></div></div>' +
+      '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[10px] theme-muted leading-relaxed"><strong class="text-on-surface">Guideline & Warranty:</strong> This invoice is generated from the SellerHub/Vendora ledger. Goods carry the manufacturer warranty stated on the product page; returns follow the store policy. GSTIN, if registered, is shown on the seller’s dispatched invoice. For support contact the store via SellerHub.</div>' +
+      '<div><label class="block text-[10px] font-bold theme-muted uppercase mb-1">Message to seller (saved with dispatch)</label><textarea id="tw-invoice-note" rows="2" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs" placeholder="Optional note…"></textarea></div>' +
+      '</div>';
+  }
+  window.closeTwInvoice = function () { var m = $('admin-invoice-preview-modal'); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow = ''; };
+  window.twPrintInvoice = function () { var inv = st.invoice; if (!inv) return; var w = window.open('', '_blank'); if (!w) return; w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Invoice ' + esc(inv.invoiceNumber || '') + '</title></head><body>' + document.getElementById('tw-invoice-body').innerHTML + '</body></html>'); w.document.close(); setTimeout(function () { w.print(); }, 350); };
+  window.twSendInvoice = async function () {
+    var inv = st.invoice; if (!inv) return;
+    var note = ($('tw-invoice-note') || {}).value || '';
+    try {
+      var res = await fetch('/api/admin/transactions/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: inv.storeId, channel: 'email', note: note }) });
+      var d = await res.json();
+      toast(d && d.success ? 'Invoice dispatched' : 'Dispatch failed', (d && (d.storeId || d.error)) || '', d && d.success ? 'success' : 'error');
+      if (d && d.success) window.closeTwInvoice();
+    } catch (e) { toast('Dispatch failed', e.message, 'error'); }
+  };
+
+  /* ---- Payment gateway configuration ---- */
+  window.loadAdminWalletGateways = async function () {
+    var el = $('tw-gateways'); if (!el) return;
+    try {
+      var res = await fetch('/api/admin/payment-gateways', { cache: 'no-store' });
+      var d = await res.json();
+      if (!d || d.success === false) throw new Error((d && d.error) || 'load failed');
+      st.gateways = d.gateways || d.items || (Array.isArray(d) ? d : (d.overview && d.overview.gateways) || []);
+      twRenderGateways();
+    } catch (e) { el.innerHTML = '<p class="text-rose-400 text-xs">Could not load gateways: ' + esc(e.message) + '</p>'; }
+  };
+  function twGwStatusColor(s) { return s === 'CONNECTED' || s === 'LIVE' ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' : s === 'SANDBOX' ? 'text-amber-400 bg-amber-500/15 border-amber-500/30' : 'text-slate-400 bg-slate-500/15 border-slate-500/30'; }
+  function twRenderGateways() {
+    var el = $('tw-gateways'); if (!el) return;
+    var list = st.gateways || [];
+    if (!list.length) { el.innerHTML = '<p class="text-xs theme-muted">No gateways configured yet.</p>'; return; }
+    el.innerHTML = list.map(function (g, i) {
+      var feats = [g.supportsUpi && 'UPI', g.supportsCards && 'Cards', g.supportsNetbanking && 'Netbanking', g.supportsWallets && 'Wallets'].filter(Boolean).join(' · ');
+      return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-outline-variant bg-surface-container/60">' +
+        '<div class="min-w-0"><div class="flex items-center gap-2"><span class="font-bold text-on-surface text-sm">' + esc(g.name || g.gatewayId || 'Gateway') + '</span>' + (g.shortCode ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-surface-container-high text-on-surface-variant">' + esc(g.shortCode) + '</span>' : '') + '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold border ' + twGwStatusColor(g.connectionStatus || (g.mode === 'LIVE' ? 'LIVE' : 'SANDBOX')) + '">' + esc(g.connectionStatus || g.mode || '—') + '</span>' + (g.enabled === false ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">DISABLED</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ENABLED</span>') + '</div>' +
+        '<div class="text-[10px] theme-muted mt-0.5">' + esc(g.protocol || '') + (feats ? ' · ' + esc(feats) : '') + (g.merchantKeyMasked ? ' · key ' + esc(g.merchantKeyMasked) : '') + (g.upiVpa ? ' · UPI ' + esc(g.upiVpa) : '') + '</div></div>' +
+        '<div class="flex items-center gap-1.5 shrink-0">' +
+        '<button onclick="window.twToggleGateway(' + i + ')" class="tw-act" title="' + (g.enabled === false ? 'Enable' : 'Disable') + '"><span class="material-symbols-outlined text-base notranslate" translate="no">' + (g.enabled === false ? 'toggle_off' : 'toggle_on') + '</span></button>' +
+        '<button onclick="window.twTestGateway(' + i + ')" class="tw-act text-cyan-400" title="Test connection"><span class="material-symbols-outlined text-base notranslate" translate="no">network_check</span></button>' +
+        '<button onclick="window.twConfigureGateway(' + i + ')" class="tw-act text-indigo-400" title="Configure"><span class="material-symbols-outlined text-base notranslate" translate="no">edit</span></button>' +
+        '</div></div>';
+    }).join('');
+  }
+  function twGwStoreId(g) { return g.storeId || 'artisancrafts'; }
+  window.twToggleGateway = async function (i) { var g = (st.gateways || [])[i]; if (!g) return; try { var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'configure', gatewayId: g.id || g.gatewayId, enabled: g.enabled === false }) }); var d = await res.json(); if (d && d.success) { toast('Gateway updated', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Update failed', (d && d.error) || '', 'error'); } catch (e) { toast('Update failed', e.message, 'error'); } };
+  window.twTestGateway = async function (i) { var g = (st.gateways || [])[i]; if (!g) return; toast('Testing…', g.name, 'info'); try { var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId }) }); var d = await res.json(); toast(d && d.success ? 'Test done' : 'Test failed', (d && d.error) || (g.name || ''), d && d.success ? 'success' : 'warning'); window.loadAdminWalletGateways(); } catch (e) { toast('Test failed', e.message, 'error'); } };
+  window.twConfigureGateway = function (i) {
+    var g = (st.gateways || [])[i]; if (!g) return;
+    var mode = prompt('Mode (SANDBOX / LIVE):', g.mode || 'SANDBOX'); if (mode === null) return;
+    var key = prompt('Merchant key / API key:', g.merchantKeyMasked || ''); if (key === null) return;
+    var sec = prompt('Merchant secret (leave blank to keep):', ''); if (sec === null) return;
+    var vpa = prompt('UPI VPA (optional):', g.upiVpa || ''); if (vpa === null) return;
+    (async function () {
+      try {
+        var payload = { storeId: twGwStoreId(g), action: 'configure', gatewayId: g.id || g.gatewayId, mode: mode, enabled: g.enabled !== false };
+        if (key) payload.merchantKey = key; if (sec) payload.merchantSecret = sec; if (vpa) payload.upiVpa = vpa;
+        var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        var d = await res.json();
+        if (d && d.success) { toast('Gateway saved', g.name + ' synced to ' + ((d.syncedSlugs || []).length) + ' store(s)', 'success'); window.loadAdminWalletGateways(); } else toast('Save failed', (d && d.error) || '', 'error');
+      } catch (e) { toast('Save failed', e.message, 'error'); }
+    })();
+  };
+
+  /* ---- lifecycle: silent 30s refresh while the wallet view is on screen ---- */
+  setInterval(function () {
+    var v = document.getElementById('admin-view-wallet');
+    if (v && !v.classList.contains('hidden') && !document.hidden) { window.loadAdminWalletView(true); }
+  }, 30000);
+  document.addEventListener('DOMContentLoaded', function () {
+    var modal = $('admin-invoice-preview-modal');
+    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) window.closeTwInvoice(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) window.closeTwInvoice(); });
+  });
+})();
+</script>
+<style>
+/* Transactions & Wallet view — toolbar / table / KPI polish (mirrors #rk-toolbar pattern) */
+#tw-toolbar .tw-btn, #tw-toolbar .tw-select {
+  min-height: 34px; border-radius: 10px; font-size: 11px; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3); cursor: pointer; transition: all 0.15s ease;
+  background: rgba(148, 163, 184, 0.12); color: inherit;
+}
+#tw-toolbar .tw-select { font-weight: 600; padding-right: 8px; }
+#tw-toolbar .tw-btn:hover { background: rgba(148, 163, 184, 0.22); }
+#tw-toolbar .tw-btn .material-symbols-outlined { font-size: 15px; }
+#tw-toolbar .tw-btn-csv { background: #10b981; color: #052e16; border-color: #10b981; }
+#tw-toolbar .tw-btn-csv:hover { background: #34d399; }
+#tw-toolbar .tw-btn-print { background: rgba(99, 102, 241, 0.16); color: #6366f1; border-color: rgba(99, 102, 241, 0.4); }
+#tw-toolbar .tw-btn-pdf { background: rgba(244, 63, 94, 0.16); color: #f43f5e; border-color: rgba(244, 63, 94, 0.4); }
+#tw-toolbar .tw-btn-share { background: rgba(20, 184, 166, 0.16); color: #14b8a6; border-color: rgba(20, 184, 166, 0.4); }
+.tw-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; color: inherit; opacity: 0.85; transition: all 0.15s ease; cursor: pointer; background: transparent; border: 0; }
+.tw-act:hover { opacity: 1; background: rgba(148, 163, 184, 0.18); }
+#tw-chart .tw-svg { color: #64748b; }
+html.dark #tw-chart .tw-svg { color: #94a3b8; }
+#admin-view-wallet .admin-kpi-card { animation: twKpiIn 0.35s ease both; }
+@keyframes twKpiIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #admin-view-wallet .admin-kpi-card { animation: none; } }
+</style>
 
 <!-- ========================================================================= -->
 <!-- TAB VIEW 3: SUPERADMIN SECURITY, 2FA VAULT, SESSIONS & AUDIT LOGS         -->
@@ -2728,6 +3181,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     const views = {
       overview: document.getElementById('admin-view-overview'),
       ranking: document.getElementById('admin-view-ranking'),
+      wallet: document.getElementById('admin-view-wallet'),
       stores: document.getElementById('admin-view-stores'),
       features: document.getElementById('admin-view-features'),
       themes: document.getElementById('admin-view-themes'),
@@ -2739,6 +3193,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       overview: document.getElementById('nav-tab-overview'),
       stores: document.getElementById('nav-tab-stores'),
       ranking: document.getElementById('nav-tab-ranking'),
+      wallet: document.getElementById('nav-tab-wallet'),
       features: document.getElementById('nav-tab-features'),
       themes: document.getElementById('nav-tab-themes'),
       kyc: document.getElementById('nav-tab-kyc'),
@@ -2752,6 +3207,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       themes: document.getElementById('hdr-tab-themes'),
       stores: document.getElementById('hdr-tab-stores'),
       ranking: document.getElementById('hdr-tab-ranking'),
+      wallet: document.getElementById('hdr-tab-wallet'),
       operations: document.getElementById('hdr-tab-operations'),
       security: document.getElementById('hdr-tab-security'),
     };
@@ -2816,6 +3272,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       if (section === 'audit') {
         setTimeout(() => document.getElementById('dash-sec-audit-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }
+    } else if (tabName === 'wallet') {
+      window.location.hash = '#wallet';
+      if (window.loadAdminWalletView) window.loadAdminWalletView();
+      if (window.loadAdminWalletGateways) window.loadAdminWalletGateways();
     } else {
       window.location.hash = '';
     }
