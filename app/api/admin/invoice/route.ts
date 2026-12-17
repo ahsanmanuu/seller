@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { ordersService } from '@/lib/data/orders';
-import { resolveStoreNameMap, storeNameFor } from '@/lib/data/invoice-service';
+import { resolveStoreNameMap, storeNameFor, buildInvoice } from '@/lib/data/invoice-service';
 import { persistOrderInvoiceToSupabase } from '@/lib/storage/invoice-manifest-storage';
 
 export const dynamic = 'force-dynamic';
