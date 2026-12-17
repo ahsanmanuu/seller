@@ -167,7 +167,10 @@
     #admin-view-themes p,
     #admin-view-security p,
     #admin-view-operations p,
-    #admin-store-insights-modal p {
+    #admin-view-kyc p,
+    #admin-view-stores p,
+    #admin-store-insights-modal p,
+    [role="dialog"] p {
       text-align: left !important;
       hyphens: none !important;
     }
@@ -198,6 +201,22 @@
     html.light header .text-indigo-400 { color: #4338ca !important; }
     html.light header .text-emerald-300,
     html.light header .text-emerald-400 { color: #047857 !important; }
+    /* Mobile visibility fixes (presentation-only). Light mode is the mobile default; the shared
+       contrast engine forces dark text onto the always-dark sidebar and pale accents onto white
+       cards. These scoped rules restore readable colors without touching layout or JS. */
+    /* Sidebar is a hardcoded-dark gradient in both themes: keep its text light. */
+    #admin-sidebar .text-white, #admin-sidebar .text-slate-100, #admin-sidebar .text-slate-200 { color:#f8fafc !important; }
+    #admin-sidebar .text-slate-300, #admin-sidebar .text-slate-400 { color:#cbd5e1 !important; }
+    html:not(.dark) #admin-sidebar .text-emerald-400 { color:#34d399 !important; }
+    #admin-sidebar .bg-white\/10, #admin-sidebar .bg-white\/\[0\.04\] { background-color:rgba(255,255,255,.08) !important; border-color:rgba(255,255,255,.18) !important; }
+    /* Pale mint primary + uncovered accents on white cards (light mode) -> readable dark steps. */
+    html.light main .text-primary, html.light main .text-surface-tint { color:#047857 !important; }
+    html.light .bg-primary\/10 { background-color:#d1fae5 !important; }
+    html.light .text-sky-400, html.light main .text-sky-400 { color:#0369a1 !important; }
+    html.light .text-fuchsia-400 { color:#a21caf !important; }
+    html.light .text-orange-300 { color:#c2410c !important; }
+    /* Let dense mono badges wrap/shrink on narrow screens instead of clipping. */
+    .master-header-capsule .font-mono.font-bold, [role="dialog"] .font-mono.font-bold, #admin-sidebar .font-mono.font-bold { white-space:normal !important; flex-shrink:1 !important; }
 
     /* UI-Skills: tabular numerals for jitter-free KPI & ledger alignment */
     .text-data-metric,

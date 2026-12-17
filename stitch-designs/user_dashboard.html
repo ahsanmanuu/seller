@@ -118,6 +118,23 @@
     #customer-profile-dropdown button:not([onclick*="handleBuyerLogout"]):hover { background: rgba(255,255,255,.12) !important; color: #ffffff !important; }
     #customer-profile-dropdown button[aria-current="true"] { background: #059669 !important; color: #ffffff !important; }
     #customer-profile-dropdown button[aria-current="true"]:hover { background: #047857 !important; color: #ffffff !important; }
+    /* Mobile visibility fixes (presentation-only). Light mode is the mobile default and the
+       shared contrast engine forces dark text onto surfaces it does not invert. These pin the
+       always-dark surfaces back to readable colors without touching layout or JS. */
+    /* Top card (#order-celebration-banner) is an always-dark gradient: pin its text statically
+       instead of relying on Tailwind runtime utilities that FOUC / the engine can override. */
+    #order-celebration-banner { color:#f1f5f9; }
+    #order-celebration-banner h1, #order-celebration-banner .text-white { color:#ffffff !important; }
+    #order-celebration-banner p, #order-celebration-banner .text-slate-200 { color:#e2e8f0 !important; }
+    /* Account dropdown is a forced-dark popover in both themes; restore accent icon hues that
+       the light-mode engine darkens to invisible. */
+    html:not(.dark) #customer-profile-dropdown .text-emerald-400 { color:#34d399 !important; }
+    html:not(.dark) #customer-profile-dropdown .text-amber-400 { color:#fbbf24 !important; }
+    html:not(.dark) #customer-profile-dropdown .text-cyan-400 { color:#22d3ee !important; }
+    html:not(.dark) #customer-profile-dropdown .text-indigo-400 { color:#a5b4fc !important; }
+    html:not(.dark) #customer-profile-dropdown .text-teal-400 { color:#2dd4bf !important; }
+    /* Wallet tier badge: pale-yellow-on-pale-yellow in light mode -> readable amber. */
+    html:not(.dark) #wallet-tier-badge { color:#92400e !important; background-color:#fef3c7 !important; }
     @media (prefers-reduced-motion: reduce) { .dash-event-banner *, .dash-event-dot { transition: none !important; } }
     /* Pro modal/popup restyle (presentation only): softer backdrop, crisp panel,
        gentle entrance, consistent fields and touch targets inside dialogs. */

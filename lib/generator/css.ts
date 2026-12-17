@@ -7063,6 +7063,20 @@ details.faq-item[open] .faq-chevron {
 [data-theme="light"] .sovereign-mobile-drawer summary:hover {
   background-color: var(--drawer-hover-bg, #f1f5f9) !important;
 }
+/* Mobile drawer + popmenu own their link colour. The storefront header stamps --link-color on
+   <header>, and that inherited custom property outranked the drawer's own color rule, painting
+   light-slate text on the forced-white drawer (invisible). Re-declaring it here neutralises the
+   leak at the source without fighting specificity. */
+[data-theme="light"] .sovereign-mobile-drawer,
+[data-theme="light"] #header-user-popmenu { --link-color: #0F172A; }
+[data-theme="dark"] .sovereign-mobile-drawer,
+[data-theme="dark"] #header-user-popmenu { --link-color: #E2E8F0; }
+/* Drawer tiles (Orders / Wishlist / Support) must match the drawer surface in each theme instead
+   of staying near-black inside the white drawer. Intentionally NOT guarded by
+   :not([data-surface-tone="dark"] *) so it applies inside dark-toned headers. */
+[data-theme="light"] .sovereign-mobile-drawer [class*="bg-slate-900"],
+[data-theme="light"] .sovereign-mobile-drawer [class*="bg-slate-800"] { background-color: #F1F5F9 !important; }
+[data-theme="dark"] .sovereign-mobile-drawer [class*="bg-slate-900"] { background-color: rgba(15, 23, 42, 0.9) !important; }
 
 input::placeholder,
 textarea::placeholder {

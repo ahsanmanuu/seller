@@ -1240,4 +1240,10 @@ html.dark [role="dialog"] textarea {
   #header-user-popmenu > a > .material-symbols-outlined { font-size: 20px; }
   #header-user-popmenu > a > .flex-1 { flex: none !important; font-size: 10px; line-height: 1.25; font-weight: 600; }
   #header-user-popmenu > a > span[id$="-badge"] { font-size: 9px; padding: 1px 6px; }
+  /* Theme-aware tile surfaces for the builder/preview (mirrors lib/generator/css.ts): the dark
+     tile background above must flip to a light surface with dark text in light mode, and stay
+     light-on-dark in dark mode, or the tiles render dark-on-dark. */
+  [data-theme="light"] #header-user-popmenu > a { background: #F1F5F9; color: #334155 !important; }
+  [data-theme="light"] #header-user-popmenu > a:hover { background: #E2E8F0 !important; }
+  [data-theme="dark"] #header-user-popmenu > a { color: #E2E8F0 !important; }
 }
