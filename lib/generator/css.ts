@@ -566,6 +566,15 @@ section[data-component-type="product-grid"],
   width: 100%;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
+.sovereign-card:not(.sovereign-overlay-card) {
+  border-radius: var(--radius-card, 12px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
 .sovereign-product-card [class*="aspect-"] {
   position: relative;
@@ -741,7 +750,7 @@ section[data-component-type="product-grid"],
 [style*="--h5-size"] h5 { font-size: var(--h5-size) !important; }
 [style*="--h6-size"] h6 { font-size: var(--h6-size) !important; }
 [style*="--h1-color"] h1 { color: var(--h1-color) !important; }
-[style*="--h2-color"] h2 { color: var(--h2-color) !important; }
+[style*="--h2-color"] h2:not([style*="color"]) { color: var(--h2-color) !important; }
 [style*="--h3-color"] h3 { color: var(--h3-color) !important; }
 [style*="--h4-color"] h4 { color: var(--h4-color) !important; }
 [style*="--h5-color"] h5 { color: var(--h5-color) !important; }
@@ -828,6 +837,7 @@ section[data-component-type="product-grid"],
   transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 [style*="--hover-scale"]:not(section):not(header):not(footer):not([data-component-type="carousel"]):not([data-component-type="hero"]):not([data-section-type="product-grid"]):not([data-component-type="product-grid"]):not([data-component-type="collection-list"]):not([data-component-type="section-container"]):not([data-component-type="grid-container"]):not([data-component-type="column-container"]):hover,
+section[style*="--hover-scale"] .sovereign-product-card:hover,
 [style*="--hover-scale"] .sovereign-product-card:hover,
 [style*="--hover-scale"] .sovereign-card:hover {
   transform: scale(var(--hover-scale, 1)) !important;
@@ -870,7 +880,8 @@ section[data-component-type="product-grid"],
 }
 
 /* Footer */
-.sovereign-footer {
+.sovereign-footer,
+.sovereign-footer:not([data-align="center"]):not([data-align="right"]) {
   background-color: var(--color-surface, #0F172A);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 64px 24px 32px 24px;
@@ -1857,7 +1868,13 @@ body:not(:has(.sovereign-footer)) {
 [data-theme="light"] .font-heading:not(.hero-overlay-title):not([style*="color"]):not([data-surface-tone="dark"] *) {
   color: var(--heading-color, ${resolvedLightHeading});
 }
+[data-surface-tone="light"] h2:not([style*="color"]) {
+  color: var(--heading-color, ${resolvedLightHeading}) !important;
+}
 
+[data-theme="light"] .hero-overlay-title:not([style*="color"]) {
+  color: #FFFFFF !important;
+}
 [data-theme="light"] .sovereign-hero[data-has-banner="true"] .hero-overlay-title:not([style*="color:"]) {
   color: #FFFFFF !important;
 }
@@ -1878,6 +1895,9 @@ body:not(:has(.sovereign-footer)) {
   color: ${resolvedLightText} !important;
 }
 
+[data-theme="light"] .text-slate-300:not([style*="color"]):not([style*="--text-color"]) {
+  color: #334155 !important;
+}
 [data-theme="light"] .text-slate-300:not(button):not(.badge):not(.btn):not(.btn-primary):not([data-add-to-cart]):not(.cart-badge):not(.wishlist-badge):not([style*="color"]):not([style*="--text-color"]):not([style*="--muted-color"]):not([data-surface-tone="dark"] *),
 [data-theme="light"] .text-slate-400:not(button):not(.badge):not(.btn):not(.btn-primary):not([data-add-to-cart]):not(.cart-badge):not(.wishlist-badge):not([style*="color"]):not([style*="--text-color"]):not([style*="--muted-color"]):not([data-surface-tone="dark"] *) {
   color: #334155 !important;
@@ -2679,6 +2699,9 @@ body:not(:has(.sovereign-footer)) {
 [data-theme="dark"] .sovereign-footer:not([data-surface-tone="light"]) h3:not([style*="color"]):not([style*="--heading-color"]),
 [data-theme="dark"] .sovereign-footer:not([data-surface-tone="light"]) h4:not([style*="color"]):not([style*="--heading-color"]),
 [data-theme="dark"] .sovereign-footer:not([data-surface-tone="light"]) .footer-heading:not([style*="color"]):not([style*="--heading-color"]) {
+  color: var(--heading-color, #FFFFFF) !important;
+}
+[data-surface-tone="dark"] .footer-heading {
   color: var(--heading-color, #FFFFFF) !important;
 }
 

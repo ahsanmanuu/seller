@@ -412,10 +412,10 @@
             <div>
               <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Membership Type</label>
               <select id="membership-plan-select" onchange="syncMembershipDropdownConstraints()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-                <option value="starter">Starter Commerce (₹999/mo)</option>
-                <option value="growth">Growth D2C (₹2,499/mo)</option>
-                <option value="bharat_pro">Bharat Pro (₹9,999/yr)</option>
-                <option value="sovereign_enterprise">Vendora Enterprise (₹29,999/yr)</option>
+                <option value="starter">Starter Plan (120 Days Free — ₹0)</option>
+                <option value="growth">Growth D2C (₹750/mo)</option>
+                <option value="bharat_pro">Pro Merchant (₹750/mo)</option>
+                <option value="sovereign_enterprise">Enterprise Scale (₹5,500/mo)</option>
               </select>
             </div>
             <div>
@@ -533,10 +533,10 @@
   <script>
     let KYC_STATE = null;
     let MEMBERSHIP_PLANS = {
-      starter: { label: 'Starter Commerce', badge: 'Starter Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12], maxDurationMonths: 12, priceInr: 999, platformFeePercent: 3.5, aiAgentsCount: 2, features: ['2 AI Autonomous Agents', '3.5% Gateway Platform Fee', '50 SKU Catalog Limit', 'Max 12 Months'] },
-      growth: { label: 'Growth D2C', badge: 'Growth Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24], maxDurationMonths: 24, priceInr: 2499, platformFeePercent: 2.5, aiAgentsCount: 4, features: ['4 AI Autonomous Agents', '2.5% Gateway Platform Fee', '200 SKU Catalog Limit', 'Max 24 Months'] },
-      bharat_pro: { label: 'Bharat Pro', badge: 'Bharat Pro', allowedCycles: ['ANNUAL', 'MONTHLY'], allowedDurations: [3, 6, 12, 24, 36], maxDurationMonths: 36, priceInr: 9999, platformFeePercent: 1.5, aiAgentsCount: 8, features: ['8 AI Autonomous Agents', '1.5% Gateway Platform Fee', '1,000 SKU Limit • ONDC Ready', 'Max 36 Months'] },
-      sovereign_enterprise: { label: 'Vendora Enterprise', badge: 'Tier 1 Vendora', allowedCycles: ['ANNUAL', 'LIFETIME'], allowedDurations: [12, 24, 36, 120], maxDurationMonths: 120, priceInr: 29999, platformFeePercent: 0.0, aiAgentsCount: 12, features: ['12/12 Full Autonomous Swarms', '0.0% Zero Platform Brokerage', 'Unlimited Catalogs & SKUs', 'Up to 120 Months / Lifetime'] },
+      starter: { label: 'Starter Plan (120 Days Free)', badge: '120-Day Starter', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [4, 12], maxDurationMonths: 12, priceInr: 0, platformFeePercent: 0, aiAgentsCount: 2, features: ['120 Days Free Auto-Activated', '0% SellerHub Platform Fee', '50 SKU Catalog Limit', '2 AI Autonomous Agents'] },
+      growth: { label: 'Growth D2C', badge: 'Growth Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24], maxDurationMonths: 24, priceInr: 750, platformFeePercent: 0, aiAgentsCount: 4, features: ['4 AI Autonomous Agents', '0% SellerHub Platform Fee', '200 SKU Catalog Limit', 'Max 24 Months'] },
+      bharat_pro: { label: 'Pro Merchant', badge: 'Pro Merchant', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24, 36], maxDurationMonths: 36, priceInr: 750, platformFeePercent: 0, aiAgentsCount: 12, features: ['All 12 AI Autonomous Agents', '0% SellerHub Platform Fee', 'Unlimited SKUs • Custom Domain', '₹750 / month'] },
+      sovereign_enterprise: { label: 'Enterprise Scale', badge: 'Enterprise Scale', allowedCycles: ['ANNUAL', 'MONTHLY', 'LIFETIME'], allowedDurations: [1, 12, 24, 36, 120], maxDurationMonths: 120, priceInr: 5500, platformFeePercent: 0.0, aiAgentsCount: 12, features: ['Multi-Store Cluster (up to 10 stores)', '0.0% Zero Platform Brokerage', 'Unlimited Catalogs & SKUs', '₹5,500 / month'] },
     };
     let ACTIVE_STORE_ID = '';
     let kycSyncCountdown = 20;

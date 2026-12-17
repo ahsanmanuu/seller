@@ -232,7 +232,7 @@
         </div>
 
         <!-- Center: Complete Vendora Platform Navigation Links -->
-        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-full 2xl:w-auto">
+        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-auto">
           <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 rounded-lg shadow-sm flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
             <span>Home</span>
           </a>
@@ -263,7 +263,7 @@
           </a>
         </nav>
 
-        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Start Trial -->
+        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Create Store -->
         <div class="header-action-cluster flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap ml-auto">
           
           <!-- Language Selector -->
@@ -300,56 +300,88 @@
             Sign In
           </button>
 
-          <!-- Start Free Trial / Create Store CTA (Seller Onboarding & Merchant Portal) -->
+          <!-- Create Store CTA (Seller Onboarding & 120-Day Starter Plan) -->
           <button onclick="window.toggleAuthModal('register')" id="header-cta-btn" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
             <span>Create Store</span>
             <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward</span>
           </button>
 
           <!-- Mobile Menu Toggle Button -->
-          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs cursor-pointer flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg notranslate" translate="no" id="mobile-menu-icon">menu</span>
+          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-slate-100 cursor-pointer flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg text-slate-900 dark:text-slate-100 notranslate" translate="no" id="mobile-menu-icon">menu</span>
           </button>
         </div>
 
       </div>
 
       <!-- Mobile Navigation Drawer -->
-      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-4 rounded-2xl bg-white dark:bg-[#0e121e] border border-black/10 dark:border-white/10 space-y-2 shadow-2xl">
-        <a href="/" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Home</a>
-        <a href="/features" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">verified</span>
-          <span>Features</span>
+      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-3.5 rounded-2xl bg-white/95 dark:bg-[#0e121e]/95 border border-black/10 dark:border-white/10 space-y-1.5 shadow-2xl">
+        <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-black/10 dark:border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-muted">Platform Navigation</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">0% Commission</span>
+        </div>
+        <a href="/" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl font-bold text-white bg-indigo-600 shadow-md transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-white/20 text-white"><span class="material-symbols-outlined text-base notranslate" translate="no">home</span></span>
+            <span>Home</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Active</span>
         </a>
-        <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center justify-between">
-          <span class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
+        <a href="/features" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><span class="material-symbols-outlined text-base notranslate" translate="no">verified</span></span>
+            <span>Features</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <a href="/themes" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-purple-500/15 text-purple-600 dark:text-purple-400"><span class="material-symbols-outlined text-base notranslate" translate="no">palette</span></span>
             <span>Themes Gallery</span>
           </span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
         </a>
-        <button onclick="window.toggleMobileNav(); window.openLiveStoresModal();" class="w-full text-left px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center justify-between cursor-pointer">
-          <span class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">storefront</span>
+        <a href="/registered-stores" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><span class="material-symbols-outlined text-base notranslate" translate="no">storefront</span></span>
             <span>Registered Stores</span>
           </span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 notranslate" translate="no">12 Active</span>
-        </button>
-        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">calculate</span>
-          <span>Fees</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 notranslate" translate="no">Live</span>
         </a>
-        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">payments</span>
-          <span>Pricing</span>
+        <a href="/#calculator" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><span class="material-symbols-outlined text-base notranslate" translate="no">calculate</span></span>
+            <span>Fees</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">help</span>
-          <span>FAQ</span>
+        <a href="/#pricing" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-amber-500/15 text-amber-600 dark:text-amber-400"><span class="material-symbols-outlined text-base notranslate" translate="no">payments</span></span>
+            <span>Pricing</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">
-          <button onclick="window.toggleAuthModal('user')" class="flex-1 py-2 rounded-xl text-center text-xs font-semibold theme-body bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 text-indigo-500">Sign In</button>
-          <button onclick="window.toggleAuthModal('register')" class="flex-1 py-2 rounded-xl text-center text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md">Create Store</button>
+        <a href="/#faq" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-sky-500/15 text-sky-600 dark:text-sky-400"><span class="material-symbols-outlined text-base notranslate" translate="no">help</span></span>
+            <span>FAQ</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <div class="pt-2.5 mt-1 border-t border-black/10 dark:border-white/10 grid grid-cols-2 gap-2">
+          <button onclick="window.openRegionModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">public</span>
+            <span>Currency / Region</span>
+          </button>
+          <button onclick="window.openLanguageModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">translate</span>
+            <span>Language</span>
+          </button>
+        </div>
+        <div class="pt-2 flex items-center gap-2.5">
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('user')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 cursor-pointer">Sign In</button>
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('register')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md cursor-pointer">Create Store</button>
         </div>
       </div>
 
@@ -362,7 +394,7 @@
   <section class="relative w-full overflow-hidden border-b border-black/10 dark:border-white/10">
     
     <!-- BANNER CONTAINER (ACROSS FULL DISPLAY) -->
-    <div id="hero-banner-viewport" class="relative w-full min-h-[620px] sm:min-h-[680px] flex items-center justify-center">
+    <div id="hero-banner-viewport" class="relative w-full min-h-[540px] sm:min-h-[640px] flex items-center justify-center">
 
       <!-- SLIDE 1: TOP RANKED STORE & TOP PRODUCT (ACTIVE SHOWCASE) -->
       <div id="banner-slide-0" class="banner-slide active w-full h-full flex items-center justify-center py-10 lg:py-16 px-4 sm:px-12">
@@ -371,8 +403,8 @@
           <div class="absolute inset-0 hero-slide-overlay"></div>
         </div>
 
-        <div class="relative z-10 max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-6 text-left">
+        <div class="relative z-10 max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5 text-left">
             
             <!-- Store Ranking & SLA Badge -->
             <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
@@ -386,25 +418,25 @@
               <span class="theme-gradient-text">Its Best-Selling Heritage Craft.</span>
             </h1>
 
-            <p class="text-sm sm:text-lg theme-body max-w-2xl leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
-              Direct from Jaipur's heritage guilds to your doorstep. Experience 100% sovereign commerce with zero platform commissions, direct UPI settlements, certified GI provenance, and automated GST tax invoices. Browse our #1 top-rated brass masterpiece or register your own sovereign storefront today.
+            <p class="text-sm sm:text-lg theme-body max-w-2xl leading-relaxed">
+              Direct from Jaipur's heritage guilds to your doorstep. Experience 100% sovereign commerce with zero platform commissions, direct UPI settlements, certified GI provenance, and automated GST tax invoices.
             </p>
 
             <!-- Store Actions & Lead Capture -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="px-6 py-4 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 shadow-xl shadow-amber-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="px-6 py-3.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 shadow-xl shadow-amber-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
                 <span class="material-symbols-outlined text-lg notranslate" translate="no">bolt</span>
                 <span>Buy Top Product • Instant Checkout ⚡</span>
               </button>
 
-              <a href="/published/artisancrafts/index.html" class="px-5 py-4 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
+              <a href="/published/artisancrafts/index.html" class="px-5 py-3.5 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
                 <span class="material-symbols-outlined text-lg text-amber-500 notranslate" translate="no">storefront</span>
                 <span>Explore ArtisanCrafts (Rank #1)</span>
               </a>
             </div>
 
             <!-- Trust Metrics -->
-            <div class="flex flex-wrap items-center gap-5 text-xs theme-muted pt-1">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs theme-muted pt-1">
               <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no">check_circle</span> 1.4-Day BlueDart Air Delivery</span>
               <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no">check_circle</span> 0% Middleman Platform Fee</span>
               <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no">check_circle</span> 100% Direct UPI Settlement</span>
@@ -413,58 +445,58 @@
 
           <!-- Product Feature Card in Slide -->
           <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-4 border border-amber-500/30 text-left">
+            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-3.5 border border-amber-500/30 text-left">
               
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1 whitespace-nowrap">
                   <span>🏆 #1 Best Seller</span>
                 </span>
-                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-sm notranslate" translate="no">star</span> 4.9 (428 reviews)
+                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1 whitespace-nowrap">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">star</span> 4.9 (428)
                 </span>
               </div>
 
               <!-- Product Image Showcase -->
-              <div class="h-60 rounded-2xl relative overflow-hidden bg-black/10 dark:bg-black/60 group">
+              <div class="aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-slate-900/80 group">
                 <img src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80" alt="Royal Peacock Brass Diya" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded text-xs font-mono bg-black/75 backdrop-blur-md text-amber-300 border border-amber-400/30 flex items-center gap-1">
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/75 backdrop-blur-md text-amber-300 border border-amber-400/30 flex items-center gap-1">
                   <span class="material-symbols-outlined text-xs notranslate" translate="no">verified</span> Moradabad GI Tag
                 </span>
-                <span class="absolute top-3 right-3 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500 text-white shadow">
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-white shadow">
                   37% OFF
                 </span>
               </div>
 
-              <div>
+              <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0 flex-1">
-                    <h3 class="font-display font-bold theme-heading text-lg leading-snug">Royal Peacock Brass Diya</h3>
-                    <p class="text-[11px] text-amber-500 font-semibold mt-0.5">By ArtisanCrafts by Priya (Jaipur Heritage)</p>
+                    <h3 class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Royal Peacock Brass Diya</h3>
+                    <p class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 truncate">ArtisanCrafts by Priya • Jaipur</p>
                   </div>
-                  <div class="text-right shrink-0">
-                    <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-display whitespace-nowrap block">₹2,499</span>
-                    <span class="text-xs theme-muted line-through">₹3,999</span>
+                  <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap text-right">
+                    <span class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">₹2,499</span>
+                    <span class="text-xs theme-muted line-through font-mono">₹3,999</span>
                   </div>
                 </div>
 
-                <p class="text-xs theme-muted mt-2 leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
-                  Intricately carved pure brass peacock diya handcrafted by master artisans of Moradabad. Certified GI heritage craft with lifetime anti-tarnish lacquer coating.
+                <p class="text-xs theme-muted leading-relaxed line-clamp-2">
+                  Intricately carved pure brass peacock diya handcrafted by master artisans of Moradabad with lifetime anti-tarnish lacquer.
                 </p>
 
                 <!-- Auto Promocode Pill in Card -->
-                <div class="mt-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-                    <span class="material-symbols-outlined text-base notranslate" translate="no">local_offer</span>
-                    <span>DIWALI30: Flat 30% Off</span>
+                <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold truncate">
+                    <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">local_offer</span>
+                    <span class="truncate">DIWALI30 • Flat 30% Off</span>
                   </div>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-bold uppercase">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold uppercase shrink-0">
                     Auto-Applied
                   </span>
                 </div>
 
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">0.38s Edge Checkout</span>
-                  <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="w-full sm:w-auto justify-center px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-amber-500/20">
+                  <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-500/20">
                     <span class="material-symbols-outlined text-sm notranslate" translate="no">bolt</span>
                     <span>Instant Checkout ⚡</span>
                   </button>
@@ -516,26 +548,27 @@
           </div>
 
           <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">Lossless Studio ANC</span>
-                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1">
+            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-3.5 border border-cyan-500/30 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 whitespace-nowrap">Lossless Studio ANC</span>
+                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1 whitespace-nowrap">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no" >star</span> 5.0 (912)
                 </span>
               </div>
-              <div class="h-56 rounded-2xl relative overflow-hidden bg-black/10 dark:bg-black/60">
-                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" alt="Spectra ANC Headphones" class="w-full h-full object-cover">
-                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded text-xs font-mono bg-black/70 backdrop-blur-md text-white border border-white/10">192kHz Spatial</span>
+              <div class="aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-slate-900/80 group">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" alt="Spectra ANC Headphones" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/75 backdrop-blur-md text-white border border-white/10">192kHz Spatial</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500 text-white shadow">23% OFF</span>
               </div>
-              <div>
+              <div class="space-y-2">
                 <div class="flex items-start justify-between gap-3">
-                  <h3 class="font-display font-bold theme-heading text-lg leading-snug flex-1 min-w-0">Spectra ANC Wireless Hi-Fi</h3>
+                  <h3 class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Spectra ANC Wireless Hi-Fi</h3>
                   <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap text-right">
-                    <span class="text-xl font-bold text-cyan-600 dark:text-cyan-400 font-display">₹22,999</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-cyan-600 dark:text-cyan-400 font-display">₹22,999</span>
                     <span class="text-xs line-through theme-muted font-mono">₹29,999</span>
                   </div>
                 </div>
-                <p class="text-xs theme-muted mt-1 text-justify-pro">Titanium 40mm transducers with active spatial acoustics • 48-hr playback • Lossless studio certification.</p>
+                <p class="text-xs theme-muted leading-relaxed line-clamp-2">Titanium 40mm transducers with active spatial acoustics • 48-hr playback • Lossless studio certification.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">⚡ 1-Click Bharat Checkout</span>
                   <button onclick="window.openInstantCheckout('prod_lumina_01', 'store_lumina_03')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
@@ -589,26 +622,27 @@
           </div>
 
           <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Auto-Replenish Active</span>
-                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1">
+            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-3.5 border border-emerald-500/30 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap">Auto-Replenish Active</span>
+                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1 whitespace-nowrap">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no" >star</span> 4.9 (2,108)
                 </span>
               </div>
-              <div class="h-56 rounded-2xl relative overflow-hidden bg-black/10 dark:bg-black/60">
-                <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80" alt="Botanica Serum" class="w-full h-full object-cover">
-                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded text-xs font-mono bg-black/70 backdrop-blur-md text-white border border-white/10">100% Organic</span>
+              <div class="aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-slate-900/80 group">
+                <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80" alt="Botanica Serum" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/75 backdrop-blur-md text-white border border-white/10">100% Organic</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-white shadow">24% OFF</span>
               </div>
-              <div>
+              <div class="space-y-2">
                 <div class="flex items-start justify-between gap-3">
-                  <h3 class="font-display font-bold theme-heading text-lg leading-snug flex-1 min-w-0">Botanica Night Repair Elixir</h3>
+                  <h3 class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Botanica Night Repair Elixir</h3>
                   <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap text-right">
-                    <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-display">₹1,899</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">₹1,899</span>
                     <span class="text-xs line-through theme-muted font-mono">₹2,499</span>
                   </div>
                 </div>
-                <p class="text-xs theme-muted mt-1 text-justify-pro">Farm-to-face pure Kashmiri Mongra saffron with 26 authentic Ayurvedic botanicals • Artisan cold-pressed.</p>
+                <p class="text-xs theme-muted leading-relaxed line-clamp-2">Farm-to-face pure Kashmiri Mongra saffron with 26 authentic Ayurvedic botanicals • Artisan cold-pressed.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">🌿 Handcrafted in Jaipur</span>
                   <button onclick="window.openInstantCheckout('prod_botanica_01', 'store_botanica_04')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
@@ -662,26 +696,27 @@
           </div>
 
           <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">Handcrafted GI Tagged</span>
-                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1">
+            <div class="w-full max-w-md p-4 sm:p-6 rounded-3xl theme-card backdrop-blur-2xl shadow-2xl space-y-3.5 border border-amber-500/30 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap">Handcrafted GI Tagged</span>
+                <span class="text-xs text-amber-500 font-semibold flex items-center gap-1 whitespace-nowrap">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no" >star</span> 5.0 (3,400)
                 </span>
               </div>
-              <div class="h-56 rounded-2xl relative overflow-hidden bg-black/10 dark:bg-black/60">
-                <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=800&q=80" alt="Royal Brass Diya" class="w-full h-full object-cover">
-                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded text-xs font-mono bg-black/70 backdrop-blur-md text-white border border-white/10">Jaipur Brass</span>
+              <div class="aspect-[16/10] w-full rounded-2xl relative overflow-hidden bg-slate-900/80 group">
+                <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=800&q=80" alt="Royal Brass Diya" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-black/75 backdrop-blur-md text-white border border-white/10">Jaipur Brass</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-white shadow">37% OFF</span>
               </div>
-              <div>
+              <div class="space-y-2">
                 <div class="flex items-start justify-between gap-3">
-                  <h3 class="font-display font-bold theme-heading text-lg leading-snug flex-1 min-w-0">Royal Peacock Brass Diya</h3>
+                  <h3 class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Royal Peacock Brass Diya</h3>
                   <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap text-right">
-                    <span class="text-xl font-bold text-amber-600 dark:text-amber-400 font-display">₹2,499</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 font-display">₹2,499</span>
                     <span class="text-xs line-through theme-muted font-mono">₹3,999</span>
                   </div>
                 </div>
-                <p class="text-xs theme-muted mt-1">12-Inch solid bell brass with traditional peacock finial and provenance certificate.</p>
+                <p class="text-xs theme-muted leading-relaxed line-clamp-2">12-Inch solid bell brass with traditional peacock finial and provenance certificate.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">T+1 Settlement: Active</span>
                   <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
@@ -698,27 +733,27 @@
     </div>
 
     <!-- BANNER CONTROLS -->
-    <div class="relative z-20 w-full bg-black/5 dark:bg-[#090D16]/80 backdrop-blur-md border-t border-black/10 dark:border-white/10 py-3 px-4 sm:px-8">
-      <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+    <div class="relative z-20 w-full bg-black/5 dark:bg-[#090D16]/80 backdrop-blur-md border-t border-black/10 dark:border-white/10 py-2.5 sm:py-3 px-4 sm:px-8">
+      <div class="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
         
         <div class="flex items-center gap-2">
-          <button onclick="window.prevBannerSlide()" aria-label="Previous Slide" class="p-2.5 sm:p-1.5 rounded-lg theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
-            <span class="material-symbols-outlined text-base notranslate" translate="no" >arrow_back_ios_new</span>
+          <button onclick="window.prevBannerSlide()" aria-label="Previous Slide" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_back_ios_new</span>
           </button>
-          <button onclick="window.toggleBannerAutoplay()" id="autoplay-btn" aria-label="Pause Auto Slider" class="p-2.5 sm:p-1.5 rounded-lg theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
+          <button onclick="window.toggleBannerAutoplay()" id="autoplay-btn" aria-label="Pause Auto Slider" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
             <span class="material-symbols-outlined text-base notranslate" translate="no" id="autoplay-icon">pause</span>
           </button>
-          <button onclick="window.nextBannerSlide()" aria-label="Next Slide" class="p-2.5 sm:p-1.5 rounded-lg theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
-            <span class="material-symbols-outlined text-base notranslate" translate="no" >arrow_forward_ios</span>
+          <button onclick="window.nextBannerSlide()" aria-label="Next Slide" class="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl theme-card hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward_ios</span>
           </button>
-          <span class="text-xs theme-muted font-mono ml-2 hidden sm:inline" id="slide-caption">01 • Footwear &amp; Apparel</span>
+          <span class="text-xs theme-muted font-mono ml-2 hidden sm:inline" id="slide-caption">01 • Heritage Crafts &amp; Provenance</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button onclick="window.goToBannerSlide(0)" id="pill-0" class="h-2.5 rounded-full w-8 bg-indigo-500 transition-all cursor-pointer"></button>
-          <button onclick="window.goToBannerSlide(1)" id="pill-1" class="h-2.5 rounded-full w-3 bg-black/20 dark:bg-white/20 transition-all cursor-pointer"></button>
-          <button onclick="window.goToBannerSlide(2)" id="pill-2" class="h-2.5 rounded-full w-3 bg-black/20 dark:bg-white/20 transition-all cursor-pointer"></button>
-          <button onclick="window.goToBannerSlide(3)" id="pill-3" class="h-2.5 rounded-full w-3 bg-black/20 dark:bg-white/20 transition-all cursor-pointer"></button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="window.goToBannerSlide(0)" id="pill-0" aria-label="Slide 1" class="slider-dot h-2 rounded-full w-7 bg-indigo-500 transition-all cursor-pointer"></button>
+          <button onclick="window.goToBannerSlide(1)" id="pill-1" aria-label="Slide 2" class="slider-dot h-2 rounded-full w-2.5 bg-black/25 dark:bg-white/25 transition-all cursor-pointer"></button>
+          <button onclick="window.goToBannerSlide(2)" id="pill-2" aria-label="Slide 3" class="slider-dot h-2 rounded-full w-2.5 bg-black/25 dark:bg-white/25 transition-all cursor-pointer"></button>
+          <button onclick="window.goToBannerSlide(3)" id="pill-3" aria-label="Slide 4" class="slider-dot h-2 rounded-full w-2.5 bg-black/25 dark:bg-white/25 transition-all cursor-pointer"></button>
         </div>
 
       </div>
@@ -1869,59 +1904,59 @@
 
         <!-- Monthly / Annual Toggle -->
         <div class="flex items-center justify-center gap-3 pt-3">
-          <span class="text-xs font-semibold theme-body" id="billing-monthly-label">Monthly</span>
-          <button onclick="window.toggleBillingCycle()" id="billing-toggle-btn" class="w-14 h-7 rounded-full bg-indigo-600 p-1 flex items-center transition-all cursor-pointer" type="button">
-            <span id="billing-toggle-knob" class="w-5 h-5 rounded-full bg-white transition-transform translate-x-7"></span>
+          <span class="text-xs font-semibold theme-heading" id="billing-monthly-label">Monthly</span>
+          <button onclick="window.toggleBillingCycle()" id="billing-toggle-btn" class="slider-dot w-14 h-7 rounded-full bg-indigo-600 p-1 flex items-center transition-all cursor-pointer" type="button" aria-label="Toggle billing cycle">
+            <span id="billing-toggle-knob" class="w-5 h-5 rounded-full bg-white transition-transform translate-x-0"></span>
           </button>
-          <span class="text-xs font-semibold theme-heading flex items-center gap-1.5" id="billing-annual-label">
+          <span class="text-xs font-semibold theme-body flex items-center gap-1.5" id="billing-annual-label">
             <span>Annual</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">Save 25%</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 whitespace-nowrap">Save 20%</span>
           </span>
         </div>
       </div>
 
       <!-- Pricing Cards (Uniform Height & Alignment) -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
         
         <!-- Starter Tier -->
-        <div class="theme-card p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all">
+        <div class="theme-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all">
           <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="font-display text-lg font-bold theme-heading">Starter Creator</span>
-              <span class="px-2.5 py-0.5 rounded text-[10px] font-mono theme-muted bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">Free Forever</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-display text-lg font-bold theme-heading">Starter Plan</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 whitespace-nowrap">120 Days Free</span>
             </div>
-            <div class="flex items-baseline gap-1">
-              <span class="price-starter-val font-display text-4xl sm:text-5xl font-extrabold theme-heading">$0</span>
-              <span class="text-xs theme-muted">/month</span>
+            <div class="flex items-baseline gap-1.5">
+              <span class="price-starter-val font-display text-4xl sm:text-5xl font-extrabold theme-heading">₹0</span>
+              <span class="text-xs theme-muted font-medium">/ 120 days</span>
             </div>
-            <p class="text-xs theme-muted">Ideal for testing new product drops, digital goods, and launching your first storefront.</p>
+            <p class="text-xs theme-muted">Auto-activated for 120 days when you register your store — ideal for testing drops and launching fast.</p>
             <ul class="space-y-2.5 text-xs theme-body pt-2 border-t border-black/5 dark:border-white/5">
+              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> <strong>120-Day</strong> Starter Trial Auto-Activated</li>
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> 1 Storefront &amp; up to 50 SKUs</li>
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> 0% SellerHub platform fee</li>
-              <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> Standard sub-400ms edge checkout</li>
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> 2 AI autonomous agents active</li>
             </ul>
           </div>
-          <button onclick="window.toggleAuthModal('seller')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 theme-heading font-semibold text-xs transition-colors cursor-pointer">
-            Start Free Tier
+          <button onclick="window.toggleAuthModal('register')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 theme-heading font-semibold text-xs transition-colors cursor-pointer">
+            Activate 120-Day Starter Plan
           </button>
         </div>
 
         <!-- Pro Merchant Tier (Highlighted) -->
-        <div class="theme-card p-8 rounded-3xl shadow-2xl flex flex-col justify-between space-y-6 relative border-2 border-indigo-500">
-          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[11px] font-bold uppercase tracking-wider shadow-md">
+        <div class="theme-card p-6 sm:p-8 rounded-3xl shadow-2xl flex flex-col justify-between space-y-6 relative border-2 border-indigo-500 mt-4 lg:mt-0">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 max-w-[calc(100%-2rem)] px-3.5 sm:px-4 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shadow-md whitespace-nowrap text-center">
             Most Popular for Scaling
           </div>
-          <div class="space-y-4 pt-2">
-            <div class="flex items-center justify-between">
+          <div class="space-y-4 pt-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="font-display text-lg font-bold theme-heading">Pro Merchant</span>
-              <span class="px-2.5 py-0.5 rounded text-[10px] font-mono text-indigo-500 bg-indigo-500/20 border border-indigo-500/30">14-Day Free Trial</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 whitespace-nowrap">Growth Favorite</span>
             </div>
-            <div class="flex items-baseline gap-1">
-              <span id="price-pro-display" class="font-display text-4xl sm:text-5xl font-extrabold theme-heading">$22</span>
-              <span class="text-xs theme-muted">/month (billed annually)</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="price-pro-display" class="font-display text-4xl sm:text-5xl font-extrabold theme-heading">₹750</span>
+              <span id="price-pro-cycle" class="text-xs theme-muted font-medium">/month</span>
             </div>
-            <p class="text-xs theme-muted">For scaling D2C brands requiring all world-class themes, unlimited SKUs, and complete AI automation.</p>
+            <p class="text-xs theme-muted">For scaling D2C brands requiring all 34 production themes, unlimited SKUs, and complete AI automation.</p>
             <ul class="space-y-2.5 text-xs theme-body pt-2 border-t border-black/5 dark:border-white/5">
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> <strong>Unlimited</strong> products, orders &amp; bandwidth</li>
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> <strong>All Production Themes</strong> with Visual Studio</li>
@@ -1930,21 +1965,21 @@
               <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no" >check_circle</span> Smart courier auto-allocation</li>
             </ul>
           </div>
-          <button onclick="window.toggleAuthModal('seller')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
-            Start 14-Day Free Pro Trial
+          <button onclick="window.toggleAuthModal('register')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
+            Start Pro Merchant (₹750/mo)
           </button>
         </div>
 
         <!-- Enterprise Scale Tier -->
-        <div class="theme-card p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all">
+        <div class="theme-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all">
           <div class="space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="font-display text-lg font-bold theme-heading">Enterprise Scale</span>
-              <span class="px-2.5 py-0.5 rounded text-[10px] font-mono text-cyan-500 bg-cyan-500/20 border border-cyan-500/30">Dedicated SLA</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 whitespace-nowrap">Dedicated SLA</span>
             </div>
-            <div class="flex items-baseline gap-1">
-              <span id="price-ent-display" class="font-display text-4xl sm:text-5xl font-extrabold theme-heading">$75</span>
-              <span class="text-xs theme-muted">/month (billed annually)</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="price-ent-display" class="font-display text-4xl sm:text-5xl font-extrabold theme-heading">₹5,500</span>
+              <span id="price-ent-cycle" class="text-xs theme-muted font-medium">/month</span>
             </div>
             <p class="text-xs theme-muted">For high-volume retailers, global enterprise clusters, and bespoke ERP integration.</p>
             <ul class="space-y-2.5 text-xs theme-body pt-2 border-t border-black/5 dark:border-white/5">
@@ -2053,15 +2088,15 @@
           Ready to build the store you've always imagined?
         </h2>
         <p class="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto" style="text-align: center !important; color: #E2E8F0 !important;">
-          Join thousands of merchants, artisans, and high-growth brands scaling with SellerHub. Start your 14-day free trial today.
+          Join thousands of merchants, artisans, and high-growth brands scaling with SellerHub. Your 120-day free Starter Plan activates automatically on signup.
         </p>
         <div class="max-w-md mx-auto pt-2">
-          <button onclick="window.toggleAuthModal('seller')" class="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-xl hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
+          <button onclick="window.toggleAuthModal('register')" class="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-xl hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
             Launch Your Store Now →
           </button>
         </div>
         <div class="cta-meta-row flex items-center justify-center gap-6 text-xs text-slate-300 pt-2">
-          <span>✓ 14-day free trial</span>
+          <span>✓ 120-day Starter plan free</span>
           <span>✓ Direct UPI payouts</span>
           <span>✓ Instant setup</span>
         </div>
@@ -3141,14 +3176,15 @@
         const starterVal = document.querySelector(".price-starter-val");
         const pricePro = document.getElementById("price-pro-display");
         const priceEnt = document.getElementById("price-ent-display");
+        const factor = (rate || 85) / 85;
         if (starterVal) starterVal.innerText = symbol + "0";
 
         if (isAnnualBilling) {
-          if (pricePro) pricePro.innerText = symbol + Math.round(22 * rate).toLocaleString();
-          if (priceEnt) priceEnt.innerText = symbol + Math.round(75 * rate).toLocaleString();
+          if (pricePro) pricePro.innerText = symbol + Math.round(600 * factor).toLocaleString();
+          if (priceEnt) priceEnt.innerText = symbol + Math.round(4400 * factor).toLocaleString();
         } else {
-          if (pricePro) pricePro.innerText = symbol + Math.round(29 * rate).toLocaleString();
-          if (priceEnt) priceEnt.innerText = symbol + Math.round(99 * rate).toLocaleString();
+          if (pricePro) pricePro.innerText = symbol + Math.round(750 * factor).toLocaleString();
+          if (priceEnt) priceEnt.innerText = symbol + Math.round(5500 * factor).toLocaleString();
         }
 
         // Update milestone labels according to currency
@@ -3238,10 +3274,10 @@
 
           if (i === bannerSlideIdx) {
             slide.className = "banner-slide active w-full h-full flex items-center justify-center py-10 lg:py-16 px-4 sm:px-12";
-            pill.className = "h-2.5 rounded-full w-8 bg-indigo-500 transition-all cursor-pointer";
+            pill.className = "slider-dot h-2 rounded-full w-7 bg-indigo-500 transition-all cursor-pointer";
           } else {
             slide.className = "banner-slide inactive w-full h-full flex items-center justify-center py-10 lg:py-16 px-4 sm:px-12";
-            pill.className = "h-2.5 rounded-full w-3 bg-black/20 dark:bg-white/20 transition-all cursor-pointer";
+            pill.className = "slider-dot h-2 rounded-full w-2.5 bg-black/25 dark:bg-white/25 transition-all cursor-pointer";
           }
         }
         const cap = document.getElementById("slide-caption");
@@ -3744,22 +3780,29 @@
       };
 
       // 6. PRICING BILLING CYCLE TOGGLE
-      let isAnnualBilling = true;
+      let isAnnualBilling = false;
       window.toggleBillingCycle = function () {
         isAnnualBilling = !isAnnualBilling;
         const knob = document.getElementById("billing-toggle-knob");
         const pricePro = document.getElementById("price-pro-display");
         const priceEnt = document.getElementById("price-ent-display");
+        const proCycle = document.getElementById("price-pro-cycle");
+        const entCycle = document.getElementById("price-ent-cycle");
+        const factor = (currentRegion.rate || 85) / 85;
 
         if (isAnnualBilling) {
           if (knob) knob.className = "w-5 h-5 rounded-full bg-white transition-transform translate-x-7";
-          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(22 * currentRegion.rate).toLocaleString();
-          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(75 * currentRegion.rate).toLocaleString();
-          window.sellerShowToast("Annual billing: 25% discount activated", "savings");
+          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(600 * factor).toLocaleString();
+          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(4400 * factor).toLocaleString();
+          if (proCycle) proCycle.innerText = "/month (billed annually)";
+          if (entCycle) entCycle.innerText = "/month (billed annually)";
+          window.sellerShowToast("Annual billing: 20% discount activated", "savings");
         } else {
           if (knob) knob.className = "w-5 h-5 rounded-full bg-white transition-transform translate-x-0";
-          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(29 * currentRegion.rate).toLocaleString();
-          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(99 * currentRegion.rate).toLocaleString();
+          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(750 * factor).toLocaleString();
+          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(5500 * factor).toLocaleString();
+          if (proCycle) proCycle.innerText = "/month";
+          if (entCycle) entCycle.innerText = "/month";
           window.sellerShowToast("Monthly billing selected", "calendar_month");
         }
       };
@@ -3967,13 +4010,15 @@
             window.initHeaderBuyerSession();
           }
 
-          const targetStoreSlug = buyerObj.storeId || (window.activeCheckoutProduct && window.activeCheckoutProduct.storeSlug) || (window.activeFeaturedStore && window.activeFeaturedStore.slug) || "artisancrafts";
-          window.sellerShowToast(`✓ Welcome, ${buyerObj.name}! Opening Storefront...`, "storefront");
+          try { localStorage.removeItem("sellerhub_last_seller_store"); } catch (_) {}
+          window.sellerShowToast(`✓ Welcome back, ${buyerObj.name}!`, "verified");
+
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = "Sign In to Customer Account";
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
-          }, 600);
+          }, 500);
 
         } catch (err) {
           if (feedback) {
@@ -4050,13 +4095,15 @@
             window.initHeaderBuyerSession();
           }
 
-          const targetStoreSlug = buyerObj.storeId || (window.activeCheckoutProduct && window.activeCheckoutProduct.storeSlug) || (window.activeFeaturedStore && window.activeFeaturedStore.slug) || "artisancrafts";
-          window.sellerShowToast(`🎉 Account created! Welcome, ${buyerObj.name}! Opening Storefront...`, "celebration");
+          try { localStorage.removeItem("sellerhub_last_seller_store"); } catch (_) {}
+          window.sellerShowToast(`🎉 Account created! Welcome, ${buyerObj.name}!`, "celebration");
+
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = "Create User Account →";
 
           setTimeout(() => {
             window.closeAuthModal();
-            window.location.href = "/published/" + encodeURIComponent(targetStoreSlug) + "/index.html";
-          }, 600);
+          }, 500);
 
         } catch (err) {
           if (feedback) {
@@ -5265,10 +5312,12 @@
       function syncPricingWithRegion() {
         const pricePro = document.getElementById("price-pro-display");
         const priceEnt = document.getElementById("price-ent-display");
-        const rate = currentRegion.rate || 1;
-        const sym = currentRegion.symbol || "$";
-        if (pricePro) pricePro.innerText = sym + (isAnnualBilling ? Math.round(22 * rate) : Math.round(29 * rate)).toLocaleString();
-        if (priceEnt) priceEnt.innerText = sym + (isAnnualBilling ? Math.round(75 * rate) : Math.round(99 * rate)).toLocaleString();
+        const starterVal = document.querySelector(".price-starter-val");
+        const factor = (currentRegion.rate || 85) / 85;
+        const sym = currentRegion.symbol || "₹";
+        if (starterVal) starterVal.innerText = sym + "0";
+        if (pricePro) pricePro.innerText = sym + (isAnnualBilling ? Math.round(600 * factor) : Math.round(750 * factor)).toLocaleString();
+        if (priceEnt) priceEnt.innerText = sym + (isAnnualBilling ? Math.round(4400 * factor) : Math.round(5500 * factor)).toLocaleString();
       }
 
       // Direct Email Reset Link Hash Detector (#reset-password?token=...&email=...)
@@ -6717,7 +6766,15 @@
       window.handleHeaderBuyerLogout = function() {
         fetch('/api/buyer/auth/logout', { method: 'POST' }).catch(() => {});
         localStorage.removeItem('sellerhub_buyer_session');
+        localStorage.removeItem('sellerhub_buyer_token');
         localStorage.removeItem('sellerhub_latest_order_id');
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (/^sovereign_(auth_user|auth_token|wallet|addresses|orders|selected_address|last_shipping_address)/i.test(k)) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
         window.sellerShowToast("Signed out of Buyer Account", "logout");
         window.initHeaderBuyerSession();
       };

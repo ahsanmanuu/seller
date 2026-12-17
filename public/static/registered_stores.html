@@ -183,7 +183,7 @@
         </div>
 
         <!-- Center: Complete Vendora Platform Navigation Links -->
-        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-full 2xl:w-auto">
+        <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-auto">
           <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
             <span>Home</span>
           </a>
@@ -221,7 +221,7 @@
           <!-- Language Selector -->
           <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
             <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">translate</span>
-            <span id="header-lang-label" class="inline-block max-w-[85px] sm:max-w-[100px] xl:max-w-[120px] truncate align-middle">English</span>
+            <span id="header-lang-label" class="hidden">English</span>
             <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no">expand_more</span>
           </button>
 
@@ -236,45 +236,105 @@
             <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
           </button>
 
-          <!-- Sign In Button -->
-          <button onclick="window.toggleAuthModal('seller')" id="header-signin-btn" class="hidden 2xl:inline-block px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
+          <!-- Buyer Active Session Pill & Logout -->
+          <div id="header-buyer-pill" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs shrink-0">
+            <a href="/user/dashboard" class="flex items-center gap-1.5 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">account_circle</span>
+              <span id="header-buyer-name" class="max-w-[90px] truncate">Buyer</span>
+            </a>
+            <button onclick="window.handleHeaderBuyerLogout()" title="Logout of Account" class="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer flex items-center p-0.5" aria-label="Sign out">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">logout</span>
+            </button>
+          </div>
+
+          <!-- Sign In Button (User / Buyer Login) -->
+          <button onclick="window.toggleAuthModal('user')" id="header-signin-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
             Sign In
           </button>
 
-          <!-- Start Free Trial CTA -->
-          <button onclick="window.toggleAuthModal('seller')" id="header-cta-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
-            <span>Start Free Trial</span>
+          <!-- Create Store CTA (Seller Onboarding & 120-Day Starter Activation) -->
+          <button onclick="window.toggleAuthModal('register')" id="header-cta-btn" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
+            <span>Create Store</span>
             <span class="material-symbols-outlined text-sm notranslate" translate="no">arrow_forward</span>
           </button>
 
           <!-- Mobile Menu Toggle Button -->
-          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs cursor-pointer flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-lg notranslate" translate="no" id="mobile-menu-icon">menu</span>
+          <button onclick="window.toggleMobileNav()" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-slate-900 dark:text-slate-100 cursor-pointer flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg text-slate-900 dark:text-slate-100 notranslate" translate="no" id="mobile-menu-icon">menu</span>
           </button>
         </div>
 
       </div>
 
       <!-- Mobile Navigation Drawer -->
-      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-4 rounded-2xl bg-white dark:bg-[#0e121e] border border-black/10 dark:border-white/10 space-y-2 shadow-2xl">
-        <a href="/" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Home</a>
-        <a href="/features" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">verified</span>
-          <span>Features</span>
+      <div id="mobile-nav-drawer" class="hidden lg:hidden mt-2 p-3.5 rounded-2xl bg-white/95 dark:bg-[#0e121e]/95 border border-black/10 dark:border-white/10 space-y-1.5 shadow-2xl">
+        <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-black/10 dark:border-white/10">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-muted">Platform Navigation</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">0% Commission</span>
+        </div>
+        <a href="/" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><span class="material-symbols-outlined text-base notranslate" translate="no">home</span></span>
+            <span>Home</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <a href="/themes" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
-          <span>Themes Gallery</span>
-          <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 notranslate" translate="no">34 Free</span>
+        <a href="/features" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><span class="material-symbols-outlined text-base notranslate" translate="no">verified</span></span>
+            <span>Features</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
         </a>
-        <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-bold text-white bg-indigo-600 rounded-lg flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-emerald-300 notranslate" translate="no">storefront</span>
-          <span data-store-count="paren">Registered Stores (0 Active)</span>
+        <a href="/themes" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-purple-500/15 text-purple-600 dark:text-purple-400"><span class="material-symbols-outlined text-base notranslate" translate="no">palette</span></span>
+            <span>Themes Gallery</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
         </a>
-        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Fee Calculator</a>
-        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Pricing Plans</a>
-        <a href="#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">FAQ &amp; Guides</a>
-        
+        <a href="/registered-stores" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl font-bold text-white bg-indigo-600 shadow-md transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-white/20 text-white"><span class="material-symbols-outlined text-base notranslate" translate="no">storefront</span></span>
+            <span data-store-count="paren">Registered Stores</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Live</span>
+        </a>
+        <a href="/#calculator" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><span class="material-symbols-outlined text-base notranslate" translate="no">calculate</span></span>
+            <span>Fees</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <a href="/#pricing" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-amber-500/15 text-amber-600 dark:text-amber-400"><span class="material-symbols-outlined text-base notranslate" translate="no">payments</span></span>
+            <span>Pricing</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <a href="/#faq" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span class="mobile-nav-icon-badge bg-sky-500/15 text-sky-600 dark:text-sky-400"><span class="material-symbols-outlined text-base notranslate" translate="no">help</span></span>
+            <span>FAQ</span>
+          </span>
+          <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
+        </a>
+        <div class="pt-2.5 mt-1 border-t border-black/10 dark:border-white/10 grid grid-cols-2 gap-2">
+          <button onclick="window.openRegionModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">public</span>
+            <span>Currency / Region</span>
+          </button>
+          <button onclick="window.openLanguageModal()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold theme-heading bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 cursor-pointer">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">translate</span>
+            <span>Language</span>
+          </button>
+        </div>
+        <div class="pt-2 flex items-center gap-2.5">
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('user')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 cursor-pointer">Sign In</button>
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('register')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md cursor-pointer">Create Store</button>
+        </div>
       </div>
     </div>
   </header>
@@ -339,23 +399,23 @@
       <div id="trending-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full lg:w-auto pb-1 lg:pb-0 text-xs">
         <button onclick="filterByTab('all')" id="tab-all" class="store-filter-btn active px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
           <span>🌟 All Stores</span>
-          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/20 notranslate" translate="no">12</span>
+          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/20 notranslate" translate="no">0</span>
         </button>
         <button onclick="filterByTab('trending')" id="tab-trending" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
           <span>🔥 Trending Drops</span>
-          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">6</span>
+          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">0</span>
         </button>
         <button onclick="filterByTab('popular')" id="tab-popular" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
           <span>⭐ Most Popular</span>
-          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">7</span>
+          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">0</span>
         </button>
         <button onclick="filterByTab('fastest')" id="tab-fastest" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
           <span>⚡ Fastest Delivery (&lt;1.5d)</span>
-          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">2</span>
+          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">0</span>
         </button>
         <button onclick="filterByTab('top_quality')" id="tab-top_quality" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
           <span>🏆 Top Quality (4.95+)</span>
-          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">10</span>
+          <span class="tab-count px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">0</span>
         </button>
       </div>
     </div>
@@ -370,44 +430,14 @@
         <button onclick="toggleCategoryPopup(true)" id="btn-open-category-popup" class="px-3.5 py-2 rounded-xl font-black text-xs text-white bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 shadow-md shadow-indigo-600/30 flex items-center gap-2 cursor-pointer transition-all shrink-0 group">
           <span class="material-symbols-outlined text-sm notranslate group-hover:rotate-12 transition-transform" translate="no">category</span>
           <span>Browse Categories</span>
-          <span id="category-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/20 border border-white/30 notranslate" translate="no">6</span>
+          <span id="category-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/20 border border-white/30 notranslate" translate="no">0</span>
           <span class="material-symbols-outlined text-xs notranslate group-hover:translate-y-0.5 transition-transform" translate="no">arrow_drop_down</span>
         </button>
 
         <!-- Dynamic Category Filter Pills (Auto-populated from DB & store registration) -->
         <div id="dynamic-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-1 text-xs">
           <button onclick="filterStores('all')" id="pill-cat-all" class="store-filter-btn active px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span>All (12)</span>
-          </button>
-          <button onclick="filterStores('heritage')" id="pill-cat-heritage" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">🏺</span>
-            <span>Heritage Crafts</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">3</span>
-          </button>
-          <button onclick="filterStores('footwear')" id="pill-cat-footwear" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">⚡</span>
-            <span>Streetwear</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">1</span>
-          </button>
-          <button onclick="filterStores('tech')" id="pill-cat-tech" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">🎧</span>
-            <span>Spatial Tech</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">1</span>
-          </button>
-          <button onclick="filterStores('wellness')" id="pill-cat-wellness" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">🌿</span>
-            <span>Ayurveda</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">3</span>
-          </button>
-          <button onclick="filterStores('gourmet')" id="pill-cat-gourmet" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">☕</span>
-            <span>Artisan Coffee, Spices</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">3</span>
-          </button>
-          <button onclick="filterStores('jewelry')" id="pill-cat-jewelry" class="store-filter-btn px-3.5 py-1.5 rounded-xl font-medium cursor-pointer transition-all shrink-0 flex items-center gap-1.5">
-            <span class="notranslate" translate="no">💎</span>
-            <span>Fine Jewelry</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/10 dark:bg-white/10 notranslate" translate="no">1</span>
+            <span>All (0)</span>
           </button>
         </div>
 
@@ -1030,6 +1060,19 @@
               : `${STORES_CATALOG.length} Active`;
       });
 
+      const tabCounts = {
+        all: STORES_CATALOG.length,
+        trending: STORES_CATALOG.filter(s => !!s.isTrending).length,
+        popular: STORES_CATALOG.filter(s => !!s.isPopular).length,
+        fastest: STORES_CATALOG.filter(s => parseFloat(s.feedback?.avgDeliveryDays || '99') < 1.5).length,
+        top_quality: STORES_CATALOG.filter(s => (s.feedback?.productQuality || 0) >= 4.95).length,
+      };
+      Object.entries(tabCounts).forEach(([tabId, count]) => {
+        const tabEl = document.getElementById(`tab-${tabId}`);
+        const cEl = tabEl ? tabEl.querySelector('.tab-count') : null;
+        if (cEl) cEl.textContent = String(count);
+      });
+
       const filtered = STORES_CATALOG.filter(store => {
         // Category check
         const matchesCategory = (currentCategory === 'all' || store.category === currentCategory || store.categorySlug === currentCategory);
@@ -1095,20 +1138,20 @@
           <div id="dir-card-${store.id}" onclick="window.openStoreAnalyticsModal('${store.id}')" class="group rounded-2xl theme-card border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 dark:hover:border-indigo-400 bg-white dark:bg-[#111726] shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden shrink-0 w-full cursor-pointer">
             
             <!-- Store Image & Top Action Header -->
-            <div class="relative h-56 w-full overflow-hidden bg-slate-900 shrink-0">
-              <img src="${store.image}" alt="${store.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="relative h-48 sm:h-56 w-full overflow-hidden bg-slate-900 shrink-0">
+              <img src="${store.image}" alt="${store.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/35"></div>
               
               <!-- TOP BAR ON CARD: LIVE BADGE (LEFT) + VISIT STORE BUTTON (RIGHT, OPENS IN NEW TAB) -->
-              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5 z-10">
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
                 <!-- Registered Store Live Badge -->
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-black/85 backdrop-blur-md border border-emerald-500/50 text-[11px] font-extrabold text-emerald-400 shadow-lg shrink-0">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/85 backdrop-blur-md border border-emerald-500/50 text-[10px] sm:text-[11px] font-extrabold text-emerald-400 shadow-lg shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                   <span class="notranslate uppercase tracking-wider" translate="no">REGISTERED</span>
                 </div>
 
                 <!-- PROMINENT TOP-SIDE VISIT STORE BUTTON (OPENS IN NEW TAB) -->
-                <a href="${window.resolveVisitStoreHref(store)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="visit-store-btn-top inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 shadow-xl shadow-indigo-600/40 border border-indigo-400/50 backdrop-blur-md transition-all cursor-pointer group/btn shrink-0" title="Open ${store.name} in a new tab">
+                <a href="${window.resolveVisitStoreHref(store)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="visit-store-btn-top inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 active:scale-95 shadow-xl shadow-indigo-600/40 border border-indigo-400/50 backdrop-blur-md transition-all cursor-pointer group/btn shrink-0 whitespace-nowrap" title="Open ${store.name} in a new tab">
                   <span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>
                   <span>Visit Store</span>
                   <span class="material-symbols-outlined text-xs notranslate group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" translate="no">open_in_new</span>
@@ -1325,8 +1368,8 @@
         edgeSpeed: s.edgeSpeed || '320ms',
         badges: Array.isArray(s.badges) && s.badges.length ? s.badges : ['Registered', 'Verified'],
         color: s.color || '#6366F1',
-        isTrending: s.isTrending ? true : undefined,
-        isPopular: s.isPopular ? true : undefined,
+        isTrending: Boolean(s.isTrending),
+        isPopular: Boolean(s.isPopular),
         feedback: s.feedback || {
           productQuality: 0, deliveryTime: 0, valueForMoney: 0, customerSupport: 0,
           afterSalesService: 0, overallScore: 0, totalReviews: 0, positiveFeedbackPercent: 0,
@@ -1339,31 +1382,16 @@
     // Auto-Fetch & Dynamic Synchronizer (Categories, Stores, Feedback)
     async function fetchCategoriesAndStores() {
       try {
-        // 1. Fetch Dynamic Categories & Trending Tabs
-        const catRes = await fetch('/api/stores/categories', { cache: 'no-store' });
-        if (catRes.ok) {
-          const catData = await catRes.json();
-          if (catData.categories && Array.isArray(catData.categories)) {
-            DYNAMIC_CATEGORIES = catData.categories;
-            renderCategoryPills();
-          }
-          if (catData.trendingTabs && Array.isArray(catData.trendingTabs)) {
-            catData.trendingTabs.forEach(t => {
-              const el = document.getElementById(`tab-${t.id}`);
-              if (el) {
-                const countEl = el.querySelector('.tab-count');
-                if (countEl) countEl.textContent = t.count;
-              }
-            });
-          }
-        }
+        const [catSettled, storeSettled, fbSettled] = await Promise.allSettled([
+          fetch('/api/stores/categories', { cache: 'no-store' }),
+          fetch('/api/stores/registered', { cache: 'no-store' }),
+          fetch('/api/stores/feedback', { cache: 'no-store' }),
+        ]);
 
-        // 2. Fetch Full Registered Stores Catalog
-        const storeRes = await fetch('/api/stores/registered', { cache: 'no-store' });
-        if (storeRes.ok) {
-          const storeData = await storeRes.json();
+        // 1. Apply Full Registered Stores Catalog FIRST so category pills can synthesize if needed
+        if (storeSettled.status === 'fulfilled' && storeSettled.value.ok) {
+          const storeData = await storeSettled.value.json();
           if (storeData.stores && Array.isArray(storeData.stores)) {
-            // Merge into local catalog: update known, add newly registered
             const serverKeys = new Set();
             storeData.stores.forEach(s => {
               const key = serverStoreKey(s);
@@ -1371,14 +1399,16 @@
               const local = STORES_CATALOG.find(l => (s.slug && l.slug === s.slug) || l.id === s.id);
               if (local) {
                 if (s.name) local.name = s.name;
+                if (s.image) local.image = s.image;
+                if (s.themeId) local.themeName = s.themeId;
                 if (typeof s.isPublished === 'boolean') local.isPublished = s.isPublished;
                 if (s.publishedUrl) local.publishedUrl = s.publishedUrl;
                 if (s.storefrontUrl) local.storefrontUrl = s.storefrontUrl;
                 local.category = s.categorySlug || s.category || local.category;
                 local.categorySlug = s.categorySlug || local.categorySlug;
                 local.categoryDisplayName = s.categoryDisplayName || local.categoryDisplayName;
-                if (s.isTrending) local.isTrending = true;
-                if (s.isPopular) local.isPopular = true;
+                if (typeof s.isTrending === 'boolean') local.isTrending = s.isTrending;
+                if (typeof s.isPopular === 'boolean') local.isPopular = s.isPopular;
                 if (s.feedback) local.feedback = { ...local.feedback, ...s.feedback };
               } else {
                 STORES_CATALOG.push(normalizeServerStore(s));
@@ -1393,20 +1423,49 @@
                 SERVER_ADDED_STORE_KEYS.delete(key);
               }
             }
-            // Assign trending/popular flags to registry entries without stored flags
             STORES_CATALOG.forEach((s, idx) => {
-              if (s.isTrending === undefined) s.isTrending = [1, 2, 4, 6, 10, 11].includes(idx);
-              if (s.isPopular === undefined) s.isPopular = [0, 1, 3, 4, 7, 9, 11].includes(idx);
+              if (s.isTrending === undefined) s.isTrending = [1, 2, 4, 6, 10, 11].includes(idx) || idx % 2 === 1;
+              if (s.isPopular === undefined) s.isPopular = [0, 1, 3, 4, 7, 9, 11].includes(idx) || idx % 3 === 0;
             });
-            renderCategoryPills();
-            renderStoresDirectory();
           }
         }
 
+        // 2. Fetch Dynamic Categories & Trending Tabs (or synthesize directly from STORES_CATALOG)
+        let appliedCats = false;
+        if (catSettled.status === 'fulfilled' && catSettled.value.ok) {
+          const catData = await catSettled.value.json();
+          if (catData.categories && Array.isArray(catData.categories) && catData.categories.length > 0) {
+            DYNAMIC_CATEGORIES = catData.categories;
+            appliedCats = true;
+          }
+          if (catData.trendingTabs && Array.isArray(catData.trendingTabs)) {
+            catData.trendingTabs.forEach(t => {
+              const el = document.getElementById(`tab-${t.id}`);
+              if (el) {
+                const countEl = el.querySelector('.tab-count');
+                if (countEl) countEl.textContent = t.count;
+              }
+            });
+          }
+        }
+        if (!appliedCats && STORES_CATALOG.length > 0) {
+          const byCat = new Map();
+          STORES_CATALOG.forEach(s => {
+            const slug = s.categorySlug || s.category || 'heritage';
+            const existing = byCat.get(slug);
+            if (existing) existing.storeCount += 1;
+            else byCat.set(slug, { slug, name: s.categoryDisplayName || slug, icon: '🛍️', storeCount: 1 });
+          });
+          DYNAMIC_CATEGORIES = Array.from(byCat.values());
+        } else if (!appliedCats) {
+          DYNAMIC_CATEGORIES = [];
+        }
+        renderCategoryPills();
+        renderStoresDirectory();
+
         // 3. Update Real-time Feedback scores
-        const fbRes = await fetch('/api/stores/feedback', { cache: 'no-store' });
-        if (fbRes.ok) {
-          const fbMap = await fbRes.json();
+        if (fbSettled.status === 'fulfilled' && fbSettled.value.ok) {
+          const fbMap = await fbSettled.value.json();
           if (fbMap && typeof fbMap === 'object') {
             STORES_CATALOG.forEach(store => {
               if (fbMap[store.id]) {
