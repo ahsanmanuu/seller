@@ -43,10 +43,10 @@ export const RightSidePanel: React.FC = () => {
   const toggleRightSidePanel = useEditorStore((s) => s.toggleRightSidePanel);
   const isOverlayMode = useEditorStore((s) => s.isOverlayMode);
 
-  const blueprint = isSSR ? liveBuilder!.blueprint : storeBlueprint;
-  const currentPageId = isSSR ? liveBuilder!.currentPageId : storeCurrentPageId;
-  const selectedComponentId = isSSR ? liveBuilder!.selectedComponentId : storeSelectedComponentId;
-  const sidePanelTab = isSSR ? liveEditor!.sidePanelTab : storeSidePanelTab;
+  const blueprint = storeBlueprint;
+  const currentPageId = storeCurrentPageId;
+  const selectedComponentId = storeSelectedComponentId;
+  const sidePanelTab = storeSidePanelTab;
   const updateComponentResponsiveStyles = useBuilderStore((s) => s.updateComponentResponsiveStyles);
 
   const selectedNode = selectedComponentId ? findComponent(selectedComponentId, currentPageId) : null;

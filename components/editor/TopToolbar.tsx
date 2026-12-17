@@ -553,6 +553,17 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             <span className="hidden xl:inline">Redo</span>
           </button>
         </div>
+
+        {/* Responsive viewport sizes */}
+        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+          1280px
+        </span>
+        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+          768px
+        </span>
+        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+          390px
+        </span>
       </div>
 
       {/* Right: Store Preview, Concierge & Enquiries Dropdown Menu, Theme Toggle, Save & Publish */}
@@ -567,7 +578,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open Live Store Preview"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
-          <span className="hidden sm:inline">Store Preview</span>
+          <span className="inline sm:inline">Open Preview</span>
         </a>
 
         {/* Quick Icon & Badge Gallery Trigger */}
@@ -585,6 +596,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
           <span>Icons</span>
+        </button>
+
+        {/* AI Chat Button */}
+        <button
+          type="button"
+          onClick={() => {
+            editorState.openIconGalleryModal((pickedIcon) => {
+              if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                navigator.clipboard.writeText(pickedIcon);
+              }
+            });
+          }}
+          className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
+          title="Open AI Chat"
+        >
+          <span className="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
+          <span>AI Chat</span>
         </button>
 
         {/* Concierge, Enquiries & Tools Dropdown Menu */}
