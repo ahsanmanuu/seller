@@ -15,10 +15,6 @@ import { ThemeSettingsTab } from './tabs/ThemeSettingsTab';
 import { AnatomyDefaultsTab } from './tabs/AnatomyDefaultsTab';
 
 export const RightSidePanel: React.FC = () => {
-  const isSSR = typeof window === 'undefined';
-  const liveBuilder = isSSR ? useBuilderStore.getState() : null;
-  const liveEditor = isSSR ? useEditorStore.getState() : null;
-
   const storeBlueprint = useBuilderStore((s) => s.blueprint);
   const storeCurrentPageId = useBuilderStore((s) => s.currentPageId);
   const storeSelectedComponentId = useBuilderStore((s) => s.selectedComponentId);
@@ -37,7 +33,7 @@ export const RightSidePanel: React.FC = () => {
   const moveComponentUp = useBuilderStore((s) => s.moveComponentUp);
   const moveComponentDown = useBuilderStore((s) => s.moveComponentDown);
 
-  const storeSidePanelTab = useEditorStore((s) => s.sidePanelTab);
+  const storeSidePanelTab = useEditorStore.getState().sidePanelTab;
   const setSidePanelTab = useEditorStore((s) => s.setSidePanelTab);
   const isRightSidePanelCollapsed = useEditorStore((s) => s.isRightSidePanelCollapsed);
   const toggleRightSidePanel = useEditorStore((s) => s.toggleRightSidePanel);
@@ -255,12 +251,12 @@ export const RightSidePanel: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-4">
           {sidePanelTab === 'theme' ? (
             <ThemeSettingsTab
-              theme={blueprint.theme}
+              theme={blueprint?.theme || { preset: 'royal-ivory-light', mode: 'light', colors: {}, typography: {}, layout: {} }}
               onUpdateTheme={updateTheme}
             />
           ) : sidePanelTab === 'anatomy' ? (
             <AnatomyDefaultsTab
-              theme={blueprint.theme}
+              theme={blueprint?.theme || { preset: 'royal-ivory-light', mode: 'light', colors: {}, typography: {}, layout: {} }}
               onUpdateTheme={updateTheme}
             />
           ) : currentPage ? (
