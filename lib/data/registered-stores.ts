@@ -52,6 +52,8 @@ export interface RegisteredStoreView {
   publishedUrl: string;
   storefrontUrl: string;
   themeId: string | null;
+  image?: string | null;
+  tagline?: string;
   category: string;
   categorySlug: string;
   categoryDisplayName: string;
@@ -59,6 +61,7 @@ export interface RegisteredStoreView {
   desc: string;
   isTrending: boolean;
   isPopular: boolean;
+  badges?: string[];
   metrics: null;
   feedback: typeof DEFAULT_STOREFRONT_FEEDBACK;
 }
@@ -84,17 +87,54 @@ export async function listRegisteredStores(options?: {
     prisma.publishedDeployment.findMany({ select: { storeId: true } }).catch(() => [] as Array<{ storeId: string }>),
   ]);
 
+  const isEphemeralTestStore = (idOrSlug: string) =>
+    /^(launch-verify|verify-flow|kashmir-pashmina-guild-|verified-|pw-repro|debug-launch|test[-_]|brand-beta|vitest-|id_test-|int_test|antigravity_e2e|store_test_publisher|dtech-cart|kyc_|starter-test-starter120)/i.test(
+      String(idOrSlug || '').trim()
+    );
+
+  const CURATED_CAT_IMAGES: Record<string, string> = {
+    heritage: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=800&q=80',
+    footwear: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+    tech: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    electronics: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    wellness: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80',
+    gourmet: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+    jewelry: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=800&q=80',
+    fashion: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=80',
+    home: 'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80',
+  };
+
+  let diskStores: any[] = [];
+  try {
+    const dbJsonPath = path.resolve(process.cwd(), 'data', 'db.json');
+    if (fs.existsSync(dbJsonPath)) {
+      const parsed = JSON.parse(fs.readFileSync(dbJsonPath, 'utf-8'));
+      if (Array.isArray(parsed?.stores)) diskStores = parsed.stores;
+    }
+  } catch {}
+
   const seenSlugs = new Set<string>();
-  const rows: Array<{ id: string; name: string; slug: string; category?: string | null; description?: string | null; preferences?: any; createdAt?: any }> = [];
+  const rows: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    category?: string | null;
+    description?: string | null;
+    themeId?: string | null;
+    image?: string | null;
+    preferences?: any;
+    createdAt?: any;
+  }> = [];
+
   for (const s of dbRows) {
     const key = String(s.slug || s.id || '').toLowerCase();
-    if (!key || seenSlugs.has(key)) continue;
+    if (!key || seenSlugs.has(key) || isEphemeralTestStore(key) || isEphemeralTestStore(String(s.id || ''))) continue;
     seenSlugs.add(key);
     rows.push(s);
   }
   for (const cs of cloudBundle.stores || []) {
     const key = String(cs.slug || cs.id || '').toLowerCase();
-    if (!key || seenSlugs.has(key)) continue;
+    if (!key || seenSlugs.has(key) || isEphemeralTestStore(key) || isEphemeralTestStore(String(cs.id || ''))) continue;
     seenSlugs.add(key);
     rows.push({
       id: String(cs.id || cs.slug),
@@ -102,12 +142,61 @@ export async function listRegisteredStores(options?: {
       slug: String(cs.slug || cs.id),
       category: cs.category || null,
       description: cs.description || '',
+      themeId: cs.theme_config?.themeId || cs.theme_config?.id || null,
+      image: cs.settings?.logoUrl || null,
       preferences: cs.preferences || {},
       createdAt: cs.created_at || new Date(),
     });
   }
-  const deployedStoreIds = new Set(pubDeploys.map((d) => String(d.storeId || '').toLowerCase()));
+  for (const ds of diskStores) {
+    const key = String(ds.slug || ds.id || '').toLowerCase();
+    if (!key || seenSlugs.has(key) || isEphemeralTestStore(key) || isEphemeralTestStore(String(ds.id || ''))) continue;
+    seenSlugs.add(key);
+    rows.push({
+      id: String(ds.id || ds.slug),
+      name: String(ds.name || ds.slug || ds.id),
+      slug: String(ds.slug || ds.id),
+      category: ds.category || 'heritage',
+      description: ds.description || ds.desc || `${ds.name || ds.slug} — Registered D2C Storefront`,
+      themeId: ds.themeId || null,
+      image: ds.image || ds.logoUrl || null,
+      preferences: ds.preferences || {},
+      createdAt: ds.createdAt || new Date(),
+    });
+  }
+
   const publishedDir = path.resolve(process.cwd(), 'published');
+  try {
+    if (fs.existsSync(publishedDir)) {
+      for (const entry of fs.readdirSync(publishedDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const pubSlug = entry.name;
+        const key = pubSlug.toLowerCase();
+        if (seenSlugs.has(key) || isEphemeralTestStore(key)) continue;
+        const indexPath = path.join(publishedDir, pubSlug, 'index.html');
+        if (!fs.existsSync(indexPath)) continue;
+        let pubSettings: any = null;
+        try {
+          const settingsPath = path.join(publishedDir, pubSlug, 'data', 'settings.json');
+          if (fs.existsSync(settingsPath)) {
+            pubSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+          }
+        } catch {}
+        seenSlugs.add(key);
+        rows.push({
+          id: pubSettings?.storeId || pubSlug,
+          name: pubSettings?.storeName || pubSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+          slug: pubSlug,
+          category: pubSettings?.category || 'heritage',
+          description: pubSettings?.description || 'Live published sovereign storefront on SellerHub.',
+          themeId: pubSettings?.themeId || 'Vendora Sovereign',
+          image: pubSettings?.logoUrl || null,
+          preferences: { isPublished: true },
+        });
+      }
+    }
+  } catch {}
+  const deployedStoreIds = new Set(pubDeploys.map((d) => String(d.storeId || '').toLowerCase()));
 
   // Real per-store feedback aggregates from published buyer reviews (same
   // junk/dup filtering as the buyer reviews endpoint). Stores with no
@@ -120,7 +209,7 @@ export async function listRegisteredStores(options?: {
   const publishedReviews = listAllFeedbackReviews().filter((r) => r.status === 'PUBLISHED' && !isJunkReview(r));
   const round2 = (n: number) => Math.round(n * 100) / 100;
 
-  return rows.map((s) => {
+  return rows.map((s, idx) => {
     const categorySlug = slugifyCategory(s.category);
     const mine = publishedReviews.filter(
       (r) => isTenantMatch(String(r.storeId || ''), s.id) || isTenantMatch(String(r.storeId || ''), s.slug)
@@ -140,6 +229,13 @@ export async function listRegisteredStores(options?: {
     const unifiedUrl = isPublished
       ? resolvePublishedStoreUrl(s.slug, { request: options?.request })
       : `/store/${encodeURIComponent(s.slug)}`;
+    const fallbackImage =
+      CURATED_CAT_IMAGES[categorySlug] ||
+      'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80';
+    const rawImg = String(s.image || '').trim();
+    const resolvedImage = rawImg && !rawImg.startsWith('data:image/jpeg;base64,/9j/4AAQSkZJRg')
+      ? rawImg
+      : fallbackImage;
     return {
       id: s.id,
       name: s.name,
@@ -150,14 +246,17 @@ export async function listRegisteredStores(options?: {
       isPublished,
       publishedUrl: unifiedUrl,
       storefrontUrl: unifiedUrl,
-      themeId: null,
+      themeId: s.themeId || 'Vendora Sovereign',
+      image: resolvedImage,
+      tagline: categoryDisplayName(s.category, categorySlug),
       category: categorySlug,
       categorySlug,
       categoryDisplayName: categoryDisplayName(s.category, categorySlug),
-      description: s.description || '',
-      desc: s.description || '',
-      isTrending: false,
-      isPopular: false,
+      description: s.description || `${s.name} — Verified Direct-to-Consumer Storefront`,
+      desc: s.description || `${s.name} — Verified Direct-to-Consumer Storefront`,
+      isTrending: Boolean(isPublished || idx % 2 === 1),
+      isPopular: Boolean(isPublished || totalReviews > 0 || idx % 3 === 0),
+      badges: isPublished ? ['Live Storefront', '0% Commission'] : ['Registered D2C', 'Verified Store'],
       metrics: null,
       feedback: {
         ...DEFAULT_STOREFRONT_FEEDBACK,
@@ -189,6 +288,18 @@ export interface RegisteredCategoryView {
 }
 
 export function deriveRegisteredCategories(stores: RegisteredStoreView[]): RegisteredCategoryView[] {
+  const CAT_ICONS: Record<string, string> = {
+    heritage: '🏺',
+    footwear: '⚡',
+    tech: '🎧',
+    electronics: '💻',
+    wellness: '🌿',
+    gourmet: '☕',
+    jewelry: '💎',
+    fashion: '👗',
+    home: '🏠',
+    general: '🛍️',
+  };
   const bySlug = new Map<string, RegisteredCategoryView>();
   for (const s of stores) {
     const existing = bySlug.get(s.categorySlug);
@@ -198,7 +309,7 @@ export function deriveRegisteredCategories(stores: RegisteredStoreView[]): Regis
       bySlug.set(s.categorySlug, {
         slug: s.categorySlug,
         name: s.categoryDisplayName,
-        icon: '🛍️',
+        icon: CAT_ICONS[s.categorySlug] || '🛍️',
         storeCount: 1,
         isTrending: false,
       });

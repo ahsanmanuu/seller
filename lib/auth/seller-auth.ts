@@ -704,6 +704,28 @@ export async function registerSellerAndStore(body: Record<string, any>) {
     console.warn('[registerSellerAndStore] Prisma Store warning:', err?.message);
   }
 
+  const starterStartedAt = new Date();
+  const starterExpiresAt = new Date(starterStartedAt.getTime() + 120 * 24 * 60 * 60 * 1000);
+  const defaultStarterMembership = {
+    planType: 'starter',
+    planLabel: 'Starter Plan (120 Days Free)',
+    billingCycle: 'MONTHLY',
+    durationMonths: 4,
+    startedAt: starterStartedAt.toISOString(),
+    expiresAt: starterExpiresAt.toISOString(),
+    daysRemaining: 120,
+    autoRenew: true,
+    commissionRate: 0,
+    status: 'ACTIVE',
+  };
+
+  try {
+    const { activateStarterPlanOnRegistration } = await import('../data/kyc-service');
+    await activateStarterPlanOnRegistration(storeId, userStoreName, userEmail, rawMobile);
+  } catch (kycErr: any) {
+    console.warn('[registerSellerAndStore] Starter plan activation warning:', kycErr?.message);
+  }
+
   // 2. Prisma StoreSettings (with isolated _sellerAuth + _merchantProfile)
   const socialPayload: Record<string, any> = {
     _sellerAuth: {
@@ -725,6 +747,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
       gstin,
       msmeUdyam,
     },
+    membership: defaultStarterMembership,
   };
 
   try {
@@ -807,7 +830,9 @@ export async function registerSellerAndStore(body: Record<string, any>) {
       gstMode,
       gstin,
       msmeUdyam,
+      membership: defaultStarterMembership,
     },
+    membership: defaultStarterMembership,
     createdAt: new Date().toISOString(),
   };
 
@@ -828,6 +853,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           gstMode,
           gstin,
           msmeUdyam,
+          membership: defaultStarterMembership,
         };
         const mergedSettings = {
           storeName: userStoreName,
@@ -838,6 +864,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           socialLinks: socialPayload,
           paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
           _sellerAuth: { email: userEmail, passwordHash: hash, salt },
+          membership: defaultStarterMembership,
           updatedAt: nowIso,
         };
 
@@ -991,7 +1018,9 @@ export async function registerSellerAndStore(body: Record<string, any>) {
       onboarding_status: 'IN_PROGRESS',
       onboarding_step: 1,
       role: 'SELLER',
+      membership: defaultStarterMembership,
     },
+    membership: defaultStarterMembership,
     store: storeObj,
   };
 }

@@ -128,13 +128,13 @@ const DOC_LABELS: Record<KycDocType, string> = {
 };
 
 const PLAN_LABELS: Record<MembershipInfo['planType'], string> = {
-  starter: 'Starter Commerce',
+  starter: 'Starter Plan (120 Days Free)',
   growth: 'Growth D2C',
   bharat_pro: 'Bharat Pro',
-  sovereign_enterprise: 'Vendora Enterprise',
-  SOVEREIGN_FREE_0_COMM: 'Vendora 0% Commission Plan',
-  PRO_MERCHANT: 'Pro D2C Growth Plan',
-  ENTERPRISE_SWARM: 'Enterprise Autonomous Swarm',
+  sovereign_enterprise: 'Enterprise Scale',
+  SOVEREIGN_FREE_0_COMM: 'Starter Plan (120 Days Free)',
+  PRO_MERCHANT: 'Pro Merchant',
+  ENTERPRISE_SWARM: 'Enterprise Scale',
 };
 
 export interface MembershipPlanRule {
@@ -154,16 +154,16 @@ export interface MembershipPlanRule {
 export const MEMBERSHIP_PLAN_RULES: Record<MembershipInfo['planType'], MembershipPlanRule> = {
   starter: {
     planType: 'starter',
-    label: 'Starter Commerce',
-    badge: 'Starter Tier',
+    label: 'Starter Plan (120 Days Free)',
+    badge: '120-Day Starter',
     allowedCycles: ['MONTHLY', 'ANNUAL'],
-    allowedDurations: [1, 3, 6, 12],
+    allowedDurations: [4, 12],
     maxDurationMonths: 12,
-    priceInr: 999,
-    platformFeePercent: 3.5,
+    priceInr: 0,
+    platformFeePercent: 0,
     aiAgentsCount: 2,
     skuLimit: '50 SKU Catalog Limit',
-    features: ['2 AI Autonomous Agents', '3.5% Gateway Platform Fee', '50 SKU Catalog Limit', 'Up to 12 Months Validity'],
+    features: ['120 Days Free Auto-Activated', '0% SellerHub Platform Fee', '2 AI Autonomous Agents', '50 SKU Catalog Limit'],
   },
   growth: {
     planType: 'growth',
@@ -172,11 +172,11 @@ export const MEMBERSHIP_PLAN_RULES: Record<MembershipInfo['planType'], Membershi
     allowedCycles: ['MONTHLY', 'ANNUAL'],
     allowedDurations: [1, 3, 6, 12, 24],
     maxDurationMonths: 24,
-    priceInr: 2499,
-    platformFeePercent: 2.5,
+    priceInr: 750,
+    platformFeePercent: 0,
     aiAgentsCount: 4,
     skuLimit: '200 SKU Catalog Limit',
-    features: ['4 AI Autonomous Agents', '2.5% Gateway Platform Fee', '200 SKU Catalog Limit', 'Up to 24 Months Validity'],
+    features: ['4 AI Autonomous Agents', '0% SellerHub Platform Fee', '200 SKU Catalog Limit', 'Up to 24 Months Validity'],
   },
   bharat_pro: {
     planType: 'bharat_pro',
@@ -185,63 +185,63 @@ export const MEMBERSHIP_PLAN_RULES: Record<MembershipInfo['planType'], Membershi
     allowedCycles: ['ANNUAL', 'MONTHLY'],
     allowedDurations: [3, 6, 12, 24, 36],
     maxDurationMonths: 36,
-    priceInr: 9999,
+    priceInr: 750,
     platformFeePercent: 1.5,
     aiAgentsCount: 8,
     skuLimit: '1,000 SKU Catalog Limit',
-    features: ['8 AI Autonomous Agents (+Logistics)', '1.5% Gateway Platform Fee', '1,000 SKU Catalog Limit', 'ONDC Protocol Ready (Max 36 Mo)'],
+    features: ['8 AI Autonomous Agents (+Logistics)', '1.5% Gateway Platform Fee', '1,000 SKU Catalog Limit', 'ONDC Protocol Ready (₹750/mo)'],
   },
   sovereign_enterprise: {
     planType: 'sovereign_enterprise',
-    label: 'Vendora Enterprise',
-    badge: 'Tier 1 Vendora',
-    allowedCycles: ['ANNUAL', 'LIFETIME'],
-    allowedDurations: [12, 24, 36, 120],
+    label: 'Enterprise Scale',
+    badge: 'Enterprise Scale',
+    allowedCycles: ['ANNUAL', 'MONTHLY', 'LIFETIME'],
+    allowedDurations: [1, 12, 24, 36, 120],
     maxDurationMonths: 120,
-    priceInr: 29999,
+    priceInr: 5500,
     platformFeePercent: 0.0,
     aiAgentsCount: 12,
     skuLimit: 'Unlimited Catalogs & SKUs',
-    features: ['12/12 Full Autonomous Swarms', '0.0% Zero Platform Brokerage', 'Unlimited Catalogs & SKUs', 'Dedicated 24/7 Account Concierge (Up to 120 Mo)'],
+    features: ['Multi-Store Cluster (up to 10 stores)', '0.0% Zero Platform Brokerage', 'Dedicated Edge Server SLA', '₹5,500 / month Plan'],
   },
   SOVEREIGN_FREE_0_COMM: {
     planType: 'SOVEREIGN_FREE_0_COMM',
-    label: 'Sovereign 0% Commission',
-    badge: 'Starter Free',
+    label: 'Starter Plan (120 Days Free)',
+    badge: '120-Day Starter',
     allowedCycles: ['MONTHLY', 'ANNUAL'],
-    allowedDurations: [1, 3, 6, 12],
+    allowedDurations: [4, 12],
     maxDurationMonths: 12,
     priceInr: 0,
     platformFeePercent: 0,
-    aiAgentsCount: 4,
-    skuLimit: '100 SKUs',
-    features: ['0% Platform Commission', 'Up to 12 Months Validity', 'Direct UPI & Standard Storefront'],
+    aiAgentsCount: 2,
+    skuLimit: '50 SKUs',
+    features: ['120 Days Free Auto-Activated', '0% Platform Commission', 'Direct UPI & Standard Storefront'],
   },
   PRO_MERCHANT: {
     planType: 'PRO_MERCHANT',
-    label: 'Pro D2C Growth',
-    badge: 'Bharat Pro',
+    label: 'Pro Merchant',
+    badge: 'Most Popular',
     allowedCycles: ['MONTHLY', 'ANNUAL'],
     allowedDurations: [1, 3, 6, 12, 24],
     maxDurationMonths: 24,
-    priceInr: 2499,
-    platformFeePercent: 1.5,
-    aiAgentsCount: 8,
-    skuLimit: '1,000 SKUs',
-    features: ['Pro Offers, SEO & Analytics', 'Up to 24 Months Validity', 'Priority Logistics & Custom Domain'],
-  },
-  ENTERPRISE_SWARM: {
-    planType: 'ENTERPRISE_SWARM',
-    label: 'Enterprise Autonomous Swarm',
-    badge: 'Tier 1 Vendora',
-    allowedCycles: ['ANNUAL', 'LIFETIME'],
-    allowedDurations: [12, 24, 36, 120],
-    maxDurationMonths: 120,
-    priceInr: 29999,
+    priceInr: 750,
     platformFeePercent: 0,
     aiAgentsCount: 12,
     skuLimit: 'Unlimited SKUs',
-    features: ['12+ Autonomous AI Swarm Agents', 'Up to 120 Months / Lifetime', 'Multi-Warehouse & Dedicated Support'],
+    features: ['Pro Offers, SEO & Analytics', 'All 12 AI Agents & Custom Domain', '₹750 / month Plan'],
+  },
+  ENTERPRISE_SWARM: {
+    planType: 'ENTERPRISE_SWARM',
+    label: 'Enterprise Scale',
+    badge: 'Enterprise Scale',
+    allowedCycles: ['ANNUAL', 'MONTHLY', 'LIFETIME'],
+    allowedDurations: [1, 12, 24, 36, 120],
+    maxDurationMonths: 120,
+    priceInr: 5500,
+    platformFeePercent: 0,
+    aiAgentsCount: 12,
+    skuLimit: 'Unlimited SKUs',
+    features: ['12+ Autonomous AI Swarm Agents', 'Multi-Warehouse & Dedicated SLA', '₹5,500 / month Plan'],
   },
 };
 
@@ -387,7 +387,8 @@ export function computeKycReadiness(record: StoreKycRecord): number {
 
 function buildDefaultRecord(storeId: string, storeName: string, ownerEmail = ''): StoreKycRecord {
   const now = new Date();
-  const exp = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+  const starterDays = 120;
+  const exp = new Date(now.getTime() + starterDays * 24 * 60 * 60 * 1000);
 
   const record: StoreKycRecord = {
     storeId,
@@ -434,13 +435,13 @@ function buildDefaultRecord(storeId: string, storeName: string, ownerEmail = '')
       },
     ],
     membership: {
-      planType: 'SOVEREIGN_FREE_0_COMM',
-      planLabel: PLAN_LABELS.SOVEREIGN_FREE_0_COMM,
-      billingCycle: 'ANNUAL',
-      durationMonths: 12,
+      planType: 'starter',
+      planLabel: 'Starter Plan (120 Days Free)',
+      billingCycle: 'MONTHLY',
+      durationMonths: 4,
       startedAt: now.toISOString(),
       expiresAt: exp.toISOString(),
-      daysRemaining: 365,
+      daysRemaining: starterDays,
       autoRenew: true,
       commissionRate: 0,
       status: 'ACTIVE',
@@ -450,6 +451,45 @@ function buildDefaultRecord(storeId: string, storeName: string, ownerEmail = '')
 
   record.readinessScore = computeKycReadiness(record);
   return record;
+}
+
+export async function activateStarterPlanOnRegistration(
+  rawStoreId: string,
+  storeName: string,
+  ownerEmail: string,
+  phone = ''
+): Promise<StoreKycRecord> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const now = new Date();
+  const starterDays = 120;
+  const exp = new Date(now.getTime() + starterDays * 24 * 60 * 60 * 1000);
+  const record = await getStoreKyc(storeId);
+  if (storeName) record.storeName = storeName;
+  if (ownerEmail) record.owner.email = ownerEmail;
+  if (phone) record.owner.phone = phone;
+  record.membership = {
+    planType: 'starter',
+    planLabel: 'Starter Plan (120 Days Free)',
+    billingCycle: 'MONTHLY',
+    durationMonths: 4,
+    startedAt: now.toISOString(),
+    expiresAt: exp.toISOString(),
+    daysRemaining: starterDays,
+    autoRenew: true,
+    commissionRate: 0,
+    status: 'ACTIVE',
+  };
+  const persisted = persistRecord(record);
+  try {
+    pushStoreAlertNotification(persisted.storeId, {
+      source: 'SYSTEM',
+      severity: 'SUCCESS',
+      title: 'Starter Plan Activated (120 Days)',
+      message: `Your default Starter Plan is auto-activated for ${starterDays} days (valid until ${exp.toISOString().slice(0, 10)}).`,
+      actionUrl: '/seller/kyc',
+    });
+  } catch {}
+  return persisted;
 }
 
 export async function getStoreKyc(rawStoreId: string): Promise<StoreKycRecord> {

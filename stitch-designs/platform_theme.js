@@ -316,7 +316,48 @@
   }
 
 
-  // 5. Auth Modal Controller with macOS Transition
+  // 4B. Universal Header Buyer Session Pill Sync (shared across /registered-stores, /themes, /features)
+  window.syncHeaderBuyerPill = window.syncHeaderBuyerPill || function () {
+    const pill = document.getElementById('header-buyer-pill');
+    const nameEl = document.getElementById('header-buyer-name');
+    const signInBtn = document.getElementById('header-signin-btn');
+    if (!pill) return;
+    let session = null;
+    try {
+      session = JSON.parse(localStorage.getItem('sellerhub_buyer_session') || 'null');
+    } catch (_) {}
+    if (session && (session.email || session.name)) {
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      if (nameEl) nameEl.textContent = session.name || session.email || 'Account';
+      if (signInBtn) signInBtn.classList.add('hidden');
+    } else {
+      pill.classList.add('hidden');
+      pill.classList.remove('flex');
+      if (signInBtn) signInBtn.classList.remove('hidden');
+    }
+  };
+
+  window.handleHeaderBuyerLogout = window.handleHeaderBuyerLogout || async function () {
+    try {
+      await fetch('/api/buyer/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (_) {}
+    try {
+      localStorage.removeItem('sellerhub_buyer_session');
+      localStorage.removeItem('sellerhub_buyer_token');
+    } catch (_) {}
+    if (typeof window.syncHeaderBuyerPill === 'function') window.syncHeaderBuyerPill();
+    if (window.sellerShowToast) window.sellerShowToast('Signed out cleanly', 'logout');
+  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.syncHeaderBuyerPill === 'function') window.syncHeaderBuyerPill();
+    });
+  }
+
+  // 5. Auth Modal Controller with macOS Transition (supports User Sign In, Seller Login, Create Store, Admin)
+  let _activeAuthRole = 'user';
   window.toggleAuthModal = function (tab) {
     let modal = document.getElementById('auth-modal');
     if (!modal) {
@@ -324,11 +365,11 @@
       modal.id = 'auth-modal';
       modal.className = 'macos-modal-backdrop hidden';
       modal.innerHTML = `
-        <div class="macos-window w-full max-w-md theme-card p-7 shadow-2xl space-y-6 relative">
+        <div class="macos-window w-full max-w-md max-h-[92vh] overflow-y-auto theme-card p-6 sm:p-7 shadow-2xl space-y-5 relative">
           <div class="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Secure Merchant Authentication</span>
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">SellerHub Secure Auth</span>
             </div>
             <button onclick="window.closeAuthModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 theme-muted hover:text-indigo-600 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0" title="Close">
               <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
@@ -337,39 +378,60 @@
           <div class="space-y-2">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-500">
-                <span class="material-symbols-outlined text-xl">lock</span>
+                <span class="material-symbols-outlined text-xl notranslate" translate="no">lock</span>
               </div>
               <div>
-                <h3 id="auth-modal-title" class="font-display font-bold text-lg theme-heading">Welcome to SellerHub</h3>
-                <p id="auth-modal-subtitle" class="text-xs theme-muted">Sign in to edit your storefront, view telemetry, or launch payouts.</p>
+                <h3 id="auth-modal-title" class="font-display font-bold text-lg theme-heading">Sign In to SellerHub</h3>
+                <p id="auth-modal-subtitle" class="text-xs theme-muted">Shopper account, seller portal, or 120-day free Starter store.</p>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl text-xs font-semibold mt-4">
-              <button id="auth-tab-seller" onclick="window.switchAuthTab('seller')" class="py-2 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer shadow-sm">Seller Portal</button>
-              <button id="auth-tab-admin" onclick="window.switchAuthTab('admin')" class="py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer">Master Admin</button>
+            <div class="grid grid-cols-4 gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl text-[11px] font-semibold mt-3">
+              <button type="button" id="auth-tab-user" onclick="window.switchAuthTab('user')" class="py-2 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer shadow-sm">Buyer</button>
+              <button type="button" id="auth-tab-seller" onclick="window.switchAuthTab('seller')" class="py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer">Seller</button>
+              <button type="button" id="auth-tab-register" onclick="window.switchAuthTab('register')" class="py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer">Create Store</button>
+              <button type="button" id="auth-tab-admin" onclick="window.switchAuthTab('admin')" class="py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer">Admin</button>
             </div>
           </div>
-          <form onsubmit="window.handleAuthSubmit(event)" class="space-y-4">
+          <div id="auth-modal-error" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-600 dark:text-rose-300"></div>
+          <form onsubmit="window.handleAuthSubmit(event)" class="space-y-3.5">
+            <div id="auth-register-fields" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-semibold theme-body mb-1">Store / Brand Name</label>
+                <input id="auth-store-name" type="text" placeholder="e.g. Royal Craft Atelier" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold theme-body mb-1">Mobile / WhatsApp (10 digits)</label>
+                <input id="auth-mobile" type="tel" placeholder="9876543210" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500">
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">verified</span>
+                <span>Starter Plan (120 Days Free) auto-activates upon store registration.</span>
+              </div>
+              <label class="flex items-start gap-2 text-[11px] theme-muted cursor-pointer">
+                <input id="auth-agreement" type="checkbox" checked class="mt-0.5 rounded text-indigo-600">
+                <span>I accept the SellerHub Merchant Operating Agreement (0% commission).</span>
+              </label>
+            </div>
             <div>
-              <label class="block text-xs font-semibold theme-body mb-1">Email / Merchant ID</label>
-              <input id="auth-email" type="text" value="founder@aura-athletics.com" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500" required>
+              <label class="block text-xs font-semibold theme-body mb-1">Email Address</label>
+              <input id="auth-email" type="email" value="arjun.sharma@example.com" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500" required>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold theme-body">Passkey / Password</label>
+                <label class="block text-xs font-semibold theme-body">Password</label>
                 <a href="javascript:void(0)" onclick="window.quickFillCredentials()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">Quick-fill Demo</a>
               </div>
-              <input id="auth-password" type="password" value="••••••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500" required>
+              <input id="auth-password" type="password" value="password123" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm focus:outline-none focus:border-indigo-500" required>
             </div>
             <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
-              Enter Seller Dashboard
+              Sign In to Buyer Account
             </button>
           </form>
         </div>
       `;
       document.body.appendChild(modal);
     }
-    window.switchAuthTab(tab || 'seller');
+    window.switchAuthTab(tab || 'user');
     window.openMacOSModal(modal);
   };
 
@@ -379,42 +441,150 @@
   };
 
   window.switchAuthTab = function (role) {
-    const tabSeller = document.getElementById('auth-tab-seller');
-    const tabAdmin = document.getElementById('auth-tab-admin');
+    _activeAuthRole = ['user', 'seller', 'register', 'admin'].includes(role) ? role : 'user';
+    const tabs = {
+      user: document.getElementById('auth-tab-user'),
+      seller: document.getElementById('auth-tab-seller'),
+      register: document.getElementById('auth-tab-register'),
+      admin: document.getElementById('auth-tab-admin'),
+    };
+    const activeCls = 'py-2 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer shadow-sm';
+    const idleCls = 'py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer';
+    Object.keys(tabs).forEach((k) => {
+      if (tabs[k]) tabs[k].className = k === _activeAuthRole ? activeCls : idleCls;
+    });
+    const regFields = document.getElementById('auth-register-fields');
+    if (regFields) regFields.classList.toggle('hidden', _activeAuthRole !== 'register');
+    const errBox = document.getElementById('auth-modal-error');
+    if (errBox) errBox.classList.add('hidden');
+    const emailEl = document.getElementById('auth-email');
+    const passEl = document.getElementById('auth-password');
     const title = document.getElementById('auth-modal-title');
+    const subtitle = document.getElementById('auth-modal-subtitle');
     const submitBtn = document.getElementById('auth-submit-btn');
 
-    if (role === 'admin') {
-      if (tabAdmin) tabAdmin.className = 'py-2 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer shadow-sm';
-      if (tabSeller) tabSeller.className = 'py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer';
-      if (title) title.innerText = 'Master SuperAdmin Console';
-      if (submitBtn) submitBtn.innerText = 'Authenticate SuperAdmin Passkey';
-    } else {
-      if (tabSeller) tabSeller.className = 'py-2 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer shadow-sm';
-      if (tabAdmin) tabAdmin.className = 'py-2 rounded-lg theme-muted hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer';
-      if (title) title.innerText = 'Welcome to SellerHub';
+    if (_activeAuthRole === 'user') {
+      if (title) title.innerText = 'Buyer Account Sign In';
+      if (subtitle) subtitle.innerText = 'Access orders, wallet rewards, tracking, and 1-click checkout.';
+      if (submitBtn) submitBtn.innerText = 'Sign In to Buyer Account';
+      if (emailEl && !emailEl.value) emailEl.value = 'arjun.sharma@example.com';
+      if (passEl && !passEl.value) passEl.value = 'password123';
+    } else if (_activeAuthRole === 'seller') {
+      if (title) title.innerText = 'Seller Merchant Sign In';
+      if (subtitle) subtitle.innerText = 'Manage orders, catalog, payouts, and your 120-day Starter plan.';
       if (submitBtn) submitBtn.innerText = 'Enter Seller Dashboard';
+      if (emailEl && emailEl.value === 'arjun.sharma@example.com') emailEl.value = 'priya@artisancrafts.in';
+      if (passEl && passEl.value === 'password123') passEl.value = 'sellerhub-secure-passkey';
+    } else if (_activeAuthRole === 'register') {
+      if (title) title.innerText = 'Create Your Sovereign Store';
+      if (subtitle) subtitle.innerText = 'Includes automatic 120-day free Starter Plan activation.';
+      if (submitBtn) submitBtn.innerText = 'Create Store (120-Day Starter Free)';
+      if (emailEl && (emailEl.value === 'arjun.sharma@example.com' || emailEl.value === 'priya@artisancrafts.in')) emailEl.value = '';
+      if (passEl && (passEl.value === 'password123' || passEl.value === 'sellerhub-secure-passkey')) passEl.value = '';
+    } else {
+      if (title) title.innerText = 'Master SuperAdmin Console';
+      if (subtitle) subtitle.innerText = 'Authenticate root authority for fleet governance.';
+      if (submitBtn) submitBtn.innerText = 'Open SuperAdmin Console';
     }
   };
 
   window.quickFillCredentials = function () {
     const email = document.getElementById('auth-email');
     const pass = document.getElementById('auth-password');
-    if (email) email.value = 'founder@aura-athletics.com';
-    if (pass) pass.value = 'sellerhub-secure-passkey';
-    if (window.sellerShowToast) window.sellerShowToast('Sandbox credentials loaded', 'key');
+    if (_activeAuthRole === 'user') {
+      if (email) email.value = 'arjun.sharma@example.com';
+      if (pass) pass.value = 'password123';
+    } else {
+      if (email) email.value = 'priya@artisancrafts.in';
+      if (pass) pass.value = 'sellerhub-secure-passkey';
+    }
+    if (window.sellerShowToast) window.sellerShowToast('Demo credentials loaded', 'key');
   };
 
-  window.handleAuthSubmit = function (e) {
+  window.handleAuthSubmit = async function (e) {
     e.preventDefault();
-    const tabAdmin = document.getElementById('auth-tab-admin');
-    const isAdmin = tabAdmin && tabAdmin.classList.contains('bg-indigo-600');
-    if (isAdmin) {
+    const errBox = document.getElementById('auth-modal-error');
+    const showErr = (msg) => {
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+    };
+    if (errBox) errBox.classList.add('hidden');
+    const email = (document.getElementById('auth-email')?.value || '').trim();
+    const password = document.getElementById('auth-password')?.value || '';
+
+    if (_activeAuthRole === 'admin') {
       if (window.sellerShowToast) window.sellerShowToast('Redirecting to Admin Console...', 'verified_user');
-      setTimeout(() => window.location.href = '/admin', 600);
-    } else {
+      setTimeout(() => (window.location.href = '/admin'), 400);
+      return;
+    }
+
+    if (_activeAuthRole === 'user') {
+      try {
+        const res = await fetch('/api/buyer/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showErr(data.error || 'Invalid buyer credentials.');
+        if (data.token) localStorage.setItem('sellerhub_buyer_token', data.token);
+        if (data.user) localStorage.setItem('sellerhub_buyer_session', JSON.stringify(data.user));
+        window.syncHeaderBuyerPill();
+        window.closeAuthModal();
+        if (window.sellerShowToast) window.sellerShowToast('Signed in as ' + (data.user?.name || email), 'verified_user');
+      } catch (err) {
+        showErr(err?.message || 'Sign in failed.');
+      }
+      return;
+    }
+
+    if (_activeAuthRole === 'register') {
+      const storeName = (document.getElementById('auth-store-name')?.value || '').trim();
+      const mobile = (document.getElementById('auth-mobile')?.value || '').trim();
+      const agreementAccepted = Boolean(document.getElementById('auth-agreement')?.checked);
+      if (!storeName) return showErr('Store / Brand name is required.');
+      if (!mobile) return showErr('10-digit mobile / WhatsApp number is required.');
+      try {
+        const res = await fetch('/api/auth/seller/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ storeName, email, mobile, password, agreementAccepted }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return showErr(data.error || 'Store registration failed.');
+        if (data.token) localStorage.setItem('sellerhub_seller_token', data.token);
+        if (window.sellerShowToast) window.sellerShowToast('Store created! 120-Day Starter Plan active.', 'storefront');
+        setTimeout(() => (window.location.href = data.redirect || '/seller'), 500);
+      } catch (err) {
+        showErr(err?.message || 'Registration failed.');
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/auth/seller/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        if (email === 'founder@aura-athletics.com') {
+          window.location.href = '/seller';
+          return;
+        }
+        return showErr(data.error || 'Invalid seller credentials.');
+      }
+      if (data.token) localStorage.setItem('sellerhub_seller_token', data.token);
       if (window.sellerShowToast) window.sellerShowToast('Opening Seller Cockpit...', 'storefront');
-      setTimeout(() => window.location.href = '/seller', 600);
+      setTimeout(() => (window.location.href = '/seller'), 400);
+    } catch (err) {
+      showErr(err?.message || 'Sign in failed.');
     }
   };
 

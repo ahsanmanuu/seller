@@ -225,9 +225,10 @@ export interface KycSupabaseRecordLike {
 }
 
 function computeMembershipPaymentMeta(m: Record<string, any> | undefined) {
-  const planType = String(m?.planType || 'SOVEREIGN_FREE_0_COMM');
+  const planType = String(m?.planType || 'starter');
   const isPremium =
     planType !== 'SOVEREIGN_FREE_0_COMM' &&
+    planType !== 'starter' &&
     Boolean(planType);
   const expMs = m?.expiresAt ? new Date(m.expiresAt).getTime() : NaN;
   const daysRemaining = Number.isFinite(expMs)

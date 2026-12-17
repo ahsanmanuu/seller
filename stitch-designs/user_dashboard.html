@@ -767,59 +767,95 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- TAB 5: WALLET & TRANSACTIONS (WITH SVG CHART) -->
+  <!-- TAB 5: WALLET & REWARDS HUB (WITH ANALYTICS CHART & LEDGER) -->
   <!-- ========================================== -->
   <div id="portal-tab-wallet" class="portal-tab-content hidden space-y-6">
-    <!-- Top Wallet Balance Card & Actions -->
-    <div class="p-4 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 glow-amber">
-      <div class="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-2xl sm:text-3xl notranslate" translate="no">account_balance_wallet</span>
+    <!-- Bento Wallet Balance & Rewards Summary Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Primary Wallet Balance & Quick Actions (7 Cols) -->
+      <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl flex flex-col justify-between gap-5 glow-amber">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/35 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl sm:text-3xl notranslate" translate="no">account_balance_wallet</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] text-on-surface-variant font-mono font-bold uppercase tracking-wider">Vendora Store Wallet</span>
+                <span id="wallet-tier-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35 whitespace-nowrap shrink-0 uppercase">Wallet</span>
+              </div>
+              <div class="text-3xl sm:text-4xl font-extrabold font-mono text-on-surface mt-1 tracking-tight tabular-nums">
+                <span id="wallet-balance-display" class="whitespace-nowrap">₹—</span>
+              </div>
+            </div>
+          </div>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            1-Click Checkout Ready
+          </span>
         </div>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-on-surface-variant font-mono font-semibold">VENDORA STORE WALLET</span>
-            <span id="wallet-tier-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">Wallet</span>
-          </div>
-          <div class="text-2xl sm:text-3xl font-extrabold font-mono text-on-surface mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span id="wallet-balance-display" class="whitespace-nowrap">₹—</span>
-            <span class="text-xs text-emerald-400 font-sans font-semibold">Available for 1-Click Checkout</span>
-          </div>
-          <p class="text-xs text-on-surface-variant mt-1 leading-relaxed text-justify-pro">
-            Lifetime Cashback Earned: <strong class="text-amber-400 font-mono" id="wallet-cashback-display">₹—</strong> • Instant auto-redemption applicable on all handcrafted products.
-          </p>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-4 border-t border-outline-variant/40">
+          <button onclick="window.openWalletTopupModal()" class="flex-1 px-4 py-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 hover:brightness-105 active:scale-[0.98] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+            <span class="material-symbols-outlined text-base notranslate" translate="no">add_card</span>
+            <span>Instant UPI Top-Up</span>
+          </button>
+          <button onclick="window.openWalletPayoutModal()" class="flex-1 px-4 py-3 rounded-xl text-xs font-bold bg-surface-container-high hover:bg-surface-container border border-outline-variant text-on-surface transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+            <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
+            <span>Request Payout</span>
+          </button>
         </div>
       </div>
-      <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto shrink-0">
-        <button onclick="window.openWalletPayoutModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-surface-container-high hover:bg-surface-container border border-outline-variant text-on-surface transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
-          <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
-          <span>Request Payout</span>
-        </button>
-        <button onclick="window.openWalletTopupModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-black hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
-          <span class="material-symbols-outlined text-base notranslate" translate="no">add_card</span>
-          <span>Instant UPI Top-Up</span>
-        </button>
+
+      <!-- Dedicated Cashback & Loyalty Rewards Card (5 Cols) -->
+      <div class="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl flex flex-col justify-between gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl notranslate" translate="no">redeem</span>
+            </div>
+            <div class="min-w-0">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-on-surface-variant block">Cashback &amp; Rewards</span>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums" id="wallet-cashback-display">₹—</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 whitespace-nowrap shrink-0 uppercase">Auto-Applied</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-outline-variant/40 text-xs">
+          <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant/50">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant block">Redemption</span>
+            <span class="font-bold text-on-surface mt-0.5 block">100% Instant Use</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant/50">
+            <span class="text-[10px] font-mono uppercase text-on-surface-variant block">Review Bonus</span>
+            <span class="font-bold text-amber-500 mt-0.5 block">+75 Pts / Review</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-on-surface-variant leading-relaxed">
+          Earned rewards automatically redeem on checkout across registered SellerHub storefronts with zero minimum threshold.
+        </p>
       </div>
     </div>
 
     <!-- INTERACTIVE SVG SPENDING & CASHBACK METRIC CHART -->
-    <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-lg space-y-4">
+    <div class="p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-lg space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-outline-variant/40">
         <div>
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-primary text-xl notranslate" translate="no">analytics</span>
-            <h2 class="text-base font-bold text-on-surface">Monthly Artisan Spending &amp; Vendora Cashback Telemetry</h2>
+            <h2 class="text-base font-bold text-on-surface">Monthly Spending &amp; Cashback Telemetry</h2>
           </div>
-          <p class="text-xs text-on-surface-variant text-justify-pro mt-0.5">Purchases and cashback earned on this wallet, from your real transaction history.</p>
+          <p class="text-xs text-on-surface-variant mt-0.5">Purchases and cashback rewards recorded on your wallet history.</p>
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
           <div class="flex items-center gap-1.5">
             <span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span>
-            <span class="text-on-surface">Craft Spending (INR)</span>
+            <span class="text-on-surface">Spending (INR)</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
-            <span class="text-on-surface">Cashback Earned (INR)</span>
+            <span class="text-on-surface">Cashback (INR)</span>
           </div>
         </div>
       </div>
@@ -829,33 +865,44 @@
     </div>
 
     <!-- Transaction Ledger Table -->
-    <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 overflow-hidden shadow-lg space-y-2">
-      <div class="p-4 bg-surface-container border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
-        <h4 class="text-sm font-bold text-on-surface">Immutable Vendora Transaction Ledger</h4>
+    <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 overflow-hidden shadow-lg">
+      <div class="p-4 sm:px-5 bg-surface-container border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-lg notranslate" translate="no">receipt_long</span>
+          <h4 class="text-sm font-bold text-on-surface">Transaction Ledger</h4>
+        </div>
         <span class="text-xs font-mono text-on-surface-variant"><span id="wallet-ledger-count">Transactions</span> • <span id="wallet-updated-at"></span></span>
       </div>
 
-      <div class="px-4 py-3 border-b border-outline-variant/40 flex flex-wrap items-center gap-2 text-xs">
-        <label class="theme-muted font-semibold" for="wallet-filter-duration">Duration</label>
-        <select id="wallet-filter-duration" onchange="window.onWalletFilterChange()" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
-          <option value="all">All Time</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="custom">Custom Range</option>
-        </select>
-        <span id="wallet-filter-custom" class="hidden items-center gap-1.5">
+      <div class="p-4 border-b border-outline-variant/40 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-2">
+          <label class="theme-muted font-semibold shrink-0" for="wallet-filter-duration">Duration</label>
+          <select id="wallet-filter-duration" onchange="window.onWalletFilterChange()" class="flex-1 sm:flex-none px-2.5 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
+            <option value="all">All Time</option><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="custom">Custom Range</option>
+          </select>
+        </div>
+        <span id="wallet-filter-custom" class="hidden items-center gap-1.5 sm:col-span-2">
           <input type="date" id="wallet-filter-from" onchange="window.onWalletFilterChange()" aria-label="From date" class="px-2 py-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface">
           <span class="theme-muted">to</span>
           <input type="date" id="wallet-filter-to" onchange="window.onWalletFilterChange()" aria-label="To date" class="px-2 py-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface">
         </span>
-        <label class="theme-muted font-semibold" for="wallet-filter-type">Type</label>
-        <select id="wallet-filter-type" onchange="window.onWalletFilterChange()" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
-          <option value="ALL">All Types</option><option value="CREDIT">Credits</option><option value="DEBIT">Debits</option><option value="REFUND">Refunds</option><option value="PAYOUT">Payouts</option><option value="CASHBACK">Cashback</option>
-        </select>
-        <label class="theme-muted font-semibold" for="wallet-filter-sort">Sort</label>
-        <select id="wallet-filter-sort" onchange="window.onWalletFilterChange()" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
-          <option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="amount_desc">Amount: High → Low</option><option value="amount_asc">Amount: Low → High</option>
-        </select>
-        <span class="flex-1"></span>
-        <button type="button" onclick="window.downloadWalletReportPdf()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-primary text-on-primary hover:bg-primary-fixed transition-all cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined notranslate" translate="no" style="font-size:14px">picture_as_pdf</span>PDF Report</button>
-        <button type="button" onclick="window.downloadWalletCsv()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-surface-container-high border border-outline-variant/60 theme-heading hover:bg-surface-container transition-all cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined notranslate" translate="no" style="font-size:14px">download</span>CSV</button>
+        <div class="flex items-center gap-2">
+          <label class="theme-muted font-semibold shrink-0" for="wallet-filter-type">Type</label>
+          <select id="wallet-filter-type" onchange="window.onWalletFilterChange()" class="flex-1 sm:flex-none px-2.5 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
+            <option value="ALL">All Types</option><option value="CREDIT">Credits</option><option value="DEBIT">Debits</option><option value="REFUND">Refunds</option><option value="PAYOUT">Payouts</option><option value="CASHBACK">Cashback</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="theme-muted font-semibold shrink-0" for="wallet-filter-sort">Sort</label>
+          <select id="wallet-filter-sort" onchange="window.onWalletFilterChange()" class="flex-1 sm:flex-none px-2.5 py-2 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface cursor-pointer">
+            <option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="amount_desc">Amount: High → Low</option><option value="amount_asc">Amount: Low → High</option>
+          </select>
+        </div>
+        <span class="hidden lg:block flex-1"></span>
+        <div class="flex items-center gap-2 sm:col-span-2 lg:ml-auto">
+          <button type="button" onclick="window.downloadWalletReportPdf()" class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-[11px] font-bold bg-primary text-on-primary hover:bg-primary-fixed transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="material-symbols-outlined notranslate" translate="no" style="font-size:14px">picture_as_pdf</span>PDF Report</button>
+          <button type="button" onclick="window.downloadWalletCsv()" class="flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-[11px] font-bold bg-surface-container-high border border-outline-variant/60 theme-heading hover:bg-surface-container transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="material-symbols-outlined notranslate" translate="no" style="font-size:14px">download</span>CSV</button>
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
@@ -874,15 +921,18 @@
         </table>
       </div>
     </div>
-    <!-- Promo Codes (seller-managed offers) -->
-    <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-lg p-5 space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="material-symbols-outlined text-primary text-xl notranslate" translate="no">confirmation_number</span>
-        <h4 class="text-sm font-bold text-on-surface">Available Promo Codes</h4>
-        <span class="text-[11px] theme-muted">Seller &amp; platform offers — copy and apply at checkout</span>
+
+    <!-- Promo Codes & Reward Offers -->
+    <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-lg p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-outline-variant/40">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-xl notranslate" translate="no">confirmation_number</span>
+          <h4 class="text-sm font-bold text-on-surface">Available Reward Coupons &amp; Promo Codes</h4>
+        </div>
+        <span class="text-[11px] theme-muted">Copy and apply instantly at checkout</span>
       </div>
-      <div id="buyer-promo-list" class="space-y-2.5">
-        <p class="text-xs theme-muted">Loading promo codes…</p>
+      <div id="buyer-promo-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <p class="text-xs theme-muted col-span-full">Loading promo codes…</p>
       </div>
     </div>
   </div>
@@ -891,52 +941,61 @@
   <!-- TAB 6: FEEDBACK & STORE REVIEWS HUB -->
   <!-- ========================================== -->
   <div id="portal-tab-feedback" class="portal-tab-content hidden space-y-6">
-    <!-- Store Feedback Metric Breakdown Card -->
-    <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-4 border-b border-outline-variant/40">
+    <!-- Balanced 2-Column Reviews Hero & Distribution Card -->
+    <div class="p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- Left: Score Dial + Headline + Write Review CTA (5 Cols) -->
+      <div class="lg:col-span-5 flex flex-col justify-between gap-4 lg:pr-6 lg:border-r border-outline-variant/40">
         <div class="flex items-center gap-4">
-          <div class="w-20 h-20 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex flex-col items-center justify-center shrink-0">
-            <span class="text-3xl font-extrabold font-mono" id="feedback-overall-score">—</span>
-            <div id="feedback-stars-line" class="flex text-amber-400 text-xs mt-0.5">☆☆☆☆☆</div>
+          <div class="w-20 h-20 rounded-2xl bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/35 flex flex-col items-center justify-center shrink-0 shadow-inner">
+            <span class="text-3xl font-extrabold font-mono leading-none tabular-nums" id="feedback-overall-score">—</span>
+            <div id="feedback-stars-line" class="flex text-amber-400 text-[11px] tracking-tight mt-1">☆☆☆☆☆</div>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-on-surface">Vendora Buyer Satisfaction &amp; GI Integrity</h2>
-              <span id="feedback-verified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">VERIFIED PURCHASES</span>
-            </div>
-            <p class="text-xs text-on-surface-variant text-justify-pro mt-1">
-              Based on <strong class="text-on-surface font-mono" id="feedback-total-reviews">0</strong> verified published reviews across SellerHub stores. Only delivered-item reviews are published, and verified reviews earn wallet reward points.
+          <div class="min-w-0 space-y-1">
+            <span id="feedback-verified-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 uppercase tracking-wide">0 VERIFIED PURCHASES</span>
+            <h2 class="text-base sm:text-lg font-bold text-on-surface leading-snug">Verified Buyer Satisfaction</h2>
+            <p class="text-xs text-on-surface-variant">
+              Across <strong class="text-on-surface font-mono" id="feedback-total-reviews">0</strong> published reviews
             </p>
           </div>
         </div>
-        <button onclick="window.openReviewModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-fixed transition-all shadow-md flex items-center gap-2 cursor-pointer shrink-0">
+        <p id="review-reward-hint" class="text-xs text-on-surface-variant leading-relaxed bg-surface-container px-3.5 py-2.5 rounded-xl border border-outline-variant/50">
+          Verified delivered reviews earn reward points directly in your wallet.
+        </p>
+        <button onclick="window.openReviewModal()" class="w-full px-4 py-3 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-fixed active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
           <span class="material-symbols-outlined text-sm notranslate" translate="no">rate_review</span>
-          <span>Write a Review</span>
+          <span>Write a Verified Review</span>
         </button>
       </div>
 
-      <!-- Real rating distribution (platform published reviews) -->
-      <div class="space-y-2" id="feedback-distribution">
-        <div class="flex items-center gap-3 text-xs"><span class="w-10 font-bold" style="color:#f59e0b">5 ★</span><div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-5" class="h-full transition-all duration-700" style="width:0%;background:#f59e0b"></div></div><span id="rev-dist-count-5" class="w-24 text-right font-mono theme-muted">0 (0%)</span></div>
-        <div class="flex items-center gap-3 text-xs"><span class="w-10 font-bold" style="color:#fbbf24">4 ★</span><div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-4" class="h-full transition-all duration-700" style="width:0%;background:#fbbf24"></div></div><span id="rev-dist-count-4" class="w-24 text-right font-mono theme-muted">0 (0%)</span></div>
-        <div class="flex items-center gap-3 text-xs"><span class="w-10 font-bold" style="color:#eab308">3 ★</span><div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-3" class="h-full transition-all duration-700" style="width:0%;background:#eab308"></div></div><span id="rev-dist-count-3" class="w-24 text-right font-mono theme-muted">0 (0%)</span></div>
-        <div class="flex items-center gap-3 text-xs"><span class="w-10 font-bold" style="color:#f97316">2 ★</span><div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-2" class="h-full transition-all duration-700" style="width:0%;background:#f97316"></div></div><span id="rev-dist-count-2" class="w-24 text-right font-mono theme-muted">0 (0%)</span></div>
-        <div class="flex items-center gap-3 text-xs"><span class="w-10 font-bold" style="color:#f43f5e">1 ★</span><div class="flex-1 h-2 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-1" class="h-full transition-all duration-700" style="width:0%;background:#f43f5e"></div></div><span id="rev-dist-count-1" class="w-24 text-right font-mono theme-muted">0 (0%)</span></div>
+      <!-- Right: Star Rating Breakdown Bars (7 Cols) -->
+      <div class="lg:col-span-7 space-y-3" id="feedback-distribution">
+        <div class="flex items-center justify-between text-xs pb-1 border-b border-outline-variant/30">
+          <span class="font-bold text-on-surface uppercase tracking-wider text-[11px] font-mono">Rating Distribution</span>
+          <span class="text-[11px] text-on-surface-variant font-mono">Delivered orders only</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs"><span class="w-9 font-bold shrink-0" style="color:#f59e0b">5 ★</span><div class="flex-1 h-2.5 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-5" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#f59e0b"></div></div><span id="rev-dist-count-5" class="w-20 text-right font-mono text-[11px] theme-muted tabular-nums shrink-0">0 (0%)</span></div>
+        <div class="flex items-center gap-3 text-xs"><span class="w-9 font-bold shrink-0" style="color:#fbbf24">4 ★</span><div class="flex-1 h-2.5 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-4" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#fbbf24"></div></div><span id="rev-dist-count-4" class="w-20 text-right font-mono text-[11px] theme-muted tabular-nums shrink-0">0 (0%)</span></div>
+        <div class="flex items-center gap-3 text-xs"><span class="w-9 font-bold shrink-0" style="color:#eab308">3 ★</span><div class="flex-1 h-2.5 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-3" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#eab308"></div></div><span id="rev-dist-count-3" class="w-20 text-right font-mono text-[11px] theme-muted tabular-nums shrink-0">0 (0%)</span></div>
+        <div class="flex items-center gap-3 text-xs"><span class="w-9 font-bold shrink-0" style="color:#f97316">2 ★</span><div class="flex-1 h-2.5 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-2" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#f97316"></div></div><span id="rev-dist-count-2" class="w-20 text-right font-mono text-[11px] theme-muted tabular-nums shrink-0">0 (0%)</span></div>
+        <div class="flex items-center gap-3 text-xs"><span class="w-9 font-bold shrink-0" style="color:#f43f5e">1 ★</span><div class="flex-1 h-2.5 rounded-full bg-surface-container-high overflow-hidden"><div id="rev-dist-bar-1" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#f43f5e"></div></div><span id="rev-dist-count-1" class="w-20 text-right font-mono text-[11px] theme-muted tabular-nums shrink-0">0 (0%)</span></div>
       </div>
     </div>
 
     <!-- Verified Reviews Feed -->
     <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h4 class="text-sm font-bold text-on-surface">Your Reviews</h4>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-outline-variant/40">
+        <h4 class="text-sm font-bold text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-lg notranslate" translate="no">reviews</span>
+          <span>Your Reviews</span>
+        </h4>
         <span class="text-xs text-on-surface-variant font-mono">Only delivered items can be reviewed</span>
       </div>
-      <div id="portal-reviews-feed" class="space-y-4">
+      <div id="portal-reviews-feed" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Rendered dynamically -->
       </div>
-      <div id="portal-reviews-recent-section" class="space-y-4 hidden">
+      <div id="portal-reviews-recent-section" class="space-y-4 pt-2 hidden">
         <h4 class="text-sm font-bold text-on-surface">Recent Verified Reviews Across Stores</h4>
-        <div id="portal-reviews-recent" class="grid md:grid-cols-2 gap-4"></div>
+        <div id="portal-reviews-recent" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </div>
   </div>
@@ -4121,13 +4180,16 @@
         }
         wrap.innerHTML = promos.map(function (p) {
           var offer = p.badge || (p.discountType === 'percentage' ? p.discountValue + '% OFF' : '₹' + Number(p.discountValue || 0).toLocaleString('en-IN') + ' OFF');
-          return '<div class="rounded-2xl bg-surface-container-low border border-dashed border-emerald-500/40 p-4 flex flex-wrap items-center gap-3">'
-            + '<div class="min-w-0 flex-1"><div class="font-mono font-extrabold tracking-widest theme-heading text-base">' + dashEsc(p.code) + '</div>'
-            + '<div class="text-xs theme-muted">' + dashEsc(p.title || '') + ' — ' + dashEsc(p.description || '') + '</div>'
-            + (p.minSpend ? '<div class="text-[11px] theme-muted mt-0.5">Min. order ₹' + Number(p.minSpend).toLocaleString('en-IN') + (p.maxDiscount ? ' • Max discount ₹' + Number(p.maxDiscount).toLocaleString('en-IN') : '') + '</div>' : '')
+          return '<div class="rounded-2xl bg-surface-container border border-dashed border-emerald-500/45 p-4 flex flex-col justify-between gap-3 h-full">'
+            + '<div class="flex items-start justify-between gap-2">'
+            + '<div class="min-w-0"><div class="font-mono font-extrabold tracking-widest theme-heading text-sm sm:text-base truncate">' + dashEsc(p.code) + '</div>'
+            + '<div class="text-xs theme-muted mt-0.5 line-clamp-2">' + dashEsc(p.title || '') + (p.description ? ' — ' + dashEsc(p.description) : '') + '</div></div>'
+            + '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-extrabold whitespace-nowrap shrink-0">' + dashEsc(offer) + '</span>'
             + '</div>'
-            + '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-extrabold">' + dashEsc(offer) + '</span>'
-            + '<button type="button" onclick="window.copyPromoCode(\'' + dashEsc(p.code) + '\')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-fixed transition-all cursor-pointer">Copy Code</button>'
+            + '<div class="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/30">'
+            + '<span class="text-[11px] theme-muted">' + (p.minSpend ? 'Min. ₹' + Number(p.minSpend).toLocaleString('en-IN') + (p.maxDiscount ? ' • Max ₹' + Number(p.maxDiscount).toLocaleString('en-IN') : '') : 'Valid across eligible products') + '</span>'
+            + '<button type="button" onclick="window.copyPromoCode(\'' + dashEsc(p.code) + '\')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-fixed transition-all cursor-pointer shrink-0">Copy Code</button>'
+            + '</div>'
             + '</div>';
         }).join('');
       } catch (e) {

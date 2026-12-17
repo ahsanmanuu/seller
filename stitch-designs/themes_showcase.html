@@ -188,7 +188,7 @@
           <!-- Language Selector -->
           <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
             <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no" >translate</span>
-            <span id="header-lang-label" class="inline-block max-w-[85px] sm:max-w-[100px] xl:max-w-[120px] truncate align-middle">English</span>
+            <span id="header-lang-label" class="hidden">English</span>
             <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no" >expand_more</span>
           </button>
 
@@ -203,14 +203,25 @@
             <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
           </button>
 
+          <!-- Buyer Active Session Pill & Logout -->
+          <div id="header-buyer-pill" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs shrink-0">
+            <a href="/user/dashboard" class="flex items-center gap-1.5 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">account_circle</span>
+              <span id="header-buyer-name" class="max-w-[90px] truncate">Buyer</span>
+            </a>
+            <button onclick="window.handleHeaderBuyerLogout()" title="Logout of Account" class="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer flex items-center p-0.5" aria-label="Sign out">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">logout</span>
+            </button>
+          </div>
+
           <!-- Sign In Button -->
-          <button onclick="window.toggleAuthModal('seller')" id="header-signin-btn" class="hidden 2xl:inline-block px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
+          <button onclick="window.toggleAuthModal('user')" id="header-signin-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
             Sign In
           </button>
 
-          <!-- Start Free Trial CTA -->
-          <button onclick="window.toggleAuthModal('seller')" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
-            <span>Start Free Trial</span>
+          <!-- Create Store CTA -->
+          <button onclick="window.toggleAuthModal('register')" id="header-cta-btn" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
+            <span>Create Store</span>
             <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward</span>
           </button>
 
@@ -235,12 +246,15 @@
         </a>
         <a href="/registered-stores" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">storefront</span>
-          <span>Registered Stores (12 Active)</span>
+          <span>Registered Stores</span>
         </a>
-        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Fee Calculator</a>
-        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Pricing Plans</a>
-        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">FAQ &amp; Guides</a>
-        
+        <a href="/#calculator" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Fees</a>
+        <a href="/#pricing" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">Pricing</a>
+        <a href="/#faq" class="block px-3 py-2.5 text-sm sm:text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-body hover:text-indigo-500 rounded-lg">FAQ</a>
+        <div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('user')" class="flex-1 py-2 rounded-xl text-center text-xs font-semibold theme-body bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500 text-indigo-500 cursor-pointer">Sign In</button>
+          <button onclick="window.toggleMobileNav(); window.toggleAuthModal('register')" class="flex-1 py-2 rounded-xl text-center text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md cursor-pointer">Create Store</button>
+        </div>
       </div>
     </div>
   </header>
