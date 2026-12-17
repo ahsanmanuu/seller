@@ -1411,6 +1411,101 @@
 
 
     <!-- ========================================================================= -->
+    <!-- 2.75 PAYMENT GATEWAY STATION (CONFIGURE • TEST • SYNC)                    -->
+    <!-- ========================================================================= -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-500 text-lg notranslate" translate="no">payment</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">Payment Gateway Station</h2>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">10 Gateways</span>
+      </div>
+
+      <!-- Gateway KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold text-sm shrink-0">
+            <span class="material-symbols-outlined notranslate" translate="no">check_circle</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Connected</span>
+            <strong id="pgw-connected-count" class="text-emerald-700 dark:text-emerald-400 font-black text-sm">—</strong>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-500 flex items-center justify-center font-bold text-sm shrink-0">
+            <span class="material-symbols-outlined notranslate" translate="no">toggle_on</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Enabled</span>
+            <strong id="pgw-enabled-count" class="text-indigo-700 dark:text-indigo-400 font-black text-sm">—</strong>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center font-bold text-sm shrink-0">
+            <span class="material-symbols-outlined notranslate" translate="no">sync</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Synced Stores</span>
+            <strong id="pgw-synced-count" class="text-amber-700 dark:text-amber-400 font-black text-sm">—</strong>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-500 flex items-center justify-center font-bold text-sm shrink-0">
+            <span class="material-symbols-outlined notranslate" translate="no">savings</span>
+          </div>
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block">Free UPI Setup</span>
+            <strong id="pgw-free-upi-count" class="text-purple-700 dark:text-purple-400 font-black text-sm">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gateway Configuration Modal Trigger + List -->
+      <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0c101d] overflow-hidden shadow-sm dark:shadow-md">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-white/5 bg-slate-50/50 dark:bg-white/[0.02] flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-500 flex items-center justify-center font-bold text-sm shrink-0">
+              <span class="material-symbols-outlined notranslate" translate="no">settings</span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900 dark:text-white tracking-tight">Gateway Configuration</h3>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Configure, test, and sync Razorpay, Cashfree, PhonePe, Amazon Pay, Paytm, PayU, Instamojo, Easebuzz, Direct UPI &amp; COD</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.openPaymentGatewayModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-purple-600/20">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span>
+            <span>Configure Gateway</span>
+          </button>
+        </div>
+
+        <!-- Gateway List (populated dynamically from /api/seller/payments/gateways) -->
+        <div class="p-0 sm:p-4" id="payment-gateway-list">
+          <div class="p-4 text-center text-slate-500 dark:text-slate-400 font-mono text-xs">Loading gateways…</div>
+        </div>
+      </div>
+
+      <!-- Sync Controls -->
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-white/5 flex-wrap">
+        <div class="text-xs font-mono text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-purple-500 notranslate" translate="no">cloud_sync</span>
+          <span>Auto-sync: <strong id="pgw-auto-sync-text" class="text-purple-600 dark:text-purple-400 font-bold">On</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.syncPaymentGatewaysPublished()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-white/10 hover:bg-slate-50 dark:hover:bg-slate-200 text-slate-800 dark:text-white border border-slate-300 dark:border-white/10 hover:border-purple-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <span class="material-symbols-outlined text-sm text-slate-500 notranslate" translate="no">sync</span>
+            <span>Sync to Published Stores</span>
+          </button>
+          <button type="button" onclick="window.testAllPaymentGateways()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 dark:hover:bg-purple-500/20 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-500/30 hover:border-purple-400 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <span class="material-symbols-outlined text-sm text-slate-400 notranslate" translate="no">lab_profile</span>
+            <span>Test All Connections</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
     <!-- 3. POST-PURCHASE FULFILLMENT & WARRANTY (DELIVERED, WARRANTY, SERVICE)    -->
     <!-- ========================================================================= -->
     <div class="space-y-3">
@@ -7536,6 +7631,353 @@
         throw err;
       });
     };
+  })();
+
+  // =========================================================================
+  // PAYMENT GATEWAY STATION — CONFIGURE • TEST • SYNC
+  // =========================================================================
+  let pgwGateways = [];
+  let pgwPreferences = {};
+  let pgwSyncedSlugs = [];
+  let pgwSelectedGateway = null;
+
+  window.openPaymentGatewayModal = function() {
+    const m = document.getElementById('payment-gateway-config-modal');
+    if (!m) return;
+    m.style.display = 'flex';
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    window.loadPaymentGateways();
+  };
+
+  window.closePaymentGatewayModal = function() {
+    const m = document.getElementById('payment-gateway-config-modal');
+    if (m) {
+      m.style.display = 'none';
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+  };
+
+  window.loadPaymentGateways = async function() {
+    const listEl = document.getElementById('payment-gateway-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/seller/payments/gateways', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load gateways');
+      pgwGateways = data.gateways || [];
+      pgwPreferences = data.preferences || {};
+      pgwSyncedSlugs = data.syncedPublishedSlugs || [];
+      window.renderPaymentGatewayList();
+      window.updatePaymentGatewayKPIs();
+    } catch (e) {
+      if (listEl) listEl.innerHTML = '<div class="p-4 text-center text-rose-500 font-mono text-xs">Unable to load gateways — check connection.</div>';
+    }
+  };
+
+  window.renderPaymentGatewayList = function() {
+    const listEl = document.getElementById('payment-gateway-list');
+    if (!listEl) return;
+    if (!pgwGateways || !pgwGateways.length) {
+      listEl.innerHTML = '<div class="p-4 text-center text-slate-500 dark:text-slate-400 font-mono text-xs">No gateways configured.</div>';
+      return;
+    }
+    const rows = pgwGateways
+      .sort((a, b) => (a.priorityRank || 99) - (b.priorityRank || 99))
+      .map(function(g) {
+        const statusColor = g.connectionStatus === 'CONNECTED' ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : g.connectionStatus === 'SANDBOX' ? 'text-indigo-600 dark:text-indigo-400 border-indigo-500/20 bg-indigo-500/10' : 'text-slate-500 dark:text-slate-400 border-slate-200/50 bg-slate-50/50';
+        const enabledBadge = g.enabled ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Enabled</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">Disabled</span>';
+        const modeBadge = g.mode === 'LIVE' ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">LIVE</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">SANDBOX</span>';
+        const upiBadge = g.supportsUpi ? '<span class="text-[9px] font-mono text-emerald-500 dark:text-emerald-400 font-bold">UPI ✓</span>' : '';
+        const cardBadge = g.supportsCards ? '<span class="text-[9px] font-mono text-indigo-500 dark:text-indigo-400 font-bold">Cards ✓</span>' : '';
+        const netBadge = g.supportsNetbanking ? '<span class="text-[9px] font-mono text-purple-500 dark:text-purple-400 font-bold">NetBanking ✓</span>' : '';
+        const walletBadge = g.supportsWallets ? '<span class="text-[9px] font-mono text-pink-500 dark:text-pink-400 font-bold">Wallets ✓</span>' : '';
+        return '<div class="p-3 sm:p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] mb-3 sm:mb-0 hover:border-purple-500/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group">'
+          + '<div class="flex items-center gap-3 min-w-0 sm:flex-1">'
+          + '<div class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0">'
+          + '<span class="material-symbols-outlined text-base notranslate" translate="no">payment</span>'
+          + '</div>'
+          + '<div class="min-w-0 flex-1">'
+          + '<div class="flex items-center justify-between gap-2">'
+          + '<span class="font-bold text-slate-900 dark:text-white truncate">' + (g.name || 'Gateway') + '</span>'
+          + '<span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">' + (g.shortCode || '') + '</span>'
+          + '</div>'
+          + '<p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">' + (g.feeSummary || '') + '</p>'
+          + '<div class="flex items-center gap-1 mt-1.5 flex-wrap">'
+          + upiBadge + cardBadge + netBadge + walletBadge
+          + '</div>'
+          + '</div>'
+          + '</div>'
+          + '<div class="flex items-center gap-2 sm:shrink-0">'
+          + '<div class="flex items-center gap-1.5">' + enabledBadge + ' ' + modeBadge + '</div>'
+          + '<span class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold border ' + statusColor.replace('bg-', 'text-') + '">' + (g.connectionStatus || '—') + '</span>'
+          + '<div class="flex items-center gap-1.5">'
+          + '<button type="button" onclick="window.configureGateway(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-all flex items-center justify-center cursor-pointer" title="Configure">'
+          + '<span class="material-symbols-outlined text-sm notranslate" translate="no">edit</span>'
+          + '</button>'
+          + '<button type="button" onclick="window.toggleGateway(\'' + (g.id || '') + '\', ' + (g.enabled === true ? 'false' : 'true') + ')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-' + (g.enabled === true ? 'rose-600' : 'emerald-600') + ' dark:hover:text-' + (g.enabled === true ? 'rose-400' : 'emerald-400') + ' hover:bg-' + (g.enabled === true ? 'rose-50' : 'emerald-50') + ' dark:hover:bg-' + (g.enabled === true ? 'rose-500/10' : 'emerald-500/10') + ' transition-all flex items-center justify-center cursor-pointer" title="' + (g.enabled === true ? 'Disable' : 'Enable') + '">'
+          + '<span class="material-symbols-outlined text-sm notranslate" translate="no">' + (g.enabled === true ? 'block' : 'check_circle') + '</span>'
+          + '</button>'
+          + '<button type="button" onclick="window.testGatewayConnection(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-all flex items-center justify-center cursor-pointer" title="Test Connection">'
+          + '<span class="material-symbols-outlined text-sm notranslate" translate="no">lab_profile</span>'
+          + '</button>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    listEl.innerHTML = rows;
+  };
+
+  window.updatePaymentGatewayKPIs = function() {
+    const connected = pgwGateways.filter(g => g.connectionStatus === 'CONNECTED').length;
+    const enabled = pgwGateways.filter(g => g.enabled === true).length;
+    const synced = pgwSyncedSlugs ? pgwSyncedSlugs.length : 0;
+    const freeUpi = pgwGateways.filter(g => g.isFreeSetup && g.supportsUpi).length;
+    const c1 = document.getElementById('pgw-connected-count');
+    const c2 = document.getElementById('pgw-enabled-count');
+    const c3 = document.getElementById('pgw-synced-count');
+    const c4 = document.getElementById('pgw-free-upi-count');
+    if (c1) c1.textContent = connected;
+    if (c2) c2.textContent = enabled;
+    if (c3) c3.textContent = synced;
+    if (c4) c4.textContent = freeUpi;
+    const autoSyncEl = document.getElementById('pgw-auto-sync-text');
+    if (autoSyncEl) autoSyncEl.textContent = pgwPreferences.autoSyncPublishedStores !== false ? 'On' : 'Off';
+  };
+
+  window.configureGateway = async function(gatewayId) {
+    const g = pgwGateways.find(x => x.id === gatewayId);
+    if (!g) return;
+    pgwSelectedGateway = g;
+    const m = document.getElementById('payment-gateway-config-modal');
+    if (!m) return;
+    // Fill form fields
+    const gwName = document.getElementById('pgw-config-name');
+    const gwProtocol = document.getElementById('pgw-config-protocol');
+    const gwMode = document.getElementById('pgw-config-mode');
+    const gwKey = document.getElementById('pgw-config-key');
+    const gwSecret = document.getElementById('pgw-config-secret');
+    const gwVpa = document.getElementById('pgw-config-vpa');
+    const gwMcp = document.getElementById('pgw-config-mcp');
+    const gwWebhook = document.getElementById('pgw-config-webhook');
+    const gwStatus = document.getElementById('pgw-config-status');
+    const gwEnabled = document.getElementById('pgw-config-enabled');
+    if (gwName) gwName.textContent = g.name || '';
+    if (gwProtocol) gwProtocol.textContent = g.protocol || '—';
+    if (gwMode) gwMode.textContent = g.mode || '—';
+    if (gwKey) gwKey.value = '';
+    if (gwSecret) gwSecret.value = '';
+    if (gwVpa) gwVpa.value = g.upiVpa || '';
+    if (gwMcp) gwMcp.value = g.mcpEndpoint || '';
+    if (gwWebhook) gwWebhook.value = g.webhookUrl || '';
+    if (gwStatus) gwStatus.textContent = g.connectionStatus || '—';
+    if (gwEnabled) gwEnabled.checked = g.enabled === true;
+    m.style.display = 'flex';
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  };
+
+  window.saveGatewayConfig = async function() {
+    if (!pgwSelectedGateway) return;
+    const btn = document.getElementById('pgw-save-btn');
+    if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Saving…';
+    try {
+      const gatewayId = pgwSelectedGateway.id;
+      const key = document.getElementById('pgw-config-key').value.trim();
+      const secret = document.getElementById('pgw-config-secret').value.trim();
+      const vpa = document.getElementById('pgw-config-vpa').value.trim();
+      const mcp = document.getElementById('pgw-config-mcp').value.trim();
+      const webhook = document.getElementById('pgw-config-webhook').value.trim();
+      const enabled = document.getElementById('pgw-config-enabled').checked;
+      const modeEl = document.getElementById('pgw-config-mode-edit');
+      const mode = modeEl ? modeEl.value : 'SANDBOX';
+      const res = await fetch('/api/seller/payments/gateways', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'configure',
+          gatewayId: gatewayId,
+          enabled: enabled,
+          protocol: pgwSelectedGateway.protocol,
+          mode: mode,
+          merchantKey: key || undefined,
+          merchantSecret: secret || undefined,
+          upiVpa: vpa || undefined,
+          mcpEndpoint: mcp || undefined,
+          webhookUrl: webhook || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        window.closePaymentGatewayModal();
+        window.loadPaymentGateways();
+        if (window.sellerShowToast) window.sellerShowToast('Gateway configured & synced ✓', 'check_circle');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Configuration failed', 'error');
+      }
+    } catch (e) {
+      if (window.sellerShowToast) window.sellerShowToast('Configuration failed — check connection', 'error');
+    } finally {
+      if (btn) btn.innerHTML = '<span>Save Configuration</span>';
+    }
+  };
+
+  window.toggleGateway = async function(gatewayId, enabled) {
+    try {
+      const res = await fetch('/api/seller/payments/gateways', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle', gatewayId: gatewayId, enabled: enabled }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        window.loadPaymentGateways();
+        if (window.sellerShowToast) window.sellerShowToast('Gateway ' + (enabled ? 'enabled' : 'disabled') + ' ✓', 'check_circle');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Toggle failed', 'error');
+      }
+    } catch (e) {
+      if (window.sellerShowToast) window.sellerShowToast('Toggle failed — check connection', 'error');
+    }
+  };
+
+  window.testGatewayConnection = async function(gatewayId) {
+    try {
+      const res = await fetch('/api/seller/payments/gateways', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'test_connection', gatewayId: gatewayId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        window.loadPaymentGateways();
+        if (window.sellerShowToast) window.sellerShowToast('Connection tested ✓', 'check_circle');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Test failed', 'error');
+      }
+    } catch (e) {
+      if (window.sellerShowToast) window.sellerShowToast('Test failed — check connection', 'error');
+    }
+  };
+
+  window.syncPaymentGatewaysPublished = async function() {
+    try {
+      const res = await fetch('/api/seller/payments/gateways', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync_published' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        window.loadPaymentGateways();
+        if (window.sellerShowToast) window.sellerShowToast('Synced to ' + (data.syncedSlugs && data.syncedSlugs.length ? data.syncedSlugs.length : 0) + ' published stores ✓', 'check_circle');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Sync failed', 'error');
+      }
+    } catch (e) {
+      if (window.sellerShowToast) window.sellerShowToast('Sync failed — check connection', 'error');
+    }
+  };
+
+  window.testAllPaymentGateways = async function() {
+    let tested = 0, passed = 0;
+    for (const g of pgwGateways || []) {
+      if (g.id === 'direct_upi' || g.id === 'cod') continue;
+      tested++;
+      try {
+        const res = await fetch('/api/seller/payments/gateways', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'test_connection', gatewayId: g.id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) passed++;
+      } catch (e) {}
+    }
+    if (window.sellerShowToast) window.sellerShowToast('Tested ' + tested + ' gateways — ' + passed + ' connected ✓', 'check_circle');
+    window.loadPaymentGateways();
+  };
+
+  // Load gateways on dashboard init
+  if (typeof window.__paymentGatewayStationLoaded === 'undefined') {
+    window.__paymentGatewayStationLoaded = true;
+    setTimeout(function() { window.loadPaymentGateways(); }, 2000);
+  }
+
+  // =========================================================================
+  // PAYMENT GATEWAY CONFIG MODAL — injected markup (no DOM dependency)
+  // =========================================================================
+  (function() {
+    if (document.getElementById('payment-gateway-config-modal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'payment-gateway-config-modal';
+    modal.className = 'fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300';
+    modal.innerHTML = `
+      <div class="relative w-full max-w-2xl bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-purple-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-500 flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+              <span class="material-symbols-outlined text-2xl notranslate" translate="no">settings</span>
+            </div>
+            <div class="min-w-0">
+              <h3 id="pgw-config-name" class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Gateway</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="pgw-config-protocol">Protocol • Mode</p>
+            </div>
+          </div>
+          <button onclick="window.closePaymentGatewayModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+          </button>
+        </div>
+        <div class="p-6 space-y-5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Mode</label>
+              <select id="pgw-config-mode-edit" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+                <option value="SANDBOX">Sandbox</option>
+                <option value="LIVE">Live</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Enabled</label>
+              <input type="checkbox" id="pgw-config-enabled" class="w-4 h-4 accent-purple-500 cursor-pointer">
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Key</label>
+            <input type="text" id="pgw-config-key" placeholder="Enter merchant key" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Secret</label>
+            <input type="text" id="pgw-config-secret" placeholder="Enter merchant secret" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">UPI VPA</label>
+            <input type="text" id="pgw-config-vpa" placeholder="store@okaxis" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">MCP Endpoint</label>
+            <input type="text" id="pgw-config-mcp" placeholder="https://mcp.sellerhub.in/payments/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Webhook URL</label>
+            <input type="text" id="pgw-config-webhook" placeholder="https://api.sellerhub.in/webhooks/payments/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Connection Status</label>
+            <span id="pgw-config-status" class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">—</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Changes sync to published stores automatically</span>
+            <button type="button" onclick="window.saveGatewayConfig()" id="pgw-save-btn" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-600/20 transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">save</span>
+              <span>Save Configuration</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
   })();
 </script>
 </body>
