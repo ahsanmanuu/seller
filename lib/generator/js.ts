@@ -642,13 +642,53 @@ export function generateStoreJs(blueprint?: any): string {
     get TOKEN_KEY() { return getStoreKey('sovereign_auth_token'); },
     get USER_KEY() { return getStoreKey('sovereign_auth_user'); },
 
+    _syncGlobalBuyerSession: function (token, user) {
+      try {
+        const slug = getStoreSlug();
+        const storeName = (window.__SOVEREIGN_STORE__ && window.__SOVEREIGN_STORE__.name) || slug;
+        if (slug) {
+          localStorage.setItem('sellerhub_last_seller_store', JSON.stringify({
+            slug: slug,
+            name: storeName,
+            publishedUrl: '/published/' + encodeURIComponent(slug) + '/index.html'
+          }));
+        }
+        if (token) {
+          localStorage.setItem('sellerhub_buyer_token', String(token));
+        }
+        if (user && user.email) {
+          let existingGlobal = {};
+          try { existingGlobal = JSON.parse(localStorage.getItem('sellerhub_buyer_session') || '{}') || {}; } catch (_) {}
+          const mergedGlobal = Object.assign({}, existingGlobal, user, token ? { token: String(token) } : {});
+          localStorage.setItem('sellerhub_buyer_session', JSON.stringify(mergedGlobal));
+        }
+      } catch (_) {}
+    },
     getToken: function () {
-      return localStorage.getItem(this.TOKEN_KEY) || '';
+      try {
+        const localTok = localStorage.getItem(this.TOKEN_KEY);
+        if (localTok) return localTok;
+        const globalTok = localStorage.getItem('sellerhub_buyer_token');
+        if (globalTok) return globalTok;
+        const globalSess = JSON.parse(localStorage.getItem('sellerhub_buyer_session') || 'null');
+        return (globalSess && globalSess.token) ? String(globalSess.token) : '';
+      } catch {
+        return '';
+      }
     },
     getUser: function () {
       try {
-        const u = localStorage.getItem(this.USER_KEY);
-        return u ? JSON.parse(u) : null;
+        const rawLocal = localStorage.getItem(this.USER_KEY);
+        const localUser = rawLocal ? JSON.parse(rawLocal) : null;
+        const rawGlobal = localStorage.getItem('sellerhub_buyer_session');
+        const globalUser = rawGlobal ? JSON.parse(rawGlobal) : null;
+        if (globalUser && globalUser.email) {
+          if (!localUser || (localUser.email && localUser.email.toLowerCase() !== String(globalUser.email).toLowerCase())) {
+            return globalUser;
+          }
+          return Object.assign({}, globalUser, localUser);
+        }
+        return localUser;
       } catch {
         return null;
       }
@@ -669,6 +709,7 @@ export function generateStoreJs(blueprint?: any): string {
           this._purgeAccountCaches();
         }
         localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+        this._syncGlobalBuyerSession(this.getToken(), user);
         try {
           window.dispatchEvent(new CustomEvent('sovereign:user-logged-in', { detail: { user } }));
         } catch (_) {}
@@ -685,9 +726,12 @@ export function generateStoreJs(blueprint?: any): string {
       if (token) localStorage.setItem(this.TOKEN_KEY, token);
       if (user) {
         localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+        this._syncGlobalBuyerSession(token || this.getToken(), user);
         try {
           window.dispatchEvent(new CustomEvent('sovereign:user-logged-in', { detail: { user } }));
         } catch (_) {}
+      } else {
+        this._syncGlobalBuyerSession(token, null);
       }
       this.updateAuthUi();
     },
@@ -700,6 +744,9 @@ export function generateStoreJs(blueprint?: any): string {
         localStorage.removeItem(getStoreKey('sovereign_selected_address'));
         localStorage.removeItem(getStoreKey('sovereign_last_shipping_address'));
         localStorage.removeItem(getStoreKey('sovereign_orders'));
+        localStorage.removeItem('sellerhub_buyer_session');
+        localStorage.removeItem('sellerhub_buyer_token');
+        fetch('/api/buyer/auth/logout', { method: 'POST' }).catch(function () {});
       } catch (_) {}
       this.updateAuthUi();
       this.switchTab('signin');
@@ -784,6 +831,35 @@ export function generateStoreJs(blueprint?: any): string {
         if (popOrdersBadge) popOrdersBadge.textContent = '0';
         if (popWalletBadge) popWalletBadge.textContent = '₹0';
         if (popVerifiedBadge) popVerifiedBadge.classList.add('hidden');
+      }
+
+      const pop = document.getElementById('header-user-popmenu');
+      if (pop && window.location.pathname.toLowerCase().indexOf('/published/') === 0) {
+        const storeParam = '?store=' + encodeURIComponent(getStoreSlug());
+        const tabRouteMap = {
+          'account.html#orders': '/user/orders' + storeParam,
+          'account.html#tickets': '/user/tickets' + storeParam,
+          'account.html#warranty': '/user/warranty' + storeParam,
+          'account.html#wallet': '/user/wallet' + storeParam,
+          'account.html#reviews': '/user/reviews' + storeParam,
+          'account.html#addresses': '/user/address-book' + storeParam,
+          'account.html#profile': '/user/profile' + storeParam,
+          'account.html#dashboard': '/user/dashboard' + storeParam,
+          'account.html': '/user/dashboard' + storeParam,
+        };
+        pop.querySelectorAll('a[href]').forEach(function (a) {
+          const orig = a.getAttribute('data-orig-href') || a.getAttribute('href') || '';
+          if (!a.getAttribute('data-orig-href')) a.setAttribute('data-orig-href', orig);
+          if (orig === 'account.html#wishlist') {
+            a.setAttribute('href', 'wishlist.html');
+            return;
+          }
+          if (user && user.name && tabRouteMap[orig]) {
+            a.setAttribute('href', tabRouteMap[orig]);
+          } else {
+            a.setAttribute('href', orig);
+          }
+        });
       }
     },
     openAuthModal: function (tab, noticeMessage) {
@@ -1020,7 +1096,7 @@ export function generateStoreJs(blueprint?: any): string {
         const timeoutId = setTimeout(function () { controller.abort(); }, 15000);
 
         try {
-          const res = await fetch('/api/auth/buyer/login', {
+          const res = await fetch('/api/buyer/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: email.trim(), password: password, storeId: getStoreSlug() }),
@@ -1093,7 +1169,7 @@ export function generateStoreJs(blueprint?: any): string {
         const timeoutId = setTimeout(function () { controller.abort(); }, 15000);
 
         try {
-          const res = await fetch('/api/auth/buyer/register', {
+          const res = await fetch('/api/buyer/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), password: password, storeId: getStoreSlug() }),
@@ -1147,6 +1223,31 @@ export function generateStoreJs(blueprint?: any): string {
 
     if (accountName) {
       let user = Auth.getUser();
+      if (
+        user &&
+        user.email &&
+        window.location.hash !== '#wishlist' &&
+        !window.location.search.includes('local=1') &&
+        !window.location.search.includes('embed=1') &&
+        window.location.pathname.toLowerCase().indexOf('/published/') === 0
+      ) {
+        Auth._syncGlobalBuyerSession(Auth.getToken(), user);
+        const hashKey = String(window.location.hash || '').replace('#', '').toLowerCase();
+        const viewMap = {
+          orders: 'orders',
+          tickets: 'tickets',
+          warranty: 'warranty',
+          wallet: 'wallet',
+          reviews: 'reviews',
+          feedback: 'reviews',
+          addresses: 'address-book',
+          profile: 'profile',
+          dashboard: 'dashboard',
+        };
+        const targetView = viewMap[hashKey] || 'orders';
+        window.location.replace('/user/' + targetView + '?store=' + encodeURIComponent(getStoreSlug()));
+        return;
+      }
       const verifiedBadge = document.getElementById('account-verified-badge');
       const accountUserId = document.getElementById('account-user-id');
       const loginPromptBtn = document.getElementById('account-login-prompt-btn');
@@ -2867,7 +2968,7 @@ export function generateStoreJs(blueprint?: any): string {
         const timeoutId = setTimeout(function () { controller.abort(); }, 15000);
 
         try {
-          const res = await fetch('/api/auth/buyer/login', {
+          const res = await fetch('/api/buyer/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: email.trim(), password: password, storeId: getStoreSlug() }),
@@ -2990,7 +3091,7 @@ export function generateStoreJs(blueprint?: any): string {
         const timeoutId = setTimeout(function () { controller.abort(); }, 15000);
 
         try {
-          const res = await fetch('/api/auth/buyer/register', {
+          const res = await fetch('/api/buyer/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: name.trim(), email: email.trim(), phone: phone.trim(), password: password, storeId: getStoreSlug() }),
@@ -10740,9 +10841,9 @@ export function generateStoreJs(blueprint?: any): string {
         var anchor = e.target && e.target.closest ? e.target.closest('a[href]') : null;
         if (!anchor) return;
         var rawHref = anchor.getAttribute('href') || '';
-        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('?') || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\/\/)/i.test(rawHref)) return;
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('?') || rawHref.startsWith('//') || new RegExp('^(mailto:|tel:|javascript:|data:|blob:|https?:)', 'i').test(rawHref)) return;
 
-        var pathMatch = window.location.pathname.match(/^\/published\/([^/]+)\//i);
+        var pathMatch = window.location.pathname.match(new RegExp('^/published/([^/]+)/', 'i'));
         if (!pathMatch) return;
         var basePublishedPrefix = '/published/' + pathMatch[1] + '/';
 

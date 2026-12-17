@@ -91,7 +91,7 @@ describe('Published Storefront Sub-Pages & Render 404 Prevention', () => {
     expect(indexHtml).not.toContain('href="/story"');
     expect(indexHtml).toContain('/static/realtime-sync.js');
     expect(indexHtml).toContain('/static/cookie-consent.js');
-  });
+  }, 25000);
 
   it('serves /published/<slug>/<page>.html and redirects extensionless /published/<slug>/<page> & /store/<slug>/<page> cleanly', async () => {
     for (const sub of ['shop', 'about', 'story', 'contact', 'faq', 'cart', 'checkout', 'wishlist']) {

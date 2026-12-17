@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { registerBuyer } from '@/lib/auth/buyer-auth';
+import { normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
       password,
       name,
       phone,
-      storeId: storeId || 'artisancrafts',
+      storeId: storeId ? normalizeTenantStoreId(storeId, 'artisancrafts') : 'artisancrafts',
     });
 
     if (!result.success) {
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json(
+    const res = NextResponse.json(
       {
         success: true,
         user: result.user,
@@ -30,6 +31,15 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
+    if (result.token) {
+      res.cookies.set('sovereign_buyer_session', result.token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+    return res;
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },

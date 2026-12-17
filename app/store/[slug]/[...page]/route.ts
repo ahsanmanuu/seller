@@ -6,7 +6,10 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
-import { resolvePublishedPageTarget } from '@/lib/branding/published-links';
+import {
+  resolvePublishedPageTarget,
+  resolveUnifiedUserPortalRoute,
+} from '@/lib/branding/published-links';
 import { rehydratePublishedStoreIfNeeded } from '@/lib/generator/rehydrate';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +30,15 @@ export async function GET(
   const candidateSlugs = Array.from(new Set([safeSlug, ...getTenantStoreAliases(safeSlug)])).filter(Boolean);
 
   const subPath = (resolved.page || []).filter(Boolean).join('/') || 'index.html';
+  const unifiedUserView = resolveUnifiedUserPortalRoute(subPath);
+  if (unifiedUserView) {
+    const userUrl = new URL(`/user/${unifiedUserView}`, 'http://localhost');
+    userUrl.searchParams.set('store', safeSlug);
+    request.nextUrl.searchParams.forEach((val, key) => {
+      if (!userUrl.searchParams.has(key)) userUrl.searchParams.set(key, val);
+    });
+    return safeExternalRedirect(`${userUrl.pathname}${userUrl.search}`, request, 307);
+  }
   const target = resolvePublishedPageTarget(subPath);
 
   const pubBaseDir = path.resolve(process.cwd(), 'published');

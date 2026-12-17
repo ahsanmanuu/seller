@@ -5,6 +5,44 @@ export interface ResolvedPublishedTarget {
   hash?: string;
   queryAdditions?: Record<string, string>;
   fallbackFiles: string[];
+  unifiedUserView?: string;
+}
+
+const UNIFIED_USER_ROUTE_MAP: Record<string, string> = {
+  dashboard: 'dashboard',
+  'user-dashboard': 'dashboard',
+  'my-account': 'dashboard',
+  orders: 'orders',
+  'my-orders': 'orders',
+  tickets: 'tickets',
+  'support-tickets': 'tickets',
+  warranty: 'warranty',
+  warranties: 'warranty',
+  wallet: 'wallet',
+  reviews: 'reviews',
+  feedback: 'reviews',
+  profile: 'profile',
+  addresses: 'address-book',
+  'address-book': 'address-book',
+};
+
+/**
+ * Resolves a sub-path inside `/published/<slug>/...` or `/store/<slug>/...` to a unified
+ * Landing Page user portal path (`/user/dashboard`, `/user/orders`, etc.) when applicable.
+ */
+export function resolveUnifiedUserPortalRoute(rawPath: string): string | null {
+  const clean = String(rawPath || '')
+    .split('#')[0]
+    .split('?')[0]
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\.html?$/i, '')
+    .toLowerCase();
+  if (!clean) return null;
+  if (clean.startsWith('user/')) {
+    const sub = clean.slice('user/'.length);
+    return UNIFIED_USER_ROUTE_MAP[sub] || (sub === 'user' ? 'dashboard' : null);
+  }
+  return UNIFIED_USER_ROUTE_MAP[clean] || null;
 }
 
 const ALIAS_TO_FILE: Record<string, { fileName: string; hash?: string; fallbacks?: string[] }> = {

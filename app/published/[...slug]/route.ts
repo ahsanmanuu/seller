@@ -8,6 +8,7 @@ import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
 import {
   normalizePublishedHtmlLinks,
   resolvePublishedPageTarget,
+  resolveUnifiedUserPortalRoute,
 } from '@/lib/branding/published-links';
 import { rehydratePublishedStoreIfNeeded } from '@/lib/generator/rehydrate';
 
@@ -116,6 +117,18 @@ export async function GET(
     // OR has a trailing slash (`/published/<slug>/shop/`), redirect 307 to the canonical `.html` file
     // so relative `assets/css/store.css`, `assets/js/store.js`, and store.js pathname checks all succeed.
     if (!isStaticAssetRequest(relInsideStore)) {
+      const userPortalView = resolveUnifiedUserPortalRoute(relInsideStore);
+      const lastRawSeg = slugParts[slugParts.length - 1] || '';
+      if (userPortalView && !/\.html?$/i.test(lastRawSeg)) {
+        const canonicalUserSlug = normalizeTenantStoreId(rawStoreSegment, rawStoreSegment);
+        const userUrl = new URL(`/user/${userPortalView}`, 'http://localhost');
+        userUrl.searchParams.set('store', canonicalUserSlug);
+        request.nextUrl.searchParams.forEach((val, key) => {
+          if (!userUrl.searchParams.has(key)) userUrl.searchParams.set(key, val);
+        });
+        return safeExternalRedirect(`${userUrl.pathname}${userUrl.search}`, request, 307);
+      }
+
       const resolvedTarget = resolvePublishedPageTarget(relInsideStore);
       const lastSeg = slugParts[slugParts.length - 1] || '';
       const hasHtmlExt = /\.html?$/i.test(lastSeg);

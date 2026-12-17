@@ -1942,14 +1942,29 @@
       }
     });
 
-    // 4. BUYER LOGOUT HANDLER (CLEARS SESSION, ALERTS, & REDIRECTS TO /)
+    // 4. BUYER LOGOUT HANDLER (CLEARS SESSION ACROSS LANDING & PUBLISHED STORES, ALERTS, & REDIRECTS)
     window.handleBuyerLogout = function() {
       fetch('/api/buyer/auth/logout', { method: 'POST' }).catch(() => {});
       localStorage.removeItem('sellerhub_buyer_session');
+      localStorage.removeItem('sellerhub_buyer_token');
       localStorage.removeItem('sellerhub_latest_order_id');
+      try {
+        Object.keys(localStorage).forEach(function (k) {
+          if (/^sovereign_(auth_user|auth_token|wallet|addresses|orders|selected_address|last_shipping_address)/i.test(k)) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
       window.showToast('Logged out of buyer portal', 'logout');
+      let redirectDest = '/';
+      try {
+        const sp = new URLSearchParams(window.location.search).get('store');
+        const lastRaw = localStorage.getItem('sellerhub_last_seller_store');
+        const lastSlug = sp || (lastRaw ? JSON.parse(lastRaw).slug : '');
+        if (lastSlug) redirectDest = '/published/' + encodeURIComponent(lastSlug) + '/index.html';
+      } catch (_) {}
       setTimeout(() => {
-        window.location.href = '/';
+        window.location.href = redirectDest;
       }, 700);
     };
 
@@ -2022,11 +2037,16 @@
       window.handleBuyerLogout();
     };
 
-    // Update Seller Home Links dynamically (points to the store of successful checkout)
+    // Update Seller Home Links dynamically (points back to active published storefront when opened from a store)
     window.updateSellerHomeLinks = function(slug, name) {
-      const cleanSlug = slug || '';
-      const cleanName = 'SellerHub';
-      const sellerUrl = '/';
+      let queryStore = '';
+      try { queryStore = new URLSearchParams(window.location.search).get('store') || ''; } catch (_) {}
+      const cleanSlug = String(slug || queryStore || '').trim();
+      const rawName = String(name || '').trim();
+      const cleanName = cleanSlug
+        ? (rawName && rawName !== 'SellerHub' ? rawName : cleanSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()))
+        : 'SellerHub';
+      const sellerUrl = cleanSlug ? ('/published/' + encodeURIComponent(cleanSlug) + '/index.html') : '/';
 
       const headerHome = document.getElementById('header-seller-home-link');
       if (headerHome) {
@@ -2088,10 +2108,18 @@
       const activeContent = document.getElementById('portal-tab-' + viewName);
       if (activeContent) activeContent.classList.remove('hidden');
 
-      // Reflect canonical user page URL without jumping/reloading
+      // Reflect canonical user page URL without jumping/reloading while preserving active store query context
       try {
         var viewPaths = { orders: '/user/orders', tickets: '/user/tickets', warranty: '/user/warranty', profile: '/user/profile', wallet: '/user/wallet', feedback: '/user/reviews', addresses: '/user/address-book' };
-        history.replaceState(null, '', viewPaths[viewName] || '/user/orders');
+        var activeStoreParam = new URLSearchParams(window.location.search).get('store') || '';
+        if (!activeStoreParam) {
+          try {
+            var lastRaw = localStorage.getItem('sellerhub_last_seller_store');
+            if (lastRaw) activeStoreParam = JSON.parse(lastRaw).slug || '';
+          } catch (_) {}
+        }
+        var suffix = activeStoreParam ? ('?store=' + encodeURIComponent(activeStoreParam)) : '';
+        history.replaceState(null, '', (viewPaths[viewName] || '/user/orders') + suffix);
       } catch (e) {}
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2455,19 +2483,42 @@
         try { session = JSON.parse(rawSession); } catch(e) {}
       }
 
-      const customerEmail = session?.email || 'ananya.deshmukh@craftindia.in';
-      const customerName = session?.name || 'Valued Customer';
-      const slug = 'artisancrafts';
+      const urlQueryStore = new URLSearchParams(window.location.search).get('store') || '';
+      let storedLastSeller = null;
+      try {
+        const rawSeller = localStorage.getItem('sellerhub_last_seller_store');
+        if (rawSeller) storedLastSeller = JSON.parse(rawSeller);
+      } catch (_) {}
 
-      // 1. Update Header Identity with actual customer session
+      const customerEmail = session?.email || '';
+      const customerName = session?.name || 'Valued Customer';
+      const slug = urlQueryStore || (storedLastSeller && storedLastSeller.slug) || session?.storeId || 'artisancrafts';
+
+      if (urlQueryStore) {
+        try {
+          localStorage.setItem('sellerhub_last_seller_store', JSON.stringify({
+            slug: urlQueryStore,
+            name: (storedLastSeller && storedLastSeller.slug === urlQueryStore && storedLastSeller.name) || urlQueryStore,
+            publishedUrl: '/published/' + encodeURIComponent(urlQueryStore) + '/index.html',
+          }));
+        } catch (_) {}
+      }
+
+      // 1. Update Header Identity with actual customer session (including Supabase avatar)
       const navName = document.getElementById('customer-nav-name');
       if (navName) navName.textContent = customerName;
       const navAvatar = document.getElementById('customer-nav-avatar');
-      if (navAvatar) navAvatar.textContent = customerName.charAt(0).toUpperCase();
+      if (navAvatar) {
+        if (session?.avatar) {
+          navAvatar.innerHTML = `<img src="${session.avatar}" alt="${customerName}" class="w-full h-full object-cover rounded-full" />`;
+        } else {
+          navAvatar.textContent = customerName.charAt(0).toUpperCase();
+        }
+      }
       const dropName = document.getElementById('dropdown-customer-name');
       if (dropName) dropName.textContent = customerName;
       const dropEmail = document.getElementById('dropdown-customer-email');
-      if (dropEmail) dropEmail.textContent = customerEmail;
+      if (dropEmail) dropEmail.textContent = customerEmail || 'Sign in to sync your orders';
 
       // 2. Fetch customer portal data
       try {
@@ -2553,15 +2604,18 @@
         }
       }
 
-      // 4. Resolve Seller Store for "Home" Navigation (Store of successful checkout)
+      // 4. Resolve Seller Store for "Home" Navigation (URL ?store= or Store of successful checkout)
       let lastSeller = null;
       try {
         const rawSeller = localStorage.getItem('sellerhub_last_seller_store');
         if (rawSeller) lastSeller = JSON.parse(rawSeller);
       } catch (e) {}
 
-      if (lastSeller && lastSeller.slug) {
-        window.updateSellerHomeLinks(lastSeller.slug, lastSeller.name);
+      const portalStoreName = window.portalData?.store?.name || (lastSeller && lastSeller.slug === slug ? lastSeller.name : '');
+      if (urlQueryStore) {
+        window.updateSellerHomeLinks(urlQueryStore, portalStoreName || urlQueryStore);
+      } else if (lastSeller && lastSeller.slug) {
+        window.updateSellerHomeLinks(lastSeller.slug, portalStoreName || lastSeller.name);
       } else {
         window.updateSellerHomeLinks('', 'SellerHub');
       }
@@ -5122,5 +5176,21 @@
 })();
 </script>
 
+<script src="/static/realtime-sync.js" defer></script>
+<script>
+(function () {
+  if (typeof window === 'undefined') return;
+  let rtTimer = null;
+  window.addEventListener('sellerhub:realtime', function () {
+    if (rtTimer) clearTimeout(rtTimer);
+    rtTimer = setTimeout(function () {
+      try {
+        if (typeof window.refreshBuyerOrders === 'function') window.refreshBuyerOrders();
+        if (typeof window.loadCustomerPortalData === 'function') window.loadCustomerPortalData();
+      } catch (_) {}
+    }, 350);
+  });
+})();
+</script>
 </body>
 </html>
