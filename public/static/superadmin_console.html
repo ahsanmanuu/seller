@@ -1657,9 +1657,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <button type="button" onclick="window.closeTwInvoice()" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer" aria-label="Close invoice preview"><span class="material-symbols-outlined text-xl notranslate" translate="no">close</span></button>
     </div>
     <div id="tw-invoice-body" class="p-5 overflow-y-auto custom-scrollbar text-xs text-on-surface"></div>
-    <div class="px-4 sm:p-5 py-3 border-t border-outline-variant flex items-center justify-end gap-2">
+    <div class="px-4 sm:p-5 py-3 border-t border-outline-variant flex items-center justify-end gap-2 flex-wrap">
       <button onclick="window.closeTwInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer">Close</button>
-      <button onclick="window.twPrintInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>Print / Save PDF</button>
+      <button onclick="window.twPrintInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>Print / Save PDF</button>
+      <button onclick="window.twSendInvoice()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">send</span>Save &amp; Send</button>
     </div>
   </div>
 </div>
@@ -1899,9 +1900,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     try {
       var res = await fetch('/api/admin/transactions/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: inv.storeId, channel: 'email', note: note }) });
       var d = await res.json();
-      toast(d && d.success ? 'Invoice dispatched' : 'Dispatch failed', (d && (d.storeId || d.error)) || '', d && d.success ? 'success' : 'error');
-      if (d && d.success) window.closeTwInvoice();
-    } catch (e) { toast('Dispatch failed', e.message, 'error'); }
+      if (d && d.success) {
+        if (d.sent === false && d.error === 'no-open-items') { toast('Saved', 'No open items to email — use Print / Save PDF for the invoice copy', 'info'); window.closeTwInvoice(); }
+        else if (d.sent) { toast('Sent to seller', 'Email dispatched to ' + (d.storeId || inv.storeName || inv.storeId), 'success'); window.closeTwInvoice(); }
+        else { toast('Queued', (d.mode || 'provider_queue') + (d.previewUrl ? ' — preview ready' : ''), 'warning'); }
+      } else { toast('Send failed', (d && d.error) || '', 'error'); }
+    } catch (e) { toast('Send failed', e.message, 'error'); }
   };
 
   /* ---- Payment gateway configuration ---- */
