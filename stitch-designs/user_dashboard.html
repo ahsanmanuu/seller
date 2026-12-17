@@ -174,6 +174,15 @@
     html.dark td.dash-empty-cell { color:#a8b6c8; background:rgba(15,23,42,.5); }
     @media (max-width:640px) {
       #portal-orders-list .flex.flex-wrap { row-gap:.5rem; }
+      /* Mobile readability pass (presentation only — no layout/workflow changes) */
+      .text-justify-pro { text-align:left !important; }
+      #wallet-chart-host { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+      #wallet-chart-host > div { min-width:max-content; }
+      #wallet-chart-host p { line-height:1.6; }
+      #portal-tab-wallet table th.p-4, #portal-tab-wallet table td.p-4 { padding:.75rem; }
+      #portal-tab-wallet thead th { font-size:9px; }
+      .portal-tab-content h2 { font-size:.95rem; line-height:1.4; }
+      #current-view-breadcrumb { max-width:60vw; }
     }
   </style>
   <script src="/static/platform_theme.js"></script>
@@ -417,16 +426,16 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
     <!-- Top Context Header & Dynamic Seller Home -->
-    <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10 no-print">
-      <div class="flex items-center gap-2.5 text-xs">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 no-print">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs min-w-0">
         <a id="context-seller-home-link" href="/store/artisancrafts" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/20 font-bold transition-all" title="Return to Seller Home Page">
           <span class="material-symbols-outlined text-sm notranslate" translate="no">home</span>
           <span id="context-seller-name">SellerHub</span>
         </a>
         <span class="text-slate-500 font-mono">/</span>
-        <div class="flex items-center gap-1.5 font-semibold text-slate-200">
+        <div class="flex items-center gap-1.5 font-semibold text-slate-200 min-w-0">
           <span class="material-symbols-outlined text-base text-emerald-400 notranslate" id="current-view-icon" translate="no">local_shipping</span>
-          <span id="current-view-breadcrumb">My Orders</span>
+          <span id="current-view-breadcrumb" class="truncate">My Orders</span>
         </div>
       </div>
     </div>
@@ -717,31 +726,31 @@
   <!-- ========================================== -->
   <div id="portal-tab-wallet" class="portal-tab-content hidden space-y-6">
     <!-- Top Wallet Balance Card & Actions -->
-    <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 glow-amber">
-      <div class="flex items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-3xl notranslate" translate="no">account_balance_wallet</span>
+    <div class="p-4 sm:p-6 rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 glow-amber">
+      <div class="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-2xl sm:text-3xl notranslate" translate="no">account_balance_wallet</span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs text-on-surface-variant font-mono font-semibold">VENDORA STORE WALLET</span>
-            <span id="wallet-tier-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Wallet</span>
+            <span id="wallet-tier-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">Wallet</span>
           </div>
-          <div class="text-3xl font-extrabold font-mono text-on-surface mt-1 flex items-baseline gap-2">
-            <span id="wallet-balance-display">₹—</span>
+          <div class="text-2xl sm:text-3xl font-extrabold font-mono text-on-surface mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span id="wallet-balance-display" class="whitespace-nowrap">₹—</span>
             <span class="text-xs text-emerald-400 font-sans font-semibold">Available for 1-Click Checkout</span>
           </div>
-          <p class="text-xs text-on-surface-variant mt-1 text-justify-pro">
+          <p class="text-xs text-on-surface-variant mt-1 leading-relaxed text-justify-pro">
             Lifetime Cashback Earned: <strong class="text-amber-400 font-mono" id="wallet-cashback-display">₹—</strong> • Instant auto-redemption applicable on all handcrafted products.
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="window.openWalletPayoutModal()" class="px-5 py-3 rounded-xl text-xs font-bold bg-surface-container-high hover:bg-surface-container border border-outline-variant text-on-surface transition-all shadow-md flex items-center gap-2 cursor-pointer">
+      <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full md:w-auto shrink-0">
+        <button onclick="window.openWalletPayoutModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-surface-container-high hover:bg-surface-container border border-outline-variant text-on-surface transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
           <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
           <span>Request Payout</span>
         </button>
-        <button onclick="window.openWalletTopupModal()" class="px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-black hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center gap-2 cursor-pointer">
+        <button onclick="window.openWalletTopupModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-black hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
           <span class="material-symbols-outlined text-base notranslate" translate="no">add_card</span>
           <span>Instant UPI Top-Up</span>
         </button>
@@ -758,7 +767,7 @@
           </div>
           <p class="text-xs text-on-surface-variant text-justify-pro mt-0.5">Purchases and cashback earned on this wallet, from your real transaction history.</p>
         </div>
-        <div class="flex items-center gap-4 text-xs font-mono">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
           <div class="flex items-center gap-1.5">
             <span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span>
             <span class="text-on-surface">Craft Spending (INR)</span>
@@ -776,7 +785,7 @@
 
     <!-- Transaction Ledger Table -->
     <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 overflow-hidden shadow-lg space-y-2">
-      <div class="p-4 bg-surface-container border-b border-outline-variant/40 flex items-center justify-between">
+      <div class="p-4 bg-surface-container border-b border-outline-variant/40 flex flex-wrap items-center justify-between gap-2">
         <h4 class="text-sm font-bold text-on-surface">Immutable Vendora Transaction Ledger</h4>
         <span class="text-xs font-mono text-on-surface-variant"><span id="wallet-ledger-count">Transactions</span> • <span id="wallet-updated-at"></span></span>
       </div>
@@ -822,7 +831,7 @@
     </div>
     <!-- Promo Codes (seller-managed offers) -->
     <div class="rounded-2xl bg-surface-container-low border border-outline-variant/80 shadow-lg p-5 space-y-3">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span class="material-symbols-outlined text-primary text-xl notranslate" translate="no">confirmation_number</span>
         <h4 class="text-sm font-bold text-on-surface">Available Promo Codes</h4>
         <span class="text-[11px] theme-muted">Seller &amp; platform offers — copy and apply at checkout</span>
