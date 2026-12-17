@@ -408,6 +408,7 @@ export const announcementBarDefinition: ComponentDefinition = {
   dataBindingSlots: ['settings.announcementMessage', 'logistics.freeAbove'],
   allowedParents: ['page', 'header'],
   allowedChildren: ['custom-html', 'bootstrap-element', 'image', 'badge', 'button', 'rich-text', 'icon-box'],
+  renderer: ({ node, dataContext, interactive, renderChild }) => {
       console.log('DEBUG: renderer called');
       const [dismissed, setDismissed] = useSafeState(false);
     const [activeSlide, setActiveSlide] = useSafeState(0);
