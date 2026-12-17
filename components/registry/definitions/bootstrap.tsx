@@ -300,7 +300,7 @@ export const bootstrapElementDefinition: ComponentDefinition = {
     }
     output += `<div class="bs-markup-root">\n${sanitizedHtml}\n</div>`;
     if (customJs && customJs.trim()) {
-      output += `<script>(function(){ try { var container = document.querySelector('[data-bootstrap-id="${node.id}"]') || document.querySelector('[data-component-id="${node.id}"]'); var root = container && container.querySelector('.bs-markup-root'); var element = (root && root.firstElementChild) || (container && container.firstElementChild); var fn = new Function('container', 'element', ${JSON.stringify(customJs)}); fn(container, element); } catch(e){ console.error(e); } })();</script>\n`;
+      output += `<script>(function(){ try { ${customJs} } catch(e){ console.error(e); } })();</script>\n`;
     }
     output += `</div>`;
     return output;
