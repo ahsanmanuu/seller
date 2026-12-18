@@ -28,7 +28,7 @@ const nextConfig = {
   async headers() {
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-hashes' 'unsafe-eval' https://cdn.jsdelivr.net https://fonts.googleapis.com",
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com",
       "img-src 'self' data: https: blob:",
       "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
