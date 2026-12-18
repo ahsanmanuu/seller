@@ -257,6 +257,18 @@ async function handleDelete(request: NextRequest, requestId: string): Promise<Ne
   return success({ removed: true }, { requestId });
 }
 
-export const GET = withApiHandler(handleGet);
-export const POST = withApiHandler(handlePost);
-export const DELETE = withApiHandler(handleDelete);
+const getHandler = withApiHandler(handleGet);
+const postHandler = withApiHandler(handlePost);
+const deleteHandler = withApiHandler(handleDelete);
+
+export async function GET(request: NextRequest) {
+  return getHandler(request);
+}
+
+export async function POST(request: NextRequest) {
+  return postHandler(request);
+}
+
+export async function DELETE(request: NextRequest) {
+  return deleteHandler(request);
+}
