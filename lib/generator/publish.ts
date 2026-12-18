@@ -12,7 +12,7 @@ import { sanitizeStoreId, validatePathSafety } from '../security/sanitize';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { blueprintStorage } from '../data/blueprint-storage';
 import { supabaseAdmin, isSupabaseConfigured, syncPublishedBundleToCloud } from '../storage/supabase-storage';
-import { writePaymentGatewaysToPublishedDir } from '../data/payment-gateways-service';
+import { getPaymentGatewaysHub, writePaymentGatewaysToPublishedDir } from '../data/payment-gateways-service';
 import { writeDomainConfigToPublishedDir } from '../data/domain-service';
 import { writeNotificationsToPublishedDir } from '../data/notification-service';
 import { writeOfferSettingsToPublishedDir } from '../data/offer-settings-service';
@@ -282,6 +282,7 @@ export async function publishStorefront(params: {
       pagesGenerated,
     };
     fs.writeFileSync(path.join(outputDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
+    await getPaymentGatewaysHub(storeId).catch(() => undefined);
     writePaymentGatewaysToPublishedDir(storeId, outputDir);
     writeDomainConfigToPublishedDir(storeId, outputDir);
     writeNotificationsToPublishedDir(storeId, outputDir);
@@ -303,7 +304,7 @@ export async function publishStorefront(params: {
         syncPublishedBundleToCloud(storeId, outputDir),
         new Promise((resolve) => setTimeout(resolve, 15000)),
       ]);
-    } catch {}
+    } catch { }
 
     return {
       success: true,

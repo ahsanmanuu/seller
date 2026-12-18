@@ -174,10 +174,32 @@ export const LiveCheckoutSummary: React.FC<{
   const [stateVal, setStateVal] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod' | 'wallet'>('upi');
+  const [sellerGateways, setSellerGateways] = useState<any[]>([]);
+  const [selectedGatewayId, setSelectedGatewayId] = useState<string>('direct_upi');
+  const [supportedMethods, setSupportedMethods] = useState<string[]>(['upi', 'cards', 'cod', 'wallets']);
+  const [checkoutUpiVpa, setCheckoutUpiVpa] = useState<string>('');
   const [pinNote, setPinNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const confirmedOrder = lastConfirmedOrder;
+
+  useEffect(() => {
+    if (!storeId) return;
+    fetch(`/api/buyer/payment-gateways?storeId=${encodeURIComponent(storeId)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.success && Array.isArray(d.enabledGateways)) {
+          setSellerGateways(d.enabledGateways);
+          if (Array.isArray(d.supportedMethods) && d.supportedMethods.length > 0) {
+            setSupportedMethods(d.supportedMethods);
+          }
+          if (d.checkoutUpiVpa) setCheckoutUpiVpa(String(d.checkoutUpiVpa));
+          const prepaid = d.enabledGateways.filter((g: any) => g.id !== 'cod');
+          if (prepaid[0]?.id) setSelectedGatewayId(prepaid[0].id);
+        }
+      })
+      .catch(() => {});
+  }, [storeId]);
 
   useEffect(() => {
     if (user) {
@@ -236,6 +258,9 @@ export const LiveCheckoutSummary: React.FC<{
           currency: 'INR',
           status: 'confirmed',
           paymentStatus: paymentMethod === 'cod' ? 'pending' : 'paid',
+          paymentMethod: paymentMethod.toUpperCase(),
+          paymentGatewayId: paymentMethod === 'cod' ? 'cod' : selectedGatewayId,
+          paymentPipeline: 'SELLER_TO_BUYER',
           fulfillmentStatus: 'processing',
           shippingAddress: {
             recipientName: name.trim(),
@@ -411,25 +436,51 @@ export const LiveCheckoutSummary: React.FC<{
           <h3 className="text-sm font-bold text-white uppercase tracking-wider pt-2">2. Payment Method</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             {[
-              { id: 'upi', label: 'UPI Instant' },
-              { id: 'card', label: 'Card' },
-              { id: 'cod', label: 'Cash on Delivery' },
-              { id: 'wallet', label: 'Store Wallet' },
-            ].map((pm) => (
-              <button
-                key={pm.id}
-                type="button"
-                onClick={() => setPaymentMethod(pm.id as any)}
-                className={`py-2.5 px-3 rounded-xl border font-semibold cursor-pointer ${
-                  paymentMethod === pm.id
-                    ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400'
-                }`}
-              >
-                {pm.label}
-              </button>
-            ))}
+              { id: 'upi', label: 'UPI Instant', allowed: supportedMethods.includes('upi') },
+              { id: 'card', label: 'Card', allowed: supportedMethods.includes('cards') },
+              { id: 'cod', label: 'Cash on Delivery', allowed: supportedMethods.includes('cod') },
+              { id: 'wallet', label: 'Store Wallet', allowed: supportedMethods.includes('wallets') || supportedMethods.length === 0 },
+            ]
+              .filter((pm) => pm.allowed)
+              .map((pm) => (
+                <button
+                  key={pm.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(pm.id as any)}
+                  className={`py-2.5 px-3 rounded-xl border font-semibold cursor-pointer ${
+                    paymentMethod === pm.id
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
+                      : 'bg-slate-950 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  {pm.label}
+                </button>
+              ))}
           </div>
+          {sellerGateways.filter((g) => g.id !== 'cod').length > 0 && paymentMethod !== 'cod' && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+              <span className="text-slate-400 font-mono">Store Gateway:</span>
+              {sellerGateways
+                .filter((g) => g.id !== 'cod')
+                .map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setSelectedGatewayId(g.id)}
+                    className={`px-2.5 py-1 rounded-lg border font-mono cursor-pointer ${
+                      selectedGatewayId === g.id
+                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                        : 'bg-slate-950 border-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {g.name}
+                  </button>
+                ))}
+              {checkoutUpiVpa && (
+                <span className="text-emerald-400 font-mono ml-auto">UPI VPA: {checkoutUpiVpa}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">

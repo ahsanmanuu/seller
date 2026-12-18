@@ -1334,10 +1334,10 @@
     window.resolveVisitStoreHref = function(store) {
       const slug = encodeURIComponent(String(store?.slug || store?.id || 'artisancrafts').trim() || 'artisancrafts');
       const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-      const unifiedPublished = isLocal ? `/published/${slug}/index.html` : `${window.location.origin}/published/${slug}/index.html`;
+      const unifiedPublished = `${window.location.origin}/published/${slug}/index.html`;
       const raw = String(store?.publishedUrl || store?.storefrontUrl || '').trim();
       if (raw) {
-        if (!isLocal && /^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\//i.test(raw)) {
+        if (/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\//i.test(raw) && (!isLocal || /:4100\b|:10000\b/i.test(raw) || !/\/published\//i.test(raw))) {
           return unifiedPublished;
         }
         if (store?.isPublished !== false && /^\/store\//i.test(raw)) {

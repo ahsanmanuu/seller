@@ -750,7 +750,7 @@ describe('Builder & Storefront Comprehensive Fixes', () => {
       });
       expect(pubRes.success).toBe(true);
       expect(pubRes.storeId).toBe(slugB);
-      expect(pubRes.url).toBe(`http://localhost:4100/${slugB}`);
+      expect(pubRes.url).toBe(`/published/${slugB}/index.html`);
       const publishedIndex = fs.readFileSync(path.join(process.cwd(), 'published', slugB, 'index.html'), 'utf-8');
       expect(publishedIndex).toContain('Exclusive Noor Heritage Craft 2026');
     } finally {

@@ -54,10 +54,10 @@ function normalizeExplicitCloudBase(): string {
 
 /**
  * Resolves the browser-accessible live storefront URL for a store slug:
- * - On Render / any non-localhost host / NEXT_PUBLIC_PUBLISHED_BASE_URL:
- *   `<origin>/published/<slug>/<page>` (or relative `/published/<slug>/<page>`)
- *   so clicking a published storefront on Render never hits `localhost:4100` (`ERR_CONNECTION_REFUSED`).
- * - Locally (`localhost` / `127.0.0.1` and not RENDER): `http://localhost:<port>/<slug>`.
+ * - Always routes through the running Next.js app's unified `/published/<slug>/<page>`
+ *   endpoint on the current origin (both locally, e.g. `http://localhost:3000/published/<slug>/index.html`,
+ *   and on Render, e.g. `https://seller-j37x.onrender.com/published/<slug>/index.html`),
+ *   so published & future-published stores never hit an unstarted `localhost:4100` server (`ERR_CONNECTION_REFUSED`).
  */
 export function resolvePublishedStoreUrl(
   storeSlug: string,
@@ -68,24 +68,24 @@ export function resolvePublishedStoreUrl(
   }
 ): string {
   const slug = cleanSlug(storeSlug);
-  const page = options?.page ? cleanPage(options.page) : '';
-  const port = Number(options?.port || 4100);
+  const page = options?.page ? cleanPage(options.page) : 'index.html';
+  const relativePublished = `/published/${slug}/${page}`;
 
-  // Browser context
+  // Browser context: always bind to the active origin (works on localhost:3000, 127.0.0.1, Render, custom domains)
   if (typeof window !== 'undefined' && window.location) {
-    if (!isLocalHostname(window.location.hostname)) {
-      return `${window.location.origin}/published/${slug}/${page || 'index.html'}`;
-    }
-    return `http://localhost:${port}/${slug}${page && page !== 'index.html' ? `/${page}` : ''}`;
+    return `${window.location.origin}${relativePublished}`;
   }
 
-  // Server request origin context (e.g. Render https://seller-j37x.onrender.com)
+  // Server request origin context (e.g. Render https://seller-j37x.onrender.com or local http://localhost:3000)
   const reqOrigin = getRequestOrigin(options?.request);
   if (reqOrigin) {
     try {
       const u = new URL(reqOrigin);
-      if (!isLocalHostname(u.hostname)) {
-        return `${u.origin}/published/${slug}/${page || 'index.html'}`;
+      const isInternalRenderLoopback =
+        isLocalHostname(u.hostname) &&
+        (process.env.RENDER === 'true' || Boolean(process.env.RENDER_SERVICE_ID) || u.port === '10000' || u.port === '4100');
+      if (!isInternalRenderLoopback) {
+        return `${u.origin}${relativePublished}`;
       }
     } catch {}
   }
@@ -93,18 +93,15 @@ export function resolvePublishedStoreUrl(
   // Explicit production env (Render sets RENDER_EXTERNAL_URL and RENDER=true)
   const cloudBase = normalizeExplicitCloudBase();
   if (cloudBase) {
-    return `${cloudBase}/published/${slug}/${page || 'index.html'}`;
-  }
-  if (process.env.RENDER === 'true' || process.env.RENDER_SERVICE_ID) {
-    return `/published/${slug}/${page || 'index.html'}`;
+    return `${cloudBase}${relativePublished}`;
   }
 
-  return `http://localhost:${port}/${slug}${page && page !== 'index.html' ? `/${page}` : ''}`;
+  return relativePublished;
 }
 
 /**
  * Sanitizes any persisted URL (including legacy `http://localhost:4100/<slug>` strings
- * saved in DB/localStorage) so remote/Render sessions never open `localhost:4100`.
+ * saved in DB/localStorage) so both local & Render sessions open the unified `/published/<slug>/...` route.
  */
 export function normalizePublishedStoreHref(
   rawUrl: string | undefined | null,
@@ -115,22 +112,34 @@ export function normalizePublishedStoreHref(
   const raw = String(rawUrl || '').trim();
   if (!raw) return fallback;
 
-  const isLocalClient =
-    typeof window !== 'undefined' && window.location
-      ? isLocalHostname(window.location.hostname)
-      : process.env.RENDER !== 'true' && !normalizeExplicitCloudBase();
+  const hasWindow = typeof window !== 'undefined' && Boolean(window.location);
+  const isLocalClient = hasWindow
+    ? isLocalHostname(window.location.hostname)
+    : process.env.RENDER !== 'true' && !normalizeExplicitCloudBase();
+  const activePort = hasWindow ? String(window.location.port || '') : '';
 
-  const localMatch = raw.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\/([^?#\s]+)(.*)$/i);
-  if (localMatch && !isLocalClient) {
-    const tailParts = localMatch[1].split('/').filter(Boolean);
-    const extractedSlug = cleanSlug(tailParts[0] || storeSlug);
-    const extractedPage = tailParts.slice(1).join('/') || page || 'index.html';
-    const suffix = localMatch[2] || '';
-    const baseOrigin =
-      typeof window !== 'undefined' && window.location && !isLocalHostname(window.location.hostname)
+  const localMatch = raw.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::(\d+))?\/([^?#\s]*)(.*)$/i);
+  if (localMatch) {
+    const rawPort = String(localMatch[1] || '');
+    const tailStr = String(localMatch[2] || '');
+    const suffix = localMatch[3] || '';
+    const isAlreadyPublishedRoute = /^published\//i.test(tailStr);
+    const shouldRewrite =
+      !isLocalClient ||
+      rawPort === '4100' ||
+      rawPort === '10000' ||
+      !isAlreadyPublishedRoute ||
+      (activePort && rawPort && rawPort !== activePort);
+
+    if (shouldRewrite) {
+      const tailParts = tailStr.replace(/^published\//i, '').split('/').filter(Boolean);
+      const extractedSlug = cleanSlug(tailParts[0] || storeSlug);
+      const extractedPage = tailParts.slice(1).join('/') || page || 'index.html';
+      const baseOrigin = hasWindow
         ? window.location.origin
         : normalizeExplicitCloudBase();
-    return `${baseOrigin}/published/${extractedSlug}/${extractedPage}${suffix}`;
+      return `${baseOrigin}/published/${extractedSlug}/${extractedPage}${suffix}`;
+    }
   }
   return raw;
 }

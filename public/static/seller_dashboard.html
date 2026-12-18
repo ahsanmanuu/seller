@@ -5919,18 +5919,20 @@
   window.resolveStoreLiveHref = function(rawUrl, slug, page) {
     const cleanSlug = String(slug || window.currentStoreSlug || 'artisancrafts').trim() || 'artisancrafts';
     const cleanPage = page ? String(page).replace(/^\/+/, '') : 'index.html';
-    const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-    const defaultUrl = isLocal
-      ? `http://localhost:4100/${cleanSlug}${cleanPage !== 'index.html' ? '/' + cleanPage : ''}`
-      : `${window.location.origin}/published/${cleanSlug}/${cleanPage}`;
+    const defaultUrl = `${window.location.origin}/published/${cleanSlug}/${cleanPage}`;
     const raw = String(rawUrl || '').trim();
     if (!raw) return defaultUrl;
-    const m = raw.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?\/([^?#\s]+)(.*)$/i);
-    if (m && !isLocal) {
-      const parts = m[1].split('/').filter(Boolean);
-      const sSlug = parts[0] || cleanSlug;
-      const sPage = parts.slice(1).join('/') || cleanPage;
-      return `${window.location.origin}/published/${sSlug}/${sPage}${m[2] || ''}`;
+    const m = raw.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::(\d+))?\/([^?#\s]*)(.*)$/i);
+    if (m) {
+      const port = String(m[1] || '');
+      const tail = String(m[2] || '');
+      const isSameOriginPublished = port === String(window.location.port || '') && /^published\//i.test(tail);
+      if (!isSameOriginPublished) {
+        const parts = tail.replace(/^published\//i, '').split('/').filter(Boolean);
+        const sSlug = parts[0] || cleanSlug;
+        const sPage = parts.slice(1).join('/') || cleanPage;
+        return `${window.location.origin}/published/${sSlug}/${sPage}${m[3] || ''}`;
+      }
     }
     return raw;
   };
@@ -7717,11 +7719,20 @@
     }
   };
 
+  function resolveSellerStoreGatewayId() {
+    const raw = String(window.currentStoreSlug || window.currentStoreId || 'artisancrafts').trim();
+    if (!raw || raw === '__platform_admin__' || raw.toLowerCase() === 'platform' || raw.toLowerCase() === 'global') {
+      return 'artisancrafts';
+    }
+    return raw;
+  }
+
   window.loadPaymentGateways = async function() {
     const listEl = document.getElementById('payment-gateway-list');
     if (!listEl) return;
     try {
-      const res = await fetch('/api/seller/payments/gateways', { cache: 'no-store' });
+      const storeId = resolveSellerStoreGatewayId();
+      const res = await fetch('/api/seller/payments/gateways?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load gateways');
       pgwGateways = data.gateways || [];
@@ -7814,6 +7825,7 @@
     const gwName = document.getElementById('pgw-config-name');
     const gwProtocol = document.getElementById('pgw-config-protocol');
     const gwMode = document.getElementById('pgw-config-mode');
+    const gwAppId = document.getElementById('pgw-config-appid');
     const gwKey = document.getElementById('pgw-config-key');
     const gwSecret = document.getElementById('pgw-config-secret');
     const gwVpa = document.getElementById('pgw-config-vpa');
@@ -7822,10 +7834,11 @@
     const gwStatus = document.getElementById('pgw-config-status');
     const gwEnabled = document.getElementById('pgw-config-enabled');
     if (gwName) gwName.textContent = g.name || '';
-    if (gwProtocol) gwProtocol.textContent = g.protocol || '—';
+    if (gwProtocol) gwProtocol.textContent = (g.protocol || '—') + ' • Storefront (Seller → Buyer)';
     if (gwMode) gwMode.textContent = g.mode || '—';
-    if (gwKey) gwKey.value = '';
-    if (gwSecret) gwSecret.value = '';
+    if (gwAppId) { gwAppId.value = ''; gwAppId.placeholder = g.appIdMasked ? ('Current: ' + g.appIdMasked) : 'Cashfree App ID / Client ID'; }
+    if (gwKey) { gwKey.value = ''; gwKey.placeholder = g.merchantKeyMasked ? ('Current: ' + g.merchantKeyMasked) : 'Enter merchant / API key'; }
+    if (gwSecret) { gwSecret.value = ''; gwSecret.placeholder = g.merchantSecretMasked ? ('Current: ' + g.merchantSecretMasked) : 'Enter merchant secret'; }
     if (gwVpa) gwVpa.value = g.upiVpa || '';
     if (gwMcp) gwMcp.value = g.mcpEndpoint || '';
     if (gwWebhook) gwWebhook.value = g.webhookUrl || '';
@@ -7842,6 +7855,8 @@
     if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Saving…';
     try {
       const gatewayId = pgwSelectedGateway.id;
+      const storeId = resolveSellerStoreGatewayId();
+      const appId = document.getElementById('pgw-config-appid') ? document.getElementById('pgw-config-appid').value.trim() : '';
       const key = document.getElementById('pgw-config-key').value.trim();
       const secret = document.getElementById('pgw-config-secret').value.trim();
       const vpa = document.getElementById('pgw-config-vpa').value.trim();
@@ -7854,11 +7869,13 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          storeId: storeId,
           action: 'configure',
           gatewayId: gatewayId,
           enabled: enabled,
           protocol: pgwSelectedGateway.protocol,
           mode: mode,
+          appId: appId || undefined,
           merchantKey: key || undefined,
           merchantSecret: secret || undefined,
           upiVpa: vpa || undefined,
@@ -7883,10 +7900,11 @@
 
   window.toggleGateway = async function(gatewayId, enabled) {
     try {
+      const storeId = resolveSellerStoreGatewayId();
       const res = await fetch('/api/seller/payments/gateways', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle', gatewayId: gatewayId, enabled: enabled }),
+        body: JSON.stringify({ storeId: storeId, action: 'toggle', gatewayId: gatewayId, enabled: enabled }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
@@ -7902,10 +7920,11 @@
 
   window.testGatewayConnection = async function(gatewayId) {
     try {
+      const storeId = resolveSellerStoreGatewayId();
       const res = await fetch('/api/seller/payments/gateways', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'test_connection', gatewayId: gatewayId }),
+        body: JSON.stringify({ storeId: storeId, action: 'test_connection', gatewayId: gatewayId }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
@@ -7921,10 +7940,11 @@
 
   window.syncPaymentGatewaysPublished = async function() {
     try {
+      const storeId = resolveSellerStoreGatewayId();
       const res = await fetch('/api/seller/payments/gateways', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'sync_published' }),
+        body: JSON.stringify({ storeId: storeId, action: 'sync_published' }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
@@ -7939,6 +7959,7 @@
   };
 
   window.testAllPaymentGateways = async function() {
+    const storeId = resolveSellerStoreGatewayId();
     let tested = 0, passed = 0;
     for (const g of pgwGateways || []) {
       if (g.id === 'direct_upi' || g.id === 'cod') continue;
@@ -7947,7 +7968,7 @@
         const res = await fetch('/api/seller/payments/gateways', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'test_connection', gatewayId: g.id }),
+          body: JSON.stringify({ storeId: storeId, action: 'test_connection', gatewayId: g.id }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) passed++;
@@ -8002,7 +8023,11 @@
             </div>
           </div>
           <div class="space-y-2">
-            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Key</label>
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">App ID / Client ID</label>
+            <input type="text" id="pgw-config-appid" placeholder="Cashfree App ID / Client ID" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Key / API Key</label>
             <input type="text" id="pgw-config-key" placeholder="Enter merchant key" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
           </div>
           <div class="space-y-2">

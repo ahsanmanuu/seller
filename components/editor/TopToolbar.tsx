@@ -795,16 +795,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                       <span>Live Published Storefront</span>
                     </div>
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
-                        ? 'Production static storefront hosted on current domain'
-                        : 'Production static build serving customers on Port 4100'}
+                      Production static storefront hosted on current domain
                     </div>
                   </div>
                 </div>
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
-                  {typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
-                    ? 'Live ⚡'
-                    : 'Port 4100 ⚡'}
+                  Live ⚡
                 </span>
               </a>
             </div>

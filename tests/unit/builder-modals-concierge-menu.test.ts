@@ -91,7 +91,7 @@ describe('Builder Modals Height Clamping & Wide Concierge Menu Suite', () => {
       expect(html).toContain('Dual Storefront Previews');
       expect(html).toContain('Interactive Draft Preview');
       expect(html).toContain('Live Published Storefront');
-      expect(html).toContain('Port 4100 ⚡');
+      expect(html).toContain('Live ⚡');
 
       // Quick Tools Grid
       expect(html).toContain('Workspace Controls &amp; Tools');

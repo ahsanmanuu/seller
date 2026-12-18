@@ -9,6 +9,7 @@ import { listStoreMedia } from '@/lib/storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 import {
   SELLER_SESSION_COOKIE,
   SELLER_STORE_CATEGORIES,
@@ -128,7 +129,7 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
     : `/preview/index.html?store=${encodeURIComponent(storeSlug)}`;
 
   const publishedUrl = isPublished
-    ? `http://localhost:4100/${storeSlug}`
+    ? resolvePublishedStoreUrl(storeSlug)
     : `/published/${storeSlug}/index.html`;
 
   const builderUrl = `/builder?store=${encodeURIComponent(storeSlug)}`;
@@ -702,7 +703,11 @@ export async function POST(
     const requestedStoreId = extractStoreIdFromRequest(request, body, parts.length > 2 ? parts[0] : undefined);
     const ctx = await getActiveStoreContext(requestedStoreId);
     const { renewDashboardMembership } = await import('@/lib/data/kyc-service');
-    const summary = await renewDashboardMembership(ctx.store.slug || ctx.store.id, Number(body.months || 12));
+    const summary = await renewDashboardMembership(
+      ctx.store.slug || ctx.store.id,
+      Number(body.months || 12),
+      body.paymentGatewayId ? String(body.paymentGatewayId) : undefined
+    );
     return NextResponse.json({
       success: true,
       message: `Membership plan extended until ${summary.expiryDate} ✓`,
@@ -718,7 +723,8 @@ export async function POST(
     const summary = await upgradeDashboardMembership(
       ctx.store.slug || ctx.store.id,
       body.planId || 'sovereign_enterprise',
-      body.billingCycle
+      body.billingCycle,
+      body.paymentGatewayId ? String(body.paymentGatewayId) : undefined
     );
     return NextResponse.json({
       success: true,

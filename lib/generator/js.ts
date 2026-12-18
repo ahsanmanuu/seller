@@ -6641,27 +6641,117 @@ export function generateStoreJs(blueprint?: any): string {
       });
     });
 
-    // Payment Tabs
+    // Payment Tabs + Per-Store Seller -> Buyer Gateway Hydration
+    let activeCheckoutPayTab = 'upi';
+    let activeCheckoutGatewayId = 'direct_upi';
+    let sellerBuyerGatewayConfig = null;
     const tabBtns = document.querySelectorAll('.pay-tab-btn');
+
+    function activatePayTab(target) {
+      activeCheckoutPayTab = target || 'upi';
+      tabBtns.forEach((b) => {
+        const isMatch = b.getAttribute('data-pay-tab') === activeCheckoutPayTab;
+        b.classList.toggle('bg-emerald-500', isMatch);
+        b.classList.toggle('text-slate-950', isMatch);
+        b.classList.toggle('bg-slate-800', !isMatch);
+        b.classList.toggle('text-slate-300', !isMatch);
+      });
+      ['upi', 'card', 'cod'].forEach((mode) => {
+        const view = document.getElementById('pay-view-' + mode);
+        if (view) {
+          if (mode === activeCheckoutPayTab) view.classList.remove('hidden');
+          else view.classList.add('hidden');
+        }
+      });
+    }
+
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        tabBtns.forEach((b) => {
-          b.classList.remove('bg-emerald-500', 'text-slate-950');
-          b.classList.add('bg-slate-800', 'text-slate-300');
-        });
-        btn.classList.add('bg-emerald-500', 'text-slate-950');
-        btn.classList.remove('bg-slate-800', 'text-slate-300');
-
-        const target = btn.getAttribute('data-pay-tab');
-        ['upi', 'card', 'cod'].forEach((mode) => {
-          const view = document.getElementById('pay-view-' + mode);
-          if (view) {
-            if (mode === target) view.classList.remove('hidden');
-            else view.classList.add('hidden');
-          }
-        });
+        activatePayTab(btn.getAttribute('data-pay-tab'));
       });
     });
+
+    function renderSellerBuyerGatewaysOnCheckout(cfg) {
+      if (!cfg || !Array.isArray(cfg.enabledGateways)) return;
+      sellerBuyerGatewayConfig = cfg;
+      const enabled = cfg.enabledGateways;
+      const methods = cfg.supportedMethods || [];
+      const hasUpi = methods.length ? methods.includes('upi') : enabled.some((g) => g.supportsUpi);
+      const hasCards = methods.length ? methods.includes('cards') : enabled.some((g) => g.supportsCards);
+      const hasCod = methods.length ? methods.includes('cod') : enabled.some((g) => g.id === 'cod');
+      const allowMap = { upi: hasUpi, card: hasCards, cod: hasCod };
+      tabBtns.forEach((b) => {
+        const mode = b.getAttribute('data-pay-tab');
+        if (mode && Object.prototype.hasOwnProperty.call(allowMap, mode)) {
+          b.classList.toggle('hidden', !allowMap[mode]);
+        }
+      });
+      if (!allowMap[activeCheckoutPayTab]) {
+        const nextMode = hasUpi ? 'upi' : (hasCards ? 'card' : 'cod');
+        activatePayTab(nextMode);
+      }
+
+      // Bind this seller's own UPI VPA into the UPI QR panel instead of any hardcoded store VPA
+      const upiGw = enabled.find((g) => g.id === 'direct_upi' && g.upiVpa) || enabled.find((g) => g.supportsUpi && g.upiVpa);
+      const resolvedVpa = (cfg.checkoutUpiVpa || (upiGw && upiGw.upiVpa) || (getStoreSlug() + '@upi'));
+      const upiView = document.getElementById('pay-view-upi');
+      if (upiView) {
+        upiView.querySelectorAll('span.text-emerald-400').forEach((sp) => {
+          if ((sp.textContent || '').includes('@')) sp.textContent = resolvedVpa;
+        });
+      }
+
+      // Choose default seller-enabled gateway for active tab
+      const prepaid = enabled.filter((g) => g.id !== 'cod');
+      if (!enabled.some((g) => g.id === activeCheckoutGatewayId)) {
+        activeCheckoutGatewayId = (upiGw && upiGw.id) || (prepaid[0] && prepaid[0].id) || (enabled[0] && enabled[0].id) || 'direct_upi';
+      }
+
+      const tabContainer = tabBtns[0] ? tabBtns[0].parentElement : null;
+      if (tabContainer && tabContainer.parentElement) {
+        let strip = document.getElementById('checkout-seller-gateways-strip');
+        if (!strip) {
+          strip = document.createElement('div');
+          strip.id = 'checkout-seller-gateways-strip';
+          strip.className = 'flex flex-wrap items-center gap-1.5 pt-1 text-[11px]';
+          tabContainer.insertAdjacentElement('afterend', strip);
+        }
+        const visibleGws = enabled.filter((g) => g.id !== 'cod');
+        if (visibleGws.length > 0) {
+          strip.innerHTML = '<span class="text-slate-400 font-mono text-[10px] mr-1">Store Gateway:</span>' + visibleGws.map((g) => {
+            const isSel = g.id === activeCheckoutGatewayId;
+            return '<button type="button" data-gw-choice="' + String(g.id).replace(/"/g, '') + '" class="px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold transition-all cursor-pointer ' +
+              (isSel ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500') + '">' +
+              String(g.name || g.id).replace(/</g, '&lt;') + (g.mode ? ' · ' + g.mode : '') + '</button>';
+          }).join('');
+          strip.querySelectorAll('[data-gw-choice]').forEach((btn) => {
+            btn.addEventListener('click', function () {
+              activeCheckoutGatewayId = btn.getAttribute('data-gw-choice') || activeCheckoutGatewayId;
+              renderSellerBuyerGatewaysOnCheckout(sellerBuyerGatewayConfig);
+            });
+          });
+        }
+      }
+    }
+
+    (function hydrateCheckoutPaymentGateways() {
+      const slug = getStoreSlug();
+      fetch('/api/buyer/payment-gateways?storeId=' + encodeURIComponent(slug), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.success) {
+            renderSellerBuyerGatewaysOnCheckout(d);
+            return;
+          }
+          throw new Error('api-empty');
+        })
+        .catch(() => {
+          fetch('./data/payment-gateways.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((snap) => { if (snap) renderSellerBuyerGatewaysOnCheckout(snap); })
+            .catch(() => {});
+        });
+    })();
 
     // Coupon Voucher Handlers with Live Store Offers Fetch
     const couponInput = document.getElementById('checkout-coupon-input');
@@ -7056,6 +7146,7 @@ export function generateStoreJs(blueprint?: any): string {
       const totalVal = parseRupees(totalEl);
       const discountVal = Math.max(0, Math.round((subtotalVal + shippingVal - totalVal) * 100) / 100);
 
+      const resolvedGatewayId = activeCheckoutPayTab === 'cod' ? 'cod' : (activeCheckoutGatewayId || 'direct_upi');
       const orderRecord = {
         id: orderRef,
         orderNumber: orderRef,
@@ -7071,7 +7162,10 @@ export function generateStoreJs(blueprint?: any): string {
         promoCode: localStorage.getItem(getStoreKey('sovereign_coupon_code')) || undefined,
         currency: 'INR',
         status: 'confirmed',
-        paymentStatus: 'paid',
+        paymentMethod: activeCheckoutPayTab.toUpperCase(),
+        paymentGatewayId: resolvedGatewayId,
+        paymentPipeline: 'SELLER_TO_BUYER',
+        paymentStatus: activeCheckoutPayTab === 'cod' ? 'pending' : 'paid',
         fulfillmentStatus: 'processing',
         shippingAddress: {
           recipientName: validation.data.name,

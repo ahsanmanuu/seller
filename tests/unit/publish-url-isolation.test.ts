@@ -38,7 +38,7 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(json.success).toBe(true);
     expect(json.data.storeId).toBe('islamic-store');
     expect(json.data.storeSlug).toBe('islamic-store');
-    expect(json.data.url).toBe('http://localhost:4100/islamic-store');
+    expect(json.data.url).toBe('http://localhost:3000/published/islamic-store/index.html');
     expect(json.data.localStoreUrl).toBe('/published/islamic-store/index.html');
   }, 25000);
 
@@ -66,7 +66,7 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
     expect(json.data.storeId).toBe('delhi-store');
-    expect(json.data.url).toBe('http://localhost:4100/delhi-store');
+    expect(json.data.url).toBe('http://localhost:3000/published/delhi-store/index.html');
   }, 25000);
 
   it('3. /store and /store/[slug] isolate redirects strictly per session/slug and never leak another tenant store', async () => {
@@ -85,7 +85,7 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     const ctxJson = await ctxRes.json();
     expect(ctxJson.authenticated).toBe(true);
     expect(ctxJson.store.slug).toBe('islamic-store');
-    expect(ctxJson.publishedUrl).toBe('http://localhost:4100/islamic-store');
+    expect(ctxJson.publishedUrl).toBe('http://localhost:3000/published/islamic-store/index.html');
 
     // Visiting an unpublished /store/<slug> must open THAT store's preview sandbox, never another seller's store
     const missingSlugReq = new NextRequest('http://localhost:3000/store/unpublished-brand-xyz');
@@ -141,7 +141,13 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(commerceSrc).toContain("typeof LiveUserAccountPortal === 'function'");
   });
 
-  it('6. resolves non-localhost Render origins to /published/<slug>/index.html instead of localhost:4100', async () => {
+  it('6. resolves both local and Render origins to unified /published/<slug>/index.html and rewrites legacy localhost:4100 URLs', async () => {
+    const localReq = new NextRequest('http://localhost:3000/api/store/publish', {
+      headers: { host: 'localhost:3000' },
+    });
+    expect(resolvePublishedStoreUrl('artisancrafts', { request: localReq })).toBe(
+      'http://localhost:3000/published/artisancrafts/index.html'
+    );
     const renderReq = new NextRequest('https://seller-j37x.onrender.com/api/store/publish', {
       headers: {
         host: 'seller-j37x.onrender.com',
@@ -152,9 +158,10 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(resolvePublishedStoreUrl('artisancrafts', { request: renderReq })).toBe(
       'https://seller-j37x.onrender.com/published/artisancrafts/index.html'
     );
+    // Legacy localhost:4100 persisted URLs must rewrite to /published/artisancrafts/index.html locally AND on Render
     expect(
       normalizePublishedStoreHref('http://localhost:4100/artisancrafts', 'artisancrafts')
-    ).toBe('http://localhost:4100/artisancrafts');
+    ).toBe('/published/artisancrafts/index.html');
 
     const origRender = process.env.RENDER;
     process.env.RENDER = 'true';
@@ -256,7 +263,8 @@ describe('Multi-Tenant Store Publish URL Isolation & Context Resolution', () => 
     expect(superadminHtml).toContain('window.__resolveVisitStoreUrl');
 
     const landingHtml = fs.readFileSync(path.resolve(process.cwd(), 'public', 'static', 'landing_page.html'), 'utf-8');
-    expect(landingHtml).toContain('href="/published/artisancrafts/index.html"');
+    expect(landingHtml).not.toContain('localhost:4100');
+    expect(landingHtml).toContain('/published/');
     expect(landingHtml).not.toContain('href="/store/artisancrafts"');
   });
 });

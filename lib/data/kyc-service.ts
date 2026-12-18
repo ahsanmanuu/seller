@@ -308,7 +308,11 @@ export async function getDashboardMembershipSummary(rawStoreId: string) {
   };
 }
 
-export async function renewDashboardMembership(rawStoreId: string, extendMonths = 12) {
+export async function renewDashboardMembership(
+  rawStoreId: string,
+  extendMonths = 12,
+  paymentGatewayId?: string
+) {
   const record = await getStoreKyc(rawStoreId);
   const rules = getEffectiveMembershipPlanRules();
   const rule = rules[record.membership.planType] || rules.sovereign_enterprise || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
@@ -317,6 +321,18 @@ export async function renewDashboardMembership(rawStoreId: string, extendMonths 
   const monthsToAdd = Math.max(1, Math.min(rule.maxDurationMonths, Math.round(extendMonths)));
   const newExp = new Date(base);
   newExp.setMonth(newExp.getMonth() + monthsToAdd);
+
+  let platformGatewayLabel: string | undefined;
+  if (paymentGatewayId) {
+    try {
+      const { listPlatformSubscriptionPaymentGateways } = await import('./payment-gateways-service');
+      const platformGateways = await listPlatformSubscriptionPaymentGateways();
+      const matchedGw = platformGateways.find((g) => g.id === paymentGatewayId);
+      platformGatewayLabel = matchedGw
+        ? `${matchedGw.name} (${matchedGw.mode}) · SuperAdmin Pipeline`
+        : `${paymentGatewayId} · SuperAdmin Pipeline`;
+    } catch {}
+  }
 
   record.membership = {
     ...record.membership,
@@ -336,6 +352,7 @@ export async function renewDashboardMembership(rawStoreId: string, extendMonths 
       actionLabel: 'Plan Renewed',
       ownerEmail: persisted.owner?.email,
       storeName: persisted.storeName,
+      paymentMethod: platformGatewayLabel,
     });
     invalidateAdminTransactionsCache();
     invalidateAdminEscrowCache();
@@ -355,19 +372,34 @@ export async function renewDashboardMembership(rawStoreId: string, extendMonths 
 export async function upgradeDashboardMembership(
   rawStoreId: string,
   planId: CanonicalPlanType,
-  billingCycle?: MembershipInfo['billingCycle']
+  billingCycle?: MembershipInfo['billingCycle'],
+  paymentGatewayId?: string
 ) {
   const rules = getEffectiveMembershipPlanRules();
   const targetPlan = (rules[planId] ? planId : 'sovereign_enterprise') as CanonicalPlanType;
   const rule = rules[targetPlan] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
   const cycle = billingCycle && rule.allowedCycles.includes(billingCycle) ? billingCycle : rule.allowedCycles[0];
   const dur = cycle === 'LIFETIME' ? rule.maxDurationMonths : cycle === 'ANNUAL' ? Math.min(12, rule.maxDurationMonths) : 1;
+
+  let platformGatewayLabel: string | undefined;
+  if (paymentGatewayId) {
+    try {
+      const { listPlatformSubscriptionPaymentGateways } = await import('./payment-gateways-service');
+      const platformGateways = await listPlatformSubscriptionPaymentGateways();
+      const matchedGw = platformGateways.find((g) => g.id === paymentGatewayId);
+      platformGatewayLabel = matchedGw
+        ? `${matchedGw.name} (${matchedGw.mode}) · SuperAdmin Pipeline`
+        : `${paymentGatewayId} · SuperAdmin Pipeline`;
+    } catch {}
+  }
+
   await updateStoreMembership(rawStoreId, {
     planType: targetPlan,
     billingCycle: cycle,
     durationMonths: dur,
     renewNow: true,
-  });
+    paymentMethod: platformGatewayLabel,
+  } as any);
   return getDashboardMembershipSummary(rawStoreId);
 }
 
@@ -1060,6 +1092,7 @@ export async function updateStoreMembership(
       actionLabel: input.renewNow ? 'Plan Upgraded / Activated' : 'Plan Updated',
       ownerEmail: persisted.owner?.email,
       storeName: persisted.storeName,
+      paymentMethod: (input as any).paymentMethod,
     });
     invalidateAdminTransactionsCache();
     invalidateAdminEscrowCache();

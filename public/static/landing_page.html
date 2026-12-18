@@ -4576,8 +4576,7 @@
 
       window.copyRegStoreUrl = function () {
         const slug = document.getElementById("reg-store-slug")?.value.trim() || window.deriveRegSlug(document.getElementById("reg-store-name")?.value || "");
-        const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-        const url = isLocal ? `http://localhost:4100/${slug || "my-store"}` : `${window.location.origin}/published/${slug || "my-store"}/index.html`;
+        const url = `${window.location.origin}/published/${slug || "my-store"}/index.html`;
         navigator.clipboard?.writeText(url);
         window.sellerShowToast("Copied Storefront URL: " + url, "content_copy");
       };

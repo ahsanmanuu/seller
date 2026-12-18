@@ -566,10 +566,10 @@ export async function getDomainHub(rawStoreId: string): Promise<DomainHubRespons
         ? state.localDomain
         : state.platformDomain;
 
-  const port = Number(state.localPort) || 4100;
-  const localDomainUrl = state.localDomain ? `http://${state.localDomain}:${port}/` : `http://localhost:${port}/${storeId}/`;
+  const port = Number(state.localPort) || Number(process.env.PORT || 3000);
+  const localDomainUrl = `/published/${storeId}/index.html`;
   const overrideHost = state.customDomain || state.localDomain || state.platformDomain;
-  const localOverrideTestUrl = `http://localhost:${port}/?host_override=${encodeURIComponent(overrideHost)}`;
+  const localOverrideTestUrl = `/published/${storeId}/index.html?host_override=${encodeURIComponent(overrideHost)}`;
 
   const hostsEntries = [state.localDomain, state.customDomain]
     .filter((d) => d && !d.endsWith('.localhost'))
@@ -589,7 +589,7 @@ export async function getDomainHub(rawStoreId: string): Promise<DomainHubRespons
       customUrl: state.customDomain ? `https://${state.customDomain}` : '',
       localDomainUrl,
       localOverrideTestUrl,
-      pathPreviewUrl: `http://localhost:${port}/${storeId}/`,
+      pathPreviewUrl: `/published/${storeId}/index.html`,
       canonicalDomain,
     },
     hostsFileEntry,

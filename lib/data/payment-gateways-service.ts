@@ -9,6 +9,7 @@ import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
 
 export const PLATFORM_ADMIN_GATEWAYS_SCOPE = '__platform_admin__';
 
+export type PaymentGatewayPipeline = 'SUPERADMIN_TO_SELLER' | 'SELLER_TO_BUYER';
 export type PaymentGatewayProtocol = 'HYBRID_MCP_API' | 'REST_API' | 'UPI_INTENT' | 'BUILTIN';
 export type PaymentGatewayMode = 'SANDBOX' | 'LIVE';
 export type PaymentGatewayStatus = 'CONNECTED' | 'SANDBOX' | 'DISCONNECTED';
@@ -58,6 +59,7 @@ export interface CheckoutPaymentPreferences {
 
 export interface StorePaymentGatewaysState {
   storeId: string;
+  pipeline?: PaymentGatewayPipeline;
   gateways: CustomerPaymentGatewayConfig[];
   preferences: CheckoutPaymentPreferences;
   syncedPublishedSlugs: string[];
@@ -66,6 +68,7 @@ export interface StorePaymentGatewaysState {
 
 export interface PaymentGatewaysHubResponse {
   storeId: string;
+  pipeline: PaymentGatewayPipeline;
   storeName: string;
   kpis: {
     totalGateways: number;
@@ -353,10 +356,35 @@ export function listAllPaymentGatewayStates(): StorePaymentGatewaysState[] {
   return Object.values(readAllStates());
 }
 
+function resolvePipelineForScope(storeId: string): PaymentGatewayPipeline {
+  return storeId === PLATFORM_ADMIN_GATEWAYS_SCOPE ? 'SUPERADMIN_TO_SELLER' : 'SELLER_TO_BUYER';
+}
+
+export function isPlatformAdminGatewayScope(rawStoreId?: string | null): boolean {
+  const clean = String(rawStoreId || '').trim();
+  return (
+    clean === PLATFORM_ADMIN_GATEWAYS_SCOPE ||
+    clean.toLowerCase() === 'platform' ||
+    clean.toLowerCase() === 'global'
+  );
+}
+
+/**
+ * Strictly isolates Pipeline 2 (Seller -> Buyer) scopes from Pipeline 1 (__platform_admin__).
+ * Seller & Buyer endpoints must use this helper so they can never read or mutate SuperAdmin gateways.
+ */
+export function resolveSellerStoreGatewayScope(rawStoreId?: string | null, fallback = 'artisancrafts'): string {
+  const clean = String(rawStoreId || '').trim();
+  if (!clean || isPlatformAdminGatewayScope(clean)) {
+    return normalizeTenantStoreId(fallback, 'artisancrafts');
+  }
+  return normalizeTenantStoreId(clean, fallback);
+}
+
 function normalizeGatewayStoreScope(rawStoreId?: string | null, fallback = PLATFORM_ADMIN_GATEWAYS_SCOPE): string {
   const clean = String(rawStoreId || '').trim();
   if (!clean) return fallback;
-  if (clean === PLATFORM_ADMIN_GATEWAYS_SCOPE || clean.toLowerCase() === 'platform' || clean.toLowerCase() === 'global') {
+  if (isPlatformAdminGatewayScope(clean)) {
     return PLATFORM_ADMIN_GATEWAYS_SCOPE;
   }
   return normalizeTenantStoreId(clean, fallback);
@@ -401,6 +429,7 @@ async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> 
       if (!local || cloudTs >= localTs) {
         all[scope] = {
           storeId: scope,
+          pipeline: resolvePipelineForScope(scope),
           gateways: cloud.gateways,
           preferences: cloud.preferences || local?.preferences || {
             enableDirectUpiQr: true,
@@ -426,6 +455,7 @@ async function saveStateAndSyncSupabase(
   state: StorePaymentGatewaysState,
   audit?: { action: string; gatewayId?: string; details?: Record<string, unknown> }
 ): Promise<void> {
+  state.pipeline = resolvePipelineForScope(state.storeId);
   saveState(state);
   lastSupabaseHydrateAt = 0;
   if (process.env.VITEST) return;
@@ -435,11 +465,11 @@ async function saveStateAndSyncSupabase(
   if (audit && isSupabaseConfigured() && supabaseAdmin) {
     try {
       await supabaseAdmin.from('admin_audit_logs').insert({
-        actor_email: 'superadmin@sellerhub.in',
+        actor_email: state.pipeline === 'SUPERADMIN_TO_SELLER' ? 'superadmin@sellerhub.in' : `seller:${state.storeId}`,
         action: audit.action,
         target_type: 'payment_gateway',
         target_id: `${state.storeId}:${audit.gatewayId || ''}`,
-        details: audit.details || {},
+        details: { pipeline: state.pipeline, ...(audit.details || {}) },
       });
     } catch {}
   }
@@ -449,10 +479,12 @@ function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
   const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
   const all = readAllStates();
   if (all[storeId]) {
+    if (!all[storeId].pipeline) all[storeId].pipeline = resolvePipelineForScope(storeId);
     return all[storeId];
   }
   const initial: StorePaymentGatewaysState = {
     storeId,
+    pipeline: resolvePipelineForScope(storeId),
     gateways: buildDefaultGateways(storeId),
     preferences: {
       enableDirectUpiQr: true,
@@ -508,6 +540,7 @@ export function buildPublicStorefrontPaymentConfig(state: StorePaymentGatewaysSt
 
   return {
     storeId: state.storeId,
+    pipeline: resolvePipelineForScope(state.storeId),
     updatedAt: state.updatedAt,
     preferences: state.preferences,
     enabledGateways,
@@ -604,12 +637,10 @@ export async function syncPaymentGatewaysToSellerPublishedStores(rawStoreId: str
   return synced;
 }
 
-export function getBuyerCheckoutPaymentOptions(
-  rawStoreId: string,
+function formatBuyerCheckoutPaymentOptions(
+  state: StorePaymentGatewaysState,
   input?: { amountInr?: number }
 ) {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
   const pub = buildPublicStorefrontPaymentConfig(state);
   const supportedMethods: string[] = [];
   if (pub.enabledGateways.some((g) => g.supportsUpi)) supportedMethods.push('upi');
@@ -619,25 +650,45 @@ export function getBuyerCheckoutPaymentOptions(
   if (pub.enabledGateways.some((g) => g.id === 'cod')) supportedMethods.push('cod');
 
   const directUpi = pub.enabledGateways.find((g) => g.id === 'direct_upi' && g.upiVpa);
+  const anyUpiGw = directUpi || pub.enabledGateways.find((g) => g.supportsUpi && g.upiVpa);
   const amount = Number(input?.amountInr || 0);
   const upiIntentUrl =
-    directUpi && directUpi.upiVpa
-      ? `upi://pay?pa=${encodeURIComponent(directUpi.upiVpa)}&pn=${encodeURIComponent(storeId)}&cu=${encodeURIComponent(state.preferences.preferredCurrency || 'INR')}${amount > 0 ? `&am=${amount.toFixed(2)}` : ''}`
+    anyUpiGw && anyUpiGw.upiVpa
+      ? `upi://pay?pa=${encodeURIComponent(anyUpiGw.upiVpa)}&pn=${encodeURIComponent(state.storeId)}&cu=${encodeURIComponent(state.preferences.preferredCurrency || 'INR')}${amount > 0 ? `&am=${amount.toFixed(2)}` : ''}`
       : null;
 
   return {
     ...pub,
+    pipeline: 'SELLER_TO_BUYER' as const,
+    checkoutUpiVpa: anyUpiGw?.upiVpa || `${state.storeId}@upi`,
     supportedMethods,
     upiIntentUrl,
   };
 }
 
-export function createBuyerPaymentIntent(
+export function getBuyerCheckoutPaymentOptions(
   rawStoreId: string,
+  input?: { amountInr?: number }
+) {
+  const storeId = resolveSellerStoreGatewayScope(rawStoreId, 'artisancrafts');
+  const state = getOrCreateState(storeId);
+  return formatBuyerCheckoutPaymentOptions(state, input);
+}
+
+export async function getBuyerCheckoutPaymentOptionsAsync(
+  rawStoreId: string,
+  input?: { amountInr?: number }
+) {
+  const storeId = resolveSellerStoreGatewayScope(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateStateAsync(storeId);
+  return formatBuyerCheckoutPaymentOptions(state, input);
+}
+
+function buildBuyerPaymentIntentPayload(
+  state: StorePaymentGatewaysState,
   input: { gatewayId: string; amountInr: number; orderRef?: string }
 ) {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const storeId = state.storeId;
   const gw = state.gateways.find((g) => g.id === input.gatewayId && g.enabled);
   if (!gw) {
     throw new Error(`Payment gateway '${input.gatewayId}' is not enabled for store '${storeId}'.`);
@@ -651,6 +702,7 @@ export function createBuyerPaymentIntent(
 
   return {
     storeId,
+    pipeline: 'SELLER_TO_BUYER' as const,
     orderRef,
     gatewayId: gw.id,
     gatewayName: gw.name,
@@ -661,6 +713,24 @@ export function createBuyerPaymentIntent(
     upiIntentUrl,
     createdAt: new Date().toISOString(),
   };
+}
+
+export function createBuyerPaymentIntent(
+  rawStoreId: string,
+  input: { gatewayId: string; amountInr: number; orderRef?: string }
+) {
+  const storeId = resolveSellerStoreGatewayScope(rawStoreId, 'artisancrafts');
+  const state = getOrCreateState(storeId);
+  return buildBuyerPaymentIntentPayload(state, input);
+}
+
+export async function createBuyerPaymentIntentAsync(
+  rawStoreId: string,
+  input: { gatewayId: string; amountInr: number; orderRef?: string }
+) {
+  const storeId = resolveSellerStoreGatewayScope(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateStateAsync(storeId);
+  return buildBuyerPaymentIntentPayload(state, input);
 }
 
 export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string) {
@@ -702,6 +772,7 @@ export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string)
   return {
     scope: targetScope,
     storeId: primaryHub.storeId,
+    pipeline: primaryHub.pipeline,
     storeName: primaryHub.storeName,
     kpis: primaryHub.kpis,
     gateways: primaryHub.gateways.map((g) => ({ ...g, storeId: primaryHub.storeId })),
@@ -756,6 +827,7 @@ export async function getPaymentGatewaysHub(rawStoreId: string): Promise<Payment
 
   return {
     storeId,
+    pipeline: resolvePipelineForScope(storeId),
     storeName,
     kpis: {
       totalGateways: state.gateways.length,

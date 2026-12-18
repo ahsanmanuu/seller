@@ -8672,8 +8672,7 @@
       const handle = window.collectionState.activeCollection?.handle || 'frontpage';
       const storeSlug = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
       const slug = storeSlug === 'ALL' || storeSlug === 'store_artisan_01' ? 'dtech-cart' : storeSlug;
-      const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-      const base = isLocal ? `http://localhost:4100/${encodeURIComponent(slug)}` : `${window.location.origin}/published/${encodeURIComponent(slug)}`;
+      const base = `${window.location.origin}/published/${encodeURIComponent(slug)}`;
       window.open(`${base}/shop.html?collection=${encodeURIComponent(handle)}`, '_blank');
     };
 
