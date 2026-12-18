@@ -214,11 +214,12 @@
     /* Mobile visibility fixes (presentation-only). Light mode is the mobile default; the shared
        contrast engine forces dark text onto the always-dark sidebar and pale accents onto white
        cards. These scoped rules restore readable colors without touching layout or JS. */
-    /* Sidebar is a hardcoded-dark gradient in both themes: keep its text light. */
-    #admin-sidebar .text-white, #admin-sidebar .text-slate-100, #admin-sidebar .text-slate-200 { color:#f8fafc !important; }
-    #admin-sidebar .text-slate-300, #admin-sidebar .text-slate-400 { color:#cbd5e1 !important; }
-    html:not(.dark) #admin-sidebar .text-emerald-400 { color:#34d399 !important; }
-    #admin-sidebar .bg-white\/10, #admin-sidebar .bg-white\/\[0\.04\] { background-color:rgba(255,255,255,.08) !important; border-color:rgba(255,255,255,.18) !important; }
+    /* Theme-adaptive sidebar & light-mode accents (architectural dual-theme tokens) */
+    html:not(.dark) #admin-sidebar .adm-brand-title { color: #0f172a !important; }
+    html:not(.dark) #admin-sidebar .adm-brand-sub { color: #4f46e5 !important; }
+    html:not(.dark) #admin-sidebar .adm-foot-text { color: #475569 !important; }
+    html:not(.dark) #admin-sidebar .adm-foot-link { color: #334155 !important; }
+    html:not(.dark) #admin-sidebar .adm-foot-link:hover { color: #4f46e5 !important; }
     /* Pale mint primary + uncovered accents on white cards (light mode) -> readable dark steps. */
     html.light main .text-primary, html.light main .text-surface-tint { color:#047857 !important; }
     html.light .bg-primary\/10 { background-color:#d1fae5 !important; }
@@ -349,8 +350,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 <meta name="admin-ui-version" content="2026-12-14-r74">
 <style id="admin-pro-polish-style">
-.admin-mesh-bg{background:linear-gradient(180deg,#f8fafc 0%,#edf1f7 100%)!important}
-.dark .admin-mesh-bg{background:linear-gradient(180deg,#060a15 0%,#0a0f1e 100%)!important}
+.admin-mesh-bg{background:linear-gradient(180deg,#f8fafc 0%,#eef2f9 100%)!important}
+.dark .admin-mesh-bg{background:linear-gradient(180deg,#151e32 0%,#1a243b 100%)!important}
 .admin-kpi-card{box-shadow:0 1px 3px rgba(15,23,42,.06);transition:transform .18s ease,box-shadow .18s ease}
 .admin-kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.10)}
 .dark .admin-kpi-card{box-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -372,8 +373,28 @@ main section.rounded-2xl,main div.rounded-2xl{box-shadow:0 1px 3px rgba(15,23,42
 </style>
 
 <style id="admin-pro-motion-style">
-#admin-sidebar{background:linear-gradient(180deg,#151f36 0%,#101828 55%,#0c1322 100%)!important}
-#admin-sidebar nav>button,#admin-sidebar nav>a{color:#e2e8f0!important}
+/* Architectural Dual-Theme Side Navigation Rail (Pro, Modern, Zero Black) */
+#admin-sidebar{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 60%,#f1f5f9 100%)!important;border-right:1px solid #e2e8f0!important;box-shadow:4px 0 28px -12px rgba(15,23,42,.08)!important}
+html.dark #admin-sidebar{background:linear-gradient(180deg,#1b253b 0%,#1e2942 60%,#22304d 100%)!important;border-right:1px solid rgba(148,163,184,.22)!important;box-shadow:8px 0 32px -12px rgba(15,23,42,.38)!important}
+#admin-sidebar .adm-side-hdr{background:linear-gradient(135deg,rgba(79,70,229,.07),rgba(139,92,246,.04),transparent);border-bottom:1px solid #e2e8f0}
+html.dark #admin-sidebar .adm-side-hdr{background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(139,92,246,.08),transparent);border-bottom:1px solid rgba(148,163,184,.18)}
+#admin-sidebar .adm-side-foot{background:#f8fafc;border-top:1px solid #e2e8f0}
+html.dark #admin-sidebar .adm-side-foot{background:#23314d;border-top:1px solid rgba(148,163,184,.22)}
+#admin-sidebar .adm-node-card{background:#ffffff;border:1px solid #e2e8f0}
+html.dark #admin-sidebar .adm-node-card{background:#2a3a59;border:1px solid rgba(148,163,184,.25)}
+#admin-sidebar .adm-nav-group{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;padding:8px 10px 3px}
+html.dark #admin-sidebar .adm-nav-group{color:#94a3b8}
+#admin-sidebar .adm-nav-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:12px;font-size:12px;font-weight:600;color:#334155!important;background:transparent;border:1px solid transparent;cursor:pointer;transition:transform .16s ease,background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease;text-decoration:none}
+#admin-sidebar .adm-nav-item:hover{background:#eef2ff!important;color:#312e81!important;border-color:#c7d2fe!important;transform:translateX(3px)}
+#admin-sidebar .adm-nav-item.is-active{background:linear-gradient(90deg,#eef2ff,#f5f3ff)!important;color:#312e81!important;border-color:#a5b4fc!important;border-left:4px solid #4f46e5!important;font-weight:700!important;box-shadow:0 4px 12px -4px rgba(79,70,229,.18)}
+html.dark #admin-sidebar .adm-nav-item{color:#e2e8f0!important}
+html.dark #admin-sidebar .adm-nav-item:hover{background:rgba(99,102,241,.18)!important;color:#ffffff!important;border-color:rgba(129,140,248,.38)!important;transform:translateX(3px)}
+html.dark #admin-sidebar .adm-nav-item.is-active{background:linear-gradient(90deg,rgba(99,102,241,.28),rgba(139,92,246,.14))!important;color:#ffffff!important;border-color:rgba(129,140,248,.5)!important;border-left:4px solid #818cf8!important;box-shadow:0 6px 16px -6px rgba(99,102,241,.35)}
+#admin-sidebar .adm-nav-icon{width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .16s ease}
+#admin-sidebar .adm-nav-item:hover .adm-nav-icon{transform:scale(1.06)}
+#admin-sidebar .adm-nav-chip{padding:2px 7px;border-radius:999px;font-size:10px;font-family:ui-monospace,monospace;font-weight:700;border:1px solid transparent;line-height:1.25}
+html:not(.dark) #admin-sidebar .adm-nav-chip{background:#f1f5f9!important;color:#334155!important;border-color:#cbd5e1!important}
+html:not(.dark) #admin-sidebar .adm-nav-item.is-active .adm-nav-chip{background:#e0e7ff!important;color:#3730a3!important;border-color:#a5b4fc!important}
 .master-header-capsule nav button[aria-selected="false"]{color:#3f4c63}
 .dark .master-header-capsule nav button[aria-selected="false"]{color:#cbd5e1}
 @keyframes adminCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -708,157 +729,161 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <!-- LEFT SIDEBAR (Colorful Pro Responsive SideNavBar) -->
 <div id="admin-sidebar-backdrop" onclick="window.toggleAdminMobileSidebar(false)" class="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-sm hidden md:hidden"></div>
-<aside id="admin-sidebar" aria-label="Admin navigation" class="fixed top-0 left-0 bottom-0 z-40 flex flex-col justify-between w-64 bg-gradient-to-b from-[#0b1020] via-[#0d1326] to-[#090d1a] border-r border-indigo-500/20 h-screen shrink-0 shadow-2xl shadow-indigo-950/50 -translate-x-full md:translate-x-0 transition-transform duration-200">
+<aside id="admin-sidebar" aria-label="Admin navigation" class="fixed top-0 left-0 bottom-0 z-40 flex flex-col justify-between w-64 h-screen shrink-0 -translate-x-full md:translate-x-0 transition-transform duration-200">
 <div class="flex flex-col min-h-0 flex-1">
 <!-- Sidebar Header -->
-<div class="h-16 px-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-600/15 via-violet-600/10 to-transparent">
+<div class="adm-side-hdr h-16 px-4 flex items-center justify-between">
 <div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-xl bg-white/10 border border-indigo-400/40 flex items-center justify-center p-1.5 shadow-lg shadow-indigo-500/25">
+<div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-400/40 flex items-center justify-center p-1.5 shadow-sm">
 <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" class="w-full h-full object-contain"/>
 </div>
 <div class="flex flex-col">
-<span class="font-display text-base font-extrabold tracking-tight text-white">SellerHub</span>
-<span class="font-mono text-[10px] font-bold text-indigo-300">OS v2.5 • ADMIN</span>
+<span class="adm-brand-title font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white">SellerHub</span>
+<span class="adm-brand-sub font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300">OS v2.5 • ADMIN</span>
 </div>
 </div>
-<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[10px] font-bold border border-emerald-500/30">IN</span><button type="button" aria-label="Close navigation" onclick="window.toggleAdminMobileSidebar(false)" class="md:hidden w-9 h-9 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-lg notranslate" translate="no">close</span></button>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold border border-emerald-500/30">IN</span><button type="button" aria-label="Close navigation" onclick="window.toggleAdminMobileSidebar(false)" class="md:hidden w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-white/10 border border-slate-300 dark:border-white/20 text-slate-800 dark:text-white flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-lg notranslate" translate="no">close</span></button>
 </div>
-<!-- Deploy / Quick Security CTA -->
-<div class="p-3 border-b border-white/10">
-<button type="button" onclick="window.openAdminGuardedSection('features')" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition-all active:scale-[0.98] cursor-pointer">
+<!-- Quick Command CTA -->
+<div class="p-3 border-b border-slate-200 dark:border-white/10">
+<button type="button" onclick="window.openAdminGuardedSection('features')" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.98] cursor-pointer">
 <span class="material-symbols-outlined text-base notranslate" translate="no" data-icon="auto_awesome">auto_awesome</span>
 <span>Admin Command &amp; Modules</span>
 </button>
 </div>
 <!-- Navigation Tabs -->
 <nav aria-label="Admin sections" class="p-2.5 flex flex-col gap-1 overflow-y-auto flex-1 custom-scrollbar">
+<div class="adm-nav-group">Platform Core</div>
 <!-- Tab 1: Platform Overview (Active) -->
-<button type="button" id="nav-tab-overview" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600/25 via-violet-600/15 to-transparent text-white border-l-4 border-indigo-400 font-semibold text-xs cursor-pointer transition-all shadow-sm" onclick="switchAdminTab('overview')">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="dashboard">dashboard</span></span>
-<span>Platform Overview</span>
+<button type="button" id="nav-tab-overview" class="adm-nav-item is-active" onclick="switchAdminTab('overview')">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="dashboard">dashboard</span></span>
+<span class="truncate">Platform Overview</span>
 </div>
-<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
 </button>
 <!-- Tab 1b: Registered Stores (Original Directory) -->
-<button type="button" id="nav-tab-stores" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('stores')" title="Original Registered Stores Directory (Admin Auth)">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="storefront">storefront</span></span>
-<span>Registered Stores</span>
+<button type="button" id="nav-tab-stores" class="adm-nav-item" onclick="window.openAdminGuardedSection('stores')" title="Original Registered Stores Directory (Admin Auth)">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="storefront">storefront</span></span>
+<span class="truncate">Registered Stores</span>
 </div>
-<span id="sidebar-stores-live-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">… Live</span>
+<span id="sidebar-stores-live-badge" class="adm-nav-chip bg-emerald-500/20 text-emerald-300 border-emerald-500/30 shrink-0">… Live</span>
 </button>
 <!-- Tab 1b2: Store Ranking & Merchant Oversight -->
-<button type="button" id="nav-tab-ranking" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('ranking')" title="Pan-India Store Ranking &amp; KYC Oversight (Admin Auth)">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="leaderboard">leaderboard</span></span>
-<span>Store Ranking</span>
+<button type="button" id="nav-tab-ranking" class="adm-nav-item" onclick="window.openAdminGuardedSection('ranking')" title="Pan-India Store Ranking &amp; KYC Oversight (Admin Auth)">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-amber-500/15 text-amber-600 dark:text-amber-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="leaderboard">leaderboard</span></span>
+<span class="truncate">Store Ranking</span>
 </div>
-<span id="sidebar-ranking-chip" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30 font-bold">…</span>
+<span id="sidebar-ranking-chip" class="adm-nav-chip bg-amber-500/20 text-amber-300 border-amber-500/30 shrink-0">…</span>
 </button>
+<div class="adm-nav-group">Finance &amp; Gateways</div>
 <!-- Tab 1b3: Transactions & Wallet Ledger (cross-store money, invoices, gateways) -->
-<button type="button" id="nav-tab-wallet" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('wallet')" title="Cross-Store Transactions, Wallet Ledger, Invoices &amp; Payment Gateways (Admin Auth)">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="account_balance_wallet">account_balance_wallet</span></span>
-<span>Transactions &amp; Wallet</span>
+<button type="button" id="nav-tab-wallet" class="adm-nav-item" onclick="window.openAdminGuardedSection('wallet')" title="Cross-Store Transactions, Wallet Ledger, Invoices &amp; Payment Gateways (Admin Auth)">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="account_balance_wallet">account_balance_wallet</span></span>
+<span class="truncate">Transactions &amp; Wallet</span>
 </div>
-<span id="sidebar-wallet-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">…</span>
+<span id="sidebar-wallet-chip" class="adm-nav-chip bg-emerald-500/20 text-emerald-300 border-emerald-500/30 shrink-0">…</span>
 </button>
 <!-- Tab 1b4: Promos & Membership Plan Studio -->
-<button type="button" id="nav-tab-promos-plans" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('promos-plans')" title="Customize Membership Plans &amp; Buyer Promo Codes across Landing, Seller &amp; Storefronts (Admin Auth)">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="loyalty">loyalty</span></span>
-<span>Promos &amp; Membership Plan</span>
+<button type="button" id="nav-tab-promos-plans" class="adm-nav-item" onclick="window.openAdminGuardedSection('promos-plans')" title="Customize Membership Plans &amp; Buyer Promo Codes across Landing, Seller &amp; Storefronts (Admin Auth)">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-amber-500/15 text-amber-600 dark:text-amber-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="loyalty">loyalty</span></span>
+<span class="truncate">Promos &amp; Membership Plan</span>
 </div>
-<span id="sidebar-promos-chip" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30 font-bold">LIVE</span>
-</button>
-<!-- Tab 1c: Platform Features Hub -->
-<button type="button" id="nav-tab-features" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('features')" title="Admin Feature Flags, AI Modules &amp; Stack Governance">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="verified">verified</span></span>
-<span>Platform Features</span>
-</div>
-<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-mono border border-cyan-500/30 font-bold">Core</span>
-</button>
-<!-- Tab 1d: Themes Governance -->
-<button type="button" id="nav-tab-themes" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('themes')" title="Admin Themes Catalog &amp; Storefront Template Registry">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="palette">palette</span></span>
-<span>Themes Registry</span>
-</div>
-<span id="sidebar-themes-chip" class="px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 text-[10px] font-mono border border-fuchsia-500/30 font-bold">20+</span>
-</button>
-<!-- Tab 2: Vendor Onboarding & KYC -->
-<button type="button" id="nav-tab-kyc" aria-current="false" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('kyc')" title="Open Vendor KYC Queue">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-orange-500/20 text-orange-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="verified_user">verified_user</span></span>
-<span>Vendor KYC Queue</span>
-</div>
-<span id="sidebar-kyc-pending-badge" class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-mono border border-orange-500/30 font-bold">…</span>
-</button>
-<!-- Tab 3: Universal Operations Hub -->
-<button type="button" id="nav-tab-operations" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('operations')" title="Support Tickets, Delivery Tracking, Warranties, Payouts, Reviews &amp; Privacy">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="hub">hub</span></span>
-<span class="min-w-0 truncate">Ops &amp; Payouts</span>
-</div>
-<span id="sidebar-ops-badge" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[10px] font-mono border border-sky-500/30 font-bold">…</span>
-</button>
-<!-- Tab 4: Global Leads Pipeline -->
-<button type="button" id="nav-tab-inbound" aria-current="false" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.scrollAdminOverviewSection('admin-section-inbound')">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="cable">cable</span></span>
-<span>Inbound Pipelines</span>
-</div>
-<span class="w-2 h-2 rounded-full bg-teal-400"></span>
+<span id="sidebar-promos-chip" class="adm-nav-chip bg-amber-500/20 text-amber-300 border-amber-500/30 shrink-0">LIVE</span>
 </button>
 <!-- Tab 5: Platform Escrow & GST -->
-<button type="button" id="nav-tab-escrow" aria-current="false" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.scrollAdminOverviewSection('admin-section-escrow')">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="account_balance">account_balance</span></span>
-<span>Escrow &amp; GST</span>
+<button type="button" id="nav-tab-escrow" aria-current="false" class="adm-nav-item" onclick="window.scrollAdminOverviewSection('admin-section-escrow')">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-violet-500/15 text-violet-600 dark:text-violet-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="account_balance">account_balance</span></span>
+<span class="truncate">Escrow &amp; GST</span>
 </div>
 </button>
-<!-- Tab 8b: Security & 2FA Vault -->
-<button type="button" id="nav-tab-security" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="switchAdminTab('security')" title="SuperAdmin Security, 2FA, Passkey Rotation &amp; Sessions">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="shield_lock">shield_lock</span></span>
-<span>Security &amp; 2FA Vault</span>
+<div class="adm-nav-group">Operations &amp; Catalog</div>
+<!-- Tab 1c: Platform Features Hub -->
+<button type="button" id="nav-tab-features" class="adm-nav-item" onclick="window.openAdminGuardedSection('features')" title="Admin Feature Flags, AI Modules &amp; Stack Governance">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-cyan-500/15 text-cyan-600 dark:text-cyan-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="verified">verified</span></span>
+<span class="truncate">Platform Features</span>
 </div>
-<span id="sidebar-2fa-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">Vault</span>
+<span class="adm-nav-chip bg-cyan-500/15 text-cyan-300 border-cyan-500/30 shrink-0">Core</span>
+</button>
+<!-- Tab 1d: Themes Governance -->
+<button type="button" id="nav-tab-themes" class="adm-nav-item" onclick="window.openAdminGuardedSection('themes')" title="Admin Themes Catalog &amp; Storefront Template Registry">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="palette">palette</span></span>
+<span class="truncate">Themes Registry</span>
+</div>
+<span id="sidebar-themes-chip" class="adm-nav-chip bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30 shrink-0">20+</span>
+</button>
+<!-- Tab 2: Vendor Onboarding & KYC -->
+<button type="button" id="nav-tab-kyc" aria-current="false" class="adm-nav-item" onclick="window.openAdminGuardedSection('kyc')" title="Open Vendor KYC Queue">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-orange-500/15 text-orange-600 dark:text-orange-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="verified_user">verified_user</span></span>
+<span class="truncate">Vendor KYC Queue</span>
+</div>
+<span id="sidebar-kyc-pending-badge" class="adm-nav-chip bg-orange-500/20 text-orange-300 border-orange-500/30 shrink-0">…</span>
+</button>
+<!-- Tab 3: Universal Operations Hub -->
+<button type="button" id="nav-tab-operations" class="adm-nav-item" onclick="window.openAdminGuardedSection('operations')" title="Support Tickets, Delivery Tracking, Warranties, Payouts, Reviews &amp; Privacy">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-sky-500/15 text-sky-600 dark:text-sky-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="hub">hub</span></span>
+<span class="min-w-0 truncate">Ops &amp; Payouts</span>
+</div>
+<span id="sidebar-ops-badge" class="adm-nav-chip bg-sky-500/15 text-sky-300 border-sky-500/30 shrink-0">…</span>
+</button>
+<!-- Tab 4: Global Leads Pipeline -->
+<button type="button" id="nav-tab-inbound" aria-current="false" class="adm-nav-item" onclick="window.scrollAdminOverviewSection('admin-section-inbound')">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-teal-500/15 text-teal-600 dark:text-teal-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="cable">cable</span></span>
+<span class="truncate">Inbound Pipelines</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+</button>
+<div class="adm-nav-group">Governance &amp; Security</div>
+<!-- Tab 8b: Security & 2FA Vault -->
+<button type="button" id="nav-tab-security" class="adm-nav-item" onclick="switchAdminTab('security')" title="SuperAdmin Security, 2FA, Passkey Rotation &amp; Sessions">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="shield_lock">shield_lock</span></span>
+<span class="truncate">Security &amp; 2FA Vault</span>
+</div>
+<span id="sidebar-2fa-chip" class="adm-nav-chip bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0">Vault</span>
 </button>
 <!-- Tab 8: System Audit Logs -->
-<button type="button" id="nav-tab-audit" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="switchAdminTab('security', 'audit')">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="receipt_long">receipt_long</span></span>
-<span>System Audit Logs</span>
+<button type="button" id="nav-tab-audit" class="adm-nav-item" onclick="switchAdminTab('security', 'audit')">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-rose-500/15 text-rose-600 dark:text-rose-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="receipt_long">receipt_long</span></span>
+<span class="truncate">System Audit Logs</span>
 </div>
 </button>
 <!-- Tab 9: Free Dev Infrastructure (free-for-dev) -->
-<a class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-emerald-300 font-medium text-xs hover:bg-emerald-500/10 transition-all" href="/api/free-resources" target="_blank" title="Explore 1,300+ free developer tools &amp; APIs from free-for-dev">
-<div class="flex items-center gap-2.5">
-<span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="cloud_done">cloud_done</span></span>
-<span>Free Cloud &amp; APIs</span>
+<a class="adm-nav-item" href="/api/free-resources" target="_blank" title="Explore 1,300+ free developer tools &amp; APIs from free-for-dev">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="cloud_done">cloud_done</span></span>
+<span class="truncate">Free Cloud &amp; APIs</span>
 </div>
-<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">1,299+</span>
+<span class="adm-nav-chip bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0">1,299+</span>
 </a>
 </nav>
 </div>
 <!-- Sidebar Footer -->
-<div class="p-3 border-t border-white/10 bg-[#080c18] flex flex-col gap-2">
-<div class="px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col gap-0.5">
-<div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+<div class="adm-side-foot p-3 flex flex-col gap-2">
+<div class="adm-node-card px-2.5 py-2 rounded-xl flex flex-col gap-0.5">
+<div class="flex items-center justify-between text-[10px] font-mono adm-foot-text text-slate-600 dark:text-slate-300">
 <span>Cluster Node</span>
-<span class="text-emerald-400 font-bold inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>Live</span>
+<span class="text-emerald-600 dark:text-emerald-400 font-bold inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>Live</span>
 </div>
-<div class="text-[10px] font-mono text-slate-400 truncate">Live API • UI r74 • auto-refresh 30s</div>
+<div class="text-[10px] font-mono adm-foot-text text-slate-500 dark:text-slate-300 truncate">Live API • UI v2.5 • auto-refresh 30s</div>
 </div>
 <div class="flex items-center justify-between pt-0.5 px-1">
-<button type="button" onclick="switchAdminTab('security')" class="flex items-center gap-1 text-slate-300 hover:text-emerald-300 font-mono text-[11px] cursor-pointer transition-colors">
+<button type="button" onclick="switchAdminTab('security')" class="adm-foot-link flex items-center gap-1 text-slate-700 dark:text-slate-300 font-mono text-[11px] cursor-pointer transition-colors">
 <span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="lock">lock</span>
 <span>Security Vault</span>
 </button>
-<a class="flex items-center gap-1 text-slate-300 hover:text-indigo-300 font-mono text-[11px] transition-colors" href="/admin/store-settings">
+<a class="adm-foot-link flex items-center gap-1 text-slate-700 dark:text-slate-300 font-mono text-[11px] transition-colors" href="/admin/store-settings">
 <span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="settings">settings</span>
 <span>Settings</span>
 </a>
@@ -1707,13 +1732,13 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <p class="text-xs theme-muted mt-1">Configure Cashfree (App ID + Secret), Razorpay, PhonePe, Paytm, PayU, Instamojo, Easebuzz, Direct UPI &amp; COD. Persisted encrypted in Supabase and verified live against PSP servers.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <select id="tw-gw-scope" onchange="window.twChangeGatewayScope(this.value)" class="h-[34px] px-3 rounded-xl text-xs font-semibold bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary">
+        <select id="tw-gw-scope" onchange="window.twChangeGatewayScope(this.value)" class="tw-select h-[36px] px-3 rounded-xl text-xs font-semibold focus:outline-none">
           <option value="__platform_admin__">Platform Subscription Gateways (Global)</option>
         </select>
-        <input id="tw-gw-search" type="search" oninput="window.twFilterGateways(this.value)" placeholder="Filter gateways..." class="h-[34px] px-3 rounded-xl text-xs bg-surface-container-low border border-outline-variant text-on-surface w-40 sm:w-48 focus:outline-none focus:border-primary" />
-        <button type="button" id="tw-test-all-gw-btn" onclick="window.twTestAllGateways()" class="tw-gw-btn tw-gw-btn-test h-[34px] px-3 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5" title="Test all enabled gateways in current scope"><span class="material-symbols-outlined text-sm notranslate" translate="no">network_check</span><span>Test All</span></button>
-        <button type="button" onclick="window.loadAdminWalletGateways()" class="tw-gw-btn h-[34px] px-3 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span><span>Refresh</span></button>
-        <button type="button" onclick="window.twAddGateway()" class="h-[34px] px-3.5 rounded-xl text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span><span>Add Gateway</span></button>
+        <input id="tw-gw-search" type="search" oninput="window.twFilterGateways(this.value)" placeholder="Filter gateways..." class="tw-input h-[36px] px-3 rounded-xl text-xs w-40 sm:w-48 focus:outline-none" />
+        <button type="button" id="tw-test-all-gw-btn" onclick="window.twTestAllGateways()" class="tw-gw-btn tw-gw-btn-test h-[36px] px-3.5 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1.5" title="Test all enabled gateways in current scope"><span class="material-symbols-outlined text-sm notranslate" translate="no">network_check</span><span>Test All</span></button>
+        <button type="button" onclick="window.loadAdminWalletGateways()" class="tw-gw-btn h-[36px] px-3 rounded-xl text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span><span>Refresh</span></button>
+        <button type="button" onclick="window.twAddGateway()" class="h-[36px] px-3.5 rounded-xl text-[11px] font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 shadow-sm cursor-pointer inline-flex items-center gap-1 transition-all"><span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span><span>Add Gateway</span></button>
       </div>
     </div>
     <div id="tw-gw-test-ack-banner" class="hidden p-3 rounded-xl border text-xs font-mono flex items-center justify-between gap-2"></div>
@@ -2355,32 +2380,35 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           (tr.serverAck && tr.message ? '<div class="opacity-90 truncate" title="' + esc(tr.message) + '">' + esc(tr.message) + '</div>' : '') +
           '</div>'
         : '';
-      var credParts = [];
+      var credTiles = [];
       var gidLow = String(gwId).toLowerCase();
       if (gidLow.indexOf('cashfree') !== -1 || gidLow.indexOf('phonepe') !== -1 || gidLow.indexOf('paytm') !== -1 || gidLow.indexOf('instamojo') !== -1 || gidLow.indexOf('amazon') !== -1 || g.appIdMasked) {
-        credParts.push('App ID: ' + (g.appIdMasked ? esc(g.appIdMasked) : 'Not set'));
+        credTiles.push({ k: 'App ID', v: g.appIdMasked || 'Not set', ok: Boolean(g.appIdMasked) });
       }
       if (gidLow.indexOf('razorpay') !== -1 || gidLow.indexOf('phonepe') !== -1 || gidLow.indexOf('payu') !== -1 || gidLow.indexOf('easebuzz') !== -1 || gidLow.indexOf('amazon') !== -1 || g.merchantKeyMasked) {
-        credParts.push('API Key: ' + (g.merchantKeyMasked ? esc(g.merchantKeyMasked) : 'Not set'));
+        credTiles.push({ k: 'API Key', v: g.merchantKeyMasked || 'Not set', ok: Boolean(g.merchantKeyMasked) });
       }
       if (gidLow !== 'direct_upi' && gidLow !== 'cod') {
-        credParts.push('Secret: ' + (g.merchantSecretMasked ? esc(g.merchantSecretMasked) : 'Not set'));
+        credTiles.push({ k: 'Secret Key', v: g.merchantSecretMasked || 'Not set', ok: Boolean(g.merchantSecretMasked) });
       }
-      if (g.saltIndex) credParts.push('Salt Index: ' + esc(g.saltIndex));
-      if (g.website) credParts.push('Website: ' + esc(g.website));
-      if (g.upiVpa || gidLow === 'direct_upi') credParts.push('UPI VPA: ' + (g.upiVpa ? esc(g.upiVpa) : 'Not set'));
+      if (g.saltIndex) credTiles.push({ k: 'Salt Index', v: g.saltIndex, ok: true });
+      if (g.website) credTiles.push({ k: 'Website', v: g.website, ok: true });
+      if (g.upiVpa || gidLow === 'direct_upi') credTiles.push({ k: 'UPI VPA', v: g.upiVpa || 'Not set', ok: Boolean(g.upiVpa) });
+      if (!credTiles.length) credTiles.push({ k: 'Verification', v: 'Built-in COD + OTP Shield', ok: true });
+      var barCls = (g.connectionStatus === 'CONNECTED' && g.enabled !== false) ? 'tw-gw-bar-ok' : (g.enabled === false ? 'tw-gw-bar-off' : 'tw-gw-bar-warn');
 
-      return '<div class="tw-gw-card flex flex-col justify-between gap-3 p-4 rounded-2xl border transition-all">' +
-        '<div class="space-y-2 min-w-0 relative z-[1]">' +
+      return '<div class="tw-gw-card flex flex-col justify-between gap-3 p-4 pt-5 rounded-2xl border transition-all relative overflow-hidden">' +
+        '<div class="tw-gw-top-bar ' + barCls + '"></div>' +
+        '<div class="space-y-2.5 min-w-0 relative z-[1]">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="flex items-center gap-2.5 min-w-0">' +
-              '<div class="tw-gw-avatar w-9 h-9 rounded-xl flex items-center justify-center font-mono text-[11px] font-black shrink-0">' + esc(g.shortCode || gwId.slice(0, 3).toUpperCase()) + '</div>' +
+              '<div class="tw-gw-avatar w-10 h-10 rounded-xl flex items-center justify-center font-mono text-xs font-black shrink-0 shadow-xs">' + esc(g.shortCode || gwId.slice(0, 3).toUpperCase()) + '</div>' +
               '<div class="min-w-0">' +
                 '<div class="flex items-center gap-1.5 flex-wrap">' +
-                  '<span class="tw-gw-title font-bold text-sm truncate">' + esc(g.name || gwId || 'Gateway') + '</span>' +
-                  '<span class="tw-gw-pill px-1.5 py-0.5 rounded text-[9px] font-mono border">' + esc(gwId) + '</span>' +
+                  '<span class="tw-gw-title font-extrabold text-sm truncate">' + esc(g.name || gwId || 'Gateway') + '</span>' +
+                  '<span class="tw-gw-pill px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border">' + esc(gwId) + '</span>' +
                 '</div>' +
-                '<div class="tw-gw-sub text-[10px] mt-0.5 truncate">' + esc(g.protocol || 'HYBRID') + ' · ' + esc(g.mode || 'SANDBOX') + (g.feeSummary ? ' · ' + esc(g.feeSummary) : '') + (feats ? ' · ' + esc(feats) : '') + '</div>' +
+                '<div class="tw-gw-sub text-[10.5px] mt-0.5 truncate">' + esc(g.protocol || 'HYBRID') + ' · <strong>' + esc(g.mode || 'SANDBOX') + '</strong>' + (g.feeSummary ? ' · ' + esc(g.feeSummary) : '') + (feats ? ' · ' + esc(feats) : '') + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">' +
@@ -2388,24 +2416,29 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
               (g.enabled === false ? '<span class="tw-badge tw-badge-rose">DISABLED</span>' : '<span class="tw-badge tw-badge-emerald">ENABLED</span>') +
             '</div>' +
           '</div>' +
-          '<div class="tw-gw-cred px-2.5 py-1.5 rounded-xl border text-[10px] font-mono flex flex-wrap items-center gap-x-3 gap-y-1">' +
-            credParts.map(function (c) { return '<span class="truncate">' + c + '</span>'; }).join('') +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' +
+            credTiles.map(function (t) {
+              return '<div class="tw-gw-cred px-2.5 py-1.5 rounded-xl border text-[10px] font-mono flex items-center justify-between gap-2 min-w-0">' +
+                '<span class="flex items-center gap-1.5 shrink-0 opacity-85"><span class="w-1.5 h-1.5 rounded-full ' + (t.ok ? 'bg-emerald-500' : 'bg-amber-500') + '"></span>' + esc(t.k) + '</span>' +
+                '<span class="font-bold truncate">' + esc(t.v) + '</span>' +
+              '</div>';
+            }).join('') +
           '</div>' +
           trHtml +
         '</div>' +
-        '<div class="pt-2.5 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 relative z-[1]">' +
-          '<button type="button" onclick="window.twToggleGateway(' + idx + ')" class="tw-gw-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="' + (g.enabled === false ? 'Enable gateway' : 'Disable gateway') + '">' +
+        '<div class="pt-2.5 border-t border-slate-200 dark:border-slate-600/40 flex flex-wrap items-center justify-between gap-2 relative z-[1]">' +
+          '<button type="button" onclick="window.twToggleGateway(' + idx + ')" class="tw-gw-btn px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="' + (g.enabled === false ? 'Enable gateway' : 'Disable gateway') + '">' +
             '<span class="material-symbols-outlined text-sm notranslate" translate="no">' + (g.enabled === false ? 'toggle_off' : 'toggle_on') + '</span>' +
             '<span>' + (g.enabled === false ? 'Enable' : 'Disable') + '</span>' +
           '</button>' +
           '<div class="flex items-center gap-1.5 ml-auto flex-wrap">' +
-            '<button type="button" id="tw-gw-test-btn-' + idx + '" onclick="window.twTestGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-test px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Test gateway credentials &amp; reachability">' +
+            '<button type="button" id="tw-gw-test-btn-' + idx + '" onclick="window.twTestGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-test px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Test gateway credentials &amp; reachability">' +
               '<span class="material-symbols-outlined text-sm notranslate" translate="no">network_check</span><span>Test</span>' +
             '</button>' +
-            '<button type="button" onclick="window.twConfigureGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-edit px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Edit / Configure keys &amp; App ID">' +
+            '<button type="button" onclick="window.twConfigureGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-edit px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Edit / Configure keys &amp; App ID">' +
               '<span class="material-symbols-outlined text-sm notranslate" translate="no">edit</span><span>Edit</span>' +
             '</button>' +
-            '<button type="button" onclick="window.twDeleteGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-del px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Delete gateway">' +
+            '<button type="button" onclick="window.twDeleteGateway(' + idx + ')" class="tw-gw-btn tw-gw-btn-del px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer" title="Delete gateway">' +
               '<span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span><span>Delete</span>' +
             '</button>' +
           '</div>' +
@@ -2868,43 +2901,60 @@ html.dark .tw-badge-teal { background: rgba(20, 184, 166, 0.18) !important; colo
 html.dark .tw-badge-slate { background: rgba(148, 163, 184, 0.16) !important; color: #cbd5e1 !important; border-color: rgba(148, 163, 184, 0.35) !important; }
 
 /* Elevated dual-theme cards & zero-black tables/gateways in Wallet & Transactions */
-.tw-surface-panel { background: #ffffff !important; color: #0f172a !important; }
-html.dark .tw-surface-panel { background: #1e293b !important; color: #f1f5f9 !important; border-color: rgba(148, 163, 184, 0.25) !important; }
+.tw-surface-panel { background: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+html.dark .tw-surface-panel { background: #24304a !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.28) !important; }
+
+#admin-view-wallet .tw-select, #admin-view-wallet .tw-input {
+  background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;
+  border-radius: 0.75rem; color-scheme: light; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#admin-view-wallet .tw-select:focus, #admin-view-wallet .tw-input:focus {
+  border-color: #6366f1 !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
+}
+html.dark #admin-view-wallet .tw-select, html.dark #admin-view-wallet .tw-input {
+  background: #2f3f5e !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.38) !important;
+  color-scheme: dark;
+}
+html.dark #admin-view-wallet .tw-select option { background: #24304a; color: #f8fafc; }
 
 #tw-table, #tw-tbody { background: #ffffff !important; color: #0f172a !important; }
-html.dark #tw-table, html.dark #tw-tbody { background: #1e293b !important; color: #f1f5f9 !important; }
+html.dark #tw-table, html.dark #tw-tbody { background: #24304a !important; color: #f8fafc !important; }
 #tw-tbody tr.tw-row { background: #ffffff !important; transition: background-color 0.14s ease !important; }
 #tw-tbody tr.tw-row:nth-child(even) { background: #f8fafc !important; }
 #tw-tbody tr.tw-row:hover, #tw-tbody tr.tw-row:hover td { background: #e0e7ff !important; color: #0f172a !important; }
-html.dark #tw-tbody tr.tw-row { background: #1e293b !important; }
-html.dark #tw-tbody tr.tw-row:nth-child(even) { background: #243247 !important; }
-html.dark #tw-tbody tr.tw-row:hover, html.dark #tw-tbody tr.tw-row:hover td { background: #334663 !important; color: #ffffff !important; }
+html.dark #tw-tbody tr.tw-row { background: #24304a !important; }
+html.dark #tw-tbody tr.tw-row:nth-child(even) { background: #2a3856 !important; }
+html.dark #tw-tbody tr.tw-row:hover, html.dark #tw-tbody tr.tw-row:hover td { background: #36496e !important; color: #ffffff !important; }
 
 .tw-act-group { display: inline-flex; align-items: center; gap: 5px; padding: 3px; border-radius: 11px; background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
-html.dark .tw-act-group { background: rgba(148, 163, 184, 0.14) !important; border-color: rgba(148, 163, 184, 0.28) !important; }
+html.dark .tw-act-group { background: rgba(148, 163, 184, 0.16) !important; border-color: rgba(148, 163, 184, 0.3) !important; }
 .tw-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; transition: all 0.16s ease; cursor: pointer; background: #ffffff !important; border: 1px solid #cbd5e1 !important; }
-html.dark .tw-act { background: #28354b !important; border-color: rgba(148, 163, 184, 0.3) !important; }
+html.dark .tw-act { background: #2f3f5e !important; border-color: rgba(148, 163, 184, 0.35) !important; }
 .tw-act-mail { color: #047857 !important; } .tw-act-wa { color: #0f766e !important; } .tw-act-sms { color: #0369a1 !important; } .tw-act-inv { color: #3730a3 !important; }
 html.dark .tw-act-mail { color: #34d399 !important; } html.dark .tw-act-wa { color: #2dd4bf !important; } html.dark .tw-act-sms { color: #38bdf8 !important; } html.dark .tw-act-inv { color: #a5b4fc !important; }
 .tw-act:hover { background: #c7d2fe !important; border-color: #6366f1 !important; transform: translateY(-1px); }
 html.dark .tw-act:hover { background: rgba(99, 102, 241, 0.38) !important; border-color: rgba(129, 140, 248, 0.7) !important; }
 
-/* Payment Gateway cards & inner panels — crisp bright-slate elevated styling (NO black backgrounds!) */
+/* Payment Gateway cards & inner panels — crisp bright-slate elevated styling (ZERO black anywhere!) */
 #tw-gateways { position: relative; z-index: 1; isolation: isolate; }
-.tw-gw-card { position: relative; z-index: 1; background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important; }
-.tw-gw-card:hover { background: #eef2ff !important; color: #0f172a !important; border-color: #4f46e5 !important; box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.22) !important; }
+.tw-gw-top-bar { position: absolute; inset: 0 0 auto 0; height: 3px; }
+.tw-gw-bar-ok { background: linear-gradient(90deg, #10b981, #14b8a6); }
+.tw-gw-bar-warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.tw-gw-bar-off { background: linear-gradient(90deg, #94a3b8, #cbd5e1); }
+.tw-gw-card { position: relative; z-index: 1; background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.08) !important; }
+.tw-gw-card:hover { background: #f5f7ff !important; color: #0f172a !important; border-color: #6366f1 !important; transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(79, 70, 229, 0.22) !important; }
 .tw-gw-avatar { background: #eef2ff !important; border: 1px solid #c7d2fe !important; color: #3730a3 !important; }
 .tw-gw-title { color: #0f172a !important; }
 .tw-gw-sub { color: #475569 !important; }
 .tw-gw-pill { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
-.tw-gw-cred { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #334155 !important; }
-html.dark .tw-gw-card { background: #243045 !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.32) !important; box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.35) !important; }
-html.dark .tw-gw-card:hover { background: #2e3e59 !important; color: #ffffff !important; border-color: rgba(129, 140, 248, 0.72) !important; box-shadow: 0 12px 28px -12px rgba(79, 70, 229, 0.35) !important; }
-html.dark .tw-gw-avatar { background: rgba(99, 102, 241, 0.24) !important; border-color: rgba(129, 140, 248, 0.45) !important; color: #e0e7ff !important; }
-html.dark .tw-gw-title { color: #f8fafc !important; }
-html.dark .tw-gw-sub { color: #cbd5e1 !important; }
-html.dark .tw-gw-pill { background: #31415c !important; border-color: rgba(148, 163, 184, 0.35) !important; color: #e2e8f0 !important; }
-html.dark .tw-gw-cred { background: #2d3c56 !important; border-color: rgba(148, 163, 184, 0.32) !important; color: #f1f5f9 !important; }
+.tw-gw-cred { background: #f8fafc !important; border-color: #e2e8f0 !important; color: #1e293b !important; }
+html.dark .tw-gw-card { background: #2d3e5e !important; color: #f8fafc !important; border-color: rgba(165, 180, 252, 0.3) !important; box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.32) !important; }
+html.dark .tw-gw-card:hover { background: #374c73 !important; color: #ffffff !important; border-color: rgba(129, 140, 248, 0.78) !important; transform: translateY(-2px); box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.38) !important; }
+html.dark .tw-gw-avatar { background: rgba(129, 140, 248, 0.26) !important; border-color: rgba(165, 180, 252, 0.48) !important; color: #eef2ff !important; }
+html.dark .tw-gw-title { color: #ffffff !important; }
+html.dark .tw-gw-sub { color: #e2e8f0 !important; }
+html.dark .tw-gw-pill { background: #384c72 !important; border-color: rgba(148, 163, 184, 0.4) !important; color: #f1f5f9 !important; }
+html.dark .tw-gw-cred { background: #34476b !important; border-color: rgba(148, 163, 184, 0.34) !important; color: #f8fafc !important; }
 
 .tw-gw-btn { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; transition: all 0.16s ease; }
 .tw-gw-btn:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; transform: translateY(-1px); }
@@ -4426,8 +4476,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   window.scrollAdminOverviewSection = function(sectionId) {
     window.switchAdminTab('overview');
     const subNav = { 'admin-section-kyc': 'nav-tab-kyc', 'admin-section-inbound': 'nav-tab-inbound', 'admin-section-escrow': 'nav-tab-escrow' };
-    const activeSide = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600/25 via-violet-600/15 to-transparent text-white border-l-4 border-indigo-400 font-semibold text-xs cursor-pointer transition-all shadow-sm';
-    const inactiveSide = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all';
+    const activeSide = 'adm-nav-item is-active';
+    const inactiveSide = 'adm-nav-item';
     Object.values(subNav).forEach((id) => { const el = document.getElementById(id); if (el) { el.className = id === subNav[sectionId] ? activeSide : inactiveSide; el.setAttribute('aria-current', id === subNav[sectionId] ? 'true' : 'false'); } });
     setTimeout(() => {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4572,8 +4622,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       window.scrollTo(0, 0);
     }
 
-    const activeSide = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600/25 via-violet-600/15 to-transparent text-white border-l-4 border-indigo-400 font-semibold text-xs cursor-pointer transition-all shadow-sm';
-    const inactiveSide = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all';
+    const activeSide = 'adm-nav-item is-active';
+    const inactiveSide = 'adm-nav-item';
 
     Object.entries(navs).forEach(([k, el]) => {
       if (!el) return;
