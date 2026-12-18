@@ -159,6 +159,41 @@ function getCashfreeBaseUrl(mode: 'SANDBOX' | 'LIVE'): string {
   return mode === 'LIVE' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
 }
 
+function buildCashfreeReturnUrl(
+  mode: 'SANDBOX' | 'LIVE',
+  rawBaseUrl: string
+): string {
+  const cleanBase = String(rawBaseUrl || '').trim().replace(/\/$/, '') || 'https://seller-j37x.onrender.com/seller/dashboard';
+  if (cleanBase.includes('{order_id}')) {
+    if (mode !== 'LIVE' || /^https:\/\//i.test(cleanBase)) return cleanBase;
+  }
+
+  let normalizedBase = cleanBase;
+  if (mode === 'LIVE' && !/^https:\/\//i.test(normalizedBase)) {
+    const envHttpsBase = [
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.APP_URL,
+      process.env.RENDER_EXTERNAL_URL,
+    ]
+      .map((v) => String(v || '').trim().replace(/\/$/, ''))
+      .find((v) => /^https:\/\//i.test(v) && !/localhost|127\.0\.0\.1/i.test(v));
+
+    const fallbackHttpsOrigin = envHttpsBase || 'https://seller-j37x.onrender.com';
+    try {
+      const parsed = new URL(normalizedBase);
+      const searchStr = (parsed.search || '').replace(/%7Border_id%7D/gi, '{order_id}');
+      const pathAndQuery = `${parsed.pathname || '/seller/dashboard'}${searchStr}`;
+      normalizedBase = `${fallbackHttpsOrigin}${pathAndQuery === '/' ? '/seller/dashboard' : pathAndQuery}`;
+    } catch {
+      normalizedBase = `${fallbackHttpsOrigin}/seller/dashboard`;
+    }
+  }
+
+  if (normalizedBase.includes('{order_id}')) return normalizedBase;
+  const sep = normalizedBase.includes('?') ? '&' : '?';
+  return `${normalizedBase}${sep}upgrade_order_id={order_id}`;
+}
+
 function sanitizePhone(raw?: string): string {
   const digits = String(raw || '').replace(/\D+/g, '');
   if (digits.length >= 10) return digits.slice(-10);
@@ -257,7 +292,7 @@ export async function createSubscriptionPaymentOrder(input: {
     String(input.idempotencyKey || '').trim() ||
     crypto
       .createHash('sha256')
-      .update(`${storeId}:${kind}:${pricing.planType}:${pricing.billingCycle}:${pricing.durationMonths}:${gw.id}:${pricing.amountPaise}:${Math.floor(Date.now() / 60000)}`)
+      .update(`${storeId}:${kind}:${pricing.planType}:${pricing.billingCycle}:${pricing.durationMonths}:${gw.id}:${gw.mode}:${pricing.amountPaise}:${Math.floor(Date.now() / 60000)}`)
       .digest('hex')
       .slice(0, 24);
 
@@ -269,6 +304,7 @@ export async function createSubscriptionPaymentOrder(input: {
       o.billingCycle === pricing.billingCycle &&
       o.amountPaise === pricing.amountPaise &&
       o.gatewayId === gw.id &&
+      o.providerMode === gw.mode &&
       (o.status === 'REQUIRES_ACTION' || o.status === 'PENDING_PAYMENT') &&
       Date.now() - new Date(o.createdAt).getTime() < 25 * 60 * 1000
   );
@@ -333,8 +369,10 @@ export async function createSubscriptionPaymentOrder(input: {
     const baseReturnUrl =
       input.returnUrl ||
       (input.origin ? `${input.origin.replace(/\/$/, '')}/seller/dashboard` : 'https://seller-j37x.onrender.com/seller/dashboard');
-    const sep = baseReturnUrl.includes('?') ? '&' : '?';
-    const fullReturnUrl = `${baseReturnUrl}${sep}upgrade_order_id={order_id}`;
+    const fullReturnUrl = buildCashfreeReturnUrl(gw.mode, baseReturnUrl);
+    const httpsNotifyOrigin = /^https:\/\//i.test(String(input.origin || '')) && !/localhost|127\.0\.0\.1/i.test(String(input.origin || ''))
+      ? String(input.origin).replace(/\/$/, '')
+      : '';
 
     const cfBase = getCashfreeBaseUrl(gw.mode);
     const cfPayload: Record<string, any> = {
@@ -349,8 +387,8 @@ export async function createSubscriptionPaymentOrder(input: {
       },
       order_meta: {
         return_url: fullReturnUrl,
-        ...(input.origin && /^https:\/\//i.test(input.origin)
-          ? { notify_url: `${input.origin.replace(/\/$/, '')}/api/webhooks/payments/cashfree` }
+        ...(httpsNotifyOrigin
+          ? { notify_url: `${httpsNotifyOrigin}/api/webhooks/payments/cashfree` }
           : {}),
       },
       order_note: `SellerHub ${pricing.rule.label} (${pricing.billingCycle} · ${pricing.durationMonths}mo) for ${storeId}`,

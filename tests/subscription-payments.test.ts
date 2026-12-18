@@ -4,7 +4,9 @@ import path from 'path';
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  addPaymentGateway,
   configurePaymentGateway,
+  deletePaymentGateway,
   getAdminPaymentGatewaysOverview,
   getDecryptedPlatformGatewayCredentials,
   getPaymentGatewaysHub,
@@ -352,6 +354,14 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
     expect(decryptedPhonePe?.saltIndex).toBe('2');
     expect(decryptedPhonePe?.apiBaseUrl).toBe('https://api.phonepe.com/apis/hermes');
 
+    await deletePaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, 'cashfree').catch(() => {});
+    await addPaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, {
+      gatewayId: 'cashfree',
+      name: 'Cashfree Payments',
+      shortCode: 'CF',
+      mode: 'SANDBOX',
+      protocol: 'REST_API',
+    });
     const cfTestMissing = await testPaymentGatewayConnection(PLATFORM_ADMIN_GATEWAYS_SCOPE, 'cashfree');
     expect(cfTestMissing.testResult.ok).toBe(false);
     expect(cfTestMissing.testResult.serverAck).toMatch(/Missing Cashfree App ID or Secret Key/i);
@@ -391,5 +401,56 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
     expect(failBody.success).toBe(false);
     expect(failBody.failureCode).toBe('GATEWAY_DISABLED');
     expect(failBody.actionHint).toBeTruthy();
+  });
+
+  it('automatically upgrades http://localhost returnUrl to https:// when Cashfree is in LIVE mode', async () => {
+    const storeId = `cf_live_https_${Date.now()}`;
+    await updateStoreMembership(storeId, { planType: 'starter', billingCycle: 'MONTHLY', durationMonths: 4 });
+    await configurePaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, {
+      gatewayId: 'cashfree',
+      enabled: true,
+      mode: 'LIVE',
+      appId: 'CF_LIVE_APP_1234',
+      merchantSecret: 'cfsk_live_secret_5678',
+    });
+
+    let sentPayload: any = null;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === 'https://api.cashfree.com/pg/orders' && init?.method === 'POST') {
+        sentPayload = JSON.parse(String(init.body || '{}'));
+        return new Response(
+          JSON.stringify({
+            cf_order_id: 'cf_live_001',
+            order_id: sentPayload.order_id,
+            payment_session_id: 'session_prod_xyz',
+            order_status: 'ACTIVE',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/seller/membership/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', origin: 'http://localhost:3000' },
+      body: JSON.stringify({
+        action: 'create_order',
+        storeId,
+        planId: 'PRO_MERCHANT',
+        billingCycle: 'MONTHLY',
+        paymentGatewayId: 'cashfree',
+        returnUrl: 'http://localhost:3000/seller',
+      }),
+    });
+    const res = await checkoutPost(req);
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(body.cashfreeMode).toBe('production');
+    expect(sentPayload?.order_meta?.return_url).toMatch(/^https:\/\//);
+    expect(sentPayload?.order_meta?.return_url).toContain('/seller?upgrade_order_id={order_id}');
+    expect(sentPayload?.order_meta?.notify_url).toBeUndefined();
   });
 });

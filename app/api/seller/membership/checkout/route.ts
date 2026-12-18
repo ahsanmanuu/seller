@@ -94,8 +94,11 @@ export async function POST(request: NextRequest) {
     }
 
     const storeId = resolveSellerStoreScope(request, body);
+    const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+    const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() || request.headers.get('host');
     const origin =
       request.headers.get('origin') ||
+      (forwardedProto && forwardedHost ? `${forwardedProto}://${forwardedHost}` : '') ||
       (() => {
         try {
           return new URL(request.url).origin;
