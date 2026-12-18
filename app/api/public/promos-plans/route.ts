@@ -6,6 +6,7 @@ import {
   recordPlatformPromoRedemption,
   validatePlatformPromo,
 } from '@/lib/data/platform-plans-promos-service';
+import { listPlatformSubscriptionPaymentGateways } from '@/lib/data/payment-gateways-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
           ? 'SELLER_STORES'
           : undefined;
 
-    const [plans, promos] = await Promise.all([
+    const [plans, promos, paymentGateways] = await Promise.all([
       listPlatformPlans({ activeOnly: true, landingOnly }),
       listPlatformPromos({
         activeOnly: true,
@@ -35,11 +36,13 @@ export async function GET(req: NextRequest) {
         scope,
         storeId,
       }),
+      listPlatformSubscriptionPaymentGateways().catch(() => []),
     ]);
 
     return NextResponse.json({
       success: true,
       plans,
+      paymentGateways,
       promos: promos.map((p) => ({
         ...p,
         buyerOnly: true,

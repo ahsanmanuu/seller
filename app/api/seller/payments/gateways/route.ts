@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
         enabled: body.enabled,
         protocol: body.protocol,
         mode: body.mode,
+        appId: body.appId,
         merchantKey: body.merchantKey,
         merchantSecret: body.merchantSecret,
         upiVpa: body.upiVpa,

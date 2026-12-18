@@ -2409,12 +2409,20 @@
 
       <!-- Modal Footer -->
       <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#090d18] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs">
-          <label for="upgrade-modal-cycle-select" class="text-slate-600 dark:text-slate-300 font-bold">Billing:</label>
-          <select id="upgrade-modal-cycle-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
-            <option value="MONTHLY">Monthly</option>
-            <option value="ANNUAL" selected>Annual</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <label for="upgrade-modal-cycle-select" class="text-slate-600 dark:text-slate-300 font-bold">Billing:</label>
+            <select id="upgrade-modal-cycle-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+              <option value="MONTHLY">Monthly</option>
+              <option value="ANNUAL" selected>Annual</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="upgrade-modal-gateway-select" class="text-slate-600 dark:text-slate-300 font-bold">Gateway:</label>
+            <select id="upgrade-modal-gateway-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+              <option value="direct_upi">Direct Bharat UPI / QR</option>
+            </select>
+          </div>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.closeUpgradeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
@@ -5540,6 +5548,15 @@
       const d = await res.json();
       if (!d || !d.success || !Array.isArray(d.plans)) return;
       const grid = document.getElementById('upgrade-modal-plans-grid');
+      if (Array.isArray(d.paymentGateways) && d.paymentGateways.length > 0) {
+        const gwSel = document.getElementById('upgrade-modal-gateway-select');
+        if (gwSel) {
+          const escGw = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+          const prevVal = gwSel.value;
+          gwSel.innerHTML = d.paymentGateways.map(g => `<option value="${escGw(g.id)}">${escGw(g.name)} (${escGw(g.mode || 'LIVE')})</option>`).join('');
+          if (d.paymentGateways.some(g => g.id === prevVal)) gwSel.value = prevVal;
+        }
+      }
       if (grid && d.plans.length > 0) {
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         window.__SELLER_DYNAMIC_PLAN_IDS__ = d.plans.map(p => p.planType);
@@ -5595,13 +5612,15 @@
   window.handleMembershipUpgrade = async function() {
     const btn = document.getElementById('upgrade-modal-apply-btn');
     const cycleEl = document.getElementById('upgrade-modal-cycle-select');
+    const gwEl = document.getElementById('upgrade-modal-gateway-select');
     const billingCycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
+    const paymentGatewayId = (gwEl && gwEl.value) ? gwEl.value : 'direct_upi';
     if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Applying...';
     try {
       const res = await fetch('/api/seller/' + currentStoreId + '/membership/upgrade', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: selectedUpgradePlanId, billingCycle })
+        body: JSON.stringify({ planId: selectedUpgradePlanId, billingCycle, paymentGatewayId })
       });
       const data = await res.json();
       if (res.ok && data.success) {

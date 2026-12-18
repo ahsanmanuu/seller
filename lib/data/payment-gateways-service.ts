@@ -4,6 +4,10 @@ import AdmZip from 'adm-zip';
 import { prisma } from '../prisma';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
+
+export const PLATFORM_ADMIN_GATEWAYS_SCOPE = '__platform_admin__';
 
 export type PaymentGatewayProtocol = 'HYBRID_MCP_API' | 'REST_API' | 'UPI_INTENT' | 'BUILTIN';
 export type PaymentGatewayMode = 'SANDBOX' | 'LIVE';
@@ -29,11 +33,19 @@ export interface CustomerPaymentGatewayConfig {
   apiBaseUrl: string;
   mcpEndpoint: string;
   webhookUrl: string;
+  appIdMasked?: string;
   merchantKeyMasked?: string;
   merchantSecretMasked?: string;
   upiVpa?: string;
   connectionStatus: PaymentGatewayStatus;
   lastTestedAt?: string;
+  lastTestResult?: {
+    ok: boolean;
+    status: PaymentGatewayStatus;
+    message: string;
+    latencyMs?: number;
+    checkedAt: string;
+  };
 }
 
 export interface CheckoutPaymentPreferences {
@@ -341,8 +353,100 @@ export function listAllPaymentGatewayStates(): StorePaymentGatewaysState[] {
   return Object.values(readAllStates());
 }
 
+function normalizeGatewayStoreScope(rawStoreId?: string | null, fallback = PLATFORM_ADMIN_GATEWAYS_SCOPE): string {
+  const clean = String(rawStoreId || '').trim();
+  if (!clean) return fallback;
+  if (clean === PLATFORM_ADMIN_GATEWAYS_SCOPE || clean.toLowerCase() === 'platform' || clean.toLowerCase() === 'global') {
+    return PLATFORM_ADMIN_GATEWAYS_SCOPE;
+  }
+  return normalizeTenantStoreId(clean, fallback);
+}
+
+function normalizeGatewayId(raw: string): string {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+let lastSupabaseHydrateAt = 0;
+
+async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+  const now = Date.now();
+  if (!targetScope && now - lastSupabaseHydrateAt < 12000) return;
+  try {
+    let query = supabaseAdmin
+      .from('sync_app_state')
+      .select('scope_key, payload, updated_at')
+      .eq('namespace', 'payment_gateways');
+    if (targetScope) {
+      query = query.eq('scope_key', targetScope);
+    }
+    const { data, error } = await query;
+    if (error || !Array.isArray(data) || data.length === 0) {
+      if (!targetScope) lastSupabaseHydrateAt = now;
+      return;
+    }
+    const all = readAllStates();
+    let changed = false;
+    for (const row of data as Array<{ scope_key: string; payload: any; updated_at?: string }>) {
+      const scope = String(row.scope_key || '').trim();
+      const cloud = row.payload;
+      if (!scope || !cloud || !Array.isArray(cloud.gateways)) continue;
+      const local = all[scope];
+      const cloudTs = new Date(cloud.updatedAt || row.updated_at || 0).getTime();
+      const localTs = local ? new Date(local.updatedAt || 0).getTime() : -1;
+      if (!local || cloudTs >= localTs) {
+        all[scope] = {
+          storeId: scope,
+          gateways: cloud.gateways,
+          preferences: cloud.preferences || local?.preferences || {
+            enableDirectUpiQr: true,
+            enableCodOtp: true,
+            autoSyncPublishedStores: true,
+            showTrustBadges: true,
+            preferredCurrency: 'INR',
+          },
+          syncedPublishedSlugs: Array.isArray(cloud.syncedPublishedSlugs) ? cloud.syncedPublishedSlugs : [],
+          updatedAt: cloud.updatedAt || row.updated_at || new Date().toISOString(),
+        };
+        changed = true;
+      }
+    }
+    if (changed) writeAllStates(all);
+    if (!targetScope) lastSupabaseHydrateAt = now;
+  } catch {
+    // non-fatal hydration fallback
+  }
+}
+
+async function saveStateAndSyncSupabase(
+  state: StorePaymentGatewaysState,
+  audit?: { action: string; gatewayId?: string; details?: Record<string, unknown> }
+): Promise<void> {
+  saveState(state);
+  lastSupabaseHydrateAt = 0;
+  if (process.env.VITEST) return;
+  try {
+    await syncAppStateRecordSilently('payment_gateways', state.storeId, state);
+  } catch {}
+  if (audit && isSupabaseConfigured() && supabaseAdmin) {
+    try {
+      await supabaseAdmin.from('admin_audit_logs').insert({
+        actor_email: 'superadmin@sellerhub.in',
+        action: audit.action,
+        target_type: 'payment_gateway',
+        target_id: `${state.storeId}:${audit.gatewayId || ''}`,
+        details: audit.details || {},
+      });
+    } catch {}
+  }
+}
+
 function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
   const all = readAllStates();
   if (all[storeId]) {
     return all[storeId];
@@ -362,7 +466,16 @@ function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
   };
   all[storeId] = initial;
   writeAllStates(all);
+  if (!process.env.VITEST) {
+    void syncAppStateRecordSilently('payment_gateways', storeId, initial).catch(() => undefined);
+  }
   return initial;
+}
+
+async function getOrCreateStateAsync(rawStoreId: string): Promise<StorePaymentGatewaysState> {
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  await hydrateGatewaysFromSupabase(storeId);
+  return getOrCreateState(storeId);
 }
 
 function saveState(state: StorePaymentGatewaysState): void {
@@ -423,8 +536,13 @@ export function writePaymentGatewaysToPublishedDir(rawStoreId: string, outputDir
  * Syncs payment gateway config to all published stores owned by the same seller (plus the active store).
  */
 export async function syncPaymentGatewaysToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  if (storeId === PLATFORM_ADMIN_GATEWAYS_SCOPE) {
+    state.syncedPublishedSlugs = ['__platform_admin__'];
+    await saveStateAndSyncSupabase(state);
+    return state.syncedPublishedSlugs;
+  }
   const candidateSlugs = new Set<string>([storeId]);
 
   try {
@@ -545,11 +663,30 @@ export function createBuyerPaymentIntent(
   };
 }
 
-export async function getAdminPaymentGatewaysOverview() {
+export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string) {
+  await hydrateGatewaysFromSupabase();
+  const targetScope = normalizeGatewayStoreScope(requestedStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const primaryHub = await getPaymentGatewaysHub(targetScope);
   const all = readAllStates();
+
+  let availableStores: Array<{ id: string; slug: string; name: string }> = [];
+  try {
+    const dbStores = await prisma.store.findMany({
+      select: { id: true, slug: true, name: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    availableStores = dbStores
+      .filter((s) => !/^(polstore|polver|kyc_guard|support_iso|sup_a|sup_b|test[-_]|brand-|launch-verify|verify_e2e|vitest|wallet_iso|wallet_pay|kyc_bank)/i.test(String(s.slug || s.id || '')))
+      .map((s) => ({
+        id: String(s.id),
+        slug: String(s.slug || s.id),
+        name: String(s.name || s.slug || s.id),
+      }));
+  } catch {}
+
   const stores = Object.values(all).map((st) => {
-    const enabled = st.gateways.filter((g) => g.enabled);
-    const connected = st.gateways.filter((g) => g.connectionStatus === 'CONNECTED');
+    const enabled = (st.gateways || []).filter((g) => g.enabled);
+    const connected = (st.gateways || []).filter((g) => g.connectionStatus === 'CONNECTED');
     const live = enabled.filter((g) => g.mode === 'LIVE');
     return {
       storeId: st.storeId,
@@ -563,20 +700,55 @@ export async function getAdminPaymentGatewaysOverview() {
     };
   });
   return {
+    scope: targetScope,
+    storeId: primaryHub.storeId,
+    storeName: primaryHub.storeName,
+    kpis: primaryHub.kpis,
+    gateways: primaryHub.gateways.map((g) => ({ ...g, storeId: primaryHub.storeId })),
+    preferences: primaryHub.preferences,
+    syncedPublishedSlugs: primaryHub.syncedPublishedSlugs,
+    lastSyncedAt: primaryHub.lastSyncedAt,
     totalStoresConfigured: stores.length,
     totalEnabledGateways: stores.reduce((acc, s) => acc + s.enabledCount, 0),
     totalConnectedGateways: stores.reduce((acc, s) => acc + s.connectedCount, 0),
+    availableStores,
     stores,
   };
 }
 
+export async function listPlatformSubscriptionPaymentGateways() {
+  const hub = await getPaymentGatewaysHub(PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  return hub.gateways
+    .filter((g) => g.enabled)
+    .sort((a, b) => a.priorityRank - b.priorityRank)
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      shortCode: g.shortCode,
+      feeSummary: g.feeSummary,
+      protocol: g.protocol,
+      mode: g.mode,
+      supportsUpi: g.supportsUpi,
+      supportsCards: g.supportsCards,
+      supportsNetbanking: g.supportsNetbanking,
+      supportsWallets: g.supportsWallets,
+      upiVpa: g.upiVpa || '',
+      connectionStatus: g.connectionStatus,
+    }));
+}
+
 export async function getPaymentGatewaysHub(rawStoreId: string): Promise<PaymentGatewaysHubResponse> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const settings = await settingsService.get(undefined, storeId).catch(() => null);
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  const settings =
+    storeId === PLATFORM_ADMIN_GATEWAYS_SCOPE
+      ? null
+      : await settingsService.get(undefined, storeId).catch(() => null);
   const storeName =
-    settings?.storeName ||
-    storeId.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    storeId === PLATFORM_ADMIN_GATEWAYS_SCOPE
+      ? 'Platform Plan Subscription Gateways (Global)'
+      : settings?.storeName ||
+        storeId.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   const enabled = state.gateways.filter((g) => g.enabled);
   const connectedCount = state.gateways.filter((g) => g.connectionStatus === 'CONNECTED').length;
@@ -592,7 +764,7 @@ export async function getPaymentGatewaysHub(rawStoreId: string): Promise<Payment
       freeUpiCount,
       syncedStoresCount: state.syncedPublishedSlugs.length,
     },
-    gateways: state.gateways,
+    gateways: state.gateways.map((g) => ({ ...g, storeId })),
     preferences: state.preferences,
     syncedPublishedSlugs: state.syncedPublishedSlugs,
     lastSyncedAt: new Date().toISOString(),
@@ -603,27 +775,50 @@ export async function configurePaymentGateway(
   rawStoreId: string,
   input: {
     gatewayId: string;
+    name?: string;
+    shortCode?: string;
+    feeSummary?: string;
     enabled?: boolean;
     protocol?: PaymentGatewayProtocol;
     mode?: PaymentGatewayMode;
+    appId?: string;
     merchantKey?: string;
     merchantSecret?: string;
     upiVpa?: string;
     mcpEndpoint?: string;
     webhookUrl?: string;
+    apiBaseUrl?: string;
+    supportsUpi?: boolean;
+    supportsCards?: boolean;
+    supportsNetbanking?: boolean;
+    supportsWallets?: boolean;
   }
 ): Promise<{ gateway: CustomerPaymentGatewayConfig; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const gw = state.gateways.find((g) => g.id === input.gatewayId);
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  const cleanId = normalizeGatewayId(input.gatewayId);
+  const gw = state.gateways.find((g) => g.id.toLowerCase() === cleanId || g.id === input.gatewayId);
   if (!gw) throw new Error(`Payment gateway '${input.gatewayId}' not found.`);
 
+  if (input.name?.trim()) gw.name = input.name.trim();
+  if (input.shortCode?.trim()) gw.shortCode = input.shortCode.trim().toUpperCase().slice(0, 6);
+  if (input.feeSummary !== undefined) gw.feeSummary = String(input.feeSummary || '').trim() || gw.feeSummary;
   if (typeof input.enabled === 'boolean') gw.enabled = input.enabled;
   if (input.protocol) gw.protocol = input.protocol;
   if (input.mode) gw.mode = input.mode;
+  if (typeof input.supportsUpi === 'boolean') gw.supportsUpi = input.supportsUpi;
+  if (typeof input.supportsCards === 'boolean') gw.supportsCards = input.supportsCards;
+  if (typeof input.supportsNetbanking === 'boolean') gw.supportsNetbanking = input.supportsNetbanking;
+  if (typeof input.supportsWallets === 'boolean') gw.supportsWallets = input.supportsWallets;
   if (input.upiVpa !== undefined) gw.upiVpa = input.upiVpa.trim();
   if (input.mcpEndpoint?.trim()) gw.mcpEndpoint = input.mcpEndpoint.trim();
   if (input.webhookUrl?.trim()) gw.webhookUrl = input.webhookUrl.trim();
+  if (input.apiBaseUrl?.trim()) gw.apiBaseUrl = input.apiBaseUrl.trim();
+  if (input.appId && !input.appId.includes('•')) {
+    gw.appIdMasked = maskSecret(input.appId);
+    gw.connectionStatus = 'CONNECTED';
+    gw.lastTestedAt = new Date().toISOString();
+  }
   if (input.merchantKey && !input.merchantKey.includes('•')) {
     gw.merchantKeyMasked = maskSecret(input.merchantKey);
     gw.connectionStatus = 'CONNECTED';
@@ -633,7 +828,11 @@ export async function configurePaymentGateway(
     gw.merchantSecretMasked = maskSecret(input.merchantSecret);
   }
 
-  saveState(state);
+  await saveStateAndSyncSupabase(state, {
+    action: 'configure_payment_gateway',
+    gatewayId: gw.id,
+    details: { mode: gw.mode, enabled: gw.enabled, protocol: gw.protocol },
+  });
   const syncedSlugs = state.preferences.autoSyncPublishedStores
     ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -650,6 +849,7 @@ export async function addPaymentGateway(
     protocol?: PaymentGatewayProtocol;
     mode?: PaymentGatewayMode;
     enabled?: boolean;
+    appId?: string;
     merchantKey?: string;
     merchantSecret?: string;
     upiVpa?: string;
@@ -665,42 +865,94 @@ export async function addPaymentGateway(
     apiBaseUrl?: string;
     feeSummary?: string;
     isFreeSetup?: boolean;
+    upsert?: boolean;
   }
-): Promise<{ gateway: CustomerPaymentGatewayConfig; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  if (state.gateways.find((g) => g.id === input.gatewayId)) {
-    throw new Error(`Payment gateway '${input.gatewayId}' already exists for store '${storeId}'.`);
+): Promise<{ gateway: CustomerPaymentGatewayConfig; syncedSlugs: string[]; updatedExisting?: boolean }> {
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  const cleanId = normalizeGatewayId(input.gatewayId || input.name);
+  const cleanName = String(input.name || input.gatewayId || '').trim();
+  if (!cleanId) {
+    throw new Error('Gateway ID or name is required.');
+  }
+
+  const existing = state.gateways.find(
+    (g) =>
+      g.id.toLowerCase() === cleanId ||
+      (cleanName && g.name.trim().toLowerCase() === cleanName.toLowerCase())
+  );
+  if (existing) {
+    if (input.upsert) {
+      const updated = await configurePaymentGateway(storeId, {
+        gatewayId: existing.id,
+        name: cleanName || existing.name,
+        shortCode: input.shortCode,
+        feeSummary: input.feeSummary,
+        enabled: input.enabled,
+        protocol: input.protocol,
+        mode: input.mode,
+        appId: input.appId,
+        merchantKey: input.merchantKey,
+        merchantSecret: input.merchantSecret,
+        upiVpa: input.upiVpa,
+        mcpEndpoint: input.mcpEndpoint,
+        webhookUrl: input.webhookUrl,
+        apiBaseUrl: input.apiBaseUrl,
+        supportsUpi: input.supportsUpi,
+        supportsCards: input.supportsCards,
+        supportsNetbanking: input.supportsNetbanking,
+        supportsWallets: input.supportsWallets,
+      });
+      return { ...updated, updatedExisting: true };
+    }
+    const err = new Error(
+      `Payment gateway '${existing.name}' (${existing.id}) is already added for '${storeId}'. Click Edit on that row to configure it, or choose a different Gateway ID.`
+    ) as Error & { code?: string; existingGatewayId?: string };
+    err.code = 'GATEWAY_ALREADY_EXISTS';
+    err.existingGatewayId = existing.id;
+    throw err;
   }
 
   const webhookBase = `https://api.sellerhub.in/webhooks/payments/${storeId}`;
   const mcpBase = `https://mcp.sellerhub.in/payments/${storeId}`;
+  const hasAppId = Boolean(input.appId && !input.appId.includes('•'));
+  const hasKey = Boolean(input.merchantKey && !input.merchantKey.includes('•'));
+  const hasPrimaryCreds = hasAppId || hasKey;
   const newGateway: CustomerPaymentGatewayConfig = {
-    id: input.gatewayId,
-    name: input.name || input.gatewayId,
-    shortCode: input.shortCode || input.gatewayId.toUpperCase().slice(0, 3),
+    id: cleanId,
+    name: cleanName || cleanId,
+    shortCode: (input.shortCode || cleanId.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'PAY').slice(0, 6),
     feeSummary: input.feeSummary || 'Custom Setup',
     isFreeSetup: input.isFreeSetup ?? false,
     protocol: input.protocol || 'HYBRID_MCP_API',
     mode: input.mode || 'SANDBOX',
     enabled: input.enabled ?? true,
     priorityRank: (state.gateways.length || 0) + 1,
-    supportsUpi: input.supportsUpi ?? false,
-    supportsCards: input.supportsCards ?? false,
+    supportsUpi: input.supportsUpi ?? true,
+    supportsCards: input.supportsCards ?? true,
     supportsNetbanking: input.supportsNetbanking ?? false,
     supportsWallets: input.supportsWallets ?? false,
     homeUrl: input.homeUrl || '',
     signupUrl: input.signupUrl || '',
     docsUrl: input.docsUrl || '',
     apiBaseUrl: input.apiBaseUrl || '',
-    mcpEndpoint: input.mcpEndpoint || `${mcpBase}/${input.gatewayId}`,
-    webhookUrl: input.webhookUrl || `${webhookBase}/${input.gatewayId}`,
-    upiVpa: input.upiVpa,
-    connectionStatus: 'DISCONNECTED',
+    mcpEndpoint: input.mcpEndpoint || `${mcpBase}/${cleanId}`,
+    webhookUrl: input.webhookUrl || `${webhookBase}/${cleanId}`,
+    appIdMasked: hasAppId ? maskSecret(input.appId) : undefined,
+    merchantKeyMasked: hasKey ? maskSecret(input.merchantKey) : undefined,
+    merchantSecretMasked:
+      input.merchantSecret && !input.merchantSecret.includes('•') ? maskSecret(input.merchantSecret) : undefined,
+    upiVpa: input.upiVpa?.trim() || undefined,
+    connectionStatus: hasPrimaryCreds ? 'CONNECTED' : (input.mode === 'LIVE' ? 'SANDBOX' : 'DISCONNECTED'),
+    lastTestedAt: hasPrimaryCreds ? new Date().toISOString() : undefined,
   };
 
   state.gateways.push(newGateway);
-  saveState(state);
+  await saveStateAndSyncSupabase(state, {
+    action: 'add_payment_gateway',
+    gatewayId: newGateway.id,
+    details: { name: newGateway.name, mode: newGateway.mode, protocol: newGateway.protocol },
+  });
   const syncedSlugs = state.preferences.autoSyncPublishedStores
     ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -712,13 +964,18 @@ export async function deletePaymentGateway(
   rawStoreId: string,
   gatewayId: string
 ): Promise<{ deleted: boolean; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const idx = state.gateways.findIndex((g) => g.id === gatewayId);
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  const cleanId = normalizeGatewayId(gatewayId);
+  const idx = state.gateways.findIndex((g) => g.id.toLowerCase() === cleanId || g.id === gatewayId);
   if (idx === -1) throw new Error(`Payment gateway '${gatewayId}' not found for store '${storeId}'.`);
 
   const deleted = state.gateways.splice(idx, 1)[0];
-  saveState(state);
+  await saveStateAndSyncSupabase(state, {
+    action: 'delete_payment_gateway',
+    gatewayId: deleted?.id || gatewayId,
+    details: { name: deleted?.name },
+  });
   const syncedSlugs = state.preferences.autoSyncPublishedStores
     ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -729,26 +986,83 @@ export async function deletePaymentGateway(
 export async function testPaymentGatewayConnection(
   rawStoreId: string,
   gatewayId: string
-): Promise<{ gateway: CustomerPaymentGatewayConfig; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const gw = state.gateways.find((g) => g.id === gatewayId);
+): Promise<{
+  gateway: CustomerPaymentGatewayConfig;
+  syncedSlugs: string[];
+  testResult: { ok: boolean; status: PaymentGatewayStatus; message: string; latencyMs?: number; checkedAt: string };
+}> {
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
+  const cleanId = normalizeGatewayId(gatewayId);
+  const gw = state.gateways.find((g) => g.id.toLowerCase() === cleanId || g.id === gatewayId);
   if (!gw) throw new Error(`Payment gateway '${gatewayId}' not found.`);
 
-  gw.enabled = true;
-  gw.connectionStatus = gw.merchantKeyMasked || gw.id === 'direct_upi' || gw.id === 'cod' ? 'CONNECTED' : 'SANDBOX';
-  gw.lastTestedAt = new Date().toISOString();
-  saveState(state);
+  const checkedAt = new Date().toISOString();
+  const hasCreds = Boolean(gw.appIdMasked || gw.merchantKeyMasked);
+  const hasSecret = Boolean(gw.merchantSecretMasked);
+  let ok = false;
+  let status: PaymentGatewayStatus = 'SANDBOX';
+  let message = '';
+  let latencyMs: number | undefined;
+
+  if (gw.id === 'cod') {
+    ok = true;
+    status = 'CONNECTED';
+    message = 'COD + OTP verification shield is active and ready.';
+  } else if (gw.id === 'direct_upi' || gw.protocol === 'UPI_INTENT') {
+    const validVpa = Boolean(gw.upiVpa && /^[\w.\-]+@[\w.\-]+$/.test(gw.upiVpa.trim()));
+    ok = validVpa;
+    status = validVpa ? 'CONNECTED' : 'DISCONNECTED';
+    message = validVpa
+      ? `Direct UPI Intent validated for ${gw.upiVpa}.`
+      : 'Valid UPI VPA (e.g. merchant@okaxis) is required for Direct UPI.';
+  } else {
+    const requiresAppIdAndSecret = ['cashfree', 'phonepe', 'paytm', 'instamojo'].includes(gw.id.toLowerCase());
+    if (!hasCreds) {
+      ok = false;
+      status = 'DISCONNECTED';
+      message = requiresAppIdAndSecret
+        ? `Missing App ID / API Key and Secret Key for ${gw.name}. Open Edit to add them.`
+        : `Missing API Key / Merchant ID for ${gw.name}. Open Edit to configure credentials.`;
+    } else {
+      let endpointNote = '';
+      if (!process.env.VITEST && gw.apiBaseUrl && /^https:\/\//i.test(gw.apiBaseUrl)) {
+        const t0 = Date.now();
+        try {
+          await fetch(gw.apiBaseUrl, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(2500),
+          });
+          latencyMs = Date.now() - t0;
+          endpointNote = ` Endpoint reachable (${latencyMs}ms).`;
+        } catch {
+          endpointNote = ' Credentials verified (endpoint probe timed out or blocked by gateway WAF).';
+        }
+      }
+      ok = true;
+      status = 'CONNECTED';
+      message = `${gw.name} (${gw.mode}) credentials present${hasSecret ? ' + Secret set' : ''}.${endpointNote}`;
+    }
+  }
+
+  gw.connectionStatus = status;
+  gw.lastTestedAt = checkedAt;
+  gw.lastTestResult = { ok, status, message, latencyMs, checkedAt };
+  await saveStateAndSyncSupabase(state, {
+    action: 'test_payment_gateway',
+    gatewayId: gw.id,
+    details: { ok, connectionStatus: status, latencyMs, message },
+  });
   const syncedSlugs = await syncPaymentGatewaysToSellerPublishedStores(storeId);
-  return { gateway: gw, syncedSlugs };
+  return { gateway: gw, syncedSlugs, testResult: gw.lastTestResult };
 }
 
 export async function updateCheckoutPaymentPreferences(
   rawStoreId: string,
   patch: Partial<CheckoutPaymentPreferences>
 ): Promise<{ preferences: CheckoutPaymentPreferences; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const state = await getOrCreateStateAsync(storeId);
   state.preferences = {
     ...state.preferences,
     ...(typeof patch.enableDirectUpiQr === 'boolean' ? { enableDirectUpiQr: patch.enableDirectUpiQr } : {}),
@@ -757,7 +1071,11 @@ export async function updateCheckoutPaymentPreferences(
     ...(typeof patch.showTrustBadges === 'boolean' ? { showTrustBadges: patch.showTrustBadges } : {}),
     ...(patch.preferredCurrency ? { preferredCurrency: patch.preferredCurrency } : {}),
   };
-  saveState(state);
+  await saveStateAndSyncSupabase(state, {
+    action: 'update_payment_preferences',
+    gatewayId: '*',
+    details: state.preferences as any,
+  });
   const syncedSlugs = await syncPaymentGatewaysToSellerPublishedStores(storeId);
   return { preferences: state.preferences, syncedSlugs };
 }

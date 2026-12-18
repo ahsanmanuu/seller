@@ -5084,8 +5084,12 @@
               <input id="pg-ed-vpa" type="text" placeholder="store@okaxis" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
             </div>
             <div>
-              <label class="block font-bold mb-1">Key ID / App ID</label>
-              <input id="pg-ed-key" type="password" placeholder="rzp_live_... or App ID" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              <label class="block font-bold mb-1">App ID / Client ID</label>
+              <input id="pg-ed-appid" type="text" placeholder="Cashfree App ID / PhonePe MID / Client ID" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">API Key / Key ID</label>
+              <input id="pg-ed-key" type="password" placeholder="rzp_live_... or API Key" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
             </div>
             <div>
               <label class="block font-bold mb-1">Secret Key / Salt</label>
@@ -5226,6 +5230,8 @@
     document.getElementById('pg-ed-protocol').value = gw.protocol;
     document.getElementById('pg-ed-mode').value = gw.mode;
     document.getElementById('pg-ed-vpa').value = gw.upiVpa || '';
+    const appIdEl = document.getElementById('pg-ed-appid');
+    if (appIdEl) appIdEl.value = gw.appIdMasked || '';
     document.getElementById('pg-ed-key').value = gw.merchantKeyMasked || '';
     document.getElementById('pg-ed-secret').value = gw.merchantSecretMasked || '';
     document.getElementById('pg-ed-mcp').value = gw.mcpEndpoint || '';
@@ -5236,6 +5242,7 @@
 
   window.saveSelectedPaymentGateway = async function () {
     const statusBox = document.getElementById('pg-ed-status');
+    const appIdEl = document.getElementById('pg-ed-appid');
     const res = await fetch('/api/seller/payments/gateways', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -5247,6 +5254,7 @@
         protocol: document.getElementById('pg-ed-protocol').value,
         mode: document.getElementById('pg-ed-mode').value,
         upiVpa: document.getElementById('pg-ed-vpa').value,
+        appId: appIdEl ? appIdEl.value : undefined,
         merchantKey: document.getElementById('pg-ed-key').value,
         merchantSecret: document.getElementById('pg-ed-secret').value,
         mcpEndpoint: document.getElementById('pg-ed-mcp').value,
@@ -5276,13 +5284,17 @@
       }),
     });
     const data = await res.json();
-    if (data && data.success) {
+    if (data && data.gateway) {
       PAYMENT_HUB_DATA = data;
       renderPaymentGatewaysGrid();
+      const tr = data.testResult;
+      const ok = tr ? tr.ok !== false : Boolean(data.success);
+      const msg = (tr && tr.message) || `${data.gateway?.name} (${data.gateway?.connectionStatus})`;
       if (statusBox) {
-        statusBox.textContent = `✓ Gateway OK: ${data.gateway?.name} (${data.gateway?.connectionStatus})`;
+        statusBox.textContent = `${ok ? '✓' : '⚠'} ${msg}${tr && tr.latencyMs != null ? ` · ${tr.latencyMs}ms` : ''}`;
         statusBox.classList.remove('hidden');
       }
+      if (window.sellerShowToast) window.sellerShowToast(`${ok ? '✓' : '⚠'} ${msg}`, ok ? 'check_circle' : 'warning');
     }
   };
 
