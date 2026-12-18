@@ -211,7 +211,7 @@ export async function GET(
         storeId: ctx.store.id,
         storeSlug: ctx.store.slug || ctx.store.id,
         storeRegistrationDate: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }),
-        storeAge: 'New Store (Active Vendora Merchant)',
+        storeAge: 'New Store (Active SellerHub Merchant)',
         owner: {
           name: savedProfile.name || ctx.store.name,
           email: savedProfile.email || settings?.email || ctx.store.email,

@@ -38,7 +38,7 @@ export function generateStoreCss(theme: Theme, customCss?: string): string {
   const sanitizedCustomCss = customCss ? sanitizeCss(customCss) : '';
 
   return `/**
- * Vendora Storefront Engine - Standalone Production Stylesheet
+ * SellerHub Storefront Engine - Standalone Production Stylesheet
  * Generated at ${new Date().toISOString()}
  * Standalone CSS with zero builder dependencies.
  */
@@ -3164,7 +3164,7 @@ body:not(:has(.sovereign-footer)) {
   animation-play-state: paused !important;
 }
 
-/* Vendora Auth Modal & Registration Panel Viewport Containment (Always top layer above shopping bag & drawers) */
+/* SellerHub Auth Modal & Registration Panel Viewport Containment (Always top layer above shopping bag & drawers) */
 #sovereign-auth-overlay {
   position: fixed;
   inset: 0;
@@ -3600,7 +3600,7 @@ body:not(:has(.sovereign-footer)) {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Vendora Header Search Box & Input Transparency */
+/* SellerHub Header Search Box & Input Transparency */
 .sovereign-header-search {
   background-color: transparent !important;
   transition: all 0.2s ease;
@@ -6176,7 +6176,7 @@ body[data-theme="dark"] .sovereign-header-search {
 }
 
 /* ==========================================================================
-   Bootstrap Framework & Vendora Theme Harmonization
+   Bootstrap Framework & SellerHub Theme Harmonization
    ========================================================================== */
 .sovereign-bootstrap-component {
   width: 100%;
@@ -6463,7 +6463,7 @@ body[data-theme="dark"] .sovereign-header-search {
 }
 
 /* =========================================================================
- * Vendora Header Button Micro-Animations & Pro-Grade Physics
+ * SellerHub Header Button Micro-Animations & Pro-Grade Physics
  * ========================================================================= */
 .menu-anim-none {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);

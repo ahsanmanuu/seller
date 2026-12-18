@@ -260,7 +260,7 @@ export class StoreBuilderService {
       document: {
         schemaVersion: 1,
         page: { kind: pageKind as any, slug: cleanSlug, title },
-        seo: { title, description: `${title} - Vendora Bharat Storefront` },
+        seo: { title, description: `${title} - SellerHub Bharat Storefront` },
         sections: [
           {
             id: `sec_hero_${Date.now()}`,
@@ -268,7 +268,7 @@ export class StoreBuilderService {
             componentVersion: 1,
             title: `${title} Header`,
             props: {
-              eyebrow: "Vendora Craftsmanship",
+              eyebrow: "SellerHub Craftsmanship",
               heading: title,
               body: "Certified artisan heritage direct to consumer with zero intermediary commissions.",
               buttonLabel: "Explore Catalog →"
@@ -512,7 +512,7 @@ export class StoreBuilderService {
               eyebrow: "✨ Diwali Heritage Edition 2024 • GI Authenticated",
               heading: "Timeless Indian Craftsmanship, Engineered for the Modern World.",
               body: "Direct from master karigars in Jaipur, Moradabad, and Srinagar. Certified GI provenance, zero middleman markups.",
-              buttonLabel: "Explore Vendora Collection →",
+              buttonLabel: "Explore SellerHub Collection →",
               buttonTarget: { kind: "collection", collectionId: "all" },
               secondaryButtonLabel: "Direct UPI 0% Fee ⚡",
               image: "/static/hero-studio-art.svg"
@@ -531,9 +531,9 @@ export class StoreBuilderService {
             id: "sec_showcase",
             component: "product_grid",
             componentVersion: 1,
-            title: "Featured Vendora Products",
+            title: "Featured SellerHub Products",
             props: {
-              heading: "Featured Vendora Products",
+              heading: "Featured SellerHub Products",
               subtitle: "GI-certified products with dynamic price tags, discounts & instant cart actions.",
               limit: 8,
               cardStyle: "festive_gold"
@@ -579,7 +579,7 @@ export class StoreBuilderService {
       document: {
         schemaVersion: 1,
         page: { kind: "customers/login", slug: "/customers/login", title: "Customer Sign In" },
-        seo: { title: "Customer Sign In | Vendora Buyer Portal", description: "Sign in to track orders and view GI certificates." },
+        seo: { title: "Customer Sign In | SellerHub Buyer Portal", description: "Sign in to track orders and view GI certificates." },
         sections: [
           {
             id: "sec_login_form",

@@ -1,5 +1,5 @@
 /**
- * Data Binding & Hydration Service for Vendora Storefront Studio
+ * Data Binding & Hydration Service for SellerHub Storefront Studio
  * Connects Admin / Database state (products, inventory, logistics, settings, orders)
  * to storefront components and preview renderers with sample/live/snapshot mode switching.
  */
@@ -203,7 +203,7 @@ export function bindAnnouncementBar(
  */
 export function bindHeader(settings?: Partial<StoreSettingsData> | null) {
   return {
-    storeName: settings?.storeName || 'Vendora Heritage Crafts',
+    storeName: settings?.storeName || 'SellerHub Heritage Crafts',
     logoUrl: settings?.logoUrl || '',
   };
 }
@@ -227,7 +227,7 @@ export function bindFooter(settings?: Partial<StoreSettingsData> | null) {
   }
 
   return {
-    storeName: settings?.storeName || 'Vendora Heritage Crafts',
+    storeName: settings?.storeName || 'SellerHub Heritage Crafts',
     email: settings?.email || 'concierge@heritagecrafts.in',
     phone: settings?.phone || '+91 98765 43210',
     address: settings?.address || 'Guild House, Artisan Quarter, New Delhi, India',

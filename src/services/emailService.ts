@@ -244,7 +244,7 @@ class EmailService {
   }
 
   /**
-   * Send High-Converting, Branded Vendora Store Registration & Welcome Email
+   * Send High-Converting, Branded SellerHub Store Registration & Welcome Email
    */
   public async sendRegistrationConfirmationEmail(params: {
     to: string;
@@ -292,7 +292,7 @@ class EmailService {
           <tr>
             <td style="padding: 36px 36px 28px 36px;">
               <h1 style="margin: 0 0 12px 0; font-size: 24px; font-weight: 800; color: #FFFFFF; line-height: 1.3;">
-                Welcome to Vendora Commerce! 🎉
+                Welcome to SellerHub Commerce! 🎉
               </h1>
               <p style="margin: 0 0 22px 0; font-size: 14px; line-height: 1.6; color: #94A3B8; text-align: justify; text-justify: inter-word;">
                 Namaste <strong style="color: #F8FAFC;">${params.storeName}</strong>. Your sovereign direct-to-consumer digital store is officially provisioned on SellerHub. You are now equipped with sub-400ms high-velocity checkout, zero platform commission, direct UPI settlements, and access to all 20 artisanal and modern theme presets.
@@ -364,7 +364,7 @@ class EmailService {
 
               <!-- 0% Commission Guarantee Badge -->
               <div style="padding: 14px 18px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; font-size: 12px; color: #34D399; line-height: 1.5; text-align: justify; text-justify: inter-word;">
-                <strong>🛡️ Vendora 0% Platform Commission Guarantee:</strong> SellerHub never clips commissions or holds your funds in escrow. 100% of customer payments settle directly to your bank account in real time.
+                <strong>🛡️ SellerHub 0% Platform Commission Guarantee:</strong> SellerHub never clips commissions or holds your funds in escrow. 100% of customer payments settle directly to your bank account in real time.
               </div>
             </td>
           </tr>
@@ -372,7 +372,7 @@ class EmailService {
           <!-- Footer -->
           <tr>
             <td style="padding: 24px 36px; background-color: #070B14; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-size: 11px; color: #64748B;">
-              <p style="margin: 0 0 6px 0;">SellerHub Vendora Commerce Platform &bull; Made with Pride in India &bull; 0% Fee</p>
+              <p style="margin: 0 0 6px 0;">SellerHub Commerce Platform &bull; Made with Pride in India &bull; 0% Fee</p>
               <p style="margin: 0; font-family: monospace;">Sub-400ms High-Velocity Checkout &bull; 100% Direct UPI Settlement</p>
             </td>
           </tr>
@@ -394,7 +394,7 @@ class EmailService {
   }
 
   /**
-   * Send High-Converting, Branded Vendora Passkey Recovery Email
+   * Send High-Converting, Branded SellerHub Passkey Recovery Email
    */
   public async sendPasswordRecoveryEmail(params: {
     to: string;
@@ -485,7 +485,7 @@ class EmailService {
           <!-- Footer -->
           <tr>
             <td style="padding: 24px 36px; background-color: #070B14; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-size: 11px; color: #64748B;">
-              <p style="margin: 0 0 6px 0;">SellerHub Vendora Commerce Platform &bull; Made with Pride in India &bull; 0% Fee</p>
+              <p style="margin: 0 0 6px 0;">SellerHub Commerce Platform &bull; Made with Pride in India &bull; 0% Fee</p>
               <p style="margin: 0; font-family: monospace;">Sub-400ms High-Velocity Checkout &bull; 100% Direct UPI Drop</p>
             </td>
           </tr>

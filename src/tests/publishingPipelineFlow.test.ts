@@ -262,7 +262,7 @@ describe('Flow 23: Publishing Pipeline', () => {
     const { deployment, snapshot, validationReport } = await PublishingPipelineService.publish(
       storeId,
       {
-        releaseName: 'Autumn 2026 Vendora Release',
+        releaseName: 'Autumn 2026 SellerHub Release',
         summary: 'Promoted royal brass collection and discount endpoint',
         authorId: adminId,
       }

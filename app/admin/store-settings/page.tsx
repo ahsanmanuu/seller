@@ -547,7 +547,7 @@ export default function AdminStoreSettingsPage() {
                   { id: 'netbanking', title: 'Net Banking', desc: '50+ Indian commercial & public banks' },
                   { id: 'cod', title: 'Cash on Delivery (COD)', desc: 'Doorstep physical settlement' },
                   { id: 'wallets', title: 'Digital Wallets', desc: 'Amazon Pay, Mobikwik, Airtel Money' },
-                  { id: 'crypto', title: 'Vendora Web3 / Crypto', desc: 'USDC, ETH, Bitcoin settlement' },
+                  { id: 'crypto', title: 'SellerHub Web3 / Crypto', desc: 'USDC, ETH, Bitcoin settlement' },
                 ].map((item) => {
                   const active = form.paymentMethods.includes(item.id);
                   return (

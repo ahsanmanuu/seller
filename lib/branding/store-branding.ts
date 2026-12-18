@@ -69,7 +69,7 @@ export function sanitizeBrandCopy(
   category?: string
 ): string {
   const trimmed = String(rawText || '').trim();
-  const safeStoreName = String(storeName || storeSlug || 'Vendora Store').trim() || 'Vendora Store';
+  const safeStoreName = String(storeName || storeSlug || 'SellerHub Store').trim() || 'SellerHub Store';
   if (!trimmed) return '';
   if (isLegacyArtisanStore(storeSlug)) return trimmed;
 
@@ -87,9 +87,9 @@ export function sanitizeBrandCopy(
     .replace(/ArtisanCrafts/gi, safeStoreName)
     .replace(/Artisan Crafts/gi, safeStoreName)
     .replace(/ArtisanHub/gi, safeStoreName)
-    .replace(/Vendora Artisan Store/gi, safeStoreName)
-    .replace(/Vendora Heritage Crafts/gi, safeStoreName)
-    .replace(/Vendora Store/gi, safeStoreName);
+    .replace(/SellerHub Artisan Store/gi, safeStoreName)
+    .replace(/SellerHub Heritage Crafts/gi, safeStoreName)
+    .replace(/SellerHub Store/gi, safeStoreName);
 }
 
 const GENERIC_HOME_PATTERNS = [
@@ -112,7 +112,7 @@ export function formatBrowserTabTitle(params: {
   pagePath?: string | null;
   category?: string | null;
 }): string {
-  const safeStoreName = String(params.storeName || params.storeSlug || 'Vendora Store').trim() || 'Vendora Store';
+  const safeStoreName = String(params.storeName || params.storeSlug || 'SellerHub Store').trim() || 'SellerHub Store';
   const rawCandidate = String(params.seoTitle || params.pageTitle || '').trim();
   const sanitized = sanitizeBrandCopy(rawCandidate, safeStoreName, params.storeSlug, params.category || undefined);
 

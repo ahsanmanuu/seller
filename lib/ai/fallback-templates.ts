@@ -298,11 +298,11 @@ const CATEGORY_CONFIGS: Record<TemplateCategory, CategoryConfig> = {
     categoryName: 'Handicrafts & Decor',
     defaultStoreName: 'ArtisanCrafts by Priya',
     slug: 'artisancrafts',
-    tagline: 'Vendora marketplace for royal heritage Indian brassware and handloom artistry.',
+    tagline: 'SellerHub marketplace for royal heritage Indian brassware and handloom artistry.',
     announcement: '✨ Festive Offer: Flat 15% OFF with code FESTIVE15 | Free Express Shipping across India',
     heroTitle: 'Generational Craftsmanship for Living Royalty',
     heroSubtitle: 'Explore authentic GI-tagged brassware, Banarasi silks, and tribal decor direct from generational masters.',
-    heroCta: 'Shop Vendora Collection',
+    heroCta: 'Shop SellerHub Collection',
     colors: {
       primary: '#10B981',
       secondary: '#F59E0B',
@@ -518,7 +518,7 @@ function buildBlueprintForCategory(cfg: CategoryConfig): StoreBlueprint {
               tagline: cfg.tagline,
               contactEmail: `concierge@${cfg.slug}.in`,
               contactPhone: '+91 98765 43210',
-              copyrightText: `© ${new Date().getFullYear()} ${cfg.defaultStoreName}. Vendora Commerce. All rights reserved.`,
+              copyrightText: `© ${new Date().getFullYear()} ${cfg.defaultStoreName}. SellerHub Commerce. All rights reserved.`,
             },
             styles: {
               backgroundColor: cfg.colors.background,

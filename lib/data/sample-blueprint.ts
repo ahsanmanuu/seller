@@ -5,7 +5,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
   store: {
     name: 'ArtisanCrafts by Priya',
     slug: 'artisancrafts',
-    description: 'Vendora marketplace for royal heritage Indian brassware and handloom artistry.',
+    description: 'SellerHub marketplace for royal heritage Indian brassware and handloom artistry.',
     category: 'Handicrafts & Decor',
     logoUrl: 'https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=200',
     faviconUrl: '/favicon.ico',
@@ -115,7 +115,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           type: 'hero',
           name: 'Main Brand Hero Banner',
           props: {
-            headline: 'Timeless Indian Artistry for Vendora Spaces',
+            headline: 'Timeless Indian Artistry for SellerHub Spaces',
             subheadline: 'Handcrafted solid brassware and heirloom textiles direct from master artisan clusters.',
             primaryCtaText: 'Explore Collection',
             primaryCtaUrl: '/shop',
@@ -409,7 +409,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
       id: 'page_checkout',
       name: 'Checkout',
       path: '/checkout',
-      title: 'Secure Vendora Checkout | ArtisanCrafts',
+      title: 'Secure SellerHub Checkout | ArtisanCrafts',
       layout: 'default',
       seo: {
         title: 'Encrypted Checkout - ArtisanCrafts',
@@ -430,7 +430,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           type: 'checkout-summary',
           name: 'Checkout Summary & Order Flow',
           props: {
-            title: 'Complete Vendora Order',
+            title: 'Complete SellerHub Order',
             taxLabel: 'GST Included (18%)',
             shippingGuarantee: 'Insured Courier Delivery Guarantee',
           },
@@ -445,7 +445,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           name: 'Security & Guarantee Block',
           props: {
             policyType: 'privacy',
-            title: 'Vendora Guarantee',
+            title: 'SellerHub Guarantee',
             content: '100% genuine handcrafted guarantee with 256-bit encrypted settlement and pre-shipment guild verification.',
           },
           styles: { padding: '32px 24px' },
@@ -571,7 +571,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           type: 'image-with-text',
           name: 'Guild Heritage Narrative',
           props: {
-            title: 'Lost-Wax Sand Casting & Vendora Handloom',
+            title: 'Lost-Wax Sand Casting & SellerHub Handloom',
             description: 'Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.',
             ctaText: 'View Collections',
             ctaLink: '/shop',
@@ -687,7 +687,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           type: 'user-account',
           name: 'Customer Account Portal',
           props: {
-            title: 'My Vendora Account',
+            title: 'My SellerHub Account',
             allowAvatarUpload: true,
             showWallet: true,
             showAddresses: true,
@@ -779,7 +779,7 @@ export const sampleStoreBlueprint: StoreBlueprint = {
           type: 'user-account',
           name: 'Registration Experience',
           props: {
-            title: 'Create Your Vendora Account',
+            title: 'Create Your SellerHub Account',
           },
           styles: { padding: '48px 16px' },
           children: [],

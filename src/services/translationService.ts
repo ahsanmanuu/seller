@@ -769,7 +769,7 @@ export const CORE_DICTIONARY: Record<string, Record<string, string>> = {
     ur: "مکمل خودمختاری کے لیے تیار۔",
     ko: "완벽한 사업 독립을 위한 설계."
   },
-  "VENDORA COMMERCE": {
+  "SELLERHUB COMMERCE": {
     hi: "संप्रभु ई-कॉमर्स",
     es: "COMERCIO SOBERANO",
     fr: "COMMERCE SOUVERAIN",

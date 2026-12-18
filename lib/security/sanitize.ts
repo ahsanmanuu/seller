@@ -1,7 +1,7 @@
 import path from 'path';
 
 /**
- * Vendora Storefront Engine - Security & Sanitization Suite
+ * SellerHub Storefront Engine - Security & Sanitization Suite
  * Protects against XSS, Path Traversal, Arbitrary File Writes, Secret Leakage,
  * and Malicious Uploads across the builder and generator pipelines.
  */

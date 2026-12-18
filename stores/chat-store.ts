@@ -48,7 +48,7 @@ export const useChatStore = create<ChatState>()(
         const welcomeMessage: ChatMessage = {
           id: `msg_welcome_${Date.now()}`,
           role: 'assistant',
-          content: `Namaste! 🙏 I am your Vendora AI Storefront Architect. I will guide you through designing a world-class, high-converting digital storefront in 16 rapid questions.\n\nLet's begin with your brand identity: **${firstQ.question}**`,
+          content: `Namaste! 🙏 I am your SellerHub AI Storefront Architect. I will guide you through designing a world-class, high-converting digital storefront in 16 rapid questions.\n\nLet's begin with your brand identity: **${firstQ.question}**`,
           timestamp: new Date().toISOString(),
           actionPayload: { step: 1, question: firstQ },
         };
@@ -286,7 +286,7 @@ export const useChatStore = create<ChatState>()(
         const welcomeMessage: ChatMessage = {
           id: `msg_welcome_${Date.now()}`,
           role: 'assistant',
-          content: `Namaste! 🙏 I am your Vendora AI Storefront Architect. I will guide you through designing a world-class, high-converting digital storefront in 16 rapid questions.\n\nLet's begin with your brand identity: **${firstQ.question}**`,
+          content: `Namaste! 🙏 I am your SellerHub AI Storefront Architect. I will guide you through designing a world-class, high-converting digital storefront in 16 rapid questions.\n\nLet's begin with your brand identity: **${firstQ.question}**`,
           timestamp: new Date().toISOString(),
           actionPayload: { step: 1, question: firstQ },
         };

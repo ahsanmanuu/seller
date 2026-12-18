@@ -1,5 +1,5 @@
 /**
- * AI Orchestrator for Vendora Hybrid Store Builder
+ * AI Orchestrator for SellerHub Hybrid Store Builder
  * 
  * Strict boundary enforcement:
  * - Operates strictly on presentation layer (SiteDocument, SectionNode, theme tokens).
@@ -138,7 +138,7 @@ export class AIOrchestrator {
     const storeCity = (store as any)?.city || store?.address?.city || 'Jaipur';
     const storeState = (store as any)?.state || store?.address?.state || 'Rajasthan';
 
-    const systemPrompt = `You are the Vendora AI Storefront Copilot & Architect for store '${siteDoc.siteName || store?.name || 'ArtisanCrafts by Priya'}'.
+    const systemPrompt = `You are the SellerHub AI Storefront Copilot & Architect for store '${siteDoc.siteName || store?.name || 'ArtisanCrafts by Priya'}'.
 You specialize in e-commerce storefront presentation, design token systems, typography, conversion rate optimization, and festive promotional styling.
 
 STORE PROFILE:
@@ -367,14 +367,14 @@ RESPONSE GUIDELINES:
       if (lowerPrompt.includes('rewrite') || lowerPrompt.includes('copy') || lowerPrompt.includes('enhance') || lowerPrompt.includes('improve')) {
         if (selectedNode.component === 'hero') {
           updatedProps.eyebrow = '✨ Certified GI Provenance • Master Karigars';
-          updatedProps.heading = 'Sacred Metallurgy & Vendora Indian Brass';
+          updatedProps.heading = 'Sacred Metallurgy & SellerHub Indian Brass';
           updatedProps.subheading = 'Direct artisan guild handcrafted deepams, urlis, and heirloom decor with 0% platform markups.';
           updatedProps.primary_btn_text = 'Explore Heirloom Catalog →';
         } else if (selectedNode.component === 'announcement_bar') {
           updatedProps.banner_text = '✨ DIWALI MAHOTSAV: Flat 30% OFF with code DIWALI30 | Free Express BlueDart Pan-India Delivery';
           updatedProps.coupon_code = 'DIWALI30';
         } else if (selectedNode.component === 'trust_badges') {
-          updatedProps.heading = 'Why Vendora Connoisseurs Trust Us';
+          updatedProps.heading = 'Why SellerHub Connoisseurs Trust Us';
         } else if (selectedNode.component === 'categories') {
           updatedProps.heading = 'Curated Master Craft Guilds';
         } else if (selectedNode.component === 'featured_products') {

@@ -222,7 +222,7 @@ export class AIStoreService {
     const startTime = Date.now();
     const context = await this.collectContext(storeId, options);
 
-    // 1. Attempt LLM Structured Completion or Fallback to Deterministic Vendora Generator
+    // 1. Attempt LLM Structured Completion or Fallback to Deterministic SellerHub Generator
     let validatedOutput: any;
     let rawResponse: string | undefined = undefined;
 
@@ -957,7 +957,7 @@ export class AIStoreService {
   }
 
   /**
-   * Deterministic Vendora Fallback Generator:
+   * Deterministic SellerHub Fallback Generator:
    * Produces rich, realistic, strictly schema-valid data conforming to each action.
    */
   public static generateDeterministicFallback(
@@ -1121,7 +1121,7 @@ export class AIStoreService {
 
       case 'generate_theme': {
         return {
-          themeName: 'Royal Heritage Vendora',
+          themeName: 'Royal Heritage SellerHub',
           tokens: {
             primaryColor: '#D97706',
             secondaryColor: '#4338CA',
@@ -1374,7 +1374,7 @@ export class AIStoreService {
    */
   private static buildSystemPrompt(action: AIStoreAction, context: AIStoreContext): string {
     return [
-      'You are the Vendora AI Store Architect for an e-commerce platform.',
+      'You are the SellerHub AI Store Architect for an e-commerce platform.',
       `Target Action: ${action}`,
       `Store Profile: ${JSON.stringify(context.storeProfile || {})}`,
       `Current Theme: ${JSON.stringify(context.theme || {})}`,

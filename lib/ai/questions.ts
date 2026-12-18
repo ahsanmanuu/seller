@@ -1,5 +1,5 @@
 // ==============================================================================
-// VENDORA AI STORE BUILDER - 16 SEQUENTIAL INTAKE QUESTIONS
+// SELLERHUB AI STORE BUILDER - 16 SEQUENTIAL INTAKE QUESTIONS
 // ==============================================================================
 
 export type QuestionInputType =
@@ -95,7 +95,7 @@ export const INTAKE_QUESTIONS: QuestionDefinition[] = [
     inputType: 'single-select',
     required: true,
     options: [
-      { label: 'Royal Heritage & Vendora Elegance', value: 'royal-heritage', description: 'Serif headings, gold/emerald accents, deep contrast' },
+      { label: 'Royal Heritage & SellerHub Elegance', value: 'royal-heritage', description: 'Serif headings, gold/emerald accents, deep contrast' },
       { label: 'Minimalist Modern & Clean', value: 'minimal-modern', description: 'Clean sans-serif, neutral slates, expansive whitespace' },
       { label: 'Vibrant Festive & Celebratory', value: 'vibrant-festive', description: 'Warm ambers, saffron glow, celebratory discount tags' },
       { label: 'Earthy Organic & Raw Handcraft', value: 'earthy-organic', description: 'Forest greens, terracotta accents, textured cards' },

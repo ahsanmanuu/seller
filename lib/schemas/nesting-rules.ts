@@ -1,5 +1,5 @@
 /**
- * Nesting Rules & Container Hierarchy Engine for Vendora Storefront Studio
+ * Nesting Rules & Container Hierarchy Engine for SellerHub Storefront Studio
  * Governs permitted parent-child component relationships to prevent invalid layouts.
  */
 

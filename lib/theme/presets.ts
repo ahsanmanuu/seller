@@ -31,7 +31,7 @@ export interface PresetPaletteDefinition {
 export const THEME_PRESETS_CATALOG: PresetPaletteDefinition[] = [
   {
     id: 'sovereign-obsidian-gold',
-    name: 'Vendora Obsidian & Gold (Luxe Glass)',
+    name: 'SellerHub Obsidian & Gold (Luxe Glass)',
     mode: 'dark',
     colors: {
       primary: '#D4AF37',

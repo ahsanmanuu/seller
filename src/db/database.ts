@@ -1121,8 +1121,8 @@ export class Database {
       s.membership = {
         storeId: s.id,
         planId: isArtisan ? "sovereign_enterprise" : "bharat_pro",
-        planName: isArtisan ? "Vendora Enterprise" : "Bharat Pro",
-        badge: isArtisan ? "Tier 1 Vendora" : "Pro Merchant",
+        planName: isArtisan ? "SellerHub Enterprise" : "Bharat Pro",
+        badge: isArtisan ? "Tier 1 SellerHub" : "Pro Merchant",
         status: "ACTIVE",
         billingCycle: "ANNUAL",
         priceInr: isArtisan ? 29999 : 9999,
@@ -1141,7 +1141,7 @@ export class Database {
         history: [
           {
             action: "SUBSCRIBE",
-            toPlan: isArtisan ? "Vendora Enterprise" : "Bharat Pro",
+            toPlan: isArtisan ? "SellerHub Enterprise" : "Bharat Pro",
             date: subDate.toISOString().split("T")[0],
             amountInr: isArtisan ? 29999 : 9999,
             paymentRef: `SUB_TXN_${s.id.toUpperCase()}_01`
@@ -4220,7 +4220,7 @@ export class Database {
         storeId: "store_artisan_01",
         type: "CASHBACK",
         amount: 249,
-        description: "10% Vendora Festive Cashback on Royal Peacock Diya",
+        description: "10% SellerHub Festive Cashback on Royal Peacock Diya",
         orderId: "ORD-2026-8812",
         utrRef: "UTR-CB-99120",
         createdAt: "2026-10-28T10:15:00Z"
@@ -4232,7 +4232,7 @@ export class Database {
         storeId: "store_artisan_01",
         type: "TOPUP",
         amount: 1000,
-        description: "Instant UPI Vendora Wallet Top-Up",
+        description: "Instant UPI SellerHub Wallet Top-Up",
         utrRef: "UPI-42881920",
         createdAt: "2026-10-25T14:20:00Z"
       },
@@ -4243,7 +4243,7 @@ export class Database {
         storeId: "store_artisan_01",
         type: "ORDER_REDEMPTION",
         amount: -299,
-        description: "Redeemed Vendora Credits on Order ORD-2026-7734",
+        description: "Redeemed SellerHub Credits on Order ORD-2026-7734",
         orderId: "ORD-2026-7734",
         utrRef: "ORD-2026-7734",
         createdAt: "2026-04-15T18:00:00Z"
@@ -4255,7 +4255,7 @@ export class Database {
         storeId: "store_artisan_01",
         type: "CREDIT",
         amount: 500,
-        description: "Vendora Gold Welcome VIP Gift Credit",
+        description: "SellerHub Gold Welcome VIP Gift Credit",
         utrRef: "VIP-CREDIT-01",
         createdAt: "2026-01-01T00:00:00Z"
       }

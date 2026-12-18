@@ -3041,7 +3041,7 @@ sellerRouter.get("/:storeId/orders/export", (req, res) => {
   </div>
   <div class="header">
     <div>
-      <h1 class="title">SellerHub Vendora Commerce — Orders & Dispatch Register</h1>
+      <h1 class="title">SellerHub Commerce — Orders & Dispatch Register</h1>
       <div class="meta">Store: ${storeId} • Generated on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} • CBIC / ONDC Compliant</div>
     </div>
     <div style="text-align: right;">
@@ -3555,8 +3555,8 @@ sellerRouter.get("/:storeId/membership", (req, res) => {
     store.membership = {
       storeId: store.id,
       planId: isArtisan ? "sovereign_enterprise" : "bharat_pro",
-      planName: isArtisan ? "Vendora Enterprise" : "Bharat Pro",
-      badge: isArtisan ? "Tier 1 Vendora" : "Pro Merchant",
+      planName: isArtisan ? "SellerHub Enterprise" : "Bharat Pro",
+      badge: isArtisan ? "Tier 1 SellerHub" : "Pro Merchant",
       status: "ACTIVE",
       billingCycle: "ANNUAL",
       priceInr: isArtisan ? 29999 : 9999,
@@ -3575,7 +3575,7 @@ sellerRouter.get("/:storeId/membership", (req, res) => {
       history: [
         {
           action: "SUBSCRIBE",
-          toPlan: isArtisan ? "Vendora Enterprise" : "Bharat Pro",
+          toPlan: isArtisan ? "SellerHub Enterprise" : "Bharat Pro",
           date: subDate.toISOString().split("T")[0],
           amountInr: isArtisan ? 29999 : 9999,
           paymentRef: `SUB_TXN_${store.id.toUpperCase()}_01`
@@ -3627,8 +3627,8 @@ sellerRouter.get("/:storeId/membership", (req, res) => {
     },
     {
       id: "sovereign_enterprise",
-      name: "Vendora Enterprise",
-      badge: "Tier 1 Vendora",
+      name: "SellerHub Enterprise",
+      badge: "Tier 1 SellerHub",
       priceMonthly: 9999,
       priceAnnual: 29999,
       platformFeePercent: 0.0,
@@ -3719,8 +3719,8 @@ sellerRouter.post("/:storeId/membership/upgrade", (req, res) => {
       features: ["8 Autonomous Agents", "1.5% Fee", "1,000 SKUs", "ONDC Network", "WhatsApp API"]
     },
     sovereign_enterprise: {
-      name: "Vendora Enterprise",
-      badge: "Tier 1 Vendora",
+      name: "SellerHub Enterprise",
+      badge: "Tier 1 SellerHub",
       price: 29999,
       fee: 0.0,
       agents: 12,

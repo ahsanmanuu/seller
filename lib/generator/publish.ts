@@ -88,7 +88,7 @@ export async function publishStorefront(params: {
   if (blueprint.store) {
     blueprint.store.slug = storeId;
   }
-  const storeName = blueprint.store.name || 'Vendora Store';
+  const storeName = blueprint.store.name || 'SellerHub Store';
   const port = params.customPort || PUBLISHED_DEFAULT_PORT;
   const publishedAt = new Date().toISOString();
 

@@ -505,7 +505,7 @@ export async function createDataSnapshot(
   settingsData = {
     ...settingsData,
     storeId,
-    storeName: blueprint.store.name || settingsData.storeName || 'Vendora Store',
+    storeName: blueprint.store.name || settingsData.storeName || 'SellerHub Store',
     logoUrl: effectiveSettingsLogo,
     faviconUrl: effectiveSettingsFavicon,
     socialLinks: {

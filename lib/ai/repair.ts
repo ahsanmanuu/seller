@@ -142,7 +142,7 @@ function attemptHeuristicRepair(obj: any): any {
 
   if (!clone.version) clone.version = 1;
   if (!clone.store) clone.store = {};
-  if (!clone.store.name) clone.store.name = 'Vendora Store';
+  if (!clone.store.name) clone.store.name = 'SellerHub Store';
   if (!clone.store.slug) clone.store.slug = 'sovereign-store';
   if (!clone.store.currency) clone.store.currency = 'INR';
 

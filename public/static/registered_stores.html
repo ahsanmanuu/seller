@@ -182,7 +182,7 @@
           </a>
         </div>
 
-        <!-- Center: Complete Vendora Platform Navigation Links -->
+        <!-- Center: Complete SellerHub Platform Navigation Links -->
         <nav class="hidden lg:flex public-header-nav items-center gap-1.5 xl:gap-2.5 bg-black/[0.03] dark:bg-white/[0.04] p-1.5 rounded-xl border border-black/[0.06] dark:border-white/[0.06] flex-nowrap shrink min-w-0 w-auto">
           <a href="/" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Home Overview">
             <span>Home</span>
@@ -528,7 +528,7 @@
 
       <!-- Dynamic Categories Grid (Scrollable, 3 columns on desktop, 2 on tablet, 1 on mobile) -->
       <div id="popup-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 p-6 sm:px-8 overflow-y-auto flex-1 min-h-[320px] custom-thin-scrollbar">
-        <!-- Pre-rendered Vendora Categories -->
+        <!-- Pre-rendered SellerHub Categories -->
         <div onclick="filterStores('all'); toggleCategoryPopup(false);" class="group relative p-5 sm:p-6 rounded-2xl border-2 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 active:scale-[0.98] bg-slate-50/70 dark:bg-[#111726]/90 border-slate-200/90 dark:border-slate-800/90 hover:border-indigo-500/80 hover:bg-white dark:hover:bg-[#162035]">
           <div>
             <div class="flex items-center justify-between gap-3 mb-3.5">
@@ -650,7 +650,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- MASTER VENDORA PLATFORM FOOTER                                          -->
+  <!-- MASTER SELLERHUB PLATFORM FOOTER                                          -->
   <!-- ========================================================================= -->
   
   <!-- ========================================================================= -->
@@ -783,7 +783,7 @@
             <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-indigo-500 notranslate" translate="no">lock</span>256-Bit TLS Bank Security</span></li>
             <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-amber-500 notranslate" translate="no">receipt_long</span>GST &amp; IRN e-Invoice Ready</span></li>
             <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-cyan-500 notranslate" translate="no">bolt</span>Sub-400ms Edge SLA</span></li>
-            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-purple-400 notranslate" translate="no">cloud_sync</span>Supabase Vendora Data Rail</span></li>
+            <li><span class="theme-body flex items-center gap-1.5"><span class="material-symbols-outlined text-xs text-purple-400 notranslate" translate="no">cloud_sync</span>Supabase SellerHub Data Rail</span></li>
           </ul>
         </div>
 
@@ -1166,7 +1166,7 @@
 
               <!-- Store Title & Theme on Bottom of Image -->
               <div class="absolute bottom-3.5 left-4 right-4">
-                <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'Vendora D2C'}</span>
+                <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'SellerHub D2C'}</span>
                 <h3 class="font-display font-black text-xl text-white truncate drop-shadow-md flex items-center gap-2">
                   <span class="truncate">${store.name}</span>
                   <span class="material-symbols-outlined text-emerald-400 text-lg shrink-0 notranslate" translate="no">verified</span>
@@ -1359,9 +1359,9 @@
         category: s.categorySlug || s.category || 'heritage',
         categorySlug: s.categorySlug || s.category || 'heritage',
         categoryDisplayName: s.categoryDisplayName || s.category || 'General',
-        themeName: s.themeId || 'Vendora Classic',
-        tagline: s.tagline || s.categoryDisplayName || 'Vendora Registered Store',
-        desc: s.desc || s.description || 'Registered Vendora merchant store.',
+        themeName: s.themeId || 'SellerHub Classic',
+        tagline: s.tagline || s.categoryDisplayName || 'SellerHub Registered Store',
+        desc: s.desc || s.description || 'Registered SellerHub merchant store.',
         image: s.image || s.logoUrl || 'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80',
         price: s.price || '₹999 – ₹2,499',
         rating: s.rating || '4.9 ★',

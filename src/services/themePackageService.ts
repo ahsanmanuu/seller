@@ -1,5 +1,5 @@
 /**
- * Vendora Theme Package Service (Import & Export Engine)
+ * SellerHub Theme Package Service (Import & Export Engine)
  *
  * Provides full bidirectional ZIP packaging for Shopify OS 2.0 / Liquid themes:
  * 1. Export Theme (Download ZIP): Compiles complete theme tree (assets, blocks, config, layout, locales, sections, snippets, templates) into standard Shopify ZIP
@@ -53,7 +53,7 @@ export class ThemePackageService {
             name: "theme_info",
             theme_name: themeDef.name,
             theme_version: themeDef.version || "2.4.0",
-            theme_author: themeDef.author || "SellerHub Vendora Labs",
+            theme_author: themeDef.author || "SellerHub Labs",
             theme_documentation_url: "https://sellerhub.in/docs/themes",
             theme_support_url: "https://sellerhub.in/support"
           }
@@ -95,7 +95,7 @@ export class ThemePackageService {
 
     // Ensure AGENTS.md directives file is packed
     if (!files["AGENTS.md"]) {
-      const agentsMd = `# 🤖 Vendora Theme Swarm Directives\nTheme: ${themeDef.name}\nEngine: Shopify OS 2.0 / Liquid\nSync Mode: Live Bi-Directional`;
+      const agentsMd = `# 🤖 SellerHub Theme Swarm Directives\nTheme: ${themeDef.name}\nEngine: Shopify OS 2.0 / Liquid\nSync Mode: Live Bi-Directional`;
       zip.addFile("AGENTS.md", Buffer.from(agentsMd, "utf8"));
     }
 
@@ -318,7 +318,7 @@ export class ThemePackageService {
       },
       footer: {
         layout: "COLUMNS_4",
-        trustBadges: ["Direct Artisan Trade", "100% Certified Provenance", "Verified Secure Checkout", "24/7 Vendora Support"],
+        trustBadges: ["Direct Artisan Trade", "100% Certified Provenance", "Verified Secure Checkout", "24/7 SellerHub Support"],
         copyrightText: `© 2026 ${themeName}. Powered by SellerHub Bharat OS.`,
         showSocialIcons: true,
         showGstNumber: true

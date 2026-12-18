@@ -42,7 +42,7 @@ export interface ProStudioThemeDefinition extends PresetPaletteDefinition {
 export const PRO_STUDIO_THEMES: ProStudioThemeDefinition[] = [
   {
     id: 'sovereign-obsidian-gold',
-    name: 'Vendora Obsidian & Gold (Luxe Glass)',
+    name: 'SellerHub Obsidian & Gold (Luxe Glass)',
     shortName: 'Obsidian Gold',
     badgeTag: 'Glass + Shimmer',
     vertical: 'Luxury Flagship & Heritage',
@@ -55,7 +55,7 @@ export const PRO_STUDIO_THEMES: ProStudioThemeDefinition[] = [
       'https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1400&q=80',
     ],
     storyImage: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80',
-    heroTitleTemplate: (storeName) => `${storeName}: Crafted for Vendora Living`,
+    heroTitleTemplate: (storeName) => `${storeName}: Crafted for SellerHub Living`,
     heroSubtitleTemplate: (storeName) =>
       `Signature objects, authenticated collector editions, and architectural detail curated exclusively by ${storeName}.`,
     announcementTextTemplate: (storeName) =>

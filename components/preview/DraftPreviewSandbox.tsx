@@ -227,7 +227,7 @@ function createClientFallbackPage(pageKey: string, storeName: string, logoUrl = 
       id: 'page_checkout_fallback',
       name: 'Checkout',
       path: '/checkout',
-      title: `${storeName} - Secure Vendora Checkout`,
+      title: `${storeName} - Secure SellerHub Checkout`,
       seo: {
         title: `Encrypted Checkout - ${storeName}`,
         description: 'Secure, encrypted settlement with UPI, Cards, and Cash on Delivery.',

@@ -79,7 +79,7 @@ export const DEFAULT_POLICY_HUB: NormalizedPolicyHub = {
   privacyClauses: [
     {
       id: 'priv_1',
-      heading: '1. Direct Data Collection & Vendora Safeguards',
+      heading: '1. Direct Data Collection & SellerHub Safeguards',
       body: 'We collect essential information required solely to authenticate orders, coordinate express air transit, and provide bespoke consultations—including name, shipping address, contact email, and phone number.',
     },
     {

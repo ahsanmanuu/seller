@@ -3193,7 +3193,7 @@ export const footerDefinition: ComponentDefinition = {
     showPaymentBadges: true,
     newsletterLayout: 'stacked',
     footerLayout: '4-col',
-    copyrightText: '© 2026 Vendora Commerce. All rights reserved.',
+    copyrightText: '© 2026 SellerHub Commerce. All rights reserved.',
   },
   defaultStyles: {
     backgroundColor: 'var(--color-surface, #0F172A)',
@@ -3314,7 +3314,7 @@ export const footerDefinition: ComponentDefinition = {
           ? node.props.col1Subheading
           : 'Generational handcrafted heritage.';
     const copyright =
-      node.props.copyrightText && node.props.copyrightText !== '© 2026 Vendora Commerce. All rights reserved.'
+      node.props.copyrightText && node.props.copyrightText !== '© 2026 SellerHub Commerce. All rights reserved.'
         ? node.props.copyrightText
         : `© ${new Date().getFullYear()} ${brandName}. All rights reserved.`;
 

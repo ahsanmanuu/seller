@@ -314,7 +314,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: 'Formatted narrative section with typography hierarchy, blockquotes, and heritage prose.',
     icon: 'history_edu',
     defaultProps: {
-      heading: 'The Vendora Philosophy',
+      heading: 'The SellerHub Philosophy',
       subheading: 'Why Handcrafted Matters In An Era Of Mass Replication',
       content: '<p class="mb-4">True luxury is not defined by robotic uniformity, but by the subtle fingerprint of the human artisan. When you place a hand-cast bronze idol in your home, you welcome a lineage stretching back over eight centuries.</p><p>We cut out extractive middlemen, ensuring 82% of retail value flows directly to artisan cooperatives.</p>',
       alignment: 'center',
@@ -434,7 +434,7 @@ export const SECTION_TEMPLATES: SectionTemplate[] = [
     description: 'Guarantees for insured transit, tamper-proof packaging, and certified origin.',
     icon: 'verified_user',
     defaultProps: {
-      title: 'The Vendora Guarantee',
+      title: 'The SellerHub Guarantee',
       policies: [
         { icon: 'local_shipping', title: 'Insured Transit', desc: 'Zero transit risk with guaranteed replacement' },
         { icon: 'verified', title: '100% Authentic GI Tag', desc: 'Certified origin from verified master clusters' },

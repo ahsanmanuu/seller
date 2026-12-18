@@ -7,7 +7,7 @@ import path from 'path';
  */
 export function generateStoreJs(blueprint?: any): string {
   return `/**
- * Vendora Storefront Engine - Standalone Client Runtime
+ * SellerHub Storefront Engine - Standalone Client Runtime
  * Handles cart state, customer authentication, dynamic product views,
  * checkout flow, carousels, mobile menus, product filtering, and accordions.
  * Zero builder dependencies.
@@ -1184,7 +1184,7 @@ export function generateStoreJs(blueprint?: any): string {
 
         if (regBtn) {
           regBtn.disabled = true;
-          regBtn.textContent = 'Registering Vendora Credentials...';
+          regBtn.textContent = 'Registering SellerHub Credentials...';
         }
 
         const controller = new AbortController();
@@ -1229,7 +1229,7 @@ export function generateStoreJs(blueprint?: any): string {
         } finally {
           if (regBtn) {
             regBtn.disabled = false;
-            regBtn.textContent = 'Register Vendora Account →';
+            regBtn.textContent = 'Register SellerHub Account →';
           }
         }
       });
@@ -1747,7 +1747,7 @@ export function generateStoreJs(blueprint?: any): string {
             }).join('') +
             '</div>' +
             (ord.awb ? '<div class="mt-3 pt-2.5 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">' +
-              '<span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-400">local_shipping</span><span>Carrier: <strong>' + (ord.carrier || 'Vendora Priority') + '</strong></span></span>' +
+              '<span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-400">local_shipping</span><span>Carrier: <strong>' + (ord.carrier || 'SellerHub Priority') + '</strong></span></span>' +
               '<span class="font-mono text-emerald-400 font-semibold">AWB: ' + ord.awb + '</span>' +
               (ord.eta ? '<span class="text-slate-400">ETA: ' + ord.eta + '</span>' : '') +
               '</div>' : '') +
@@ -7131,7 +7131,7 @@ export function generateStoreJs(blueprint?: any): string {
       }
 
       placeOrderBtn.disabled = true;
-      placeOrderBtn.textContent = 'Authorizing & Signing Vendora Order...';
+      placeOrderBtn.textContent = 'Authorizing & Signing SellerHub Order...';
 
       const orderRef = 'SOV-' + Math.floor(100000 + Math.random() * 900000);
       const trackingAwb = 'BD-AIR-' + Math.floor(100000 + Math.random() * 900000) + 'IN';
@@ -7224,7 +7224,7 @@ export function generateStoreJs(blueprint?: any): string {
         }
         alert('⚠️ Order Not Confirmed: ' + rejectionMsg);
         placeOrderBtn.disabled = false;
-        placeOrderBtn.textContent = 'Authorize & Place Vendora Order ✓';
+        placeOrderBtn.textContent = 'Authorize & Place SellerHub Order ✓';
         return;
       }
 
@@ -7269,7 +7269,7 @@ export function generateStoreJs(blueprint?: any): string {
       if (confirmedAwbEl) confirmedAwbEl.textContent = orderRecord.awb || trackingAwb;
       if (successModal) successModal.classList.remove('hidden');
       placeOrderBtn.disabled = false;
-      placeOrderBtn.textContent = 'Authorize & Place Vendora Order ✓';
+      placeOrderBtn.textContent = 'Authorize & Place SellerHub Order ✓';
     });
   }
 
@@ -8374,7 +8374,7 @@ export function generateStoreJs(blueprint?: any): string {
   }
 
   // ==============================================================================
-  // VENDORA WISHLIST ENGINE (Global Persistence, Header Badge, Toggle & Toast)
+  // SELLERHUB WISHLIST ENGINE (Global Persistence, Header Badge, Toggle & Toast)
   // ==============================================================================
   function initWishlistSystem() {
     function getWishlist() {
@@ -9233,7 +9233,7 @@ export function generateStoreJs(blueprint?: any): string {
   };
 
   // =========================================================================
-  // 13. Vendora Bidirectional AI Chat Concierge Studio (Voice & Media)
+  // 13. SellerHub Bidirectional AI Chat Concierge Studio (Voice & Media)
   // =========================================================================
   function initRecentPurchases() {
     var el = document.getElementById('sovereign-recent-purchase');

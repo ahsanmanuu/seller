@@ -1,5 +1,5 @@
 /**
- * API Routes for Vendora AI Hybrid Store Builder
+ * API Routes for SellerHub AI Hybrid Store Builder
  * 
  * Endpoints:
  * - GET  /api/builder/project/:storeId        - Fetch or initialize project & canonical SiteDocument

@@ -121,7 +121,7 @@ export const AddPageModal: React.FC = () => {
           content: `
             <div class="space-y-6 max-w-4xl mx-auto text-justify leading-relaxed text-slate-300">
               <p>Effective Date: ${new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-              <h2 class="text-xl font-bold text-white border-b border-slate-800 pb-2">1. Overview and Vendora Scope</h2>
+              <h2 class="text-xl font-bold text-white border-b border-slate-800 pb-2">1. Overview and SellerHub Scope</h2>
               <p>At <strong>${blueprint.store.name}</strong>, we are devoted to absolute transparency, craft authenticity, and unconditional client trust. All handcraft transactions and dispatches are governed under sovereign fair-trade protocols.</p>
               <h2 class="text-xl font-bold text-white border-b border-slate-800 pb-2">2. Commitments &amp; Coverage</h2>
               <p>Every dispatch undergoes rigorous pre-shipment authentication by generational guilds. We ensure 100% transit security, authenticated origin, and full protection for all users.</p>

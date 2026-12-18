@@ -63,7 +63,7 @@ describe("Flow 14: Store Editor — Page Design & Block System", () => {
       slug: "summer-2026",
       type: "landing",
       seo: {
-        title: "Summer 2026 Vendora Sale",
+        title: "Summer 2026 SellerHub Sale",
         description: "Explore authentic summer wear handcrafted across Bharat.",
         keywords: ["summer", "linen", "handloom"],
       },
@@ -120,7 +120,7 @@ describe("Flow 14: Store Editor — Page Design & Block System", () => {
       page.id,
       "block_hero_heading",
       {
-        props: { text: "Vendora Summer Showcase 2026", level: 1 },
+        props: { text: "SellerHub Summer Showcase 2026", level: 1 },
         styles: { color: "#047857", fontSize: "42px", fontWeight: "bold" },
         visibilityRules: [
           { device: "all", customerStatus: "all" },
@@ -137,7 +137,7 @@ describe("Flow 14: Store Editor — Page Design & Block System", () => {
     const hero = updated.draftBlocks?.find((b) => b.id === "block_hero_section");
     const heading = hero?.children?.find((c) => c.id === "block_hero_heading");
     assert.ok(heading);
-    assert.equal(heading.props.text, "Vendora Summer Showcase 2026");
+    assert.equal(heading.props.text, "SellerHub Summer Showcase 2026");
     assert.equal(heading.styles?.color, "#047857");
     assert.equal((heading as any).dataBinding?.targetId, "prod_binding_test");
   });

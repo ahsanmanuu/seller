@@ -197,7 +197,7 @@ document.addEventListener('click', function(e) {
     htmlMarkup: `<button type="button" class="btn btn-outline-success rounded-pill px-4 py-2 fw-medium">
   <span class="d-inline-flex align-items-center gap-2">
     <span class="material-symbols-outlined fs-6" translate="no">eco</span>
-    <span>Vendora Crafted</span>
+    <span>SellerHub Crafted</span>
   </span>
 </button>`,
     bootstrapClasses: 'btn btn-outline-success rounded-pill px-4 py-2 fw-medium',
@@ -301,7 +301,7 @@ document.addEventListener('click', function(e) {
     icon: 'text_fields',
     tags: ['form', 'input', 'floating label', 'text'],
     htmlMarkup: `<div class="form-floating mb-3">
-  <input type="text" class="form-control rounded-3" id="floatingInputSample" placeholder="Recipient Full Name" value="Vendora Patron">
+  <input type="text" class="form-control rounded-3" id="floatingInputSample" placeholder="Recipient Full Name" value="SellerHub Patron">
   <label for="floatingInputSample">Recipient Full Name</label>
 </div>`,
     bootstrapClasses: 'form-floating mb-3',
@@ -530,7 +530,7 @@ if (rangeInput && displayVal) {
   <div class="container-fluid">
     <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="#">
       <span class="material-symbols-outlined fs-4 text-warning" translate="no">stars</span>
-      <span>Heritage Vendora</span>
+      <span>Heritage SellerHub</span>
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#bsNavbarContent" aria-controls="bsNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -861,7 +861,7 @@ document.addEventListener('click', function(e) {
       <div class="d-inline-flex p-3 rounded-circle bg-warning-subtle text-warning mb-3">
         <span class="material-symbols-outlined fs-3" translate="no">handshake</span>
       </div>
-      <h6 class="fw-bold text-body-emphasis mb-1">Fair Trade Vendora</h6>
+      <h6 class="fw-bold text-body-emphasis mb-1">Fair Trade SellerHub</h6>
       <p class="text-body-secondary small mb-0">Direct remuneration without intermediary margin splits goes directly into the artisan collective account.</p>
     </div>
   </div>
@@ -881,7 +881,7 @@ document.addEventListener('click', function(e) {
     icon: 'featured_video',
     tags: ['hero', 'banner', 'jumbotron', 'cta', 'showcase'],
     htmlMarkup: `<div class="p-5 text-center bg-body-tertiary rounded-4 border shadow-sm my-3">
-  <h1 class="text-body-emphasis fw-bold display-5">The Vendora Artisan Storefront</h1>
+  <h1 class="text-body-emphasis fw-bold display-5">The SellerHub Artisan Storefront</h1>
   <p class="col-lg-8 mx-auto fs-5 text-body-secondary mt-3 mb-4">
     Explore certified GI heritage crafts, direct from India's most celebrated master weavers and metalsmiths. Uncompromising authenticity, certified provenance.
   </p>

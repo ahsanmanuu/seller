@@ -120,7 +120,7 @@ export function synthesizeBlueprintFromAnswers(answers: Record<string, any>): St
     store: {
       name: storeName,
       slug,
-      description: `Vendora marketplace for authentic ${category}. Tailored for ${targetCustomer}. ${specialInstructions}`,
+      description: `SellerHub marketplace for authentic ${category}. Tailored for ${targetCustomer}. ${specialInstructions}`,
       category,
       logoUrl,
       faviconUrl: '/favicon.ico',

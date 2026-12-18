@@ -50,7 +50,7 @@ export const ICON_PRESETS: IconPresetItem[] = [
   { icon: 'grade', name: 'Grade A Distinction', category: 'trust', keywords: ['grade', 'star', 'quality', 'distinction'] },
   { icon: 'eco', name: '100% Organic & Pure', category: 'trust', keywords: ['eco', 'leaf', 'nature', 'sustainable', 'pure', 'green'] },
   { icon: 'health_and_safety', name: 'Hygienic Crafting', category: 'trust', keywords: ['health', 'safety', 'pure', 'sanitized'] },
-  { icon: 'policy', name: 'Vendora Guarantee', category: 'trust', keywords: ['policy', 'shield', 'assurance', 'promise'] },
+  { icon: 'policy', name: 'SellerHub Guarantee', category: 'trust', keywords: ['policy', 'shield', 'assurance', 'promise'] },
   { icon: 'privacy_tip', name: 'Data Protection Tip', category: 'trust', keywords: ['privacy', 'info', 'safe', 'gdpr'] },
   { icon: 'thumb_up', name: 'User Endorsed', category: 'trust', keywords: ['like', 'recommend', 'approve', 'thumbs up'] },
   { icon: 'task_alt', name: 'Passed Guild QC', category: 'trust', keywords: ['qc', 'quality', 'check', 'approved', 'pass'] },

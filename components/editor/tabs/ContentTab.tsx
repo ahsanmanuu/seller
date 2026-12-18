@@ -541,7 +541,7 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                       type="text"
                       value={props.col1Heading && String(props.col1Heading).trim() !== '' ? props.col1Heading : (props.brandName ?? '')}
                       onChange={(e) => handlePropChange('col1Heading', e.target.value)}
-                      placeholder="e.g. Vendora Atelier"
+                      placeholder="e.g. SellerHub Atelier"
                       className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
                     />
                   </div>
@@ -741,7 +741,7 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                   type="text"
                   value={props.copyrightText || ''}
                   onChange={(e) => handlePropChange('copyrightText', e.target.value)}
-                  placeholder="e.g. © 2026 Vendora Storefront. All rights reserved."
+                  placeholder="e.g. © 2026 SellerHub Storefront. All rights reserved."
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
                 />
               </div>

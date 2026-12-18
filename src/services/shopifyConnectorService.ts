@@ -1,5 +1,5 @@
 /**
- * Vendora Shopify Omnichannel Connector Service
+ * SellerHub Shopify Omnichannel Connector Service
  *
  * Implements 2-way synchronization between merchant's Shopify store and SellerHub:
  * 1. Admin API & OAuth authentication (shpat_... access tokens)
@@ -275,7 +275,7 @@ export class ShopifyConnectorService {
 
     return {
       success: true,
-      themeName: "Shopify Dawn 2.0 (Vendora Sync)",
+      themeName: "Shopify Dawn 2.0 (SellerHub Sync)",
       filesCount: Object.keys(allFiles).length,
       message: `✓ Synchronized ${Object.keys(allFiles).length} Liquid templates & schemas with Shopify Online Store 2.0!`
     };

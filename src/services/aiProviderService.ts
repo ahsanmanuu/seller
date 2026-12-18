@@ -1,5 +1,5 @@
 /**
- * AI Provider Service: Multi-LLM Gateway for Vendora Store Builder Copilot
+ * AI Provider Service: Multi-LLM Gateway for SellerHub Store Builder Copilot
  * 
  * Supports:
  * - Google Gemini (Native multimodal & fast structured output)
@@ -846,9 +846,9 @@ export class AIProviderService {
       if (selectedNode.component === 'hero') {
         newProps = {
           eyebrow: '✨ Certified GI Provenance • Direct Master Karigars',
-          heading: 'Sacred Metallurgy & Vendora Indian Metalwork',
+          heading: 'Sacred Metallurgy & SellerHub Indian Metalwork',
           subheading: 'Handcrafted Moradabad brass deepams, Jaipur blue pottery, and pure Kashmiri textiles with 0% platform markups.',
-          primary_btn_text: 'Explore Vendora Masterpieces →'
+          primary_btn_text: 'Explore SellerHub Masterpieces →'
         };
       } else if (selectedNode.component === 'announcement_bar') {
         newProps = {
@@ -857,7 +857,7 @@ export class AIProviderService {
         };
       } else if (selectedNode.component === 'trust_badges') {
         newProps = {
-          heading: 'Why Vendora Connoisseurs Choose Us'
+          heading: 'Why SellerHub Connoisseurs Choose Us'
         };
       } else if (selectedNode.component === 'categories') {
         newProps = {
@@ -881,7 +881,7 @@ export class AIProviderService {
         };
       }
 
-      return `I have rewritten high-converting presentation copy tailored specifically for **"${compTitle}"** (${selectedNode.component}):\n\n- **Target Node**: \`${selectedNode.id}\`\n- **Tone**: Vendora, prestigious, and trust-building\n\n\`\`\`json\n{\n  "summary": "Rewrote high-converting copy for '${compTitle}'",\n  "operations": [\n    {\n      "type": "updateComponent",\n      "targetId": "${selectedNode.id}",\n      "changes": {\n        "props": ${JSON.stringify(newProps, null, 2)}\n      }\n    }\n  ]\n}\n\`\`\``;
+      return `I have rewritten high-converting presentation copy tailored specifically for **"${compTitle}"** (${selectedNode.component}):\n\n- **Target Node**: \`${selectedNode.id}\`\n- **Tone**: SellerHub, prestigious, and trust-building\n\n\`\`\`json\n{\n  "summary": "Rewrote high-converting copy for '${compTitle}'",\n  "operations": [\n    {\n      "type": "updateComponent",\n      "targetId": "${selectedNode.id}",\n      "changes": {\n        "props": ${JSON.stringify(newProps, null, 2)}\n      }\n    }\n  ]\n}\n\`\`\``;
     }
 
     // 0E. Restyle Selected Node (Gold, Dark, Emerald)
@@ -1118,7 +1118,7 @@ What would you like to refine on **${selectedNode ? (selectedNode.title || selec
 
     // 8. Copywriting Requests
     if (q.includes('copy') || q.includes('headline') || q.includes('write') || q.includes('slogan') || q.includes('description')) {
-      return `Here are **3 curated copywriting concepts** crafted specifically for **${storeName}**:\n\n### Concept 1: Vendora Indian Heritage\n- **Eyebrow**: ✨ *Direct Master Karigar Guild • Certified GI Provenance*\n- **Heading**: \`Sacred Metallurgy & Vendora Indian Metalwork\`\n- **Subheading**: *Hand-engraved Moradabad brassware, 5-wick Aarti deepams, and authentic Kashmiri textiles delivered straight from heritage workshops.*\n- **Button CTA**: \`Explore Vendora Masterpieces →\`\n\n### Concept 2: Festive Celebration Urgency\n- **Eyebrow**: 🪔 *Diwali Mahotsav 2026 • Exclusive 30% OFF Drops*\n- **Heading**: \`Royal Heritage Jaipur Brass & Heirloom Diya Studio\`\n- **Subheading**: *Cast with 100% solid brass. Guaranteed pre-festival air delivery with 1-Year Tarnish Warranty.*\n- **Button CTA**: \`Shop Festive Drops (Code: DIWALI30) →\`\n\n### Concept 3: Modern Minimalist Craft\n- **Eyebrow**: 🌿 *Ethical Artisanal Living*\n- **Heading**: \`Artisan Minimalism & Timeless Living\`\n- **Subheading**: *Zero middlemen markups. Direct karigar empowerment built on Bharat OS architecture.*\n- **Button CTA**: \`Discover Curated Artifacts →\`\n\nSay **"Apply Concept 1"** or **"Make hero festive"** to apply any of these to your live draft.`;
+      return `Here are **3 curated copywriting concepts** crafted specifically for **${storeName}**:\n\n### Concept 1: SellerHub Indian Heritage\n- **Eyebrow**: ✨ *Direct Master Karigar Guild • Certified GI Provenance*\n- **Heading**: \`Sacred Metallurgy & SellerHub Indian Metalwork\`\n- **Subheading**: *Hand-engraved Moradabad brassware, 5-wick Aarti deepams, and authentic Kashmiri textiles delivered straight from heritage workshops.*\n- **Button CTA**: \`Explore SellerHub Masterpieces →\`\n\n### Concept 2: Festive Celebration Urgency\n- **Eyebrow**: 🪔 *Diwali Mahotsav 2026 • Exclusive 30% OFF Drops*\n- **Heading**: \`Royal Heritage Jaipur Brass & Heirloom Diya Studio\`\n- **Subheading**: *Cast with 100% solid brass. Guaranteed pre-festival air delivery with 1-Year Tarnish Warranty.*\n- **Button CTA**: \`Shop Festive Drops (Code: DIWALI30) →\`\n\n### Concept 3: Modern Minimalist Craft\n- **Eyebrow**: 🌿 *Ethical Artisanal Living*\n- **Heading**: \`Artisan Minimalism & Timeless Living\`\n- **Subheading**: *Zero middlemen markups. Direct karigar empowerment built on Bharat OS architecture.*\n- **Button CTA**: \`Discover Curated Artifacts →\`\n\nSay **"Apply Concept 1"** or **"Make hero festive"** to apply any of these to your live draft.`;
     }
 
     // 9. Festive Sale Campaign Makeover Request (with Patch Proposal)

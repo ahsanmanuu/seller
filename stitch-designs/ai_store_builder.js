@@ -1,5 +1,5 @@
 /**
- * Vendora AI Hybrid Storefront Builder & Code Studio (Client Controller)
+ * SellerHub AI Hybrid Storefront Builder & Code Studio (Client Controller)
  * 
  * Provides:
  * - 4-Mode Studio: Visual Builder, Code Workspace, Immutable Revisions, Commerce Readiness
@@ -178,7 +178,7 @@
     aiMessages: [
       {
         role: 'assistant',
-        content: '✨ Vendora AI Architect ready. Select any component on canvas or prompt me to style banners, add sections, or customize theme tokens.'
+        content: '✨ SellerHub AI Architect ready. Select any component on canvas or prompt me to style banners, add sections, or customize theme tokens.'
       }
     ],
     pendingProposal: null,
@@ -349,7 +349,7 @@
           componentVersion: 1,
           title: `${title} Hero Showcase`,
           props: {
-            eyebrow: 'Exclusive Vendora Feature',
+            eyebrow: 'Exclusive SellerHub Feature',
             heading: title,
             body: `Discover authentic sovereign craft, direct artisan provenance, and zero middleman markups for ${title}.`,
             buttonLabel: 'Explore Drops →',

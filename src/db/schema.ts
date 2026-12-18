@@ -175,8 +175,8 @@ export interface GoogleBusinessProfile {
 export interface StoreMembership {
   storeId: string;
   planId: "starter" | "growth" | "bharat_pro" | "sovereign_enterprise";
-  planName: string; // e.g. "Vendora Enterprise"
-  badge: string; // e.g. "Tier 1 Vendora"
+  planName: string; // e.g. "SellerHub Enterprise"
+  badge: string; // e.g. "Tier 1 SellerHub"
   status: "ACTIVE" | "EXPIRED" | "GRACE_PERIOD";
   billingCycle: "MONTHLY" | "ANNUAL";
   priceInr: number; // e.g. 29999 / year
@@ -185,7 +185,7 @@ export interface StoreMembership {
   remainingDays: number; // Dynamic remaining days
   autoRenew: boolean;
   maxProducts: number; // -1 for unlimited
-  platformFeePercent: number; // 0% for Vendora Enterprise
+  platformFeePercent: number; // 0% for SellerHub Enterprise
   aiAgentsCount: number; // e.g. 12
   customDomainEnabled: boolean;
   dedicatedAccountManager: boolean;

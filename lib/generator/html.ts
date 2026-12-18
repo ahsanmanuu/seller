@@ -178,7 +178,7 @@ function createFallbackPageModel(spec: PageGenerationSpec, storeName: string, lo
       brandName: storeName,
       logoUrl: logoUrl || '',
       showSocialLinks: true,
-      copyrightText: `© ${new Date().getFullYear()} ${storeName}. Handcrafted Vendora Heritage.`,
+      copyrightText: `© ${new Date().getFullYear()} ${storeName}. Handcrafted SellerHub Heritage.`,
     },
     styles: {},
     children: [],
@@ -921,7 +921,7 @@ function createFallbackPageModel(spec: PageGenerationSpec, storeName: string, lo
                     </span>
                   </div>
 
-                  <!-- Vendora Trust Badges Ribbon: Guild Provenance, Insured Transit, Returns & COD -->
+                  <!-- SellerHub Trust Badges Ribbon: Guild Provenance, Insured Transit, Returns & COD -->
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-1" id="product-detail-trust-ribbon">
                     <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80 flex items-center gap-2 shadow-xs">
                       <span class="material-symbols-outlined text-lg text-emerald-400 notranslate" translate="no">verified_user</span>
@@ -1428,7 +1428,7 @@ function createFallbackPageModel(spec: PageGenerationSpec, storeName: string, lo
           type: 'checkout-summary',
           name: 'Checkout Summary',
           props: {
-            title: 'Complete Vendora Order',
+            title: 'Complete SellerHub Order',
           },
           styles: {},
           children: [],
@@ -1546,7 +1546,7 @@ function createPolicyPageModel(params: {
       brandName: params.storeName,
       logoUrl: params.logoUrl || '',
       showSocialLinks: true,
-      copyrightText: `© ${new Date().getFullYear()} ${params.storeName}. Handcrafted Vendora Heritage.`,
+      copyrightText: `© ${new Date().getFullYear()} ${params.storeName}. Handcrafted SellerHub Heritage.`,
     },
     styles: {},
     children: [],
@@ -1574,7 +1574,7 @@ function createPolicyPageModel(params: {
             <header class="border-b border-slate-800 pb-6 mb-8">
               <div class="flex items-center gap-2 text-xs text-emerald-400 font-semibold tracking-wider uppercase mb-2">
                 <span class="material-symbols-outlined text-sm leading-none">verified_user</span>
-                <span>Vendora Atelier Policy</span>
+                <span>SellerHub Atelier Policy</span>
                 <span>•</span>
                 <span>Official Documentation</span>
               </div>
@@ -2761,7 +2761,7 @@ export async function generateAllHtmlPages(
           type: 'checkout-summary',
           name: 'Checkout Summary',
           props: {
-            title: 'Complete Vendora Order',
+            title: 'Complete SellerHub Order',
           },
           styles: {},
           children: [],
@@ -2862,7 +2862,7 @@ export async function generateAllHtmlPages(
 
     let authExtraHead: string | undefined = undefined;
     if (authSpec.fileName === 'login.html') {
-      authExtraHead = `<!-- Canonical Auth Shim: Directs to unified Vendora Auth Modal -->
+      authExtraHead = `<!-- Canonical Auth Shim: Directs to unified SellerHub Auth Modal -->
   <script>
     (function() {
       try {
@@ -2876,7 +2876,7 @@ export async function generateAllHtmlPages(
     })();
   </script>`;
     } else if (authSpec.fileName === 'register.html') {
-      authExtraHead = `<!-- Canonical Auth Shim: Directs to unified Vendora Auth Modal -->
+      authExtraHead = `<!-- Canonical Auth Shim: Directs to unified SellerHub Auth Modal -->
   <script>
     (function() {
       try {
@@ -2928,9 +2928,9 @@ export async function generateAllHtmlPages(
   const normalizedPolicies = normalizePolicyHub(rawPolicies);
 
   const defaultPrivacyContent = `
-    <h2>1. Commitment to User Privacy & Vendora Security</h2>
+    <h2>1. Commitment to User Privacy & SellerHub Security</h2>
     <p>At ${blueprint.store.name}, we honor the sacred trust placed in us by users and collectors across India and globally. This Privacy Policy outlines our uncompromising protocols for collecting, safeguarding, and utilizing your personal and transaction data.</p>
-    <h2>2. Direct Data Collection & Vendora Safeguards</h2>
+    <h2>2. Direct Data Collection & SellerHub Safeguards</h2>
     <p>We collect essential user information required solely to authenticate orders, coordinate express air transit, and provide bespoke consultations. This includes your name, shipping address, contact email, and mobile telephone number.</p>
     <h2>3. 256-Bit Encrypted Transactions & Zero Data Commercialization</h2>
     <p>We do not store your payment card numbers, CVVs, or UPI PINs. All financial settlements are tokenized and processed through PCI-DSS certified gateways utilizing 256-bit AES cryptographic protocols. Under no circumstances is your personal information sold, leased, or transferred to third-party marketing entities.</p>
@@ -2939,7 +2939,7 @@ export async function generateAllHtmlPages(
   `;
 
   const defaultTransitInsuranceContent = `
-    <h2>1. Comprehensive Vendora Transit Insurance</h2>
+    <h2>1. Comprehensive SellerHub Transit Insurance</h2>
     <p>Every handcrafted artifact dispatched from ${blueprint.store.name} is protected by end-to-end, comprehensive transit insurance from the moment it leaves our atelier until it is securely delivered into your hands.</p>
     <h2>2. Coverage for Breakage, Loss & Courier Perils</h2>
     <p>Because artisanal metallurgical castings, fragile pottery, and handloom silks are irreplaceable generational creations, our transit policy covers 100% of the invoice valuation against transit impact, accidental breakage, pilferage, and non-delivery during transit.</p>
@@ -2956,7 +2956,7 @@ export async function generateAllHtmlPages(
     <p>Orders are confirmed upon successful authorization of payment via our encrypted gateway. All pricing is inclusive of applicable GST and artisanal origin documentation.</p>
     <h2>3. Insured Dispatch Timelines</h2>
     <p>Ready-to-ship heritage artifacts are dispatched within 24 to 48 hours. Bespoke commissions or custom handloom yardage require dedicated artisanal crafting timelines as noted on the product provenance card.</p>
-    <h2>4. Governing Law & Vendora Concierge Resolution</h2>
+    <h2>4. Governing Law & SellerHub Concierge Resolution</h2>
     <p>These terms are governed by the laws of India. Any disputes shall be addressed amicably through our dedicated artisan concierge before formal mediation in Jaipur, Rajasthan.</p>
   `;
 

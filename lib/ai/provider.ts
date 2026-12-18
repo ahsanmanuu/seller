@@ -77,7 +77,7 @@ export class MockAIProvider implements AIProvider {
         placeholder: q.placeholder,
         defaultValue: q.defaultValue,
         answers,
-        message: `Namaste! 🙏 I am your Vendora AI Storefront Architect. Let's design your bespoke storefront in 16 quick steps.\n\nFirst question: **${q.question}**`,
+        message: `Namaste! 🙏 I am your SellerHub AI Storefront Architect. Let's design your bespoke storefront in 16 quick steps.\n\nFirst question: **${q.question}**`,
       };
     }
 
@@ -109,7 +109,7 @@ export class MockAIProvider implements AIProvider {
         totalSteps,
         blueprint,
         answers,
-        message: `✨ Vendora Storefront Blueprint generated successfully for **${blueprint.store.name}**!`,
+        message: `✨ SellerHub Storefront Blueprint generated successfully for **${blueprint.store.name}**!`,
       };
     }
 

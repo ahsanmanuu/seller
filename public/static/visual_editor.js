@@ -1,5 +1,5 @@
 /**
- * SellerHub Vendora Visual On-Screen Editor & Annotator Engine
+ * SellerHub Visual On-Screen Editor & Annotator Engine
  * Allows point-and-click on-screen editing, styling, custom Supabase storage asset uploads,
  * component addition, deletion, category/product management, map placement, and real-time silent sync.
  */
@@ -873,7 +873,7 @@
                 <select id="inspect-glass-effect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white">
                   <option value="none">Solid Opaque (No Blur)</option>
                   <option value="subtle" selected>Frosted Glass (Blur 12px + 80% opacity)</option>
-                  <option value="ultra">Ultra Vendora Studio (Blur 24px + Rim Glow)</option>
+                  <option value="ultra">Ultra SellerHub Studio (Blur 24px + Rim Glow)</option>
                 </select>
               </div>
             </div>
@@ -1001,7 +1001,7 @@
                   <option value="shadow-none">Flat (No Shadow)</option>
                   <option value="shadow-md">Soft Elevation</option>
                   <option value="shadow-xl" selected>Deep Luxury</option>
-                  <option value="shadow-2xl">Ultra Vendora 2XL</option>
+                  <option value="shadow-2xl">Ultra SellerHub 2XL</option>
                 </select>
               </div>
             </div>
@@ -1519,7 +1519,7 @@
   };
 
   // =========================================================================
-  // 4b. VENDORA ASSETS LIBRARY MODAL (IMAGES, LOCAL VIDEOS & DOCUMENTS)
+  // 4b. SELLERHUB ASSETS LIBRARY MODAL (IMAGES, LOCAL VIDEOS & DOCUMENTS)
   // =========================================================================
 
   window.mountAssetsLibraryModal = function () {
@@ -1539,7 +1539,7 @@
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">Store Vendora Assets Library</h3>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Store SellerHub Assets Library</h3>
                 <span id="assets-total-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-500/30">0 ASSETS</span>
               </div>
               <p class="text-xs text-slate-500 dark:text-slate-400">Hybrid Storage: Videos saved locally to seller disk (0% bandwidth cost) • Images &amp; PDFs in Supabase cloud</p>
@@ -2454,7 +2454,7 @@
           icon: 'code',
           desc: 'Raw custom Liquid template code and custom scripts',
           properties: [
-            { id: 'custom_liquid', label: 'Custom Liquid Code', type: 'textarea', default: '<div class="p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs">Vendora Liquid Node Active</div>' },
+            { id: 'custom_liquid', label: 'Custom Liquid Code', type: 'textarea', default: '<div class="p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs">SellerHub Liquid Node Active</div>' },
             { id: 'color_scheme', label: 'Color scheme', type: 'select', options: [{ value: 'default', label: 'Default' }, { value: 'inverse', label: 'Inverse' }], default: 'default' },
             { id: 'padding_top', label: 'Top padding (px)', type: 'range', min: 0, max: 100, step: 4, unit: 'px', default: 20 },
             { id: 'padding_bottom', label: 'Bottom padding (px)', type: 'range', min: 0, max: 100, step: 4, unit: 'px', default: 20 }
@@ -3026,7 +3026,7 @@
         icon: 'menu',
         desc: 'Global storefront navigation, logo branding, and search',
         properties: [
-          { id: 'header_style', label: 'Header Visual Architecture', type: 'select', options: [{ value: 'sovereign_capsule', label: 'Vendora Floating Capsule (Image 3)' }, { value: 'edge_to_edge', label: 'Edge-to-Edge Bar' }, { value: 'split_nav_center_logo', label: 'Split Nav Center Logo' }, { value: 'minimalist_inline', label: 'Minimalist Inline' }], default: 'sovereign_capsule' },
+          { id: 'header_style', label: 'Header Visual Architecture', type: 'select', options: [{ value: 'sovereign_capsule', label: 'SellerHub Floating Capsule (Image 3)' }, { value: 'edge_to_edge', label: 'Edge-to-Edge Bar' }, { value: 'split_nav_center_logo', label: 'Split Nav Center Logo' }, { value: 'minimalist_inline', label: 'Minimalist Inline' }], default: 'sovereign_capsule' },
           { id: 'brand_title', label: 'Store Brand Title', type: 'text', default: 'Delhi 6' },
           { id: 'tagline', label: 'Brand Provenance Tagline', type: 'text', default: 'Govt GI Tag Provenance Certified · Jaipur Guild' },
           { id: 'logo_url', label: 'Emblem / Logo Image', type: 'image_picker', default: '' },
@@ -3078,9 +3078,9 @@
         icon: 'view_carousel',
         desc: 'Dynamic half-page & full-width hero presentation',
         properties: [
-          { id: 'hero_style', label: 'Hero Section Visual Style', type: 'select', options: [{ value: 'split_showcase', label: 'Split Vendora Showcase (Image 3)' }, { value: 'full_bleed_cinematic', label: 'Full Bleed Cinematic' }, { value: 'centered_editorial', label: 'Centered Editorial' }, { value: 'card_slider', label: 'Card Slider' }], default: 'split_showcase' },
+          { id: 'hero_style', label: 'Hero Section Visual Style', type: 'select', options: [{ value: 'split_showcase', label: 'Split SellerHub Showcase (Image 3)' }, { value: 'full_bleed_cinematic', label: 'Full Bleed Cinematic' }, { value: 'centered_editorial', label: 'Centered Editorial' }, { value: 'card_slider', label: 'Card Slider' }], default: 'split_showcase' },
           { id: 'slide_badge', label: 'Top Badge Pill', type: 'text', default: '✨ JAIPUR GUILD EXCLUSIVE • 0% COMMISSION' },
-          { id: 'heading', label: 'Main Headline', type: 'text', default: 'Sacred Metallurgy & Vendora Indian Metalwork' },
+          { id: 'heading', label: 'Main Headline', type: 'text', default: 'Sacred Metallurgy & SellerHub Indian Metalwork' },
           { id: 'text', label: 'Subheading Description', type: 'textarea', default: 'Hand-engraved Moradabad brassware, 5-wick Aarti deepams, and authentic Kashmiri textiles delivered straight from heritage artisan workshops.' },
           { id: 'button_label', label: 'Primary CTA Button Label', type: 'text', default: 'Explore Collection ↗' },
           { id: 'button_link', label: 'Primary CTA Link', type: 'text', default: '#showcase' },
@@ -3120,15 +3120,15 @@
         icon: 'inventory_2',
         desc: 'Authentic sovereign product cards with ratings & instant cart actions',
         properties: [
-          { id: 'showcase_style', label: 'Product Card Architecture', type: 'select', options: [{ value: 'sovereign_cards', label: 'Vendora Product Cards (Image 4)' }, { value: 'carousel_slider', label: 'Carousel Slider' }, { value: 'lookbook', label: 'Masonry Lookbook' }], default: 'sovereign_cards' },
-          { id: 'heading', label: 'Section Title', type: 'text', default: 'Featured Vendora Products' },
+          { id: 'showcase_style', label: 'Product Card Architecture', type: 'select', options: [{ value: 'sovereign_cards', label: 'SellerHub Product Cards (Image 4)' }, { value: 'carousel_slider', label: 'Carousel Slider' }, { value: 'lookbook', label: 'Masonry Lookbook' }], default: 'sovereign_cards' },
+          { id: 'heading', label: 'Section Title', type: 'text', default: 'Featured SellerHub Products' },
           { id: 'subheading', label: 'Section Subtitle', type: 'text', default: 'GI-certified products with dynamic price tags, discounts & instant cart actions.' },
           { id: 'view_all_text', label: 'View All Link Label', type: 'text', default: 'View All 18 ↗' },
           { id: 'columns', label: 'Products Per Row', type: 'select', options: [{ value: '3', label: '3 Columns' }, { value: '4', label: '4 Columns (Standard)' }], default: '4' },
           { id: 'quick_add_style', label: 'Quick Add Button Style', type: 'select', options: [{ value: 'hover_only', label: 'Slide Up on Hover' }, { value: 'always_visible', label: 'Always Visible' }, { value: 'compact_pill', label: 'Compact Pill' }], default: 'hover_only' },
 
           { id: 'card_style', label: 'Product Card Frame & Style', type: 'select', options: [
-            { value: 'sovereign_cards', label: 'Default Clean Vendora' },
+            { value: 'sovereign_cards', label: 'Default Clean SellerHub' },
             { value: 'bordered_flat', label: 'Bordered Flat (Subtle Frame)' },
             { value: 'elevated_modern', label: 'Elevated Modern (Drop Shadow)' },
             { value: 'flush_borderless', label: 'Flush (Borderless Minimal)' },
@@ -3181,13 +3181,13 @@
     } else if (isOffer) {
       foundSec = {
         id: 'offer_banner',
-        name: 'Vendora Coupon Banner',
+        name: 'SellerHub Coupon Banner',
         file: 'sections/offer-banner.liquid',
         icon: 'local_offer',
         desc: 'Interactive festive discount coupon banner with 1-click cart apply',
         properties: [
-          { id: 'banner_style', label: 'Coupon Bar Visual Style', type: 'select', options: [{ value: 'sovereign_gradient_bar', label: 'Vendora Gradient Bar (Image 4)' }, { value: 'floating_pill', label: 'Floating Pill' }, { value: 'festive_marquee', label: 'Festive Glowing Strip' }], default: 'sovereign_gradient_bar' },
-          { id: 'label', label: 'Top Small Pill Label', type: 'text', default: 'VENDORA COUPON CODE' },
+          { id: 'banner_style', label: 'Coupon Bar Visual Style', type: 'select', options: [{ value: 'sovereign_gradient_bar', label: 'SellerHub Gradient Bar (Image 4)' }, { value: 'floating_pill', label: 'Floating Pill' }, { value: 'festive_marquee', label: 'Festive Glowing Strip' }], default: 'sovereign_gradient_bar' },
+          { id: 'label', label: 'Top Small Pill Label', type: 'text', default: 'SELLERHUB COUPON CODE' },
           { id: 'coupon_code', label: 'Discount Code', type: 'text', default: 'DIWALI30' },
           { id: 'heading', label: 'Offer Headline', type: 'text', default: 'Use code DIWALI30 on checkout' },
           { id: 'subtext', label: 'Offer Terms Description', type: 'textarea', default: 'Save flat ₹900 on orders above ₹3,000. Verified automatic discount with zero UPI processing fees.' },
@@ -3229,7 +3229,7 @@
           { id: 'show_phone_otp', label: 'Enable Phone OTP Verification', type: 'checkbox', default: false },
           { id: 'show_demo_fill', label: 'Show Quick-Fill Demo Credentials Button', type: 'checkbox', default: true },
           { id: 'card_style', label: 'Auth Card Architecture', type: 'select', options: [{ value: 'elevated', label: 'Elevated Modern (Drop Shadow)' }, { value: 'bordered', label: 'Bordered Flat' }, { value: 'glassmorphic', label: 'Glassmorphic Frosted' }], default: 'elevated' },
-          { id: 'button_style', label: 'Submit Button Style', type: 'select', options: [{ value: 'emerald_gradient', label: 'Emerald Gradient Pill' }, { value: 'royal_gold', label: 'Royal Gold Vendora' }, { value: 'monochrome', label: 'Clean Monochrome' }], default: 'emerald_gradient' }
+          { id: 'button_style', label: 'Submit Button Style', type: 'select', options: [{ value: 'emerald_gradient', label: 'Emerald Gradient Pill' }, { value: 'royal_gold', label: 'Royal Gold SellerHub' }, { value: 'monochrome', label: 'Clean Monochrome' }], default: 'emerald_gradient' }
         ],
         acceptedBlocks: []
       };
@@ -3245,9 +3245,9 @@
           { id: 'subtitle', label: 'Subheading Description', type: 'text', default: 'Join the sovereign artisan collective for zero-markup GI authenticated crafts' },
           { id: 'require_phone', label: 'Require Mobile (+91) Number', type: 'checkbox', default: true },
           { id: 'terms_checkbox', label: 'Display Terms of Service Checkbox', type: 'checkbox', default: true },
-          { id: 'terms_text', label: 'Terms Consent Notice Text', type: 'text', default: 'I agree to the Vendora Bharat OS Terms of Service and Privacy Policy' },
+          { id: 'terms_text', label: 'Terms Consent Notice Text', type: 'text', default: 'I agree to the SellerHub Bharat OS Terms of Service and Privacy Policy' },
           { id: 'card_style', label: 'Auth Card Architecture', type: 'select', options: [{ value: 'elevated', label: 'Elevated Modern (Drop Shadow)' }, { value: 'bordered', label: 'Bordered Flat' }, { value: 'glassmorphic', label: 'Glassmorphic Frosted' }], default: 'elevated' },
-          { id: 'button_style', label: 'Submit Button Style', type: 'select', options: [{ value: 'emerald_gradient', label: 'Emerald Gradient Pill' }, { value: 'royal_gold', label: 'Royal Gold Vendora' }, { value: 'monochrome', label: 'Clean Monochrome' }], default: 'emerald_gradient' }
+          { id: 'button_style', label: 'Submit Button Style', type: 'select', options: [{ value: 'emerald_gradient', label: 'Emerald Gradient Pill' }, { value: 'royal_gold', label: 'Royal Gold SellerHub' }, { value: 'monochrome', label: 'Clean Monochrome' }], default: 'emerald_gradient' }
         ],
         acceptedBlocks: []
       };
@@ -3258,12 +3258,12 @@
         name: 'Modern Footer & Compliance',
         file: 'sections/footer.liquid',
         icon: 'call_to_action',
-        desc: 'Vendora 4-column trust, compliance, and social media connectivity',
+        desc: 'SellerHub 4-column trust, compliance, and social media connectivity',
         properties: [
-          { id: 'footer_style', label: 'Footer Layout Architecture', type: 'select', options: [{ value: 'sovereign_four_column', label: 'Vendora 4-Column Layout (Image 5)' }, { value: 'minimal_2col', label: 'Minimal 2-Column' }], default: 'sovereign_four_column' },
-          { id: 'brand_story', label: 'Brand Story & Guild Mission', type: 'textarea', default: 'Vendora Indian metalwork & handlooms delivered direct from regional artisan guilds. 0% platform commission guaranteed.' },
+          { id: 'footer_style', label: 'Footer Layout Architecture', type: 'select', options: [{ value: 'sovereign_four_column', label: 'SellerHub 4-Column Layout (Image 5)' }, { value: 'minimal_2col', label: 'Minimal 2-Column' }], default: 'sovereign_four_column' },
+          { id: 'brand_story', label: 'Brand Story & Guild Mission', type: 'textarea', default: 'SellerHub Indian metalwork & handlooms delivered direct from regional artisan guilds. 0% platform commission guaranteed.' },
           { id: 'gstin', label: 'GSTIN Compliance Badge', type: 'text', default: 'GSTIN: 08AAACP1234F1Z8' },
-          { id: 'copyright', label: 'Statutory Copyright Notice', type: 'text', default: '© 2026 ArtisanCrafts by Priya · Built on SellerHub Vendora Bharat OS' },
+          { id: 'copyright', label: 'Statutory Copyright Notice', type: 'text', default: '© 2026 ArtisanCrafts by Priya · Built on SellerHub Bharat OS' },
           { id: 'social_whatsapp', label: 'WhatsApp Order Help Number', type: 'text', default: '+91 98223 99887' },
           { id: 'social_instagram', label: 'Instagram Profile URL', type: 'text', default: 'https://instagram.com/artisancrafts' },
           { id: 'social_facebook', label: 'Facebook Page URL', type: 'text', default: 'https://facebook.com/artisancrafts' },
@@ -4400,7 +4400,7 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Card Frame Style</label>
               <select onchange="window.onThemeSettingLiveInput('product_cards', 'card_frame_style', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs">
-                ${[{ value: 'bordered', label: 'Bordered (Crisp Subtle Line)' }, { value: 'flush', label: 'Flush (Borderless Minimal)' }, { value: 'elevated', label: 'Elevated (Floating Shadow)' }, { value: 'sovereign_dark', label: 'Vendora Dark Luxury' }].map(o => `<option value="${o.value}" ${(prd.card_frame_style || 'bordered') === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                ${[{ value: 'bordered', label: 'Bordered (Crisp Subtle Line)' }, { value: 'flush', label: 'Flush (Borderless Minimal)' }, { value: 'elevated', label: 'Elevated (Floating Shadow)' }, { value: 'sovereign_dark', label: 'SellerHub Dark Luxury' }].map(o => `<option value="${o.value}" ${(prd.card_frame_style || 'bordered') === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
               </select>
             </div>
             <div>

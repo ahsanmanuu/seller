@@ -33,7 +33,7 @@ export function mergeAnswersIntoBlueprint(
     answers['storeName'] ||
     answers.name ||
     blueprint.store.name ||
-    'Vendora Store'
+    'SellerHub Store'
   ).trim();
   const slug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || blueprint.store.slug;
   const category = answers['store.category'] || answers['category'] || blueprint.store.category;

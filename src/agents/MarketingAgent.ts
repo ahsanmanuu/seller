@@ -16,7 +16,7 @@ export class MarketingAgent extends BaseAgent {
 
     await eventBus.publish("marketing.campaign_generated", { festival, storeId }, this.name);
     return {
-      campaignTitle: `${festival} Vendora Blitz`,
+      campaignTitle: `${festival} SellerHub Blitz`,
       broadcastCopy: result,
       suggestedDiscount: "30% OFF with code DIWALI30"
     };

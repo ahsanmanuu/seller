@@ -248,7 +248,7 @@ export class SiteRenderer {
       case "faq_accordion":
         const faqItems = props.items || [
           { q: "How is GI (Geographical Indication) authenticity verified?", a: "Every GI product is minted with on-chain cryptographic guild provenance and physical hologram seals verified by local master artisan clusters." },
-          { q: "What are the settlement fees for Bharat UPI payments?", a: "Vendora Bharat OS provides 0% gateway commission and instant T+0 settlement directly into artisan bank accounts." },
+          { q: "What are the settlement fees for Bharat UPI payments?", a: "SellerHub Bharat OS provides 0% gateway commission and instant T+0 settlement directly into artisan bank accounts." },
           { q: "What is your pan-India delivery timeframe?", a: "Expedited safe transport arrives within 48 to 72 hours with end-to-end tamper-evident physical tracking." }
         ];
         return `
@@ -314,7 +314,7 @@ export class SiteRenderer {
                 <div class="font-mono text-[11px] text-emerald-400">${props.gstin || ""}</div>
               </div>
               <div class="text-right space-y-2">
-                <div>${props.copyright || "© 2026 Vendora Bharat OS"}</div>
+                <div>${props.copyright || "© 2026 SellerHub Bharat OS"}</div>
                 <div class="font-mono text-emerald-500 font-bold">● UPI 0% Surcharge Guaranteed</div>
               </div>
             </div>

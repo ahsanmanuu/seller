@@ -1,5 +1,5 @@
 /**
- * SellerHub Vendora Platform Theme & Global Controller
+ * SellerHub Platform Theme & Global Controller
  * Synchronizes Theme Mode (Light/Dark), Suppresses Google Translate Bar,
  * Powers macOS-style Modals (Region, Auth, Live Stores), and Header Controls
  */
@@ -211,7 +211,7 @@
               </div>
               <div class="min-w-0">
                 <h3 class="font-display font-bold theme-heading text-base truncate">Regional Settings & Currency</h3>
-                <p class="text-[11px] theme-muted truncate">Vendora settlement currency & geo-pricing</p>
+                <p class="text-[11px] theme-muted truncate">SellerHub settlement currency & geo-pricing</p>
               </div>
             </div>
             <button onclick="window.closeRegionModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 theme-muted hover:text-indigo-600 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shrink-0" title="Close">
@@ -476,7 +476,7 @@
       if (emailEl && emailEl.value === 'arjun.sharma@example.com') emailEl.value = 'priya@artisancrafts.in';
       if (passEl && passEl.value === 'password123') passEl.value = 'sellerhub-secure-passkey';
     } else if (_activeAuthRole === 'register') {
-      if (title) title.innerText = 'Create Your Vendora Store';
+      if (title) title.innerText = 'Create Your SellerHub Store';
       if (subtitle) subtitle.innerText = 'Includes automatic 120-day free Starter Plan activation.';
       if (submitBtn) submitBtn.innerText = 'Create Store (120-Day Starter Free)';
       if (emailEl && (emailEl.value === 'arjun.sharma@example.com' || emailEl.value === 'priya@artisancrafts.in')) emailEl.value = '';
@@ -1412,7 +1412,7 @@
     }
   };
 
-  // VENDORA CATEGORIES DATA FOR CATEGORY POPUP
+  // SELLERHUB CATEGORIES DATA FOR CATEGORY POPUP
   const MODAL_CATEGORIES_DATA = [
     {
       slug: 'all',
@@ -1816,7 +1816,7 @@
 
           <!-- Store Title & Theme on Bottom of Image -->
           <div class="absolute bottom-3.5 left-4 right-4">
-            <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'Vendora D2C'}</span>
+            <span class="text-xs uppercase font-extrabold tracking-wider text-indigo-300 block mb-1 drop-shadow">${store.themeName || 'SellerHub D2C'}</span>
             <h3 class="font-display font-black text-xl text-white truncate drop-shadow-md flex items-center gap-2">
               <span class="truncate">${store.name}</span>
               <span class="material-symbols-outlined text-emerald-400 text-lg shrink-0 notranslate" translate="no">verified</span>
@@ -2141,7 +2141,7 @@
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <h4 class="font-display font-black text-sm uppercase tracking-wider theme-heading">
-                  Vendora SLA &amp; Telemetry Dimensions
+                  SellerHub SLA &amp; Telemetry Dimensions
                 </h4>
               </div>
               <div class="flex items-center gap-2">
@@ -2423,7 +2423,7 @@
     const titleEl = document.getElementById('analytics-modal-title');
     if (titleEl) titleEl.textContent = `Store: ${store.name}`;
     const tagEl = document.getElementById('analytics-modal-tagline');
-    if (tagEl) tagEl.textContent = store.tagline || store.desc || 'Verified Vendora Merchant Direct-to-Consumer Storefront';
+    if (tagEl) tagEl.textContent = store.tagline || store.desc || 'Verified SellerHub Merchant Direct-to-Consumer Storefront';
     const iconEl = document.getElementById('analytics-modal-icon');
     if (iconEl) iconEl.textContent = getCategoryEmojiIcon(store.category || store.categorySlug);
     const catBadge = document.getElementById('analytics-modal-cat-badge');
@@ -2489,7 +2489,7 @@
     if (navigator.share) {
       navigator.share({
         title: storeTitle + ' • SellerHub Leaderboard',
-        text: 'Check out verified performance metrics for ' + storeTitle + ' on SellerHub Vendora Leaderboard.',
+        text: 'Check out verified performance metrics for ' + storeTitle + ' on SellerHub Leaderboard.',
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -3720,7 +3720,7 @@
   });
 
   // =========================================================================
-  // UNIVERSAL FALLBACKS: Vendora Toast & Seller Membership / Profile Actions
+  // UNIVERSAL FALLBACKS: SellerHub Toast & Seller Membership / Profile Actions
   // =========================================================================
   if (typeof window.showSovereignToast !== 'function') {
     window.showSovereignToast = function (title, message, type) {

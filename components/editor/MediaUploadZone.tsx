@@ -219,7 +219,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
         >
           <span className="text-xl mb-1 block">{isVideo ? '🎬' : '📤'}</span>
           <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-            {isUploading ? 'Uploading to Vendora Storage...' : `Click or drag to upload ${label.toLowerCase()}`}
+            {isUploading ? 'Uploading to SellerHub Storage...' : `Click or drag to upload ${label.toLowerCase()}`}
           </p>
           <p className="text-[10px] text-slate-500 mt-0.5">
             PNG, JPG, WEBP, SVG, MP4, WEBM (up to 50MB)

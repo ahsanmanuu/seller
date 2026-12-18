@@ -4043,7 +4043,7 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
         <div className="mb-6 sm:mb-8 pb-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-              ENCRYPTED VENDORA CHECKOUT
+              ENCRYPTED SELLERHUB CHECKOUT
             </span>
             <h1 className="font-heading text-xl sm:text-3xl font-bold text-white tracking-tight break-words">
               {node.props.title || 'Review & Place Order'}
@@ -4361,14 +4361,14 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
               </div>
             </div>
 
-            {/* Step 3: Vendora Payment Mechanism */}
+            {/* Step 3: SellerHub Payment Mechanism */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-3">
                 <span className="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center">
                   3
                 </span>
                 <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider">
-                  Vendora Payment Method
+                  SellerHub Payment Method
                 </h3>
               </div>
 
@@ -4600,7 +4600,7 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
                 id="btn-place-order"
                 className="w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition-all cursor-pointer"
               >
-                <span>Authorize &amp; Place Vendora Order</span>
+                <span>Authorize &amp; Place SellerHub Order</span>
                 <span>✓</span>
               </button>
             </div>
@@ -4897,7 +4897,7 @@ export const policyBlockDefinition: ComponentDefinition = {
   label: 'Policy Block',
   category: 'commerce',
   defaultProps: {
-    title: 'Vendora Guarantee & Protection',
+    title: 'SellerHub Guarantee & Protection',
     policies: [
       { icon: 'verified_user', title: '100% Genuine Provenance', desc: 'Certified origin from generational master artisan guilds.' },
       { icon: 'local_shipping', title: 'Insured Transit Express', desc: 'Every parcel travels under full maritime/air courier insurance.' },
@@ -6583,7 +6583,7 @@ export const specComparisonMatrixDefinition: ComponentDefinition = {
               <div className="col-span-4 text-slate-400">Feature Matrix</div>
               <div className="col-span-4 text-emerald-400 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                <span>Vendora Certified</span>
+                <span>SellerHub Certified</span>
               </div>
               <div className="col-span-4 text-slate-400">Brand New Retail</div>
             </div>
@@ -6622,7 +6622,7 @@ export const specComparisonMatrixDefinition: ComponentDefinition = {
           <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-2xl">
             <div class="grid grid-cols-12 bg-slate-950 p-4 border-b border-slate-800 text-xs font-bold uppercase tracking-wider">
               <div class="col-span-4 text-slate-400">Feature Matrix</div>
-              <div class="col-span-4 text-emerald-400">Vendora Certified</div>
+              <div class="col-span-4 text-emerald-400">SellerHub Certified</div>
               <div class="col-span-4 text-slate-400">Brand New Retail</div>
             </div>
             <div class="divide-y divide-slate-800/80">
@@ -6889,7 +6889,7 @@ export const qcCertificateBadgeDefinition: ComponentDefinition = {
                     Certificate of Quality
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 font-mono">Issued under Vendora Refurbished Protocol</p>
+                <p className="text-xs text-slate-400 font-mono">Issued under SellerHub Refurbished Protocol</p>
               </div>
               <div className="text-left sm:text-right font-mono">
                 <span className="text-[10px] text-slate-500 uppercase block">Serial Verification</span>
@@ -6922,7 +6922,7 @@ export const qcCertificateBadgeDefinition: ComponentDefinition = {
               </span>
               <button
                 type="button"
-                onClick={() => alert(`Certificate ${certNum} verified in Vendora Hardware Registry!`)}
+                onClick={() => alert(`Certificate ${certNum} verified in SellerHub Hardware Registry!`)}
                 className="text-amber-400 hover:text-amber-300 font-bold font-mono text-xs cursor-pointer"
               >
                 Verify Digital Ledger →
@@ -6955,7 +6955,7 @@ export const qcCertificateBadgeDefinition: ComponentDefinition = {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
               <div class="space-y-1">
                 <div class="flex items-center gap-2"><span class="text-2xl">🏅</span><span class="font-heading text-lg font-bold text-amber-400 uppercase tracking-widest">Certificate of Quality</span></div>
-                <p class="text-xs text-slate-400 font-mono">Issued under Vendora Refurbished Protocol</p>
+                <p class="text-xs text-slate-400 font-mono">Issued under SellerHub Refurbished Protocol</p>
               </div>
               <div class="text-left sm:text-right font-mono">
                 <span class="text-[10px] text-slate-500 uppercase block">Serial Verification</span>
@@ -7419,7 +7419,7 @@ export const productDetailDefinition: ComponentDefinition = {
               <p className="text-[11px] text-slate-400">Inclusive of all local artisan taxes & transit insurance</p>
             </div>
 
-            {/* Vendora Trust Ribbon */}
+            {/* SellerHub Trust Ribbon */}
             {node.props.showTrustRibbon !== false && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 py-1" id="product-detail-trust-ribbon">
                 <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col items-center text-center gap-1 shadow-xs">

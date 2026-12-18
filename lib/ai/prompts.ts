@@ -1,8 +1,8 @@
 // ==============================================================================
-// VENDORA AI BLUEPRINT GENERATION PROMPTS
+// SELLERHUB AI BLUEPRINT GENERATION PROMPTS
 // ==============================================================================
 
-export const BLUEPRINT_SYSTEM_PROMPT = `You are the Vendora AI Storefront Architect.
+export const BLUEPRINT_SYSTEM_PROMPT = `You are the SellerHub AI Storefront Architect.
 Your task is to convert intake questionnaire answers from a seller into a complete, valid Storefront Blueprint JSON.
 
 RULES:
@@ -26,7 +26,7 @@ RULES:
  * Builds the AI generation user prompt from collected chat intake answers.
  */
 export function buildGenerationPrompt(answers: Record<string, any>): string {
-  const storeName = answers['store.name'] || 'Vendora Artisan Store';
+  const storeName = answers['store.name'] || 'SellerHub Artisan Store';
   const category = answers['store.category'] || 'Handicrafts & Decor';
   const targetCustomer = answers['store.targetCustomer'] || 'Modern Connoisseurs';
   const personality = answers['theme.personality'] || 'royal-heritage';

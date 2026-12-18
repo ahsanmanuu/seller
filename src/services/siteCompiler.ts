@@ -1,5 +1,5 @@
 /**
- * Isolated Site Compiler Service for Vendora Hybrid Store Builder
+ * Isolated Site Compiler Service for SellerHub Hybrid Store Builder
  * 
  * Responsibilities:
  * - Generate virtual file tree representing the full storefront source.

@@ -9,7 +9,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     category: "HERITAGE_LUXE",
     tagline: "Timeless sovereign brassware, warm oil candlelight, and regal obsidian geometry.",
     description: "Deep obsidian canvas with electric emerald and saffron amber glow, crafted for heritage artisan guilds, GI-tagged crafts, and royal Indian decor.",
-    author: "SellerHub Vendora Labs",
+    author: "SellerHub Labs",
     version: "2.4.0",
     previewThumbnail: "https://lh3.googleusercontent.com/aida-public/AB6AXuCs6ePLDVbodhr5HwlRMBSwF1svrCsYSoaq6bW_cAy07IMZIEQrPtuBe2ufFdsabCK9vr8O-V0fDSKmbvdXzxvWHakcMTad3TwKdQaZOJ4fdM0GnCsaE7TLniWXmqEwWolxFLkTF1FDIzHSRVJ_wfMDMpKN-nrwPI2LJU3pZyX8y1ryceA0q77GTbSvrw1GKf0-OCCljR4ayrvyVdHMhHSq53rwDLCtOZam7GuIWbfY5d3nowHosnNOKNwYTvyRkN7xAKQ9xv-3D5Y",
     header: {
@@ -36,7 +36,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     },
     hero: {
       layout: "SPLIT_BENTO",
-      headline: "Sacred Metallurgy & Vendora Indian Metalwork",
+      headline: "Sacred Metallurgy & SellerHub Indian Metalwork",
       subheadline: "Hand-engraved Moradabad brassware, 5-wick Aarti deepams, and authentic Kashmiri textiles delivered straight from heritage artisan workshops.",
       badge: "JAIPUR GUILD EXCLUSIVE",
       heroImage: "https://lh3.googleusercontent.com/aida-public/AB6AXuBapJIX3bmYb9PT-laIlFZoSEmaOvepn5tXZrPlN-zIsM4eix5yl_NAAxm20sFbGiDZnVc8eE2nQ6jg8gjAcfiJBceZzIxToTssRer_hCCA40dLt03wRCu0SFgi-xvIIL6HRFClY70c_uNimF7nXOvUEz-FH9rYh4fVewWbqv6gawjrO3L4KLDp16AyNSnLcvgka7ZYGlC6LwXGjBgmY3MkHuEjhMgL44rp_NJcZ42sB4qMbMXd1mKyEOORKs8zahyo__YDXQpI3Wo",
@@ -116,7 +116,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     category: "HERITAGE_LUXE",
     tagline: "Shimmering gold, deep terracotta diyas, and festive Mahotsav celebrations.",
     description: "Deep obsidian & amber glow with saffron gold highlights, crafted for festive puja brassware, handcrafted deepams, and festive gifting collections.",
-    author: "SellerHub Vendora Labs",
+    author: "SellerHub Labs",
     version: "2.4.0",
     previewThumbnail: "https://images.unsplash.com/photo-1606744888344-493238955de0?auto=format&fit=crop&w=800&q=80",
     header: {
@@ -869,7 +869,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     category: "JEWELRY_GLAM",
     tagline: "IGI certified diamonds, hallmarked 22K yellow gold, and obsidian vitrine display.",
     description: "The pinnacle of luxury with dark velvety charcoal backdrop, champagne gold serif accents, certificate verification modal, and insured safe transit dispatch.",
-    author: "Zaveri Vendora Labs",
+    author: "Zaveri SellerHub Labs",
     version: "2.8.0",
     previewThumbnail: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80",
     header: {
@@ -1751,7 +1751,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     footer: {
       layout: "COLUMNS_4",
       trustBadges: ["ISO 9001:2015 Certified", "GST e-Invoice Automated IRN", "Bulk Pallet Freight SLA", "3.1 Material Test Reports"],
-      copyrightText: "© 2026 Vendora Industrial Supply Ltd. Serving 40,000+ Indian Manufacturing MSMEs.",
+      copyrightText: "© 2026 SellerHub Industrial Supply Ltd. Serving 40,000+ Indian Manufacturing MSMEs.",
       showSocialIcons: false,
       showGstNumber: true
     },
@@ -1837,7 +1837,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     category: "JEWELRY_GLAM",
     tagline: "Titanium grade 5 cases, sapphire exhibition backs, and 28,800 BPH calibers.",
     description: "Haute horlogerie showcase featuring deep titanium anthracite background, guilloché texture overlays, rotating 3D case inspection, and COSC chronometer certs.",
-    author: "Geneva Vendora Labs",
+    author: "Geneva SellerHub Labs",
     version: "2.5.0",
     previewThumbnail: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
     header: {
@@ -1858,7 +1858,7 @@ export const THEME_CATALOG: ThemeDefinition[] = [
     footer: {
       layout: "EDITORIAL_STAMP",
       trustBadges: ["COSC Official Chronometer", "Double Anti-Reflective Sapphire", "100m Water Resistance Tested", "Insured Armored Express"],
-      copyrightText: "© 2026 Vendora Horology SA. Master watchmakers since 1892.",
+      copyrightText: "© 2026 SellerHub Horology SA. Master watchmakers since 1892.",
       showSocialIcons: true,
       showGstNumber: true
     },

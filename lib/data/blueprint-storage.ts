@@ -188,7 +188,7 @@ export const blueprintStorage = {
         error: `Security Validation Failed: ${err.message}`,
       };
     }
-    const storeName = blueprint.store.name || 'Vendora Store';
+    const storeName = blueprint.store.name || 'SellerHub Store';
     const nowIso = new Date().toISOString();
 
     // 2. Attempt Database persistence via Prisma
@@ -438,7 +438,7 @@ export const blueprintStorage = {
               success: true,
               data: {
                 storeId: bpEntry.storeId || storeId,
-                storeName: bpEntry.storeName || 'Vendora Store',
+                storeName: bpEntry.storeName || 'SellerHub Store',
                 blueprint: normalizeStoreBlueprint(bpEntry.blueprint),
                 dataSourceMode: bpEntry.dataSourceMode || 'sample',
                 selectedPageId: bpEntry.selectedPageId || 'page_home',
@@ -472,7 +472,7 @@ export const blueprintStorage = {
             success: true,
             data: {
               storeId: sbRow.store_id,
-              storeName: sbRow.store_name || 'Vendora Store',
+              storeName: sbRow.store_name || 'SellerHub Store',
               blueprint: normalizeStoreBlueprint(parsedBp),
               dataSourceMode: sbRow.data_source_mode || 'sample',
               selectedPageId: sbRow.selected_page_id || 'page_home',
@@ -576,7 +576,7 @@ export const blueprintStorage = {
           return {
             id: r.id,
             storeId: r.storeId,
-            storeName: r.store?.name || 'Vendora Store',
+            storeName: r.store?.name || 'SellerHub Store',
             version: r.version,
             updatedAt: r.updatedAt.toISOString(),
             pageCount,

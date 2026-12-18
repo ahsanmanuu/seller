@@ -139,7 +139,7 @@ export class ThemeTemplateEngine {
             text_color: "#94a3b8",
             padding_top: 48,
             padding_bottom: 48,
-            copyright_text: "© 2026 Vendora ArtisanCrafts. All rights reserved across Bharat.",
+            copyright_text: "© 2026 SellerHub ArtisanCrafts. All rights reserved across Bharat.",
             show_gstin: true,
             gstin_number: "08AABCT1332L1Z9"
           },
@@ -148,7 +148,7 @@ export class ThemeTemplateEngine {
               type: "menu",
               name: "Quick Links",
               settings: {
-                title: "Explore Vendora",
+                title: "Explore SellerHub",
                 menu: "main-menu"
               }
             },
@@ -164,7 +164,7 @@ export class ThemeTemplateEngine {
               type: "email-signup",
               name: "Newsletter",
               settings: {
-                heading: "Join Vendora Guild",
+                heading: "Join SellerHub Guild",
                 subtext: "Receive exclusive festive collections and artisan dispatches.",
                 button_label: "Subscribe →"
               }
@@ -317,9 +317,9 @@ export class ThemeTemplateEngine {
                 type: "_slide",
                 name: "Heritage Diya Slide",
                 settings: {
-                  heading: "Royal Vendora Diwali Gold Showcase",
+                  heading: "Royal SellerHub Diwali Gold Showcase",
                   subheading: "Handcrafted Pure Brass Sculptures & GI Certified Artifacts",
-                  button_label: "Explore Vendora Collection →",
+                  button_label: "Explore SellerHub Collection →",
                   button_link: "/catalog",
                   image: "https://images.unsplash.com/photo-1590736704728-f4730bb30770?auto=format&fit=crop&w=1600&q=80"
                 }

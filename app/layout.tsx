@@ -37,7 +37,7 @@ if (typeof window === 'undefined') {
 }
 
 export const metadata: Metadata = {
-  title: 'SellerHub - Vendora AI Store Builder & Merchant Cockpit',
+  title: 'SellerHub - AI Store Builder & Merchant Cockpit',
   description: 'Autonomous multi-tenant commerce operating system and visual storefront studio',
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
   openGraph: {

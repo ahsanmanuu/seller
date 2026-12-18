@@ -182,7 +182,7 @@ export async function copyAssets(
   const bp = (blueprint || {}) as Record<string, any>;
   const snap = (dataSnapshot || {}) as Record<string, any>;
   const storeSlug = String(branding?.storeSlug || bp?.store?.slug || snap?.store?.slug || '').trim();
-  const storeName = String(branding?.storeName || bp?.store?.name || snap?.store?.name || storeSlug || 'Vendora Store').trim();
+  const storeName = String(branding?.storeName || bp?.store?.name || snap?.store?.name || storeSlug || 'SellerHub Store').trim();
   const primaryColor = branding?.primaryColor || bp?.theme?.colors?.primary || '#10B981';
   const secondaryColor = branding?.secondaryColor || bp?.theme?.colors?.secondary || '#0F172A';
   const backgroundColor = branding?.backgroundColor || bp?.theme?.colors?.background || '#090D16';

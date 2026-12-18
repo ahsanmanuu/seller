@@ -235,7 +235,7 @@ describe('Registered stores dynamic directory', () => {
     expect(dash).toContain("'/user/address-book'");
     expect(dash).toContain('window.refreshBuyerOrders');
     expect(dash).toContain("fetch('/api/buyer/orders?email='");
-    expect(dash).not.toContain('Vendora Commerce Engine');
+    expect(dash).not.toContain('Vendora');
     expect(dash).not.toContain('id="ai-concierge-dock"');
     expect(dash).toContain("updateSellerHomeLinks('', 'SellerHub')");
   });

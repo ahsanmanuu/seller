@@ -24,7 +24,7 @@ const BASE_THEME_CODE_TEMPLATE: Record<string, { type: ThemeFile["type"]; catego
     type: "javascript",
     category: "assets",
     content: `/**
- * Vendora Accordion Component v2.4
+ * SellerHub Accordion Component v2.4
  * Handles ARIA attributes, keyboard navigation, and smooth expand/collapse.
  */
 class SovereignAccordion extends HTMLElement {
@@ -143,7 +143,7 @@ document.addEventListener('toggle', (e) => {
   "assets/base.css": {
     type: "css",
     category: "assets",
-    content: `/* Vendora Bharat E-Commerce Base Design Tokens */
+    content: `/* SellerHub Bharat E-Commerce Base Design Tokens */
 :root {
   --theme-primary: #059669;
   --theme-secondary: #047857;
@@ -234,7 +234,7 @@ export async function applyCartDiscount(couponCode, cartTotal) {
     type: "javascript",
     category: "assets",
     content: `/**
- * Vendora Slide-Out Cart Drawer & 0% Fee UPI Checkout Orchestrator
+ * SellerHub Slide-Out Cart Drawer & 0% Fee UPI Checkout Orchestrator
  */
 class CartDrawerEngine {
   constructor() {
@@ -364,7 +364,7 @@ export function stepQuantity(inputEl, delta, maxStock = 99) {
     type: "javascript",
     category: "assets",
     content: `/**
- * Master Vendora Theme Orchestrator v3.0
+ * Master SellerHub Theme Orchestrator v3.0
  * Connects Cart Drawer, UPI Mandates, Section Hydration, and Live Storefront Sync.
  */
 window.SovereignTheme = {
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
       <p class="text-sm md:text-base text-slate-200">{{ block.settings.subheadline }}</p>
       <div class="flex items-center gap-3 pt-2">
         <a href="{{ block.settings.cta_link | default: '#products' }}" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition-all shadow-lg">
-          {{ block.settings.cta_text | default: 'Explore Vendora Collection →' }}
+          {{ block.settings.cta_text | default: 'Explore SellerHub Collection →' }}
         </a>
       </div>
     </div>
@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
 <body class="min-h-screen flex items-center justify-center bg-slate-950 text-white p-6">
   <div class="max-w-md w-full p-8 rounded-3xl bg-white/5 border border-white/10 text-center space-y-4">
     <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-3xl">🪔</div>
-    <h2 class="text-2xl font-black font-display">Vendora Store Launch Soon</h2>
+    <h2 class="text-2xl font-black font-display">SellerHub Store Launch Soon</h2>
     <p class="text-xs text-slate-400">Our hand-crafted GI certified collection is undergoing master curation. Enter merchant passkey to preview.</p>
     <form action="/password" method="POST" class="space-y-3">
       <input type="password" name="password" placeholder="Enter VIP Passkey" class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs">
@@ -593,12 +593,12 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
     category: "locales",
     content: JSON.stringify({
       general: {
-        brand: "Vendora ArtisanCrafts",
+        brand: "SellerHub ArtisanCrafts",
         commission_guarantee: "0% Commission Guaranteed",
         instant_upi: "Direct UPI 0% Fees"
       },
       cart: {
-        title: "Your Vendora Bag",
+        title: "Your SellerHub Bag",
         empty: "Your bag is currently empty",
         checkout: "Instant UPI Checkout",
         subtotal: "Subtotal"
@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
     type: "liquid",
     category: "sections",
     content: `{% comment %}
-  Half-Page Slide Banner with Vendora Craft Storytelling
+  Half-Page Slide Banner with SellerHub Craft Storytelling
 {% endcomment %}
 <section class="p-4 sm:p-6">
   <div class="rounded-3xl overflow-hidden shadow-2xl relative bg-slate-900 aspect-[16/9] md:aspect-[21/9]">
@@ -693,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
           GI PROVENANCE #RA-184
         </span>
         <h1 id="preview-hero-title" class="text-3xl md:text-5xl font-black font-display tracking-tight">
-          Sacred Metallurgy & Vendora Indian Metalwork
+          Sacred Metallurgy & SellerHub Indian Metalwork
         </h1>
         <p id="preview-hero-desc" class="text-xs md:text-sm text-slate-200">
           Hand-cast brass diyas, lost-wax bronze murtis, and beaten copper ware forged by 7th-generation masters in Jaipur.
@@ -732,7 +732,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
 {% endcomment %}
 <section class="p-4 sm:p-6">
   <div class="flex items-center justify-between mb-4">
-    <h3 class="text-lg font-black font-display text-slate-900 dark:text-white">Curated Vendora Masterpieces</h3>
+    <h3 class="text-lg font-black font-display text-slate-900 dark:text-white">Curated SellerHub Masterpieces</h3>
     <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">100% Verified GI Tags</span>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -815,7 +815,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
   <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
     <div class="space-y-2">
       <h5 class="text-slate-900 dark:text-white font-bold font-display text-base">{{ shop.name }}</h5>
-      <p>Vendora Indian e-commerce powered by SellerHub. 0% commission guaranteed.</p>
+      <p>Indian e-commerce powered by SellerHub. 0% commission guaranteed.</p>
       <div class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">GSTIN: 08AABCT1332L1Z9</div>
     </div>
     <div>
@@ -829,7 +829,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
     <div>
       <h6 class="text-slate-900 dark:text-white font-bold mb-2">Customer Protection</h6>
       <ul class="space-y-1">
-        <li>7-Day Vendora Exchange</li>
+        <li>7-Day SellerHub Exchange</li>
         <li>Direct UPI Settlement</li>
         <li>e-Invoice IRN Verification</li>
       </ul>
@@ -937,7 +937,7 @@ document.addEventListener('DOMContentLoaded', () => window.SovereignTheme.init()
     type: "json",
     category: "templates",
     content: JSON.stringify({
-      name: "Vendora Storefront Home",
+      name: "SellerHub Storefront Home",
       sections: {
         announcement: { type: "announcement-bar" },
         header: { type: "header" },
@@ -1255,7 +1255,7 @@ export class ThemeFileService {
     let content = '';
     if (isVideo) {
       content = `/**
- * Vendora Video Asset Manifest: ${cleanName}
+ * SellerHub Video Asset Manifest: ${cleanName}
  * Storage Location: Seller Local Isolated Directory (0% Cloud Bandwidth Cost)
  * Public URL: ${publicUrl}
  *
@@ -1274,7 +1274,7 @@ export const videoAsset = {
       content = `/* Theme Asset Stylesheet: ${cleanName} */\n/* URL: ${publicUrl} */\n`;
     } else {
       content = `/**
- * Vendora Image/Media Asset Manifest: ${cleanName}
+ * SellerHub Image/Media Asset Manifest: ${cleanName}
  * Storage: Supabase Isolated Cloud Storage (CDN Accelerated)
  * Public URL: ${publicUrl}
  *

@@ -58,7 +58,7 @@ export const PRODUCTION_BLOCK_TEMPLATES: Record<string, { type: 'liquid'; catego
     type: "liquid",
     category: "blocks",
     content: `{% comment %}
-  Collection Card Block with Vendora Provenance
+  Collection Card Block with SellerHub Provenance
 {% endcomment %}
 <div class="group relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 aspect-square flex flex-col justify-end p-4 transition-all hover:shadow-xl">
   <img src="{{ block.settings.image | default: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80' }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ block.settings.title }}">
@@ -172,7 +172,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
           type: "text",
           id: "accessibility_info",
           label: "Accessibility info",
-          default: "Artisan Vendora Craft Slideshow"
+          default: "Artisan SellerHub Craft Slideshow"
         }
       ],
       blocks: [
@@ -181,7 +181,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
           name: "Slide",
           settings: [
             { type: "image_picker", id: "image", label: "Slide Image" },
-            { type: "text", id: "heading", label: "Heading", default: "Vendora Heritage Crafts" },
+            { type: "text", id: "heading", label: "Heading", default: "SellerHub Heritage Crafts" },
             { type: "text", id: "subheading", label: "Subheading", default: "Handcrafted directly by GI-certified masters across Bharat" },
             { type: "text", id: "button_label", label: "Button label", default: "Explore Collections" },
             { type: "url", id: "button_link", label: "Button link" }
@@ -199,7 +199,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
       ]
     },
     liquid: `{% comment %}
-  Vendora Slideshow Component
+  SellerHub Slideshow Component
 {% endcomment %}
 <section id="section-{{ section.id }}" class="slideshow-section relative overflow-hidden {% if section.settings.layout == 'grid' %}max-w-7xl mx-auto px-4 sm:px-6 my-6{% else %}w-full{% endif %}" data-auto-rotate="{{ section.settings.auto_rotate }}" data-speed="{{ section.settings.change_slides_speed }}" aria-label="{{ section.settings.accessibility_info }}">
   <div class="slideshow-track relative w-full overflow-hidden rounded-3xl">
@@ -302,7 +302,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
       "type": "text",
       "id": "accessibility_info",
       "label": "Accessibility info",
-      "default": "Artisan Vendora Craft Slideshow"
+      "default": "Artisan SellerHub Craft Slideshow"
     }
   ],
   "blocks": [
@@ -311,7 +311,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
       "name": "Slide",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Slide Image" },
-        { "type": "text", "id": "heading", "label": "Heading", "default": "Vendora Heritage Crafts" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "SellerHub Heritage Crafts" },
         { "type": "text", "id": "subheading", "label": "Subheading", "default": "Handcrafted directly by GI-certified masters across Bharat" },
         { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore Collections" },
         { "type": "url", "id": "button_link", "label": "Button link" }
@@ -1947,7 +1947,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         }
       ],
       blocks: [
-        { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Our Vendora Manifesto" }] },
+        { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Our SellerHub Manifesto" }] },
         { "type": "caption", "name": "Caption", "settings": [{ "type": "text", "id": "caption", "label": "Caption", "default": "0% INTERMEDIARY COMMISSIONS" }] },
         { "type": "text", "name": "Text", "settings": [{ "type": "textarea", "id": "text", "label": "Text", "default": "100% of your payment settles directly to master artisan bank accounts via instant sovereign UPI." }] },
         { "type": "button", "name": "Button", "settings": [{ "type": "text", "id": "button_label", "label": "Button Label", "default": "Discover Our Ethics" }, { "type": "url", "id": "button_link", "label": "Button Link" }] }
@@ -2017,7 +2017,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
     }
   ],
   "blocks": [
-    { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Our Vendora Manifesto" }] },
+    { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Our SellerHub Manifesto" }] },
     { "type": "caption", "name": "Caption", "settings": [{ "type": "text", "id": "caption", "label": "Caption", "default": "0% INTERMEDIARY COMMISSIONS" }] },
     { "type": "text", "name": "Text", "settings": [{ "type": "textarea", "id": "text", "label": "Text", "default": "100% of your payment settles directly to master artisan bank accounts via instant sovereign UPI." }] },
     { "type": "button", "name": "Button", "settings": [{ "type": "text", "id": "button_label", "label": "Button Label", "default": "Discover Our Ethics" }, { "type": "url", "id": "button_link", "label": "Button Link" }] }
@@ -2205,7 +2205,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
     <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">🏛️ Ministry of Textiles</div>
     <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">🎖️ GI Registry #RA</div>
     <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">📜 Handicrafts Development Council</div>
-    <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">🌐 ONDC Vendora Network</div>
+    <div class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold text-xs">🌐 ONDC SellerHub Network</div>
   </div>
 </section>
 
@@ -2406,7 +2406,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 40 }
       ],
       blocks: [
-        { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Join the Vendora Connoisseur Circle" }] },
+        { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Join the SellerHub Connoisseur Circle" }] },
         { "type": "subheading", "name": "Subheading", "settings": [{ "type": "text", "id": "subheading", "label": "Subheading", "default": "Receive exclusive limited bronze drop notices and festive VIP passkeys." }] },
         { "type": "email_form", "name": "Email Form", "limit": 1 }
       ],
@@ -2455,7 +2455,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 4, "unit": "px", "label": "Bottom padding", "default": 40 }
   ],
   "blocks": [
-    { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Join the Vendora Connoisseur Circle" }] },
+    { "type": "heading", "name": "Heading", "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Join the SellerHub Connoisseur Circle" }] },
     { "type": "subheading", "name": "Subheading", "settings": [{ "type": "text", "id": "subheading", "label": "Subheading", "default": "Receive exclusive limited bronze drop notices and festive VIP passkeys." }] },
     { "type": "email_form", "name": "Email Form", "limit": 1 }
   ],
@@ -2664,7 +2664,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
   Dynamic Page Content Embed
 {% endcomment %}
 <section id="section-{{ section.id }}" class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-  <h1 class="text-3xl font-black font-display text-slate-900 dark:text-white mb-6">{{ page.title | default: 'Our Heritage & Vendora Promise' }}</h1>
+  <h1 class="text-3xl font-black font-display text-slate-900 dark:text-white mb-6">{{ page.title | default: 'Our Heritage & SellerHub Promise' }}</h1>
   <div class="prose dark:prose-invert text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
     {{ page.content | default: '<p>Direct trade connects Indian master artisans with connoisseurs globally without middleman deductions.</p>' }}
   </div>
@@ -2717,7 +2717,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
       tag: "section",
       class: "section-custom-liquid",
       settings: [
-        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "default": "<!-- Custom Vendora Liquid Widget -->\n<div class='p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs'>Vendora Liquid Node Active</div>" },
+        { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "default": "<!-- Custom SellerHub Liquid Widget -->\n<div class='p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs'>SellerHub Liquid Node Active</div>" },
         {
           "type": "select",
           "id": "color_scheme",
@@ -2746,7 +2746,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
   "tag": "section",
   "class": "section-custom-liquid",
   "settings": [
-    { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "default": "<!-- Custom Vendora Liquid Widget -->\n<div class='p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs'>Vendora Liquid Node Active</div>" },
+    { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "default": "<!-- Custom SellerHub Liquid Widget -->\n<div class='p-4 rounded-xl bg-emerald-500/10 text-emerald-600 font-mono text-xs'>SellerHub Liquid Node Active</div>" },
     {
       "type": "select",
       "id": "color_scheme",
@@ -2913,7 +2913,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         {% if section.settings.logo != blank %}
           <img src="{{ section.settings.logo }}" alt="{{ shop.name }}" style="height: {{ section.settings.logo_height | default: 40 }}px;" class="object-contain" />
         {% else %}
-          <span class="text-xl font-black font-display tracking-tight">{{ shop.name | default: 'Vendora Crafts' }}</span>
+          <span class="text-xl font-black font-display tracking-tight">{{ shop.name | default: 'SellerHub Crafts' }}</span>
         {% endif %}
       </a>
       <nav class="hidden md:flex items-center gap-5 text-xs font-semibold">
@@ -2957,7 +2957,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         { "type": "checkbox", "id": "show_phone_otp", "label": "Enable Phone OTP Login", "default": true },
         { "type": "checkbox", "id": "show_email_password", "label": "Enable Email & Password Login", "default": true },
         { "type": "select", "id": "card_style", "label": "Card Visual Architecture", "options": [{ "value": "elevated", "label": "Elevated Modern (Drop Shadow)" }, { "value": "bordered", "label": "Bordered Flat" }, { "value": "glassmorphic", "label": "Glassmorphic Frosted" }], "default": "elevated" },
-        { "type": "select", "id": "button_style", "label": "Submit Button Style", "options": [{ "value": "emerald_gradient", "label": "Emerald Gradient Pill" }, { "value": "royal_gold", "label": "Royal Gold Vendora" }, { "value": "monochrome", "label": "Clean Monochrome Black" }], "default": "emerald_gradient" },
+        { "type": "select", "id": "button_style", "label": "Submit Button Style", "options": [{ "value": "emerald_gradient", "label": "Emerald Gradient Pill" }, { "value": "royal_gold", "label": "Royal Gold SellerHub" }, { "value": "monochrome", "label": "Clean Monochrome Black" }], "default": "emerald_gradient" },
         { "type": "checkbox", "id": "show_register_link", "label": "Show Create Account Link", "default": true },
         { "type": "text", "id": "register_link_text", "label": "Create Account Link Text", "default": "Don't have an account? Create one now" }
       ],
@@ -2987,9 +2987,9 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         { "type": "checkbox", "id": "require_phone", "label": "Require Mobile Number", "default": true },
         { "type": "checkbox", "id": "require_name", "label": "Require Full Name", "default": true },
         { "type": "checkbox", "id": "terms_checkbox", "label": "Require Terms of Service Agreement", "default": true },
-        { "type": "text", "id": "terms_text", "label": "Terms of Service Agreement Text", "default": "I agree to the Vendora Bharat OS Terms of Service and Privacy Policy" },
+        { "type": "text", "id": "terms_text", "label": "Terms of Service Agreement Text", "default": "I agree to the SellerHub Bharat OS Terms of Service and Privacy Policy" },
         { "type": "select", "id": "card_style", "label": "Card Visual Architecture", "options": [{ "value": "elevated", "label": "Elevated Modern (Drop Shadow)" }, { "value": "bordered", "label": "Bordered Flat" }, { "value": "glassmorphic", "label": "Glassmorphic Frosted" }], "default": "elevated" },
-        { "type": "select", "id": "button_style", "label": "Submit Button Style", "options": [{ "value": "emerald_gradient", "label": "Emerald Gradient Pill" }, { "value": "royal_gold", "label": "Royal Gold Vendora" }, { "value": "monochrome", "label": "Clean Monochrome Black" }], "default": "emerald_gradient" }
+        { "type": "select", "id": "button_style", "label": "Submit Button Style", "options": [{ "value": "emerald_gradient", "label": "Emerald Gradient Pill" }, { "value": "royal_gold", "label": "Royal Gold SellerHub" }, { "value": "monochrome", "label": "Clean Monochrome Black" }], "default": "emerald_gradient" }
       ],
       presets: [{ "name": "Customer Registration Form" }]
     },
@@ -3018,7 +3018,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
         { "type": "color", "id": "text_color", "label": "Text Color", "default": "#94a3b8" },
         { "type": "range", "id": "padding_top", "min": 20, "max": 100, "default": 48, "unit": "px", "label": "Top Padding" },
         { "type": "range", "id": "padding_bottom", "min": 20, "max": 100, "default": 48, "unit": "px", "label": "Bottom Padding" },
-        { "type": "text", "id": "copyright_text", "label": "Copyright Text", "default": "© 2026 Vendora ArtisanCrafts. All rights reserved across Bharat." },
+        { "type": "text", "id": "copyright_text", "label": "Copyright Text", "default": "© 2026 SellerHub ArtisanCrafts. All rights reserved across Bharat." },
         { "type": "checkbox", "id": "show_gstin", "label": "Show GSTIN & Tax Compliance Seal", "default": true },
         { "type": "text", "id": "gstin_number", "label": "GSTIN Identification Number", "default": "08AABCT1332L1Z9" }
       ],
@@ -3035,7 +3035,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
           "type": "text",
           "name": "About Guild Text",
           "settings": [
-            { "type": "text", "id": "heading", "label": "Heading", "default": "About Vendora Guild" },
+            { "type": "text", "id": "heading", "label": "Heading", "default": "About SellerHub Guild" },
             { "type": "richtext", "id": "content", "label": "Guild Bio", "default": "<p>Hand-crafted GI certified Indian masterworks delivered directly from authentic artisan guilds with 0% intermediary commission.</p>" }
           ]
         },
@@ -3043,7 +3043,7 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
           "type": "email-signup",
           "name": "Newsletter Signup",
           "settings": [
-            { "type": "text", "id": "heading", "label": "Heading", "default": "Join the Vendora Guild" },
+            { "type": "text", "id": "heading", "label": "Heading", "default": "Join the SellerHub Guild" },
             { "type": "text", "id": "subtext", "label": "Subtext", "default": "Receive exclusive festive collections and artisan dispatches." },
             { "type": "text", "id": "button_label", "label": "Button Label", "default": "Subscribe →" }
           ]
@@ -3068,8 +3068,8 @@ export const PRODUCTION_SECTION_DEFINITIONS: Record<string, SectionDefinition> =
 <footer id="section-{{ section.id }}" class="border-t border-slate-200 dark:border-white/10" style="background-color: {{ section.settings.background_color | default: '#0c101d' }}; color: {{ section.settings.text_color | default: '#94a3b8' }}; padding-top: {{ section.settings.padding_top | default: 48 }}px; padding-bottom: {{ section.settings.padding_bottom | default: 48 }}px;">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
     <div class="space-y-3">
-      <h4 class="text-sm font-bold text-slate-900 dark:text-white font-display">{{ shop.name | default: 'Vendora Crafts' }}</h4>
-      <p class="leading-relaxed">Vendora Bharat D2C Commerce with direct UPI 0% fees and authentic GI-certified craftsmanship.</p>
+      <h4 class="text-sm font-bold text-slate-900 dark:text-white font-display">{{ shop.name | default: 'SellerHub Crafts' }}</h4>
+      <p class="leading-relaxed">SellerHub Bharat D2C Commerce with direct UPI 0% fees and authentic GI-certified craftsmanship.</p>
       {% if section.settings.show_gstin %}
         <div class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">GSTIN: {{ section.settings.gstin_number | default: '08AABCT1332L1Z9' }}</div>
       {% endif %}

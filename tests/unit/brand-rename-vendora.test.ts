@@ -15,20 +15,22 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-describe('Vendora brand rename', () => {
-  it('no user-visible Sovereign brand word remains in app source', () => {
+describe('SellerHub unified brand identity', () => {
+  it('no legacy Sovereign or Vendora brand word remains in app source', () => {
     const offenders: string[] = [];
     for (const root of ROOTS) {
       for (const f of walk(path.resolve(process.cwd(), root))) {
         const c = fs.readFileSync(f, 'utf-8');
-        if (/\bSovereign\b/.test(c) || /\bSOVEREIGN\b/.test(c)) offenders.push(path.relative(process.cwd(), f));
+        if (/\bSovereign\b/.test(c) || /\bSOVEREIGN\b/.test(c) || /\bVendora\b/i.test(c)) {
+          offenders.push(path.relative(process.cwd(), f));
+        }
       }
     }
     expect(offenders).toEqual([]);
   });
 
-  it('layout metadata uses the Vendora brand', () => {
+  it('layout metadata uses the SellerHub brand', () => {
     const layout = fs.readFileSync(path.resolve(process.cwd(), 'app/layout.tsx'), 'utf-8');
-    expect(layout).toContain('Vendora AI Store Builder');
+    expect(layout).toContain('SellerHub - AI Store Builder & Merchant Cockpit');
   });
 });

@@ -97,7 +97,7 @@ describe('Store Leaderboard Service & UI', () => {
           deliveryScore: 92,
           complaintsCount: 0,
           complaintScore: 100,
-          membershipPlan: 'Vendora 0% Commission Plan',
+          membershipPlan: 'SellerHub 0% Commission Plan',
           membershipScore: 35,
           monthlySales: new Array(12).fill(0),
           monthlyOrders: new Array(12).fill(0),

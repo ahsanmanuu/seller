@@ -611,11 +611,11 @@ export const newsletterDefinition: ComponentDefinition = {
   label: 'Newsletter Subscription',
   category: 'engagement',
   defaultProps: {
-    title: 'Enter the Vendora Circle',
+    title: 'Enter the SellerHub Circle',
     subtitle: 'Receive exclusive invitations to private guild drops, preview auctions, and artisan studio journals.',
     placeholder: 'Enter your email address...',
     buttonText: 'Request Access',
-    successMessage: 'Welcome to the Vendora Circle.',
+    successMessage: 'Welcome to the SellerHub Circle.',
   },
   defaultStyles: {
     backgroundColor: 'var(--color-surface, #0F172A)',

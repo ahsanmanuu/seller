@@ -496,7 +496,7 @@ export const BuyerAuthModal: React.FC = () => {
               <div className="p-3 bg-emerald-950/30 border border-emerald-800/40 rounded-xl space-y-1">
                 <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-sm">account_balance</span>
-                  <span>Vendora User Registry: Active</span>
+                  <span>SellerHub User Registry: Active</span>
                 </div>
                 <p className="text-[11px] text-slate-300">
                   User ID: <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">{user.id}</code>

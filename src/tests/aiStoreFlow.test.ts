@@ -184,7 +184,7 @@ describe('Flow 21: AI-Assisted Store Building', () => {
     const { proposal } = await AIStoreService.propose(
       storeId,
       'generate_theme',
-      'Royal Vendora Indigo and Warm Brass'
+      'Royal SellerHub Indigo and Warm Brass'
     );
 
     assert.equal(proposal.status, 'proposed');

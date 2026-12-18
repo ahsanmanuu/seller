@@ -93,7 +93,7 @@ describe('Onboarding & Initial Dashboard Frontend Pipelines', () => {
 
   it('Stitch designs for onboarding and dashboard should contain required UX state anchors', () => {
     const onboardingHtml = fs.readFileSync(path.join(process.cwd(), 'stitch-designs/onboarding.html'), 'utf8');
-    expect(onboardingHtml).toContain('Create Your Vendora Store');
+    expect(onboardingHtml).toContain('Create Your SellerHub Store');
     expect(onboardingHtml).toContain('id="stepProgressBar"');
     expect(onboardingHtml).toContain('id="themeCardsGrid"');
     expect(onboardingHtml).toContain('id="pennyDropBtn"');
@@ -135,7 +135,7 @@ describe('Onboarding & Initial Dashboard Frontend Pipelines', () => {
       expect(onboardingHtml).toContain(tid);
     }
 
-    expect(loginHtml).toContain('Vendora Merchant Portal');
+    expect(loginHtml).toContain('SellerHub Merchant Portal');
     expect(loginHtml).toContain('dark:bg-[#090d16]');
     expect(signupHtml).toContain('Zero-Duplication Account Setup');
     expect(signupHtml).toContain('sellerhub_auth_user');

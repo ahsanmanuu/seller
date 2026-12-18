@@ -1464,7 +1464,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
 <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1 shrink-0">
 <span class="material-symbols-outlined text-xs notranslate" translate="no">leaderboard</span>
-<span>Vendora Merchant Oversight</span>
+<span>SellerHub Merchant Oversight</span>
 </span>
 <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Store Ranking &amp; Merchant Oversight</h2>
 <span id="ranking-total-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">● … Stores Registered</span>
@@ -1608,7 +1608,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <div class="flex items-center gap-2.5 flex-wrap min-w-0">
         <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1.5 shrink-0">
           <span class="material-symbols-outlined text-xs notranslate" translate="no">account_balance_wallet</span>
-          <span>Vendora Money Ledger</span>
+          <span>SellerHub Money Ledger</span>
         </span>
         <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Transactions &amp; Wallet</h2>
         <span id="tw-updated" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-surface-container-low text-on-surface-variant border border-outline-variant whitespace-nowrap">Loading…</span>
@@ -2128,7 +2128,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       (addr.lines || addr.city ? '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[11px]"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Delivery Address</div><div class="text-on-surface">' + esc([addr.recipientName,].concat(addr.lines || [], [addr.city, addr.state, addr.postalCode, addr.country]).filter(Boolean).join(', ')) + '</div></div>' : '') +
       '<table class="w-full text-[11px]"><thead><tr class="border-b border-outline-variant text-outline uppercase text-[9px]"><th class="py-2 text-left">Item</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Price</th><th class="py-2 text-right">Amount</th></tr></thead><tbody>' + (items.map(function (it) { return '<tr class="border-b border-outline-variant/50"><td class="py-2">' + esc(it.title) + '</td><td class="py-2 text-center">' + esc(it.quantity) + '</td><td class="py-2 text-right font-mono">' + inr(it.price) + '</td><td class="py-2 text-right font-mono">' + inr(it.amount) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="py-3 text-center theme-muted">No line items</td></tr>') + '</tbody></table>' +
       '<div class="flex justify-end"><div class="text-right space-y-1"><div class="theme-muted">Subtotal <span class="font-mono text-on-surface ml-2">' + inr(inv.subtotal) + '</span></div>' + (inv.discount ? '<div class="theme-muted">Discount <span class="font-mono text-emerald-400 ml-2">-' + inr(inv.discount) + '</span></div>' : '') + '<div class="font-bold text-on-surface text-sm">Total <span class="font-mono ml-2">' + inr(inv.total) + '</span></div><div class="text-[10px] theme-muted">' + esc(inv.paymentMethod || '') + ' · ' + esc(inv.paymentStatus || '') + '</div></div></div>' +
-      '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[10px] theme-muted leading-relaxed"><strong class="text-on-surface">Guideline & Warranty:</strong> This invoice is generated from the SellerHub/Vendora ledger. Goods carry the manufacturer warranty stated on the product page; returns follow the store policy. GSTIN, if registered, is shown on the seller’s dispatched invoice. For support contact the store via SellerHub.</div>' +
+      '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[10px] theme-muted leading-relaxed"><strong class="text-on-surface">Guideline & Warranty:</strong> This invoice is generated from the SellerHub ledger. Goods carry the manufacturer warranty stated on the product page; returns follow the store policy. GSTIN, if registered, is shown on the seller’s dispatched invoice. For support contact the store via SellerHub.</div>' +
       '<div><label class="block text-[10px] font-bold theme-muted uppercase mb-1">Message to seller (saved with dispatch)</label><textarea id="tw-invoice-note" rows="2" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs" placeholder="Optional note…"></textarea></div>' +
       '</div>';
   }
@@ -4067,7 +4067,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 </main>
 
   <!-- ========================================================================= -->
-  <!-- MASTER VENDORA PLATFORM FOOTER                                          -->
+  <!-- MASTER SELLERHUB PLATFORM FOOTER                                          -->
   <!-- ========================================================================= -->
   <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-16 pb-12 transition-colors">
     <div class="max-w-[1720px] mx-auto px-4 sm:px-8">
@@ -4147,7 +4147,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   </footer>
 </div>
 
-<!-- Universal Vendora Platform HUD -->
+<!-- Universal SellerHub Platform HUD -->
 
 
 <!-- Interactive SuperAdmin Console Controls & Live Overview Hydration -->
@@ -5283,7 +5283,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     document.getElementById('admin-modal-cat-badge').textContent = store.categoryDisplayName || store.category || 'D2C Merchant';
     document.getElementById('admin-modal-cat-icon').textContent = getCategoryEmoji(store.category || store.categorySlug);
     document.getElementById('admin-modal-since-badge').textContent = `Since ${store.storeSince || 'Oct 2021'}`;
-    document.getElementById('admin-modal-slug-line').textContent = `Slug: /store/${store.slug} • Domain: direct.${store.slug}.in • Theme: ${store.themeName || 'Vendora D2C'}`;
+    document.getElementById('admin-modal-slug-line').textContent = `Slug: /store/${store.slug} • Domain: direct.${store.slug}.in • Theme: ${store.themeName || 'SellerHub D2C'}`;
 
     const kycBadge = document.getElementById('admin-modal-kyc-badge');
     if (kyc.status === 'VERIFIED' || store.status === 'VERIFIED') {
@@ -5480,8 +5480,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     const shareUrl = window.location.origin + '/store-ranking';
     if (navigator.share) {
       navigator.share({
-        title: 'SellerHub Vendora Store Leaderboard',
-        text: 'Pan-India Vendora Merchant Directory & Real-time SLAs.',
+        title: 'SellerHub Store Leaderboard',
+        text: 'Pan-India SellerHub Merchant Directory & Real-time SLAs.',
         url: shareUrl
       }).catch(() => {});
     } else if (navigator.clipboard) {

@@ -348,7 +348,7 @@ export const LiveCheckoutSummary: React.FC<{
     >
       <div className="mb-6 pb-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">ENCRYPTED VENDORA CHECKOUT</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">ENCRYPTED SELLERHUB CHECKOUT</span>
           <h1 className="font-heading text-xl sm:text-3xl font-bold text-white">{title}</h1>
         </div>
         {!isAuthenticated && (

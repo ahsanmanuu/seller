@@ -188,7 +188,7 @@ export function createApp() {
     sendDesign(res, "registered_stores.html", !embedAdmin, embedAdmin);
   });
 
-  // 1e. Vendora Store Ranking & Performance Leaderboard Page
+  // 1e. SellerHub Store Ranking & Performance Leaderboard Page
   app.get(["/store-ranking", "/stores/ranking", "/ranking", "/leaderboard"], (req, res) => {
     sendDesign(res, "store_ranking.html", true);
   });
@@ -280,7 +280,7 @@ export function createApp() {
     res.sendFile(path.join(DESIGNS_DIR, "multi_agent_studio.html"));
   });
 
-  // 8. Vendora User / Buyer Dashboard & Live Order Tracking
+  // 8. SellerHub User / Buyer Dashboard & Live Order Tracking
   app.get(["/user/dashboard", "/customer/dashboard", "/user", "/customer", "/my-orders", "/orders/track"], (req, res) => {
     sendDesign(res, "user_dashboard.html", true);
   });

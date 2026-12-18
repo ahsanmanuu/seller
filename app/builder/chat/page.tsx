@@ -103,7 +103,7 @@ export default function AIChatPage() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
             <h1 className="text-base font-semibold text-slate-100">
-              Vendora AI Storefront Architect
+              SellerHub AI Storefront Architect
             </h1>
           </div>
         </div>
@@ -432,7 +432,7 @@ export default function AIChatPage() {
                       </>
                     ) : (
                       <>
-                        <span>🚀</span> Generate Vendora Blueprint
+                        <span>🚀</span> Generate SellerHub Blueprint
                       </>
                     )}
                   </button>

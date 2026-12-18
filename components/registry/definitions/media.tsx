@@ -36,7 +36,7 @@ export const heroDefinition: ComponentDefinition = {
   defaultProps: {
     title: 'Generational Craftsmanship for Living Royalty',
     subtitle: 'Explore authentic GI-tagged brassware, Banarasi silks, and tribal decor direct from generational masters.',
-    ctaText: 'Shop Vendora Collection',
+    ctaText: 'Shop SellerHub Collection',
     ctaLink: '/shop',
     badgeText: 'Festive Edition',
     imageUrl: 'https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200',

@@ -72,7 +72,7 @@
         "title": "Home | Antigravity Royal Crafts",
         "seo": {
           "title": "Antigravity Royal Crafts - Home",
-          "description": "Vendora marketplace for royal heritage Indian brassware and handloom artistry.",
+          "description": "SellerHub marketplace for royal heritage Indian brassware and handloom artistry.",
           "keywords": [
             "brassware",
             "diya",
@@ -171,14 +171,14 @@
             "props": {
               "title": "Antigravity Test Hero",
               "subtitle": "Curated by Antigravity Royal Crafts for Discerning Connoisseurs.",
-              "ctaText": "Shop Vendora Collection",
+              "ctaText": "Shop SellerHub Collection",
               "ctaLink": "/shop",
               "badgeText": "Curated Drop",
               "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
               "headline": "Antigravity Test Hero",
               "subheadline": "Curated by Antigravity Royal Crafts for Discerning Connoisseurs.",
               "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=1200",
-              "primaryCtaText": "Shop Vendora Collection",
+              "primaryCtaText": "Shop SellerHub Collection",
               "primaryCtaUrl": "/shop"
             },
             "styles": {
@@ -290,10 +290,10 @@
             "name": "Atelier Footer",
             "props": {
               "brandName": "Antigravity Royal Crafts",
-              "tagline": "Vendora marketplace for royal heritage Indian brassware and handloom artistry.",
+              "tagline": "SellerHub marketplace for royal heritage Indian brassware and handloom artistry.",
               "contactEmail": "concierge@artisancrafts.in",
               "contactPhone": "+91 98765 43210",
-              "copyrightText": "© 2026 Antigravity Royal Crafts. Vendora Commerce. All rights reserved."
+              "copyrightText": "© 2026 Antigravity Royal Crafts. SellerHub Commerce. All rights reserved."
             },
             "styles": {
               "padding": "48px 24px",
@@ -809,10 +809,10 @@
             "type": "checkout-summary",
             "name": "Checkout Summary & Order Flow",
             "props": {
-              "title": "Complete Vendora Order",
+              "title": "Complete SellerHub Order",
               "taxLabel": "GST Included (18%)",
               "shippingGuarantee": "Insured Courier Delivery Guarantee",
-              "headline": "Complete Vendora Order"
+              "headline": "Complete SellerHub Order"
             },
             "styles": {
               "padding": "32px 24px"
@@ -834,9 +834,9 @@
             "name": "Security & Guarantee Block",
             "props": {
               "policyType": "privacy",
-              "title": "Vendora Guarantee",
+              "title": "SellerHub Guarantee",
               "content": "100% genuine handcrafted guarantee with 256-bit encrypted settlement and pre-shipment guild verification.",
-              "headline": "Vendora Guarantee"
+              "headline": "SellerHub Guarantee"
             },
             "styles": {
               "padding": "32px 24px"
@@ -956,12 +956,12 @@
             "type": "image-with-text",
             "name": "Guild Heritage Narrative",
             "props": {
-              "title": "Lost-Wax Sand Casting & Vendora Handloom",
+              "title": "Lost-Wax Sand Casting & SellerHub Handloom",
               "description": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
               "ctaText": "View Collections",
               "ctaLink": "/shop",
               "imageUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
-              "headline": "Lost-Wax Sand Casting & Vendora Handloom",
+              "headline": "Lost-Wax Sand Casting & SellerHub Handloom",
               "subheadline": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
               "subtitle": "Every brassware diya, urli, and bronze icon is shaped by master sculptors whose families have practiced metallurgical art for centuries.",
               "backgroundUrl": "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?q=80&w=800",
@@ -1196,12 +1196,12 @@
             "type": "user-account",
             "name": "Customer Account Portal",
             "props": {
-              "title": "My Vendora Account",
+              "title": "My SellerHub Account",
               "allowAvatarUpload": true,
               "showWallet": true,
               "showAddresses": true,
               "showOrders": true,
-              "headline": "My Vendora Account"
+              "headline": "My SellerHub Account"
             },
             "styles": {
               "padding": "32px 16px"
@@ -1390,8 +1390,8 @@
             "type": "user-account",
             "name": "Registration Experience",
             "props": {
-              "title": "Create Your Vendora Account",
-              "headline": "Create Your Vendora Account"
+              "title": "Create Your SellerHub Account",
+              "headline": "Create Your SellerHub Account"
             },
             "styles": {
               "padding": "48px 16px"

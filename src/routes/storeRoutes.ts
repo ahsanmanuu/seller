@@ -291,7 +291,7 @@ storeRouter.get("/calculator/benchmarks", (req, res) => {
       verifiedSource: "Flipkart Seller Fee Rate Card (Verified 2026)",
     },
     {
-      platform: "SellerHub Vendora D2C",
+      platform: "SellerHub D2C",
       monthlyBaseUsd: 0,
       takeRatePercent: 0.0,
       gatewayFeePercent: 0.0,
@@ -301,7 +301,7 @@ storeRouter.get("/calculator/benchmarks", (req, res) => {
       rtoLossPercent: 0.3,
       gstinAutoFiling: true,
       edgeLatencyMs: 280,
-      dataSovereignty: "100% Vendora (Merchant Owns All)",
+      dataSovereignty: "100% SellerHub (Merchant Owns All)",
       verifiedSource: "SellerHub Zero-Take-Rate Architecture Guarantee",
     },
   ];
@@ -419,7 +419,7 @@ storeRouter.post(["/:id/feedback/rate", "/stores/:id/feedback/rate"], requireBuy
   });
 });
 
-// GET /api/stores/rankings - Vendora Leaderboard with full telemetry
+// GET /api/stores/rankings - SellerHub Leaderboard with full telemetry
 storeRouter.get(["/rankings", "/stores/rankings"], responseCache({ tag: "storefront", keyPrefix: "rankings" }), (req, res) => {
   const { category, sort } = req.query;
 
@@ -654,7 +654,7 @@ storeRouter.get(["/promos", "/stores/promos"], (req, res) => {
 });
 
 // =========================================================================
-// BUYER AUTHENTICATION & VENDORA IDENTITY ENGINE
+// BUYER AUTHENTICATION & SELLERHUB IDENTITY ENGINE
 // (Registration, Login, Address Book Synchronization)
 // =========================================================================
 
@@ -972,7 +972,7 @@ storeRouter.post(["/buyer/address", "/customer/address/add", "/customer/address"
 });
 
 // POST /api/stores/checkout/purchase or /api/checkout/purchase
-// Vendora Checkout Engine: Authenticated Customer Checkout
+// SellerHub Checkout Engine: Authenticated Customer Checkout
 storeRouter.post(["/checkout/purchase", "/stores/checkout/purchase"], async (req, res) => {
   try {
     const {
@@ -1118,7 +1118,7 @@ storeRouter.post(["/checkout/purchase", "/stores/checkout/purchase"], async (req
             title: "Order Placed & Verified",
             location: "SellerHub Bharat Edge Engine",
             timestamp: new Date().toISOString(),
-            note: "0% Take-rate Vendora settlement verified. Merchant received direct funds."
+            note: "0% Take-rate SellerHub settlement verified. Merchant received direct funds."
           },
           {
             status: "PROCESSING",
@@ -1278,7 +1278,7 @@ storeRouter.post(["/checkout/purchase", "/stores/checkout/purchase"], async (req
         email: normalizedEmail,
         phone: newOrder.customer.phone,
         name: newOrder.customer.name,
-        passwordHash: crypto.createHash("sha256").update("Vendora@" + newOrder.customer.phone.slice(-4)).digest("hex"),
+        passwordHash: crypto.createHash("sha256").update("SellerHub@" + newOrder.customer.phone.slice(-4)).digest("hex"),
         defaultAddressId: targetAddr?.id,
         isVerified: true,
         createdAt: new Date().toISOString(),
@@ -1722,7 +1722,7 @@ storeRouter.get("/calculator/benchmarks", (req, res) => {
       appStackMonthlyUsd: 110,
       themeOneTimeUsd: 79,
       hostingDevMonthlyUsd: 250,
-      dataOwnership: "100% Vendora (Self-hosted database)",
+      dataOwnership: "100% SellerHub (Self-hosted database)",
       verifiedDetails: [
         "$110/mo ($1,320/yr) in commercial plugin renewals (Subscriptions, Bookings, Shipping, Security)",
         "$45-$150/mo managed cloud hosting to prevent checkout slowdowns during traffic spikes",
@@ -1790,7 +1790,7 @@ storeRouter.post("/calculator/calculate", (req, res) => {
   });
 });
 
-// GET /api/stores/rankings - Vendora Leaderboard with full telemetry
+// GET /api/stores/rankings - SellerHub Leaderboard with full telemetry
 storeRouter.get(["/rankings", "/stores/rankings"], responseCache({ tag: "storefront", keyPrefix: "rankings" }), (req, res) => {
   const { category, sort } = req.query;
 
@@ -2307,7 +2307,7 @@ storeRouter.post(["/:id/customer/wallet/topup", "/stores/:id/customer/wallet/top
     storeId: store.id,
     type: "TOPUP",
     amount: addAmount,
-    description: `Instant UPI Vendora Wallet Top-Up (₹${addAmount})`,
+    description: `Instant UPI SellerHub Wallet Top-Up (₹${addAmount})`,
     utrRef: utrRef || "UPI-" + Math.floor(10000000 + Math.random() * 90000000),
     createdAt: new Date().toISOString()
   };
@@ -2320,7 +2320,7 @@ storeRouter.post(["/:id/customer/wallet/topup", "/stores/:id/customer/wallet/top
 
   res.json({
     success: true,
-    message: `₹${addAmount} added to Vendora Wallet successfully!`,
+    message: `₹${addAmount} added to SellerHub Wallet successfully!`,
     balance: wallet.balance,
     transaction: tx
   });

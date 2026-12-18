@@ -18,7 +18,7 @@
   let isSaving = false;
 
   const CATEGORIES = [
-    { id: 'theme', name: 'Build Store', icon: 'storefront', desc: 'Vendora AI website builder & visual studio', badge: 'Builder ↗' },
+    { id: 'theme', name: 'Build Store', icon: 'storefront', desc: 'SellerHub AI website builder & visual studio', badge: 'Builder ↗' },
     { id: 'logistics', name: 'Logistics Setting', icon: 'local_shipping', desc: 'Couriers, SLA, pincodes & RTO', badge: '4 Couriers' },
     { id: 'domain', name: 'Domain Setting', icon: 'language', desc: 'Subdomain, custom DNS & SSL', badge: 'TLS 1.3' },
     { id: 'notification', name: 'Notification Setting', icon: 'notifications_active', desc: 'WhatsApp Cloud, DLT SMS & Email', badge: '94% Open' },
@@ -1141,7 +1141,7 @@
     { id: 'apex-kinetic', legacyId: 'apex-kinetic', name: 'Apex Kinetic', tag: 'Streetwear & Shoes', category: 'STREETWEAR_HYPE', primary: '#e11d48', secondary: '#be123c', accent: '#f43f5e', grad: 'from-rose-900 via-red-900 to-slate-950', border: 'border-rose-500', desc: 'High-contrast drops, sneaker releases, and brutalist typography.' },
     { id: 'lumina-spatial', legacyId: 'lumina-spatial', name: 'Lumina Spatial', tag: 'Tech & Electronics', category: 'TECH_CYBER', primary: '#06b6d4', secondary: '#3b82f6', accent: '#818cf8', grad: 'from-cyan-900 via-blue-900 to-indigo-950', border: 'border-cyan-500', desc: 'Precision audio, dark vitrine stage, futuristic spatial UI.' },
     { id: 'botanica-organics', legacyId: 'botanica-organics', name: 'Botanica Organics', tag: 'Vedic Wellness', category: 'WELLNESS_AYURVEDA', primary: '#16a34a', secondary: '#15803d', accent: '#84cc16', grad: 'from-green-900 via-emerald-900 to-slate-950', border: 'border-green-500', desc: 'Herbal extracts, cold-pressed oils, earth tones, and clean beauty.' },
-    { id: 'kashi-silks', legacyId: 'kashi-silks', name: 'Kashi Handloom', tag: 'Banarasi Silkmark', category: 'HERITAGE_LUXE', primary: '#9333ea', secondary: '#7e22ce', accent: '#fbbf24', grad: 'from-purple-900 via-violet-900 to-amber-950', border: 'border-purple-500', desc: 'Vendora Banarasi weaves, gold zari borders, luxury draping.' },
+    { id: 'kashi-silks', legacyId: 'kashi-silks', name: 'Kashi Handloom', tag: 'Banarasi Silkmark', category: 'HERITAGE_LUXE', primary: '#9333ea', secondary: '#7e22ce', accent: '#fbbf24', grad: 'from-purple-900 via-violet-900 to-amber-950', border: 'border-purple-500', desc: 'SellerHub Banarasi weaves, gold zari borders, luxury draping.' },
     { id: 'chola-spices', legacyId: 'chola-spices', name: 'Chola Spice Terroir', tag: 'Artisanal Spices', category: 'FOOD_GOURMET', primary: '#d97706', secondary: '#b45309', accent: '#f59e0b', grad: 'from-amber-900 via-yellow-900 to-slate-950', border: 'border-amber-600', desc: 'Single-origin Malabar peppers, GI saffron, terracotta warm tones.' },
     { id: 'diwali-festive', legacyId: 'diwali-festive', name: 'Diwali Festive', tag: 'Gold & Diya', category: 'HERITAGE_LUXE', primary: '#f59e0b', secondary: '#ea580c', accent: '#fbbf24', grad: 'from-amber-900 via-orange-800 to-amber-950', border: 'border-amber-500', desc: 'Deepawali puja brass, shimmering gold, festive velocity banners.' },
     { id: 'cyberpunk-neon', legacyId: 'cyberpunk-neon', name: 'Cyberpunk Neon', tag: 'Gaming & Gadgets', category: 'TECH_CYBER', primary: '#ec4899', secondary: '#8b5cf6', accent: '#06b6d4', grad: 'from-fuchsia-900 via-purple-900 to-black', border: 'border-fuchsia-500', desc: 'Neon glow lines, mechanical keycaps, OLED black backdrop.' },
@@ -1731,7 +1731,7 @@
       c = c === 4 ? 5 : 4;
       countEl.textContent = c;
     }
-    if (window.sellerShowToast) window.sellerShowToast(`Item added to your Vendora Wishlist ❤️`, 'favorite');
+    if (window.sellerShowToast) window.sellerShowToast(`Item added to your SellerHub Wishlist ❤️`, 'favorite');
   };
 
   window.submitPreviewContactForm = function (e) {
@@ -2443,7 +2443,7 @@
     });
   };
 
-  // --- 1. THEME SETTING PANEL (VENDORA STORE BUILDER LAUNCHER) ---
+  // --- 1. THEME SETTING PANEL (SELLERHUB STORE BUILDER LAUNCHER) ---
   function renderThemePanel(t) {
     const activeThemeId = t.themeId || t.activeThemeId || 'royal-jaipur-luxe';
     return `

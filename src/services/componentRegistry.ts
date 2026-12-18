@@ -77,7 +77,7 @@ export const INITIAL_COMPONENT_REGISTRY: Record<string, ComponentDefinition> = {
       eyebrow: "✨ Diwali Heritage Edition 2024 • GI Authenticated",
       heading: "Timeless Indian Craftsmanship, Engineered for the Modern World.",
       body: "Direct from master karigars in Jaipur, Moradabad, and Srinagar. Certified GI provenance, zero middleman markups.",
-      buttonLabel: "Explore Vendora Collection →",
+      buttonLabel: "Explore SellerHub Collection →",
       secondaryButtonLabel: "Direct UPI 0% Fee ⚡",
       image: "/static/hero-studio-art.svg"
     },
@@ -127,7 +127,7 @@ export const INITIAL_COMPONENT_REGISTRY: Record<string, ComponentDefinition> = {
     description: "Live product cards bound to store catalog with dynamic ratings and instant cart actions.",
     isProtectedCommerce: true,
     defaultProps: {
-      heading: "Featured Vendora Products",
+      heading: "Featured SellerHub Products",
       subtitle: "GI-certified products with dynamic price tags, discounts & instant cart actions.",
       cardStyle: "festive_gold",
       limit: 8,
@@ -259,9 +259,9 @@ export const INITIAL_COMPONENT_REGISTRY: Record<string, ComponentDefinition> = {
     icon: "call_to_action",
     description: "4-column trust footer with official brand social media SVGs and GSTIN compliance.",
     defaultProps: {
-      brand_story: "Vendora Indian metalwork & handlooms delivered direct from regional artisan guilds. 0% platform commission guaranteed.",
+      brand_story: "SellerHub Indian metalwork & handlooms delivered direct from regional artisan guilds. 0% platform commission guaranteed.",
       gstin: "GSTIN: 08AAACP1234F1Z8",
-      copyright: "© 2026 ArtisanCrafts by Priya · Built on SellerHub Vendora Bharat OS",
+      copyright: "© 2026 ArtisanCrafts by Priya · Built on SellerHub Bharat OS",
       social_whatsapp: "+91 98223 99887",
       social_instagram: "https://instagram.com/artisancrafts",
       social_facebook: "https://facebook.com/artisancrafts"
