@@ -5084,8 +5084,12 @@
               <input id="pg-ed-vpa" type="text" placeholder="store@okaxis" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
             </div>
             <div>
-              <label class="block font-bold mb-1">Key ID / App ID</label>
-              <input id="pg-ed-key" type="password" placeholder="rzp_live_... or App ID" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              <label class="block font-bold mb-1">App ID / Client ID</label>
+              <input id="pg-ed-appid" type="text" placeholder="Cashfree App ID / PhonePe MID / Client ID" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">API Key / Key ID</label>
+              <input id="pg-ed-key" type="password" placeholder="rzp_live_... or API Key" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
             </div>
             <div>
               <label class="block font-bold mb-1">Secret Key / Salt</label>
@@ -5226,6 +5230,8 @@
     document.getElementById('pg-ed-protocol').value = gw.protocol;
     document.getElementById('pg-ed-mode').value = gw.mode;
     document.getElementById('pg-ed-vpa').value = gw.upiVpa || '';
+    const appIdEl = document.getElementById('pg-ed-appid');
+    if (appIdEl) appIdEl.value = gw.appIdMasked || '';
     document.getElementById('pg-ed-key').value = gw.merchantKeyMasked || '';
     document.getElementById('pg-ed-secret').value = gw.merchantSecretMasked || '';
     document.getElementById('pg-ed-mcp').value = gw.mcpEndpoint || '';
@@ -5236,6 +5242,7 @@
 
   window.saveSelectedPaymentGateway = async function () {
     const statusBox = document.getElementById('pg-ed-status');
+    const appIdEl = document.getElementById('pg-ed-appid');
     const res = await fetch('/api/seller/payments/gateways', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -5247,6 +5254,7 @@
         protocol: document.getElementById('pg-ed-protocol').value,
         mode: document.getElementById('pg-ed-mode').value,
         upiVpa: document.getElementById('pg-ed-vpa').value,
+        appId: appIdEl ? appIdEl.value : undefined,
         merchantKey: document.getElementById('pg-ed-key').value,
         merchantSecret: document.getElementById('pg-ed-secret').value,
         mcpEndpoint: document.getElementById('pg-ed-mcp').value,
@@ -5276,13 +5284,17 @@
       }),
     });
     const data = await res.json();
-    if (data && data.success) {
+    if (data && data.gateway) {
       PAYMENT_HUB_DATA = data;
       renderPaymentGatewaysGrid();
+      const tr = data.testResult;
+      const ok = tr ? tr.ok !== false : Boolean(data.success);
+      const msg = (tr && tr.message) || `${data.gateway?.name} (${data.gateway?.connectionStatus})`;
       if (statusBox) {
-        statusBox.textContent = `✓ Gateway OK: ${data.gateway?.name} (${data.gateway?.connectionStatus})`;
+        statusBox.textContent = `${ok ? '✓' : '⚠'} ${msg}${tr && tr.latencyMs != null ? ` · ${tr.latencyMs}ms` : ''}`;
         statusBox.classList.remove('hidden');
       }
+      if (window.sellerShowToast) window.sellerShowToast(`${ok ? '✓' : '⚠'} ${msg}`, ok ? 'check_circle' : 'warning');
     }
   };
 
@@ -8475,11 +8487,11 @@
           </div>
           <div class="flex justify-between text-[10px] text-slate-600">
             <div><strong>Bill From:</strong> ${regAddr}</div>
-            <div><strong>Bill To:</strong> Aarav Sharma, Mumbai</div>
+            <div><strong>Bill To:</strong> Customer Name (Preview)</div>
           </div>
           <table class="w-full text-left border-collapse text-[10px]">
             <thead><tr class="border-b border-slate-300"><th>Item</th>${showHsn ? `<th>HSN</th>` : ''}<th class="text-right">Taxable</th>${showTax ? `<th class="text-right">CGST+SGST</th>` : ''}<th class="text-right">Total</th></tr></thead>
-            <tbody><tr><td class="py-1.5">Handcrafted Brass Set</td>${showHsn ? `<td>${hsn}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
+            <tbody><tr><td class="py-1.5">Sample Store Item (Preview)</td>${showHsn ? `<td>${hsn}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
           </table>
           <div class="flex items-end justify-between pt-2 border-t border-slate-200">
             <div class="text-[10px] text-slate-500">${footerNotes}${showQr ? ' • [UPI QR Ready]' : ''}</div>
@@ -8496,7 +8508,7 @@
             <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${labelSize}</span>
           </div>
           <div class="flex justify-between gap-2">
-            <div><div class="text-[9px] uppercase text-slate-500">Ship To:</div><div class="font-bold">Aarav Sharma</div><div>Andheri West, Mumbai - 400053</div></div>
+            <div><div class="text-[9px] uppercase text-slate-500">Ship To:</div><div class="font-bold">Customer Name (Preview)</div><div>City, State - 000000</div></div>
             ${showCod ? `<div class="px-2 py-1 border border-slate-900 font-mono font-bold text-center">PREPAID<br/>₹1,180</div>` : ''}
           </div>
           ${showBarcode ? `<div class="p-1.5 bg-slate-100 border border-dashed border-slate-400 text-center font-mono font-bold tracking-widest">||||| AWB992841002 |||||</div>` : ''}

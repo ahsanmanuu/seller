@@ -44,12 +44,15 @@ export async function GET(
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const fileBuffer = fs.readFileSync(filePath);
+  const isMutableTextAsset = ['.html', '.js', '.mjs', '.css', '.json'].includes(ext);
 
   return new NextResponse(fileBuffer, {
     status: 200,
     headers: {
       'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': isMutableTextAsset
+        ? 'public, max-age=0, must-revalidate'
+        : 'public, max-age=31536000, immutable',
     },
   });
 }
