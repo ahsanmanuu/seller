@@ -2,11 +2,21 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 const ADMIN_SESSION_COOKIE = 'sellerhub_admin_session';
+const CSRF_COOKIE_NAME = 'csrf_token';
+const CSRF_HEADER_NAME = 'x-csrf-token';
 const PUBLIC_ADMIN_PATHS = new Set([
   '/admin/login',
   '/admin/forgot-passkey',
   '/admin/reset-passkey',
 ]);
+
+// Webhook paths exempt from CSRF validation
+const CSRF_EXEMPT_PATHS = new Set([
+  '/api/webhooks/payments/cashfree',
+  '/api/webhooks/',
+]);
+
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function base64UrlToUint8Array(b64url: string): Uint8Array {
   const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
@@ -21,6 +31,26 @@ function uint8ArrayToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function generateCsrfToken(): string {
+  return crypto.randomUUID();
+}
+
+function isCsrfExempt(pathname: string): boolean {
+  const exemptPaths = Array.from(CSRF_EXEMPT_PATHS);
+  for (const exemptPath of exemptPaths) {
+    if (pathname.startsWith(exemptPath)) return true;
+  }
+  return false;
+}
+
+function createCsrfErrorResponse(): NextResponse {
+  const response = NextResponse.json(
+    { success: false, error: { code: 'CSRF_INVALID', message: 'Invalid CSRF token' } },
+    { status: 403 }
+  );
+  return response;
 }
 
 async function verifyAdminEdgeToken(token?: string): Promise<boolean> {
@@ -63,16 +93,46 @@ async function verifyAdminEdgeToken(token?: string): Promise<boolean> {
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const method = request.method;
 
-  // Skip middleware for static assets, images, and public files
+  // Skip middleware for static assets, images, and public files (but NOT /api/ anymore)
   if (
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/static/') ||
     pathname.startsWith('/public/') ||
     pathname === '/favicon.ico' ||
-    pathname.startsWith('/api/') ||
     pathname.match(/\.(ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$/)
   ) {
+    return NextResponse.next();
+  }
+
+  // CSRF protection for API routes
+  if (pathname.startsWith('/api/')) {
+    // Handle CSRF token generation endpoint
+    if (pathname === '/api/csrf-token' && method === 'GET') {
+      const csrfToken = generateCsrfToken();
+      const response = NextResponse.json({ csrfToken });
+      response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 60 * 60 * 24, // 24 hours
+      });
+      return response;
+    }
+
+    // Validate CSRF for mutating methods on /api/* routes (except exempt paths)
+    if (MUTATING_METHODS.has(method) && !isCsrfExempt(pathname)) {
+      const cookieToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+      const headerToken = request.headers.get(CSRF_HEADER_NAME);
+
+      if (!cookieToken || !headerToken || cookieToken !== headerToken) {
+        return createCsrfErrorResponse();
+      }
+    }
+
+    // For non-mutating methods or exempt paths, continue to next middleware/handler
     return NextResponse.next();
   }
 
@@ -117,13 +177,13 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - static (local static files)
      * - favicon.ico (favicon file)
      * - Public file extensions
+     * Note: /api/ routes are now handled by middleware for CSRF protection
      */
-    '/((?!api|_next/static|_next/image|static|favicon.ico|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$).*)',
+    '/((?!_next/static|_next/image|static|favicon.ico|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$).*)',
   ],
 };

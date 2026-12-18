@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, normalizeTenantStoreId, ARTISAN_LEGACY_ALIASES } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
 import { isPlaceholderArtisanBrand } from '@/lib/branding/store-branding';
+import { success, error, withApiHandler } from '@/lib/api/response';
 
 async function canonicalizeLoadedEnvelope(envelope: any, requestedStoreId?: string) {
   if (!envelope) return envelope;
@@ -33,66 +34,31 @@ async function canonicalizeLoadedEnvelope(envelope: any, requestedStoreId?: stri
   return envelope;
 }
 
-export async function GET(request: NextRequest) {
+async function handleLoad(request: NextRequest, _requestId: string, isPost = false) {
   try {
+    const body = isPost ? await request.json() : {};
     const { searchParams } = new URL(request.url);
-    const explicitStoreId = extractStoreIdFromRequest(request);
+    const rawStoreId = body.storeId;
+    const explicitStoreId = extractStoreIdFromRequest(request, { storeId: rawStoreId });
     const cookieStoreId = !explicitStoreId ? resolveAuthenticatedSellerStoreId(request) : undefined;
-    const storeId = explicitStoreId || cookieStoreId || 'artisancrafts';
-    const versionParam = searchParams.get('version');
+    const storeId = normalizeTenantStoreId(explicitStoreId || cookieStoreId);
+    const versionParam = isPost ? body.version : searchParams.get('version');
     const version = versionParam ? parseInt(versionParam, 10) : undefined;
 
     const result = await blueprintStorage.load({ storeId, version });
 
     if (!result.success || !result.data) {
-      return NextResponse.json(
-        { success: false, error: result.error || 'Blueprint not found' },
-        { status: 404 }
-      );
+      return error('NOT_FOUND', result.error || 'Blueprint not found', 404);
     }
 
     const canonicalData = await canonicalizeLoadedEnvelope(result.data, storeId);
 
-    return NextResponse.json({
-      success: true,
-      data: canonicalData,
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Failed to load store blueprint.' },
-      { status: 500 }
-    );
+    return success(canonicalData, { requestId: _requestId });
+  } catch (err) {
+    return error('INTERNAL_ERROR', 'Failed to load store blueprint.', 500);
   }
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { storeId: rawStoreId, version } = body;
-    const explicitStoreId = extractStoreIdFromRequest(request, { storeId: rawStoreId });
-    const cookieStoreId = !explicitStoreId ? resolveAuthenticatedSellerStoreId(request) : undefined;
-    const storeId = explicitStoreId || cookieStoreId || 'artisancrafts';
-
-    const result = await blueprintStorage.load({ storeId, version });
-
-    if (!result.success || !result.data) {
-      return NextResponse.json(
-        { success: false, error: result.error || 'Blueprint not found' },
-        { status: 404 }
-      );
-    }
-
-    const canonicalData = await canonicalizeLoadedEnvelope(result.data, storeId);
-
-    return NextResponse.json({
-      success: true,
-      data: canonicalData,
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message || 'Failed to load store blueprint.' },
-      { status: 500 }
-    );
-  }
-}
+export const GET = withApiHandler((req, requestId) => handleLoad(req, requestId, false));
+export const POST = withApiHandler((req, requestId) => handleLoad(req, requestId, true));
 

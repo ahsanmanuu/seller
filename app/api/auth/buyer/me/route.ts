@@ -8,121 +8,92 @@ import {
 import { ordersService } from '@/lib/data/orders';
 import { listBuyerAddresses } from '@/lib/data/addresses';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
+import { success, error, withApiHandler } from '@/lib/api/response';
 
-export async function GET(request: NextRequest) {
-  try {
-    // Ensure local data is hydrated from Supabase after Render sleep/restart
-    await ensureHydratedFromSupabase(true);
+async function handleGet(request: NextRequest, _requestId: string) {
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  await ensureHydratedFromSupabase(false);
 
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '');
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '');
 
-    if (!token) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: No token provided' },
-        { status: 401 }
-      );
-    }
-
-    const tokenUser = verifyBuyerToken(token);
-    if (!tokenUser) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Invalid or expired session' },
-        { status: 401 }
-      );
-    }
-
-    const hydrated = await getBuyerUserByEmail(tokenUser.email, tokenUser.storeId);
-    const user = hydrated || tokenUser;
-
-    // Load recent orders & saved addresses for this customer
-    let orders: any[] = [];
-    let addresses: any[] = [];
-    try {
-      const allOrders = await ordersService.list();
-      orders = allOrders.filter((o) => o.email?.toLowerCase() === user.email.toLowerCase());
-    } catch {}
-    try {
-      addresses = await listBuyerAddresses(user.email);
-    } catch {}
-
-    return NextResponse.json({
-      success: true,
-      user,
-      orders,
-      addresses,
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
-    );
+  if (!token) {
+    return error('UNAUTHORIZED', 'No token provided', 401);
   }
+
+  const tokenUser = verifyBuyerToken(token);
+  if (!tokenUser) {
+    return error('UNAUTHORIZED', 'Invalid or expired session', 401);
+  }
+
+  const hydrated = await getBuyerUserByEmail(tokenUser.email, tokenUser.storeId);
+  const user = hydrated || tokenUser;
+
+  // Load recent orders & saved addresses for this customer
+  let orders: any[] = [];
+  let addresses: any[] = [];
+  try {
+    const allOrders = await ordersService.list();
+    orders = allOrders.filter((o) => o.email?.toLowerCase() === user.email.toLowerCase());
+  } catch {}
+  try {
+    addresses = await listBuyerAddresses(user.email);
+  } catch {}
+
+  return success({ user, orders, addresses }, { requestId: _requestId });
 }
 
-export async function PATCH(request: NextRequest) {
-  try {
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '');
+async function handlePatch(request: NextRequest, _requestId: string) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '');
 
-    if (!token) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: No token provided' },
-        { status: 401 }
-      );
-    }
+  if (!token) {
+    return error('UNAUTHORIZED', 'No token provided', 401);
+  }
 
-    const sessionUser = verifyBuyerToken(token);
-    if (!sessionUser) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Invalid or expired session' },
-        { status: 401 }
-      );
-    }
+  const sessionUser = verifyBuyerToken(token);
+  if (!sessionUser) {
+    return error('UNAUTHORIZED', 'Invalid or expired session', 401);
+  }
 
-    const body = await request.json();
-    const { action, name, phone, avatar, storeId, currentPassword, newPassword } = body;
+  const body = await request.json();
+  const { action, name, phone, avatar, storeId, currentPassword, newPassword } = body;
 
-    if (action === 'change_password') {
-      const res = await changeBuyerPassword({
-        email: sessionUser.email,
-        currentPassword,
-        newPassword,
-      });
-      if (!res.success) {
-        return NextResponse.json({ success: false, error: res.error }, { status: 400 });
-      }
-      return NextResponse.json({
-        success: true,
-        supabaseSynced: Boolean(res.supabaseSynced),
-        message: 'Password updated successfully',
-      });
-    }
-
-    // Default action: update profile details
-    const res = await updateBuyerProfile({
+  if (action === 'change_password') {
+    const res = await changeBuyerPassword({
       email: sessionUser.email,
-      name,
-      phone,
-      avatar,
-      storeId: storeId || sessionUser.storeId,
+      currentPassword,
+      newPassword,
     });
-
     if (!res.success) {
-      return NextResponse.json({ success: false, error: res.error }, { status: 400 });
+      return error('VALIDATION_ERROR', res.error || 'Password change failed', 400);
     }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Profile updated successfully',
-      user: res.user,
-      token: res.token,
+    return success({
+      supabaseSynced: Boolean(res.supabaseSynced),
+      message: 'Password updated successfully',
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
-    );
   }
+
+  // Default action: update profile details
+  const res = await updateBuyerProfile({
+    email: sessionUser.email,
+    name,
+    phone,
+    avatar,
+    storeId: storeId || sessionUser.storeId,
+  });
+
+  if (!res.success) {
+    return error('VALIDATION_ERROR', res.error || 'Profile update failed', 400);
+  }
+
+  return success({
+    message: 'Profile updated successfully',
+    user: res.user,
+    token: res.token,
+  }, { requestId: _requestId });
 }
+
+export const GET = withApiHandler(handleGet);
+export const PATCH = withApiHandler(handlePatch);
 

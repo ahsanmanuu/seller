@@ -514,10 +514,20 @@ function readAllKyc(): Record<string, StoreKycRecord> {
   }
 }
 
+let cachedKycListAt = 0;
+let cachedKycListData: StoreKycRecord[] | null = null;
+let inFlightKycList: Promise<StoreKycRecord[]> | null = null;
+
+export function invalidateKycRecordsCache(): void {
+  cachedKycListAt = 0;
+  cachedKycListData = null;
+}
+
 function writeAllKyc(map: Record<string, StoreKycRecord>): void {
   const dir = path.dirname(KYC_FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(KYC_FILE, JSON.stringify(map, null, 2), 'utf-8');
+  invalidateKycRecordsCache();
 }
 
 export function maskAccountNumber(acc: string): string {
@@ -1277,17 +1287,29 @@ export async function adminVerifyBankSettings(
 }
 
 export async function listAllKycRecords(): Promise<StoreKycRecord[]> {
+  if (!process.env.VITEST && cachedKycListData && Date.now() - cachedKycListAt < 25000) {
+    return cachedKycListData;
+  }
+  if (!process.env.VITEST && inFlightKycList) return inFlightKycList;
+
+  const task = (async () => {
   const all = readAllKyc();
   const outByKey = new Map<string, StoreKycRecord>();
 
-  for (const id of Object.keys(all)) {
-    const rec = await getStoreKyc(id);
+  const localRecs = await Promise.all(Object.keys(all).map((id) => getStoreKyc(id)));
+  for (const rec of localRecs) {
     outByKey.set(rec.storeId.toLowerCase(), rec);
   }
 
-  // Merge Prisma SellerKycProfile entries when local JSON is absent or partial (cloud/ephemeral FS safety)
+  // Merge Prisma SellerKycProfile & Supabase KYC entries in parallel when local JSON is partial
+  const [dbProfiles, cloudRows] = await Promise.all([
+    (prisma as any).sellerKycProfile?.findMany?.().catch(() => [] as any[]) ?? Promise.resolve([] as any[]),
+    (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1')
+      ? fetchAllKycAndMembershipsFromSupabase().catch(() => [] as any[])
+      : Promise.resolve([] as any[]),
+  ]);
+
   try {
-    const dbProfiles = await (prisma as any).sellerKycProfile?.findMany?.();
     if (Array.isArray(dbProfiles)) {
       for (const row of dbProfiles) {
         const key = String(row.storeId || '').trim();
@@ -1319,11 +1341,8 @@ export async function listAllKycRecords(): Promise<StoreKycRecord[]> {
     }
   } catch {}
 
-  // Hydrate live Supabase entries (store_settings / stores / premium_memberships)
-  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
-    try {
-      const cloudRows = await fetchAllKycAndMembershipsFromSupabase();
-      for (const cloud of cloudRows) {
+  try {
+    for (const cloud of cloudRows) {
         const key = String(cloud.storeId || '').trim();
         if (!key) continue;
         const existing = outByKey.get(key.toLowerCase());
@@ -1363,10 +1382,22 @@ export async function listAllKycRecords(): Promise<StoreKycRecord[]> {
         hydrated.readinessScore = computeKycReadiness(hydrated);
         outByKey.set(key.toLowerCase(), hydrated);
       }
-    } catch {}
-  }
+  } catch {}
 
-  return Array.from(outByKey.values()).sort((a, b) => (a.readinessScore || 0) - (b.readinessScore || 0));
+  const sorted = Array.from(outByKey.values()).sort((a, b) => (a.readinessScore || 0) - (b.readinessScore || 0));
+  if (!process.env.VITEST) {
+    cachedKycListData = sorted;
+    cachedKycListAt = Date.now();
+  }
+  return sorted;
+  })();
+
+  if (!process.env.VITEST) inFlightKycList = task;
+  try {
+    return await task;
+  } finally {
+    if (inFlightKycList === task) inFlightKycList = null;
+  }
 }
 
 export async function reviewKyc(

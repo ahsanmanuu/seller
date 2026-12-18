@@ -15,7 +15,7 @@ async function initializeApp() {
 
   // Hydrate local Prisma + JSON from Supabase cloud (bounded, idempotent, 30s TTL)
   try {
-    await ensureHydratedFromSupabase(true);
+    await ensureHydratedFromSupabase(false);
   } catch (e) {
     console.warn('[AppInit] Hydration warning:', e);
   }

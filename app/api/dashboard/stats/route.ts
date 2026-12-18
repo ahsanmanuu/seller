@@ -86,8 +86,10 @@ export async function GET(request: NextRequest) {
 
     // Fetch live/fallback orders and products strictly scoped to active store tenant
     const tenantScopeId = requestedStoreId || storeSlug || storeId;
-    const orders = await ordersService.list({ storeId: tenantScopeId });
-    const products = await productsService.list({ storeId: tenantScopeId });
+    const [orders, products] = await Promise.all([
+      ordersService.list({ storeId: tenantScopeId }),
+      productsService.list({ storeId: tenantScopeId }),
+    ]);
 
     const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
     const ordersCount = orders.length;

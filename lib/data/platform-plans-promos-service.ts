@@ -542,13 +542,19 @@ async function mirrorToPrismaAndSupabase(store: PlatformPlansPromosStore): Promi
 
 export async function hydratePlatformPlansPromos(forceRefresh = false): Promise<PlatformPlansPromosStore> {
   const local = readPlatformPlansPromosSync();
-  const shouldCheckCloud =
+  const canCloud =
     (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') &&
     isSupabaseConfigured() &&
-    supabaseAdmin &&
-    (forceRefresh || Date.now() - cachedCloudHydrateAt > 30000);
+    supabaseAdmin;
+  const age = Date.now() - cachedCloudHydrateAt;
+  const shouldCheckCloud = canCloud && (forceRefresh || cachedCloudHydrateAt === 0 || age > 45000);
 
   if (shouldCheckCloud && supabaseAdmin) {
+    if (!forceRefresh && cachedCloudHydrateAt > 0 && fs.existsSync(DATA_FILE)) {
+      cachedCloudHydrateAt = Date.now();
+      void hydratePlatformPlansPromos(true).catch(() => local);
+      return local;
+    }
     cachedCloudHydrateAt = Date.now();
     try {
       const { data: stateRow } = await supabaseAdmin

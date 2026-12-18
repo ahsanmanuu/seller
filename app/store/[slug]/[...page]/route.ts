@@ -25,8 +25,8 @@ export async function GET(
   { params }: { params: Promise<{ slug: string; page: string[] }> | { slug: string; page: string[] } }
 ) {
   const resolved = await Promise.resolve(params);
-  const rawSlug = resolved.slug || 'artisancrafts';
-  const safeSlug = normalizeTenantStoreId(rawSlug, 'artisancrafts');
+  const rawSlug = resolved.slug;
+  const safeSlug = normalizeTenantStoreId(rawSlug);
   const candidateSlugs = Array.from(new Set([safeSlug, ...getTenantStoreAliases(safeSlug)])).filter(Boolean);
 
   const subPath = (resolved.page || []).filter(Boolean).join('/') || 'index.html';

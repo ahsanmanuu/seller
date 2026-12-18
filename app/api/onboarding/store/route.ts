@@ -262,6 +262,7 @@ export async function POST(request: NextRequest) {
           paymentMethods: '[]',
           policies: '{}',
           socialLinks: JSON.stringify(mergedSocial),
+          version: 1,
         });
       }
 
@@ -404,6 +405,17 @@ export async function POST(request: NextRequest) {
       onboardingCompleted: true,
       createdAt: new Date().toISOString(),
     };
+
+    try {
+      const [{ invalidateRegisteredStoresCache }, { invalidateStoreRankingsCache }, { invalidateSupabaseKycCache }] = await Promise.all([
+        import('@/lib/data/registered-stores'),
+        import('@/lib/data/store-ranking-service'),
+        import('@/lib/storage/supabase-settings-sync'),
+      ]);
+      invalidateRegisteredStoresCache();
+      invalidateStoreRankingsCache();
+      invalidateSupabaseKycCache();
+    } catch { }
 
     return NextResponse.json({
       success: true,

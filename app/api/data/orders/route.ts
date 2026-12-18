@@ -8,7 +8,7 @@ import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 export async function GET(request: NextRequest) {
   try {
     // Ensure local data is hydrated from Supabase after Render sleep/restart
-    await ensureHydratedFromSupabase(true);
+    await ensureHydratedFromSupabase(false);
 
     const { searchParams } = new URL(request.url);
     const storeId = extractStoreIdFromRequest(request);

@@ -505,25 +505,37 @@ export async function syncKycAndMembershipToSupabase(
 
 let cachedSupabaseKycAt = 0;
 let cachedSupabaseKycList: KycSupabaseRecordLike[] = [];
+let inFlightSupabaseKyc: Promise<KycSupabaseRecordLike[]> | null = null;
 
 export function invalidateSupabaseKycCache(): void {
   cachedSupabaseKycAt = 0;
+  cachedCloudBundleAt = 0;
+  cachedTicketsAt = 0;
+  cachedWarrantiesAt = 0;
+  cachedUsersAt = 0;
 }
 
 /**
  * Hydrates KYC and Premium Membership records from Supabase (`store_settings`, `stores`,
- * `premium_memberships`, `seller_kyc_profiles`) with 30s in-memory caching.
+ * `premium_memberships`, `seller_kyc_profiles`) with 45s in-memory caching + in-flight coalescing.
  */
 export async function fetchAllKycAndMembershipsFromSupabase(
   force = false
 ): Promise<KycSupabaseRecordLike[]> {
-  if (!force && Date.now() - cachedSupabaseKycAt < 30000 && cachedSupabaseKycList.length > 0) {
+  if (!isSupabaseConfigured() || !supabaseAdmin || Date.now() < supabaseNetworkDownUntil) {
     return cachedSupabaseKycList;
   }
-  if (!isSupabaseConfigured() || !supabaseAdmin || Date.now() < supabaseNetworkDownUntil) {
-    return [];
+  const age = Date.now() - cachedSupabaseKycAt;
+  if (!force && age < 45000 && cachedSupabaseKycList.length > 0) {
+    return cachedSupabaseKycList;
   }
+  if (!force && age < 180000 && cachedSupabaseKycList.length > 0) {
+    if (!inFlightSupabaseKyc) void fetchAllKycAndMembershipsFromSupabase(true).catch(() => []);
+    return cachedSupabaseKycList;
+  }
+  if (inFlightSupabaseKyc) return inFlightSupabaseKyc;
 
+  inFlightSupabaseKyc = (async () => {
   try {
     const [settingsRes, storesRes, pmRes] = await Promise.all([
       supabaseAdmin.from('store_settings').select('store_id,settings,updated_at'),
@@ -648,8 +660,12 @@ export async function fetchAllKycAndMembershipsFromSupabase(
     return cachedSupabaseKycList;
   } catch (err) {
     if (isNetworkFailureError(err)) supabaseNetworkDownUntil = Date.now() + 30000;
-    return [];
+    return cachedSupabaseKycList;
+  } finally {
+    inFlightSupabaseKyc = null;
   }
+  })();
+  return inFlightSupabaseKyc;
 }
 
 let cachedCloudBundleAt = 0;
@@ -658,6 +674,11 @@ let cachedCloudBundle: {
   settingsRows: Array<{ store_id: string; settings: Record<string, any>; updated_at?: string }>;
   storeByKey: Map<string, any>;
 } | null = null;
+let inFlightCloudBundle: Promise<{
+  stores: any[];
+  settingsRows: Array<{ store_id: string; settings: Record<string, any>; updated_at?: string }>;
+  storeByKey: Map<string, any>;
+}> | null = null;
 
 export async function fetchSupabaseStoresAndSettings(force = false): Promise<{
   stores: any[];
@@ -667,9 +688,17 @@ export async function fetchSupabaseStoresAndSettings(force = false): Promise<{
   if (!shouldUseSupabaseCloud() || !supabaseAdmin) {
     return { stores: [], settingsRows: [], storeByKey: new Map() };
   }
-  if (!force && cachedCloudBundle && Date.now() - cachedCloudBundleAt < 30000) {
+  const age = Date.now() - cachedCloudBundleAt;
+  if (!force && cachedCloudBundle && age < 45000) {
     return cachedCloudBundle;
   }
+  if (!force && cachedCloudBundle && age < 180000) {
+    if (!inFlightCloudBundle) void fetchSupabaseStoresAndSettings(true).catch(() => null);
+    return cachedCloudBundle;
+  }
+  if (inFlightCloudBundle) return inFlightCloudBundle;
+
+  inFlightCloudBundle = (async () => {
   try {
     const [stRes, ssRes] = await Promise.all([
       supabaseAdmin.from('stores').select('id,name,slug,owner_email,phone,preferences,settings,created_at'),
@@ -677,7 +706,7 @@ export async function fetchSupabaseStoresAndSettings(force = false): Promise<{
     ]);
     if (stRes.error && isNetworkFailureError(stRes.error)) {
       supabaseNetworkDownUntil = Date.now() + 30000;
-      return { stores: [], settingsRows: [], storeByKey: new Map() };
+      return cachedCloudBundle || { stores: [], settingsRows: [], storeByKey: new Map() };
     }
     const stores = Array.isArray(stRes.data) ? stRes.data : [];
     const settingsRows = (Array.isArray(ssRes.data) ? ssRes.data : []).map((r: any) => ({
@@ -695,8 +724,12 @@ export async function fetchSupabaseStoresAndSettings(force = false): Promise<{
     return cachedCloudBundle;
   } catch (err) {
     if (isNetworkFailureError(err)) supabaseNetworkDownUntil = Date.now() + 30000;
-    return { stores: [], settingsRows: [], storeByKey: new Map() };
+    return cachedCloudBundle || { stores: [], settingsRows: [], storeByKey: new Map() };
+  } finally {
+    inFlightCloudBundle = null;
   }
+  })();
+  return inFlightCloudBundle;
 }
 
 export async function fetchSupabaseDomainStates<T = any>(domainKey: string): Promise<Array<T & { storeId: string }>> {
@@ -755,8 +788,21 @@ export async function syncSupportTicketsToSupabaseSilently(
   } catch {}
 }
 
-export async function fetchSupabaseSupportTickets(): Promise<any[]> {
+let cachedTicketsAt = 0;
+let cachedTicketsList: any[] = [];
+let inFlightTickets: Promise<any[]> | null = null;
+
+export async function fetchSupabaseSupportTickets(force = false): Promise<any[]> {
   if (!shouldUseSupabaseCloud() || !supabaseAdmin) return [];
+  const age = Date.now() - cachedTicketsAt;
+  if (!force && age < 35000 && cachedTicketsAt > 0) return cachedTicketsList;
+  if (!force && age < 120000 && cachedTicketsAt > 0) {
+    if (!inFlightTickets) void fetchSupabaseSupportTickets(true).catch(() => []);
+    return cachedTicketsList;
+  }
+  if (inFlightTickets) return inFlightTickets;
+
+  inFlightTickets = (async () => {
   try {
     const [{ settingsRows, storeByKey }, { data: rows }] = await Promise.all([
       fetchSupabaseStoresAndSettings(),
@@ -791,10 +837,16 @@ export async function fetchSupabaseSupportTickets(): Promise<any[]> {
         if (c?.id && !byId.has(String(c.id))) byId.set(String(c.id), c);
       }
     }
-    return Array.from(byId.values());
+    cachedTicketsList = Array.from(byId.values());
+    cachedTicketsAt = Date.now();
+    return cachedTicketsList;
   } catch {
-    return [];
+    return cachedTicketsList;
+  } finally {
+    inFlightTickets = null;
   }
+  })();
+  return inFlightTickets;
 }
 
 export async function syncWarrantiesToSupabaseSilently(warranties: any[]): Promise<void> {
@@ -840,8 +892,21 @@ export async function syncWarrantiesToSupabaseSilently(warranties: any[]): Promi
   );
 }
 
-export async function fetchSupabaseWarranties(): Promise<any[]> {
+let cachedWarrantiesAt = 0;
+let cachedWarrantiesList: any[] = [];
+let inFlightWarranties: Promise<any[]> | null = null;
+
+export async function fetchSupabaseWarranties(force = false): Promise<any[]> {
   if (!shouldUseSupabaseCloud() || !supabaseAdmin) return [];
+  const age = Date.now() - cachedWarrantiesAt;
+  if (!force && age < 35000 && cachedWarrantiesAt > 0) return cachedWarrantiesList;
+  if (!force && age < 120000 && cachedWarrantiesAt > 0) {
+    if (!inFlightWarranties) void fetchSupabaseWarranties(true).catch(() => []);
+    return cachedWarrantiesList;
+  }
+  if (inFlightWarranties) return inFlightWarranties;
+
+  inFlightWarranties = (async () => {
   try {
     const [{ settingsRows, storeByKey }, { data: rows }] = await Promise.all([
       fetchSupabaseStoresAndSettings(),
@@ -877,14 +942,33 @@ export async function fetchSupabaseWarranties(): Promise<any[]> {
         if (w?.id && !byId.has(String(w.id))) byId.set(String(w.id), w);
       }
     }
-    return Array.from(byId.values());
+    cachedWarrantiesList = Array.from(byId.values());
+    cachedWarrantiesAt = Date.now();
+    return cachedWarrantiesList;
   } catch {
-    return [];
+    return cachedWarrantiesList;
+  } finally {
+    inFlightWarranties = null;
   }
+  })();
+  return inFlightWarranties;
 }
 
-export async function fetchSupabaseUsers(): Promise<any[]> {
+let cachedUsersAt = 0;
+let cachedUsersList: any[] = [];
+let inFlightUsers: Promise<any[]> | null = null;
+
+export async function fetchSupabaseUsers(force = false): Promise<any[]> {
   if (!shouldUseSupabaseCloud() || !supabaseAdmin) return [];
+  const age = Date.now() - cachedUsersAt;
+  if (!force && age < 35000 && cachedUsersAt > 0) return cachedUsersList;
+  if (!force && age < 120000 && cachedUsersAt > 0) {
+    if (!inFlightUsers) void fetchSupabaseUsers(true).catch(() => []);
+    return cachedUsersList;
+  }
+  if (inFlightUsers) return inFlightUsers;
+
+  inFlightUsers = (async () => {
   try {
     const [{ storeByKey }, baRes, custRes] = await Promise.all([
       fetchSupabaseStoresAndSettings(),
@@ -920,8 +1004,14 @@ export async function fetchSupabaseUsers(): Promise<any[]> {
         });
       }
     }
-    return Array.from(byEmail.values());
+    cachedUsersList = Array.from(byEmail.values());
+    cachedUsersAt = Date.now();
+    return cachedUsersList;
   } catch {
-    return [];
+    return cachedUsersList;
+  } finally {
+    inFlightUsers = null;
   }
+  })();
+  return inFlightUsers;
 }

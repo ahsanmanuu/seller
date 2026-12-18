@@ -505,11 +505,14 @@ function normalizeGatewayId(raw: string): string {
 }
 
 let lastSupabaseHydrateAt = 0;
+const GATEWAY_HYDRATE_FRESH_MS = 45_000;
+const GATEWAY_HYDRATE_STALE_MS = 180_000;
+const lastScopeHydrateAt = new Map<string, number>();
+const inFlightGatewayHydrate = new Map<string, Promise<void>>();
 
-async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> {
-  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+async function runGatewayHydrateQuery(targetScope?: string): Promise<void> {
+  if (!supabaseAdmin) return;
   const now = Date.now();
-  if (!targetScope && now - lastSupabaseHydrateAt < 12000) return;
   try {
     let query = supabaseAdmin
       .from('sync_app_state')
@@ -518,9 +521,16 @@ async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> 
     if (targetScope) {
       query = query.eq('scope_key', targetScope);
     }
-    const { data, error } = await query;
+    const res = (await Promise.race([
+      query,
+      new Promise<{ data: null; error: { message: string } }>((resolve) =>
+        setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 2500)
+      ),
+    ])) as any;
+    const { data, error } = res || {};
     if (error || !Array.isArray(data) || data.length === 0) {
       if (!targetScope) lastSupabaseHydrateAt = now;
+      else lastScopeHydrateAt.set(targetScope, now);
       return;
     }
     const all = readAllStates();
@@ -549,12 +559,44 @@ async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> 
         };
         changed = true;
       }
+      lastScopeHydrateAt.set(scope, now);
     }
     if (changed) writeAllStates(all);
     if (!targetScope) lastSupabaseHydrateAt = now;
+    else lastScopeHydrateAt.set(targetScope, now);
   } catch {
     // non-fatal hydration fallback
   }
+}
+
+async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+  const key = targetScope || '__all__';
+  const now = Date.now();
+  const lastAt = targetScope
+    ? Math.max(lastScopeHydrateAt.get(targetScope) || 0, lastSupabaseHydrateAt)
+    : lastSupabaseHydrateAt;
+  const age = lastAt > 0 ? now - lastAt : Infinity;
+
+  if (age < GATEWAY_HYDRATE_FRESH_MS) return;
+
+  const existing = inFlightGatewayHydrate.get(key) || inFlightGatewayHydrate.get('__all__');
+  if (age < GATEWAY_HYDRATE_STALE_MS) {
+    if (!existing) {
+      const bg = runGatewayHydrateQuery(targetScope).finally(() => {
+        if (inFlightGatewayHydrate.get(key) === bg) inFlightGatewayHydrate.delete(key);
+      });
+      inFlightGatewayHydrate.set(key, bg);
+    }
+    return;
+  }
+
+  if (existing) return existing;
+  const task = runGatewayHydrateQuery(targetScope).finally(() => {
+    if (inFlightGatewayHydrate.get(key) === task) inFlightGatewayHydrate.delete(key);
+  });
+  inFlightGatewayHydrate.set(key, task);
+  return task;
 }
 
 async function saveStateAndSyncSupabase(
@@ -564,6 +606,7 @@ async function saveStateAndSyncSupabase(
   state.pipeline = resolvePipelineForScope(state.storeId);
   saveState(state);
   lastSupabaseHydrateAt = 0;
+  lastScopeHydrateAt.clear();
   if (process.env.VITEST) return;
   try {
     await syncAppStateRecordSilently('payment_gateways', state.storeId, state);
@@ -840,17 +883,21 @@ export async function createBuyerPaymentIntentAsync(
 }
 
 export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string) {
-  await hydrateGatewaysFromSupabase();
   const targetScope = normalizeGatewayStoreScope(requestedStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const [, dbStores] = await Promise.all([
+    hydrateGatewaysFromSupabase(),
+    prisma.store
+      .findMany({
+        select: { id: true, slug: true, name: true },
+        orderBy: { createdAt: 'desc' },
+      })
+      .catch(() => [] as Array<{ id: string; slug: string | null; name: string | null }>),
+  ]);
   const primaryHub = await getPaymentGatewaysHub(targetScope);
   const all = readAllStates();
 
   let availableStores: Array<{ id: string; slug: string; name: string }> = [];
   try {
-    const dbStores = await prisma.store.findMany({
-      select: { id: true, slug: true, name: true },
-      orderBy: { createdAt: 'desc' },
-    });
     availableStores = dbStores
       .filter((s) => !/^(polstore|polver|kyc_guard|support_iso|sup_a|sup_b|test[-_]|brand-|launch-verify|verify_e2e|vitest|wallet_iso|wallet_pay|kyc_bank)/i.test(String(s.slug || s.id || '')))
       .map((s) => ({

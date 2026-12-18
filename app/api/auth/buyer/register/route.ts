@@ -2,53 +2,48 @@ import { NextRequest, NextResponse } from 'next/server';
 import { registerBuyer } from '@/lib/auth/buyer-auth';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
+import { success, error, created, withApiHandler } from '@/lib/api/response';
+import { authRateLimit } from '@/lib/api/rate-limit-middleware';
+import { randomUUID } from 'crypto';
 
-export async function POST(request: NextRequest) {
-  try {
-    // Ensure local data is hydrated from Supabase after Render sleep/restart
-    await ensureHydratedFromSupabase(true);
+const handler = async (request: NextRequest, requestId: string) => {
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  await ensureHydratedFromSupabase(false);
 
-    const body = await request.json();
-    const { email, password, name, phone, storeId } = body;
+  const body = await request.json();
+  const { email, password, name, phone, storeId } = body;
 
-    const result = await registerBuyer({
-      email,
-      password,
-      name,
-      phone,
-      storeId: storeId ? normalizeTenantStoreId(storeId, 'artisancrafts') : 'artisancrafts',
-    });
+  const result = await registerBuyer({
+    email,
+    password,
+    name,
+    phone,
+    storeId: storeId ? normalizeTenantStoreId(storeId, 'artisancrafts') : 'artisancrafts',
+  });
 
-    if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error },
-        { status: 400 }
-      );
-    }
-
-    const res = NextResponse.json(
-      {
-        success: true,
-        user: result.user,
-        buyer: result.user,
-        token: result.token,
-      },
-      { status: 201 }
-    );
-    if (result.token) {
-      res.cookies.set('sovereign_buyer_session', result.token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30,
-      });
-    }
-    return res;
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
-    );
+  if (!result.success) {
+    return error('VALIDATION_ERROR', result.error || 'Registration failed', 400);
   }
-}
+
+  const response = created(
+    {
+      user: result.user,
+      buyer: result.user,
+      token: result.token,
+    },
+    { requestId }
+  );
+  if (result.token) {
+    const cookieOptions = {
+      httpOnly: true,
+      sameSite: 'lax' as const,
+      path: '/',
+      maxAge: 60 * 60 * 24 * 30,
+    };
+    response.cookies.set('sovereign_buyer_session', result.token, cookieOptions);
+  }
+  return response;
+};
+
+export const POST = authRateLimit(withApiHandler(handler));
 

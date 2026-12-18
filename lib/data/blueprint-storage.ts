@@ -6,9 +6,10 @@ import { normalizeStoreBlueprint } from '../schemas/blueprint-normalizer';
 import { sampleStoreBlueprint } from './sample-blueprint';
 import { DataSourceMode } from './binding';
 import { sanitizeStoreId } from '../security/sanitize';
-import { getTenantStoreAliases, isTenantMatch } from '../security/tenant';
+import { getTenantStoreAliases, isTenantMatch, ARTISAN_LEGACY_ALIASES } from '../security/tenant';
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
 import { DATA_DIR, LEGACY_FALLBACK_DIR, resolveRuntimeDataFile, migrateLegacyDirToDataSubdir } from './runtime-paths';
+import { ConflictError } from '../errors/conflict-error';
 
 export interface SavedBlueprintEnvelope {
   storeId: string;
@@ -27,6 +28,11 @@ export interface SaveBlueprintResult {
   lastEditedAt?: string;
   error?: string;
   validationErrors?: any[];
+  conflict?: {
+    code: string;
+    message: string;
+    details: { serverVersion: number; clientVersion: number };
+  };
 }
 
 export interface LoadBlueprintResult {
@@ -52,7 +58,7 @@ const SCOPED_FALLBACK_DIR = path.join(DATA_DIR, 'blueprints');
 migrateLegacyDirToDataSubdir(path.join(LEGACY_FALLBACK_DIR, 'blueprints'), 'blueprints');
 
 function getScopedFallbackPath(storeId: string): string {
-  const safe = sanitizeStoreId(storeId || 'store_artisan_crafts');
+  const safe = sanitizeStoreId(storeId);
   return path.join(SCOPED_FALLBACK_DIR, `${safe}.json`);
 }
 
@@ -67,7 +73,7 @@ function ensureFallbackFile(): void {
     }
     if (!fs.existsSync(FALLBACK_FILE_PATH)) {
       const initial: SavedBlueprintEnvelope = {
-        storeId: 'store_artisan_crafts',
+        storeId: sanitizeStoreId(sampleStoreBlueprint.store.slug || 'store_artisan_crafts'),
         storeName: sampleStoreBlueprint.store.name,
         blueprint: sampleStoreBlueprint,
         dataSourceMode: 'sample',
@@ -101,7 +107,7 @@ function readFallbackFile(requestedStoreId?: string): SavedBlueprintEnvelope | n
         }
       }
     }
-    if (!requestedStoreId || isTenantMatch(requestedStoreId, 'artisancrafts')) {
+    if (!requestedStoreId) {
       ensureFallbackFile();
       if (fs.existsSync(FALLBACK_FILE_PATH)) {
         const raw = fs.readFileSync(FALLBACK_FILE_PATH, 'utf-8');
@@ -140,16 +146,33 @@ function writeFallbackFile(envelope: SavedBlueprintEnvelope): void {
       fs.writeFileSync(slugPath, JSON.stringify(envelope, null, 2), 'utf-8');
     }
 
-    const isLegacyArtisan =
-      envelope.storeId === 'artisancrafts' ||
-      envelope.storeId === 'store_artisan_01' ||
-      envelope.storeId === 'store_artisan_crafts';
+    const isLegacyArtisan = (ARTISAN_LEGACY_ALIASES as string[]).includes(envelope.storeId.toLowerCase());
     if (isLegacyArtisan) {
       ensureFallbackFile();
       fs.writeFileSync(FALLBACK_FILE_PATH, JSON.stringify(envelope, null, 2), 'utf-8');
     }
+    invalidateBlueprintLoadCache(envelope.storeId);
   } catch (err) {
     console.warn('[BlueprintStorage] Failed to write fallback file:', err);
+  }
+}
+
+const blueprintLoadCache = new Map<string, { at: number; result: LoadBlueprintResult }>();
+const blueprintLoadInFlight = new Map<string, Promise<LoadBlueprintResult>>();
+
+export function invalidateBlueprintLoadCache(storeId?: string): void {
+  if (!storeId) {
+    blueprintLoadCache.clear();
+    return;
+  }
+  const aliases = new Set([storeId, ...getTenantStoreAliases(storeId)]);
+  for (const key of blueprintLoadCache.keys()) {
+    for (const alias of aliases) {
+      if (key.startsWith(`${alias}:`)) {
+        blueprintLoadCache.delete(key);
+        break;
+      }
+    }
   }
 }
 
@@ -162,8 +185,9 @@ export const blueprintStorage = {
     blueprint: StoreBlueprint;
     dataSourceMode?: DataSourceMode;
     selectedPageId?: string;
+    expectedVersion?: number;
   }): Promise<SaveBlueprintResult> {
-    const { blueprint, dataSourceMode = 'sample', selectedPageId } = params;
+    const { blueprint, dataSourceMode = 'sample', selectedPageId, expectedVersion } = params;
 
     // 1. Validate Blueprint Schema using Zod
     const validation = storeBlueprintSchema.safeParse(blueprint);
@@ -175,12 +199,18 @@ export const blueprintStorage = {
       };
     }
 
-    let storeId = 'store_artisan_crafts';
+    let storeId = sanitizeStoreId(blueprint.store.slug || params.storeId || '');
     try {
       if (params.storeId) {
         storeId = sanitizeStoreId(params.storeId);
       } else if (blueprint.store.slug) {
         storeId = sanitizeStoreId(blueprint.store.slug);
+      }
+      if (!storeId) {
+        return {
+          success: false,
+          error: 'Store ID is required. Provide storeId in params or blueprint.store.slug.',
+        };
       }
     } catch (err: any) {
       return {
@@ -244,7 +274,18 @@ export const blueprintStorage = {
           select: { version: true },
         });
 
-        const computedVersion = (latestRecord?.version || 0) + 1;
+        const serverVersion = latestRecord?.version || 0;
+
+        // Optimistic locking: check expected version if provided
+        if (expectedVersion !== undefined && serverVersion !== expectedVersion) {
+          throw new ConflictError(
+            'Record was modified by another user. Please refresh and try again.',
+            serverVersion,
+            expectedVersion
+          );
+        }
+
+        const computedVersion = serverVersion + 1;
 
         const computedEnvelope: SavedBlueprintEnvelope = {
           storeId: storeRecord.id,
@@ -310,11 +351,44 @@ export const blueprintStorage = {
         lastEditedAt: nowIso,
       };
     } catch (err: any) {
+      // Handle optimistic locking conflict
+      if (err instanceof ConflictError) {
+        return {
+          success: false,
+          error: err.message,
+          conflict: {
+            code: err.code,
+            message: err.message,
+            details: {
+              serverVersion: err.serverVersion,
+              clientVersion: err.clientVersion,
+            },
+          },
+        };
+      }
       console.warn('[BlueprintStorage.save] Prisma error, using fallback file:', err.message);
 
-      // Fallback file persistence (per-store isolated)
+      // Fallback file persistence (per-store isolated) with optimistic locking
       const currentFallback = readFallbackFile(storeId);
-      const nextVersion = (currentFallback?.version || 0) + 1;
+      const serverVersion = currentFallback?.version || 0;
+
+      // Optimistic locking: check expected version if provided
+      if (expectedVersion !== undefined && serverVersion !== expectedVersion) {
+        return {
+          success: false,
+          error: 'Record was modified by another user. Please refresh and try again.',
+          conflict: {
+            code: 'VERSION_CONFLICT',
+            message: 'Record was modified by another user. Please refresh and try again.',
+            details: {
+              serverVersion,
+              clientVersion: expectedVersion,
+            },
+          },
+        };
+      }
+
+      const nextVersion = serverVersion + 1;
 
       const envelope: SavedBlueprintEnvelope = {
         storeId,
@@ -376,60 +450,80 @@ export const blueprintStorage = {
       }
     }
 
-    try {
-      let record = null;
+    const cacheKey = `${storeId || '__latest__'}:${version ?? 'latest'}`;
+    const executeLoad = async (): Promise<LoadBlueprintResult> => {
 
-      if (storeId && version) {
-        const storeMatch = await prisma.store.findFirst({
-          where: { OR: [{ id: storeId }, { slug: storeId }] },
-          select: { id: true },
-        });
-        const candidateIds = Array.from(new Set([storeId, storeMatch?.id].filter(Boolean) as string[]));
-        record = await prisma.blueprintRecord.findFirst({
-          where: { storeId: { in: candidateIds }, version },
-        });
-      } else if (storeId) {
-        const storeMatch = await prisma.store.findFirst({
-          where: { OR: [{ id: storeId }, { slug: storeId }] },
-          select: { id: true },
-        });
-        const candidateIds = Array.from(new Set([storeId, storeMatch?.id].filter(Boolean) as string[]));
-        record = await prisma.blueprintRecord.findFirst({
-          where: { storeId: { in: candidateIds } },
-          orderBy: { version: 'desc' },
-        });
-      } else {
-        record = await prisma.blueprintRecord.findFirst({
-          orderBy: { updatedAt: 'desc' },
-        });
-      }
-
-      if (record && record.blueprintJson) {
-        const parsed = JSON.parse(record.blueprintJson) as SavedBlueprintEnvelope;
-        if (parsed?.blueprint) {
-          parsed.blueprint = normalizeStoreBlueprint(parsed.blueprint);
-        }
-        return {
-          success: true,
-          data: parsed,
-        };
-      }
-    } catch (err: any) {
-      console.warn('[BlueprintStorage.load] Prisma error, checking fallback file:', err.message);
-    }
-
-    // Try Supabase store_settings.settings.blueprint & store_blueprints if Prisma had no record
-    if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
       try {
-        if (storeId) {
-          const { data: ssRows } = (await Promise.race([
-            supabaseAdmin
-              .from('store_settings')
-              .select('store_id,settings,updated_at')
-              .in('store_id', getTenantStoreAliases(storeId))
-              .limit(2),
-            new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 1800)),
+        let record = null;
+
+        if (storeId && version) {
+          const storeMatch = await prisma.store.findFirst({
+            where: { OR: [{ id: storeId }, { slug: storeId }] },
+            select: { id: true },
+          });
+          const candidateIds = Array.from(new Set([storeId, storeMatch?.id].filter(Boolean) as string[]));
+          record = await prisma.blueprintRecord.findFirst({
+            where: { storeId: { in: candidateIds }, version },
+          });
+        } else if (storeId) {
+          const storeMatch = await prisma.store.findFirst({
+            where: { OR: [{ id: storeId }, { slug: storeId }] },
+            select: { id: true },
+          });
+          const candidateIds = Array.from(new Set([storeId, storeMatch?.id].filter(Boolean) as string[]));
+          record = await prisma.blueprintRecord.findFirst({
+            where: { storeId: { in: candidateIds } },
+            orderBy: { version: 'desc' },
+          });
+        } else {
+          record = await prisma.blueprintRecord.findFirst({
+            orderBy: { updatedAt: 'desc' },
+          });
+        }
+
+        if (record && record.blueprintJson) {
+          const parsed = JSON.parse(record.blueprintJson) as SavedBlueprintEnvelope;
+          if (parsed?.blueprint) {
+            parsed.blueprint = normalizeStoreBlueprint(parsed.blueprint);
+          }
+          return {
+            success: true,
+            data: parsed,
+          };
+        }
+      } catch (err: any) {
+        console.warn('[BlueprintStorage.load] Prisma error, checking fallback file:', err.message);
+      }
+
+      // Try Supabase store_settings.settings.blueprint & store_blueprints concurrently if Prisma had no record
+      if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
+        try {
+          let bpQuery = supabaseAdmin.from('store_blueprints').select('*');
+          if (storeId && version) {
+            bpQuery = bpQuery.in('store_id', getTenantStoreAliases(storeId)).eq('version', version);
+          } else if (storeId) {
+            bpQuery = bpQuery.in('store_id', getTenantStoreAliases(storeId)).order('version', { ascending: false }).limit(1);
+          } else {
+            bpQuery = bpQuery.order('updated_at', { ascending: false }).limit(1);
+          }
+
+          const [ssRes, sbRes] = (await Promise.race([
+            Promise.all([
+              storeId
+                ? supabaseAdmin
+                  .from('store_settings')
+                  .select('store_id,settings,updated_at')
+                  .in('store_id', getTenantStoreAliases(storeId))
+                  .limit(2)
+                : Promise.resolve({ data: null }),
+              bpQuery,
+            ]),
+            new Promise<[{ data: null }, { data: null; error: null }]>((resolve) =>
+              setTimeout(() => resolve([{ data: null }, { data: null, error: null }]), 1800)
+            ),
           ])) as any;
+
+          const ssRows = ssRes?.data;
           const bpEntry = Array.isArray(ssRows)
             ? ssRows.find((r: any) => r?.settings?.blueprint?.blueprint)?.settings?.blueprint
             : null;
@@ -447,92 +541,111 @@ export const blueprintStorage = {
               },
             };
           }
-        }
 
-        let query = supabaseAdmin.from('store_blueprints').select('*');
-        if (storeId && version) {
-          query = query.in('store_id', getTenantStoreAliases(storeId)).eq('version', version);
-        } else if (storeId) {
-          query = query.in('store_id', getTenantStoreAliases(storeId)).order('version', { ascending: false }).limit(1);
-        } else {
-          query = query.order('updated_at', { ascending: false }).limit(1);
-        }
-        const sbRes = (await Promise.race([
-          query,
-          new Promise<{ data: null; error: null }>((resolve) => setTimeout(() => resolve({ data: null, error: null }), 1500)),
-        ])) as any;
-        const { data: sbRows, error: sbErr } = sbRes || {};
-        const sbRow = !sbErr && Array.isArray(sbRows) && sbRows.length > 0 ? sbRows[0] : null;
-        if (sbRow && sbRow.blueprint_json) {
-          const parsedBp =
-            typeof sbRow.blueprint_json === 'string'
-              ? JSON.parse(sbRow.blueprint_json)
-              : sbRow.blueprint_json;
-          return {
-            success: true,
-            data: {
-              storeId: sbRow.store_id,
-              storeName: sbRow.store_name || 'SellerHub Store',
-              blueprint: normalizeStoreBlueprint(parsedBp),
-              dataSourceMode: sbRow.data_source_mode || 'sample',
-              selectedPageId: sbRow.selected_page_id || 'page_home',
-              version: Number(sbRow.version || 1),
-              lastEditedAt: sbRow.updated_at || new Date().toISOString(),
-            },
-          };
-        }
-      } catch { }
-    }
-
-    // Fallback file load (never leak another store's blueprint when a specific storeId is requested)
-    const fallback = readFallbackFile(storeId);
-    if (fallback && (!storeId || fallback.storeId === storeId || fallback.blueprint?.store?.slug === storeId || getTenantStoreAliases(storeId).includes(fallback.storeId))) {
-      if (fallback.blueprint) {
-        fallback.blueprint = normalizeStoreBlueprint(fallback.blueprint);
+          const { data: sbRows, error: sbErr } = sbRes || {};
+          const sbRow = !sbErr && Array.isArray(sbRows) && sbRows.length > 0 ? sbRows[0] : null;
+          if (sbRow && sbRow.blueprint_json) {
+            const parsedBp =
+              typeof sbRow.blueprint_json === 'string'
+                ? JSON.parse(sbRow.blueprint_json)
+                : sbRow.blueprint_json;
+            return {
+              success: true,
+              data: {
+                storeId: sbRow.store_id,
+                storeName: sbRow.store_name || 'SellerHub Store',
+                blueprint: normalizeStoreBlueprint(parsedBp),
+                dataSourceMode: sbRow.data_source_mode || 'sample',
+                selectedPageId: sbRow.selected_page_id || 'page_home',
+                version: Number(sbRow.version || 1),
+                lastEditedAt: sbRow.updated_at || new Date().toISOString(),
+              },
+            };
+          }
+        } catch { }
       }
-      return {
-        success: true,
-        data: fallback,
-      };
-    }
 
-    if (storeId) {
-      const cloned = JSON.parse(JSON.stringify(sampleStoreBlueprint));
-      cloned.store.id = storeId;
-      cloned.store.slug = storeId;
-      if (storeId !== 'artisancrafts' && storeId !== 'store_artisan_01') {
-        cloned.store.name = storeId;
-        cloned.store.logoUrl = '';
-        cloned.store.faviconUrl = '';
+      // Fallback file load (never leak another store's blueprint when a specific storeId is requested)
+      const fallback = readFallbackFile(storeId);
+      if (fallback && (!storeId || fallback.storeId === storeId || fallback.blueprint?.store?.slug === storeId || getTenantStoreAliases(storeId).includes(fallback.storeId))) {
+        if (fallback.blueprint) {
+          fallback.blueprint = normalizeStoreBlueprint(fallback.blueprint);
+        }
+        return {
+          success: true,
+          data: fallback,
+        };
       }
-      const isolatedBlueprint = normalizeStoreBlueprint(cloned);
+
+      if (storeId) {
+        const cloned = JSON.parse(JSON.stringify(sampleStoreBlueprint));
+        cloned.store.id = storeId;
+        cloned.store.slug = storeId;
+        if (!(ARTISAN_LEGACY_ALIASES as string[]).includes(storeId.toLowerCase())) {
+          cloned.store.name = storeId;
+          cloned.store.logoUrl = '';
+          cloned.store.faviconUrl = '';
+        }
+        const isolatedBlueprint = normalizeStoreBlueprint(cloned);
+        return {
+          success: true,
+          data: {
+            storeId,
+            storeName: isolatedBlueprint.store.name,
+            blueprint: isolatedBlueprint,
+            dataSourceMode: 'live',
+            selectedPageId: isolatedBlueprint.pages[0]?.id || 'page_home',
+            version: 0,
+            lastEditedAt: '1970-01-01T00:00:00.000Z',
+          },
+        };
+      }
+
+      // Default to sample blueprint
       return {
         success: true,
         data: {
-          storeId,
-          storeName: isolatedBlueprint.store.name,
-          blueprint: isolatedBlueprint,
-          dataSourceMode: 'live',
-          selectedPageId: isolatedBlueprint.pages[0]?.id || 'page_home',
-          version: 0,
-          lastEditedAt: '1970-01-01T00:00:00.000Z',
+          storeId: sanitizeStoreId(sampleStoreBlueprint.store.slug),
+          storeName: sampleStoreBlueprint.store.name,
+          blueprint: sampleStoreBlueprint,
+          dataSourceMode: 'sample',
+          selectedPageId: sampleStoreBlueprint.pages[0]?.id || 'page_home',
+          version: 1,
+          lastEditedAt: new Date().toISOString(),
         },
       };
+    };
+
+    const runTracked = () => {
+      const existing = blueprintLoadInFlight.get(cacheKey);
+      if (existing) return existing;
+      const p = executeLoad()
+        .then((res) => {
+          if (!process.env.VITEST && res.success) {
+            blueprintLoadCache.set(cacheKey, { at: Date.now(), result: res });
+          }
+          return res;
+        })
+        .finally(() => {
+          if (blueprintLoadInFlight.get(cacheKey) === p) blueprintLoadInFlight.delete(cacheKey);
+        });
+      if (!process.env.VITEST) blueprintLoadInFlight.set(cacheKey, p);
+      return p;
+    };
+
+    if (!process.env.VITEST) {
+      const hit = blueprintLoadCache.get(cacheKey);
+      if (hit) {
+        const age = Date.now() - hit.at;
+        if (age < 30_000) return hit.result;
+        if (age < 180_000) {
+          void runTracked().catch(() => { });
+          return hit.result;
+        }
+      }
     }
 
-    // Default to sample blueprint
-    return {
-      success: true,
-      data: {
-        storeId: 'store_artisan_crafts',
-        storeName: sampleStoreBlueprint.store.name,
-        blueprint: sampleStoreBlueprint,
-        dataSourceMode: 'sample',
-        selectedPageId: sampleStoreBlueprint.pages[0]?.id || 'page_home',
-        version: 1,
-        lastEditedAt: new Date().toISOString(),
-      },
-    };
+    return runTracked();
   },
 
   /**

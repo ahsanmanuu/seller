@@ -29,7 +29,7 @@ function resolveSellerStoreScope(request: NextRequest, body?: Record<string, any
 
 export async function GET(request: NextRequest) {
   try {
-    await ensureHydratedFromSupabase(true).catch(() => {});
+    await ensureHydratedFromSupabase(false).catch(() => {});
     const { searchParams } = new URL(request.url);
     const orderId = searchParams.get('orderId');
     const planId = searchParams.get('planId') || 'PRO_MERCHANT';
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    await ensureHydratedFromSupabase(true).catch(() => {});
+    await ensureHydratedFromSupabase(false).catch(() => {});
     const body = await request.json().catch(() => ({}));
     const action = String(body?.action || 'create_order').toLowerCase();
 

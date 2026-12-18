@@ -505,6 +505,7 @@ export async function getAdminStoresOverview() {
 }
 
 let overviewCache: { at: number; data: ReturnType<typeof buildAdminOverview> } | null = null;
+let overviewInFlight: Promise<ReturnType<typeof buildAdminOverview>> | null = null;
 
 export interface GmvStoreRow {
   storeId: string;
@@ -3086,7 +3087,20 @@ export async function getAdminGmvDetails(from: Date, to: Date) {
 }
 
 export async function getAdminOverview() {
-  if (overviewCache && Date.now() - overviewCache.at < 35000) return overviewCache.data;
+  if (!process.env.VITEST && overviewCache) {
+    const age = Date.now() - overviewCache.at;
+    if (age < 35000) return overviewCache.data;
+    if (age < 180000) {
+      if (!overviewInFlight) void refreshAdminOverview().catch(() => null);
+      return overviewCache.data;
+    }
+  }
+  if (!process.env.VITEST && overviewInFlight) return overviewInFlight;
+  return refreshAdminOverview();
+}
+
+async function refreshAdminOverview() {
+  const task = (async () => {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
@@ -3147,6 +3161,14 @@ export async function getAdminOverview() {
     }
   }
   const data = buildAdminOverview({ kycs, tickets, warranties, orders, registeredStoreIds, leads });
-  overviewCache = { at: Date.now(), data };
+  if (!process.env.VITEST) overviewCache = { at: Date.now(), data };
   return data;
+  })();
+
+  if (!process.env.VITEST) overviewInFlight = task;
+  try {
+    return await task;
+  } finally {
+    if (overviewInFlight === task) overviewInFlight = null;
+  }
 }

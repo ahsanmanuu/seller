@@ -345,12 +345,52 @@ function resolveStorefrontUrl(slug: string, isPublished: boolean): string {
   return resolvePublishedStoreUrl(slug);
 }
 
+const rankingsResponseCache = new Map<string, { at: number; data: StoreRankingsResponse }>();
+const rankingsInFlight = new Map<string, Promise<StoreRankingsResponse>>();
+
+export function invalidateStoreRankingsCache(): void {
+  rankingsResponseCache.clear();
+}
+
 export async function getStoreRankings(options?: {
   category?: string;
   sort?: string;
   search?: string;
   includeTestStores?: boolean;
 }): Promise<StoreRankingsResponse> {
+  const cacheKey = JSON.stringify({
+    category: options?.category || 'all',
+    sort: options?.sort || 'rank',
+    search: options?.search || '',
+    includeTestStores: Boolean(options?.includeTestStores),
+  });
+
+  // Declare runTask first to avoid TypeScript "used before declaration" error
+  let runTask: () => Promise<StoreRankingsResponse>;
+
+  runTask = async (): Promise<StoreRankingsResponse> => {
+
+  if (process.env.VITEST) {
+    // skip cache in test suite
+  } else {
+    const hit = rankingsResponseCache.get(cacheKey);
+    if (hit) {
+      const age = Date.now() - hit.at;
+      if (age < 30_000) return hit.data;
+      if (age < 180_000) {
+        if (!rankingsInFlight.get(cacheKey)) {
+          const bg = runTask().finally(() => {
+            if (rankingsInFlight.get(cacheKey) === bg) rankingsInFlight.delete(cacheKey);
+          });
+          rankingsInFlight.set(cacheKey, bg);
+          void bg.catch(() => {});
+        }
+        return hit.data;
+      }
+    }
+    const inflight = rankingsInFlight.get(cacheKey);
+    if (inflight) return inflight;
+  }
   const includeTest = Boolean(options?.includeTestStores);
   const buckets = getLast12MonthBuckets();
   const bucketIndex = new Map(buckets.map((b, idx) => [b.key, idx]));
@@ -795,7 +835,7 @@ export async function getStoreRankings(options?: {
     })
   );
 
-  return {
+  const responsePayload: StoreRankingsResponse = {
     rankings: filtered,
     summary: {
       totalStores,
@@ -813,6 +853,22 @@ export async function getStoreRankings(options?: {
     monthlyLabels: buckets.map((b) => b.label),
     lastSyncedAt: new Date().toISOString(),
   };
+  if (!process.env.VITEST) {
+    rankingsResponseCache.set(cacheKey, { at: Date.now(), data: responsePayload });
+  }
+  return responsePayload;
+  };
+
+  if (!process.env.VITEST) {
+    const p = runTask();
+    rankingsInFlight.set(cacheKey, p);
+    try {
+      return await p;
+    } finally {
+      if (rankingsInFlight.get(cacheKey) === p) rankingsInFlight.delete(cacheKey);
+    }
+  }
+  return runTask();
 }
 
 export function toggleStoreLike(
@@ -824,6 +880,7 @@ export function toggleStoreLike(
   likes: number;
   alreadyVoted?: boolean;
 } {
+  invalidateStoreRankingsCache();
   const slug = normalizeTenantStoreId(storeSlugOrId, 'artisancrafts');
   return withLikesLock(() => {
     const likesMap = loadLikesMap();

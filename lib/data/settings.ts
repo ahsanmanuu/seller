@@ -3,6 +3,7 @@ import fallbackSettingsData from './fallback/settings.json';
 import { StoreSettingsData } from './types';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+import { ConflictError } from '../errors/conflict-error';
 export type { StoreSettingsData };
 
 function loadFallbackSettings(): StoreSettingsData | null {
@@ -104,16 +105,25 @@ export const settingsService = {
   },
 
   /**
-   * Update store settings
+   * Update store settings with optimistic locking
    */
-  async update(id: string, data: Partial<Omit<StoreSettingsData, 'id' | 'updatedAt'>>): Promise<StoreSettingsData | null> {
-    const { contactPhone, contactEmail, ...otherFields } = data as any;
+  async update(
+    id: string,
+    data: Partial<Omit<StoreSettingsData, 'id' | 'updatedAt'>> & { expectedVersion?: number }
+  ): Promise<StoreSettingsData | null> {
+    const { contactPhone, contactEmail, expectedVersion, ...otherFields } = data as any;
     const phone = otherFields.phone || contactPhone;
     const email = otherFields.email || contactEmail;
 
     try {
+      // Build where clause with version check for optimistic locking
+      const whereClause: any = { id };
+      if (expectedVersion !== undefined) {
+        whereClause.version = expectedVersion;
+      }
+
       const updated = await prisma.storeSettings.update({
-        where: { id },
+        where: whereClause,
         data: {
           ...otherFields,
           ...(phone ? { phone } : {}),
@@ -121,10 +131,22 @@ export const settingsService = {
           socialLinks: data.socialLinks ? (typeof data.socialLinks === 'string' ? data.socialLinks : JSON.stringify(data.socialLinks)) : undefined,
           paymentMethods: data.paymentMethods ? (typeof data.paymentMethods === 'string' ? data.paymentMethods : JSON.stringify(data.paymentMethods)) : undefined,
           policies: data.policies ? (typeof data.policies === 'string' ? data.policies : JSON.stringify(data.policies)) : undefined,
+          version: { increment: 1 },
         },
       });
       return updated as StoreSettingsData;
-    } catch (err) {
+    } catch (err: any) {
+      // Handle P2025 (record not found) - version mismatch
+      if (err.code === 'P2025' && expectedVersion !== undefined) {
+        // Get current version for conflict response
+        const current = await prisma.storeSettings.findUnique({ where: { id }, select: { version: true } });
+        const serverVersion = (current as { version?: number } | null)?.version || 0;
+        throw new ConflictError(
+          'Record was modified by another user. Please refresh and try again.',
+          serverVersion,
+          expectedVersion
+        );
+      }
       console.warn('[SettingsService.update] Prisma error:', err);
       const existing = await this.get(id);
       if (!existing) return null;

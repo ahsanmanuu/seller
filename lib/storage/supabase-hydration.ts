@@ -5,9 +5,32 @@ import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-stor
 import { DATA_DIR, atomicWriteJsonFile } from '@/lib/data/runtime-paths';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
 
-const HYDRATION_TTL_MS = 30_000;
+const HYDRATION_TTL_MS = 120_000;
+const FORCE_COOLDOWN_MS = 15_000;
+const CHUNK_SIZE = 1000;
 let lastHydratedAt = 0;
 let inFlightHydration: Promise<boolean> | null = null;
+
+export function markSupabaseHydratedNow(): void {
+  lastHydratedAt = Date.now();
+}
+
+export function invalidateSupabaseHydration(): void {
+  lastHydratedAt = 0;
+}
+
+interface HydrationCursor {
+  table: string;
+  lastSyncedAt: string; // ISO string
+  lastId?: string;
+  version: number;
+}
+
+async function runChunked<T>(items: T[], chunkSize: number, fn: (item: T) => Promise<unknown>): Promise<void> {
+  for (let i = 0; i < items.length; i += chunkSize) {
+    await Promise.allSettled(items.slice(i, i + chunkSize).map(fn));
+  }
+}
 
 function withTimeout<T>(promise: PromiseLike<T>, ms = 4000): Promise<T | null> {
   return Promise.race([
@@ -32,75 +55,179 @@ function writeJsonSafe(fileName: string, value: unknown): void {
   } catch {}
 }
 
+function readHydrationCursors(): HydrationCursor[] {
+  const runtimeKv = readJsonSafe<Record<string, string>>('runtime-kv.json', {});
+  const cursorsRaw = runtimeKv['hydration-cursors'];
+  if (!cursorsRaw) return [];
+  try {
+    return JSON.parse(cursorsRaw) as HydrationCursor[];
+  } catch {
+    return [];
+  }
+}
+
+function writeHydrationCursors(cursors: HydrationCursor[]): void {
+  const runtimeKv = readJsonSafe<Record<string, string>>('runtime-kv.json', {});
+  runtimeKv['hydration-cursors'] = JSON.stringify(cursors);
+  writeJsonSafe('runtime-kv.json', runtimeKv);
+}
+
+function getCursor(table: string): HydrationCursor | undefined {
+  const cursors = readHydrationCursors();
+  return cursors.find((c) => c.table === table);
+}
+
+function updateCursor(table: string, lastSyncedAt: string, lastId?: string): void {
+  const cursors = readHydrationCursors();
+  const existingIdx = cursors.findIndex((c) => c.table === table);
+  const nextVersion = (existingIdx >= 0 ? cursors[existingIdx].version : 0) + 1;
+  const cursor: HydrationCursor = {
+    table,
+    lastSyncedAt,
+    lastId,
+    version: nextVersion,
+  };
+  if (existingIdx >= 0) {
+    cursors[existingIdx] = cursor;
+  } else {
+    cursors.push(cursor);
+  }
+  writeHydrationCursors(cursors);
+}
+
+async function fetchIncremental(table: string, select: string = '*'): Promise<any[]> {
+  const cursor = getCursor(table);
+  let query = supabaseAdmin!.from(table).select(select).order('updated_at', { ascending: true }).limit(CHUNK_SIZE);
+  if (cursor) {
+    query = query.gt('updated_at', cursor.lastSyncedAt);
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+async function fetchAllIncremental(table: string, select: string = '*'): Promise<any[]> {
+  const allRows: any[] = [];
+  let hasMore = true;
+  while (hasMore) {
+    const rows = await fetchIncremental(table, select);
+    if (rows.length === 0) break;
+    allRows.push(...rows);
+    if (rows.length < CHUNK_SIZE) {
+      hasMore = false;
+    } else {
+      // Update cursor to the last row's updated_at for next chunk
+      const lastRow = rows[rows.length - 1];
+      updateCursor(table, lastRow.updated_at, String(lastRow.id));
+    }
+  }
+  // Final cursor update after all chunks
+  if (allRows.length > 0) {
+    const lastRow = allRows[allRows.length - 1];
+    updateCursor(table, lastRow.updated_at, String(lastRow.id));
+  }
+  return allRows;
+}
+
 /**
  * Hydrates ephemeral local runtime storage (Prisma SQLite + data/*.json) from
  * live Supabase PostgreSQL after Render sleep/restart.
- * Safe, idempotent, and bounded: never overwrites newer local mutations.
+ * Uses incremental cursor-based pagination with stale-while-revalidate.
  */
 export async function ensureHydratedFromSupabase(force = false): Promise<boolean> {
   if (process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1') return false;
   if (!isSupabaseConfigured() || !supabaseAdmin) return false;
-  if (!force && lastHydratedAt > 0 && Date.now() - lastHydratedAt < HYDRATION_TTL_MS) {
-    return true;
+  if (inFlightHydration) return inFlightHydration;
+
+  const age = lastHydratedAt > 0 ? Date.now() - lastHydratedAt : Number.POSITIVE_INFINITY;
+  if (lastHydratedAt > 0) {
+    if (age < (force ? FORCE_COOLDOWN_MS : HYDRATION_TTL_MS)) {
+      return true;
+    }
+    if (!force) {
+      // Stale-while-revalidate: serve locally at 0ms while refreshing silently in background
+      void ensureHydratedFromSupabaseInternal().catch(() => false);
+      return true;
+    }
   }
+
+  return ensureHydratedFromSupabaseInternal();
+}
+
+async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
   if (inFlightHydration) return inFlightHydration;
 
   inFlightHydration = (async () => {
     try {
+      // Load existing IDs for tenant isolation & upsert logic
       const [
-        storesRes,
-        settingsRes,
-        buyersRes,
-        ordersRes,
-        orderItemsRes,
-        walletsRes,
-        walletTxRes,
-        reviewsRes,
-        addressesRes,
-        ticketsRes,
-        warrantiesRes,
-        productsRes,
+        existingStoreRows,
+        existingSettingsRows,
+        existingBuyerRows,
+        existingProductRows,
       ] = await Promise.all([
-        withTimeout(supabaseAdmin!.from('stores').select('*')),
-        withTimeout(supabaseAdmin!.from('store_settings').select('*')),
-        withTimeout(supabaseAdmin!.from('buyer_accounts').select('*')),
-        withTimeout(supabaseAdmin!.from('orders').select('*').order('created_at', { ascending: false }).limit(500)),
-        withTimeout(supabaseAdmin!.from('order_items').select('*').limit(1500)),
-        withTimeout(supabaseAdmin!.from('customer_wallets').select('*')),
-        withTimeout(supabaseAdmin!.from('wallet_transactions').select('*').order('created_at', { ascending: false }).limit(1000)),
-        withTimeout(supabaseAdmin!.from('customer_reviews').select('*').order('created_at', { ascending: false }).limit(500)),
-        withTimeout(supabaseAdmin!.from('customer_addresses').select('*').limit(1000)),
-        withTimeout(supabaseAdmin!.from('customer_tickets').select('*').limit(500)),
-        withTimeout(supabaseAdmin!.from('customer_warranties').select('*').limit(500)),
-        withTimeout(supabaseAdmin!.from('products').select('*').limit(1000)),
+        prisma.store.findMany({ select: { id: true } }).catch(() => [] as Array<{ id: string }>),
+        prisma.storeSettings.findMany({ select: { storeId: true } }).catch(() => [] as Array<{ storeId: string }>),
+        prisma.buyerAccount.findMany({ select: { email: true } }).catch(() => [] as Array<{ email: string }>),
+        prisma.product.findMany({ select: { id: true } }).catch(() => [] as Array<{ id: string }>),
+      ]);
+
+      const existingStoreIds = new Set(existingStoreRows.map((r) => String(r.id)));
+      const existingSettingsStoreIds = new Set(existingSettingsRows.map((r) => String(r.storeId)));
+      const existingBuyerEmails = new Set(existingBuyerRows.map((r) => String(r.email).toLowerCase()));
+      const existingProductIds = new Set(existingProductRows.map((r) => String(r.id)));
+
+      // Fetch incrementally from all 13 tables
+      const [
+        cloudStores,
+        cloudSettings,
+        cloudBuyers,
+        cloudOrders,
+        cloudOrderItems,
+        cloudWallets,
+        cloudWalletTxs,
+        cloudReviews,
+        cloudAddresses,
+        cloudTickets,
+        cloudWarranties,
+        cloudProducts,
+      ] = await Promise.all([
+        fetchAllIncremental('stores'),
+        fetchAllIncremental('store_settings'),
+        fetchAllIncremental('buyer_accounts'),
+        fetchAllIncremental('orders', '*').then(rows => rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 500)),
+        fetchAllIncremental('order_items').then(rows => rows.slice(0, 1500)),
+        fetchAllIncremental('customer_wallets'),
+        fetchAllIncremental('wallet_transactions').then(rows => rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 1000)),
+        fetchAllIncremental('customer_reviews').then(rows => rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 500)),
+        fetchAllIncremental('customer_addresses').then(rows => rows.slice(0, 1000)),
+        fetchAllIncremental('customer_tickets').then(rows => rows.slice(0, 500)),
+        fetchAllIncremental('customer_warranties').then(rows => rows.slice(0, 500)),
+        fetchAllIncremental('products').then(rows => rows.slice(0, 1000)),
       ]);
 
       // 1. Hydrate Stores -> Prisma Store
-      const cloudStores = Array.isArray(storesRes?.data) ? storesRes!.data : [];
-      for (const s of cloudStores) {
-        if (!s?.id || !s?.slug) continue;
-        try {
-          await prisma.store.upsert({
-            where: { id: String(s.id) },
-            create: {
-              id: String(s.id),
-              name: String(s.name || s.slug),
-              slug: String(s.slug),
-              ownerId: s.owner_id ? String(s.owner_id) : null,
-              ownerEmail: s.owner_email ? String(s.owner_email) : null,
-              category: s.category ? String(s.category) : null,
-            },
-            update: {
-              name: String(s.name || s.slug),
-              ...(s.owner_email ? { ownerEmail: String(s.owner_email) } : {}),
-              ...(s.category ? { category: String(s.category) } : {}),
-            },
-          });
-        } catch {}
-      }
+      const missingStores = cloudStores.filter((s: any) => s?.id && s?.slug && !existingStoreIds.has(String(s.id)));
+      await runChunked(missingStores, 12, (s: any) =>
+        prisma.store.upsert({
+          where: { id: String(s.id) },
+          create: {
+            id: String(s.id),
+            name: String(s.name || s.slug),
+            slug: String(s.slug),
+            ownerId: s.owner_id ? String(s.owner_id) : null,
+            ownerEmail: s.owner_email ? String(s.owner_email) : null,
+            category: s.category ? String(s.category) : null,
+          },
+          update: {
+            name: String(s.name || s.slug),
+            ...(s.owner_email ? { ownerEmail: String(s.owner_email) } : {}),
+            ...(s.category ? { category: String(s.category) } : {}),
+          },
+        }).catch(() => {})
+      );
 
       // 2. Hydrate Store Settings + Seller Domain JSONs + Order Deliveries + Platform Admin KV
-      const cloudSettings = Array.isArray(settingsRes?.data) ? settingsRes!.data : [];
       const domainFileMap: Array<[string, string]> = [
         ['aiAgents', 'seller-ai-agents.json'],
         ['finance', 'seller-finance-settings.json'],
@@ -126,6 +253,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       const runtimeKv = readJsonSafe<Record<string, string>>('runtime-kv.json', {});
       let kvChanged = false;
 
+      const pendingSettingsCreates: Array<() => Promise<unknown>> = [];
       for (const row of cloudSettings) {
         const sid = String(row?.store_id || '').trim();
         const sObj = row?.settings && typeof row.settings === 'object' ? row.settings : {};
@@ -160,12 +288,12 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
           if (sid === '__platform_admin__') continue;
         }
 
-        // Hydrate Prisma StoreSettings
-        try {
+        // Queue missing Prisma StoreSettings creates for batched execution
+        if (!existingSettingsStoreIds.has(sid)) {
+          existingSettingsStoreIds.add(sid);
           const matchedStore = cloudStores.find((st: any) => st.id === sid || st.slug === sid);
-          const existing = await prisma.storeSettings.findFirst({ where: { storeId: sid } });
-          if (!existing) {
-            await prisma.storeSettings.create({
+          pendingSettingsCreates.push(() =>
+            prisma.storeSettings.create({
               data: {
                 id: `settings_${sid}`,
                 storeId: sid,
@@ -181,9 +309,9 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
                 paymentMethods: JSON.stringify(sObj.paymentMethods || []),
                 policies: JSON.stringify(sObj.policies || {}),
               },
-            });
-          }
-        } catch {}
+            }).catch(() => {})
+          );
+        }
 
         // Hydrate blueprint if present in settings
         if (sObj.blueprint && typeof sObj.blueprint === 'object') {
@@ -217,6 +345,9 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
           }
         }
       }
+      if (pendingSettingsCreates.length > 0) {
+        await runChunked(pendingSettingsCreates, 12, (fn) => fn());
+      }
 
       for (const [domainKey, fileName] of domainFileMap) {
         const map = domainCache.get(domainKey)!;
@@ -228,12 +359,12 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       if (kvChanged) writeJsonSafe('runtime-kv.json', runtimeKv);
 
       // 3. Hydrate Buyers -> data/buyers.json & Prisma BuyerAccount
-      const cloudBuyers = Array.isArray(buyersRes?.data) ? buyersRes!.data : [];
       if (cloudBuyers.length > 0) {
         const diskBuyers = readJsonSafe<any[]>('buyers.json', []);
         const byEmail = new Map<string, any>();
         for (const b of diskBuyers) if (b?.email) byEmail.set(String(b.email).toLowerCase(), b);
         let buyersChanged = false;
+        const pendingBuyerCreates: Array<() => Promise<unknown>> = [];
         for (const b of cloudBuyers) {
           const email = String(b?.email || '').trim().toLowerCase();
           if (!email) continue;
@@ -248,41 +379,43 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
               name: b.full_name || 'Buyer',
               phone: b.phone || '',
               avatar: b.avatar_url || '',
-              storeId: 'artisancrafts',
+              storeId: normalizeTenantStoreId(b.store_id || b.storeId),
               passwordHash: hash,
               salt,
               createdAt: b.created_at || new Date().toISOString(),
             });
             buyersChanged = true;
           }
-          try {
-            await prisma.buyerAccount.upsert({
-              where: { email },
-              create: {
-                id: String(b.id),
-                email,
-                name: String(b.full_name || 'Buyer'),
-                phone: b.phone || null,
-                avatar: b.avatar_url || null,
-                storeId: 'artisancrafts',
-                passwordHash: hash,
-                salt,
-                isVerified: Boolean(b.is_verified ?? true),
-              },
-              update: {
-                name: String(b.full_name || 'Buyer'),
-                ...(b.avatar_url ? { avatar: b.avatar_url } : {}),
-                ...(b.phone ? { phone: b.phone } : {}),
-              },
-            });
-          } catch {}
+          if (!existingBuyerEmails.has(email)) {
+            existingBuyerEmails.add(email);
+            pendingBuyerCreates.push(() =>
+              prisma.buyerAccount.upsert({
+                where: { email },
+                create: {
+                  id: String(b.id),
+                  email,
+                  name: String(b.full_name || 'Buyer'),
+                  phone: b.phone || null,
+                  avatar: b.avatar_url || null,
+                  storeId: normalizeTenantStoreId(b.store_id || b.storeId),
+                  passwordHash: hash,
+                  salt,
+                  isVerified: Boolean(b.is_verified ?? true),
+                },
+                update: {
+                  name: String(b.full_name || 'Buyer'),
+                  ...(b.avatar_url ? { avatar: b.avatar_url } : {}),
+                  ...(b.phone ? { phone: b.phone } : {}),
+                },
+              }).catch(() => {})
+            );
+          }
         }
+        if (pendingBuyerCreates.length > 0) await runChunked(pendingBuyerCreates, 12, (fn) => fn());
         if (buyersChanged) writeJsonSafe('buyers.json', Array.from(byEmail.values()));
       }
 
       // 4. Hydrate Orders -> data/orders.json & Prisma Order
-      const cloudOrders = Array.isArray(ordersRes?.data) ? ordersRes!.data : [];
-      const cloudOrderItems = Array.isArray(orderItemsRes?.data) ? orderItemsRes!.data : [];
       if (cloudOrders.length > 0) {
         const itemsByOrder = new Map<string, any[]>();
         for (const it of cloudOrderItems) {
@@ -312,7 +445,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
           if (!byOrderId.has(String(o.id))) {
             byOrderId.set(String(o.id), {
               id: String(o.id),
-              storeId: normalizeTenantStoreId(o.store_id, 'artisancrafts'),
+              storeId: normalizeTenantStoreId(o.store_id),
               orderNumber: String(o.order_number || o.id),
               awb: o.awb_number || undefined,
               customerName: String(o.customer_name || 'Customer'),
@@ -344,8 +477,6 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       }
 
       // 5. Hydrate Customer Wallets & Wallet Transactions -> data/wallets.json
-      const cloudWallets = Array.isArray(walletsRes?.data) ? walletsRes!.data : [];
-      const cloudWalletTxs = Array.isArray(walletTxRes?.data) ? walletTxRes!.data : [];
       if (cloudWallets.length > 0 || cloudWalletTxs.length > 0) {
         const walletStore = readJsonSafe<{ customerWallets: any[]; walletTransactions: any[] }>('wallets.json', {
           customerWallets: [],
@@ -359,7 +490,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
             wMap.set(String(w.id), {
               id: String(w.id),
               customerEmail: String(w.customer_email || '').toLowerCase(),
-              storeId: normalizeTenantStoreId(w.store_id, 'artisancrafts'),
+              storeId: normalizeTenantStoreId(w.store_id),
               balance: Number(w.balance || 0),
               cashbackEarned: Number(w.cashback_earned || 0),
               loyaltyTier: String(w.loyalty_tier || 'BRONZE_USER'),
@@ -376,7 +507,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
               id: String(t.id),
               walletId: String(t.wallet_id || ''),
               customerEmail: String(t.customer_email || '').toLowerCase(),
-              storeId: normalizeTenantStoreId(t.store_id, 'artisancrafts'),
+              storeId: normalizeTenantStoreId(t.store_id),
               type: String(t.type || 'CREDIT'),
               amount: Number(t.amount || 0),
               description: String(t.description || ''),
@@ -397,7 +528,6 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       }
 
       // 6. Hydrate Addresses -> data/addresses.json & Prisma BuyerAddress
-      const cloudAddresses = Array.isArray(addressesRes?.data) ? addressesRes!.data : [];
       if (cloudAddresses.length > 0) {
         const diskAddrs = readJsonSafe<any[]>('addresses.json', []);
         const addrMap = new Map<string, any>(diskAddrs.map((a) => [String(a.id), a]));
@@ -408,7 +538,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
             addrMap.set(String(a.id), {
               id: String(a.id),
               customerEmail: String(a.customer_email || '').toLowerCase(),
-              storeId: normalizeTenantStoreId(a.store_id, 'artisancrafts'),
+              storeId: normalizeTenantStoreId(a.store_id),
               label: String(a.label || 'Home'),
               recipientName: String(a.recipient_name || ''),
               phone: String(a.phone || ''),
@@ -430,12 +560,11 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       }
 
       // 7. Hydrate Customer Reviews -> data/seller-feedback.json
-      const cloudReviews = Array.isArray(reviewsRes?.data) ? reviewsRes!.data : [];
       if (cloudReviews.length > 0) {
         const fbAll = readJsonSafe<Record<string, any>>('seller-feedback.json', {});
         let fbChanged = false;
         for (const r of cloudReviews) {
-          const sid = normalizeTenantStoreId(r.store_id, 'artisancrafts');
+          const sid = normalizeTenantStoreId(r.store_id);
           if (!fbAll[sid]) {
             fbAll[sid] = {
               storeId: sid,
@@ -478,12 +607,11 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       }
 
       // 8. Hydrate Support Tickets & Warranties
-      const cloudTickets = Array.isArray(ticketsRes?.data) ? ticketsRes!.data : [];
       if (cloudTickets.length > 0) {
         const supAll = readJsonSafe<Record<string, any>>('seller-support.json', {});
         let supChanged = false;
         for (const t of cloudTickets) {
-          const sid = normalizeTenantStoreId(t.store_id, 'artisancrafts');
+          const sid = normalizeTenantStoreId(t.store_id);
           if (!supAll[sid]) supAll[sid] = { storeId: sid, conversations: [], updatedAt: new Date().toISOString() };
           if (!supAll[sid].conversations.some((c: any) => c.id === t.id)) {
             supAll[sid].conversations.push({
@@ -512,7 +640,6 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
         if (supChanged) writeJsonSafe('seller-support.json', supAll);
       }
 
-      const cloudWarranties = Array.isArray(warrantiesRes?.data) ? warrantiesRes!.data : [];
       if (cloudWarranties.length > 0) {
         const warList = readJsonSafe<any[]>('warranties.json', []);
         const wMap = new Map<string, any>(warList.map((w) => [String(w.id), w]));
@@ -522,7 +649,7 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
             wMap.set(String(w.id), {
               id: String(w.id),
               warrantyCode: String(w.warranty_code || w.id),
-              storeId: normalizeTenantStoreId(w.store_id, 'artisancrafts'),
+              storeId: normalizeTenantStoreId(w.store_id),
               orderId: w.order_id || '',
               orderNumber: String(w.order_number || ''),
               productId: w.product_id || '',
@@ -546,21 +673,22 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
       }
 
       // 9. Hydrate Products -> Prisma Product & data/db.json
-      const cloudProducts = Array.isArray(productsRes?.data) ? productsRes!.data : [];
       if (cloudProducts.length > 0) {
         const dbJson = readJsonSafe<any>('db.json', {});
         const diskProds = Array.isArray(dbJson.products) ? dbJson.products : [];
         const byProdId = new Map<string, any>(diskProds.map((p: any) => [String(p.id), p]));
         let prodChanged = false;
+        const pendingProdCreates: Array<() => Promise<unknown>> = [];
         for (const p of cloudProducts) {
           if (!p?.id) continue;
-          const sid = normalizeTenantStoreId(p.store_id, 'artisancrafts');
-          if (!byProdId.has(String(p.id))) {
-            byProdId.set(String(p.id), {
-              id: String(p.id),
+          const pid = String(p.id);
+          const sid = normalizeTenantStoreId(p.store_id);
+          if (!byProdId.has(pid)) {
+            byProdId.set(pid, {
+              id: pid,
               storeId: sid,
               title: String(p.title || 'Product'),
-              sku: String(p.sku || `SKU-${p.id}`),
+              sku: String(p.sku || `SKU-${pid}`),
               basePrice: Number(p.base_price || 0),
               baseMrp: p.base_mrp ? Number(p.base_mrp) : undefined,
               stockQuantity: Number(p.stock_quantity ?? 0),
@@ -574,13 +702,13 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
             });
             prodChanged = true;
           }
-          try {
-            const existingP = await prisma.product.findUnique({ where: { id: String(p.id) } });
-            if (!existingP) {
-              const slugVal = `${String(p.title || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${String(p.id).slice(-6)}`;
-              await prisma.product.create({
+          if (!existingProductIds.has(pid)) {
+            existingProductIds.add(pid);
+            const slugVal = `${String(p.title || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${pid.slice(-6)}`;
+            pendingProdCreates.push(() =>
+              prisma.product.create({
                 data: {
-                  id: String(p.id),
+                  id: pid,
                   storeId: sid,
                   name: String(p.title || 'Product'),
                   slug: slugVal,
@@ -592,10 +720,11 @@ export async function ensureHydratedFromSupabase(force = false): Promise<boolean
                   tags: JSON.stringify(Array.isArray(p.tags) ? p.tags : []),
                   active: p.status !== 'BLOCKED',
                 },
-              });
-            }
-          } catch {}
+              }).catch(() => {})
+            );
+          }
         }
+        if (pendingProdCreates.length > 0) await runChunked(pendingProdCreates, 12, (fn) => fn());
         if (prodChanged) {
           dbJson.products = Array.from(byProdId.values());
           writeJsonSafe('db.json', dbJson);

@@ -148,6 +148,7 @@ model StoreSettings {
   socialLinks    String   @default("{}") // JSON string of social profiles
   paymentMethods String   @default("[]") // JSON string of accepted methods
   policies       String   @default("{}") // JSON string of shipping, return, privacy policies
+  version        Int      @default(1)
   updatedAt      DateTime @updatedAt
 
   @@index([storeId])
@@ -237,7 +238,9 @@ model StoreMediaAsset {
   size         Int      @default(0)
   isVideo      Boolean  @default(false)
   storageType  String   @default("local_disk")
+  version      Int      @default(1)
   createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([storeId, assetType])
 }

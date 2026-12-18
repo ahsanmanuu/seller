@@ -11,6 +11,7 @@ import {
   recordPlatformPromoRedemption,
   validatePlatformPromo,
 } from '@/lib/data/platform-plans-promos-service';
+import { checkoutRateLimit } from '@/lib/api/rate-limit-middleware';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export const dynamic = 'force-dynamic';
 // Next counterpart of the legacy Express handler (src/routes/storeRoutes.ts):
 // validates customer, resolves store/product, applies promo, persists the
 // order through the existing orders service, and returns the same shape.
-export async function POST(request: NextRequest) {
+const handler = async (request: NextRequest) => {
   try {
     const body = await request.json().catch(() => ({}));
     const { storeId, productId, quantity = 1, promoCode, customer, payment } = body || {};
@@ -229,4 +230,6 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+};
+
+export const POST = checkoutRateLimit(handler);

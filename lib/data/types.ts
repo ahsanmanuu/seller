@@ -172,5 +172,6 @@ export interface StoreSettingsData {
   socialLinks: string; // JSON string
   paymentMethods: string; // JSON string
   policies: string; // JSON string
+  version: number;
   updatedAt?: Date | string;
 }

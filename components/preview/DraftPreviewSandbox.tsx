@@ -399,7 +399,7 @@ function SandboxInner({ initialPageSlug }: DraftPreviewSandboxProps) {
   }, []);
 
   const [activeStoreId, setActiveStoreId] = useState<string>(() =>
-    normalizeTenantStoreId(blueprint?.store?.slug, 'artisancrafts')
+    normalizeTenantStoreId(blueprint?.store?.slug)
   );
 
   // Resolve client query/localStorage store slug strictly post-mount to prevent SSR hydration mismatches
@@ -484,7 +484,7 @@ function SandboxInner({ initialPageSlug }: DraftPreviewSandboxProps) {
     if (galleryThemeParam) {
       const sampleNameParam = qParamsInitial.get('sampleName')?.trim() || undefined;
       const galleryBp = buildGalleryThemePreviewBlueprint(galleryThemeParam, sampleNameParam);
-      setActiveStoreId(normalizeTenantStoreId(galleryBp.store.slug, 'artisancrafts'));
+      setActiveStoreId(normalizeTenantStoreId(galleryBp.store.slug));
       applyDraftBlueprint(galleryBp, currentPageIdRef.current || 'page_home');
       return;
     }
@@ -515,7 +515,7 @@ function SandboxInner({ initialPageSlug }: DraftPreviewSandboxProps) {
 
     const scopedWorkingKey = activeSlug ? `sovereign_draft_working_blueprint_${activeSlug}` : null;
     const scopedSavedKey = activeSlug ? `sovereign_store_blueprint_${activeSlug}` : null;
-    const allowUnscopedFallback = !activeSlug || activeSlug === 'artisancrafts';
+    const allowUnscopedFallback = !activeSlug || isTenantMatch(activeSlug, 'artisancrafts');
     const working = parseDraft(
       scopedWorkingKey
         ? localStorage.getItem(scopedWorkingKey)
@@ -719,8 +719,7 @@ function SandboxInner({ initialPageSlug }: DraftPreviewSandboxProps) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const storeSlug = normalizeTenantStoreId(
-      blueprint?.store?.slug || previewData?.store?.slug || activeStoreId,
-      'artisancrafts'
+      blueprint?.store?.slug || previewData?.store?.slug || activeStoreId
     );
     const storeName =
       String(blueprint?.store?.name || previewData?.store?.name || previewData?.settings?.storeName || storeSlug).trim();

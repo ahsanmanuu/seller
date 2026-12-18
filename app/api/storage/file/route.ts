@@ -26,7 +26,7 @@ const ALLOWED_BUCKETS = new Set([
 
 export async function GET(request: NextRequest) {
   // Ensure local data is hydrated from Supabase after Render sleep/restart
-  try { await ensureHydratedFromSupabase(true); } catch {}
+  try { await ensureHydratedFromSupabase(false); } catch {}
 
   const { searchParams } = new URL(request.url);
   const bucket = String(searchParams.get('bucket') || '').trim();

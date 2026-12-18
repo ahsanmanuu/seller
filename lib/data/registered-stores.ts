@@ -66,9 +66,21 @@ export interface RegisteredStoreView {
   feedback: typeof DEFAULT_STOREFRONT_FEEDBACK;
 }
 
+const registeredStoresCache = new Map<string, { at: number; data: RegisteredStoreView[] }>();
+const registeredStoresInFlight = new Map<string, Promise<RegisteredStoreView[]>>();
+
+export function invalidateRegisteredStoresCache(): void {
+  registeredStoresCache.clear();
+}
+
 export async function listRegisteredStores(options?: {
   request?: { headers?: { get(name: string): string | null }; url?: string } | null;
 }): Promise<RegisteredStoreView[]> {
+  const hostKey = options?.request?.headers?.get?.('host') || 'default';
+  const startTask = () => {
+    const existing = registeredStoresInFlight.get(hostKey);
+    if (existing) return existing;
+    const p = (async (): Promise<RegisteredStoreView[]> => {
   const [dbRows, cloudBundle, pubDeploys] = await Promise.all([
     prisma.store
       .findMany({
@@ -277,6 +289,27 @@ export async function listRegisteredStores(options?: {
       },
     };
   });
+  })();
+    if (!process.env.VITEST) registeredStoresInFlight.set(hostKey, p);
+    p.then((out) => {
+      if (!process.env.VITEST) registeredStoresCache.set(hostKey, { at: Date.now(), data: out });
+    }).finally(() => {
+      if (registeredStoresInFlight.get(hostKey) === p) registeredStoresInFlight.delete(hostKey);
+    });
+    return p;
+  };
+
+  if (process.env.VITEST) return startTask();
+  const hit = registeredStoresCache.get(hostKey);
+  if (hit) {
+    const age = Date.now() - hit.at;
+    if (age < 30_000) return hit.data;
+    if (age < 180_000) {
+      void startTask().catch(() => {});
+      return hit.data;
+    }
+  }
+  return startTask();
 }
 
 export interface RegisteredCategoryView {

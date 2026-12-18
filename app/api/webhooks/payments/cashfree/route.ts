@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { handleCashfreeSubscriptionWebhook } from '@/lib/data/subscription-payment-service';
+import { webhookRateLimit } from '@/lib/api/rate-limit-middleware';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
+const handler = async (request: NextRequest) => {
   try {
-    await ensureHydratedFromSupabase(true).catch(() => {});
+    await ensureHydratedFromSupabase(false).catch(() => {});
     const rawBody = await request.text();
     const signature = request.headers.get('x-webhook-signature') || '';
     const timestamp = request.headers.get('x-webhook-timestamp') || '';
@@ -26,4 +27,6 @@ export async function POST(request: NextRequest) {
       { status: isAuthErr ? 401 : 400 }
     );
   }
-}
+};
+
+export const POST = webhookRateLimit(handler);

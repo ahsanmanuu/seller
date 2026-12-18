@@ -621,7 +621,7 @@ export async function checkSellerExists(params: { email?: string; phone?: string
 
 export async function registerSellerAndStore(body: Record<string, any>) {
   // Ensure local data is hydrated from Supabase after Render sleep/restart
-  try { await ensureHydratedFromSupabase(true); } catch {}
+  try { await ensureHydratedFromSupabase(false); } catch {}
 
   const userEmail = String(body.email || '').trim().toLowerCase();
   const rawMobile = String(body.mobile || body.phone || '').trim();
@@ -803,6 +803,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
         socialLinks: JSON.stringify(socialPayload),
         paymentMethods: JSON.stringify(['upi', 'cards', 'netbanking', 'cod']),
         policies: JSON.stringify({}),
+        version: 1,
       });
     }
   } catch (err: any) {
@@ -1062,7 +1063,7 @@ export async function loginSeller(body: Record<string, any>) {
   }
 
   // Ensure local data is hydrated from Supabase after Render sleep/restart
-  try { await ensureHydratedFromSupabase(true); } catch {}
+  try { await ensureHydratedFromSupabase(false); } catch {}
 
   // Demo ArtisanCrafts seller credential support
   if (email === 'priya@artisancrafts.in' && password === 'sellerhub-secure-passkey') {

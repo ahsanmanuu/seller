@@ -307,6 +307,7 @@ export const sampleSettings: StoreSettingsData = {
     shipping: 'Insured transit across India via BlueDart & Delhivery within 2-4 business days.',
     returns: '7-day hassle-free doorstep reverse exchange on all unused artifacts.',
   }),
+  version: 1,
   updatedAt: new Date().toISOString(),
 };
 

@@ -348,158 +348,182 @@ function normalizePrismaProduct(p: any): ProductData {
   };
 }
 
+const productsListCache = new Map<string, { at: number; data: ProductData[] }>();
+const productsListInFlight = new Map<string, Promise<ProductData[]>>();
+
+export function invalidateProductsListCache(): void {
+  productsListCache.clear();
+}
+
 export const productsService = {
   /**
    * List all products with optional filtering across data/db.json, Supabase, and Prisma
    */
   async list(filters?: ProductFilters): Promise<ProductData[]> {
-    try {
-      const storeAliases = filters?.storeId ? getTenantStoreAliases(filters.storeId) : null;
+    const cacheKey = JSON.stringify(filters || {});
+    if (!process.env.VITEST) {
+      const hit = productsListCache.get(cacheKey);
+      if (hit && Date.now() - hit.at < 20000) return hit.data;
+      const inflight = productsListInFlight.get(cacheKey);
+      if (inflight) return inflight;
+    }
 
-      // 1. Read Catalog Products from data/db.json (strictly scoped by storeId when specified)
-      const catalogProducts = readDbJsonProducts();
-      const mappedCatalog = catalogProducts
-        .map(normalizeCatalogProduct)
-        .filter((p) => (filters?.storeId ? isTenantMatch(p.storeId, filters.storeId) : true));
-
-      // 2. Query Prisma SQLite
-      let mappedPrisma: ProductData[] = [];
+    const task = (async (): Promise<ProductData[]> => {
       try {
+        const storeAliases = filters?.storeId ? getTenantStoreAliases(filters.storeId) : null;
+
+        // 1. Read Catalog Products from data/db.json (strictly scoped by storeId when specified)
+        const catalogProducts = readDbJsonProducts();
+        const mappedCatalog = catalogProducts
+          .map(normalizeCatalogProduct)
+          .filter((p) => (filters?.storeId ? isTenantMatch(p.storeId, filters.storeId) : true));
+
+        // 2 & 3. Query Prisma SQLite + Supabase PostgreSQL in parallel
         const where: any = {};
         if (storeAliases) where.storeId = { in: storeAliases };
         if (filters?.category) where.category = filters.category;
         if (filters?.featured !== undefined) where.featured = filters.featured;
         if (filters?.active !== undefined) where.active = filters.active;
 
-        const prismaProds = await prisma.product.findMany({
-          where,
-          include: { inventory: true },
-          orderBy: { createdAt: 'desc' },
-        });
-        mappedPrisma = prismaProds.map(normalizePrismaProduct);
-      } catch (prismaErr) {
-        console.warn('[ProductsService.list] Prisma findMany warning:', prismaErr);
-      }
+        const prismaPromise = prisma.product
+          .findMany({
+            where,
+            include: { inventory: true },
+            orderBy: { createdAt: 'desc' },
+          })
+          .then((rows) => rows.map(normalizePrismaProduct))
+          .catch((prismaErr) => {
+            console.warn('[ProductsService.list] Prisma findMany warning:', prismaErr);
+            return [] as ProductData[];
+          });
 
-      // 3. Query Supabase PostgreSQL public.products if available
-      let mappedSupabase: ProductData[] = [];
-      if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
-        try {
-          let supaQuery = supabaseAdmin.from('products').select('*').limit(1000);
-          if (storeAliases) {
-            supaQuery = supaQuery.in('store_id', storeAliases);
-          }
-          const { data: supaProds, error: supaErr } = await supaQuery;
+        const supaPromise =
+          isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')
+            ? (() => {
+              let supaQuery = supabaseAdmin.from('products').select('*').limit(1000);
+              if (storeAliases) supaQuery = supaQuery.in('store_id', storeAliases);
+              return Promise.resolve(supaQuery)
+                .then(({ data: supaProds, error: supaErr }) =>
+                  !supaErr && Array.isArray(supaProds)
+                    ? supaProds.map((sp: any) => normalizeCatalogProduct(mapSupabaseRowToCatalogProduct(sp)))
+                    : []
+                )
+                .catch(() => [] as ProductData[]);
+            })()
+            : Promise.resolve([] as ProductData[]);
 
-          if (!supaErr && Array.isArray(supaProds)) {
-            mappedSupabase = supaProds.map((sp: any) =>
-              normalizeCatalogProduct(mapSupabaseRowToCatalogProduct(sp))
-            );
-          }
-        } catch (supaErr) {
-          console.warn('[ProductsService.list] Supabase select warning:', supaErr);
+        const [mappedPrisma, mappedSupabase] = await Promise.all([prismaPromise, supaPromise]);
+
+        // 4. Merge products prioritizing Catalog / Supabase (with full image arrays & specs)
+        const mergedMap = new Map<string, ProductData>();
+
+        // A. Seed with Prisma products
+        for (const p of mappedPrisma) {
+          mergedMap.set(p.id.toLowerCase(), p);
         }
+
+        // B. Overlay Supabase products
+        for (const p of mappedSupabase) {
+          const key = p.id.toLowerCase();
+          const existing = mergedMap.get(key);
+          mergedMap.set(key, existing ? { ...existing, ...p } : p);
+        }
+
+        // C. Overlay Catalog products from data/db.json (primary source for URL-imports & seller catalog)
+        for (const p of mappedCatalog) {
+          const key = p.id.toLowerCase();
+          const existing = mergedMap.get(key);
+          mergedMap.set(key, existing ? { ...existing, ...p } : p);
+        }
+
+        let allProducts = Array.from(mergedMap.values());
+
+        // Strict tenant filter across merged records
+        if (filters?.storeId) {
+          allProducts = allProducts.filter((p) => isTenantMatch(p.storeId, filters.storeId));
+        }
+
+        // If empty across all layers, load fallback only for the default artisan seed store (or unscoped calls)
+        if (allProducts.length === 0 && (!filters?.storeId || isTenantMatch('artisancrafts', filters.storeId))) {
+          allProducts = loadFallbackProducts().map(normalizePrismaProduct);
+        }
+
+        // 5. Apply filters
+        if (filters?.category && filters.category !== 'all' && filters.category !== 'All') {
+          const catLower = filters.category.toLowerCase();
+          allProducts = allProducts.filter((p) => p.category?.toLowerCase() === catLower);
+        }
+
+        if (filters?.featured !== undefined) {
+          allProducts = allProducts.filter((p) => Boolean(p.featured) === filters.featured);
+        }
+
+        if (filters?.active !== undefined) {
+          allProducts = allProducts.filter((p) => Boolean(p.active) === filters.active);
+        }
+
+        if (filters?.importedOnly || filters?.source === 'recent_imports') {
+          allProducts = allProducts.filter(
+            (p) => p.importedFrom === 'URL_IMPORT' || p.id.startsWith('prod_imp_')
+          );
+        }
+
+        if (filters?.inStockOnly || filters?.source === 'inventory') {
+          allProducts = allProducts.filter(
+            (p) => p.stockStatus !== 'out_of_stock' && (p.stockQuantity ?? 1) > 0
+          );
+        }
+
+        if (filters?.search) {
+          const q = filters.search.toLowerCase();
+          allProducts = allProducts.filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.description?.toLowerCase().includes(q) ||
+              p.category?.toLowerCase().includes(q) ||
+              p.tags?.toString().toLowerCase().includes(q)
+          );
+        }
+
+        // 6. Intelligent sorting: put URL-imported and recently added products at the forefront
+        allProducts.sort((a, b) => {
+          // If sorting specifically by recent imports
+          const aIsImport = a.importedFrom === 'URL_IMPORT' || a.id.startsWith('prod_imp_');
+          const bIsImport = b.importedFrom === 'URL_IMPORT' || b.id.startsWith('prod_imp_');
+          if (aIsImport && !bIsImport) return -1;
+          if (!aIsImport && bIsImport) return 1;
+
+          const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return bTime - aTime;
+        });
+
+        if (filters?.limit && filters.limit > 0) {
+          allProducts = allProducts.slice(0, filters.limit);
+        }
+
+        if (!process.env.VITEST) {
+          productsListCache.set(cacheKey, { at: Date.now(), data: allProducts });
+        }
+        return allProducts;
+      } catch (err) {
+        console.warn('[ProductsService.list] Unexpected error, using fallback JSON:', err);
+        if (filters?.storeId && !isTenantMatch('artisancrafts', filters.storeId)) {
+          return [];
+        }
+        let items = loadFallbackProducts().map(normalizePrismaProduct);
+        if (filters?.category) items = items.filter((p) => p.category === filters.category);
+        if (filters?.featured !== undefined) items = items.filter((p) => p.featured === filters.featured);
+        if (filters?.active !== undefined) items = items.filter((p) => p.active === filters.active);
+        return items;
       }
+    })();
 
-      // 4. Merge products prioritizing Catalog / Supabase (with full image arrays & specs)
-      const mergedMap = new Map<string, ProductData>();
-
-      // A. Seed with Prisma products
-      for (const p of mappedPrisma) {
-        mergedMap.set(p.id.toLowerCase(), p);
-      }
-
-      // B. Overlay Supabase products
-      for (const p of mappedSupabase) {
-        const key = p.id.toLowerCase();
-        const existing = mergedMap.get(key);
-        mergedMap.set(key, existing ? { ...existing, ...p } : p);
-      }
-
-      // C. Overlay Catalog products from data/db.json (primary source for URL-imports & seller catalog)
-      for (const p of mappedCatalog) {
-        const key = p.id.toLowerCase();
-        const existing = mergedMap.get(key);
-        mergedMap.set(key, existing ? { ...existing, ...p } : p);
-      }
-
-      let allProducts = Array.from(mergedMap.values());
-
-      // Strict tenant filter across merged records
-      if (filters?.storeId) {
-        allProducts = allProducts.filter((p) => isTenantMatch(p.storeId, filters.storeId));
-      }
-
-      // If empty across all layers, load fallback only for the default artisan seed store (or unscoped calls)
-      if (allProducts.length === 0 && (!filters?.storeId || isTenantMatch('artisancrafts', filters.storeId))) {
-        allProducts = loadFallbackProducts().map(normalizePrismaProduct);
-      }
-
-      // 5. Apply filters
-      if (filters?.category && filters.category !== 'all' && filters.category !== 'All') {
-        const catLower = filters.category.toLowerCase();
-        allProducts = allProducts.filter((p) => p.category?.toLowerCase() === catLower);
-      }
-
-      if (filters?.featured !== undefined) {
-        allProducts = allProducts.filter((p) => Boolean(p.featured) === filters.featured);
-      }
-
-      if (filters?.active !== undefined) {
-        allProducts = allProducts.filter((p) => Boolean(p.active) === filters.active);
-      }
-
-      if (filters?.importedOnly || filters?.source === 'recent_imports') {
-        allProducts = allProducts.filter(
-          (p) => p.importedFrom === 'URL_IMPORT' || p.id.startsWith('prod_imp_')
-        );
-      }
-
-      if (filters?.inStockOnly || filters?.source === 'inventory') {
-        allProducts = allProducts.filter(
-          (p) => p.stockStatus !== 'out_of_stock' && (p.stockQuantity ?? 1) > 0
-        );
-      }
-
-      if (filters?.search) {
-        const q = filters.search.toLowerCase();
-        allProducts = allProducts.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.description?.toLowerCase().includes(q) ||
-            p.category?.toLowerCase().includes(q) ||
-            p.tags?.toString().toLowerCase().includes(q)
-        );
-      }
-
-      // 6. Intelligent sorting: put URL-imported and recently added products at the forefront
-      allProducts.sort((a, b) => {
-        // If sorting specifically by recent imports
-        const aIsImport = a.importedFrom === 'URL_IMPORT' || a.id.startsWith('prod_imp_');
-        const bIsImport = b.importedFrom === 'URL_IMPORT' || b.id.startsWith('prod_imp_');
-        if (aIsImport && !bIsImport) return -1;
-        if (!aIsImport && bIsImport) return 1;
-
-        const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return bTime - aTime;
-      });
-
-      if (filters?.limit && filters.limit > 0) {
-        allProducts = allProducts.slice(0, filters.limit);
-      }
-
-      return allProducts;
-    } catch (err) {
-      console.warn('[ProductsService.list] Unexpected error, using fallback JSON:', err);
-      if (filters?.storeId && !isTenantMatch('artisancrafts', filters.storeId)) {
-        return [];
-      }
-      let items = loadFallbackProducts().map(normalizePrismaProduct);
-      if (filters?.category) items = items.filter((p) => p.category === filters.category);
-      if (filters?.featured !== undefined) items = items.filter((p) => p.featured === filters.featured);
-      if (filters?.active !== undefined) items = items.filter((p) => p.active === filters.active);
-      return items;
+    if (!process.env.VITEST) productsListInFlight.set(cacheKey, task);
+    try {
+      return await task;
+    } finally {
+      if (productsListInFlight.get(cacheKey) === task) productsListInFlight.delete(cacheKey);
     }
   },
 
@@ -569,6 +593,7 @@ export const productsService = {
    * Create a new product
    */
   async create(data: Omit<ProductData, 'id' | 'createdAt' | 'updatedAt' | 'inventory'> & { id?: string; featured?: boolean; storeId?: string }): Promise<ProductData> {
+    invalidateProductsListCache();
     const { stockQuantity, stockStatus, isFeatured, storeId, ...productFields } = data as any;
     const targetStoreId = normalizeTenantStoreId(storeId, 'artisancrafts');
     const uploadedImages = await normalizeAndUploadProductImages(productFields.images, targetStoreId);
@@ -761,6 +786,7 @@ export const productsService = {
    * Update an existing product
    */
   async update(id: string, data: Partial<Omit<ProductData, 'id' | 'createdAt' | 'updatedAt' | 'inventory'>> & { storeId?: string }): Promise<ProductData | null> {
+    invalidateProductsListCache();
     const { stockQuantity, stockStatus, isFeatured, storeId, ...productFields } = data as any;
     if (storeId) {
       const owned = await this.get(id, storeId);
@@ -784,27 +810,27 @@ export const productsService = {
           ? allCatalog[idx]
           : existingPrismaRec
             ? {
-                id: existingPrismaRec.id,
-                storeId: existingPrismaRec.storeId || targetStoreId,
-                title: existingPrismaRec.name,
-                slug: existingPrismaRec.slug,
-                handle: existingPrismaRec.slug,
-                description: existingPrismaRec.description,
-                category: existingPrismaRec.category,
-                basePrice:
-                  existingPrismaRec.price > 999 && existingPrismaRec.price % 100 === 0
-                    ? Math.round(existingPrismaRec.price / 100)
-                    : existingPrismaRec.price,
-                stockQuantity: existingPrismaRec.inventory?.stockQuantity ?? 10,
-                sku: existingPrismaRec.inventory?.sku || `SKU-${existingPrismaRec.id.slice(-6).toUpperCase()}`,
-                images: (() => {
-                  try { return JSON.parse(existingPrismaRec.images || '[]'); } catch { return []; }
-                })(),
-                tags: (() => {
-                  try { return JSON.parse(existingPrismaRec.tags || '[]'); } catch { return []; }
-                })(),
-                status: existingPrismaRec.active ? 'ACTIVE' : 'BLOCKED',
-              }
+              id: existingPrismaRec.id,
+              storeId: existingPrismaRec.storeId || targetStoreId,
+              title: existingPrismaRec.name,
+              slug: existingPrismaRec.slug,
+              handle: existingPrismaRec.slug,
+              description: existingPrismaRec.description,
+              category: existingPrismaRec.category,
+              basePrice:
+                existingPrismaRec.price > 999 && existingPrismaRec.price % 100 === 0
+                  ? Math.round(existingPrismaRec.price / 100)
+                  : existingPrismaRec.price,
+              stockQuantity: existingPrismaRec.inventory?.stockQuantity ?? 10,
+              sku: existingPrismaRec.inventory?.sku || `SKU-${existingPrismaRec.id.slice(-6).toUpperCase()}`,
+              images: (() => {
+                try { return JSON.parse(existingPrismaRec.images || '[]'); } catch { return []; }
+              })(),
+              tags: (() => {
+                try { return JSON.parse(existingPrismaRec.tags || '[]'); } catch { return []; }
+              })(),
+              status: existingPrismaRec.active ? 'ACTIVE' : 'BLOCKED',
+            }
             : null;
       if (cur) {
         const parsedTags = productFields.tags !== undefined
@@ -966,6 +992,7 @@ export const productsService = {
    * Delete a product by ID across Prisma, data/db.json, Collections & Supabase
    */
   async delete(id: string, storeId?: string): Promise<boolean> {
+    invalidateProductsListCache();
     if (storeId) {
       const owned = await this.get(id, storeId);
       if (!owned) return false;

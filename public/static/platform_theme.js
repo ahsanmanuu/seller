@@ -3959,4 +3959,101 @@
       }
     };
   }
+
+  // Global In-Flight GET Coalescer + Micro-Response Cache (cuts duplicate API hits across dashboard widgets)
+  if (!window.__shFetchOptInstalled && typeof window.fetch === 'function') {
+    window.__shFetchOptInstalled = true;
+    var __origFetch = window.fetch.bind(window);
+    var __inFlightGet = new Map();
+    var __shortCache = new Map();
+    var SHORT_TTL_MS = 4000;
+
+    window.__shInvalidateFetchCache = function (urlPrefix) {
+      if (!urlPrefix) { __shortCache.clear(); return; }
+      __shortCache.forEach(function (_, k) {
+        if (k.indexOf(urlPrefix) !== -1) __shortCache.delete(k);
+      });
+    };
+
+    window.__shSwrJson = function (cacheKey, url, onData, options) {
+      try {
+        var cachedRaw = sessionStorage.getItem('sh_swr:' + cacheKey);
+        if (cachedRaw) {
+          var parsed = JSON.parse(cachedRaw);
+          if (parsed && typeof parsed === 'object') {
+            Promise.resolve().then(function () { try { onData(parsed, true); } catch (_) {} });
+          }
+        }
+      } catch (_) {}
+      return fetch(url, options || {})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data) {
+            try { sessionStorage.setItem('sh_swr:' + cacheKey, JSON.stringify(data)); } catch (_) {}
+            try { onData(data, false); } catch (_) {}
+          }
+          return data;
+        })
+        .catch(function () { return null; });
+    };
+
+    window.fetch = function (input, init) {
+      var method = 'GET';
+      var rawUrl = '';
+      var hasCustomAuth = false;
+      try {
+        if (typeof input === 'string') rawUrl = input;
+        else if (input && typeof input.url === 'string') rawUrl = input.url;
+        if (init && init.method) method = String(init.method).toUpperCase();
+        else if (input && input.method) method = String(input.method).toUpperCase();
+        var hdrs = (init && init.headers) || (input && input.headers) || null;
+        if (hdrs) {
+          var authVal = typeof hdrs.get === 'function' ? hdrs.get('Authorization') : (hdrs.Authorization || hdrs.authorization);
+          if (authVal) hasCustomAuth = true;
+        }
+      } catch (_) {}
+
+      var isApiGet =
+        method === 'GET' &&
+        typeof rawUrl === 'string' &&
+        rawUrl.indexOf('/api/') !== -1 &&
+        rawUrl.indexOf('/api/realtime/') === -1 &&
+        rawUrl.indexOf('/api/health') === -1 &&
+        rawUrl.indexOf('/api/admin/auth') === -1 &&
+        rawUrl.indexOf('/api/admin/csrf') === -1 &&
+        rawUrl.indexOf('/api/seller/orders/invoice') === -1 &&
+        rawUrl.indexOf('refresh=1') === -1 &&
+        !hasCustomAuth;
+
+      if (method !== 'GET' && typeof rawUrl === 'string' && rawUrl.indexOf('/api/') !== -1) {
+        __shortCache.clear();
+        return __origFetch(input, init);
+      }
+
+      if (!isApiGet) {
+        return __origFetch(input, init);
+      }
+
+      var key = rawUrl;
+      var cached = __shortCache.get(key);
+      if (cached && (Date.now() - cached.at) < SHORT_TTL_MS && cached.res) {
+        return Promise.resolve(cached.res.clone());
+      }
+      var inflight = __inFlightGet.get(key);
+      if (inflight) {
+        return inflight.then(function (res) { return res.clone(); });
+      }
+
+      var p = __origFetch(input, init).then(function (res) {
+        if (res && res.ok) {
+          try { __shortCache.set(key, { at: Date.now(), res: res.clone() }); } catch (_) {}
+        }
+        return res;
+      }).finally(function () {
+        __inFlightGet.delete(key);
+      });
+      __inFlightGet.set(key, p);
+      return p.then(function (res) { return res.clone(); });
+    };
+  }
 })();

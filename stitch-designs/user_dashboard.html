@@ -2646,9 +2646,8 @@
       window.showSovereignToast('Password Changed', 'Security password successfully updated.');
     };
 
-    // MAIN DYNAMIC DATA LOADER
+    // MAIN DYNAMIC DATA LOADER (Instant SWR Paint + Parallel Fetch)
     window.loadCustomerPortalData = async function() {
-      if (typeof window.refreshBuyerOrders === 'function') window.refreshBuyerOrders();
       const rawSession = localStorage.getItem('sellerhub_buyer_session');
       let session = null;
       if (rawSession) {
@@ -2665,6 +2664,29 @@
       const customerEmail = session?.email || '';
       const customerName = session?.name || 'Valued Customer';
       const slug = urlQueryStore || (storedLastSeller && storedLastSeller.slug) || session?.storeId || 'artisancrafts';
+
+      // Instant cached portal & orders paint before network round-trip completes
+      try {
+        if (customerEmail) {
+          const cachedPortal = sessionStorage.getItem('sh_buyer_portal:' + customerEmail.toLowerCase());
+          if (cachedPortal) {
+            const cp = JSON.parse(cachedPortal);
+            if (cp && cp.success) {
+              window.portalData = cp;
+              window.renderAddresses && window.renderAddresses();
+              window.renderTickets && window.renderTickets();
+              window.renderWarranties && window.renderWarranties();
+              window.renderWallet && window.renderWallet();
+              window.renderReviews && window.renderReviews();
+            }
+          }
+          const cachedOrds = sessionStorage.getItem('sh_buyer_orders:' + customerEmail.toLowerCase());
+          if (cachedOrds) {
+            const co = JSON.parse(cachedOrds);
+            if (Array.isArray(co) && typeof window.renderBuyerOrders === 'function') window.renderBuyerOrders(co);
+          }
+        }
+      } catch (_) {}
 
       if (urlQueryStore) {
         try {
@@ -2692,51 +2714,53 @@
       const dropEmail = document.getElementById('dropdown-customer-email');
       if (dropEmail) dropEmail.textContent = customerEmail || 'Sign in to sync your orders';
 
-      // 2. Fetch customer portal data
-      try {
-        const res = await fetch(`/api/stores/${slug}/customer/portal?email=${encodeURIComponent(customerEmail)}`);
-        const data = await res.json();
-        if (data && data.success) {
-          window.portalData = data;
-          
-          if (session && session.name) {
-            window.portalData.customer = {
-              ...window.portalData.customer,
-              name: session.name,
-              email: session.email,
-              phone: session.phone || window.portalData.customer?.phone
-            };
-          }
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get('orderId') || localStorage.getItem('sellerhub_latest_order_id');
+      const isNew = urlParams.get('new') === 'true';
 
+      // 2. Fetch orders, portal payload, and highlighted order concurrently
+      const ordersPromise = typeof window.refreshBuyerOrders === 'function' ? window.refreshBuyerOrders() : Promise.resolve();
+      const portalPromise = (async () => {
+        try {
+          const res = await fetch(`/api/stores/${slug}/customer/portal?email=${encodeURIComponent(customerEmail)}`);
+          const data = await res.json();
+          if (data && data.success) {
+            window.portalData = data;
+            if (session && session.name) {
+              window.portalData.customer = {
+                ...window.portalData.customer,
+                name: session.name,
+                email: session.email,
+                phone: session.phone || window.portalData.customer?.phone
+              };
+            }
+            if (customerEmail) {
+              try { sessionStorage.setItem('sh_buyer_portal:' + customerEmail.toLowerCase(), JSON.stringify(window.portalData)); } catch (_) {}
+            }
+            window.renderAddresses();
+            window.renderTickets();
+            window.renderWarranties();
+            window.renderWallet();
+            window.renderReviews();
+
+            const nameInput = document.getElementById('profile-name-input');
+            const emailInput = document.getElementById('profile-email-input');
+            const phoneInput = document.getElementById('profile-phone-input');
+            if (nameInput) nameInput.value = window.portalData.customer?.name || '';
+            if (emailInput) emailInput.value = window.portalData.customer?.email || '';
+            if (phoneInput) phoneInput.value = window.portalData.customer?.phone || '';
+          }
+        } catch (e) {
+          console.warn('Customer portal data load error:', e);
           window.renderAddresses();
           window.renderTickets();
           window.renderWarranties();
           window.renderWallet();
           window.renderReviews();
-
-          // Update profile inputs
-          const nameInput = document.getElementById('profile-name-input');
-          const emailInput = document.getElementById('profile-email-input');
-          const phoneInput = document.getElementById('profile-phone-input');
-          if (nameInput) nameInput.value = window.portalData.customer?.name || '';
-          if (emailInput) emailInput.value = window.portalData.customer?.email || '';
-          if (phoneInput) phoneInput.value = window.portalData.customer?.phone || '';
         }
-      } catch (e) {
-        console.warn('Customer portal data load error:', e);
-        window.renderAddresses();
-        window.renderTickets();
-        window.renderWarranties();
-        window.renderWallet();
-        window.renderReviews();
-      }
+      })();
 
-      // 3. Dynamic Order Loading & Celebration
-      const urlParams = new URLSearchParams(window.location.search);
-      const orderId = urlParams.get('orderId') || localStorage.getItem('sellerhub_latest_order_id');
-      const isNew = urlParams.get('new') === 'true';
-
-      if (orderId) {
+      const orderCelebratePromise = orderId ? (async () => {
         try {
           const ordRes = await fetch(`/api/stores/customer/order/${encodeURIComponent(orderId)}?email=${encodeURIComponent(customerEmail)}`);
           if (ordRes.ok) {
@@ -2768,13 +2792,16 @@
         } catch(err) {
           console.warn('Order fetch error:', err);
         }
-      } else {
+      })() : (() => {
         // Hide celebration banner when not arriving from order checkout
         const banner = document.getElementById('order-celebration-banner');
         if (banner && !isNew && !banner.dataset.dashGreetingShown) {
           banner.classList.add('hidden');
         }
-      }
+        return Promise.resolve();
+      })();
+
+      await Promise.allSettled([ordersPromise, portalPromise, orderCelebratePromise]);
 
       // 4. Resolve Seller Store for "Home" Navigation (URL ?store= or Store of successful checkout)
       let lastSeller = null;
@@ -2973,7 +3000,11 @@
         });
         if (!res.ok) return;
         var data = await res.json();
-        if (data && data.success) window.renderBuyerOrders(data.orders || []);
+        if (data && data.success) {
+          var ordersList = data.orders || [];
+          try { sessionStorage.setItem('sh_buyer_orders:' + String(email).toLowerCase(), JSON.stringify(ordersList)); } catch (_) {}
+          window.renderBuyerOrders(ordersList);
+        }
         var __ou = document.getElementById('orders-updated-at');
         if (__ou) __ou.textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
       } catch (e) {

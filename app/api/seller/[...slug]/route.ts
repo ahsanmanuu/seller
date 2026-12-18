@@ -20,13 +20,14 @@ import {
   registerSellerAndStore,
   resolveAuthenticatedSellerStoreId,
 } from '@/lib/auth/seller-auth';
+import { success, error, created, withApiHandler } from '@/lib/api/response';
 
 export const dynamic = 'force-dynamic';
 
-// Ensure Supabase hydration on every seller API request (handles Render sleep/restart)
-async function ensureSellerHydration(request: NextRequest) {
+// Ensure Supabase hydration on cold-start without blocking subsequent warm requests
+async function ensureSellerHydration(_request: NextRequest) {
   try {
-    await ensureHydratedFromSupabase(true);
+    await ensureHydratedFromSupabase(false);
   } catch (e) {
     console.warn('[SellerAPI] Hydration warning:', e);
   }
@@ -54,9 +55,13 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
     const cleanTarget = resolvedCandidate;
     const { prisma } = await import('@/lib/prisma');
     const { settingsService } = await import('@/lib/data/settings');
-    const dbStore = await prisma.store.findFirst({
-      where: { OR: [{ id: cleanTarget }, { slug: cleanTarget }] },
-    });
+    const [dbStore, res, settings] = await Promise.all([
+      prisma.store.findFirst({
+        where: { OR: [{ id: cleanTarget }, { slug: cleanTarget }] },
+      }).catch(() => null),
+      blueprintStorage.load({ storeId: cleanTarget }).catch(() => ({ success: false, data: undefined })),
+      cleanTarget ? settingsService.get(undefined, cleanTarget).catch(() => null) : Promise.resolve(null),
+    ]);
     if (dbStore) {
       storeId = dbStore.id;
       storeName = dbStore.name || storeName;
@@ -65,7 +70,6 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
       email = dbStore.ownerEmail || email;
     }
 
-    const res = await blueprintStorage.load({ storeId: cleanTarget });
     if (res.success && res.data) {
       storeId = dbStore?.id || res.data.storeId || storeId;
       storeName = res.data.blueprint?.store?.name || res.data.storeName || storeName;
@@ -86,27 +90,29 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
       }
     }
 
-    if (cleanTarget) {
-      const settings = await settingsService.get(undefined, storeSlug || storeId || cleanTarget);
-      if (settings) {
-        if (settings.storeName) storeName = settings.storeName;
-        if (settings.email) email = settings.email;
-        if (settings.phone) phone = settings.phone;
-        if (!logoUrl && settings.logoUrl && !isSampleArtisanLogoPlaceholder(settings.logoUrl, storeSlug)) {
-          logoUrl = settings.logoUrl;
-        }
-        if (!faviconUrl && settings.faviconUrl && !isGenericFaviconPlaceholder(settings.faviconUrl)) {
-          faviconUrl = settings.faviconUrl;
-        }
-        try {
-          const social = typeof settings.socialLinks === 'string'
-            ? JSON.parse(settings.socialLinks)
-            : (settings.socialLinks || {});
-          if (social?._sellerAuth?.onboardingStatus || social?._onboarding?.status) {
-            onboardingStatus = social?._sellerAuth?.onboardingStatus || social._onboarding.status;
-          }
-        } catch { }
+    const effectiveSettings =
+      settings ||
+      (storeSlug && storeSlug !== cleanTarget
+        ? await settingsService.get(undefined, storeSlug).catch(() => null)
+        : null);
+    if (effectiveSettings) {
+      if (effectiveSettings.storeName) storeName = effectiveSettings.storeName;
+      if (effectiveSettings.email) email = effectiveSettings.email;
+      if (effectiveSettings.phone) phone = effectiveSettings.phone;
+      if (!logoUrl && effectiveSettings.logoUrl && !isSampleArtisanLogoPlaceholder(effectiveSettings.logoUrl, storeSlug)) {
+        logoUrl = effectiveSettings.logoUrl;
       }
+      if (!faviconUrl && effectiveSettings.faviconUrl && !isGenericFaviconPlaceholder(effectiveSettings.faviconUrl)) {
+        faviconUrl = effectiveSettings.faviconUrl;
+      }
+      try {
+        const social = typeof effectiveSettings.socialLinks === 'string'
+          ? JSON.parse(effectiveSettings.socialLinks)
+          : (effectiveSettings.socialLinks || {});
+        if (social?._sellerAuth?.onboardingStatus || social?._onboarding?.status) {
+          onboardingStatus = social?._sellerAuth?.onboardingStatus || social._onboarding.status;
+        }
+      } catch { }
     }
     if (!logoUrl) {
       try {
@@ -334,8 +340,7 @@ export async function GET(
 
       if (fullPath.includes('orders/cancelled')) {
         const res = await querySellerOrders(storeId, { status: 'CANCELLED' });
-        return NextResponse.json({
-          success: true,
+        return success({
           storeId: res.storeId,
           count: res.metrics.cancelledCount,
           totalRefunded: res.metrics.totalRefunded,
@@ -347,7 +352,7 @@ export async function GET(
       if (fullPath.includes('orders/calendar')) {
         const month = request.nextUrl.searchParams.get('month') || undefined;
         const cal = await getOrdersCalendarSummary(storeId, month);
-        return NextResponse.json({ success: true, ...cal });
+        return success(cal);
       }
 
       if (fullPath.includes('orders/analytics')) {
@@ -355,7 +360,7 @@ export async function GET(
         const startDate = request.nextUrl.searchParams.get('startDate') || undefined;
         const endDate = request.nextUrl.searchParams.get('endDate') || undefined;
         const vel = await getOrdersVelocitySeries(storeId, { preset, startDate, endDate });
-        return NextResponse.json({ success: true, ...vel });
+        return success(vel);
       }
 
       if (fullPath.includes('orders/export')) {
@@ -406,9 +411,9 @@ export async function GET(
         sortBy: request.nextUrl.searchParams.get('sortBy') || undefined,
         sortOrder: request.nextUrl.searchParams.get('sortOrder') || undefined,
       });
-      return NextResponse.json({ success: true, ...result });
+      return success(result);
     } catch (err: any) {
-      return NextResponse.json({ success: false, error: err?.message || 'Orders query failed' }, { status: 500 });
+      return error('INTERNAL_ERROR', err?.message || 'Orders query failed', 500);
     }
   }
 
@@ -582,6 +587,7 @@ export async function POST(
           socialLinks: JSON.stringify(social),
           paymentMethods: JSON.stringify(['upi', 'cards', 'netbanking', 'cod']),
           policies: JSON.stringify({}),
+          version: 1,
         });
       }
       return NextResponse.json({ success: true, storeId: targetStoreId, owner: nextProfile });
@@ -896,16 +902,22 @@ export async function POST(
         const ordersIdx = parts.indexOf('orders');
         const orderId = parts[ordersIdx + 1];
         const res = await cancelSellerOrder(storeId, orderId, body);
-        return NextResponse.json(res, { status: res.success ? 200 : 404 });
+        if (!res.success) {
+          return error('NOT_FOUND', res.error || 'Order not found', 404, res);
+        }
+        return success(res);
       }
 
       if (parts[parts.length - 1] === 'action') {
         const res = await executeSellerOrderAction(storeId, String(body.action || ''), body);
-        return NextResponse.json(res, { status: res.success ? 200 : 400 });
+        if (!res.success) {
+          return error('VALIDATION_ERROR', res.message || 'Action failed', 400, res);
+        }
+        return success(res);
       }
 
       const { ordersService } = await import('@/lib/data/orders');
-      const created = await ordersService.create({
+      const newOrder = await ordersService.create({
         storeId,
         customerName: String(body.customerName || 'Walk-in Customer'),
         email: String(body.email || 'customer@store.in').toLowerCase(),
@@ -924,9 +936,9 @@ export async function POST(
         },
         items: Array.isArray(body.items) ? body.items : [],
       });
-      return NextResponse.json({ success: true, order: created }, { status: 201 });
+      return created<{ order: typeof newOrder }>({ order: newOrder });
     } catch (err: any) {
-      return NextResponse.json({ success: false, error: err?.message || 'Order action failed' }, { status: 500 });
+      return error('INTERNAL_ERROR', err?.message || 'Order action failed', 500);
     }
   }
 

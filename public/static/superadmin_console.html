@@ -5910,15 +5910,28 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     if (res.ok && data.success) { if (window.showSovereignToast) window.showSovereignToast('Review ' + status.toLowerCase(), 'Moderation synced everywhere.', 'success'); window.loadAdminReviews(); }
   };
 
-  // Check URL hash on page load (#ranking)
+  // Check URL hash on page load (#ranking) — keep Overview boot fast by deferring hidden Operations tab prefetches
   document.addEventListener('DOMContentLoaded', () => {
     window.hydrateAdminDashboardOverview && window.hydrateAdminDashboardOverview();
-    window.loadPrivacySettings && window.loadPrivacySettings();
-    window.loadAdminTickets && window.loadAdminTickets();
-    window.loadAdminDelivery && window.loadAdminDelivery();
-    window.loadAdminWarranties && window.loadAdminWarranties();
-    window.loadAdminPayouts && window.loadAdminPayouts();
-    window.loadAdminReviews && window.loadAdminReviews();
+    var activeHash = String(window.location.hash || '');
+    var activeSearch = String(window.location.search || '');
+    var isOpsInit = activeHash === '#operations' || activeSearch.includes('tab=operations');
+    var loadOpsDeferred = () => {
+      if (window.__opsInitialLoaded) return;
+      window.__opsInitialLoaded = true;
+      window.loadPrivacySettings && window.loadPrivacySettings();
+      window.loadAdminTickets && window.loadAdminTickets();
+      window.loadAdminDelivery && window.loadAdminDelivery();
+      window.loadAdminWarranties && window.loadAdminWarranties();
+      window.loadAdminPayouts && window.loadAdminPayouts();
+      window.loadAdminReviews && window.loadAdminReviews();
+    };
+    if (isOpsInit) {
+      loadOpsDeferred();
+    } else {
+      var idleSched = window.requestIdleCallback || function (cb) { return setTimeout(cb, 2600); };
+      idleSched(loadOpsDeferred, { timeout: 3500 });
+    }
     if (window.location.hash === '#stores' || window.location.search.includes('tab=stores')) {
       window.openAdminGuardedSection('stores');
     } else if (window.location.hash === '#ranking' || window.location.search.includes('tab=ranking')) {
@@ -6006,23 +6019,27 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   }
   window.loadAdminOverview=async function(manual){
     var sec=document.getElementById('admin-live-overview'); var err=document.getElementById('admin-overview-error');
-    if(sec)sec.setAttribute('aria-busy','true');
+    if(sec && !window.__adminOverviewCache)sec.setAttribute('aria-busy','true');
     var rb=document.getElementById('admin-overview-refresh'); if(rb)rb.classList.add('is-refreshing');
     try{
-      var res=await fetch('/api/admin/overview',{cache:'no-store'});
+      var res=await fetch('/api/admin/overview',manual?{cache:'no-store'}:{});
       var data=await res.json().catch(function(){return{};});
       if(!res.ok||!data.success)throw new Error(data.error||'Overview unavailable');
       if(err)err.classList.add('hidden');
+      try{ sessionStorage.setItem('sh_admin_overview_v1', JSON.stringify(data.overview)); }catch(_){}
       render(data.overview);
     }catch(e){
-      if(err)err.classList.remove('hidden');
+      if(err && !window.__adminOverviewCache)err.classList.remove('hidden');
       var upd=document.getElementById('admin-overview-updated'); if(upd)upd.textContent='Update failed — showing last known values';
       if(window.showSovereignToast&&manual)window.showSovereignToast('Overview refresh failed','Please retry in a moment.','warning');
     }finally{ if(sec)sec.setAttribute('aria-busy','false'); var rb2=document.getElementById('admin-overview-refresh'); if(rb2)rb2.classList.remove('is-refreshing'); }
   };
   function startAdminOverviewLive(){
+    try{
+      var cachedRaw=sessionStorage.getItem('sh_admin_overview_v1');
+      if(cachedRaw){ var cachedObj=JSON.parse(cachedRaw); if(cachedObj && cachedObj.stores) render(cachedObj); }
+    }catch(_){}
     window.loadAdminOverview(false);
-    setTimeout(function(){ if(!window.__adminOverviewCache) window.loadAdminOverview(false); },2500);
     if(window.__adminOverviewTimer)clearInterval(window.__adminOverviewTimer);
     window.__adminOverviewTimer=setInterval(function(){
       if(document.hidden)return;

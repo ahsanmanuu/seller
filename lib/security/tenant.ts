@@ -1,6 +1,7 @@
 import { sanitizeStoreId } from './sanitize';
 
-const ARTISAN_LEGACY_ALIASES = ['artisancrafts', 'store_artisan_01', 'store_artisan_crafts'];
+export const ARTISAN_LEGACY_ALIASES = ['artisancrafts', 'store_artisan_01', 'store_artisan_crafts'] as const;
+export type ArtisanLegacyAlias = typeof ARTISAN_LEGACY_ALIASES[number];
 
 /**
  * Normalizes any storeId or store slug into a safe tenant key.
@@ -20,7 +21,7 @@ export function getTenantStoreAliases(rawStoreId?: string | null): string[] {
   const safe = normalizeTenantStoreId(rawStoreId);
   const lower = safe.toLowerCase();
 
-  if (ARTISAN_LEGACY_ALIASES.includes(lower)) {
+  if ((ARTISAN_LEGACY_ALIASES as string[]).includes(lower)) {
     return Array.from(new Set([...ARTISAN_LEGACY_ALIASES, safe]));
   }
 
@@ -46,7 +47,7 @@ export function isTenantMatch(
   const rec = String(recordStoreId || '').trim().toLowerCase();
   if (!rec) {
     // Un-tagged legacy seed rows belong only to the legacy default seed store
-    return ARTISAN_LEGACY_ALIASES.includes(normalizedTarget.toLowerCase());
+    return (ARTISAN_LEGACY_ALIASES as string[]).includes(normalizedTarget.toLowerCase());
   }
   return aliases.has(rec);
 }

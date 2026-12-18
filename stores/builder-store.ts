@@ -223,7 +223,7 @@ function persistDraftEnvelopeClient(
   lastEditedAt?: string
 ) {
   if (typeof window === 'undefined' || !blueprint?.store) return;
-  const draftStoreId = normalizeTenantStoreId(blueprint.store.slug, 'artisancrafts');
+  const draftStoreId = normalizeTenantStoreId(blueprint.store.slug);
   const editedAt = lastEditedAt || new Date().toISOString();
   try {
     const savedEnvelope = {
@@ -508,7 +508,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
     if (
       activeTenantSlug &&
       (!normalizedBlueprint.store?.slug ||
-        normalizedBlueprint.store.slug === 'artisancrafts' ||
+        isTenantMatch(normalizedBlueprint.store.slug, 'artisancrafts') ||
         !isTenantMatch(normalizedBlueprint.store.slug, activeTenantSlug))
     ) {
       normalizedBlueprint.store = {
@@ -531,8 +531,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
     }
 
     const targetStoreId = normalizeTenantStoreId(
-      normalizedBlueprint.store?.slug || activeTenantSlug || normalizedBlueprint.store?.id,
-      'artisancrafts'
+      normalizedBlueprint.store?.slug || activeTenantSlug || normalizedBlueprint.store?.id
     );
 
     set({ saveState: 'saving' });
@@ -708,7 +707,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
 
     const prevStoreLogo = blueprint.store?.logoUrl || '';
     const prevStoreName = blueprint.store?.name || '';
-    const targetSlug = normalizeTenantStoreId(blueprint.store?.slug, 'artisancrafts');
+    const targetSlug = normalizeTenantStoreId(blueprint.store?.slug);
 
     if (props.logoUrl !== undefined) {
       nextPages = nextPages.map((page) =>
@@ -1010,7 +1009,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
     const prevStore = blueprint.store;
     const prevName = prevStore?.name || '';
     const prevLogo = prevStore?.logoUrl || '';
-    const targetSlug = normalizeTenantStoreId(storePatch.slug || prevStore?.slug, 'artisancrafts');
+    const targetSlug = normalizeTenantStoreId(storePatch.slug || prevStore?.slug);
     const nextName = storePatch.name !== undefined ? storePatch.name : prevName;
     const nextLogo = storePatch.logoUrl !== undefined ? storePatch.logoUrl : prevLogo;
     const nextFavicon =
@@ -2017,8 +2016,7 @@ if (typeof window !== 'undefined') {
     if (state.blueprint === syncedBroadcastBlueprintRef) return;
     syncedBroadcastBlueprintRef = state.blueprint;
     const draftStoreId = normalizeTenantStoreId(
-      state.blueprint?.store?.slug || state.activeTenantSlug,
-      'artisancrafts'
+      state.blueprint?.store?.slug || state.activeTenantSlug
     );
 
     try {
@@ -2074,8 +2072,7 @@ if (typeof window !== 'undefined') {
         if (curState.hydrating || curState.blueprint !== targetBlueprint) return;
         try {
           const storeId = normalizeTenantStoreId(
-            targetBlueprint.store?.slug || curState.activeTenantSlug || targetBlueprint.store?.id,
-            'artisancrafts'
+            targetBlueprint.store?.slug || curState.activeTenantSlug || targetBlueprint.store?.id
           );
           const res = await fetch('/api/store/save', {
             method: 'POST',

@@ -79,7 +79,7 @@ function readList<T>(key: string): T[] {
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const usePreviewCommerceStore = create<PreviewCommerceState>((set, get) => ({
-  storeId: 'artisancrafts',
+  storeId: normalizeTenantStoreId(),
   cart: [],
   wishlist: [],
   isCartDrawerOpen: false,
@@ -89,7 +89,7 @@ export const usePreviewCommerceStore = create<PreviewCommerceState>((set, get) =
   lastConfirmedOrder: null,
 
   initForStore: (rawStoreId, email, token) => {
-    const safeStore = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+    const safeStore = normalizeTenantStoreId(rawStoreId);
     const cart = readList<PreviewCartItem>(cartKey(safeStore));
     const wishlist = readList<PreviewWishlistItem>(wishKey(safeStore));
     set({ storeId: safeStore, cart, wishlist });
@@ -211,7 +211,7 @@ export const usePreviewCommerceStore = create<PreviewCommerceState>((set, get) =
   },
 
   syncWishlistFromServer: async (rawStoreId, email, token) => {
-    const safeStore = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+    const safeStore = normalizeTenantStoreId(rawStoreId);
     try {
       const headers: Record<string, string> = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
