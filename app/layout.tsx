@@ -2,6 +2,39 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AgentationFeedback } from '@/components/feedback/AgentationWrapper';
 import { PlatformThemeProvider } from '@/components/theme/PlatformThemeProvider';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
+import { fetchUploadAssetFromCloud } from '@/lib/storage/supabase-storage';
+import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+
+// One-time app initialization: hydrate from Supabase after Render sleep/restart
+let appInitialized = false;
+
+async function initializeApp() {
+  if (appInitialized) return;
+  appInitialized = true;
+
+  // Hydrate local Prisma + JSON from Supabase cloud (bounded, idempotent, 30s TTL)
+  try {
+    await ensureHydratedFromSupabase(true);
+  } catch (e) {
+    console.warn('[AppInit] Hydration warning:', e);
+  }
+}
+
+// Trigger initialization on module load (server-side during SSR, client-side on first render)
+if (typeof window === 'undefined') {
+  // Server-side: start hydration but don't block page render
+  initializeApp().catch(() => {});
+} else {
+  // Client-side: hydrate after mount
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => initializeApp());
+    } else {
+      initializeApp();
+    }
+  }
+}
 
 export const metadata: Metadata = {
   title: 'SellerHub - Vendora AI Store Builder & Merchant Cockpit',

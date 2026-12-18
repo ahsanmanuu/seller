@@ -251,11 +251,16 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
   // Check Supabase public.buyer_accounts only when not yet present locally
   if (!buyer && isSupabaseConfigured() && supabaseAdmin) {
     try {
-      const { data } = await supabaseAdmin
+      const timeoutMs = 8000;
+      const queryPromise = supabaseAdmin
         .from('buyer_accounts')
         .select('*')
         .eq('email', normalizedEmail)
         .maybeSingle();
+      const data = await Promise.race([
+        queryPromise,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      ]);
       if (data) {
         const decoded = decodePasswordRecord(data.password_hash);
         buyer = {
@@ -379,6 +384,8 @@ export async function registerBuyer(params: {
   return { success: true, user: safeUser, token };
 }
 
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
+
 export async function loginBuyer(params: {
   email: string;
   password: string;
@@ -389,6 +396,9 @@ export async function loginBuyer(params: {
   if (!email || !password) {
     return { success: false, error: 'Email and password are required.' };
   }
+
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  try { await ensureHydratedFromSupabase(true); } catch {}
 
   const normalizedEmail = email.trim().toLowerCase();
 

@@ -4,6 +4,7 @@ import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from
 import { ordersService } from '@/lib/data/orders';
 import { resolveStoreNameMap, storeNameFor, buildInvoice } from '@/lib/data/invoice-service';
 import { persistOrderInvoiceToSupabase } from '@/lib/storage/invoice-manifest-storage';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,9 @@ function resolveTargetStoreId(request: NextRequest): string {
 // for the seller's own order (same builder as buyer/admin).
 export async function GET(request: NextRequest) {
   try {
+    // Ensure local data is hydrated from Supabase after Render sleep/restart
+    await ensureHydratedFromSupabase(true);
+
     const storeId = resolveTargetStoreId(request);
     const ref = String(new URL(request.url).searchParams.get('orderId') || '').trim();
     if (!ref) return NextResponse.json({ success: false, error: 'orderId is required' }, { status: 400 });

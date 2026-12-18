@@ -7,9 +7,13 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export async function GET(request: NextRequest) {
   try {
+    // Ensure local data is hydrated from Supabase after Render sleep/restart
+    await ensureHydratedFromSupabase(true);
+
     const rawStoreId = extractStoreIdFromRequest(request) || resolveAuthenticatedSellerStoreId(request);
     const storeId = rawStoreId ? normalizeTenantStoreId(rawStoreId) : undefined;
     const settings = await settingsService.get(undefined, storeId);

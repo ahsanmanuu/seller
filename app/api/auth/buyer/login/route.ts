@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loginBuyer } from '@/lib/auth/buyer-auth';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export async function POST(request: NextRequest) {
   try {
+    // Ensure local data is hydrated from Supabase after Render sleep/restart
+    await ensureHydratedFromSupabase(true);
+
     const body = await request.json();
     const { email, password, storeId } = body;
 

@@ -11,6 +11,7 @@ import {
   isSupabaseConfigured,
   supabaseAdmin,
 } from '@/lib/storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,9 @@ const ALLOWED_BUCKETS = new Set([
 ]);
 
 export async function GET(request: NextRequest) {
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  try { await ensureHydratedFromSupabase(true); } catch {}
+
   const { searchParams } = new URL(request.url);
   const bucket = String(searchParams.get('bucket') || '').trim();
   const objectPath = String(searchParams.get('path') || '').replace(/^\/+/, '').trim();

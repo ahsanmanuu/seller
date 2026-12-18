@@ -3,9 +3,13 @@ import { ordersService } from '@/lib/data/orders';
 import { extractStoreIdFromRequest } from '@/lib/security/tenant';
 import { mapFulfillmentToMilestone, recordMilestone, updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export async function GET(request: NextRequest) {
   try {
+    // Ensure local data is hydrated from Supabase after Render sleep/restart
+    await ensureHydratedFromSupabase(true);
+
     const { searchParams } = new URL(request.url);
     const storeId = extractStoreIdFromRequest(request);
     const status = searchParams.get('status') || undefined;

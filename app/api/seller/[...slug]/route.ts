@@ -6,6 +6,7 @@ import { getCatalogProducts, saveCatalogProduct, updateCatalogProduct, deleteCat
 import { extractProductFromUrl } from '@/lib/scraper/product-extractor';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { listStoreMedia } from '@/lib/storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
 import {
@@ -20,6 +21,15 @@ import {
 } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
+
+// Ensure Supabase hydration on every seller API request (handles Render sleep/restart)
+async function ensureSellerHydration(request: NextRequest) {
+  try {
+    await ensureHydratedFromSupabase(true);
+  } catch (e) {
+    console.warn('[SellerAPI] Hydration warning:', e);
+  }
+}
 
 async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: string) {
   const resolvedCandidate =

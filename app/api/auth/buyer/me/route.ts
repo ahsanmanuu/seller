@@ -7,9 +7,13 @@ import {
 } from '@/lib/auth/buyer-auth';
 import { ordersService } from '@/lib/data/orders';
 import { listBuyerAddresses } from '@/lib/data/addresses';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export async function GET(request: NextRequest) {
   try {
+    // Ensure local data is hydrated from Supabase after Render sleep/restart
+    await ensureHydratedFromSupabase(true);
+
     const authHeader = request.headers.get('Authorization') || '';
     const token = authHeader.replace(/^Bearer\s+/i, '');
 

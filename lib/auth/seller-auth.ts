@@ -11,6 +11,7 @@ import { sanitizeStoreId } from '../security/sanitize';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { sanitizeCollectionPropsForStore } from '../security/tenant-placeholders';
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
@@ -618,6 +619,9 @@ export async function checkSellerExists(params: { email?: string; phone?: string
 }
 
 export async function registerSellerAndStore(body: Record<string, any>) {
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  try { await ensureHydratedFromSupabase(true); } catch {}
+
   const userEmail = String(body.email || '').trim().toLowerCase();
   const rawMobile = String(body.mobile || body.phone || '').trim();
   const cleanDigits = rawMobile.replace(/\D/g, '');
@@ -1033,6 +1037,9 @@ export async function loginSeller(body: Record<string, any>) {
     return { status: 400, success: false, error: 'Email and password are required.' };
   }
 
+  // Ensure local data is hydrated from Supabase after Render sleep/restart
+  try { await ensureHydratedFromSupabase(true); } catch {}
+
   // Demo ArtisanCrafts seller credential support
   if (email === 'priya@artisancrafts.in' && password === 'sellerhub-secure-passkey') {
     const token = signSellerToken({ email, storeId: 'artisancrafts' });
@@ -1124,7 +1131,7 @@ export async function loginSeller(body: Record<string, any>) {
           .eq('email', email)
           .limit(1)
           .maybeSingle(),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 2500)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
       ]);
       const sellerRow = (sbSeller as any)?.data;
 
@@ -1135,7 +1142,7 @@ export async function loginSeller(body: Record<string, any>) {
           .select('id, slug, name, category, owner_email, phone, preferences, settings')
           .eq('owner_email', email)
           .limit(5),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 2500)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
       ]);
       const sbStores = Array.isArray((sbStoresRes as any)?.data) ? (sbStoresRes as any).data : [];
       for (const st of sbStores) {
@@ -1168,7 +1175,7 @@ export async function loginSeller(body: Record<string, any>) {
       const authClientRes = await Promise.race([
         supabaseAdmin.auth.signInWithPassword({ email, password }),
         new Promise<{ data: null; error: { message: string } }>((resolve) =>
-          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 2500)
+          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 8000)
         ),
       ]);
       const authUser = (authClientRes as any)?.data?.user;
