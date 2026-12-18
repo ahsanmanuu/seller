@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { randomUUID } from 'crypto';
+import { ConflictError } from '@/lib/errors/conflict-error';
 
 export interface ResponseMeta {
   version: string;
@@ -48,6 +49,51 @@ export function success<T>(data: T, meta?: Partial<ResponseMeta>): NextResponse<
     },
     {
       status: meta?.pagination ? 200 : 200,
+      headers: {
+        'x-request-id': requestId,
+      },
+    }
+  );
+}
+
+export function successCompat<T extends object>(
+  data: T,
+  meta?: Partial<ResponseMeta>,
+  status: number = 200
+): NextResponse<ApiResponse<T> & T> {
+  const requestId = meta?.requestId || randomUUID();
+  return NextResponse.json(
+    {
+      ...(data as Record<string, unknown>),
+      success: true,
+      data,
+      meta: createMeta(requestId, meta?.pagination),
+    } as ApiResponse<T> & T,
+    {
+      status,
+      headers: {
+        'x-request-id': requestId,
+      },
+    }
+  );
+}
+
+export function successEnvelope<T>(
+  data: T,
+  extras?: Record<string, unknown>,
+  meta?: Partial<ResponseMeta>,
+  status: number = 200
+): NextResponse<ApiResponse<T>> {
+  const requestId = meta?.requestId || randomUUID();
+  return NextResponse.json(
+    {
+      ...(extras || {}),
+      success: true,
+      data,
+      meta: createMeta(requestId, meta?.pagination),
+    },
+    {
+      status,
       headers: {
         'x-request-id': requestId,
       },
@@ -128,6 +174,17 @@ export function paginated<T>(
 }
 
 export function normalizeError(err: unknown): ApiError {
+  if (ConflictError.isConflictError(err)) {
+    return {
+      code: err.code || 'VERSION_CONFLICT',
+      message: err.message,
+      details: {
+        serverVersion: err.serverVersion,
+        clientVersion: err.clientVersion,
+      },
+    };
+  }
+
   if (err instanceof Response) {
     return {
       code: 'INTERNAL_ERROR',

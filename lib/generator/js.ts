@@ -16,6 +16,41 @@ export function generateStoreJs(blueprint?: any): string {
 (function () {
   'use strict';
 
+  // Automatic same-origin double-submit CSRF header injector for mutating API requests
+  if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !window.__shStorefrontCsrfInstalled) {
+    window.__shStorefrontCsrfInstalled = true;
+    const __origStoreFetch = window.fetch.bind(window);
+    const readCsrfToken = function () {
+      try {
+        const m = document.cookie.match(/(?:^|;\\s*)csrf_token=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+      } catch (_) { return ''; }
+    };
+    window.fetch = async function (input, init) {
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        const isApiMutation = (url.indexOf('/api/') !== -1) && ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(method) !== -1;
+        if (isApiMutation) {
+          let token = readCsrfToken();
+          if (!token) {
+            try {
+              const r = await __origStoreFetch('/api/csrf-token', { credentials: 'same-origin' });
+              const j = await r.json().catch(function () { return null; });
+              token = (j && j.csrfToken) || readCsrfToken();
+            } catch (_) {}
+          }
+          if (token) {
+            const headers = new Headers((init && init.headers) || (input && input.headers) || undefined);
+            if (!headers.has('x-csrf-token')) headers.set('x-csrf-token', token);
+            return __origStoreFetch(input, Object.assign({}, init || {}, { headers: headers, credentials: (init && init.credentials) || 'same-origin' }));
+          }
+        }
+      } catch (_) {}
+      return __origStoreFetch(input, init);
+    };
+  }
+
   // Helper to isolate localStorage per published store on same origin
   function getStoreSlug() {
     try {
@@ -1026,8 +1061,9 @@ export function generateStoreJs(blueprint?: any): string {
             headers: { Authorization: 'Bearer ' + token },
           });
           if (res.ok) {
-            const data = await res.json();
-            if (data.success && Array.isArray(data.orders)) {
+            const raw = await res.json();
+            const data = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
+            if (raw.success && Array.isArray(data?.orders)) {
               orders = data.orders;
             }
           }
@@ -1402,8 +1438,9 @@ export function generateStoreJs(blueprint?: any): string {
             headers: { Authorization: 'Bearer ' + initToken },
           })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (data) {
-              if (data && data.success && data.user) {
+            .then(function (raw) {
+              const data = raw && raw.data && typeof raw.data === 'object' ? raw.data : raw;
+              if (raw && raw.success && data && data.user) {
                 const refreshed = { ...user, ...data.user };
                 localStorage.setItem(Auth.USER_KEY, JSON.stringify(refreshed));
                 user = refreshed;
@@ -1816,7 +1853,8 @@ export function generateStoreJs(blueprint?: any): string {
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
-            const remoteOrders = (data && Array.isArray(data.orders)) ? data.orders : ((data && Array.isArray(data.data)) ? data.data : []);
+            const payload = data && data.data && typeof data.data === 'object' && !Array.isArray(data.data) ? data.data : data;
+            const remoteOrders = (payload && Array.isArray(payload.orders)) ? payload.orders : ((data && Array.isArray(data.data)) ? data.data : []);
             if (remoteOrders.length === 0) return;
             const localOrders = getStoredOrdersForUser(activeUser);
             const mergedMap = new Map();
@@ -2588,9 +2626,11 @@ export function generateStoreJs(blueprint?: any): string {
                 storeId: getStoreSlug(),
               })
             });
-            const patchData = await patchRes.json();
-            if (!patchRes.ok || !patchData.success) {
-              alert((patchData && patchData.error) || 'Failed to save profile updates.');
+            const patchRaw = await patchRes.json();
+            const patchData = patchRaw && patchRaw.data && typeof patchRaw.data === 'object' ? patchRaw.data : patchRaw;
+            if (!patchRes.ok || !patchRaw.success) {
+              const errMsg = (patchRaw && typeof patchRaw.error === 'string' ? patchRaw.error : patchRaw?.error?.message) || 'Failed to save profile updates.';
+              alert(errMsg);
               return;
             }
             if (patchData.token) {
@@ -2704,7 +2744,8 @@ export function generateStoreJs(blueprint?: any): string {
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
-              alert(data.error || 'Failed to update password. Please check your current password.');
+              const errMsg = (typeof data?.error === 'string' ? data.error : data?.error?.message) || 'Failed to update password. Please check your current password.';
+              alert(errMsg);
               return;
             }
             alert('✓ Password updated successfully! Your account credentials are secured.');

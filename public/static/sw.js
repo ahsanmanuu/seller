@@ -4,7 +4,7 @@
  * and Network-First caching with offline fallback for APIs.
  */
 
-const CACHE_NAME = 'sellerhub-cache-v10';
+const CACHE_NAME = 'sellerhub-cache-v11';
 const PUBLIC_API_PREFIXES = ['/api/themes', '/api/stores', '/api/store/', '/api/geo', '/api/free-resources'];
 const STATIC_ASSETS = [
   '/',

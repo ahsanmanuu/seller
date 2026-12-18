@@ -95,36 +95,80 @@ function updateCursor(table: string, lastSyncedAt: string, lastId?: string): voi
   writeHydrationCursors(cursors);
 }
 
+const TABLE_CURSOR_COLUMN: Record<string, string | null> = {
+  stores: 'created_at',
+  store_settings: 'updated_at',
+  buyer_accounts: 'updated_at',
+  orders: 'created_at',
+  order_items: null,
+  customer_wallets: 'updated_at',
+  wallet_transactions: 'created_at',
+  customer_reviews: 'created_at',
+  customer_addresses: 'updated_at',
+  customer_tickets: 'updated_at',
+  customer_warranties: 'created_at',
+  products: 'updated_at',
+};
+
 async function fetchIncremental(table: string, select: string = '*'): Promise<any[]> {
-  const cursor = getCursor(table);
-  let query = supabaseAdmin!.from(table).select(select).order('updated_at', { ascending: true }).limit(CHUNK_SIZE);
-  if (cursor) {
-    query = query.gt('updated_at', cursor.lastSyncedAt);
+  const cursorCol = TABLE_CURSOR_COLUMN[table] !== undefined ? TABLE_CURSOR_COLUMN[table] : 'updated_at';
+  const cursor = cursorCol ? getCursor(table) : null;
+  let query = supabaseAdmin!.from(table).select(select).limit(CHUNK_SIZE);
+  if (cursorCol) {
+    query = query.order(cursorCol, { ascending: true });
+    if (cursor?.lastSyncedAt) {
+      query = query.gt(cursorCol, cursor.lastSyncedAt);
+    }
+  } else {
+    query = query.order('id', { ascending: true });
   }
   const { data, error } = await query;
-  if (error) throw error;
+  if (error) {
+    // Fallback to id ordering if cursor column does not exist in target Supabase project
+    if (/column .* does not exist/i.test(String(error.message || ''))) {
+      const fallback = await supabaseAdmin!.from(table).select(select).order('id', { ascending: true }).limit(CHUNK_SIZE);
+      if (fallback.error) throw fallback.error;
+      return fallback.data || [];
+    }
+    throw error;
+  }
   return data || [];
 }
 
 async function fetchAllIncremental(table: string, select: string = '*'): Promise<any[]> {
+  const cursorCol = TABLE_CURSOR_COLUMN[table] !== undefined ? TABLE_CURSOR_COLUMN[table] : 'updated_at';
   const allRows: any[] = [];
-  let hasMore = true;
-  while (hasMore) {
-    const rows = await fetchIncremental(table, select);
-    if (rows.length === 0) break;
-    allRows.push(...rows);
-    if (rows.length < CHUNK_SIZE) {
-      hasMore = false;
-    } else {
-      // Update cursor to the last row's updated_at for next chunk
-      const lastRow = rows[rows.length - 1];
-      updateCursor(table, lastRow.updated_at, String(lastRow.id));
+  let hasMore = Boolean(cursorCol);
+  let iterations = 0;
+
+  try {
+    do {
+      iterations++;
+      const rows = await fetchIncremental(table, select);
+      if (rows.length === 0) break;
+      allRows.push(...rows);
+      if (!cursorCol || rows.length < CHUNK_SIZE || iterations >= 20) {
+        hasMore = false;
+      } else {
+        const lastRow = rows[rows.length - 1];
+        const tsVal = lastRow?.[cursorCol];
+        if (!tsVal) {
+          hasMore = false;
+        } else {
+          updateCursor(table, String(tsVal), String(lastRow.id || ''));
+        }
+      }
+    } while (hasMore);
+
+    if (cursorCol && allRows.length > 0) {
+      const lastRow = allRows[allRows.length - 1];
+      const tsVal = lastRow?.[cursorCol];
+      if (tsVal) {
+        updateCursor(table, String(tsVal), String(lastRow.id || ''));
+      }
     }
-  }
-  // Final cursor update after all chunks
-  if (allRows.length > 0) {
-    const lastRow = allRows[allRows.length - 1];
-    updateCursor(table, lastRow.updated_at, String(lastRow.id));
+  } catch (err: any) {
+    console.warn(`[SupabaseHydration] Incremental fetch warning for ${table}:`, err?.message || err);
   }
   return allRows;
 }

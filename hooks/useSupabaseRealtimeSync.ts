@@ -89,9 +89,15 @@ class RealtimeManager {
 
   private getMessageId(payload: any): string {
     const table = payload.table;
-    const recordId = payload.new?.id ?? payload.old?.id;
-    const event = payload.eventType;
-    return `${table}:${event}:${recordId}`;
+    const recordId = payload.new?.id ?? payload.old?.id ?? 'unknown';
+    const event = payload.eventType || 'UPDATE';
+    const versionStamp =
+      payload.commit_timestamp ||
+      payload.new?.updated_at ||
+      payload.new?.version ||
+      payload.new?.created_at ||
+      Date.now();
+    return `${table}:${event}:${recordId}:${versionStamp}`;
   }
 
   private isDuplicate(storeId: string, messageId: string): boolean {
@@ -112,7 +118,10 @@ class RealtimeManager {
 
   private matchesRowTenant(payload: any, activeTenant: string): boolean {
     const rowStore = payload?.new?.store_id ?? payload?.old?.store_id;
-    if (!rowStore) return true;
+    if (!rowStore) {
+      // On DELETE without REPLICA IDENTITY FULL, avoid broadcasting cross-tenant unless table has no store_id
+      return payload?.eventType !== 'DELETE';
+    }
     return isTenantMatch(String(rowStore), activeTenant);
   }
 
@@ -202,8 +211,9 @@ class RealtimeManager {
         channelData.channel.send({
           type: 'broadcast',
           event: 'heartbeat',
-          payload: { ts: Date.now() },
+          payload: { ts: now },
         });
+        this.setupHeartbeat(storeId);
       } catch {
         this.setState(storeId, 'reconnecting');
         this.reconnect(storeId);
@@ -253,18 +263,31 @@ class RealtimeManager {
 
     this.setState(storeId, 'reconnecting');
 
+    if (data.heartbeatTimeout) {
+      clearTimeout(data.heartbeatTimeout);
+      data.heartbeatTimeout = null;
+    }
+
     try {
       data.client.removeChannel(data.channel);
     } catch {}
+    try {
+      data.bc?.close();
+    } catch {}
 
-    this.createChannel(storeId);
+    this.createChannel(storeId, data.subscribers, data.reconnectAttempts);
   }
 
-  private createChannel(storeId: string): void {
+  private createChannel(
+    storeId: string,
+    existingSubscribers?: Set<RealtimeCallbacks>,
+    reconnectAttempts: number = 0
+  ): void {
     const client = this.getOrCreateClient();
     if (!client) return;
 
-    const activeTenant = normalizeTenantStoreId(storeId || 'artisancrafts', 'artisancrafts');
+    const activeTenant = normalizeTenantStoreId(storeId);
+    if (!activeTenant) return;
     const bc = this.createBroadcastChannel();
 
     const channelName = `sovereign_realtime_${activeTenant}`;
@@ -272,7 +295,7 @@ class RealtimeManager {
     const channel = client
       .channel(channelName, {
         config: {
-          broadcast: { self: false },
+          broadcast: { self: true },
           presence: { key: activeTenant },
         },
       })
@@ -333,12 +356,12 @@ class RealtimeManager {
       channel,
       client,
       bc,
-      subscribers: new Set(),
+      subscribers: existingSubscribers ? new Set(existingSubscribers) : new Set(),
       state: 'connecting',
-      reconnectAttempts: 0,
+      reconnectAttempts,
       reconnectTimeout: null,
       heartbeatTimeout: null,
-      lastPong: 0,
+      lastPong: Date.now(),
       messageCache: new Set(),
     };
 
@@ -346,17 +369,18 @@ class RealtimeManager {
   }
 
   subscribe(storeId: string, callbacks: RealtimeCallbacks): () => void {
-    if (!isPublicSupabaseConfigured() || typeof window === 'undefined') {
+    if (!isPublicSupabaseConfigured() || typeof window === 'undefined' || !storeId) {
       return () => {};
     }
 
-    const activeTenant = normalizeTenantStoreId(storeId || 'artisancrafts', 'artisancrafts');
+    const activeTenant = normalizeTenantStoreId(storeId);
 
     let data = this.channels.get(activeTenant);
     if (!data) {
       this.createChannel(activeTenant);
-      data = this.channels.get(activeTenant)!;
+      data = this.channels.get(activeTenant);
     }
+    if (!data) return () => {};
 
     data.subscribers.add(callbacks);
 
@@ -385,12 +409,14 @@ class RealtimeManager {
   }
 
   getConnectionState(storeId: string): ConnectionState {
-    const activeTenant = normalizeTenantStoreId(storeId || 'artisancrafts', 'artisancrafts');
+    if (!storeId) return 'disconnected';
+    const activeTenant = normalizeTenantStoreId(storeId);
     return this.getState(activeTenant);
   }
 
   forceReconnect(storeId: string): void {
-    const activeTenant = normalizeTenantStoreId(storeId || 'artisancrafts', 'artisancrafts');
+    if (!storeId) return;
+    const activeTenant = normalizeTenantStoreId(storeId);
     const data = this.channels.get(activeTenant);
     if (data) {
       data.reconnectAttempts = 0;
@@ -405,10 +431,10 @@ export function useSupabaseRealtimeSync(options: SupabaseRealtimeSyncOptions): v
   callbacksRef.current = { onBlueprintChange, onCatalogChange, onSettingsChange };
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !storeId) return;
 
     const manager = RealtimeManager.getInstance();
-    const unsubscribe = manager.subscribe(storeId || 'artisancrafts', {
+    const unsubscribe = manager.subscribe(storeId, {
       onBlueprintChange: () => callbacksRef.current.onBlueprintChange?.(),
       onCatalogChange: () => callbacksRef.current.onCatalogChange?.(),
       onSettingsChange: () => callbacksRef.current.onSettingsChange?.(),

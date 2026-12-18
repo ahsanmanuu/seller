@@ -157,6 +157,23 @@ form p,
   hyphens: auto;
 }
 
+/* Preserve explicit Tailwind alignment utilities inside centered/right-aligned blocks */
+.text-center,
+.text-center p,
+.text-center .theme-body,
+p.text-center {
+  text-align: center !important;
+  text-justify: auto !important;
+  hyphens: none;
+}
+
+.text-right,
+.text-right p,
+p.text-right {
+  text-align: right !important;
+  text-justify: auto !important;
+}
+
 /* Auth Modal High-Contrast Banner Typography & Visibility Protection */
 .auth-banner-title {
   color: #FFFFFF !important;

@@ -336,7 +336,7 @@ export const blueprintStorage = {
                   blueprint_json: safeBlueprint,
                   updated_at: nowIso,
                 },
-                { onConflict: 'store_id' }
+                { onConflict: 'store_id,version' }
               ),
             ]),
             new Promise((resolve) => setTimeout(resolve, 2500)),

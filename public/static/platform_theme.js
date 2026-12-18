@@ -3997,6 +3997,13 @@
         .catch(function () { return null; });
     };
 
+    var readCsrfToken = function () {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+      } catch (_) { return ''; }
+    };
+
     window.fetch = function (input, init) {
       var method = 'GET';
       var rawUrl = '';
@@ -4027,7 +4034,28 @@
 
       if (method !== 'GET' && typeof rawUrl === 'string' && rawUrl.indexOf('/api/') !== -1) {
         __shortCache.clear();
-        return __origFetch(input, init);
+        var token = readCsrfToken();
+        var sendWithToken = function (csrfTok) {
+          if (!csrfTok) return __origFetch(input, init);
+          try {
+            var nextHeaders = new Headers((init && init.headers) || (input && input.headers) || undefined);
+            if (!nextHeaders.has('x-csrf-token')) {
+              nextHeaders.set('x-csrf-token', csrfTok);
+            }
+            var nextInit = Object.assign({}, init || {}, {
+              headers: nextHeaders,
+              credentials: (init && init.credentials) || 'same-origin'
+            });
+            return __origFetch(input, nextInit);
+          } catch (_) {
+            return __origFetch(input, init);
+          }
+        };
+        if (token) return sendWithToken(token);
+        return __origFetch('/api/csrf-token', { credentials: 'same-origin' })
+          .then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (j) { return sendWithToken((j && j.csrfToken) || readCsrfToken()); })
+          .catch(function () { return __origFetch(input, init); });
       }
 
       if (!isApiGet) {

@@ -69,13 +69,30 @@ export async function GET() {
   ]);
 
   const checks = [database, supabase, redisCheck];
+  const dbHealthy = database.status === 'healthy';
   const allHealthy = checks.every((c) => c.status === 'healthy');
+  const mem = process.memoryUsage();
 
   const response = {
-    status: allHealthy ? 'healthy' : 'degraded',
+    status: dbHealthy ? 'UP' : 'DEGRADED',
+    health: allHealthy ? 'healthy' : 'degraded',
     timestamp: new Date().toISOString(),
+    uptime: Math.floor(process.uptime()),
+    memory: {
+      rss: Math.round(mem.rss / 1024 / 1024),
+      heapUsed: Math.round(mem.heapUsed / 1024 / 1024),
+      heapTotal: Math.round(mem.heapTotal / 1024 / 1024),
+    },
+    database,
+    supabase: {
+      ...supabase,
+      configured: isSupabaseConfigured(),
+    },
+    redis: redisCheck,
     checks,
+    nodeEnv: process.env.NODE_ENV,
+    version: process.env.npm_package_version ?? '1.0.0',
   };
 
-  return NextResponse.json(response, { status: allHealthy ? 200 : 503 });
+  return NextResponse.json(response, { status: dbHealthy ? 200 : 503 });
 }

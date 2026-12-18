@@ -12,7 +12,7 @@ import { success, error, withApiHandler } from '@/lib/api/response';
 
 async function handleSave(request: NextRequest, _requestId: string) {
   const body = await request.json();
-  const { storeId: rawStoreId, blueprint, dataSourceMode, selectedPageId } = body;
+  const { storeId: rawStoreId, blueprint, dataSourceMode, selectedPageId, expectedVersion } = body;
 
   if (!blueprint) {
     return error('VALIDATION_ERROR', 'Blueprint payload is required.', 400);
@@ -37,9 +37,13 @@ async function handleSave(request: NextRequest, _requestId: string) {
     blueprint,
     dataSourceMode,
     selectedPageId,
+    ...(expectedVersion !== undefined ? { expectedVersion: Number(expectedVersion) } : {}),
   });
 
   if (!result.success) {
+    if (result.conflict) {
+      return error('VERSION_CONFLICT', result.error || 'Version conflict', 409, result.conflict.details);
+    }
     return error('VALIDATION_ERROR', result.error || 'Failed to save blueprint', 400, {
       validationErrors: result.validationErrors,
     });

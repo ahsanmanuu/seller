@@ -219,9 +219,14 @@ export const usePreviewCommerceStore = create<PreviewCommerceState>((set, get) =
       if (email) qs.set('email', email);
       const res = await fetch(`/api/buyer/wishlist?${qs.toString()}`, { headers });
       const json = await res.json();
-      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-        persistList(wishKey(safeStore), json.data);
-        set({ wishlist: json.data });
+      const wishList = Array.isArray(json.data)
+        ? json.data
+        : Array.isArray(json.data?.data)
+          ? json.data.data
+          : null;
+      if (json.success && wishList && wishList.length > 0) {
+        persistList(wishKey(safeStore), wishList);
+        set({ wishlist: wishList });
       }
     } catch {}
   },

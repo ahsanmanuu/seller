@@ -9,7 +9,7 @@ import {
   setDefaultPayoutAccount,
   updatePayoutSettings,
 } from '@/lib/data/wallet-service';
-import { success, error, withApiHandler } from '@/lib/api/response';
+import { successCompat, error, withApiHandler } from '@/lib/api/response';
 import { paymentRateLimit } from '@/lib/api/rate-limit-middleware';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +36,7 @@ async function handleGet(request: NextRequest, _requestId: string) {
   const to = searchParams.get('to') || '';
 
   const data = await getStoreWalletSummary(storeId, { type, status, search, from, to });
-  return success(data, { requestId: _requestId });
+  return successCompat(data, { requestId: _requestId });
 }
 
 async function handlePost(request: NextRequest, _requestId: string) {
@@ -52,7 +52,7 @@ async function handlePost(request: NextRequest, _requestId: string) {
       notes: body.notes,
     });
     const updated = await getStoreWalletSummary(storeId);
-    return success({
+    return successCompat({
       payout: result.payout,
       duplicate: result.duplicate,
       ...updated,
@@ -70,7 +70,7 @@ async function handlePost(request: NextRequest, _requestId: string) {
       makeDefault: body.makeDefault === true,
     });
     const updated = await getStoreWalletSummary(storeId);
-    return success({
+    return successCompat({
       account,
       ...updated,
     }, { requestId: _requestId });
@@ -82,7 +82,7 @@ async function handlePost(request: NextRequest, _requestId: string) {
     }
     setDefaultPayoutAccount(storeId, String(body.accountId));
     const updated = await getStoreWalletSummary(storeId);
-    return success(updated, { requestId: _requestId });
+    return successCompat(updated, { requestId: _requestId });
   }
 
   if (action === 'delete_account') {
@@ -91,7 +91,7 @@ async function handlePost(request: NextRequest, _requestId: string) {
     }
     deletePayoutAccount(storeId, String(body.accountId));
     const updated = await getStoreWalletSummary(storeId);
-    return success(updated, { requestId: _requestId });
+    return successCompat(updated, { requestId: _requestId });
   }
 
   if (action === 'update_settings') {
@@ -102,7 +102,7 @@ async function handlePost(request: NextRequest, _requestId: string) {
       gstin: body.gstin,
     });
     const updated = await getStoreWalletSummary(storeId);
-    return success(updated, { requestId: _requestId });
+    return successCompat(updated, { requestId: _requestId });
   }
 
   return error('VALIDATION_ERROR', 'Unsupported wallet action', 400);

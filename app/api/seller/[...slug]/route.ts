@@ -20,7 +20,7 @@ import {
   registerSellerAndStore,
   resolveAuthenticatedSellerStoreId,
 } from '@/lib/auth/seller-auth';
-import { success, error, created, withApiHandler } from '@/lib/api/response';
+import { successCompat, error, created, withApiHandler } from '@/lib/api/response';
 
 export const dynamic = 'force-dynamic';
 
@@ -340,7 +340,7 @@ export async function GET(
 
       if (fullPath.includes('orders/cancelled')) {
         const res = await querySellerOrders(storeId, { status: 'CANCELLED' });
-        return success({
+        return successCompat({
           storeId: res.storeId,
           count: res.metrics.cancelledCount,
           totalRefunded: res.metrics.totalRefunded,
@@ -352,7 +352,7 @@ export async function GET(
       if (fullPath.includes('orders/calendar')) {
         const month = request.nextUrl.searchParams.get('month') || undefined;
         const cal = await getOrdersCalendarSummary(storeId, month);
-        return success(cal);
+        return successCompat(cal);
       }
 
       if (fullPath.includes('orders/analytics')) {
@@ -360,7 +360,7 @@ export async function GET(
         const startDate = request.nextUrl.searchParams.get('startDate') || undefined;
         const endDate = request.nextUrl.searchParams.get('endDate') || undefined;
         const vel = await getOrdersVelocitySeries(storeId, { preset, startDate, endDate });
-        return success(vel);
+        return successCompat(vel);
       }
 
       if (fullPath.includes('orders/export')) {
@@ -411,7 +411,7 @@ export async function GET(
         sortBy: request.nextUrl.searchParams.get('sortBy') || undefined,
         sortOrder: request.nextUrl.searchParams.get('sortOrder') || undefined,
       });
-      return success(result);
+      return successCompat(result);
     } catch (err: any) {
       return error('INTERNAL_ERROR', err?.message || 'Orders query failed', 500);
     }
@@ -905,7 +905,7 @@ export async function POST(
         if (!res.success) {
           return error('NOT_FOUND', res.error || 'Order not found', 404, res);
         }
-        return success(res);
+        return successCompat(res);
       }
 
       if (parts[parts.length - 1] === 'action') {
@@ -913,7 +913,7 @@ export async function POST(
         if (!res.success) {
           return error('VALIDATION_ERROR', res.message || 'Action failed', 400, res);
         }
-        return success(res);
+        return successCompat(res);
       }
 
       const { ordersService } = await import('@/lib/data/orders');

@@ -240,7 +240,7 @@ model StoreMediaAsset {
   storageType  String   @default("local_disk")
   version      Int      @default(1)
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt    DateTime @default(now()) @updatedAt
 
   @@index([storeId, assetType])
 }

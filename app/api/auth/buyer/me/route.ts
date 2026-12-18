@@ -8,7 +8,7 @@ import {
 import { ordersService } from '@/lib/data/orders';
 import { listBuyerAddresses } from '@/lib/data/addresses';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { success, error, withApiHandler, ApiResponse } from '@/lib/api/response';
+import { successCompat, error, withApiHandler, ApiResponse } from '@/lib/api/response';
 
 async function handleGet(request: NextRequest, _requestId: string) {
   // Ensure local data is hydrated from Supabase after Render sleep/restart
@@ -40,7 +40,7 @@ async function handleGet(request: NextRequest, _requestId: string) {
     addresses = await listBuyerAddresses(user.email);
   } catch {}
 
-  return success({ user, orders, addresses }, { requestId: _requestId });
+  return successCompat({ user, orders, addresses }, { requestId: _requestId });
 }
 
 async function handlePatch(request: NextRequest, _requestId: string): Promise<NextResponse<ApiResponse<{ supabaseSynced?: boolean; message: string; user?: any; token?: string }>>> {
@@ -68,10 +68,10 @@ async function handlePatch(request: NextRequest, _requestId: string): Promise<Ne
     if (!res.success) {
       return error('VALIDATION_ERROR', res.error || 'Password change failed', 400);
     }
-    return success({
+    return successCompat({
       supabaseSynced: Boolean(res.supabaseSynced),
       message: 'Password updated successfully',
-    });
+    }, { requestId: _requestId });
   }
 
   // Default action: update profile details
@@ -87,7 +87,7 @@ async function handlePatch(request: NextRequest, _requestId: string): Promise<Ne
     return error('VALIDATION_ERROR', res.error || 'Profile update failed', 400);
   }
 
-  return success({
+  return successCompat({
     message: 'Profile updated successfully',
     user: res.user,
     token: res.token,

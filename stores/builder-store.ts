@@ -553,7 +553,9 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
         const json = await res.json();
         if (!json.success) {
           set({ saveState: 'error' });
-          return { success: false, error: json.error, validationErrors: json.validationErrors };
+          const errMessage = typeof json.error === 'string' ? json.error : json.error?.message || 'Save failed';
+          const validationErrors = json.validationErrors || json.error?.details?.validationErrors;
+          return { success: false, error: errMessage, validationErrors };
         }
         data = json.data;
         markBlueprintSynced(normalizedBlueprint);

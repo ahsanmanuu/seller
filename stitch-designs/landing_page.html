@@ -45,17 +45,15 @@
       --input-text: #FFFFFF;
     }
 
-    @layer base {
-      html, body {
-        margin: 0;
-        padding: 0;
-        scroll-behavior: smooth;
-        background-color: var(--bg-page);
-        color: var(--text-body);
-      }
-      body {
-        overscroll-behavior: none;
-      }
+    html, body {
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-body);
+    }
+    body {
+      overscroll-behavior: none;
     }
 
     ::-webkit-scrollbar { width: 8px; }
@@ -1510,18 +1508,6 @@
           <span class="whitespace-nowrap shrink-0">HOROLOGY ATELIER</span>
         </div>
       </div>
-
-      <!-- Active Platform Promocodes Mapped from SuperAdmin (Buyer Checkout Only) -->
-      <div id="landing-promos-banner" class="hidden mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-emerald-500 text-xl notranslate" translate="no">local_offer</span>
-          <div>
-            <div class="text-xs font-bold theme-heading">Active Buyer Promo Codes (Landing &amp; Storefronts)</div>
-            <div class="text-[11px] theme-muted">Copy any non-expired code below and apply at Buyer Checkout.</div>
-          </div>
-        </div>
-        <div id="landing-promos-chips" class="flex flex-wrap items-center gap-2"></div>
-      </div>
     </section>
 
     <!-- ========================================================================= -->
@@ -1603,18 +1589,6 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- Active Platform Promocodes Mapped from SuperAdmin (Buyer Checkout Only) -->
-      <div id="landing-promos-banner" class="hidden mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-emerald-500 text-xl notranslate" translate="no">local_offer</span>
-          <div>
-            <div class="text-xs font-bold theme-heading">Active Buyer Promo Codes (Landing &amp; Storefronts)</div>
-            <div class="text-[11px] theme-muted">Copy any non-expired code below and apply at Buyer Checkout.</div>
-          </div>
-        </div>
-        <div id="landing-promos-chips" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </section>
 
@@ -1737,18 +1711,6 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- Active Platform Promocodes Mapped from SuperAdmin (Buyer Checkout Only) -->
-      <div id="landing-promos-banner" class="hidden mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-emerald-500 text-xl notranslate" translate="no">local_offer</span>
-          <div>
-            <div class="text-xs font-bold theme-heading">Active Buyer Promo Codes (Landing &amp; Storefronts)</div>
-            <div class="text-[11px] theme-muted">Copy any non-expired code below and apply at Buyer Checkout.</div>
-          </div>
-        </div>
-        <div id="landing-promos-chips" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </section>
 
@@ -1924,18 +1886,6 @@
 
         </div>
 
-      </div>
-
-      <!-- Active Platform Promocodes Mapped from SuperAdmin (Buyer Checkout Only) -->
-      <div id="landing-promos-banner" class="hidden mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-emerald-500 text-xl notranslate" translate="no">local_offer</span>
-          <div>
-            <div class="text-xs font-bold theme-heading">Active Buyer Promo Codes (Landing &amp; Storefronts)</div>
-            <div class="text-[11px] theme-muted">Copy any non-expired code below and apply at Buyer Checkout.</div>
-          </div>
-        </div>
-        <div id="landing-promos-chips" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </section>
 
@@ -2161,18 +2111,6 @@
           <span>✓ Direct UPI payouts</span>
           <span>✓ Instant setup</span>
         </div>
-      </div>
-
-      <!-- Active Platform Promocodes Mapped from SuperAdmin (Buyer Checkout Only) -->
-      <div id="landing-promos-banner" class="hidden mt-8 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-emerald-500 text-xl notranslate" translate="no">local_offer</span>
-          <div>
-            <div class="text-xs font-bold theme-heading">Active Buyer Promo Codes (Landing &amp; Storefronts)</div>
-            <div class="text-[11px] theme-muted">Copy any non-expired code below and apply at Buyer Checkout.</div>
-          </div>
-        </div>
-        <div id="landing-promos-chips" class="flex flex-wrap items-center gap-2"></div>
       </div>
     </section>
 
@@ -3584,13 +3522,21 @@
 
         if (isDark) {
           html.classList.remove("dark");
+          html.classList.add("light");
           if (icon) icon.innerText = "dark_mode";
           localStorage.setItem("sellerhub_mode", "light");
+          localStorage.setItem("sellerhub_theme", "light");
+          localStorage.setItem("theme", "light");
+          window.dispatchEvent(new CustomEvent("sellerhub:themechange", { detail: { mode: "light" } }));
           window.sellerShowToast("Switched to Crisp Light Mode", "light_mode");
         } else {
+          html.classList.remove("light");
           html.classList.add("dark");
           if (icon) icon.innerText = "light_mode";
           localStorage.setItem("sellerhub_mode", "dark");
+          localStorage.setItem("sellerhub_theme", "dark");
+          localStorage.setItem("theme", "dark");
+          window.dispatchEvent(new CustomEvent("sellerhub:themechange", { detail: { mode: "dark" } }));
           window.sellerShowToast("Switched to Obsidian Dark Mode", "dark_mode");
         }
         if (typeof window.updateSavingsCalc === 'function') {
@@ -7125,6 +7071,21 @@
     }
   } catch(_) {}
   setInterval(function(){ if (!document.hidden) window.syncLandingPlansAndPromos(); }, 15000);
+  var rtDebounce = null;
+  window.addEventListener('sellerhub:realtime', function(ev) {
+    if (rtDebounce) clearTimeout(rtDebounce);
+    rtDebounce = setTimeout(function() {
+      var tbl = ev && ev.detail && ev.detail.table ? String(ev.detail.table) : '';
+      if (typeof window.syncLandingPlansAndPromos === 'function') window.syncLandingPlansAndPromos();
+      if (!tbl || tbl === 'stores' || tbl === 'products' || tbl === 'orders' || tbl === 'store_settings' || tbl === 'store_themes') {
+        if (typeof window.loadTopRankedHero === 'function') window.loadTopRankedHero();
+      }
+      if (tbl === 'orders') {
+        window.__recentPurchasesStarted = false;
+        if (typeof window.loadRecentPurchases === 'function') window.loadRecentPurchases();
+      }
+    }, 500);
+  });
 })();
 </script>
 

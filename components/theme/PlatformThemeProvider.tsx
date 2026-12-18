@@ -64,6 +64,48 @@ export const PlatformThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, [applyThemeMode]);
 
+  // Install global same-origin CSRF header injector for mutating /api/* fetches
+  useEffect(() => {
+    if (typeof window === 'undefined' || (window as any).__shCsrfFetchInstalled) return;
+    (window as any).__shCsrfFetchInstalled = true;
+    const origFetch = window.fetch.bind(window);
+    const readCsrfCookie = () => {
+      try {
+        const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+      } catch {
+        return '';
+      }
+    };
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      try {
+        const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+        const method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+        const isSameOriginApi =
+          url.startsWith('/api/') ||
+          (url.startsWith(window.location.origin + '/api/'));
+        if (isSameOriginApi && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+          let token = readCsrfCookie();
+          if (!token) {
+            try {
+              const r = await origFetch('/api/csrf-token', { credentials: 'same-origin' });
+              const j = await r.json().catch(() => null);
+              token = (j && j.csrfToken) || readCsrfCookie();
+            } catch {}
+          }
+          if (token) {
+            const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+            if (!headers.has('x-csrf-token')) {
+              headers.set('x-csrf-token', token);
+            }
+            return origFetch(input, { ...init, headers, credentials: init?.credentials || 'same-origin' });
+          }
+        }
+      } catch {}
+      return origFetch(input, init);
+    };
+  }, []);
+
   // Initial mount: load saved theme from localStorage
   useEffect(() => {
     try {

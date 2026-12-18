@@ -6,7 +6,7 @@ import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_DOT_DATA_DIR } from '@/lib/data/runtime-paths';
 import { extractStoreIdFromRequest, getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
-import { success, error, withApiHandler } from '@/lib/api/response';
+import { success, successEnvelope, error, withApiHandler, ApiResponse } from '@/lib/api/response';
 
 export interface WishlistRecord {
   id: string;
@@ -55,11 +55,11 @@ function resolveUserEmail(request: NextRequest, body?: any): string | undefined 
   return raw ? String(raw).trim().toLowerCase() : undefined;
 }
 
-async function handleGet(request: NextRequest) {
+async function handleGet(request: NextRequest, requestId: string): Promise<NextResponse<ApiResponse<WishlistRecord[]>>> {
   const storeId = normalizeTenantStoreId(extractStoreIdFromRequest(request), 'artisancrafts');
   const userEmail = resolveUserEmail(request);
   if (!userEmail) {
-    return success({ count: 0, data: [] });
+    return successEnvelope([] as WishlistRecord[], { count: 0 }, { requestId });
   }
 
   const aliases = getTenantStoreAliases(storeId);
@@ -109,10 +109,10 @@ async function handleGet(request: NextRequest) {
     );
   }
 
-  return success({ count: items.length, data: items });
+  return successEnvelope(items, { count: items.length }, { requestId });
 }
 
-async function handlePost(request: NextRequest) {
+async function handlePost(request: NextRequest, requestId: string): Promise<NextResponse<ApiResponse<WishlistRecord[] | WishlistRecord>>> {
   const body = await request.json().catch(() => ({}));
   const storeId = normalizeTenantStoreId(extractStoreIdFromRequest(request, body), 'artisancrafts');
   const userEmail = resolveUserEmail(request, body);
@@ -151,10 +151,8 @@ async function handlePost(request: NextRequest) {
       (w) => !(w.userEmail.toLowerCase() === userEmail && isTenantMatch(w.storeId, storeId) && w.productId === productId)
     );
     saveFallbackWishlist(next);
-    return success({
-      removed: true,
-      data: next.filter((w) => w.userEmail.toLowerCase() === userEmail && isTenantMatch(w.storeId, storeId)),
-    });
+    const remaining = next.filter((w) => w.userEmail.toLowerCase() === userEmail && isTenantMatch(w.storeId, storeId));
+    return successEnvelope(remaining, { removed: true, count: remaining.length }, { requestId });
   }
 
   const record: WishlistRecord = {
@@ -220,14 +218,11 @@ async function handlePost(request: NextRequest) {
   }
   saveFallbackWishlist(fallback);
 
-  return success({
-    removed: false,
-    item: record,
-    data: fallback.filter((w) => w.userEmail.toLowerCase() === userEmail && isTenantMatch(w.storeId, storeId)),
-  });
+  const remaining = fallback.filter((w) => w.userEmail.toLowerCase() === userEmail && isTenantMatch(w.storeId, storeId));
+  return successEnvelope(remaining, { removed: false, item: record, count: remaining.length }, { requestId });
 }
 
-async function handleDelete(request: NextRequest) {
+async function handleDelete(request: NextRequest, requestId: string): Promise<NextResponse<ApiResponse<{ removed: boolean }>>> {
   const { searchParams } = new URL(request.url);
   const productId = searchParams.get('productId') || searchParams.get('id') || '';
   const storeId = normalizeTenantStoreId(extractStoreIdFromRequest(request), 'artisancrafts');
@@ -259,7 +254,7 @@ async function handleDelete(request: NextRequest) {
   );
   saveFallbackWishlist(next);
 
-  return success({ removed: true });
+  return success({ removed: true }, { requestId });
 }
 
 export const GET = withApiHandler(handleGet);

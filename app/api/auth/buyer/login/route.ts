@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loginBuyer } from '@/lib/auth/buyer-auth';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { success, error, withApiHandler } from '@/lib/api/response';
+import { successCompat, error, withApiHandler } from '@/lib/api/response';
 import { authRateLimit } from '@/lib/api/rate-limit-middleware';
 
 const handler = async (request: NextRequest, _requestId: string) => {
@@ -28,7 +28,7 @@ const handler = async (request: NextRequest, _requestId: string) => {
     return error('UNAUTHORIZED', result.error || 'Invalid credentials', 401);
   }
 
-  const response = success({
+  const response = successCompat({
     user: result.user,
     buyer: result.user,
     token: result.token,

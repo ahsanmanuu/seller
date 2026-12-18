@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 
 const ADMIN_SESSION_COOKIE = 'sellerhub_admin_session';
 const CSRF_COOKIE_NAME = 'csrf_token';
+const ADMIN_CSRF_COOKIE_NAME = 'sellerhub_csrf_token';
 const CSRF_HEADER_NAME = 'x-csrf-token';
 const PUBLIC_ADMIN_PATHS = new Set([
   '/admin/login',
@@ -14,9 +15,17 @@ const PUBLIC_ADMIN_PATHS = new Set([
 const CSRF_EXEMPT_PATHS = new Set([
   '/api/webhooks/payments/cashfree',
   '/api/webhooks/',
+  '/api/seller/social-media/webhook',
 ]);
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+const SESSION_COOKIE_NAMES = [
+  'sellerhub_admin_session',
+  'sovereign_buyer_session',
+  'sellerhub_seller_session',
+  'seller_session',
+];
 
 function base64UrlToUint8Array(b64url: string): Uint8Array {
   const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
@@ -106,16 +115,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const isHttps =
+    request.headers.get('x-forwarded-proto') === 'https' ||
+    request.nextUrl.protocol === 'https:';
+
   // CSRF protection for API routes
   if (pathname.startsWith('/api/')) {
     // Handle CSRF token generation endpoint
     if (pathname === '/api/csrf-token' && method === 'GET') {
-      const csrfToken = generateCsrfToken();
+      const existingToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+      const csrfToken = existingToken || generateCsrfToken();
       const response = NextResponse.json({ csrfToken });
       response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        httpOnly: false,
+        secure: isHttps,
+        sameSite: 'lax',
         path: '/',
         maxAge: 60 * 60 * 24, // 24 hours
       });
@@ -124,17 +138,63 @@ export async function middleware(request: NextRequest) {
 
     // Validate CSRF for mutating methods on /api/* routes (except exempt paths)
     if (MUTATING_METHODS.has(method) && !isCsrfExempt(pathname)) {
+      const secFetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
+      const originHeader = request.headers.get('origin');
+      const expectedOrigin = request.nextUrl.origin;
+
+      // Hard block cross-site browser mutations unless explicitly Bearer-authenticated
+      const authHeader = request.headers.get('authorization') || '';
+      const hasBearerAuth = /^Bearer\s+\S+/i.test(authHeader);
+
+      if (secFetchSite === 'cross-site' && !hasBearerAuth) {
+        return createCsrfErrorResponse();
+      }
+      if (originHeader && originHeader !== expectedOrigin && !hasBearerAuth) {
+        return createCsrfErrorResponse();
+      }
+
       const cookieToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
+      const adminCookieToken = request.cookies.get(ADMIN_CSRF_COOKIE_NAME)?.value;
       const headerToken = request.headers.get(CSRF_HEADER_NAME);
 
-      if (!cookieToken || !headerToken || cookieToken !== headerToken) {
-        return createCsrfErrorResponse();
+      const matchesStandardCsrf = Boolean(cookieToken && headerToken && cookieToken === headerToken);
+      const matchesAdminCsrf = Boolean(
+        pathname.startsWith('/api/admin/') &&
+          adminCookieToken &&
+          headerToken &&
+          adminCookieToken === headerToken
+      );
+
+      const hasAnySessionCookie = SESSION_COOKIE_NAMES.some((name) =>
+        Boolean(request.cookies.get(name)?.value)
+      );
+
+      // Require double-submit CSRF token whenever a session cookie or CSRF cookie is present
+      // (unless stateless Bearer auth is used).
+      if (!hasBearerAuth && !matchesStandardCsrf && !matchesAdminCsrf) {
+        if (hasAnySessionCookie || cookieToken) {
+          return createCsrfErrorResponse();
+        }
       }
     }
 
     // For non-mutating methods or exempt paths, continue to next middleware/handler
     return NextResponse.next();
   }
+
+  // Ensure every page visit receives a readable double-submit csrf_token cookie on GET
+  const ensureCsrfCookie = (res: NextResponse): NextResponse => {
+    if (method === 'GET' && !request.cookies.get(CSRF_COOKIE_NAME)?.value) {
+      res.cookies.set(CSRF_COOKIE_NAME, generateCsrfToken(), {
+        httpOnly: false,
+        secure: isHttps,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24,
+      });
+    }
+    return res;
+  };
 
   // Enforce server-side authentication on all protected /admin pages (including /admin/security/*)
   if ((pathname === '/admin' || pathname.startsWith('/admin/')) && !PUBLIC_ADMIN_PATHS.has(pathname)) {
@@ -167,10 +227,10 @@ export async function middleware(request: NextRequest) {
   ) {
     const cleanPath = pathname === '/index' ? '/index.html' : pathname;
     const targetUrl = new URL(`/preview${cleanPath}`, request.url);
-    return NextResponse.rewrite(targetUrl);
+    return ensureCsrfCookie(NextResponse.rewrite(targetUrl));
   }
 
-  return NextResponse.next();
+  return ensureCsrfCookie(NextResponse.next());
 }
 
 export const config = {

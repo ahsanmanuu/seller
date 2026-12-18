@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { registerBuyer } from '@/lib/auth/buyer-auth';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { success, error, created, withApiHandler } from '@/lib/api/response';
+import { successCompat, error, withApiHandler } from '@/lib/api/response';
 import { authRateLimit } from '@/lib/api/rate-limit-middleware';
 import { randomUUID } from 'crypto';
 
@@ -25,13 +25,14 @@ const handler = async (request: NextRequest, requestId: string) => {
     return error('VALIDATION_ERROR', result.error || 'Registration failed', 400);
   }
 
-  const response = created(
+  const response = successCompat(
     {
       user: result.user,
       buyer: result.user,
       token: result.token,
     },
-    { requestId }
+    { requestId },
+    201
   );
   if (result.token) {
     const cookieOptions = {

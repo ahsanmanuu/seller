@@ -366,7 +366,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           }
         } catch {}
       } else {
-        alert(`Publish failed: ${json.error || 'Validation error'}`);
+        const errMsg = typeof json.error === 'string' ? json.error : json.error?.message || 'Validation error';
+        alert(`Publish failed: ${errMsg}`);
       }
     } catch (err: any) {
       alert(`Publish error: ${err.message}`);

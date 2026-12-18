@@ -198,8 +198,9 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         });
 
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          const errMsg = data.error || 'Failed to authenticate user.';
+        const payload = data?.data && typeof data.data === 'object' ? data.data : data;
+        if (!res.ok || !data.success || !payload?.token || !payload?.user) {
+          const errMsg = (typeof data?.error === 'string' ? data.error : data?.error?.message) || 'Failed to authenticate user.';
           set({ isLoading: false, error: errMsg });
           return { success: false, error: errMsg };
         }
@@ -208,9 +209,9 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         let expiry: number;
 
         if (typeof window !== 'undefined') {
-          localStorage.setItem(tokenKey, data.token);
-          localStorage.setItem(userKey, JSON.stringify(data.user));
-          jwtExpiry = parseJwtExpiry(data.token);
+          localStorage.setItem(tokenKey, payload.token);
+          localStorage.setItem(userKey, JSON.stringify(payload.user));
+          jwtExpiry = parseJwtExpiry(payload.token);
           expiry = jwtExpiry || Date.now() + 24 * 60 * 60 * 1000;
           const { expiryKey } = getTenantAuthKeys(storeId);
           localStorage.setItem(expiryKey, String(expiry));
@@ -220,8 +221,8 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         }
 
         set({
-          user: data.user,
-          token: data.token,
+          user: payload.user,
+          token: payload.token,
           isAuthenticated: true,
           isLoading: false,
           error: null,
@@ -249,8 +250,9 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         });
 
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          const errMsg = data.error || 'Registration failed.';
+        const payload = data?.data && typeof data.data === 'object' ? data.data : data;
+        if (!res.ok || !data.success || !payload?.token || !payload?.user) {
+          const errMsg = (typeof data?.error === 'string' ? data.error : data?.error?.message) || 'Registration failed.';
           set({ isLoading: false, error: errMsg });
           return { success: false, error: errMsg };
         }
@@ -259,9 +261,9 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         let expiry: number;
 
         if (typeof window !== 'undefined') {
-          localStorage.setItem(tokenKey, data.token);
-          localStorage.setItem(userKey, JSON.stringify(data.user));
-          jwtExpiry = parseJwtExpiry(data.token);
+          localStorage.setItem(tokenKey, payload.token);
+          localStorage.setItem(userKey, JSON.stringify(payload.user));
+          jwtExpiry = parseJwtExpiry(payload.token);
           expiry = jwtExpiry || Date.now() + 24 * 60 * 60 * 1000;
           const { expiryKey } = getTenantAuthKeys(storeId);
           localStorage.setItem(expiryKey, String(expiry));
@@ -271,8 +273,8 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         }
 
         set({
-          user: data.user,
-          token: data.token,
+          user: payload.user,
+          token: payload.token,
           isAuthenticated: true,
           isLoading: false,
           error: null,
@@ -320,14 +322,15 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         });
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.user) {
+          const payload = data?.data && typeof data.data === 'object' ? data.data : data;
+          if (data.success && payload?.user) {
             set({
-              user: data.user,
-              orders: Array.isArray(data.orders) ? data.orders : [],
+              user: payload.user,
+              orders: Array.isArray(payload.orders) ? payload.orders : [],
             });
             if (typeof window !== 'undefined') {
-              const { userKey } = getTenantAuthKeys(data.user.storeId);
-              localStorage.setItem(userKey, JSON.stringify(data.user));
+              const { userKey } = getTenantAuthKeys(payload.user.storeId);
+              localStorage.setItem(userKey, JSON.stringify(payload.user));
             }
           }
         }
@@ -352,22 +355,24 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
         });
 
         const data = await res.json();
+        const payload = data?.data && typeof data.data === 'object' ? data.data : data;
         if (!res.ok || !data.success) {
-          const errMsg = data.error || 'Failed to update profile';
+          const errMsg = (typeof data?.error === 'string' ? data.error : data?.error?.message) || 'Failed to update profile';
           set({ isLoading: false, error: errMsg });
           return { success: false, error: errMsg };
         }
 
-        const updatedUser = data.user || { ...user, name: name || user?.name, phone: phone || user?.phone, avatar: avatar || user?.avatar };
+        const updatedUser = payload?.user || { ...user, name: name || user?.name, phone: phone || user?.phone, avatar: avatar || user?.avatar };
+        const nextToken = payload?.token || token;
         if (typeof window !== 'undefined') {
           const { tokenKey, userKey } = getTenantAuthKeys(updatedUser?.storeId || user?.storeId);
           localStorage.setItem(userKey, JSON.stringify(updatedUser));
-          if (data.token) localStorage.setItem(tokenKey, data.token);
+          if (payload?.token) localStorage.setItem(tokenKey, payload.token);
         }
 
         set({
           user: updatedUser,
-          token: data.token || token,
+          token: nextToken,
           isLoading: false,
           error: null,
         });
@@ -401,7 +406,7 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
 
         const data = await res.json();
         if (!res.ok || !data.success) {
-          const errMsg = data.error || 'Failed to change password';
+          const errMsg = (typeof data?.error === 'string' ? data.error : data?.error?.message) || 'Failed to change password';
           set({ isLoading: false, error: errMsg });
           return { success: false, error: errMsg };
         }
@@ -474,30 +479,31 @@ export const useBuyerAuthStore = create<BuyerAuthState>((set, get) => {
           });
 
           const data = await res.json();
+          const payload = data?.data && typeof data.data === 'object' ? data.data : data;
+          const errMsg = typeof data?.error === 'string' ? data.error : data?.error?.message;
           if (!res.ok || !data.success) {
-            if (data.error === 'TOKEN_EXPIRED' && !retried) {
+            if (errMsg === 'TOKEN_EXPIRED' && !retried) {
               retried = true;
               return attemptRefresh();
             }
-            const errMsg = data.error || 'Token refresh failed';
-            return { success: false, error: errMsg };
+            get().logout();
+            return { success: false, error: errMsg || 'Session expired' };
           }
-
-          if (typeof window !== 'undefined') {
-            const storeId = user?.storeId;
-            const { tokenKey, expiryKey } = getTenantAuthKeys(storeId);
-            localStorage.setItem(tokenKey, data.token);
-            const jwtExpiry = parseJwtExpiry(data.token);
-            const expiry = jwtExpiry || Date.now() + 24 * 60 * 60 * 1000;
-            localStorage.setItem(expiryKey, String(expiry));
-            scheduleTokenRefresh(expiry);
+          if (payload?.token) {
+            const nextExp = parseJwtExpiry(payload.token) || Date.now() + 24 * 60 * 60 * 1000;
+            if (typeof window !== 'undefined') {
+              const { tokenKey, userKey, expiryKey } = getTenantAuthKeys(payload.user?.storeId || user?.storeId);
+              localStorage.setItem(tokenKey, payload.token);
+              if (payload.user) localStorage.setItem(userKey, JSON.stringify(payload.user));
+              localStorage.setItem(expiryKey, String(nextExp));
+              scheduleTokenRefresh(nextExp);
+            }
+            set({
+              token: payload.token,
+              user: payload.user || user,
+              sessionExpiry: nextExp,
+            });
           }
-
-          set({
-            token: data.token,
-            user: data.user || user,
-            sessionExpiry: parseJwtExpiry(data.token) || Date.now() + 24 * 60 * 60 * 1000,
-          });
 
           return { success: true };
         } catch (err: any) {
