@@ -43,6 +43,7 @@ export interface SubscriptionPaymentOrder {
   providerProtocol: string;
   status: SubscriptionOrderStatus;
   cfOrderId?: string;
+  cashfreeLinkId?: string;
   paymentSessionId?: string;
   pspOrderId?: string;
   pspPaymentId?: string;
@@ -233,6 +234,7 @@ export async function createSubscriptionPaymentOrder(input: {
   requiresPayment: boolean;
   provider?: string;
   cashfreeMode?: 'sandbox' | 'production';
+  localDomainWarning?: boolean;
   razorpayKeyId?: string;
   order?: SubscriptionPaymentOrder;
   pricing: ReturnType<typeof computePlanBillingPricing>;
@@ -296,6 +298,9 @@ export async function createSubscriptionPaymentOrder(input: {
       .digest('hex')
       .slice(0, 24);
 
+  const gwOriginHint = String(input.origin || input.returnUrl || '').trim();
+  const isLocalOrigin = !/^https:\/\//i.test(gwOriginHint) || /localhost|127\.0\.0\.1/i.test(gwOriginHint);
+
   const existingIdempotent = Object.values(store.orders).find(
     (o) =>
       o.idempotencyKey === idempotencyKey &&
@@ -313,6 +318,10 @@ export async function createSubscriptionPaymentOrder(input: {
       requiresPayment: true,
       provider: existingIdempotent.gatewayId.toLowerCase(),
       cashfreeMode: existingIdempotent.providerMode === 'LIVE' ? 'production' : 'sandbox',
+      localDomainWarning:
+        existingIdempotent.gatewayId.toLowerCase() === 'cashfree' &&
+        existingIdempotent.providerMode === 'LIVE' &&
+        isLocalOrigin,
       order: existingIdempotent,
       pricing,
     };
@@ -436,6 +445,52 @@ export async function createSubscriptionPaymentOrder(input: {
     order.cfOrderId = String(cfData.cf_order_id || '');
     order.pspOrderId = String(cfData.cf_order_id || orderId);
     order.paymentSessionId = String(cfData.payment_session_id);
+
+    // When Cashfree is in LIVE mode and checkout was initiated from http://localhost,
+    // Cashfree JS SDK v3 rejects localhost domain whitelisting. Create a Hosted Payment
+    // Link on Cashfree's own whitelisted payments.cashfree.com domain as an automatic bypass.
+    if (gw.mode === 'LIVE' && isLocalOrigin) {
+      try {
+        const linkRes = await fetch(`${cfBase}/links`, {
+          method: 'POST',
+          headers: {
+            'x-client-id': clientId,
+            'x-client-secret': clientSecret,
+            'x-api-version': '2023-08-01',
+            'x-idempotency-key': `${idempotencyKey}_lnk`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            link_id: orderId,
+            link_amount: Number(pricing.amountInr.toFixed(2)),
+            link_currency: 'INR',
+            link_purpose: `SellerHub ${pricing.rule.label} (${pricing.billingCycle}) - ${storeId}`,
+            customer_details: {
+              customer_name: customerName.slice(0, 80),
+              customer_email: customerEmail,
+              customer_phone: customerPhone,
+            },
+            link_notify: { send_sms: false, send_email: false },
+            link_meta: {
+              return_url: fullReturnUrl.replace(/\{order_id\}/gi, orderId),
+              ...(httpsNotifyOrigin
+                ? { notify_url: `${httpsNotifyOrigin}/api/webhooks/payments/cashfree` }
+                : {}),
+            },
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        const linkData: any = await linkRes.json().catch(() => ({}));
+        if (linkRes.ok && linkData?.link_url) {
+          order.checkoutActionUrl = String(linkData.link_url);
+          order.cashfreeLinkId = String(linkData.link_id || orderId);
+        }
+      } catch {
+        // Non-fatal: UI still receives paymentSessionId and clear domain-whitelist guidance
+      }
+    }
+
     order.status = 'REQUIRES_ACTION';
     store.orders[order.orderId] = order;
     await writeStore(store);
@@ -444,6 +499,7 @@ export async function createSubscriptionPaymentOrder(input: {
       requiresPayment: true,
       provider: 'cashfree',
       cashfreeMode: gw.mode === 'LIVE' ? 'production' : 'sandbox',
+      localDomainWarning: gw.mode === 'LIVE' && isLocalOrigin,
       order,
       pricing,
     };
@@ -696,6 +752,41 @@ export async function verifySubscriptionPaymentOrder(input: {
         order: done.order,
         membership: done.membership,
       };
+    }
+
+    // Fallback check when payment was completed via Cashfree Hosted Payment Link
+    if (order.cashfreeLinkId) {
+      const linkRes = await fetch(
+        `${cfBase}/links/${encodeURIComponent(order.cashfreeLinkId)}`,
+        {
+          method: 'GET',
+          headers: {
+            'x-client-id': clientId,
+            'x-client-secret': clientSecret,
+            'x-api-version': '2023-08-01',
+            Accept: 'application/json',
+          },
+          signal: AbortSignal.timeout(8000),
+        }
+      ).catch(() => null);
+      if (linkRes && linkRes.ok) {
+        const linkData: any = await linkRes.json().catch(() => ({}));
+        const linkStatus = String(linkData?.link_status || '').toUpperCase();
+        const linkPaid = Number(linkData?.link_amount_paid ?? linkData?.link_amount ?? 0);
+        if (linkStatus === 'PAID' && Math.round(linkPaid * 100) >= order.amountPaise) {
+          const done = await finalizePaidSubscriptionOrderLocked(orderId, {
+            pspOrderId: String(linkData?.cf_link_id || order.cfOrderId || orderId),
+          });
+          return {
+            verified: true,
+            alreadyActivated: done.alreadyActivated,
+            status: 'PAID',
+            message: `Cashfree payment link verified (₹${order.amountInr}). ${order.planLabel} activated!`,
+            order: done.order,
+            membership: done.membership,
+          };
+        }
+      }
     }
 
     if (cfStatus === 'EXPIRED' || cfStatus === 'CANCELLED' || cfStatus === 'TERMINATED') {

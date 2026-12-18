@@ -415,6 +415,7 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
     });
 
     let sentPayload: any = null;
+    let sentLinkPayload: any = null;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url === 'https://api.cashfree.com/pg/orders' && init?.method === 'POST') {
@@ -425,6 +426,36 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
             order_id: sentPayload.order_id,
             payment_session_id: 'session_prod_xyz',
             order_status: 'ACTIVE',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url === 'https://api.cashfree.com/pg/links' && init?.method === 'POST') {
+        sentLinkPayload = JSON.parse(String(init.body || '{}'));
+        return new Response(
+          JSON.stringify({
+            cf_link_id: 998811,
+            link_id: sentLinkPayload.link_id,
+            link_status: 'ACTIVE',
+            link_url: `https://payments.cashfree.com/links/${sentLinkPayload.link_id}`,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.startsWith('https://api.cashfree.com/pg/orders/') && (!init?.method || init.method === 'GET')) {
+        return new Response(
+          JSON.stringify({ order_id: sentPayload?.order_id, order_amount: 750, order_status: 'ACTIVE' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.startsWith('https://api.cashfree.com/pg/links/') && (!init?.method || init.method === 'GET')) {
+        return new Response(
+          JSON.stringify({
+            cf_link_id: 998811,
+            link_id: sentLinkPayload?.link_id,
+            link_amount: 750,
+            link_amount_paid: 750,
+            link_status: 'PAID',
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
@@ -449,8 +480,24 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.cashfreeMode).toBe('production');
+    expect(body.localDomainWarning).toBe(true);
+    expect(body.order.checkoutActionUrl).toContain('https://payments.cashfree.com/links/');
     expect(sentPayload?.order_meta?.return_url).toMatch(/^https:\/\//);
     expect(sentPayload?.order_meta?.return_url).toContain('/seller?upgrade_order_id={order_id}');
     expect(sentPayload?.order_meta?.notify_url).toBeUndefined();
+    expect(sentLinkPayload?.link_meta?.return_url).toMatch(/^https:\/\//);
+
+    // Verify completes cleanly via hosted payment link settlement
+    const verifyRes = await checkoutPost(
+      new NextRequest('http://localhost:3000/api/seller/membership/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify', orderId: body.order.orderId }),
+      })
+    );
+    const verifyData = await verifyRes.json();
+    expect(verifyRes.status).toBe(200);
+    expect(verifyData.verified).toBe(true);
+    expect(verifyData.membership?.membership?.planId).toBe('PRO_MERCHANT');
   });
 });

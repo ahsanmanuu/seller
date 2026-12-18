@@ -5898,6 +5898,10 @@
             </div>
             <p id="spp-psp-desc" class="text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed"></p>
             <div id="spp-psp-actions" class="flex flex-wrap items-center gap-2">
+              <a id="spp-hosted-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">captive_portal</span>
+                <span>Open Hosted Cashfree Page ↗</span>
+              </a>
               <button id="spp-launch-cf-btn" type="button" onclick="window.reopenCashfreeCheckout()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
                 <span>Launch Cashfree Payment Window</span>
@@ -5984,7 +5988,21 @@
       });
       if (res && res.error) {
         const msg = res.error.message || 'Cashfree checkout window was closed before payment completed.';
+        const isDomainWhitelistErr = /whitelist|not enabled or approved/i.test(msg);
         window.showUpgradeModalError(msg);
+        if (isDomainWhitelistErr) {
+          const failBox = document.getElementById('spp-failure-box');
+          if (failBox) {
+            document.getElementById('spp-failure-code').textContent = 'CASHFREE_DOMAIN_WHITELIST_REQUIRED';
+            document.getElementById('spp-failure-reason').textContent = msg;
+            document.getElementById('spp-failure-hint').textContent =
+              (activePendingSubscriptionOrder && activePendingSubscriptionOrder.checkoutActionUrl)
+                ? 'Cashfree LIVE blocks embedded checkout on localhost. Click "Open Hosted Cashfree Page ↗" above to pay on Cashfree’s whitelisted page, or switch to Direct UPI below.'
+                : 'Cashfree LIVE never allows http://localhost. Test LIVE checkout on your whitelisted HTTPS Render URL, switch Cashfree to SANDBOX in SuperAdmin, or choose Direct UPI below.';
+            failBox.classList.remove('hidden');
+          }
+          return;
+        }
         const stBox = document.getElementById('spp-status-box');
         if (stBox) {
           stBox.className = 'p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold';
@@ -6115,11 +6133,13 @@
       const upiPanel = document.getElementById('spp-upi-panel');
       const stBox = document.getElementById('spp-status-box');
       const cfLaunch = document.getElementById('spp-launch-cf-btn');
+      const cfHosted = document.getElementById('spp-hosted-link-btn');
       if (failBox) failBox.classList.add('hidden');
       if (pspPanel) pspPanel.classList.add('hidden');
       if (upiPanel) upiPanel.classList.add('hidden');
       if (stBox) stBox.classList.add('hidden');
       if (cfLaunch) cfLaunch.classList.add('hidden');
+      if (cfHosted) cfHosted.classList.add('hidden');
 
       const retrySel = document.getElementById('spp-retry-gw-select');
       if (retrySel && gwEl) {
@@ -6184,12 +6204,32 @@
 
       if (data.provider === 'cashfree' && data.order && data.order.paymentSessionId) {
         window.setSellerPipelineStep(3);
+        const hostedLinkBtn = document.getElementById('spp-hosted-link-btn');
+        if (data.order.checkoutActionUrl && hostedLinkBtn) {
+          hostedLinkBtn.href = data.order.checkoutActionUrl;
+          hostedLinkBtn.classList.remove('hidden');
+        } else if (hostedLinkBtn) {
+          hostedLinkBtn.classList.add('hidden');
+        }
         document.getElementById('spp-psp-title').textContent = 'Cashfree Checkout Session Ready (' + String(data.cashfreeMode || 'sandbox').toUpperCase() + ')';
         document.getElementById('spp-psp-order-id').textContent = data.order.orderId;
-        document.getElementById('spp-psp-desc').textContent = 'Cashfree session created via SuperAdmin gateway. Complete payment in the Cashfree modal; server status is verified before activating your tier.';
-        document.getElementById('spp-launch-cf-btn').classList.remove('hidden');
         document.getElementById('spp-psp-panel').classList.remove('hidden');
-        await window.reopenCashfreeCheckout();
+
+        if (data.localDomainWarning && data.order.checkoutActionUrl) {
+          document.getElementById('spp-psp-desc').textContent =
+            'Localhost detected with Cashfree LIVE: Cashfree blocks localhost in embedded popups. Opened/ready on Cashfree’s whitelisted Hosted Checkout page ("Open Hosted Cashfree Page ↗"). After paying, click "I Completed Payment · Verify Server Status".';
+          document.getElementById('spp-launch-cf-btn').classList.add('hidden');
+          try { window.open(data.order.checkoutActionUrl, '_blank', 'noopener'); } catch(_) {}
+        } else if (data.localDomainWarning) {
+          document.getElementById('spp-psp-desc').textContent =
+            'Note: Cashfree LIVE rejects http://localhost domain embedding unless using a whitelisted HTTPS domain or Payment Links. Complete on HTTPS / SANDBOX, or switch gateway below.';
+          document.getElementById('spp-launch-cf-btn').classList.remove('hidden');
+          await window.reopenCashfreeCheckout();
+        } else {
+          document.getElementById('spp-psp-desc').textContent = 'Cashfree session created via SuperAdmin gateway. Complete payment in the Cashfree modal; server status is verified before activating your tier.';
+          document.getElementById('spp-launch-cf-btn').classList.remove('hidden');
+          await window.reopenCashfreeCheckout();
+        }
       } else if (data.provider === 'razorpay' && data.order && data.order.pspOrderId) {
         window.setSellerPipelineStep(3);
         document.getElementById('spp-psp-title').textContent = 'Razorpay Checkout Session Ready';
