@@ -227,17 +227,29 @@ export async function createSubscriptionPaymentOrder(input: {
 
   const gatewayId = String(input.gatewayId || '').trim();
   if (!gatewayId) {
-    throw new Error('Select a SuperAdmin payment gateway to complete paid plan checkout.');
+    const err = new Error('Select a SuperAdmin payment gateway to complete paid plan checkout.') as Error & { statusCode?: number; failureCode?: string; actionHint?: string };
+    err.statusCode = 400;
+    err.failureCode = 'GATEWAY_NOT_SELECTED';
+    err.actionHint = 'Choose Cashfree, Razorpay, or Direct Bharat UPI from the gateway list.';
+    throw err;
   }
 
   const gw = await getDecryptedPlatformGatewayCredentials(gatewayId);
   if (!gw) {
-    throw new Error(`Payment gateway '${gatewayId}' is not configured by SuperAdmin.`);
+    const err = new Error(`Payment gateway '${gatewayId}' is not configured by SuperAdmin.`) as Error & { statusCode?: number; failureCode?: string; actionHint?: string };
+    err.statusCode = 400;
+    err.failureCode = 'GATEWAY_NOT_CONFIGURED';
+    err.actionHint = 'Ask SuperAdmin to add and save this gateway in SuperAdmin -> Wallet & Transactions -> Payment Gateways.';
+    throw err;
   }
   if (!gw.enabled) {
-    throw new Error(
+    const err = new Error(
       `${gw.name} is currently disabled by SuperAdmin. Choose an active gateway or ask SuperAdmin to enable it.`
-    );
+    ) as Error & { statusCode?: number; failureCode?: string; actionHint?: string };
+    err.statusCode = 400;
+    err.failureCode = 'GATEWAY_DISABLED';
+    err.actionHint = `Open SuperAdmin -> Payment Gateways -> Enable ${gw.name}, or switch to another active gateway below.`;
+    throw err;
   }
 
   const store = await hydrateStoreOnce();
@@ -309,9 +321,13 @@ export async function createSubscriptionPaymentOrder(input: {
     const clientId = gw.appId || gw.merchantKey;
     const clientSecret = gw.merchantSecret;
     if (!clientId || !clientSecret) {
-      throw new Error(
+      const err = new Error(
         'Cashfree App ID & Secret Key are missing on SuperAdmin Payment Gateways. SuperAdmin must save valid Cashfree App ID + Secret Key via Edit before sellers can upgrade.'
-      );
+      ) as Error & { statusCode?: number; failureCode?: string; actionHint?: string };
+      err.statusCode = 400;
+      err.failureCode = 'CASHFREE_CREDENTIALS_MISSING';
+      err.actionHint = 'Open SuperAdmin -> Payment Gateways -> Cashfree -> Edit, save App ID (x-client-id) & Secret Key (x-client-secret), and run Test Gateway.';
+      throw err;
     }
 
     const baseReturnUrl =
@@ -370,7 +386,13 @@ export async function createSubscriptionPaymentOrder(input: {
       order.failureReason = err?.message || 'Cashfree API unreachable';
       store.orders[order.orderId] = order;
       await writeStore(store);
-      throw new Error(order.failureReason);
+      const wrapped = new Error(order.failureReason) as Error & { statusCode?: number; failureCode?: string; actionHint?: string };
+      wrapped.statusCode = 400;
+      wrapped.failureCode = /auth|401|403|client/i.test(String(order.failureReason))
+        ? 'CASHFREE_AUTH_REJECTED'
+        : 'CASHFREE_API_ERROR';
+      wrapped.actionHint = `Verify Cashfree App ID + Secret Key match ${gw.mode} mode in SuperAdmin -> Payment Gateways -> Cashfree -> Edit & Test, or switch to Direct UPI.`;
+      throw wrapped;
     }
 
     order.cfOrderId = String(cfData.cf_order_id || '');

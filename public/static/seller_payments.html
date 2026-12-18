@@ -124,22 +124,49 @@
             </div>
           </div>
           <input type="hidden" id="pgp-ed-id" />
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="pgp-ed-protocol" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-              <option value="HYBRID_MCP_API">Hybrid (MCP + REST API)</option>
-              <option value="REST_API">REST API</option>
-              <option value="UPI_INTENT">Direct UPI Intent / QR</option>
-              <option value="BUILTIN">Built-in</option>
-            </select>
-            <select id="pgp-ed-mode" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-              <option value="SANDBOX">Sandbox</option>
-              <option value="LIVE">Live Production</option>
-            </select>
-            <input id="pgp-ed-vpa" type="text" placeholder="Merchant UPI VPA" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            <input id="pgp-ed-key" type="password" placeholder="API Key / App ID" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            <input id="pgp-ed-secret" type="password" placeholder="Secret Key" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            <input id="pgp-ed-mcp" type="text" placeholder="MCP Endpoint" class="px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-protocol">Protocol</label>
+              <select id="pgp-ed-protocol" onchange="updatePgEditorFields()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="HYBRID_MCP_API">Hybrid (MCP + REST API)</option>
+                <option value="REST_API">REST API</option>
+                <option value="UPI_INTENT">Direct UPI Intent / QR</option>
+                <option value="BUILTIN">Built-in</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-mode">Mode</label>
+              <select id="pgp-ed-mode" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                <option value="SANDBOX">Sandbox (Test)</option>
+                <option value="LIVE">Live Production</option>
+              </select>
+            </div>
+            <div id="pgp-wrap-vpa">
+              <label id="pgp-lbl-vpa" class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-vpa">Merchant UPI VPA</label>
+              <input id="pgp-ed-vpa" type="text" placeholder="merchant@okaxis" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div id="pgp-wrap-appid">
+              <label id="pgp-lbl-appid" class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-appid">App ID / Client ID</label>
+              <input id="pgp-ed-appid" type="text" placeholder="Cashfree App ID (x-client-id) / MID" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div id="pgp-wrap-key">
+              <label id="pgp-lbl-key" class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-key">API Key / Merchant Key</label>
+              <input id="pgp-ed-key" type="text" placeholder="Leave blank to keep saved" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div id="pgp-wrap-secret">
+              <label id="pgp-lbl-secret" class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-secret">Secret Key</label>
+              <input id="pgp-ed-secret" type="password" placeholder="Leave blank to keep saved" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div id="pgp-wrap-extra" class="hidden">
+              <label id="pgp-lbl-extra" class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-extra">Salt Index / Website</label>
+              <input id="pgp-ed-extra" type="text" placeholder="1" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1" for="pgp-ed-mcp">MCP Endpoint</label>
+              <input id="pgp-ed-mcp" type="text" placeholder="MCP Endpoint" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+            </div>
           </div>
+          <div id="pgp-ed-test-result" class="hidden p-2.5 rounded-xl border text-[11px] font-mono"></div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="testPgEditor()" class="px-4 py-2 rounded-xl font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 cursor-pointer">Test Gateway</button>
             <button type="button" onclick="savePgEditor()" class="px-5 py-2 rounded-xl font-bold text-white bg-indigo-600 cursor-pointer">Save &amp; Sync to Stores</button>
@@ -218,6 +245,34 @@
       const data = await res.json();
       if (data?.success) { PG_DATA = data; renderPg(); toastPg('Gateway updated & synced!'); }
     }
+    function updatePgEditorFields(gidOverride) {
+      const gid = String(gidOverride || document.getElementById('pgp-ed-id').value || '').toLowerCase();
+      const proto = document.getElementById('pgp-ed-protocol').value;
+      const show = (id, flag) => document.getElementById(id)?.classList.toggle('hidden', !flag);
+      if (gid === 'cashfree') {
+        show('pgp-wrap-appid', true); show('pgp-wrap-key', false); show('pgp-wrap-secret', true); show('pgp-wrap-vpa', false); show('pgp-wrap-extra', false);
+        document.getElementById('pgp-lbl-appid').textContent = 'Cashfree App ID (x-client-id) *';
+        document.getElementById('pgp-lbl-secret').textContent = 'Cashfree Secret Key (x-client-secret) *';
+      } else if (gid === 'direct_upi' || proto === 'UPI_INTENT') {
+        show('pgp-wrap-appid', false); show('pgp-wrap-key', false); show('pgp-wrap-secret', false); show('pgp-wrap-vpa', true); show('pgp-wrap-extra', false);
+        document.getElementById('pgp-lbl-vpa').textContent = 'Merchant UPI VPA *';
+      } else if (gid === 'razorpay') {
+        show('pgp-wrap-appid', false); show('pgp-wrap-key', true); show('pgp-wrap-secret', true); show('pgp-wrap-vpa', false); show('pgp-wrap-extra', false);
+        document.getElementById('pgp-lbl-key').textContent = 'Razorpay Key ID *';
+        document.getElementById('pgp-lbl-secret').textContent = 'Razorpay Key Secret *';
+      } else if (gid === 'phonepe' || gid === 'paytm') {
+        show('pgp-wrap-appid', true); show('pgp-wrap-key', gid === 'phonepe'); show('pgp-wrap-secret', true); show('pgp-wrap-vpa', false); show('pgp-wrap-extra', true);
+        document.getElementById('pgp-lbl-appid').textContent = gid === 'paytm' ? 'Paytm MID *' : 'PhonePe Merchant ID *';
+        document.getElementById('pgp-lbl-key').textContent = 'Salt Key *';
+        document.getElementById('pgp-lbl-secret').textContent = gid === 'paytm' ? 'Merchant Secret Key *' : 'Client Secret *';
+        document.getElementById('pgp-lbl-extra').textContent = gid === 'paytm' ? 'Website (WEBSTAGING)' : 'Salt Index (1)';
+      } else {
+        show('pgp-wrap-appid', true); show('pgp-wrap-key', true); show('pgp-wrap-secret', true); show('pgp-wrap-vpa', true); show('pgp-wrap-extra', false);
+        document.getElementById('pgp-lbl-appid').textContent = 'App ID / Client ID';
+        document.getElementById('pgp-lbl-key').textContent = 'API Key / Merchant Key';
+        document.getElementById('pgp-lbl-secret').textContent = 'Secret Key / Salt';
+      }
+    }
     function openPgEditor(id) {
       const g = (PG_DATA?.gateways || []).find(x => x.id === id);
       if (!g) return;
@@ -227,27 +282,43 @@
       document.getElementById('pgp-ed-protocol').value = g.protocol;
       document.getElementById('pgp-ed-mode').value = g.mode;
       document.getElementById('pgp-ed-vpa').value = g.upiVpa || '';
-      document.getElementById('pgp-ed-key').value = g.merchantKeyMasked || '';
-      document.getElementById('pgp-ed-secret').value = g.merchantSecretMasked || '';
+      document.getElementById('pgp-ed-appid').value = '';
+      document.getElementById('pgp-ed-appid').placeholder = g.appIdMasked ? ('Saved: ' + g.appIdMasked + ' (leave blank to keep)') : 'Enter App ID / Client ID';
+      document.getElementById('pgp-ed-key').value = '';
+      document.getElementById('pgp-ed-key').placeholder = g.merchantKeyMasked ? ('Saved: ' + g.merchantKeyMasked + ' (leave blank to keep)') : 'Enter API / Merchant Key';
+      document.getElementById('pgp-ed-secret').value = '';
+      document.getElementById('pgp-ed-secret').placeholder = g.merchantSecretMasked ? ('Saved: ' + g.merchantSecretMasked + ' (leave blank to keep)') : 'Enter Secret Key';
+      document.getElementById('pgp-ed-extra').value = g.id === 'phonepe' ? (g.saltIndex || '1') : g.id === 'paytm' ? (g.website || 'WEBSTAGING') : '';
       document.getElementById('pgp-ed-mcp').value = g.mcpEndpoint || '';
+      document.getElementById('pgp-ed-test-result').classList.add('hidden');
+      updatePgEditorFields(g.id);
       document.getElementById('pg-page-editor').classList.remove('hidden');
     }
     async function savePgEditor() {
+      const gid = document.getElementById('pgp-ed-id').value;
+      const appId = document.getElementById('pgp-ed-appid').value.trim();
+      const key = document.getElementById('pgp-ed-key').value.trim();
+      const secret = document.getElementById('pgp-ed-secret').value.trim();
+      const extra = document.getElementById('pgp-ed-extra').value.trim();
       const res = await fetch('/api/seller/payments/gateways', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'configure', storeId: resolveStore(),
-          gatewayId: document.getElementById('pgp-ed-id').value, enabled: true,
+          gatewayId: gid, enabled: true,
           protocol: document.getElementById('pgp-ed-protocol').value,
           mode: document.getElementById('pgp-ed-mode').value,
           upiVpa: document.getElementById('pgp-ed-vpa').value,
-          merchantKey: document.getElementById('pgp-ed-key').value,
-          merchantSecret: document.getElementById('pgp-ed-secret').value,
+          appId: appId || undefined,
+          merchantKey: key || undefined,
+          merchantSecret: secret || undefined,
+          saltIndex: gid === 'phonepe' && extra ? extra : undefined,
+          website: gid === 'paytm' && extra ? extra : undefined,
           mcpEndpoint: document.getElementById('pgp-ed-mcp').value,
         })
       });
       const data = await res.json();
       if (data?.success) { PG_DATA = data; renderPg(); toastPg('Saved & synced to published stores!'); }
+      else { toastPg(data?.error || 'Failed to save gateway'); }
     }
     async function testPgEditor() {
       const res = await fetch('/api/seller/payments/gateways', {
@@ -255,7 +326,14 @@
         body: JSON.stringify({ action: 'test_connection', storeId: resolveStore(), gatewayId: document.getElementById('pgp-ed-id').value })
       });
       const data = await res.json();
-      if (data?.success) { PG_DATA = data; renderPg(); toastPg('Connection verified!'); }
+      const tr = data?.testResult;
+      const box = document.getElementById('pgp-ed-test-result');
+      if (box && tr) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] font-mono ' + (tr.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500' : 'border-rose-500/40 bg-rose-500/10 text-rose-500');
+        box.textContent = (tr.ok ? '✓ ' : '✕ ') + (tr.serverAck ? tr.serverAck + ' — ' : '') + (tr.message || '');
+        box.classList.remove('hidden');
+      }
+      if (data?.success) { PG_DATA = data; renderPg(); toastPg((tr?.serverAck || tr?.message || 'Connection tested!')); }
     }
     async function syncPgToStores() {
       const res = await fetch('/api/seller/payments/gateways', {

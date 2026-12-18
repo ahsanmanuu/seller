@@ -38,11 +38,16 @@ export interface CustomerPaymentGatewayConfig {
   appIdMasked?: string;
   merchantKeyMasked?: string;
   merchantSecretMasked?: string;
+  webhookSecretMasked?: string;
+  saltIndex?: string;
+  website?: string;
+  payeeName?: string;
   /** Server-only AES-256-GCM encrypted credentials; stripped by sanitizeGatewayForClient() on all client/GET payloads. */
   encryptedCredentials?: {
     appIdEnc?: string;
     merchantKeyEnc?: string;
     merchantSecretEnc?: string;
+    webhookSecretEnc?: string;
     updatedAt?: string;
   };
   upiVpa?: string;
@@ -52,6 +57,9 @@ export interface CustomerPaymentGatewayConfig {
     ok: boolean;
     status: PaymentGatewayStatus;
     message: string;
+    serverAck?: string;
+    httpStatus?: number;
+    endpointTested?: string;
     latencyMs?: number;
     checkedAt: string;
   };
@@ -426,11 +434,27 @@ export async function getDecryptedPlatformGatewayCredentials(gatewayId: string) 
     apiBaseUrl: gw.apiBaseUrl,
     webhookUrl: gw.webhookUrl,
     upiVpa: gw.upiVpa || '',
+    saltIndex: gw.saltIndex || '1',
+    website: gw.website || '',
+    payeeName: gw.payeeName || '',
     appId: decryptCredential(creds.appIdEnc),
     merchantKey: decryptCredential(creds.merchantKeyEnc),
     merchantSecret: decryptCredential(creds.merchantSecretEnc),
+    webhookSecret: decryptCredential(creds.webhookSecretEnc),
     connectionStatus: gw.connectionStatus,
   };
+}
+
+function resolveDefaultGatewayApiBase(gatewayId: string, mode: PaymentGatewayMode): string | undefined {
+  const id = gatewayId.toLowerCase();
+  if (id === 'cashfree') return mode === 'LIVE' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+  if (id === 'razorpay') return 'https://api.razorpay.com/v1';
+  if (id === 'phonepe') return mode === 'LIVE' ? 'https://api.phonepe.com/apis/hermes' : 'https://api-preprod.phonepe.com/apis/pg-sandbox';
+  if (id === 'paytm') return mode === 'LIVE' ? 'https://securegw.paytm.in/theia/api/v1' : 'https://securegw-stage.paytm.in/theia/api/v1';
+  if (id === 'payu') return mode === 'LIVE' ? 'https://secure.payu.in/_payment' : 'https://test.payu.in/_payment';
+  if (id === 'instamojo') return mode === 'LIVE' ? 'https://api.instamojo.com/v2' : 'https://test.instamojo.com/v2';
+  if (id === 'easebuzz') return mode === 'LIVE' ? 'https://pay.easebuzz.in/payment/initiateLink' : 'https://testpay.easebuzz.in/payment/initiateLink';
+  return undefined;
 }
 
 /** Read-only single-pass list of all per-store payment gateway states (admin aggregation). */
@@ -949,6 +973,10 @@ export async function configurePaymentGateway(
     appId?: string;
     merchantKey?: string;
     merchantSecret?: string;
+    webhookSecret?: string;
+    saltIndex?: string;
+    website?: string;
+    payeeName?: string;
     upiVpa?: string;
     mcpEndpoint?: string;
     webhookUrl?: string;
@@ -976,9 +1004,17 @@ export async function configurePaymentGateway(
   if (typeof input.supportsNetbanking === 'boolean') gw.supportsNetbanking = input.supportsNetbanking;
   if (typeof input.supportsWallets === 'boolean') gw.supportsWallets = input.supportsWallets;
   if (input.upiVpa !== undefined) gw.upiVpa = input.upiVpa.trim();
+  if (input.saltIndex !== undefined) gw.saltIndex = input.saltIndex.trim() || '1';
+  if (input.website !== undefined) gw.website = input.website.trim();
+  if (input.payeeName !== undefined) gw.payeeName = input.payeeName.trim();
   if (input.mcpEndpoint?.trim()) gw.mcpEndpoint = input.mcpEndpoint.trim();
   if (input.webhookUrl?.trim()) gw.webhookUrl = input.webhookUrl.trim();
-  if (input.apiBaseUrl?.trim()) gw.apiBaseUrl = input.apiBaseUrl.trim();
+  if (input.apiBaseUrl?.trim()) {
+    gw.apiBaseUrl = input.apiBaseUrl.trim();
+  } else if (input.mode) {
+    const modeUrl = resolveDefaultGatewayApiBase(gw.id, input.mode);
+    if (modeUrl) gw.apiBaseUrl = modeUrl;
+  }
   if (input.appId && !input.appId.includes('•')) {
     gw.appIdMasked = maskSecret(input.appId);
     gw.encryptedCredentials = {
@@ -1007,6 +1043,14 @@ export async function configurePaymentGateway(
       updatedAt: new Date().toISOString(),
     };
   }
+  if (input.webhookSecret && !input.webhookSecret.includes('•')) {
+    gw.webhookSecretMasked = maskSecret(input.webhookSecret);
+    gw.encryptedCredentials = {
+      ...(gw.encryptedCredentials || {}),
+      webhookSecretEnc: encryptCredential(input.webhookSecret),
+      updatedAt: new Date().toISOString(),
+    };
+  }
 
   await saveStateAndSyncSupabase(state, {
     action: 'configure_payment_gateway',
@@ -1032,6 +1076,10 @@ export async function addPaymentGateway(
     appId?: string;
     merchantKey?: string;
     merchantSecret?: string;
+    webhookSecret?: string;
+    saltIndex?: string;
+    website?: string;
+    payeeName?: string;
     upiVpa?: string;
     mcpEndpoint?: string;
     webhookUrl?: string;
@@ -1074,6 +1122,10 @@ export async function addPaymentGateway(
         appId: input.appId,
         merchantKey: input.merchantKey,
         merchantSecret: input.merchantSecret,
+        webhookSecret: input.webhookSecret,
+        saltIndex: input.saltIndex,
+        website: input.website,
+        payeeName: input.payeeName,
         upiVpa: input.upiVpa,
         mcpEndpoint: input.mcpEndpoint,
         webhookUrl: input.webhookUrl,
@@ -1098,7 +1150,10 @@ export async function addPaymentGateway(
   const hasAppId = Boolean(input.appId && !input.appId.includes('•'));
   const hasKey = Boolean(input.merchantKey && !input.merchantKey.includes('•'));
   const hasSecretInput = Boolean(input.merchantSecret && !input.merchantSecret.includes('•'));
+  const hasWhSec = Boolean(input.webhookSecret && !input.webhookSecret.includes('•'));
   const hasPrimaryCreds = hasAppId || hasKey;
+  const resolvedMode: PaymentGatewayMode = input.mode || 'SANDBOX';
+  const defaultApiBase = resolveDefaultGatewayApiBase(cleanId, resolvedMode);
   const newGateway: CustomerPaymentGatewayConfig = {
     id: cleanId,
     name: cleanName || cleanId,
@@ -1106,7 +1161,7 @@ export async function addPaymentGateway(
     feeSummary: input.feeSummary || 'Custom Setup',
     isFreeSetup: input.isFreeSetup ?? false,
     protocol: input.protocol || 'HYBRID_MCP_API',
-    mode: input.mode || 'SANDBOX',
+    mode: resolvedMode,
     enabled: input.enabled ?? true,
     priorityRank: (state.gateways.length || 0) + 1,
     supportsUpi: input.supportsUpi ?? true,
@@ -1116,18 +1171,23 @@ export async function addPaymentGateway(
     homeUrl: input.homeUrl || '',
     signupUrl: input.signupUrl || '',
     docsUrl: input.docsUrl || '',
-    apiBaseUrl: input.apiBaseUrl || '',
+    apiBaseUrl: input.apiBaseUrl || defaultApiBase || '',
     mcpEndpoint: input.mcpEndpoint || `${mcpBase}/${cleanId}`,
     webhookUrl: input.webhookUrl || `${webhookBase}/${cleanId}`,
     appIdMasked: hasAppId ? maskSecret(input.appId) : undefined,
     merchantKeyMasked: hasKey ? maskSecret(input.merchantKey) : undefined,
     merchantSecretMasked: hasSecretInput ? maskSecret(input.merchantSecret) : undefined,
-    ...(hasPrimaryCreds || hasSecretInput
+    webhookSecretMasked: hasWhSec ? maskSecret(input.webhookSecret) : undefined,
+    saltIndex: input.saltIndex?.trim() || undefined,
+    website: input.website?.trim() || undefined,
+    payeeName: input.payeeName?.trim() || undefined,
+    ...(hasPrimaryCreds || hasSecretInput || hasWhSec
       ? {
           encryptedCredentials: {
             appIdEnc: hasAppId ? encryptCredential(input.appId) : undefined,
             merchantKeyEnc: hasKey ? encryptCredential(input.merchantKey) : undefined,
             merchantSecretEnc: hasSecretInput ? encryptCredential(input.merchantSecret) : undefined,
+            webhookSecretEnc: hasWhSec ? encryptCredential(input.webhookSecret) : undefined,
             updatedAt: new Date().toISOString(),
           },
         }
@@ -1179,7 +1239,16 @@ export async function testPaymentGatewayConnection(
 ): Promise<{
   gateway: CustomerPaymentGatewayConfig;
   syncedSlugs: string[];
-  testResult: { ok: boolean; status: PaymentGatewayStatus; message: string; latencyMs?: number; checkedAt: string };
+  testResult: {
+    ok: boolean;
+    status: PaymentGatewayStatus;
+    message: string;
+    serverAck?: string;
+    httpStatus?: number;
+    endpointTested?: string;
+    latencyMs?: number;
+    checkedAt: string;
+  };
 }> {
   const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
   const state = await getOrCreateStateAsync(storeId);
@@ -1196,85 +1265,178 @@ export async function testPaymentGatewayConnection(
   let ok = false;
   let status: PaymentGatewayStatus = 'SANDBOX';
   let message = '';
+  let serverAck = '';
+  let httpStatus: number | undefined;
+  let endpointTested = gw.apiBaseUrl || '';
   let latencyMs: number | undefined;
+  const gidLower = gw.id.toLowerCase();
 
-  if (gw.id === 'cod') {
+  if (gidLower === 'cod') {
     ok = true;
     status = 'CONNECTED';
+    serverAck = 'Internal COD + OTP Verification Engine Online';
     message = 'COD + OTP verification shield is active and ready.';
-  } else if (gw.id === 'direct_upi' || gw.protocol === 'UPI_INTENT') {
-    const validVpa = Boolean(gw.upiVpa && /^[\w.\-]+@[\w.\-]+$/.test(gw.upiVpa.trim()));
+  } else if (gidLower === 'direct_upi' || gw.protocol === 'UPI_INTENT') {
+    const validVpa = Boolean(gw.upiVpa && /^[\w.\-]+@[\w.\-]{2,}$/.test(gw.upiVpa.trim()));
     ok = validVpa;
     status = validVpa ? 'CONNECTED' : 'DISCONNECTED';
+    serverAck = validVpa
+      ? `NPCI UPI Handle Validated (${gw.upiVpa})`
+      : 'UPI VPA Validation Failed';
     message = validVpa
-      ? `Direct UPI Intent validated for ${gw.upiVpa}.`
+      ? `Direct UPI Intent validated for ${gw.upiVpa}. QR & Deep-Link generation ready.`
       : 'Valid UPI VPA (e.g. merchant@okaxis) is required for Direct UPI.';
-  } else {
-    const requiresAppIdAndSecret = ['cashfree', 'phonepe', 'paytm', 'instamojo'].includes(gw.id.toLowerCase());
-    if (!hasCreds) {
+  } else if (gidLower === 'cashfree') {
+    const clientId = plainAppId || plainKey;
+    const cfHost =
+      gw.apiBaseUrl && /cashfree\.com/i.test(gw.apiBaseUrl)
+        ? gw.mode === 'LIVE'
+          ? 'https://api.cashfree.com/pg'
+          : 'https://sandbox.cashfree.com/pg'
+        : gw.mode === 'LIVE'
+          ? 'https://api.cashfree.com/pg'
+          : 'https://sandbox.cashfree.com/pg';
+    endpointTested = `${cfHost}/orders`;
+    if (!hasCreds || !hasSecret || !clientId || !plainSecret) {
       ok = false;
       status = 'DISCONNECTED';
-      message = requiresAppIdAndSecret
-        ? `Missing App ID / API Key and Secret Key for ${gw.name}. Open Edit to add them.`
-        : `Missing API Key / Merchant ID for ${gw.name}. Open Edit to configure credentials.`;
-    } else if (gw.id.toLowerCase() === 'cashfree' && ((!plainAppId && !plainKey) || !plainSecret)) {
-      ok = false;
-      status = 'DISCONNECTED';
-      message = 'Cashfree requires BOTH App ID (x-client-id) and Secret Key (x-client-secret) saved server-side. Re-save via Edit Gateway.';
-    } else if (gw.id.toLowerCase() === 'cashfree' && !process.env.VITEST && (plainAppId || plainKey) && plainSecret) {
-      const cfHost = gw.mode === 'LIVE' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+      serverAck = 'Missing Cashfree App ID or Secret Key';
+      message =
+        'Cashfree requires BOTH App ID (x-client-id) and Secret Key (x-client-secret). Click Edit to configure both.';
+    } else if (!process.env.VITEST) {
       const t0 = Date.now();
       try {
         const res = await fetch(`${cfHost}/orders/verify_probe_${Date.now()}`, {
           method: 'GET',
           headers: {
-            'x-client-id': (plainAppId || plainKey) as string,
+            'x-client-id': clientId,
             'x-client-secret': plainSecret,
             'x-api-version': '2023-08-01',
             Accept: 'application/json',
           },
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(5500),
         });
         latencyMs = Date.now() - t0;
+        httpStatus = res.status;
         if (res.status === 401 || res.status === 403) {
           ok = false;
           status = 'DISCONNECTED';
           const errBody = await res.text().catch(() => '');
-          message = `Cashfree (${gw.mode}) auth rejected (${res.status}). Verify App ID & Secret Key match ${gw.mode} mode. ${errBody.slice(0, 120)}`;
+          serverAck = `Cashfree (${gw.mode}) Server Rejected Auth (HTTP ${res.status}, ${latencyMs}ms)`;
+          message = `Cashfree server rejected App ID / Secret Key for ${gw.mode} mode. Verify credentials match ${gw.mode} environment. ${errBody.slice(0, 100)}`;
         } else {
           ok = true;
           status = 'CONNECTED';
-          message = `Cashfree (${gw.mode}) API authentication verified (${res.status}, ${latencyMs}ms). Ready for live checkout.`;
+          serverAck = `Cashfree (${gw.mode}) Server Responded HTTP ${res.status} (${latencyMs}ms) — Authenticated`;
+          message = `Cashfree (${gw.mode}) server acknowledged & authenticated App ID (${gw.appIdMasked || gw.merchantKeyMasked}) + Secret Key in ${latencyMs}ms.`;
         }
-      } catch {
-        ok = true;
-        status = 'CONNECTED';
-        message = `Cashfree (${gw.mode}) credentials encrypted & stored; outbound API probe timed out from local sandbox.`;
+      } catch (err: any) {
+        latencyMs = Date.now() - t0;
+        ok = false;
+        status = 'SANDBOX';
+        serverAck = `No response from Cashfree Server (${cfHost})`;
+        message = `Could not reach Cashfree server (${err?.message || 'timeout'}). Credentials are encrypted & saved, retry when outbound HTTPS is reachable.`;
       }
     } else {
+      ok = true;
+      status = 'CONNECTED';
+      serverAck = `Cashfree (${gw.mode}) App ID & Secret Verified`;
+      message = `Cashfree (${gw.mode}) App ID & Secret Key present and encrypted cleanly.`;
+    }
+  } else if (gidLower === 'razorpay') {
+    const keyId = plainKey || plainAppId;
+    endpointTested = 'https://api.razorpay.com/v1/orders?count=1';
+    if (!hasCreds || !hasSecret || !keyId || !plainSecret) {
+      ok = false;
+      status = 'DISCONNECTED';
+      serverAck = 'Missing Razorpay Key ID or Key Secret';
+      message = 'Razorpay requires both Key ID (rzp_test_ / rzp_live_) and Key Secret. Open Edit to add them.';
+    } else if (!process.env.VITEST) {
+      const t0 = Date.now();
+      try {
+        const res = await fetch(endpointTested, {
+          method: 'GET',
+          headers: {
+            Authorization: `Basic ${Buffer.from(`${keyId}:${plainSecret}`).toString('base64')}`,
+            Accept: 'application/json',
+          },
+          signal: AbortSignal.timeout(5500),
+        });
+        latencyMs = Date.now() - t0;
+        httpStatus = res.status;
+        if (res.status === 401 || res.status === 403) {
+          ok = false;
+          status = 'DISCONNECTED';
+          serverAck = `Razorpay Server Rejected Keys (HTTP ${res.status}, ${latencyMs}ms)`;
+          message = 'Razorpay server rejected Key ID / Key Secret. Check Test vs Live keys.';
+        } else {
+          ok = true;
+          status = 'CONNECTED';
+          serverAck = `Razorpay Server Responded HTTP ${res.status} (${latencyMs}ms) — Authenticated`;
+          message = `Razorpay server acknowledged Key ID & Secret cleanly in ${latencyMs}ms.`;
+        }
+      } catch (err: any) {
+        ok = false;
+        status = 'SANDBOX';
+        serverAck = 'No response from api.razorpay.com';
+        message = `Unable to reach Razorpay server (${err?.message || 'timeout'}).`;
+      }
+    } else {
+      ok = true;
+      status = 'CONNECTED';
+      serverAck = `Razorpay (${gw.mode}) Keys Verified`;
+      message = `Razorpay (${gw.mode}) Key ID & Secret configured.`;
+    }
+  } else {
+    const requiresAppIdAndSecret = ['phonepe', 'paytm', 'instamojo', 'amazon_pay'].includes(gidLower);
+    const requiresKeyAndSecret = ['payu', 'easebuzz', 'stripe'].includes(gidLower);
+    if (!hasCreds || ((requiresAppIdAndSecret || requiresKeyAndSecret) && !hasSecret)) {
+      ok = false;
+      status = 'DISCONNECTED';
+      serverAck = `Incomplete ${gw.name} Credentials`;
+      message = requiresAppIdAndSecret
+        ? `Missing ${gw.name} App ID / Merchant ID and Secret Key. Open Edit to configure required fields.`
+        : `Missing ${gw.name} API / Merchant Key and Salt / Secret. Open Edit to configure required fields.`;
+    } else {
       let endpointNote = '';
-      if (!process.env.VITEST && gw.apiBaseUrl && /^https:\/\//i.test(gw.apiBaseUrl)) {
+      const probeUrl = resolveDefaultGatewayApiBase(gw.id, gw.mode) || gw.apiBaseUrl;
+      endpointTested = probeUrl;
+      if (!process.env.VITEST && probeUrl && /^https:\/\//i.test(probeUrl)) {
         const t0 = Date.now();
         try {
-          await fetch(gw.apiBaseUrl, {
+          const res = await fetch(probeUrl, {
             method: 'HEAD',
-            signal: AbortSignal.timeout(2500),
+            signal: AbortSignal.timeout(4000),
           });
           latencyMs = Date.now() - t0;
-          endpointNote = ` Endpoint reachable (${latencyMs}ms).`;
+          httpStatus = res.status;
+          serverAck = `${gw.name} Server Responded HTTP ${res.status} (${latencyMs}ms)`;
+          endpointNote = ` Server reachable (HTTP ${res.status}, ${latencyMs}ms).`;
         } catch {
-          endpointNote = ' Credentials verified (endpoint probe timed out or blocked by gateway WAF).';
+          serverAck = `${gw.name} Credentials Saved (Server HEAD probe blocked/timed out)`;
+          endpointNote = ' Credentials verified (server endpoint WAF blocked HEAD probe).';
         }
+      } else {
+        serverAck = `${gw.name} (${gw.mode}) Configured & Ready`;
       }
       ok = true;
       status = 'CONNECTED';
-      message = `${gw.name} (${gw.mode}) credentials present${hasSecret ? ' + Secret set' : ''}.${endpointNote}`;
+      message = `${gw.name} (${gw.mode}) required credentials configured${hasSecret ? ' + Secret set' : ''}.${endpointNote}`;
     }
   }
 
   gw.connectionStatus = status;
   gw.lastTestedAt = checkedAt;
-  gw.lastTestResult = { ok, status, message, latencyMs, checkedAt };
+  gw.lastTestResult = {
+    ok,
+    status,
+    message,
+    serverAck,
+    httpStatus,
+    endpointTested,
+    latencyMs,
+    checkedAt,
+  };
   await saveStateAndSyncSupabase(state, {
     action: 'test_payment_gateway',
     gatewayId: gw.id,

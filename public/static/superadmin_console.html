@@ -1577,7 +1577,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div id="admin-view-wallet" class="space-y-space-lg hidden">
 
   <!-- A. HEADER + STRUCTURED TOOLBAR + KPI STRIP -->
-  <div id="tw-hero-card" class="p-4 sm:p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4 shadow-sm">
+  <div id="tw-hero-card" class="tw-surface-panel p-4 sm:p-5 rounded-2xl border border-outline-variant space-y-4 shadow-sm">
     <!-- Band 1: Title, live sync badge, and ledger filter selects -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-2.5 flex-wrap min-w-0">
@@ -1623,7 +1623,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   </div>
 
   <!-- B. TREND CHART -->
-  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm">
+  <div class="tw-surface-panel rounded-2xl border border-outline-variant p-4 shadow-sm">
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <h3 class="text-sm font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary text-lg notranslate" translate="no">show_chart</span> Credit · Debit · Profit · Loss trend</h3>
       <div class="flex items-center gap-3 text-[11px] font-mono text-on-surface-variant">
@@ -1638,7 +1638,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   </div>
 
   <!-- C. TRANSACTIONS TABLE -->
-  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant overflow-hidden shadow-sm">
+  <div class="tw-surface-panel rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
     <div class="overflow-x-auto custom-scrollbar">
       <table id="tw-table" class="w-full text-left border-collapse table-fixed min-w-[1440px]">
         <colgroup>
@@ -1685,7 +1685,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   </div>
 
   <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) -->
-  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm space-y-3">
+  <div class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-5 shadow-sm space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="font-display text-base font-extrabold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-indigo-400 notranslate" translate="no">workspace_premium</span> Mapped Membership Plans (Landing Page &amp; Seller Upgrade Sync)</h3>
@@ -1697,14 +1697,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   </div>
 
   <!-- D. PAYMENT GATEWAY CONFIGURATION -->
-  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm space-y-4">
+  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-5 shadow-sm space-y-4">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
           <h3 class="font-display text-lg font-extrabold theme-heading flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">payments</span> Payment Gateway Configuration</h3>
           <div id="tw-gw-kpis" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono"></div>
         </div>
-        <p class="text-xs theme-muted mt-1">Manage plan-subscription &amp; storefront gateways persisted in Supabase. Add App ID / API Key / Secret, test live connectivity, edit, or delete.</p>
+        <p class="text-xs theme-muted mt-1">Configure Cashfree (App ID + Secret), Razorpay, PhonePe, Paytm, PayU, Instamojo, Easebuzz, Direct UPI &amp; COD. Persisted encrypted in Supabase and verified live against PSP servers.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <select id="tw-gw-scope" onchange="window.twChangeGatewayScope(this.value)" class="h-[34px] px-3 rounded-xl text-xs font-semibold bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary">
@@ -1716,29 +1716,43 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <button type="button" onclick="window.twAddGateway()" class="h-[34px] px-3.5 rounded-xl text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span><span>Add Gateway</span></button>
       </div>
     </div>
+    <div id="tw-gw-test-ack-banner" class="hidden p-3 rounded-xl border text-xs font-mono flex items-center justify-between gap-2"></div>
     <div id="tw-gateways" class="grid grid-cols-1 xl:grid-cols-2 gap-3"><p class="text-xs theme-muted">Loading gateways…</p></div>
   </div>
 </div>
 
 <!-- Add / Configure Payment Gateway Modal -->
-<div id="admin-gateway-editor-modal" role="dialog" aria-modal="true" aria-labelledby="gw-modal-title" class="fixed inset-0 z-[100004] hidden bg-slate-950/85 backdrop-blur-md items-center justify-center p-3 sm:p-6">
-  <div class="theme-card w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl border border-outline-variant shadow-2xl overflow-hidden bg-surface-container-lowest">
+<div id="admin-gateway-editor-modal" role="dialog" aria-modal="true" aria-labelledby="gw-modal-title" class="fixed inset-0 z-[100004] hidden bg-slate-900/75 backdrop-blur-md items-center justify-center p-3 sm:p-6">
+  <div class="tw-surface-panel theme-card w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl border border-outline-variant shadow-2xl overflow-hidden">
     <div class="p-4 sm:p-5 border-b border-outline-variant flex items-center justify-between gap-3">
       <div>
         <h3 id="gw-modal-title" class="text-base font-extrabold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">payments</span> Add Payment Gateway</h3>
-        <p id="gw-modal-subtitle" class="text-[11px] theme-muted mt-0.5">Persists to Supabase and syncs in real-time.</p>
+        <p id="gw-modal-subtitle" class="text-[11px] theme-muted mt-0.5">Persists encrypted credentials in Supabase &amp; syncs in real-time.</p>
       </div>
       <button type="button" onclick="window.closeTwGatewayModal()" class="tw-gw-btn p-1.5 rounded-lg transition-colors cursor-pointer" aria-label="Close"><span class="material-symbols-outlined text-xl notranslate" translate="no">close</span></button>
     </div>
     <form id="gw-editor-form" onsubmit="window.twSaveGatewayModal(event)" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto custom-scrollbar text-xs">
-      <div id="gw-dup-alert" class="hidden p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 flex items-center justify-between gap-2">
+      <div id="gw-preset-bar" class="p-2.5 rounded-xl border border-outline-variant bg-surface-container-low space-y-1.5">
+        <span class="block text-[10px] font-bold uppercase tracking-wider theme-muted">Quick Provider Preset (Auto-sets Required Credentials &amp; Official API URL)</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="window.twApplyGatewayPreset('cashfree')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Cashfree (App ID + Secret)</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('razorpay')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Razorpay (Key + Secret)</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('phonepe')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">PhonePe (MID + Salt)</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('paytm')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Paytm (MID + Key)</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('payu')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">PayU (Key + Salt)</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('instamojo')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Instamojo</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('easebuzz')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Easebuzz</button>
+          <button type="button" onclick="window.twApplyGatewayPreset('direct_upi')" class="tw-gw-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">Direct Bharat UPI</button>
+        </div>
+      </div>
+      <div id="gw-dup-alert" class="hidden p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 flex items-center justify-between gap-2">
         <span id="gw-dup-msg" class="text-[11px] font-medium"></span>
         <button type="button" id="gw-dup-edit-btn" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] shrink-0 cursor-pointer">Edit Existing</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-name">Gateway Name *</label>
-          <input id="gw-inp-name" type="text" required placeholder="e.g. Cashfree Payments or Stripe India" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
+          <input id="gw-inp-name" type="text" required placeholder="e.g. Cashfree Payments or Razorpay India" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
         </div>
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-id">Gateway ID *</label>
@@ -1748,18 +1762,18 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-code">Short Code</label>
-          <input id="gw-inp-code" type="text" maxlength="6" placeholder="CFP" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono uppercase focus:outline-none focus:border-primary" />
+          <input id="gw-inp-code" type="text" maxlength="6" placeholder="CF" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono uppercase focus:outline-none focus:border-primary" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-mode">Mode</label>
-          <select id="gw-inp-mode" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary">
-            <option value="SANDBOX">SANDBOX</option>
-            <option value="LIVE">LIVE</option>
+          <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-mode">Environment Mode</label>
+          <select id="gw-inp-mode" onchange="window.twOnGatewayModeChange()" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary">
+            <option value="SANDBOX">SANDBOX (Test)</option>
+            <option value="LIVE">LIVE (Production)</option>
           </select>
         </div>
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-protocol">Protocol</label>
-          <select id="gw-inp-protocol" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary">
+          <select id="gw-inp-protocol" onchange="window.twUpdateGatewayCredLabels($('gw-inp-id').value || $('gw-inp-name').value)" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary">
             <option value="HYBRID_MCP_API">HYBRID_MCP_API</option>
             <option value="REST_API">REST_API</option>
             <option value="UPI_INTENT">UPI_INTENT</option>
@@ -1769,49 +1783,55 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </div>
 
       <!-- Gateway API Credentials Panel -->
-      <div class="p-3.5 rounded-2xl border border-outline-variant bg-surface-container-low space-y-3">
+      <div class="p-3.5 rounded-2xl border border-indigo-500/30 bg-surface-container-low space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
             <span class="material-symbols-outlined text-sm text-indigo-400 notranslate" translate="no">key</span>
-            <span>Gateway API Credentials</span>
+            <span>Provider Required Credentials &amp; Settings</span>
           </span>
-          <span id="gw-cred-hint" class="text-[10px] font-mono text-on-surface-variant">Supports App ID / Client ID, API Key &amp; Secret Key</span>
+          <span id="gw-cred-hint" class="text-[10px] font-mono text-indigo-400 font-semibold">Supports App ID / Client ID, API Key &amp; Secret Key</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div id="gw-wrap-appid">
             <label id="gw-lbl-appid" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-appid">App ID / Client ID</label>
-            <input id="gw-inp-appid" type="text" placeholder="e.g. CF_APP_ID / Client ID" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+            <input id="gw-inp-appid" type="text" autocomplete="off" placeholder="e.g. CF App ID (x-client-id)" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
           </div>
-          <div>
+          <div id="gw-wrap-key">
             <label id="gw-lbl-key" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-key">API Key / Merchant Key</label>
-            <input id="gw-inp-key" type="text" placeholder="Leave blank to keep existing" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+            <input id="gw-inp-key" type="text" autocomplete="off" placeholder="Leave blank to keep existing" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+          </div>
+          <div id="gw-wrap-secret">
+            <label id="gw-lbl-secret" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-secret">Secret Key</label>
+            <input id="gw-inp-secret" type="password" autocomplete="new-password" placeholder="Leave blank to keep existing" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+          </div>
+          <div id="gw-wrap-whsec">
+            <label id="gw-lbl-whsec" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-whsec">Webhook Secret (Optional)</label>
+            <input id="gw-inp-whsec" type="password" autocomplete="new-password" placeholder="Optional webhook signing secret" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+          </div>
+          <div id="gw-wrap-extra" class="hidden">
+            <label id="gw-lbl-extra" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-extra">Salt Index / Website / Payee Name</label>
+            <input id="gw-inp-extra" type="text" placeholder="e.g. 1" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+          </div>
+          <div id="gw-wrap-upi">
+            <label id="gw-lbl-upi" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-upi">UPI VPA</label>
+            <input id="gw-inp-upi" type="text" placeholder="merchant@okaxis" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label id="gw-lbl-secret" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-secret">Secret Key</label>
-            <input id="gw-inp-secret" type="password" placeholder="Leave blank to keep existing" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-api-base">API Endpoint Base URL (Optional)</label>
-            <input id="gw-inp-api-base" type="url" placeholder="https://sandbox.cashfree.com/pg" class="w-full px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
-          </div>
+        <div>
+          <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-api-base">API Endpoint Base URL</label>
+          <input id="gw-inp-api-base" type="text" placeholder="https://sandbox.cashfree.com/pg" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-upi">UPI VPA (Optional)</label>
-          <input id="gw-inp-upi" type="text" placeholder="merchant@okaxis" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
-        </div>
-        <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-fee">Fee Summary</label>
           <input id="gw-inp-fee" type="text" placeholder="0% UPI • 2% Cards" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
         </div>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-webhook">Webhook URL</label>
-        <input id="gw-inp-webhook" type="url" placeholder="https://api.sellerhub.in/webhooks/payments/..." class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+        <div>
+          <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-webhook">Webhook URL</label>
+          <input id="gw-inp-webhook" type="url" placeholder="https://api.sellerhub.in/webhooks/payments/..." class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
+        </div>
       </div>
       <div class="flex flex-wrap items-center gap-4 pt-1">
         <label class="inline-flex items-center gap-1.5 font-semibold text-on-surface cursor-pointer"><input id="gw-inp-enabled" type="checkbox" checked class="rounded" /> Enabled</label>
@@ -2171,45 +2191,136 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     if (s === 'SANDBOX') return 'tw-badge-amber';
     return 'tw-badge-slate';
   }
+  function twResolveDefaultBase(gid, mode) {
+    var s = String(gid || '').toLowerCase();
+    var live = String(mode || '').toUpperCase() === 'LIVE';
+    if (s.indexOf('cashfree') !== -1) return live ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+    if (s.indexOf('razorpay') !== -1) return 'https://api.razorpay.com/v1';
+    if (s.indexOf('phonepe') !== -1) return live ? 'https://api.phonepe.com/apis/hermes' : 'https://api-preprod.phonepe.com/apis/pg-sandbox';
+    if (s.indexOf('paytm') !== -1) return live ? 'https://securegw.paytm.in/theia/api/v1' : 'https://securegw-stage.paytm.in/theia/api/v1';
+    if (s.indexOf('payu') !== -1) return live ? 'https://secure.payu.in/_payment' : 'https://test.payu.in/_payment';
+    if (s.indexOf('instamojo') !== -1) return live ? 'https://api.instamojo.com/v2' : 'https://test.instamojo.com/v2';
+    if (s.indexOf('easebuzz') !== -1) return live ? 'https://pay.easebuzz.in/payment/initiateLink' : 'https://testpay.easebuzz.in/payment/initiateLink';
+    if (s.indexOf('direct_upi') !== -1) return 'upi://pay';
+    return '';
+  }
+
+  window.twOnGatewayModeChange = function () {
+    var gid = ($('gw-inp-id') && $('gw-inp-id').value) || ($('gw-inp-name') && $('gw-inp-name').value) || '';
+    var mode = ($('gw-inp-mode') && $('gw-inp-mode').value) || 'SANDBOX';
+    var inpBase = $('gw-inp-api-base');
+    var nextBase = twResolveDefaultBase(gid, mode);
+    if (inpBase && nextBase) {
+      if (!inpBase.value || /cashfree|razorpay|phonepe|paytm|payu|instamojo|easebuzz|upi/i.test(inpBase.value)) {
+        inpBase.value = nextBase;
+      }
+    }
+  };
+
+  window.twApplyGatewayPreset = function (presetKey) {
+    var presets = {
+      cashfree: { id: 'cashfree', name: 'Cashfree Payments', code: 'CF', protocol: 'HYBRID_MCP_API', mode: 'SANDBOX', fee: 'Free Setup • 0% UPI', upi: true, cards: true, nb: true, wal: true },
+      razorpay: { id: 'razorpay', name: 'Razorpay India', code: 'RZP', protocol: 'HYBRID_MCP_API', mode: 'SANDBOX', fee: 'Free Signup • 0% UPI / 2% Cards', upi: true, cards: true, nb: true, wal: true },
+      phonepe: { id: 'phonepe', name: 'PhonePe Payment Gateway', code: 'PPE', protocol: 'HYBRID_MCP_API', mode: 'SANDBOX', fee: '0% MDR on UPI & RuPay', upi: true, cards: true, nb: true, wal: true },
+      paytm: { id: 'paytm', name: 'Paytm for Business', code: 'PTM', protocol: 'HYBRID_MCP_API', mode: 'SANDBOX', fee: '0% UPI & Paytm Wallet', upi: true, cards: true, nb: true, wal: true },
+      payu: { id: 'payu', name: 'PayU India', code: 'PYU', protocol: 'REST_API', mode: 'SANDBOX', fee: 'Free Onboarding • 150+ Modes', upi: true, cards: true, nb: true, wal: true },
+      instamojo: { id: 'instamojo', name: 'Instamojo', code: 'IMO', protocol: 'REST_API', mode: 'SANDBOX', fee: 'Free Plan • Instant Links', upi: true, cards: true, nb: true, wal: true },
+      easebuzz: { id: 'easebuzz', name: 'Easebuzz', code: 'EBZ', protocol: 'HYBRID_MCP_API', mode: 'SANDBOX', fee: 'Free Setup • Smart UPI Split', upi: true, cards: true, nb: true, wal: true },
+      direct_upi: { id: 'direct_upi', name: 'Direct Bharat UPI / QR', code: 'UPI', protocol: 'UPI_INTENT', mode: 'LIVE', fee: '0% Fee Forever (Free)', upi: true, cards: false, nb: false, wal: true }
+    };
+    var p = presets[presetKey]; if (!p) return;
+    if ($('gw-inp-name')) $('gw-inp-name').value = p.name;
+    if ($('gw-inp-id') && !$('gw-inp-id').readOnly) $('gw-inp-id').value = p.id;
+    if ($('gw-inp-code')) $('gw-inp-code').value = p.code;
+    if ($('gw-inp-protocol')) $('gw-inp-protocol').value = p.protocol;
+    if ($('gw-inp-mode')) $('gw-inp-mode').value = p.mode;
+    if ($('gw-inp-fee')) $('gw-inp-fee').value = p.fee;
+    if ($('gw-inp-sup-upi')) $('gw-inp-sup-upi').checked = p.upi;
+    if ($('gw-inp-sup-cards')) $('gw-inp-sup-cards').checked = p.cards;
+    if ($('gw-inp-sup-nb')) $('gw-inp-sup-nb').checked = p.nb;
+    if ($('gw-inp-sup-wal')) $('gw-inp-sup-wal').checked = p.wal;
+    if ($('gw-inp-api-base')) $('gw-inp-api-base').value = twResolveDefaultBase(p.id, p.mode);
+    twUpdateGatewayCredLabels(p.id);
+  };
+
   function twUpdateGatewayCredLabels(gidOrName) {
     var s = String(gidOrName || '').toLowerCase();
-    var lblApp = $('gw-lbl-appid'), lblKey = $('gw-lbl-key'), lblSec = $('gw-lbl-secret'), hint = $('gw-cred-hint');
-    var inpApp = $('gw-inp-appid'), inpBase = $('gw-inp-api-base');
+    var proto = ($('gw-inp-protocol') && $('gw-inp-protocol').value) || '';
+    var wApp = $('gw-wrap-appid'), wKey = $('gw-wrap-key'), wSec = $('gw-wrap-secret'), wWh = $('gw-wrap-whsec'), wEx = $('gw-wrap-extra'), wUpi = $('gw-wrap-upi');
+    var lblApp = $('gw-lbl-appid'), lblKey = $('gw-lbl-key'), lblSec = $('gw-lbl-secret'), lblEx = $('gw-lbl-extra'), hint = $('gw-cred-hint');
+    var inpApp = $('gw-inp-appid'), inpKey = $('gw-inp-key'), inpSec = $('gw-inp-secret'), inpEx = $('gw-inp-extra'), inpBase = $('gw-inp-api-base');
+    var show = function (el, flag) { if (el) el.classList.toggle('hidden', !flag); };
+
     if (s.indexOf('cashfree') !== -1) {
+      show(wApp, true); show(wKey, false); show(wSec, true); show(wWh, true); show(wEx, false); show(wUpi, false);
       if (lblApp) lblApp.textContent = 'App ID (Cashfree x-client-id) *';
-      if (lblKey) lblKey.textContent = 'API Key / Public Key (Optional)';
       if (lblSec) lblSec.textContent = 'Secret Key (x-client-secret) *';
-      if (inpApp) inpApp.placeholder = 'Enter Cashfree App ID (CF...)';
+      if (inpApp) inpApp.placeholder = 'Enter Cashfree App ID (TEST... / CF...)';
+      if (inpSec) inpSec.placeholder = 'Enter Cashfree Secret Key (cfsk_...)';
       if (inpBase) inpBase.placeholder = 'https://sandbox.cashfree.com/pg or https://api.cashfree.com/pg';
-      if (hint) hint.textContent = 'Cashfree requires App ID + Secret Key (x-client-secret)';
+      if (hint) hint.textContent = 'Cashfree Required: App ID (x-client-id) + Secret Key (x-client-secret)';
+    } else if (s.indexOf('direct_upi') !== -1 || proto === 'UPI_INTENT') {
+      show(wApp, false); show(wKey, false); show(wSec, false); show(wWh, false); show(wEx, true); show(wUpi, true);
+      if (lblEx) lblEx.textContent = 'Payee Business Name (Optional)';
+      if (inpEx) inpEx.placeholder = 'e.g. SellerHub Platform';
+      if (inpBase) inpBase.placeholder = 'upi://pay';
+      if (hint) hint.textContent = 'Direct UPI Required: Verified Merchant UPI VPA (e.g. sellerhub@okaxis)';
     } else if (s.indexOf('razorpay') !== -1) {
-      if (lblApp) lblApp.textContent = 'Merchant / Account App ID (Optional)';
+      show(wApp, false); show(wKey, true); show(wSec, true); show(wWh, true); show(wEx, false); show(wUpi, false);
       if (lblKey) lblKey.textContent = 'Key ID (rzp_test_ / rzp_live_) *';
       if (lblSec) lblSec.textContent = 'Key Secret *';
-      if (inpApp) inpApp.placeholder = 'Optional Merchant Account ID';
+      if (inpKey) inpKey.placeholder = 'rzp_test_xxxxxxxxxxxxxx';
       if (inpBase) inpBase.placeholder = 'https://api.razorpay.com/v1';
-      if (hint) hint.textContent = 'Razorpay uses Key ID + Key Secret';
+      if (hint) hint.textContent = 'Razorpay Required: Key ID + Key Secret + optional Webhook Secret';
     } else if (s.indexOf('phonepe') !== -1) {
-      if (lblApp) lblApp.textContent = 'Client ID / Merchant ID *';
-      if (lblKey) lblKey.textContent = 'Salt Key / API Key *';
-      if (lblSec) lblSec.textContent = 'Client Secret / Salt Index *';
-      if (inpApp) inpApp.placeholder = 'PhonePe Merchant / Client ID';
+      show(wApp, true); show(wKey, true); show(wSec, true); show(wWh, false); show(wEx, true); show(wUpi, false);
+      if (lblApp) lblApp.textContent = 'Merchant ID / Client ID *';
+      if (lblKey) lblKey.textContent = 'Salt Key / Client Key *';
+      if (lblSec) lblSec.textContent = 'Client Secret *';
+      if (lblEx) lblEx.textContent = 'Salt Index (Default: 1)';
+      if (inpApp) inpApp.placeholder = 'PhonePe Merchant ID';
+      if (inpEx) inpEx.placeholder = '1';
       if (inpBase) inpBase.placeholder = 'https://api-preprod.phonepe.com/apis/pg-sandbox';
-      if (hint) hint.textContent = 'PhonePe uses Merchant/Client ID + Salt/Secret';
+      if (hint) hint.textContent = 'PhonePe Required: Merchant ID + Salt Key + Salt Index + Client Secret';
     } else if (s.indexOf('paytm') !== -1) {
+      show(wApp, true); show(wKey, false); show(wSec, true); show(wWh, false); show(wEx, true); show(wUpi, false);
       if (lblApp) lblApp.textContent = 'Merchant ID (MID) *';
-      if (lblKey) lblKey.textContent = 'API / Client Key';
-      if (lblSec) lblSec.textContent = 'Merchant Secret Key *';
+      if (lblSec) lblSec.textContent = 'Merchant Key / Secret *';
+      if (lblEx) lblEx.textContent = 'Website Name (WEBSTAGING / DEFAULT)';
       if (inpApp) inpApp.placeholder = 'Paytm MID';
-      if (inpBase) inpBase.placeholder = 'https://securegw-stage.paytm.in';
-      if (hint) hint.textContent = 'Paytm uses MID (App ID) + Merchant Secret Key';
+      if (inpEx) inpEx.placeholder = 'WEBSTAGING';
+      if (inpBase) inpBase.placeholder = 'https://securegw-stage.paytm.in/theia/api/v1';
+      if (hint) hint.textContent = 'Paytm Required: MID + Merchant Secret Key + Website';
+    } else if (s.indexOf('payu') !== -1 || s.indexOf('easebuzz') !== -1) {
+      show(wApp, false); show(wKey, true); show(wSec, true); show(wWh, false); show(wEx, false); show(wUpi, false);
+      if (lblKey) lblKey.textContent = 'Merchant Key *';
+      if (lblSec) lblSec.textContent = 'Merchant Salt *';
+      if (inpKey) inpKey.placeholder = 'Enter Merchant Key';
+      if (inpSec) inpSec.placeholder = 'Enter Merchant Salt';
+      if (hint) hint.textContent = 'Required: Merchant Key + Merchant Salt';
+    } else if (s.indexOf('instamojo') !== -1) {
+      show(wApp, true); show(wKey, false); show(wSec, true); show(wWh, true); show(wEx, false); show(wUpi, false);
+      if (lblApp) lblApp.textContent = 'Client ID / Private API Key *';
+      if (lblSec) lblSec.textContent = 'Client Secret / Auth Token *';
+      if (hint) hint.textContent = 'Instamojo Required: Client ID + Client Secret';
+    } else if (s.indexOf('amazon') !== -1) {
+      show(wApp, true); show(wKey, true); show(wSec, true); show(wWh, false); show(wEx, false); show(wUpi, false);
+      if (lblApp) lblApp.textContent = 'Amazon Merchant ID *';
+      if (lblKey) lblKey.textContent = 'Access Key ID *';
+      if (lblSec) lblSec.textContent = 'Secret Access Key *';
+      if (hint) hint.textContent = 'Amazon Pay Required: Merchant ID + Access Key + Secret Key';
+    } else if (s === 'cod') {
+      show(wApp, false); show(wKey, false); show(wSec, false); show(wWh, false); show(wEx, false); show(wUpi, false);
+      if (hint) hint.textContent = 'Built-in COD + OTP Shield (No External Keys Required)';
     } else {
+      show(wApp, true); show(wKey, true); show(wSec, true); show(wWh, true); show(wEx, true); show(wUpi, true);
       if (lblApp) lblApp.textContent = 'App ID / Client ID';
       if (lblKey) lblKey.textContent = 'API Key / Merchant Key';
       if (lblSec) lblSec.textContent = 'Secret Key';
+      if (lblEx) lblEx.textContent = 'Extra Setting (Salt Index / Website)';
       if (inpApp) inpApp.placeholder = 'e.g. App ID / Client ID';
       if (inpBase) inpBase.placeholder = 'https://api.gateway.example.com';
-      if (hint) hint.textContent = 'Supports App ID / Client ID, API Key & Secret Key';
+      if (hint) hint.textContent = 'Supports App ID, API Key, Secret Key & UPI VPA';
     }
   }
   function twRenderGateways() {
@@ -2235,17 +2346,29 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       var feats = [g.supportsUpi && 'UPI', g.supportsCards && 'Cards', g.supportsNetbanking && 'Netbanking', g.supportsWallets && 'Wallets'].filter(Boolean).join(' · ');
       var tr = g.lastTestResult || null;
       var trHtml = tr
-        ? '<div class="mt-2 px-2.5 py-1.5 rounded-xl border text-[10px] font-mono flex items-center justify-between gap-2 ' +
+        ? '<div class="mt-2 px-3 py-2 rounded-xl border text-[10px] font-mono space-y-0.5 ' +
           (tr.ok ? 'tw-badge-emerald' : 'tw-badge-rose') + '">' +
-          '<span class="truncate" title="' + esc(tr.message || '') + '">' + (tr.ok ? '✓ ' : '✕ ') + esc(tr.message || '') + '</span>' +
-          (tr.latencyMs != null ? '<span class="shrink-0 opacity-85">' + esc(tr.latencyMs) + 'ms</span>' : '') +
+          '<div class="flex items-center justify-between gap-2 font-bold">' +
+            '<span class="truncate">' + (tr.ok ? '✓ ' : '✕ ') + esc(tr.serverAck || tr.message || '') + '</span>' +
+            (tr.latencyMs != null ? '<span class="shrink-0 opacity-85">' + esc(tr.latencyMs) + 'ms</span>' : '') +
+          '</div>' +
+          (tr.serverAck && tr.message ? '<div class="opacity-90 truncate" title="' + esc(tr.message) + '">' + esc(tr.message) + '</div>' : '') +
           '</div>'
         : '';
       var credParts = [];
-      credParts.push(g.appIdMasked ? ('App ID: ' + esc(g.appIdMasked)) : 'App ID: —');
-      credParts.push(g.merchantKeyMasked ? ('API Key: ' + esc(g.merchantKeyMasked)) : 'API Key: —');
-      credParts.push('Secret: ' + (g.merchantSecretMasked ? esc(g.merchantSecretMasked) : 'Not set'));
-      if (g.upiVpa) credParts.push('UPI: ' + esc(g.upiVpa));
+      var gidLow = String(gwId).toLowerCase();
+      if (gidLow.indexOf('cashfree') !== -1 || gidLow.indexOf('phonepe') !== -1 || gidLow.indexOf('paytm') !== -1 || gidLow.indexOf('instamojo') !== -1 || gidLow.indexOf('amazon') !== -1 || g.appIdMasked) {
+        credParts.push('App ID: ' + (g.appIdMasked ? esc(g.appIdMasked) : 'Not set'));
+      }
+      if (gidLow.indexOf('razorpay') !== -1 || gidLow.indexOf('phonepe') !== -1 || gidLow.indexOf('payu') !== -1 || gidLow.indexOf('easebuzz') !== -1 || gidLow.indexOf('amazon') !== -1 || g.merchantKeyMasked) {
+        credParts.push('API Key: ' + (g.merchantKeyMasked ? esc(g.merchantKeyMasked) : 'Not set'));
+      }
+      if (gidLow !== 'direct_upi' && gidLow !== 'cod') {
+        credParts.push('Secret: ' + (g.merchantSecretMasked ? esc(g.merchantSecretMasked) : 'Not set'));
+      }
+      if (g.saltIndex) credParts.push('Salt Index: ' + esc(g.saltIndex));
+      if (g.website) credParts.push('Website: ' + esc(g.website));
+      if (g.upiVpa || gidLow === 'direct_upi') credParts.push('UPI VPA: ' + (g.upiVpa ? esc(g.upiVpa) : 'Not set'));
 
       return '<div class="tw-gw-card flex flex-col justify-between gap-3 p-4 rounded-2xl border transition-all">' +
         '<div class="space-y-2 min-w-0 relative z-[1]">' +
@@ -2302,7 +2425,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       var tr = d && d.testResult;
       var msg = (tr && tr.message) || (d && d.error) || (g.name || 'Completed');
       var ok = tr ? tr.ok !== false : Boolean(d && d.success);
-      toast(ok ? (g.name + ' Test Passed') : (g.name + ' Test Attention'), msg, ok ? 'success' : 'warning');
+      var ack = (tr && tr.serverAck) ? ('[' + tr.serverAck + '] ') : '';
+      var banner = $('tw-gw-test-ack-banner');
+      if (banner) {
+        banner.className = 'p-3 rounded-xl border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ' + (ok ? 'tw-badge-emerald' : 'tw-badge-rose');
+        banner.innerHTML = '<span>' + (ok ? '✓ ' : '✕ ') + '<strong>' + esc(g.name) + ' Server Test:</strong> ' + esc(ack + msg) + '</span>' + (tr && tr.latencyMs != null ? '<span class="opacity-85">' + esc(tr.latencyMs) + 'ms · HTTP ' + esc(tr.httpStatus || 'OK') + '</span>' : '');
+        banner.classList.remove('hidden');
+      }
+      toast(ok ? (g.name + ' Server Connected ✓') : (g.name + ' Verification Alert'), ack + msg, ok ? 'success' : 'warning');
       await window.loadAdminWalletGateways();
     } catch (e) {
       toast('Test failed', e.message, 'error');
@@ -2361,10 +2491,11 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var dupAlert = $('gw-dup-alert'); if (dupAlert) dupAlert.classList.add('hidden');
     var modalTestBox = $('gw-modal-test-result'); if (modalTestBox) modalTestBox.classList.add('hidden');
     var modalTestBtn = $('gw-modal-test-btn'); if (modalTestBtn) modalTestBtn.classList.toggle('hidden', !isEdit);
+    var presetBar = $('gw-preset-bar'); if (presetBar) presetBar.classList.toggle('hidden', isEdit);
     var titleEl = $('gw-modal-title');
     if (titleEl) titleEl.innerHTML = '<span class="material-symbols-outlined text-primary notranslate" translate="no">payments</span> ' + (isEdit ? 'Edit &amp; Configure: ' + esc(g.name || st.gwExistingId) : 'Add Payment Gateway');
     var subEl = $('gw-modal-subtitle');
-    if (subEl) subEl.textContent = 'Scope: ' + (st.gwScope === '__platform_admin__' ? 'Platform Subscription Gateways (Global)' : st.gwScope) + ' • Persists to Supabase';
+    if (subEl) subEl.textContent = 'Scope: ' + (st.gwScope === '__platform_admin__' ? 'Platform Subscription Gateways (Global)' : st.gwScope) + ' • Persists encrypted in Supabase';
 
     var idInp = $('gw-inp-id');
     var nameInp = $('gw-inp-name');
@@ -2388,19 +2519,27 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       delete idInp.dataset.touched;
     }
 
-    twUpdateGatewayCredLabels(isEdit ? (st.gwExistingId || g.name) : '');
     $('gw-inp-code').value = isEdit ? (g.shortCode || '') : '';
     $('gw-inp-mode').value = isEdit ? (g.mode || 'SANDBOX') : 'SANDBOX';
     $('gw-inp-protocol').value = isEdit ? (g.protocol || 'HYBRID_MCP_API') : 'HYBRID_MCP_API';
+    twUpdateGatewayCredLabels(isEdit ? (st.gwExistingId || g.name) : '');
     if ($('gw-inp-appid')) {
       $('gw-inp-appid').value = '';
-      $('gw-inp-appid').placeholder = isEdit && g.appIdMasked ? ('Current: ' + g.appIdMasked + ' (leave blank to keep)') : $('gw-inp-appid').placeholder;
+      $('gw-inp-appid').placeholder = isEdit && g.appIdMasked ? ('Saved: ' + g.appIdMasked + ' (leave blank to keep)') : $('gw-inp-appid').placeholder;
     }
     $('gw-inp-key').value = '';
-    $('gw-inp-key').placeholder = isEdit && g.merchantKeyMasked ? ('Current: ' + g.merchantKeyMasked + ' (leave blank to keep)') : 'Enter API / Merchant Key';
+    $('gw-inp-key').placeholder = isEdit && g.merchantKeyMasked ? ('Saved: ' + g.merchantKeyMasked + ' (leave blank to keep)') : $('gw-inp-key').placeholder;
     $('gw-inp-secret').value = '';
-    $('gw-inp-secret').placeholder = isEdit && g.merchantSecretMasked ? ('Current: ' + g.merchantSecretMasked + ' (leave blank to keep)') : 'Enter Secret Key';
-    if ($('gw-inp-api-base')) $('gw-inp-api-base').value = isEdit ? (g.apiBaseUrl || '') : '';
+    $('gw-inp-secret').placeholder = isEdit && g.merchantSecretMasked ? ('Saved: ' + g.merchantSecretMasked + ' (leave blank to keep)') : $('gw-inp-secret').placeholder;
+    if ($('gw-inp-whsec')) {
+      $('gw-inp-whsec').value = '';
+      $('gw-inp-whsec').placeholder = isEdit && g.webhookSecretMasked ? ('Saved: ' + g.webhookSecretMasked) : 'Optional webhook signing secret';
+    }
+    if ($('gw-inp-extra')) {
+      var gidLo = String(isEdit ? st.gwExistingId : '').toLowerCase();
+      $('gw-inp-extra').value = isEdit ? (gidLo.indexOf('phonepe') !== -1 ? (g.saltIndex || '1') : gidLo.indexOf('paytm') !== -1 ? (g.website || 'WEBSTAGING') : (g.payeeName || '')) : '';
+    }
+    if ($('gw-inp-api-base')) $('gw-inp-api-base').value = isEdit ? (g.apiBaseUrl || twResolveDefaultBase(st.gwExistingId, g.mode || 'SANDBOX')) : '';
     $('gw-inp-upi').value = isEdit ? (g.upiVpa || '') : '';
     $('gw-inp-fee').value = isEdit ? (g.feeSummary || '') : '0% UPI • 2% Cards';
     $('gw-inp-webhook').value = isEdit ? (g.webhookUrl || '') : '';
@@ -2431,6 +2570,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var gid = String($('gw-inp-id').value || '').trim() || name.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
     if (!gid) { toast('Validation', 'Gateway ID and Name are required.', 'warning'); return; }
     var scope = st.gwScope || '__platform_admin__';
+    var effectiveGid = String(st.gwEditMode ? st.gwExistingId : gid).toLowerCase();
+    var extraVal = $('gw-inp-extra') ? String($('gw-inp-extra').value || '').trim() : '';
     var payload = {
       storeId: scope,
       action: st.gwEditMode ? 'configure' : 'add_gateway',
@@ -2443,6 +2584,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       appId: $('gw-inp-appid') ? (String($('gw-inp-appid').value || '').trim() || undefined) : undefined,
       merchantKey: String($('gw-inp-key').value || '').trim() || undefined,
       merchantSecret: String($('gw-inp-secret').value || '').trim() || undefined,
+      webhookSecret: $('gw-inp-whsec') ? (String($('gw-inp-whsec').value || '').trim() || undefined) : undefined,
+      saltIndex: effectiveGid.indexOf('phonepe') !== -1 && extraVal ? extraVal : undefined,
+      website: effectiveGid.indexOf('paytm') !== -1 && extraVal ? extraVal : undefined,
+      payeeName: (effectiveGid.indexOf('direct_upi') !== -1 || $('gw-inp-protocol').value === 'UPI_INTENT') && extraVal ? extraVal : undefined,
       apiBaseUrl: $('gw-inp-api-base') ? (String($('gw-inp-api-base').value || '').trim() || undefined) : undefined,
       upiVpa: String($('gw-inp-upi').value || '').trim(),
       feeSummary: String($('gw-inp-fee').value || '').trim() || undefined,
@@ -2722,38 +2867,44 @@ html.dark .tw-badge-amber { background: rgba(245, 158, 11, 0.18) !important; col
 html.dark .tw-badge-teal { background: rgba(20, 184, 166, 0.18) !important; color: #5eead4 !important; border-color: rgba(20, 184, 166, 0.38) !important; }
 html.dark .tw-badge-slate { background: rgba(148, 163, 184, 0.16) !important; color: #cbd5e1 !important; border-color: rgba(148, 163, 184, 0.35) !important; }
 
+/* Elevated dual-theme cards & zero-black tables/gateways in Wallet & Transactions */
+.tw-surface-panel { background: #ffffff !important; color: #0f172a !important; }
+html.dark .tw-surface-panel { background: #1e293b !important; color: #f1f5f9 !important; border-color: rgba(148, 163, 184, 0.25) !important; }
+
 #tw-table, #tw-tbody { background: #ffffff !important; color: #0f172a !important; }
-html.dark #tw-table, html.dark #tw-tbody { background: #0d1322 !important; color: #e2e8f0 !important; }
+html.dark #tw-table, html.dark #tw-tbody { background: #1e293b !important; color: #f1f5f9 !important; }
+#tw-tbody tr.tw-row { background: #ffffff !important; transition: background-color 0.14s ease !important; }
 #tw-tbody tr.tw-row:nth-child(even) { background: #f8fafc !important; }
-#tw-tbody tr.tw-row:hover { background: #eef2ff !important; }
-html.dark #tw-tbody tr.tw-row:nth-child(even) { background: rgba(148, 163, 184, 0.04) !important; }
-html.dark #tw-tbody tr.tw-row:hover { background: rgba(99, 102, 241, 0.16) !important; }
+#tw-tbody tr.tw-row:hover, #tw-tbody tr.tw-row:hover td { background: #e0e7ff !important; color: #0f172a !important; }
+html.dark #tw-tbody tr.tw-row { background: #1e293b !important; }
+html.dark #tw-tbody tr.tw-row:nth-child(even) { background: #243247 !important; }
+html.dark #tw-tbody tr.tw-row:hover, html.dark #tw-tbody tr.tw-row:hover td { background: #334663 !important; color: #ffffff !important; }
 
 .tw-act-group { display: inline-flex; align-items: center; gap: 5px; padding: 3px; border-radius: 11px; background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
-html.dark .tw-act-group { background: rgba(148, 163, 184, 0.1) !important; border-color: rgba(148, 163, 184, 0.25) !important; }
+html.dark .tw-act-group { background: rgba(148, 163, 184, 0.14) !important; border-color: rgba(148, 163, 184, 0.28) !important; }
 .tw-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; transition: all 0.16s ease; cursor: pointer; background: #ffffff !important; border: 1px solid #cbd5e1 !important; }
-html.dark .tw-act { background: rgba(15, 23, 42, 0.65) !important; border-color: rgba(148, 163, 184, 0.25) !important; }
+html.dark .tw-act { background: #28354b !important; border-color: rgba(148, 163, 184, 0.3) !important; }
 .tw-act-mail { color: #047857 !important; } .tw-act-wa { color: #0f766e !important; } .tw-act-sms { color: #0369a1 !important; } .tw-act-inv { color: #3730a3 !important; }
 html.dark .tw-act-mail { color: #34d399 !important; } html.dark .tw-act-wa { color: #2dd4bf !important; } html.dark .tw-act-sms { color: #38bdf8 !important; } html.dark .tw-act-inv { color: #a5b4fc !important; }
-.tw-act:hover { background: #e0e7ff !important; border-color: #6366f1 !important; transform: translateY(-1px); }
-html.dark .tw-act:hover { background: rgba(99, 102, 241, 0.26) !important; border-color: rgba(129, 140, 248, 0.65) !important; }
+.tw-act:hover { background: #c7d2fe !important; border-color: #6366f1 !important; transform: translateY(-1px); }
+html.dark .tw-act:hover { background: rgba(99, 102, 241, 0.38) !important; border-color: rgba(129, 140, 248, 0.7) !important; }
 
-/* Payment Gateway cards & inner panels — guaranteed opaque high-contrast visibility in BOTH themes */
+/* Payment Gateway cards & inner panels — crisp bright-slate elevated styling (NO black backgrounds!) */
 #tw-gateways { position: relative; z-index: 1; isolation: isolate; }
-.tw-gw-card { position: relative; z-index: 1; background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important; }
-.tw-gw-card:hover { background: #f8fafc !important; color: #0f172a !important; border-color: #4f46e5 !important; box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.22) !important; }
+.tw-gw-card { position: relative; z-index: 1; background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important; }
+.tw-gw-card:hover { background: #eef2ff !important; color: #0f172a !important; border-color: #4f46e5 !important; box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.22) !important; }
 .tw-gw-avatar { background: #eef2ff !important; border: 1px solid #c7d2fe !important; color: #3730a3 !important; }
 .tw-gw-title { color: #0f172a !important; }
 .tw-gw-sub { color: #475569 !important; }
 .tw-gw-pill { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #334155 !important; }
 .tw-gw-cred { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #334155 !important; }
-html.dark .tw-gw-card { background: #161d2f !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.26) !important; box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.55) !important; }
-html.dark .tw-gw-card:hover { background: #1d263d !important; color: #ffffff !important; border-color: rgba(129, 140, 248, 0.65) !important; box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.65) !important; }
-html.dark .tw-gw-avatar { background: rgba(99, 102, 241, 0.2) !important; border-color: rgba(129, 140, 248, 0.4) !important; color: #c7d2fe !important; }
+html.dark .tw-gw-card { background: #243045 !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.32) !important; box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.35) !important; }
+html.dark .tw-gw-card:hover { background: #2e3e59 !important; color: #ffffff !important; border-color: rgba(129, 140, 248, 0.72) !important; box-shadow: 0 12px 28px -12px rgba(79, 70, 229, 0.35) !important; }
+html.dark .tw-gw-avatar { background: rgba(99, 102, 241, 0.24) !important; border-color: rgba(129, 140, 248, 0.45) !important; color: #e0e7ff !important; }
 html.dark .tw-gw-title { color: #f8fafc !important; }
 html.dark .tw-gw-sub { color: #cbd5e1 !important; }
-html.dark .tw-gw-pill { background: #0f1524 !important; border-color: rgba(148, 163, 184, 0.3) !important; color: #cbd5e1 !important; }
-html.dark .tw-gw-cred { background: #0f1524 !important; border-color: rgba(148, 163, 184, 0.26) !important; color: #cbd5e1 !important; }
+html.dark .tw-gw-pill { background: #31415c !important; border-color: rgba(148, 163, 184, 0.35) !important; color: #e2e8f0 !important; }
+html.dark .tw-gw-cred { background: #2d3c56 !important; border-color: rgba(148, 163, 184, 0.32) !important; color: #f1f5f9 !important; }
 
 .tw-gw-btn { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; transition: all 0.16s ease; }
 .tw-gw-btn:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; transform: translateY(-1px); }
@@ -12222,7 +12373,8 @@ var pauseState = {};
 #transactions-modal td:last-child>div:first-child{margin-top:0!important}
 .tx-tool-btn{min-height:30px!important;height:30px;padding:0 9px!important;font-size:11px!important;white-space:nowrap}
 #transactions-modal #tx-tbody tr.tx-row{animation:txRowIn .45s cubic-bezier(.22,1,.36,1) backwards;transition:background-color .15s ease}
-#transactions-modal #tx-tbody tr.tx-row:hover{background:rgba(99,102,241,.08)}
+#transactions-modal #tx-tbody tr.tx-row:hover,#transactions-modal #tx-tbody tr.tx-row:hover td{background:#e0e7ff!important;color:#0f172a!important}
+html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-modal #tx-tbody tr.tx-row:hover td{background:#334663!important;color:#ffffff!important}
 @keyframes txRowIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 #transactions-modal .tx-bar{transform-origin:bottom;animation:txBarGrow .7s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes txBarGrow{from{transform:scaleY(0)}}

@@ -5801,8 +5801,180 @@
     });
   };
 
+  window.loadRazorpaySdk = function() {
+    if (typeof window.Razorpay === 'function') return Promise.resolve(window.Razorpay);
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById('razorpay-sdk-script');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Razorpay));
+        existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay SDK')));
+        return;
+      }
+      const s = document.createElement('script');
+      s.id = 'razorpay-sdk-script';
+      s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      s.async = true;
+      s.onload = () => typeof window.Razorpay === 'function' ? resolve(window.Razorpay) : reject(new Error('Razorpay SDK unavailable'));
+      s.onerror = () => reject(new Error('Unable to load Razorpay Checkout SDK'));
+      document.head.appendChild(s);
+    });
+  };
+
+  window.ensureSellerPaymentPipelineModal = function() {
+    let m = document.getElementById('seller-payment-pipeline-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'seller-payment-pipeline-modal';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.className = 'fixed inset-0 z-[100020] hidden bg-slate-900/75 backdrop-blur-md items-center justify-center p-3 sm:p-6';
+    m.innerHTML = `
+      <div class="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-[#1e293b] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#243247] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl notranslate" translate="no">account_balance_wallet</span>
+            </div>
+            <div class="min-w-0">
+              <h3 id="spp-title" class="text-base font-extrabold truncate">SuperAdmin Platform Payment Pipeline</h3>
+              <p id="spp-subtitle" class="text-[11px] font-mono text-slate-500 dark:text-slate-300 truncate">Initiating verified checkout…</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.closeSellerPaymentPipelineModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 flex items-center justify-center cursor-pointer">
+            <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+          <!-- Order & Plan Summary -->
+          <div class="p-3.5 rounded-2xl border border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-950/35 flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div id="spp-plan-line" class="font-extrabold text-sm text-slate-900 dark:text-white">—</div>
+              <div id="spp-meta-line" class="font-mono text-[11px] text-slate-600 dark:text-slate-300">—</div>
+            </div>
+            <div class="text-right">
+              <div id="spp-amount" class="font-mono font-black text-lg text-indigo-700 dark:text-indigo-300">₹0</div>
+              <div id="spp-gw-badge" class="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">—</div>
+            </div>
+          </div>
+
+          <!-- 5-Step Live Pipeline Tracker -->
+          <div class="grid grid-cols-5 gap-1.5 text-center font-mono text-[10px]">
+            <div id="spp-step-1" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">1. Order Init</div>
+            <div id="spp-step-2" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">2. PSP Handshake</div>
+            <div id="spp-step-3" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">3. Checkout Pay</div>
+            <div id="spp-step-4" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">4. Verify PAID</div>
+            <div id="spp-step-5" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70">5. Plan Active</div>
+          </div>
+
+          <!-- Payment Initiation Failure Acknowledgement Panel -->
+          <div id="spp-failure-box" class="hidden p-4 rounded-2xl border-2 border-rose-500/45 bg-rose-500/10 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 font-extrabold text-rose-700 dark:text-rose-300">
+                <span class="material-symbols-outlined text-lg notranslate" translate="no">gpp_bad</span>
+                <span>Payment Initiation Failed — Gateway Acknowledgement</span>
+              </div>
+              <span id="spp-failure-code" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-200 font-mono text-[10px] font-bold">ERROR</span>
+            </div>
+            <p id="spp-failure-reason" class="text-xs font-semibold text-rose-800 dark:text-rose-200 leading-relaxed"></p>
+            <p id="spp-failure-hint" class="text-[11px] font-mono text-slate-700 dark:text-slate-200 bg-white/60 dark:bg-slate-900/50 p-2.5 rounded-xl border border-rose-500/20"></p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <select id="spp-retry-gw-select" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-xs font-bold"></select>
+              <button type="button" onclick="window.retrySellerPaymentPipeline()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span>
+                <span>Retry Checkout</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Gateway Action Panel (Cashfree / Razorpay / Custom) -->
+          <div id="spp-psp-panel" class="hidden p-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
+                <span id="spp-psp-title">Complete Checkout Window</span>
+              </div>
+              <span id="spp-psp-order-id" class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/10 dark:bg-white/10"></span>
+            </div>
+            <p id="spp-psp-desc" class="text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+            <div id="spp-psp-actions" class="flex flex-wrap items-center gap-2">
+              <button id="spp-launch-cf-btn" type="button" onclick="window.reopenCashfreeCheckout()" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
+                <span>Launch Cashfree Payment Window</span>
+              </button>
+              <button id="spp-verify-btn" type="button" onclick="window.verifyUpgradeOrderPayment()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">fact_check</span>
+                <span>I Completed Payment · Verify Server Status</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Bharat UPI QR & UTR Verification Panel -->
+          <div id="spp-upi-panel" class="hidden p-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">qr_code_2</span>
+                <span>Pay SuperAdmin Platform UPI &amp; Submit UTR</span>
+              </div>
+              <a id="spp-upi-link" href="#" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs notranslate" translate="no">smartphone</span>
+                <span>Open UPI App</span>
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <img id="spp-upi-qr" src="" alt="Platform UPI QR" class="w-28 h-28 rounded-xl border border-slate-300 dark:border-slate-600 bg-white p-1 shrink-0" />
+              <div class="flex-1 min-w-[200px] space-y-2">
+                <div class="text-[11px] font-mono space-y-0.5">
+                  <div>Payable Amount: <strong id="spp-upi-amt" class="text-emerald-600 dark:text-emerald-300"></strong></div>
+                  <div>Platform UPI VPA: <strong id="spp-upi-vpa"></strong></div>
+                  <div>Order Reference: <strong id="spp-upi-ord"></strong></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="spp-utr-input" type="text" placeholder="Enter 12-digit UTR / Ref ID (e.g. 429812345678)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 font-mono text-xs" />
+                  <button id="spp-utr-btn" type="button" onclick="window.verifyUpgradeOrderPayment()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">Verify UTR &amp; Activate</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pipeline Verification Status / Success Box -->
+          <div id="spp-status-box" class="hidden p-3.5 rounded-2xl border text-xs font-semibold"></div>
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#243247] flex items-center justify-between gap-2 text-[11px]">
+          <span class="font-mono text-slate-500 dark:text-slate-300">Protected by server-side PSP verification &amp; SuperAdmin ledger sync</span>
+          <button type="button" onclick="window.closeSellerPaymentPipelineModal()" class="px-4 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 font-bold cursor-pointer">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+    return m;
+  };
+
+  window.closeSellerPaymentPipelineModal = function() {
+    const m = document.getElementById('seller-payment-pipeline-modal');
+    if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
+  };
+
+  window.setSellerPipelineStep = function(activeStep, failedStep) {
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById('spp-step-' + i);
+      if (!el) continue;
+      if (failedStep === i) {
+        el.className = 'p-2 rounded-xl border border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-200 font-bold';
+      } else if (i < activeStep) {
+        el.className = 'p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 font-bold';
+      } else if (i === activeStep) {
+        el.className = 'p-2 rounded-xl border border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 font-bold animate-pulse';
+      } else {
+        el.className = 'p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400';
+      }
+    }
+  };
+
   window.reopenCashfreeCheckout = async function() {
     if (!activePendingSubscriptionOrder || !activePendingSubscriptionOrder.paymentSessionId) return;
+    window.setSellerPipelineStep(3);
     try {
       const CashfreeCtor = await window.loadCashfreeSdkV3();
       const cf = CashfreeCtor({ mode: activePendingCashfreeMode || 'sandbox' });
@@ -5811,40 +5983,107 @@
         redirectTarget: '_modal',
       });
       if (res && res.error) {
-        window.showUpgradeModalError(res.error.message || 'Cashfree checkout was cancelled or failed.');
+        const msg = res.error.message || 'Cashfree checkout window was closed before payment completed.';
+        window.showUpgradeModalError(msg);
+        const stBox = document.getElementById('spp-status-box');
+        if (stBox) {
+          stBox.className = 'p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold';
+          stBox.textContent = msg + ' Checking server status…';
+          stBox.classList.remove('hidden');
+        }
       }
       await window.verifyUpgradeOrderPayment(activePendingSubscriptionOrder.orderId);
     } catch (err) {
-      window.showUpgradeModalError((err && err.message) || 'Failed to launch Cashfree modal.');
+      const msg = (err && err.message) || 'Failed to launch Cashfree Checkout SDK.';
+      window.showUpgradeModalError(msg);
+      const failBox = document.getElementById('spp-failure-box');
+      if (failBox) {
+        document.getElementById('spp-failure-code').textContent = 'CASHFREE_SDK_BLOCKED';
+        document.getElementById('spp-failure-reason').textContent = msg;
+        document.getElementById('spp-failure-hint').textContent = 'Your order is created. Allow third-party scripts/popups or switch to Direct UPI below.';
+        failBox.classList.remove('hidden');
+      }
     }
   };
 
-  window.verifyUpgradeOrderPayment = async function(explicitOrderId, explicitUtr) {
+  window.launchRazorpayCheckout = async function(keyId, order) {
+    window.setSellerPipelineStep(3);
+    try {
+      const Rzp = await window.loadRazorpaySdk();
+      const options = {
+        key: keyId,
+        amount: order.amountPaise,
+        currency: 'INR',
+        name: 'SellerHub Platform',
+        description: order.planLabel + ' (' + order.billingCycle + ')',
+        order_id: order.pspOrderId,
+        prefill: { name: order.customerName || '', email: order.customerEmail || '', contact: order.customerPhone || '' },
+        handler: async function(resp) {
+          await window.verifyUpgradeOrderPayment(order.orderId, '', resp.razorpay_payment_id, resp.razorpay_signature);
+        },
+        modal: {
+          ondismiss: function() {
+            window.verifyUpgradeOrderPayment(order.orderId);
+          }
+        }
+      };
+      new Rzp(options).open();
+    } catch (err) {
+      window.showUpgradeModalError((err && err.message) || 'Unable to launch Razorpay Checkout.');
+    }
+  };
+
+  window.retrySellerPaymentPipeline = function() {
+    const retrySel = document.getElementById('spp-retry-gw-select');
+    const gwSel = document.getElementById('upgrade-modal-gateway-select');
+    if (retrySel && gwSel && retrySel.value) gwSel.value = retrySel.value;
+    window.handleMembershipUpgrade();
+  };
+
+  window.verifyUpgradeOrderPayment = async function(explicitOrderId, explicitUtr, rzpPaymentId, rzpSignature) {
     const orderId = explicitOrderId || (activePendingSubscriptionOrder && activePendingSubscriptionOrder.orderId);
     if (!orderId) return false;
-    const utrEl = document.getElementById('upgrade-modal-utr-input');
+    window.setSellerPipelineStep(4);
+    const utrEl = document.getElementById('spp-utr-input') || document.getElementById('upgrade-modal-utr-input');
     const utrReference = explicitUtr || (utrEl && utrEl.value ? utrEl.value.trim() : '');
-    const recheckBtn = document.getElementById('upgrade-modal-recheck-btn');
-    const utrBtn = document.getElementById('upgrade-modal-utr-verify-btn');
+    const recheckBtn = document.getElementById('spp-verify-btn') || document.getElementById('upgrade-modal-recheck-btn');
+    const utrBtn = document.getElementById('spp-utr-btn') || document.getElementById('upgrade-modal-utr-verify-btn');
     if (recheckBtn) recheckBtn.disabled = true;
-    if (utrBtn) { utrBtn.disabled = true; utrBtn.textContent = 'Verifying...'; }
+    if (utrBtn) { utrBtn.disabled = true; utrBtn.textContent = 'Verifying…'; }
     window.showUpgradeModalError('');
     try {
       const res = await fetch('/api/seller/membership/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'verify', orderId, utrReference }),
+        body: JSON.stringify({ action: 'verify', orderId, utrReference, razorpayPaymentId: rzpPaymentId, razorpaySignature: rzpSignature }),
       });
       const data = await res.json().catch(() => ({}));
+      const stBox = document.getElementById('spp-status-box');
       if (res.ok && data.verified) {
+        window.setSellerPipelineStep(6);
         activePendingSubscriptionOrder = null;
+        if (stBox) {
+          stBox.className = 'p-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 text-xs font-bold';
+          stBox.textContent = '✓ ' + (data.message || 'Payment verified & membership upgraded!');
+          stBox.classList.remove('hidden');
+        }
         window.hideUpgradeCheckoutSubpanels();
         await window.fetchMembershipSilently();
-        window.closeUpgradeModal();
+        setTimeout(() => {
+          window.closeSellerPaymentPipelineModal();
+          window.closeUpgradeModal();
+        }, 1200);
         if (window.sellerShowToast) window.sellerShowToast(data.message || 'Payment verified & membership upgraded!', 'stars');
         return true;
       }
-      window.showUpgradeModalError(data.message || data.error || 'Payment has not been verified yet.');
+      const errMsg = data.message || data.error || 'Payment has not been verified yet.';
+      window.setSellerPipelineStep(3);
+      window.showUpgradeModalError(errMsg);
+      if (stBox) {
+        stBox.className = 'p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold';
+        stBox.textContent = '⚠ ' + errMsg;
+        stBox.classList.remove('hidden');
+      }
       return false;
     } catch (e) {
       window.showUpgradeModalError('Verification network error. Please try again.');
@@ -5861,10 +6100,47 @@
     const gwEl = document.getElementById('upgrade-modal-gateway-select');
     const billingCycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
     const paymentGatewayId = (gwEl && gwEl.value) ? gwEl.value : 'direct_upi';
+    const plans = Array.isArray(window.__SELLER_DYNAMIC_PLANS__) ? window.__SELLER_DYNAMIC_PLANS__ : [];
+    const selectedPlan = plans.find(p => p.planType === selectedUpgradePlanId);
+    const calc = window.getUpgradePlanPricing(selectedPlan || { priceInr: 750, name: selectedUpgradePlanId }, billingCycle);
+    const storeScope = window.currentStoreSlug || (typeof currentStoreId !== 'undefined' ? currentStoreId : window.currentStoreId) || 'artisancrafts';
+
     window.showUpgradeModalError('');
+
+    // Open dedicated Payment Pipeline Popup immediately for paid plans so failures or gateway sessions are handled end-to-end
+    const pipeModal = !calc.isStarter ? window.ensureSellerPaymentPipelineModal() : null;
+    if (pipeModal) {
+      const failBox = document.getElementById('spp-failure-box');
+      const pspPanel = document.getElementById('spp-psp-panel');
+      const upiPanel = document.getElementById('spp-upi-panel');
+      const stBox = document.getElementById('spp-status-box');
+      const cfLaunch = document.getElementById('spp-launch-cf-btn');
+      if (failBox) failBox.classList.add('hidden');
+      if (pspPanel) pspPanel.classList.add('hidden');
+      if (upiPanel) upiPanel.classList.add('hidden');
+      if (stBox) stBox.classList.add('hidden');
+      if (cfLaunch) cfLaunch.classList.add('hidden');
+
+      const retrySel = document.getElementById('spp-retry-gw-select');
+      if (retrySel && gwEl) {
+        retrySel.innerHTML = gwEl.innerHTML;
+        retrySel.value = paymentGatewayId;
+      }
+      document.getElementById('spp-title').textContent = 'Subscription Payment Pipeline';
+      document.getElementById('spp-subtitle').textContent = 'Store: ' + storeScope + ' • Gateway: ' + paymentGatewayId.toUpperCase();
+      document.getElementById('spp-plan-line').textContent = (selectedPlan ? selectedPlan.name : selectedUpgradePlanId) + ' (' + billingCycle + ')';
+      document.getElementById('spp-meta-line').textContent = calc.months + ' Month Validity · SuperAdmin Platform Checkout';
+      document.getElementById('spp-amount').textContent = '₹' + Number(calc.payable || 0).toLocaleString('en-IN');
+      document.getElementById('spp-gw-badge').textContent = paymentGatewayId.toUpperCase();
+      window.setSellerPipelineStep(2);
+      pipeModal.style.display = 'flex';
+      pipeModal.classList.remove('hidden');
+      pipeModal.classList.add('flex');
+    }
+
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Initiating Checkout...';
+      btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Initiating Checkout…';
     }
     try {
       const res = await fetch('/api/seller/membership/checkout', {
@@ -5872,7 +6148,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'create_order',
-          storeId: currentStoreId || 'artisancrafts',
+          storeId: storeScope,
           planId: selectedUpgradePlanId,
           billingCycle,
           paymentGatewayId,
@@ -5881,13 +6157,22 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        window.showUpgradeModalError(data.error || 'Failed to initiate subscription checkout.');
-        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Checkout failed.', 'error');
+        const errMsg = data.error || 'Failed to initiate subscription checkout.';
+        window.showUpgradeModalError(errMsg);
+        if (pipeModal) {
+          window.setSellerPipelineStep(2, 2);
+          document.getElementById('spp-failure-code').textContent = data.failureCode || 'GATEWAY_ERROR';
+          document.getElementById('spp-failure-reason').textContent = errMsg;
+          document.getElementById('spp-failure-hint').textContent = data.actionHint || 'Configure gateway credentials in SuperAdmin -> Payment Gateways, or switch gateway below.';
+          document.getElementById('spp-failure-box').classList.remove('hidden');
+        }
+        if (window.sellerShowToast) window.sellerShowToast(errMsg, 'error');
         return;
       }
 
       if (!data.requiresPayment) {
         await window.fetchMembershipSilently();
+        window.closeSellerPaymentPipelineModal();
         window.closeUpgradeModal();
         if (window.sellerShowToast) window.sellerShowToast('Starter membership activated cleanly!', 'stars');
         return;
@@ -5898,41 +6183,46 @@
       window.hideUpgradeCheckoutSubpanels();
 
       if (data.provider === 'cashfree' && data.order && data.order.paymentSessionId) {
-        const gwPanel = document.getElementById('upgrade-modal-gateway-status');
-        const cfBtn = document.getElementById('upgrade-modal-reopen-cf-btn');
-        const orderBadge = document.getElementById('upgrade-modal-gw-order-badge');
-        const desc = document.getElementById('upgrade-modal-gw-status-desc');
-        if (orderBadge) orderBadge.textContent = data.order.orderId + ' · ₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
-        if (desc) desc.textContent = `Cashfree (${String(data.cashfreeMode || 'sandbox').toUpperCase()}) checkout session created. Complete payment in the Cashfree window; membership unlocks automatically after server confirmation.`;
-        if (gwPanel) gwPanel.classList.remove('hidden');
-        if (cfBtn) cfBtn.classList.remove('hidden');
+        window.setSellerPipelineStep(3);
+        document.getElementById('spp-psp-title').textContent = 'Cashfree Checkout Session Ready (' + String(data.cashfreeMode || 'sandbox').toUpperCase() + ')';
+        document.getElementById('spp-psp-order-id').textContent = data.order.orderId;
+        document.getElementById('spp-psp-desc').textContent = 'Cashfree session created via SuperAdmin gateway. Complete payment in the Cashfree modal; server status is verified before activating your tier.';
+        document.getElementById('spp-launch-cf-btn').classList.remove('hidden');
+        document.getElementById('spp-psp-panel').classList.remove('hidden');
         await window.reopenCashfreeCheckout();
+      } else if (data.provider === 'razorpay' && data.order && data.order.pspOrderId) {
+        window.setSellerPipelineStep(3);
+        document.getElementById('spp-psp-title').textContent = 'Razorpay Checkout Session Ready';
+        document.getElementById('spp-psp-order-id').textContent = data.order.orderId;
+        document.getElementById('spp-psp-desc').textContent = 'Complete payment in the Razorpay popup to unlock your plan.';
+        document.getElementById('spp-psp-panel').classList.remove('hidden');
+        await window.launchRazorpayCheckout(data.razorpayKeyId, data.order);
       } else if (data.provider === 'direct_upi' && data.order && data.order.upiIntentUrl) {
-        const upiPanel = document.getElementById('upgrade-modal-upi-panel');
-        const qrImg = document.getElementById('upgrade-modal-upi-qr');
-        const linkEl = document.getElementById('upgrade-modal-upi-link');
-        const amtEl = document.getElementById('upgrade-modal-upi-amount');
-        const vpaEl = document.getElementById('upgrade-modal-upi-vpa');
-        const ordEl = document.getElementById('upgrade-modal-upi-orderid');
-        if (amtEl) amtEl.textContent = '₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
-        if (vpaEl) vpaEl.textContent = data.order.upiVpa || '';
-        if (ordEl) ordEl.textContent = data.order.orderId;
-        if (linkEl) linkEl.href = data.order.upiIntentUrl;
-        if (qrImg) qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(data.order.upiIntentUrl);
-        if (upiPanel) upiPanel.classList.remove('hidden');
+        window.setSellerPipelineStep(3);
+        document.getElementById('spp-upi-amt').textContent = '₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
+        document.getElementById('spp-upi-vpa').textContent = data.order.upiVpa || '';
+        document.getElementById('spp-upi-ord').textContent = data.order.orderId;
+        document.getElementById('spp-upi-link').href = data.order.upiIntentUrl;
+        document.getElementById('spp-upi-qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(data.order.upiIntentUrl);
+        document.getElementById('spp-upi-panel').classList.remove('hidden');
       } else if (data.order) {
-        // Other configured REST / Hybrid gateway
-        const gwPanel = document.getElementById('upgrade-modal-gateway-status');
-        const upiPanel = document.getElementById('upgrade-modal-upi-panel');
-        const orderBadge = document.getElementById('upgrade-modal-gw-order-badge');
-        const desc = document.getElementById('upgrade-modal-gw-status-desc');
-        if (orderBadge) orderBadge.textContent = data.order.orderId + ' · ₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
-        if (desc) desc.textContent = `${data.order.gatewayName} checkout session created (${data.order.providerMode}). Verify payment reference below after settlement.`;
-        if (gwPanel) gwPanel.classList.remove('hidden');
-        if (upiPanel) upiPanel.classList.remove('hidden');
+        window.setSellerPipelineStep(3);
+        document.getElementById('spp-psp-title').textContent = data.order.gatewayName + ' Session Created (' + data.order.providerMode + ')';
+        document.getElementById('spp-psp-order-id').textContent = data.order.orderId;
+        document.getElementById('spp-psp-desc').textContent = 'Complete payment and submit your transaction UTR / gateway reference below.';
+        document.getElementById('spp-psp-panel').classList.remove('hidden');
+        document.getElementById('spp-upi-panel').classList.remove('hidden');
       }
     } catch (e) {
-      window.showUpgradeModalError('Unexpected checkout error. Please check gateway configuration.');
+      const msg = (e && e.message) || 'Unexpected checkout network error.';
+      window.showUpgradeModalError(msg);
+      if (pipeModal) {
+        window.setSellerPipelineStep(2, 2);
+        document.getElementById('spp-failure-code').textContent = 'NETWORK_ERROR';
+        document.getElementById('spp-failure-reason').textContent = msg;
+        document.getElementById('spp-failure-hint').textContent = 'Ensure the server is running and SuperAdmin gateway settings are saved.';
+        document.getElementById('spp-failure-box').classList.remove('hidden');
+      }
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -5949,13 +6239,16 @@
         qs.delete('upgrade_order_id');
         const cleanUrl = window.location.pathname + (qs.toString() ? '?' + qs.toString() : '') + window.location.hash;
         window.history.replaceState({}, '', cleanUrl);
+        const pm = window.ensureSellerPaymentPipelineModal();
+        pm.style.display = 'flex'; pm.classList.remove('hidden'); pm.classList.add('flex');
+        activePendingSubscriptionOrder = { orderId: returnedOrderId };
+        document.getElementById('spp-title').textContent = 'Verifying Redirect Payment…';
+        document.getElementById('spp-subtitle').textContent = 'Order ' + returnedOrderId;
         const ok = await window.verifyUpgradeOrderPayment(returnedOrderId);
-        if (!ok && window.openUpgradeModal) {
-          window.openUpgradeModal();
-          activePendingSubscriptionOrder = { orderId: returnedOrderId };
-          const gwPanel = document.getElementById('upgrade-modal-gateway-status');
-          if (gwPanel) gwPanel.classList.remove('hidden');
-          window.showUpgradeModalError('Returned from Cashfree for order ' + returnedOrderId + ' — payment is not marked PAID yet. Click Verify Payment Status to re-check.');
+        if (!ok) {
+          document.getElementById('spp-psp-panel').classList.remove('hidden');
+          document.getElementById('spp-psp-order-id').textContent = returnedOrderId;
+          document.getElementById('spp-psp-desc').textContent = 'Returned from gateway for order ' + returnedOrderId + '. Payment is not confirmed PAID yet — click Verify Server Status after completion.';
         }
       }
     } catch(_) {}
@@ -8162,14 +8455,41 @@
     if (gwName) gwName.textContent = g.name || '';
     if (gwProtocol) gwProtocol.textContent = (g.protocol || '—') + ' • Storefront (Seller → Buyer)';
     if (gwMode) gwMode.textContent = g.mode || '—';
-    if (gwAppId) { gwAppId.value = ''; gwAppId.placeholder = g.appIdMasked ? ('Current: ' + g.appIdMasked) : 'Cashfree App ID / Client ID'; }
-    if (gwKey) { gwKey.value = ''; gwKey.placeholder = g.merchantKeyMasked ? ('Current: ' + g.merchantKeyMasked) : 'Enter merchant / API key'; }
-    if (gwSecret) { gwSecret.value = ''; gwSecret.placeholder = g.merchantSecretMasked ? ('Current: ' + g.merchantSecretMasked) : 'Enter merchant secret'; }
+    if (gwAppId) { gwAppId.value = ''; gwAppId.placeholder = g.appIdMasked ? ('Saved: ' + g.appIdMasked + ' (leave blank to keep)') : 'Cashfree App ID / Client ID'; }
+    if (gwKey) { gwKey.value = ''; gwKey.placeholder = g.merchantKeyMasked ? ('Saved: ' + g.merchantKeyMasked + ' (leave blank to keep)') : 'Enter merchant / API key'; }
+    if (gwSecret) { gwSecret.value = ''; gwSecret.placeholder = g.merchantSecretMasked ? ('Saved: ' + g.merchantSecretMasked + ' (leave blank to keep)') : 'Enter secret key'; }
     if (gwVpa) gwVpa.value = g.upiVpa || '';
     if (gwMcp) gwMcp.value = g.mcpEndpoint || '';
     if (gwWebhook) gwWebhook.value = g.webhookUrl || '';
     if (gwStatus) gwStatus.textContent = g.connectionStatus || '—';
     if (gwEnabled) gwEnabled.checked = g.enabled === true;
+    const modeSel = document.getElementById('pgw-config-mode-edit');
+    if (modeSel) modeSel.value = g.mode || 'SANDBOX';
+    const gidLo = String(g.id || '').toLowerCase();
+    const showFld = (wrapId, flag) => document.getElementById(wrapId)?.classList.toggle('hidden', !flag);
+    const lblApp = document.getElementById('pgw-lbl-appid');
+    const lblKey = document.getElementById('pgw-lbl-key');
+    const lblSec = document.getElementById('pgw-lbl-secret');
+    if (gidLo === 'cashfree') {
+      showFld('pgw-wrap-appid', true); showFld('pgw-wrap-key', false); showFld('pgw-wrap-secret', true); showFld('pgw-wrap-vpa', false);
+      if (lblApp) lblApp.textContent = 'Cashfree App ID (x-client-id) *';
+      if (lblSec) lblSec.textContent = 'Cashfree Secret Key (x-client-secret) *';
+    } else if (gidLo === 'direct_upi' || g.protocol === 'UPI_INTENT') {
+      showFld('pgw-wrap-appid', false); showFld('pgw-wrap-key', false); showFld('pgw-wrap-secret', false); showFld('pgw-wrap-vpa', true);
+    } else if (gidLo === 'razorpay') {
+      showFld('pgw-wrap-appid', false); showFld('pgw-wrap-key', true); showFld('pgw-wrap-secret', true); showFld('pgw-wrap-vpa', false);
+      if (lblKey) lblKey.textContent = 'Razorpay Key ID *';
+      if (lblSec) lblSec.textContent = 'Razorpay Key Secret *';
+    } else if (gidLo === 'cod') {
+      showFld('pgw-wrap-appid', false); showFld('pgw-wrap-key', false); showFld('pgw-wrap-secret', false); showFld('pgw-wrap-vpa', false);
+    } else {
+      showFld('pgw-wrap-appid', true); showFld('pgw-wrap-key', true); showFld('pgw-wrap-secret', true); showFld('pgw-wrap-vpa', true);
+      if (lblApp) lblApp.textContent = 'App ID / Client ID';
+      if (lblKey) lblKey.textContent = 'Merchant Key / API Key';
+      if (lblSec) lblSec.textContent = 'Merchant Secret';
+    }
+    const testAckBox = document.getElementById('pgw-config-test-ack');
+    if (testAckBox) testAckBox.classList.add('hidden');
     m.style.display = 'flex';
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -8253,9 +8573,18 @@
         body: JSON.stringify({ storeId: storeId, action: 'test_connection', gatewayId: gatewayId }),
       });
       const data = await res.json().catch(() => ({}));
+      const tr = data.testResult || {};
+      const ack = tr.serverAck ? ('[' + tr.serverAck + '] ') : '';
+      const msg = ack + (tr.message || data.error || 'Connection tested');
+      const box = document.getElementById('pgw-config-test-ack');
+      if (box) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] font-mono ' + (tr.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' : 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300');
+        box.textContent = (tr.ok ? '✓ ' : '✕ ') + msg;
+        box.classList.remove('hidden');
+      }
       if (res.ok && data.success) {
         window.loadPaymentGateways();
-        if (window.sellerShowToast) window.sellerShowToast('Connection tested ✓', 'check_circle');
+        if (window.sellerShowToast) window.sellerShowToast(msg, tr.ok === false ? 'warning' : 'check_circle');
       } else {
         if (window.sellerShowToast) window.sellerShowToast(data.error || 'Test failed', 'error');
       }
@@ -8348,22 +8677,23 @@
               <input type="checkbox" id="pgw-config-enabled" class="w-4 h-4 accent-purple-500 cursor-pointer">
             </div>
           </div>
-          <div class="space-y-2">
-            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">App ID / Client ID</label>
+          <div id="pgw-wrap-appid" class="space-y-2">
+            <label id="pgw-lbl-appid" class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">App ID / Client ID</label>
             <input type="text" id="pgw-config-appid" placeholder="Cashfree App ID / Client ID" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
           </div>
-          <div class="space-y-2">
-            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Key / API Key</label>
+          <div id="pgw-wrap-key" class="space-y-2">
+            <label id="pgw-lbl-key" class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Key / API Key</label>
             <input type="text" id="pgw-config-key" placeholder="Enter merchant key" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
           </div>
-          <div class="space-y-2">
-            <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Secret</label>
-            <input type="text" id="pgw-config-secret" placeholder="Enter merchant secret" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
+          <div id="pgw-wrap-secret" class="space-y-2">
+            <label id="pgw-lbl-secret" class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">Merchant Secret</label>
+            <input type="password" id="pgw-config-secret" placeholder="Enter merchant secret" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
           </div>
-          <div class="space-y-2">
+          <div id="pgw-wrap-vpa" class="space-y-2">
             <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">UPI VPA</label>
             <input type="text" id="pgw-config-vpa" placeholder="store@okaxis" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">
           </div>
+          <div id="pgw-config-test-ack" class="hidden p-2.5 rounded-xl border text-[11px] font-mono"></div>
           <div class="space-y-2">
             <label class="block uppercase font-bold text-slate-500 dark:text-slate-400 text-[10px]">MCP Endpoint</label>
             <input type="text" id="pgw-config-mcp" placeholder="https://mcp.sellerhub.in/payments/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-purple-500 transition-all">

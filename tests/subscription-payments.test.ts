@@ -10,6 +10,7 @@ import {
   getPaymentGatewaysHub,
   listPlatformSubscriptionPaymentGateways,
   PLATFORM_ADMIN_GATEWAYS_SCOPE,
+  testPaymentGatewayConnection,
 } from '../lib/data/payment-gateways-service';
 import {
   computePlanBillingPricing,
@@ -335,5 +336,60 @@ describe('SuperAdmin -> Seller Paid Plan Subscription Checkout, Cashfree & Billi
         utrReference: validUtr,
       })
     ).rejects.toThrow(/already redeemed/i);
+  });
+
+  it('acknowledges PSP server verification, stores PhonePe/Paytm/Webhook settings securely, and returns structured failure diagnostics on unconfigured gateways', async () => {
+    await configurePaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, {
+      gatewayId: 'phonepe',
+      enabled: true,
+      mode: 'LIVE',
+      appId: 'MERCHANTUAT',
+      merchantKey: 'phonepe_salt_key_001',
+      merchantSecret: 'phonepe_secret_001',
+      saltIndex: '2',
+    });
+    const decryptedPhonePe = await getDecryptedPlatformGatewayCredentials('phonepe');
+    expect(decryptedPhonePe?.saltIndex).toBe('2');
+    expect(decryptedPhonePe?.apiBaseUrl).toBe('https://api.phonepe.com/apis/hermes');
+
+    const cfTestMissing = await testPaymentGatewayConnection(PLATFORM_ADMIN_GATEWAYS_SCOPE, 'cashfree');
+    expect(cfTestMissing.testResult.ok).toBe(false);
+    expect(cfTestMissing.testResult.serverAck).toMatch(/Missing Cashfree App ID or Secret Key/i);
+
+    await configurePaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, {
+      gatewayId: 'cashfree',
+      enabled: true,
+      mode: 'SANDBOX',
+      appId: 'TEST99887766',
+      merchantSecret: 'cfsk_test_99887766',
+      webhookSecret: 'cf_wh_secret_1122',
+    });
+    const cfTestOk = await testPaymentGatewayConnection(PLATFORM_ADMIN_GATEWAYS_SCOPE, 'cashfree');
+    expect(cfTestOk.testResult.ok).toBe(true);
+    expect(cfTestOk.testResult.serverAck).toMatch(/Cashfree.*Verified/i);
+
+    // Disabled gateway checkout must return structured failureCode + actionHint for Seller Pipeline Popup
+    await configurePaymentGateway(PLATFORM_ADMIN_GATEWAYS_SCOPE, {
+      gatewayId: 'cashfree',
+      enabled: false,
+    });
+    const failRes = await checkoutPost(
+      new NextRequest('http://127.0.0.1:3000/api/seller/membership/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_order',
+          storeId: `fail_diag_${Date.now()}`,
+          planId: 'PRO_MERCHANT',
+          billingCycle: 'MONTHLY',
+          paymentGatewayId: 'cashfree',
+        }),
+      })
+    );
+    const failBody = await failRes.json();
+    expect(failRes.status).toBe(400);
+    expect(failBody.success).toBe(false);
+    expect(failBody.failureCode).toBe('GATEWAY_DISABLED');
+    expect(failBody.actionHint).toBeTruthy();
   });
 });

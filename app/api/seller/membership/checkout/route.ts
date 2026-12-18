@@ -125,6 +125,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
+        failureCode: err?.failureCode || err?.code || 'CHECKOUT_INIT_FAILED',
+        actionHint: err?.actionHint || 'Check SuperAdmin Payment Gateway credentials or choose another active gateway.',
         error: err?.message || 'Unable to initiate subscription payment checkout.',
       },
       { status: err?.statusCode || 400 }
