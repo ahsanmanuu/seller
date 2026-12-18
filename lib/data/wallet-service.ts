@@ -4,8 +4,9 @@ import AdmZip from 'adm-zip';
 import { ordersService, OrderData } from './orders';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
-export type WalletTransactionType = 'ORDER_CREDIT' | 'PAYOUT' | 'REFUND' | 'FEE' | 'ADJUSTMENT';
+export type WalletTransactionType = 'ORDER_CREDIT' | 'PAYOUT' | 'REFUND' | 'FEE' | 'ADJUSTMENT' | 'PLAN_SUBSCRIPTION';
 export type WalletTransactionStatus = 'SETTLED' | 'PENDING' | 'PROCESSING' | 'FAILED';
 
 export interface WalletTransaction {
@@ -491,8 +492,164 @@ export function listSellerPayoutRequests(rawStoreId?: string): Array<PayoutRecor
 }
 
 // Additive read-only aggregation helper for the SuperAdmin transactions desk:
-// every store's manual wallet adjustments (incl. REFUND entries) plus its
+// every store's manual wallet adjustments (incl. REFUND & PLAN_SUBSCRIPTION entries) plus its
 // default payout account destination. Existing flows unchanged.
+export function isPlanSubscriptionWalletTxn(t?: Partial<WalletTransaction> | null): boolean {
+  if (!t) return false;
+  return (
+    t.type === 'PLAN_SUBSCRIPTION' ||
+    String(t.referenceId || '').toUpperCase().startsWith('PLAN-') ||
+    String(t.id || '').startsWith('txn_plan_')
+  );
+}
+
+export function recordPlanSubscriptionTransaction(
+  rawStoreId: string,
+  input: {
+    planType: string;
+    planLabel: string;
+    billingCycle?: string;
+    durationMonths?: number;
+    amountInr: number;
+    actionLabel?: string;
+    ownerEmail?: string;
+    storeName?: string;
+    referenceId?: string;
+    paymentMethod?: string;
+    createdAt?: string;
+  }
+): WalletTransaction {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = getOrCreateStoreWalletState(storeId);
+  const nowIso = input.createdAt || new Date().toISOString();
+  const amount = Math.max(0, Math.round(Number(input.amountInr || 0)));
+  const cleanRef =
+    input.referenceId ||
+    `PLAN-${storeId.toUpperCase().slice(0, 12)}-${Date.now().toString().slice(-6)}`;
+  const txnId = `txn_plan_${storeId}_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+
+  const subtitleParts = [
+    `${input.planLabel} (${input.billingCycle || 'MONTHLY'}${input.durationMonths ? `, ${input.durationMonths} mo` : ''})`,
+  ];
+  if (input.actionLabel) subtitleParts.push(input.actionLabel);
+
+  const entry: WalletTransaction = {
+    id: txnId,
+    referenceId: cleanRef,
+    storeId,
+    type: 'PLAN_SUBSCRIPTION',
+    direction: amount > 0 ? 'DEBIT' : 'CREDIT',
+    status: 'SETTLED',
+    title: amount > 0 ? `Plan Subscription: ${input.planLabel}` : 'Plan Subscription Activated',
+    subtitle: subtitleParts.join(' · '),
+    customerOrBank: input.storeName || input.ownerEmail || 'SellerHub Platform',
+    paymentMethod:
+      input.paymentMethod || (amount > 0 ? 'Plan Subscription (INR)' : 'Platform Trial Credit'),
+    grossInr: amount,
+    feeInr: 0,
+    taxInr: 0,
+    netInr: amount,
+    utr: cleanRef,
+    createdAt: nowIso,
+  };
+
+  state.manualAdjustments = state.manualAdjustments || [];
+  // Avoid exact same-second duplicate if activation runs twice in one registration flow
+  const recentDup = state.manualAdjustments.find(
+    (t) =>
+      isPlanSubscriptionWalletTxn(t) &&
+      t.referenceId === cleanRef &&
+      Math.abs(new Date(t.createdAt).getTime() - new Date(nowIso).getTime()) < 5000
+  );
+  if (recentDup) {
+    return recentDup;
+  }
+
+  state.manualAdjustments.unshift(entry);
+  saveStoreWalletState(state);
+
+  if (isSupabaseConfigured() && supabaseAdmin && (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1')) {
+    try {
+      void supabaseAdmin
+        .from('wallet_transactions')
+        .upsert(
+          {
+            id: entry.id,
+            wallet_id: `wal_${storeId}`,
+            customer_email: input.ownerEmail || `${storeId}@sellerhub.in`,
+            store_id: storeId,
+            type: 'PLAN_SUBSCRIPTION',
+            amount,
+            description: `${entry.title} — ${entry.subtitle}`,
+            order_id: null,
+            utr_ref: cleanRef,
+            created_at: entry.createdAt,
+          },
+          { onConflict: 'id' }
+        )
+        .then((r: any) => {
+          if (r?.error) console.warn('[WalletService] Supabase plan txn notice:', r.error.message);
+        });
+    } catch {
+      // non-fatal sync
+    }
+  }
+
+  return entry;
+}
+
+export async function listMergedWalletAdjustmentsForAdmin(): Promise<Array<WalletTransaction & { storeId: string }>> {
+  const local = listAllWalletAdjustments();
+  if (!isSupabaseConfigured() || !supabaseAdmin || (process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
+    return local;
+  }
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('wallet_transactions')
+      .select('id,store_id,customer_email,type,amount,description,utr_ref,order_id,created_at')
+      .eq('type', 'PLAN_SUBSCRIPTION')
+      .order('created_at', { ascending: false })
+      .limit(500);
+    if (error || !Array.isArray(data)) return local;
+
+    const byId = new Map<string, WalletTransaction & { storeId: string }>();
+    for (const item of local) {
+      byId.set(item.id, item);
+    }
+    for (const row of data) {
+      const id = String(row.id || '');
+      if (!id || byId.has(id)) continue;
+      const storeId = normalizeTenantStoreId(String(row.store_id || ''), 'artisancrafts');
+      const amt = Math.max(0, Math.round(Number(row.amount || 0)));
+      const desc = String(row.description || 'Plan Subscription');
+      const [titlePart, ...subParts] = desc.split(' — ');
+      byId.set(id, {
+        id,
+        referenceId: String(row.utr_ref || `PLAN-${storeId.toUpperCase().slice(0, 12)}`),
+        storeId,
+        type: 'PLAN_SUBSCRIPTION',
+        direction: amt > 0 ? 'DEBIT' : 'CREDIT',
+        status: 'SETTLED',
+        title: titlePart || 'Plan Subscription',
+        subtitle: subParts.join(' — ') || desc,
+        customerOrBank: String(row.customer_email || 'SellerHub Platform'),
+        paymentMethod: amt > 0 ? 'Plan Subscription (INR)' : 'Platform Trial Credit',
+        grossInr: amt,
+        feeInr: 0,
+        taxInr: 0,
+        netInr: amt,
+        utr: String(row.utr_ref || ''),
+        createdAt: String(row.created_at || new Date().toISOString()),
+      });
+    }
+    return Array.from(byId.values()).sort(
+      (a, b) => (new Date(b.createdAt).getTime() || 0) - (new Date(a.createdAt).getTime() || 0)
+    );
+  } catch {
+    return local;
+  }
+}
+
 export function listAllWalletAdjustments(): Array<WalletTransaction & { storeId: string }> {
   const all = readAllWallets();
   const out: Array<WalletTransaction & { storeId: string }> = [];

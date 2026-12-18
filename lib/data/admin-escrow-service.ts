@@ -1,7 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import { ordersService } from './orders';
-import { listSellerPayoutRequests, type PayoutRecord } from './wallet-service';
+import {
+  isPlanSubscriptionWalletTxn,
+  listMergedWalletAdjustmentsForAdmin,
+  listSellerPayoutRequests,
+  type PayoutRecord,
+  type WalletTransaction,
+} from './wallet-service';
 
 // Platform finance ledger for the SuperAdmin escrow card. Read-only over the
 // existing orders/payout pipelines; rates are platform GST/statutory config
@@ -74,6 +80,7 @@ const DAY = 86400000;
 export function buildEscrowLedger(input: {
   orders: any[];
   payouts: Array<PayoutRecord & { storeId: string }>;
+  subscriptions?: Array<WalletTransaction & { storeId: string }>;
   config: EscrowConfig;
   days?: number;
   now?: Date;
@@ -101,9 +108,11 @@ export function buildEscrowLedger(input: {
 
   const winPayouts = input.payouts.filter((p) => { const t = new Date(p.requestedAt || '').getTime(); return Number.isFinite(t) && t >= fromMs && t <= nowMs; });
   const expensesPaise = Math.round(winPayouts.reduce((s, p) => s + Number(p.feeInr || 0), 0) * 100);
+  const winSubs = (input.subscriptions || []).filter((s) => { const t = new Date(s.createdAt || '').getTime(); return Number.isFinite(t) && t >= fromMs && t <= nowMs; });
+  const subscriptionRevenuePaise = Math.round(winSubs.reduce((s, x) => s + Math.max(0, Number(x.grossInr || 0)), 0) * 100);
 
   const netSalesPaise = Math.max(0, grossPaise - refundPaise);
-  const grossProfitPaise = commissionPaise - expensesPaise;
+  const grossProfitPaise = commissionPaise + subscriptionRevenuePaise - expensesPaise;
   const netPayoutPaise = Math.max(0, netSalesPaise - commissionPaise - tcsPaise - tdsPaise);
 
   const bucketCount = Math.min(31, days);
@@ -158,6 +167,7 @@ export function buildEscrowLedger(input: {
       tdsPaise,
       statutoryWithheldPaise: tcsPaise + tdsPaise,
       expensesPaise,
+      subscriptionRevenuePaise,
       grossProfitPaise,
       netProfitPaise: grossProfitPaise,
       isLoss: grossProfitPaise < 0,
@@ -170,6 +180,10 @@ export function buildEscrowLedger(input: {
 
 let cache: { at: number; key: string; data: ReturnType<typeof buildEscrowLedger> } | null = null;
 
+export function invalidateAdminEscrowCache(): void {
+  cache = null;
+}
+
 export async function getEscrowLedger(days = 30) {
   const cfg = getEscrowConfig();
   const key = days + '|' + cfg.updatedAt + '|' + cfg.commissionPercent + '|' + cfg.gstOnCommissionPercent + '|' + cfg.tcsPercent + '|' + cfg.tdsPercent;
@@ -177,11 +191,13 @@ export async function getEscrowLedger(days = 30) {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, payouts] = await Promise.all([
+  const [orders, payouts, adjustments] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listSellerPayoutRequests(), [] as Array<PayoutRecord & { storeId: string }>),
+    safe(() => listMergedWalletAdjustmentsForAdmin(), [] as Array<WalletTransaction & { storeId: string }>),
   ]);
-  const data = buildEscrowLedger({ orders, payouts, config: cfg, days });
+  const subscriptions = adjustments.filter(isPlanSubscriptionWalletTxn);
+  const data = buildEscrowLedger({ orders, payouts, subscriptions, config: cfg, days });
   cache = { at: Date.now(), key, data };
   return data;
 }

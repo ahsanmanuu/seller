@@ -257,11 +257,12 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
         .select('*')
         .eq('email', normalizedEmail)
         .maybeSingle();
-      const data = await Promise.race([
+      const res = await Promise.race([
         queryPromise,
         new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
       ]);
-      if (data) {
+      const data = res && typeof res === 'object' && 'data' in res ? (res as any).data : null;
+      if (data && data.password_hash) {
         const decoded = decodePasswordRecord(data.password_hash);
         buyer = {
           id: data.id,

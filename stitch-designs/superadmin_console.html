@@ -1385,6 +1385,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div class="mt-2 space-y-1.5 text-[12px]">
 <div class="flex justify-between gap-2"><span class="text-outline">Net sales (gross − refunds)</span><strong id="esc-pl-netsales" class="text-on-surface font-mono">—</strong></div>
 <div class="flex justify-between gap-2"><span class="text-outline">Commission income</span><strong id="esc-pl-commission" class="text-emerald-400 font-mono">—</strong></div>
+<div class="flex justify-between gap-2"><span class="text-outline">Plan subscriptions (Pro / Enterprise)</span><strong id="esc-pl-subscriptions" class="text-indigo-400 font-mono">₹0</strong></div>
 <div class="flex justify-between gap-2"><span class="text-outline">Less: expenses (payout fees)</span><strong id="esc-pl-expenses" class="text-rose-400 font-mono">—</strong></div>
 <div class="flex justify-between gap-2 pt-1.5 border-t border-outline-variant/60"><span class="font-bold text-on-surface" id="esc-pl-profit-label">Gross profit</span><strong id="esc-pl-grossprofit" class="font-mono">—</strong></div>
 <div class="flex justify-between gap-2"><span class="text-outline">Refunds processed</span><strong id="esc-pl-refunds" class="text-fuchsia-300 font-mono">—</strong></div>
@@ -1568,7 +1569,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option>
         </select>
         <select id="tw-type" onchange="window.onTwType(this.value)" class="tw-select" aria-label="Transaction type">
-          <option value="ALL">All types</option><option value="CREDIT">Credits</option><option value="DEBIT">Debits</option><option value="REFUND">Refunds</option><option value="SETTLED">Settled</option><option value="CANCELLED">Cancelled</option>
+          <option value="ALL">All types</option><option value="CREDIT">Credits</option><option value="PLAN_SUBSCRIPTION">Plan Subscriptions</option><option value="DEBIT">Debits</option><option value="REFUND">Refunds</option><option value="SETTLED">Settled</option><option value="CANCELLED">Cancelled</option>
         </select>
         <select id="tw-sort" onchange="window.onTwSort(this.value)" class="tw-select" aria-label="Sort">
           <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount_desc">Amount: High → Low</option><option value="amount_asc">Amount: Low → High</option>
@@ -1679,6 +1680,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   function fmtDate(s) { if (!s) return '—'; try { return new Date(s).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); } catch (e) { return String(s); } }
 
   function twTypeOf(r) {
+    if (r.entryType === 'PLAN_SUBSCRIPTION' || String(r.orderId || '').indexOf('txn_plan_') === 0 || String(r.orderNumber || '').indexOf('PLAN-') === 0) return 'PLAN_SUBSCRIPTION';
     if (r.refund && r.refund.status !== 'none') return 'REFUND';
     var ps = String((r.payment && r.payment.status) || '').toLowerCase();
     if (ps === 'failed' || ps === 'cancelled') return 'CANCELLED';
@@ -1781,7 +1783,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var tb = $('tw-tbody'); if (!tb) return;
     var rows = twFiltered();
     $('tw-empty') && $('tw-empty').classList.toggle('hidden', rows.length > 0);
-    var chip = { CREDIT: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', DEBIT: 'bg-rose-500/15 text-rose-400 border-rose-500/30', REFUND: 'bg-amber-500/15 text-amber-400 border-amber-500/30', SETTLED: 'bg-teal-500/15 text-teal-400 border-teal-500/30', CANCELLED: 'bg-slate-500/15 text-slate-400 border-slate-500/30' };
+    var chip = { CREDIT: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', PLAN_SUBSCRIPTION: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30', DEBIT: 'bg-rose-500/15 text-rose-400 border-rose-500/30', REFUND: 'bg-amber-500/15 text-amber-400 border-amber-500/30', SETTLED: 'bg-teal-500/15 text-teal-400 border-teal-500/30', CANCELLED: 'bg-slate-500/15 text-slate-400 border-slate-500/30' };
     tb.innerHTML = rows.map(function (r, idx) {
       var m = r.membership || {}; var o = r.owner || {}; var p = r.payment || {};
       var type = twTypeOf(r);
@@ -1803,7 +1805,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'email\')" class="tw-act text-emerald-400" title="Remind by email"><span class="material-symbols-outlined text-base notranslate" translate="no">mail</span></button>' +
           '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'whatsapp\')" class="tw-act text-teal-400" title="Remind by WhatsApp"><span class="material-symbols-outlined text-base notranslate" translate="no">chat</span></button>' +
           '<button onclick="window.twRemind(\'' + esc(r.storeId) + '\',\'sms\')" class="tw-act text-sky-400" title="Remind by SMS"><span class="material-symbols-outlined text-base notranslate" translate="no">sms</span></button>' +
-          '<button onclick="window.twInvoicePreview(\'' + esc(r.orderId || r.orderNumber || '') + '\',\'' + esc(r.storeId) + '\')" class="tw-act text-indigo-400" title="Invoice preview & dispatch"><span class="material-symbols-outlined text-base notranslate" translate="no">request_quote</span></button>' +
+          '<button onclick="window.twInvoicePreview(\'' + esc(r.orderId || r.txnId || r.orderNumber || '') + '\',\'' + esc(r.storeId) + '\')" class="tw-act text-indigo-400" title="Invoice preview & dispatch"><span class="material-symbols-outlined text-base notranslate" translate="no">request_quote</span></button>' +
           '</div></td></tr>';
     }).join('');
     var chipEl = $('sidebar-wallet-chip'); if (chipEl) chipEl.textContent = rows.length + ' txns';
@@ -3213,33 +3215,40 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
     return localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
   }
 
-  function requestAdminToken() {
-    const entered = window.prompt('Enter the ADMIN_API_TOKEN configured on the server:');
-    if (!entered) return '';
-    sessionStorage.setItem(ADMIN_TOKEN_KEY, entered.trim());
-    return entered.trim();
+  function revealAdminSessionGate() {
+    try {
+      const gate = document.getElementById('admin-inline-auth-gate');
+      const form = document.getElementById('admin-inline-login-form');
+      const status = document.getElementById('admin-inline-auth-status');
+      if (gate) gate.classList.remove('hidden');
+      if (form) form.classList.remove('hidden');
+      if (status) status.textContent = 'SuperAdmin session expired — sign in to authorize this action.';
+    } catch {}
   }
 
   window.fetch = async function(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const isAdminApi = url.startsWith('/api/admin');
     const options = { ...(init || {}) };
-    let headers = new Headers(options.headers || {});
+    const headers = new Headers(options.headers || {});
 
     if (isAdminApi) {
+      if (!options.credentials) options.credentials = 'same-origin';
       const token = getAdminToken();
       if (token) headers.set('x-admin-token', token);
     }
     options.headers = headers;
 
-    let response = await adminNativeFetch(input, options);
-    if (isAdminApi && response.status === 401 && !sessionStorage.getItem('sellerhub_admin_prompted')) { sessionStorage.setItem('sellerhub_admin_prompted', '1');
-      const token = requestAdminToken();
-      if (token) {
-        headers = new Headers(options.headers);
-        headers.set('x-admin-token', token);
-        options.headers = headers;
-        response = await adminNativeFetch(input, options);
+    const response = await adminNativeFetch(input, options);
+    if (isAdminApi && response.status === 401 && url !== '/api/admin/auth') {
+      try {
+        const chk = await adminNativeFetch('/api/admin/auth', { cache: 'no-store', credentials: 'same-origin' });
+        const chkData = await chk.json().catch(() => ({}));
+        if (!chk.ok || !chkData?.authenticated) {
+          revealAdminSessionGate();
+        }
+      } catch {
+        revealAdminSessionGate();
       }
     }
     return response;
@@ -11355,7 +11364,7 @@ var pauseState = {};
       + '<td class="py-3 px-3">'+payPill(r.payment.status)+'</td>'
       + '<td class="py-3 px-3">'+(r.refund?'<div class="font-mono font-bold text-fuchsia-300 whitespace-nowrap">'+fmtINR(r.refund.amountPaise)+'</div><div class="text-outline text-[9px] whitespace-nowrap">'+esc(r.refund.txnId||r.refund.status)+'</div><div class="text-outline text-[9px] whitespace-nowrap">'+fmtDateTime(r.refund.date)+'</div>':'<span class="text-outline">—</span>')+'</td>'
       + '<td class="py-3 px-3"><div class="text-on-surface-variant truncate" title="'+esc(r.refund?r.refund.destination:'')+'">'+esc(r.refund?(r.refund.destination||'—'):'—')+'</div></td>'
-      + '<td class="py-3 px-3"><div class="whitespace-nowrap"><span class="text-outline">Order</span> <span class="font-mono font-bold text-on-surface">'+esc(r.orderNumber)+'</span></div><div class="text-outline text-[10px] whitespace-nowrap">'+esc(r.payment.buyerName||'Buyer')+' · '+esc(r.payment.method||'—')+'</div><div class="text-outline text-[10px] truncate" title="'+esc(r.payment.buyerEmail)+'">'+esc(r.payment.buyerEmail||'')+'</div></td>'
+      + '<td class="py-3 px-3"><div class="whitespace-nowrap"><span class="text-outline">'+(r.entryType==='PLAN_SUBSCRIPTION'?'Plan Sub':'Order')+'</span> <span class="font-mono font-bold text-on-surface">'+esc(r.orderNumber)+'</span></div><div class="text-outline text-[10px] whitespace-nowrap">'+esc(r.payment.buyerName||'Buyer')+' · '+esc(r.payment.method||'—')+'</div><div class="text-outline text-[10px] truncate" title="'+esc(r.payment.buyerEmail)+'">'+esc(r.payment.buyerEmail||'')+'</div></td>'
       + '<td class="py-3 px-3">'+(r.cancelStatus==='Cancelled'?pill('Cancelled','bg-rose-500/15 text-rose-400 border-rose-500/30'):pill(r.cancelStatus||'Active','bg-surface-container text-on-surface-variant border-outline-variant'))+'</td>'
       + '<td class="py-3 px-3">'+settlePill(r.bankSettle.status)+'<div class="text-outline text-[9px] whitespace-nowrap mt-1">'+(r.bankSettle.method?esc(r.bankSettle.method)+' · ':'')+(r.bankSettle.amountInr?('₹'+inr.format(r.bankSettle.amountInr)):'')+'</div><div class="text-outline text-[9px] font-mono truncate" title="'+esc(r.bankSettle.destination)+'">'+esc(r.bankSettle.destination||'')+(r.bankSettle.utr?' · UTR '+esc(r.bankSettle.utr):'')+'</div></td>'
       + '<td class="py-3 px-3"><div class="admin-act-grid" role="group" aria-label="Remind seller">'+notifyBtn('sms','SMS','ld-act-sms',!!r.owner.phone)+notifyBtn('whatsapp','Wtsp','ld-act-wa',!!r.owner.phone)+notifyBtn('email','Email','ld-act-mail',!!r.owner.email)+'</div><div>'+settleBtn+'</div></td>'
@@ -11685,6 +11694,7 @@ var pauseState = {};
     set('escrow-net',fmt(t.netPayoutPaise));
     set('esc-pl-netsales',fmt(t.netSalesPaise));
     set('esc-pl-commission',fmt(t.commissionPaise));
+    set('esc-pl-subscriptions',fmt(t.subscriptionRevenuePaise||0));
     set('esc-pl-expenses','−'+fmt(t.expensesPaise));
     set('esc-pl-grossprofit',(t.isLoss?'−':'')+fmt(Math.abs(t.grossProfitPaise)));
     var gp=$('esc-pl-grossprofit'); if(gp)gp.className='font-mono '+(t.isLoss?'text-rose-400':'text-emerald-400');

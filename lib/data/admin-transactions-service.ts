@@ -1,6 +1,14 @@
 import { listAllKycRecords, computeDaysRemaining, type StoreKycRecord } from './kyc-service';
 import { ordersService } from './orders';
-import { listSellerPayoutRequests, listAllWalletAdjustments, listDefaultPayoutAccounts, type PayoutRecord, type WalletTransaction, type PayoutAccount } from './wallet-service';
+import {
+  isPlanSubscriptionWalletTxn,
+  listMergedWalletAdjustmentsForAdmin,
+  listSellerPayoutRequests,
+  listDefaultPayoutAccounts,
+  type PayoutRecord,
+  type WalletTransaction,
+  type PayoutAccount,
+} from './wallet-service';
 import { getTenantStoreAliases } from '../security/tenant';
 
 // Additive read-only SuperAdmin transactions aggregation. Reuses the existing
@@ -9,6 +17,7 @@ import { getTenantStoreAliases } from '../security/tenant';
 
 export interface AdminTransactionRow {
   txnId: string;
+  entryType?: 'ORDER' | 'PLAN_SUBSCRIPTION';
   orderNumber: string;
   orderId: string;
   storeId: string;
@@ -127,6 +136,58 @@ export function buildAdminTransactions(input: {
       createdAt: String(o.createdAt || ''),
     });
   }
+
+  for (const t of input.adjustments) {
+    if (!isPlanSubscriptionWalletTxn(t)) continue;
+    const ts = new Date(t.createdAt || '').getTime();
+    if (Number.isFinite(ts) && ts < fromMs) continue;
+    const storeId = String(t.storeId || '');
+    const kyc = getTenantStoreAliases(storeId).map((a) => kycByAlias.get(a.toLowerCase())).find(Boolean) as StoreKycRecord | undefined;
+    const loc = (kyc?.locations || []).find((l) => l.city || l.state);
+    const acc = accountFor(storeId);
+    const amountPaise = Math.round(Number(t.grossInr || 0) * 100);
+    rows.push({
+      txnId: String(t.id || t.referenceId || ''),
+      entryType: 'PLAN_SUBSCRIPTION',
+      orderNumber: String(t.referenceId || t.id || ''),
+      orderId: String(t.id || ''),
+      storeId,
+      slug: kyc?.storeId || storeId,
+      storeName: kyc?.storeName || storeId || 'Unknown store',
+      location: loc ? [loc.city, loc.state].filter(Boolean).join(', ') : '',
+      owner: { name: kyc?.owner?.fullName || '', phone: kyc?.owner?.phone || '', email: kyc?.owner?.email || '' },
+      membership: {
+        type: String(kyc?.membership?.planType || ''),
+        label: String(kyc?.membership?.planLabel || t.title || ''),
+        start: kyc?.membership?.startedAt || t.createdAt || null,
+        expiry: kyc?.membership?.expiresAt || null,
+        remainingDays: kyc?.membership ? computeDaysRemaining(kyc.membership.expiresAt, now) : null,
+        status: String(kyc?.membership?.status || 'ACTIVE'),
+      },
+      payment: {
+        amountPaise,
+        status: 'paid',
+        method: String(t.paymentMethod || 'Plan Subscription'),
+        date: String(t.createdAt || ''),
+        buyerName: kyc?.owner?.fullName || kyc?.storeName || storeId,
+        buyerEmail: kyc?.owner?.email || '',
+        buyerPhone: kyc?.owner?.phone || '',
+      },
+      refund: null,
+      cancelStatus: 'Plan Active',
+      bankSettle: {
+        status: 'COMPLETED',
+        amountInr: Number(t.netInr || t.grossInr || 0),
+        method: String(t.paymentMethod || 'Plan Subscription'),
+        destination: 'SellerHub Platform Wallet',
+        utr: String(t.utr || t.referenceId || ''),
+        settledAt: String(t.createdAt || ''),
+        payoutId: '',
+        canSettle: false,
+      },
+      createdAt: String(t.createdAt || ''),
+    });
+  }
   rows.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const bucketCount = Math.min(31, days);
@@ -177,6 +238,10 @@ export function buildAdminTransactions(input: {
 
 let cache: { at: number; key: string; data: ReturnType<typeof buildAdminTransactions> } | null = null;
 
+export function invalidateAdminTransactionsCache(): void {
+  cache = null;
+}
+
 export async function getAdminTransactions(days = 30) {
   const key = String(days);
   if (cache && cache.key === key && Date.now() - cache.at < 35000) return cache.data;
@@ -187,7 +252,7 @@ export async function getAdminTransactions(days = 30) {
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
     safe(() => listSellerPayoutRequests(), [] as Array<PayoutRecord & { storeId: string }>),
-    safe(() => listAllWalletAdjustments(), [] as Array<WalletTransaction & { storeId: string }>),
+    safe(() => listMergedWalletAdjustmentsForAdmin(), [] as Array<WalletTransaction & { storeId: string }>),
     safe(() => listDefaultPayoutAccounts(), {} as Record<string, PayoutAccount>),
   ]);
   const data = buildAdminTransactions({ orders, kycs, payouts, adjustments, defaultAccounts, days });

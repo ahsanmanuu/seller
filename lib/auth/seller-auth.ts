@@ -13,6 +13,7 @@ import { sanitizeCollectionPropsForStore } from '../security/tenant-placeholders
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
+import { recordPlanSubscriptionTransaction } from '../data/wallet-service';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
@@ -728,6 +729,29 @@ export async function registerSellerAndStore(body: Record<string, any>) {
     await activateStarterPlanOnRegistration(storeId, userStoreName, userEmail, rawMobile);
   } catch (kycErr: any) {
     console.warn('[registerSellerAndStore] Starter plan activation warning:', kycErr?.message);
+  }
+
+  // 2a. Create wallet + plan subscription transaction for the new store (syncs to SuperAdmin & Supabase)
+  try {
+    const { recordPlanSubscriptionTransaction } = await import('../data/wallet-service');
+    const { invalidateAdminTransactionsCache } = await import('../data/admin-transactions-service');
+    const { invalidateAdminEscrowCache } = await import('../data/admin-escrow-service');
+    recordPlanSubscriptionTransaction(storeId, {
+      planType: defaultStarterMembership.planType,
+      planLabel: defaultStarterMembership.planLabel,
+      billingCycle: defaultStarterMembership.billingCycle,
+      durationMonths: defaultStarterMembership.durationMonths,
+      amountInr: 0,
+      actionLabel: 'Activated on Registration',
+      ownerEmail: userEmail,
+      storeName: userStoreName,
+      referenceId: `PLAN-${storeId}`,
+      paymentMethod: 'Platform Trial Credit',
+    });
+    invalidateAdminTransactionsCache();
+    invalidateAdminEscrowCache();
+  } catch (walletErr: any) {
+    console.warn('[registerSellerAndStore] Wallet creation warning:', walletErr?.message);
   }
 
   // 2. Prisma StoreSettings (with isolated _sellerAuth + _merchantProfile)
@@ -1556,6 +1580,28 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
     } catch (syncErr: any) {
       console.warn('[SellerAuth.onboarding] Supabase sync warning:', syncErr?.message || syncErr);
     }
+  }
+
+  // 3b. Record plan activation transaction if not yet recorded (syncs to SuperAdmin & Supabase)
+  try {
+    const { invalidateAdminTransactionsCache } = await import('../data/admin-transactions-service');
+    const { invalidateAdminEscrowCache } = await import('../data/admin-escrow-service');
+    recordPlanSubscriptionTransaction(targetStoreId, {
+      planType: 'starter',
+      planLabel: 'Starter Plan (120 Days Free)',
+      billingCycle: 'MONTHLY',
+      durationMonths: 4,
+      amountInr: 0,
+      actionLabel: `Activated via onboarding (${finalSlug})`,
+      ownerEmail: String(body.email || latestStore?.ownerEmail || '').toLowerCase(),
+      storeName: updatedStore?.name || finalSlug,
+      referenceId: `PLAN-${targetStoreId}`,
+      paymentMethod: 'Platform Trial Credit',
+    });
+    invalidateAdminTransactionsCache();
+    invalidateAdminEscrowCache();
+  } catch (walletErr: any) {
+    console.warn('[completeOrUpdateOnboarding] Wallet creation warning:', walletErr?.message);
   }
 
   const refreshedToken = signSellerToken({

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
+import { requireAdminApiGate } from '@/lib/auth/admin-api-guard';
 import {
   getSocialMediaHub,
   listAllSocialMediaOverviews,
@@ -9,31 +9,7 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-function adminGate(request: NextRequest): NextResponse | null {
-  const configured = String(process.env.ADMIN_API_TOKEN || '').trim();
-  if (!configured) {
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json(
-        { success: false, error: 'Admin API is disabled until ADMIN_API_TOKEN is configured', code: 'ADMIN_NOT_CONFIGURED' },
-        { status: 503 }
-      );
-    }
-    return null;
-  }
-  const headerToken = String(request.headers.get('x-admin-token') || '').trim();
-  const authHeader = String(request.headers.get('authorization') || '').trim();
-  const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-  const provided = headerToken || bearerToken;
-  const a = Buffer.from(configured);
-  const b = Buffer.from(provided);
-  if (!provided || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return NextResponse.json(
-      { success: false, error: 'Admin authentication required', code: 'ADMIN_UNAUTHORIZED' },
-      { status: 401 }
-    );
-  }
-  return null;
-}
+const adminGate = requireAdminApiGate;
 
 // GET /api/admin/social-media — all stores' social overviews; ?storeId= returns one full hub.
 // POST { action:'sync_published'|'process_scheduled', storeId }

@@ -3,7 +3,9 @@ import path from 'path';
 import AdmZip from 'adm-zip';
 import { prisma } from '../prisma';
 import { settingsService } from './settings';
-import { savePayoutAccount } from './wallet-service';
+import { savePayoutAccount, recordPlanSubscriptionTransaction } from './wallet-service';
+import { invalidateAdminTransactionsCache } from './admin-transactions-service';
+import { invalidateAdminEscrowCache } from './admin-escrow-service';
 import { pushStoreAlertNotification } from './notification-service';
 import { normalizeTenantStoreId } from '../security/tenant';
 import {
@@ -297,6 +299,20 @@ export async function renewDashboardMembership(rawStoreId: string, extendMonths 
     status: 'ACTIVE',
   };
   const persisted = persistRecord(record);
+  try {
+    recordPlanSubscriptionTransaction(record.storeId, {
+      planType: persisted.membership.planType,
+      planLabel: persisted.membership.planLabel,
+      billingCycle: persisted.membership.billingCycle,
+      durationMonths: monthsToAdd,
+      amountInr: rule.priceInr || 0,
+      actionLabel: 'Plan Renewed',
+      ownerEmail: persisted.owner?.email,
+      storeName: persisted.storeName,
+    });
+    invalidateAdminTransactionsCache();
+    invalidateAdminEscrowCache();
+  } catch {}
   try {
     pushStoreAlertNotification(record.storeId, {
       source: 'SYSTEM',
@@ -1005,6 +1021,20 @@ export async function updateStoreMembership(
   };
 
   const persisted = persistRecord(record);
+  try {
+    recordPlanSubscriptionTransaction(record.storeId, {
+      planType: persisted.membership.planType,
+      planLabel: persisted.membership.planLabel,
+      billingCycle: persisted.membership.billingCycle,
+      durationMonths: persisted.membership.durationMonths,
+      amountInr: planRule.priceInr || 0,
+      actionLabel: input.renewNow ? 'Plan Upgraded / Activated' : 'Plan Updated',
+      ownerEmail: persisted.owner?.email,
+      storeName: persisted.storeName,
+    });
+    invalidateAdminTransactionsCache();
+    invalidateAdminEscrowCache();
+  } catch {}
   try {
     pushStoreAlertNotification(record.storeId, {
       source: 'SYSTEM',

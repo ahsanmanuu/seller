@@ -116,3 +116,63 @@ export function storeNameFor(map: Map<string, string>, order: any): string {
     String(order?.storeId || 'SellerHub Store')
   );
 }
+
+/**
+ * Resolves an invoiceable target (an e-commerce order OR a seller plan subscription transaction)
+ * for SuperAdmin invoice preview and email dispatch.
+ */
+export async function resolveAdminInvoiceTarget(ref: string): Promise<any | null> {
+  const cleanRef = String(ref || '').trim();
+  if (!cleanRef) return null;
+
+  const { ordersService } = await import('./orders');
+  const orders = (await ordersService.list().catch(() => [] as any[])) as any[];
+  const orderMatch = orders.find((o) => o.id === cleanRef || o.orderNumber === cleanRef);
+  if (orderMatch) return orderMatch;
+
+  const { listMergedWalletAdjustmentsForAdmin, isPlanSubscriptionWalletTxn } = await import('./wallet-service');
+  const adjustments = await listMergedWalletAdjustmentsForAdmin().catch(() => []);
+  const sub = adjustments.find(
+    (t) =>
+      isPlanSubscriptionWalletTxn(t) &&
+      (t.id === cleanRef || t.referenceId === cleanRef || t.utr === cleanRef)
+  );
+  if (!sub) return null;
+
+  const { getStoreKyc } = await import('./kyc-service');
+  const kyc = await getStoreKyc(sub.storeId).catch(() => null);
+  const amountPaise = Math.round(Math.max(0, Number(sub.grossInr || 0)) * 100);
+
+  return {
+    id: sub.id,
+    orderNumber: sub.referenceId || sub.id,
+    storeId: sub.storeId,
+    customerName: kyc?.owner?.fullName || kyc?.storeName || sub.storeId,
+    email: kyc?.owner?.email || '',
+    phone: kyc?.owner?.phone || '',
+    status: 'confirmed',
+    paymentStatus: 'paid',
+    fulfillmentStatus: 'active',
+    total: amountPaise,
+    currency: 'INR',
+    shippingAddress: {
+      recipientName: kyc?.owner?.fullName || kyc?.storeName || sub.storeId,
+      phone: kyc?.owner?.phone || '',
+      addressLine1: sub.subtitle || 'SellerHub Subscription Plan',
+      city: kyc?.locations?.[0]?.city || '',
+      state: kyc?.locations?.[0]?.state || '',
+      postalCode: kyc?.locations?.[0]?.pincode || '',
+      country: kyc?.locations?.[0]?.country || 'India',
+    },
+    items: [
+      {
+        productId: sub.referenceId,
+        name: `${sub.title || 'Plan Subscription'} — ${sub.subtitle || ''}`.trim(),
+        quantity: 1,
+        price: amountPaise,
+      },
+    ],
+    createdAt: sub.createdAt,
+    updatedAt: sub.createdAt,
+  };
+}
