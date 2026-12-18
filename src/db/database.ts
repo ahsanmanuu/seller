@@ -461,123 +461,125 @@ export class Database {
         this.deploymentSnapshots = parsed.deploymentSnapshots || [];
         this.analyticsInsights = parsed.analyticsInsights || [];
 
-        if (!this.buyerAccounts || this.buyerAccounts.length === 0) {
+        const allowDemoSeed = process.env.ALLOW_DEMO_SEED === 'true';
+
+        if (allowDemoSeed && (!this.buyerAccounts || this.buyerAccounts.length === 0)) {
           console.log("[Database] Seeding sovereign buyer accounts...");
           this.seedBuyerAccounts();
         }
 
-        if (!this.customerAddresses || this.customerAddresses.length === 0) {
+        if (allowDemoSeed && (!this.customerAddresses || this.customerAddresses.length === 0)) {
           console.log("[Database] Seeding customer portal records (addresses, tickets, warranties, wallet, reviews)...");
           this.seedCustomerPortalData();
         }
 
-        if (!this.orders || this.orders.length < 18 || !this.orders.some(o => o.orderStatus === "CANCELLED")) {
+        if (allowDemoSeed && (!this.orders || this.orders.length < 18 || !this.orders.some(o => o.orderStatus === "CANCELLED"))) {
           console.log("[Database] Reseeding orders fleet to include complete telemetry and cancelled orders...");
           this.seedOrdersFleet();
         }
 
-        if (!this.customers || this.customers.length === 0) {
+        if (allowDemoSeed && (!this.customers || this.customers.length === 0)) {
           console.log("[Database] Seeding 24 high-velocity customer intelligence records...");
           this.customers = getInitialCustomers();
           this.save();
         }
 
-        // Ensure store_artisan_01 has full 18-product catalog fleet
-        const artisanCount = (this.products || []).filter(p => p.storeId === "store_artisan_01").length;
-        if (artisanCount < 15) {
-          console.log("[Database] Seeding 18 high-velocity catalog products for ArtisanCrafts...");
-          this.products = (this.products || []).filter(p => p.storeId !== "store_artisan_01").concat(artisanStoreProductsSeed);
-          this.save();
-        }
+        if (allowDemoSeed) {
+          // Ensure store_artisan_01 has full 18-product catalog fleet only in explicit demo mode
+          const artisanCount = (this.products || []).filter(p => p.storeId === "store_artisan_01").length;
+          if (artisanCount < 15) {
+            console.log("[Database] Seeding 18 high-velocity catalog products for ArtisanCrafts...");
+            this.products = (this.products || []).filter(p => p.storeId !== "store_artisan_01").concat(artisanStoreProductsSeed);
+            this.save();
+          }
 
-        // Ensure "khameera" product exists for Home page collection tests and showcase
-        if (!this.products.some(p => p.id === 'khameera' || p.handle === 'khameera')) {
-          this.products.unshift({
-            id: 'khameera',
-            storeId: 'store_artisan_01',
-            title: 'khameera',
-            handle: 'khameera',
-            slug: 'khameera',
-            subtitle: 'Authentic Traditional Herbal Ferment Craft Essence',
-            description: 'Generational Ayurvedic and artisanal botanical formulation, handcrafted in small batches using traditional brass distillers and terracotta fermentation vessels.',
-            category: 'Heritage & Wellness',
-            tags: ['frontpage', 'khameera', 'Ayurveda', 'Handcrafted', 'Heritage'],
-            hsnCode: '30049011',
-            gstRate: 12,
-            images: [
-              '/cdn/shop/files/khameera.jpg',
-              'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80',
-            ],
-            basePrice: 1850,
-            baseMrp: 2400,
-            costPrice: 920,
-            variants: [],
-            sku: 'ART-KHM-01',
-            stockQuantity: 45,
-            inventoryCount: 45,
-            status: 'ACTIVE',
-            isCodAvailable: true,
-            rating: 4.95,
-            reviewCount: 142,
-            orderCount: 410,
-            viewCount: 1820,
-            isHotSelling: true,
-            isPopular: true,
-            createdAt: new Date().toISOString(),
-          });
-          this.save();
-        }
-
-        // Ensure default Shopify collections exist (including 646427509108 Home page collection)
-        if (!this.collections || !this.collections.some(c => c.id === '646427509108' || c.handle === 'frontpage')) {
-          if (!this.collections) this.collections = [];
-          this.collections.unshift({
-            id: '646427509108',
-            storeId: 'store_artisan_01',
-            title: 'Home page',
-            handle: 'frontpage',
-            descriptionHtml: '<p>Curated generational artisanal treasures, handcrafted brassware, and signature GI-tagged masterworks featured on the store frontpage.</p>',
-            image: {
-              url: 'https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?auto=format&fit=crop&w=1200&q=80',
-              altText: 'Home page collection showcase banner',
-            },
-            sortOrder: 'BEST_SELLING',
-            templateSuffix: '',
-            seo: {
-              title: 'Home page · Artisan Crafts',
-              description: 'Explore our signature frontpage collection of authentic handcrafted Indian artifacts, brass diyas, and generational handloom heirlooms.',
-            },
-            ruleSet: {
-              appliedDisjunctively: false,
-              rules: [
-                { column: 'tag', relation: 'equals', condition: 'frontpage' },
+          if (!this.products.some(p => p.id === 'khameera' || p.handle === 'khameera')) {
+            this.products.unshift({
+              id: 'khameera',
+              storeId: 'store_artisan_01',
+              title: 'khameera',
+              handle: 'khameera',
+              slug: 'khameera',
+              subtitle: 'Authentic Traditional Herbal Ferment Craft Essence',
+              description: 'Generational Ayurvedic and artisanal botanical formulation, handcrafted in small batches using traditional brass distillers and terracotta fermentation vessels.',
+              category: 'Heritage & Wellness',
+              tags: ['frontpage', 'khameera', 'Ayurveda', 'Handcrafted', 'Heritage'],
+              hsnCode: '30049011',
+              gstRate: 12,
+              images: [
+                '/cdn/shop/files/khameera.jpg',
+                'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80',
               ],
-              excludeRules: [],
-            },
-            publicationsCount: 1,
-            productsCount: 4,
-            featured: true,
-            isPublished: true,
-            metafields: [
-              { key: 'theme.display_style', value: 'featured_editorial' },
-              { key: 'banner_overlay_opacity', value: '0.4' },
-            ],
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          });
-          this.save();
-        }
+              basePrice: 1850,
+              baseMrp: 2400,
+              costPrice: 920,
+              variants: [],
+              sku: 'ART-KHM-01',
+              stockQuantity: 45,
+              inventoryCount: 45,
+              status: 'ACTIVE',
+              isCodAvailable: true,
+              rating: 4.95,
+              reviewCount: 142,
+              orderCount: 410,
+              viewCount: 1820,
+              isHotSelling: true,
+              isPopular: true,
+              createdAt: new Date().toISOString(),
+            });
+            this.save();
+          }
 
-        // Ensure at least 12 registered stores and their products exist
-        const needsReseed = this.stores.length < 12 || !this.stores.some(s => s.categorySlug === 'footwear');
-        if (needsReseed) {
-          console.log("[Database] Upgrading stores and dynamic categories to complete 12-store registered fleet...");
-          this.seedDefaults();
-          this.seedOrdersFleet();
-          this.customers = getInitialCustomers();
-          this.syncCategoriesFromStores();
-          this.save();
-          return;
+          if (!this.collections || !this.collections.some(c => c.id === '646427509108' || c.handle === 'frontpage')) {
+            if (!this.collections) this.collections = [];
+            this.collections.unshift({
+              id: '646427509108',
+              storeId: 'store_artisan_01',
+              title: 'Home page',
+              handle: 'frontpage',
+              descriptionHtml: '<p>Curated generational artisanal treasures, handcrafted brassware, and signature GI-tagged masterworks featured on the store frontpage.</p>',
+              image: {
+                url: 'https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?auto=format&fit=crop&w=1200&q=80',
+                altText: 'Home page collection showcase banner',
+              },
+              sortOrder: 'BEST_SELLING',
+              templateSuffix: '',
+              seo: {
+                title: 'Home page · Artisan Crafts',
+                description: 'Explore our signature frontpage collection of authentic handcrafted Indian artifacts, brass diyas, and generational handloom heirlooms.',
+              },
+              ruleSet: {
+                appliedDisjunctively: false,
+                rules: [
+                  { column: 'tag', relation: 'equals', condition: 'frontpage' },
+                ],
+                excludeRules: [],
+              },
+              publicationsCount: 1,
+              productsCount: 4,
+              featured: true,
+              isPublished: true,
+              metafields: [
+                { key: 'theme.display_style', value: 'featured_editorial' },
+                { key: 'banner_overlay_opacity', value: '0.4' },
+              ],
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            });
+            this.save();
+          }
+
+          // Ensure at least 12 registered stores and their products exist only in explicit demo mode
+          const needsReseed = this.stores.length < 12 || !this.stores.some(s => s.categorySlug === 'footwear');
+          if (needsReseed) {
+            console.log("[Database] Upgrading stores and dynamic categories to complete 12-store registered fleet...");
+            this.seedDefaults();
+            this.seedOrdersFleet();
+            this.customers = getInitialCustomers();
+            this.syncCategoriesFromStores();
+            this.save();
+            return;
+          }
         }
 
         this.syncCategoriesFromStores();
@@ -615,13 +617,15 @@ export class Database {
         console.warn("[Database] Corrupt db.json found, reseeding defaults...");
       }
     }
-    this.seedDefaults();
-    this.stores.forEach(s => this.enrichStoreMetadata(s));
-    this.syncCategoriesFromStores();
-    // Hydrate from Supabase before saving defaults so Render cold starts never overwrite live data
+    if (process.env.ALLOW_DEMO_SEED === 'true') {
+      this.seedDefaults();
+      this.stores.forEach(s => this.enrichStoreMetadata(s));
+      this.syncCategoriesFromStores();
+    }
+    // Hydrate cleanly from Supabase when configured (no dummy demo fallback)
     if (isSupabaseConfigured() && !process.env.VITEST) {
       void this.hydrateFromSupabase().catch(() => undefined);
-    } else {
+    } else if (process.env.ALLOW_DEMO_SEED === 'true') {
       this.save();
     }
   }

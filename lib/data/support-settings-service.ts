@@ -728,10 +728,10 @@ export async function sendTestSupportDispatch(
   const tpl = state.templates.find((t) => t.eventId === (params.eventId || 'ticketCreated')) || state.templates[0];
 
   const sampleVars: Record<string, string> = {
-    customer_name: 'Rohan Mehta',
-    ticket_number: 'TKT-4092',
-    subject: 'Order Delivery ETA',
-    agent_name: 'Aria (AI Concierge)',
+    customer_name: 'Verified Customer (Preview)',
+    ticket_number: 'TKT-0001',
+    subject: 'Order Delivery Inquiry',
+    agent_name: 'Support Concierge',
     sla_hours: String(state.slaEscalationHours || 2),
     order_id: 'ORD-88412',
     courier_name: 'Delhivery Express',

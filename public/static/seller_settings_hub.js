@@ -8475,11 +8475,11 @@
           </div>
           <div class="flex justify-between text-[10px] text-slate-600">
             <div><strong>Bill From:</strong> ${regAddr}</div>
-            <div><strong>Bill To:</strong> Aarav Sharma, Mumbai</div>
+            <div><strong>Bill To:</strong> Customer Name (Preview)</div>
           </div>
           <table class="w-full text-left border-collapse text-[10px]">
             <thead><tr class="border-b border-slate-300"><th>Item</th>${showHsn ? `<th>HSN</th>` : ''}<th class="text-right">Taxable</th>${showTax ? `<th class="text-right">CGST+SGST</th>` : ''}<th class="text-right">Total</th></tr></thead>
-            <tbody><tr><td class="py-1.5">Handcrafted Brass Set</td>${showHsn ? `<td>${hsn}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
+            <tbody><tr><td class="py-1.5">Sample Store Item (Preview)</td>${showHsn ? `<td>${hsn}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
           </table>
           <div class="flex items-end justify-between pt-2 border-t border-slate-200">
             <div class="text-[10px] text-slate-500">${footerNotes}${showQr ? ' • [UPI QR Ready]' : ''}</div>
@@ -8496,7 +8496,7 @@
             <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${labelSize}</span>
           </div>
           <div class="flex justify-between gap-2">
-            <div><div class="text-[9px] uppercase text-slate-500">Ship To:</div><div class="font-bold">Aarav Sharma</div><div>Andheri West, Mumbai - 400053</div></div>
+            <div><div class="text-[9px] uppercase text-slate-500">Ship To:</div><div class="font-bold">Customer Name (Preview)</div><div>City, State - 000000</div></div>
             ${showCod ? `<div class="px-2 py-1 border border-slate-900 font-mono font-bold text-center">PREPAID<br/>₹1,180</div>` : ''}
           </div>
           ${showBarcode ? `<div class="p-1.5 bg-slate-100 border border-dashed border-slate-400 text-center font-mono font-bold tracking-widest">||||| AWB992841002 |||||</div>` : ''}

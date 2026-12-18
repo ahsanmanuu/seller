@@ -409,29 +409,29 @@
             <!-- Store Ranking & SLA Badge -->
             <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>🏆 #1 Ranked D2C Brand in India: ArtisanCrafts by Priya</span>
-              <span class="hidden sm:inline text-amber-400">• 99.4% On-Time SLA</span>
+              <span id="hero-top-store-badge">🏆 Live Ranked D2C Stores on SellerHub</span>
+              <span class="hidden sm:inline text-amber-400">• Direct UPI &amp; 0% Fee</span>
             </div>
 
             <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold theme-heading tracking-tight leading-[1.1]">
-              India's #1 Ranked Store &amp; <br class="hidden sm:inline">
-              <span class="theme-gradient-text">Its Best-Selling Heritage Craft.</span>
+              India's Sovereign D2C Stores &amp; <br class="hidden sm:inline">
+              <span class="theme-gradient-text">Live Merchant Catalogs.</span>
             </h1>
 
             <p class="text-sm sm:text-lg theme-body max-w-2xl leading-relaxed">
-              Direct from Jaipur's heritage guilds to your doorstep. Experience 100% sovereign commerce with zero platform commissions, direct UPI settlements, certified GI provenance, and automated GST tax invoices.
+              Launch and shop directly from verified merchants on SellerHub with zero platform commissions, direct UPI settlements, and automated GST tax invoices.
             </p>
 
             <!-- Store Actions & Lead Capture -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="px-6 py-3.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 shadow-xl shadow-amber-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+              <button id="hero-top-buy-btn" onclick="window.location.href='/stores'" class="px-6 py-3.5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 shadow-xl shadow-amber-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
                 <span class="material-symbols-outlined text-lg notranslate" translate="no">bolt</span>
-                <span>Buy Top Product • Instant Checkout ⚡</span>
+                <span>Explore Live Products ⚡</span>
               </button>
 
-              <a href="/published/artisancrafts/index.html" class="px-5 py-3.5 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
+              <a id="hero-top-store-link" href="/stores" class="px-5 py-3.5 rounded-2xl text-sm font-bold theme-card hover:bg-black/5 dark:hover:bg-white/5 theme-heading transition-all flex items-center justify-center gap-2 border border-black/10 dark:border-white/10">
                 <span class="material-symbols-outlined text-lg text-amber-500 notranslate" translate="no">storefront</span>
-                <span>Explore ArtisanCrafts (Rank #1)</span>
+                <span id="hero-top-store-link-text">Browse Registered Stores</span>
               </a>
             </div>
 
@@ -470,33 +470,33 @@
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0 flex-1">
-                    <h3 class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Royal Peacock Brass Diya</h3>
-                    <p class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 truncate">ArtisanCrafts by Priya • Jaipur</p>
+                    <h3 id="hero-top-prod-title" class="font-display font-bold theme-heading text-base sm:text-lg leading-snug flex-1 min-w-0">Loading Live Store Catalog...</h3>
+                    <p id="hero-top-prod-store" class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 truncate">Syncing real-time Supabase storefront</p>
                   </div>
                   <div class="flex items-baseline gap-1.5 shrink-0 whitespace-nowrap text-right">
-                    <span class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">₹2,499</span>
-                    <span class="text-xs theme-muted line-through font-mono">₹3,999</span>
+                    <span class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">—</span>
+                    <span class="text-xs theme-muted line-through font-mono" style="display:none"></span>
                   </div>
                 </div>
 
                 <p class="text-xs theme-muted leading-relaxed line-clamp-2">
-                  Intricately carved pure brass peacock diya handcrafted by master artisans of Moradabad with lifetime anti-tarnish lacquer.
+                  Live products and top-ranked merchant offers stream directly from your SellerHub Supabase catalog.
                 </p>
 
                 <!-- Auto Promocode Pill in Card -->
                 <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold truncate">
                     <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">local_offer</span>
-                    <span class="truncate">DIWALI30 • Flat 30% Off</span>
+                    <span class="truncate">Live Promos Active on Checkout</span>
                   </div>
                   <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold uppercase shrink-0">
-                    Auto-Applied
+                    Real-Time
                   </span>
                 </div>
 
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">0.38s Edge Checkout</span>
-                  <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-500/20">
+                  <button onclick="window.openInstantCheckout('', '')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-amber-500/20">
                     <span class="material-symbols-outlined text-sm notranslate" translate="no">bolt</span>
                     <span>Instant Checkout ⚡</span>
                   </button>
@@ -571,7 +571,7 @@
                 <p class="text-xs theme-muted leading-relaxed line-clamp-2">Titanium 40mm transducers with active spatial acoustics • 48-hr playback • Lossless studio certification.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">⚡ 1-Click Bharat Checkout</span>
-                  <button onclick="window.openInstantCheckout('prod_lumina_01', 'store_lumina_03')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
+                  <button onclick="window.openInstantCheckout('', '')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
                     <span class="material-symbols-outlined text-sm notranslate" translate="no" >bolt</span>
                     <span>Instant Checkout ⚡</span>
                   </button>
@@ -645,7 +645,7 @@
                 <p class="text-xs theme-muted leading-relaxed line-clamp-2">Farm-to-face pure Kashmiri Mongra saffron with 26 authentic Ayurvedic botanicals • Artisan cold-pressed.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">🌿 Handcrafted in Jaipur</span>
-                  <button onclick="window.openInstantCheckout('prod_botanica_01', 'store_botanica_04')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
+                  <button onclick="window.openInstantCheckout('', '')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
                     <span class="material-symbols-outlined text-sm notranslate" translate="no" >bolt</span>
                     <span>Instant Checkout ⚡</span>
                   </button>
@@ -719,7 +719,7 @@
                 <p class="text-xs theme-muted leading-relaxed line-clamp-2">12-Inch solid bell brass with traditional peacock finial and provenance certificate.</p>
                 <div class="flex flex-col gap-3 mt-4 pt-3 border-t border-black/10 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
                   <span class="text-xs theme-muted font-mono">T+1 Settlement: Active</span>
-                  <button onclick="window.openInstantCheckout('prod_diya_01', 'store_artisan_01')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
+                  <button onclick="window.openInstantCheckout('', '')" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 rounded-xl text-sm sm:text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-md">
                     <span class="material-symbols-outlined text-sm notranslate" translate="no" >bolt</span>
                     <span>Instant Checkout ⚡</span>
                   </button>
@@ -1369,7 +1369,7 @@
               </span>
               <span id="obs-store-pill" class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                 <span class="material-symbols-outlined text-xs text-indigo-500 notranslate" translate="no">storefront</span>
-                <span id="obs-store-name">ArtisanCrafts by Priya</span>
+                <span id="obs-store-name">Verified Store</span>
               </span>
             </div>
             <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white mt-0.5 tracking-tight">Order Booking Summary</h3>
@@ -1388,7 +1388,7 @@
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center gap-3.5">
           <img id="obs-product-img" src="https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=120&q=80" alt="Product" class="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-white/10 shrink-0">
           <div class="flex-1 min-w-0">
-            <h4 id="obs-product-title" class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">Royal Peacock Brass Diya</h4>
+            <h4 id="obs-product-title" class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">Confirmed Order Item</h4>
             <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               <span>Qty: <strong id="obs-quantity" class="text-slate-900 dark:text-white">1</strong></span>
               <span>•</span>
@@ -3464,23 +3464,40 @@
         } catch (e) {}
         return p.coverImageUrl || p.image || '';
       }
-      function applyHeroRankedProduct(slide, store, product) {
+      function applyHeroRankedProduct(slide, store, product, idx) {
+        if (idx === 0) {
+          const topBadge = document.getElementById('hero-top-store-badge');
+          if (topBadge && store?.name) topBadge.textContent = '🏆 #1 Ranked D2C Store: ' + store.name;
+          const topLink = document.getElementById('hero-top-store-link');
+          const topLinkText = document.getElementById('hero-top-store-link-text');
+          const storeHref = store?.storefrontUrl || ('/store/' + encodeURIComponent(store?.slug || store?.id || ''));
+          if (topLink && storeHref) topLink.setAttribute('href', storeHref);
+          if (topLinkText && store?.name) topLinkText.textContent = 'Explore ' + store.name + ' (Rank #1)';
+          const topStoreSub = document.getElementById('hero-top-prod-store');
+          if (topStoreSub && store?.name) topStoreSub.textContent = store.name + (store.category ? ' • ' + store.category : '');
+          const buyBtn = document.getElementById('hero-top-buy-btn');
+          if (buyBtn && product?.id) {
+            const safeId = String(product.id).replace(/'/g, '');
+            const safeStore = String(store.slug || store.id || '').replace(/'/g, '');
+            buyBtn.setAttribute('onclick', "window.openInstantCheckout('" + safeId + "','" + safeStore + "')");
+          }
+        }
         const card = [...slide.querySelectorAll('div')].find((d) => (d.className || '').includes('max-w-md'));
         if (!card) return;
         const titleEl = card.querySelector('h3');
-        if (titleEl && product.name) titleEl.textContent = product.name;
+        if (titleEl) titleEl.textContent = product ? (product.name || product.title || store.name || 'Live Store') : (store.name || 'Registered Store');
         const img = card.querySelector('img');
-        const src = heroFirstImage(product);
-        if (img && src) { img.src = src; img.alt = product.name || store.name || ''; }
-        const priceSpans = [...card.querySelectorAll('span')].filter((s) => s.children.length === 0 && s.textContent.includes('₹'));
-        if (priceSpans[0] && product.price) priceSpans[0].textContent = heroFmtInr(product.price);
+        const src = product ? heroFirstImage(product) : (store.logoUrl || '');
+        if (img && src) { img.src = src; img.alt = (product?.name || product?.title || store.name || ''); }
+        const priceSpans = [...card.querySelectorAll('span')].filter((s) => s.children.length === 0 && (s.textContent.includes('₹') || s.textContent.trim() === '—'));
+        if (priceSpans[0]) priceSpans[0].textContent = product?.price ? heroFmtInr(product.price) : 'Live Store';
         if (priceSpans[1]) {
-          const cmp = Number(product.comparePrice || product.mrp || 0);
-          if (cmp > Number(product.price || 0)) { priceSpans[1].textContent = heroFmtInr(cmp); priceSpans[1].style.display = ''; }
+          const cmp = Number(product?.comparePrice || product?.mrp || 0);
+          if (product?.price && cmp > Number(product.price || 0)) { priceSpans[1].textContent = heroFmtInr(cmp); priceSpans[1].style.display = ''; }
           else { priceSpans[1].style.display = 'none'; }
         }
-        const desc = card.querySelector('p');
-        if (desc && product.description) desc.textContent = String(product.description).slice(0, 160);
+        const desc = [...card.querySelectorAll('p')].find((p) => (p.className || '').includes('line-clamp'));
+        if (desc) desc.textContent = product?.description ? String(product.description).slice(0, 160) : (store.tagline || 'Direct merchant storefront powered by SellerHub.');
         const badge = [...card.querySelectorAll('span')].find((s) => (s.className || '').includes('uppercase'));
         if (badge) badge.textContent = '#' + store.rank + ' Ranked Store';
         const ratingWrap = [...card.querySelectorAll('span')].find((s) => s.querySelector('.material-symbols-outlined') && /\(\d+\)/.test(s.textContent));
@@ -3488,10 +3505,15 @@
           ratingWrap.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + store.rating + ' (' + store.reviewCount + ')'; });
         }
         const btn = card.querySelector('button[onclick*="openInstantCheckout"]');
-        if (btn && product.id) {
-          const safeId = String(product.id).replace(/'/g, '');
-          const safeStore = String(store.id || store.slug || '').replace(/'/g, '');
-          btn.setAttribute('onclick', "window.openInstantCheckout('" + safeId + "','" + safeStore + "')");
+        if (btn) {
+          if (product?.id) {
+            const safeId = String(product.id).replace(/'/g, '');
+            const safeStore = String(store.slug || store.id || '').replace(/'/g, '');
+            btn.setAttribute('onclick', "window.openInstantCheckout('" + safeId + "','" + safeStore + "')");
+          } else {
+            const safeStoreHref = (store.storefrontUrl || ('/store/' + encodeURIComponent(store.slug || store.id || ''))).replace(/'/g, '');
+            btn.setAttribute('onclick', "window.location.href='" + safeStoreHref + "'");
+          }
         }
       }
       window.loadTopRankedHero = async function () {
@@ -3502,6 +3524,12 @@
           if (!res.ok) return;
           const data = await res.json();
           const rankings = (data.rankings || []).slice(0, 4);
+          if (rankings.length === 0) {
+            const topTitle = document.getElementById('hero-top-prod-title');
+            const topSub = document.getElementById('hero-top-prod-store');
+            if (topTitle) topTitle.textContent = 'No Live Store Products Yet';
+            if (topSub) topSub.textContent = 'Create your SellerHub store & add your first product to appear here';
+          }
           for (let i = 0; i < rankings.length; i++) {
             const store = rankings[i];
             const slide = document.getElementById('banner-slide-' + i);
@@ -3515,29 +3543,8 @@
                 const pdata = await pres.json();
                 products = (pdata.data || []).filter((p) => p.active !== false);
               }
-              if (!products.length) {
-                try {
-                  const fres = await fetch('/published/' + encodeURIComponent(store.slug) + '/data/products.json', { cache: 'no-store' });
-                  if (fres.ok) {
-                    const fj = await fres.json();
-                    const list = Array.isArray(fj) ? fj : (fj.products || []);
-                    const fp = list.find((p) => p.featured) || list.find((p) => p.isHotSelling) || list[0];
-                    if (fp) {
-                      products = [{
-                        id: fp.id || '',
-                        name: fp.title || fp.name || '',
-                        description: fp.description || '',
-                        price: fp.basePrice || fp.priceRupees || fp.price || 0,
-                        comparePrice: fp.baseMrp || fp.comparePrice || 0,
-                        images: fp.images || (fp.coverImageUrl ? [fp.coverImageUrl] : []),
-                        coverImageUrl: fp.coverImageUrl || '',
-                      }];
-                    }
-                  }
-                } catch (e) {}
-              }
-              const product = products.find((p) => p.featured) || products[0];
-              if (product) applyHeroRankedProduct(slide, store, product);
+              const product = products.find((p) => p.featured) || products[0] || null;
+              applyHeroRankedProduct(slide, store, product, i);
             } catch (e) {}
           }
         } catch (e) {}
@@ -3547,15 +3554,8 @@
       setInterval(function () { window.loadTopRankedHero(); }, 60000);
 
 // 3. UNIFIED VENDORA CHECKOUT ROUTER
-      // Intelligently maps any bag, product, or cart action to the modern pro instant checkout engine
       window.openMiniCart = function (title, priceUsd, img) {
-        if (title && (title.includes("Spectra") || title.includes("Audio") || title.includes("Headphone") || title.includes("Spatial"))) {
-          return window.openInstantCheckout("prod_lumina_01", "store_lumina_03");
-        }
-        if (title && (title.includes("Botanica") || title.includes("Elixir") || title.includes("Serum") || title.includes("Kumkumadi"))) {
-          return window.openInstantCheckout("prod_botanica_01", "store_botanica_04");
-        }
-        return window.openInstantCheckout("prod_diya_01", "store_artisan_01");
+        return window.openInstantCheckout("", "");
       };
 
       window.closeMiniCart = function () {
@@ -5463,75 +5463,14 @@
       window.addEventListener("hashchange", checkResetPasswordHash);
 
       // =========================================================================
-      // 18. UNIFIED PRO VENDORA CHECKOUT ENGINE (MULTI-PRODUCT & MULTI-STORE)
+      // 18. UNIFIED PRO VENDORA CHECKOUT ENGINE (LIVE SUPABASE CATALOG BACKED)
       // =========================================================================
-      const CATALOG_SHOWCASE = {
-        prod_diya_01: {
-          id: "prod_diya_01",
-          storeId: "store_artisan_01",
-          storeName: "ArtisanCrafts by Priya",
-          rankBadge: "🏆 #1 Ranked Store",
-          gstin: "08AABCU9603R1ZM",
-          sla: "99.4% On-Time SLA",
-          badge: "🔥 #1 Best Seller • Moradabad GI Tag",
-          title: "Royal Peacock Brass Diya - 12 Inch Handcrafted Aarti Vilakku",
-          price: 2499,
-          mrp: 3999,
-          image: "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80",
-          defaultPromo: "DIWALI30",
-          promoDiscountType: "PERCENT",
-          promoDiscountValue: 30,
-          promoMaxDiscount: 1500,
-          promoDesc: "Festive artisan promotion automatically applied! Flat 30% discount applied up to ₹1,500 on all handcrafted brassware.",
-          upiId: "artisancrafts@upi",
-          category: "Heritage Brassware & Decor"
-        },
-        prod_lumina_01: {
-          id: "prod_lumina_01",
-          storeId: "store_lumina_03",
-          storeName: "Lumina Spatial Acoustics",
-          rankBadge: "🎧 #2 Spatial Tech Store",
-          gstin: "29AACCB1234E1Z3",
-          sla: "99.8% On-Time SLA",
-          badge: "⚡ 192kHz Spatial Lossless • Studio Hi-Fi",
-          title: "Lumina S-1 Titanium Spatial Headphones (Lossless 192kHz)",
-          price: 22999,
-          mrp: 29999,
-          image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-          defaultPromo: "TECH20",
-          promoDiscountType: "PERCENT",
-          promoDiscountValue: 20,
-          promoMaxDiscount: 4000,
-          promoDesc: "Audiophile launch offer automatically applied! Flat 20% discount up to ₹4,000 on studio acoustic systems.",
-          upiId: "luminaspatial@upi",
-          category: "Spatial Tech & Studio Hi-Fi"
-        },
-        prod_botanica_01: {
-          id: "prod_botanica_01",
-          storeId: "store_botanica_04",
-          storeName: "Botanica Organics Skincare",
-          rankBadge: "🌿 #3 Organics & Wellness",
-          gstin: "07AAACB9876H1Z2",
-          sla: "99.1% On-Time SLA",
-          badge: "🌿 100% Certified Organic • Kashmiri Saffron",
-          title: "24k Gold Saffron Kumkumadi Miraculous Elixir (30ml)",
-          price: 1899,
-          mrp: 2499,
-          image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80",
-          defaultPromo: "GLOW25",
-          promoDiscountType: "PERCENT",
-          promoDiscountValue: 25,
-          promoMaxDiscount: 500,
-          promoDesc: "Pure botanical wellness discount auto-applied! Flat 25% off up to ₹500 on cold-pressed serums.",
-          upiId: "botanica@upi",
-          category: "Ayurveda Wellness & Organics"
-        }
-      };
+      const CATALOG_SHOWCASE = {};
 
-      let activeCheckoutProduct = CATALOG_SHOWCASE.prod_diya_01;
+      let activeCheckoutProduct = null;
       let checkoutQty = 1;
-      let appliedPromoCode = "DIWALI30";
-      let appliedDiscountAmount = 750;
+      let appliedPromoCode = "";
+      let appliedDiscountAmount = 0;
       let activePaymentMethod = "UPI";
       let activeCheckoutTab = "GUEST";
 
@@ -5539,49 +5478,83 @@
       let activeAuthenticatedBuyer = null;
       let activeSavedAddress = null;
 
-      // Open Instant Checkout Modal with dynamic product & store parameters
+      // Open Instant Checkout Modal with live product & store parameters
       window.openInstantCheckout = async function (productId, storeId) {
         const modal = document.getElementById("instant-checkout-modal");
         if (!modal) return;
 
         checkoutQty = 1;
         activePaymentMethod = "UPI";
+        activeCheckoutProduct = null;
 
-        // 1. Resolve product metadata
-        const targetId = productId || "prod_diya_01";
-        if (CATALOG_SHOWCASE[targetId]) {
-          activeCheckoutProduct = { ...CATALOG_SHOWCASE[targetId] };
-        } else {
-          try {
-            const res = await fetch("/api/stores/featured-top");
-            if (res.ok) {
-              const data = await res.json();
-              if (data.product) {
-                activeCheckoutProduct = {
-                  id: data.product.id || targetId,
-                  storeId: data.store?.id || storeId || "store_artisan_01",
-                  storeName: data.store?.name || "ArtisanCrafts by Priya",
-                  rankBadge: "🏆 #1 Ranked Store",
-                  gstin: data.store?.gstin || "08AABCU9603R1ZM",
-                  sla: "99.4% On-Time SLA",
-                  badge: "🔥 Best Seller Guaranteed",
-                  title: data.product.title || "Handcrafted Artisan Product",
-                  price: data.product.price || 2499,
-                  mrp: data.product.mrp || 3999,
-                  image: data.product.image || "https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80",
-                  defaultPromo: data.defaultAutoPromo?.code || "DIWALI30",
-                  promoDesc: "Store promotion automatically applied at checkout.",
-                  upiId: "merchant@upi"
-                };
+        try {
+          let matchedStore = null;
+          let matchedProduct = null;
+          if (storeId) {
+            const pres = await fetch("/api/data/products?storeId=" + encodeURIComponent(storeId) + "&limit=20", { cache: "no-store" });
+            if (pres.ok) {
+              const pdata = await pres.json();
+              const list = Array.isArray(pdata.data) ? pdata.data : [];
+              matchedProduct = (productId ? list.find((p) => p.id === productId) : null) || list[0] || null;
+            }
+          }
+          if (!matchedProduct) {
+            const rres = await fetch("/api/stores/rankings?sort=rank", { cache: "no-store" });
+            if (rres.ok) {
+              const rdata = await rres.json();
+              const ranks = Array.isArray(rdata.rankings) ? rdata.rankings : [];
+              for (const s of ranks) {
+                if (storeId && s.slug !== storeId && s.id !== storeId) continue;
+                const pres = await fetch("/api/data/products?storeId=" + encodeURIComponent(s.slug || s.id) + "&limit=8", { cache: "no-store" });
+                if (pres.ok) {
+                  const pdata = await pres.json();
+                  const list = Array.isArray(pdata.data) ? pdata.data : [];
+                  if (list.length) {
+                    matchedStore = s;
+                    matchedProduct = (productId ? list.find((p) => p.id === productId) : null) || list[0];
+                    break;
+                  }
+                }
               }
             }
-          } catch (e) {
-            console.warn("[CheckoutModal] Fallback to default showcase:", e);
-            activeCheckoutProduct = { ...CATALOG_SHOWCASE.prod_diya_01 };
           }
+          if (matchedProduct) {
+            let firstImg = matchedProduct.coverImageUrl || matchedProduct.image || "";
+            try {
+              const imgs = typeof matchedProduct.images === "string" ? JSON.parse(matchedProduct.images) : matchedProduct.images;
+              if (!firstImg && Array.isArray(imgs) && imgs.length) firstImg = imgs[0];
+            } catch {}
+            activeCheckoutProduct = {
+              id: matchedProduct.id,
+              storeId: storeId || matchedStore?.slug || matchedStore?.id || matchedProduct.storeId || "",
+              storeName: matchedStore?.name || matchedProduct.storeName || storeId || "SellerHub Store",
+              rankBadge: matchedStore?.rank ? ("🏆 #" + matchedStore.rank + " Ranked Store") : "🏆 Verified Store",
+              gstin: matchedStore?.gstin || "",
+              sla: matchedStore?.metrics?.onTimeRate ? (matchedStore.metrics.onTimeRate + "% On-Time SLA") : "Direct Merchant Dispatch",
+              badge: matchedProduct.category || "Live Catalog Item",
+              title: matchedProduct.title || matchedProduct.name || "Store Product",
+              price: Number(matchedProduct.price || 0),
+              mrp: Number(matchedProduct.comparePrice || matchedProduct.price || 0),
+              image: firstImg || "/static/fallback-product.svg",
+              defaultPromo: "",
+              promoDesc: "Apply a promo code from SuperAdmin Promos & Plans at checkout.",
+              upiId: "merchant@upi",
+              category: matchedProduct.category || "General"
+            };
+          }
+        } catch (e) {
+          console.warn("[CheckoutModal] Live product lookup error:", e);
         }
 
-        appliedPromoCode = activeCheckoutProduct.defaultPromo || "DIWALI30";
+        if (!activeCheckoutProduct) {
+          if (typeof window.sellerShowToast === "function") {
+            window.sellerShowToast("No live product selected — browse registered stores first.", "info");
+          }
+          window.location.href = "/stores";
+          return;
+        }
+
+        appliedPromoCode = activeCheckoutProduct.defaultPromo || "";
 
         // 2. Populate modal Header & Store identity
         const storeNameEl = document.getElementById("chk-store-name");

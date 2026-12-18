@@ -96,6 +96,27 @@ const TEST_ARTIFACT_PREFIXES = [
   'int_test_',
   'store_test_',
   'test_security_audit',
+  'brand-alpha-',
+  'brand-beta-',
+  'launch-verify-',
+  'starter-test-',
+  'pw-repro-',
+  'verify_e2e_',
+  'test-attr-',
+  'vitest-',
+  'wallet_iso_',
+  'wallet_pay_',
+  'kyc_bank_',
+  'final-dash-check',
+  'polstore',
+  'polver-',
+  'unpublished-brand-',
+  'ord_test_',
+  'crm_test_',
+  'theme-verify-',
+  'test-branding-',
+  'test-brand-',
+  'test-tenant-',
 ];
 
 function isTestArtifactStore(slug: string): boolean {
@@ -432,11 +453,6 @@ export async function getStoreRankings(options?: {
   for (const st of allSettings) if (st.storeId) registerSlug(st.storeId, { settings: st });
   for (const o of allOrders) if (o.storeId) registerSlug(o.storeId);
   for (const p of catalogProducts) if (p.storeId) registerSlug(p.storeId);
-
-  // Ensure primary default store exists if registry is empty
-  if (storeRegistry.size === 0) {
-    registerSlug('artisancrafts');
-  }
 
   // Group orders and products by normalized store slug
   const ordersByStore = new Map<string, OrderData[]>();

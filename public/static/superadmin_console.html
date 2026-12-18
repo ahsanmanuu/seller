@@ -1967,7 +1967,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         '</div></div>';
     }).join('');
   }
-  function twGwStoreId(g) { return g.storeId || 'artisancrafts'; }
+  function twGwStoreId(g) { return g.storeId || (Array.isArray(window.ADMIN_STORES) && window.ADMIN_STORES[0] && (window.ADMIN_STORES[0].slug || window.ADMIN_STORES[0].id)) || ''; }
   window.twToggleGateway = async function (i) { var g = (st.gateways || [])[i]; if (!g) return; try { var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'configure', gatewayId: g.id || g.gatewayId, enabled: g.enabled === false }) }); var d = await res.json(); if (d && d.success) { toast('Gateway updated', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Update failed', (d && d.error) || '', 'error'); } catch (e) { toast('Update failed', e.message, 'error'); } };
   window.twTestGateway = async function (i) { var g = (st.gateways || [])[i]; if (!g) return; toast('Testing…', g.name, 'info'); try { var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId }) }); var d = await res.json(); toast(d && d.success ? 'Test done' : 'Test failed', (d && d.error) || (g.name || ''), d && d.success ? 'success' : 'warning'); window.loadAdminWalletGateways(); } catch (e) { toast('Test failed', e.message, 'error'); } };
   window.twConfigureGateway = function (i) {
@@ -2004,8 +2004,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var vpa = prompt('UPI VPA (optional):', ''); if (vpa === null) return;
     (async function () {
       try {
+        var firstStore = (Array.isArray(window.ADMIN_STORES) && window.ADMIN_STORES[0] && (window.ADMIN_STORES[0].slug || window.ADMIN_STORES[0].id)) || '';
         var payload = {
-          storeId: 'artisancrafts',
+          storeId: firstStore,
           action: 'add_gateway',
           gatewayId: gid.trim(),
           name: name.trim(),
@@ -2045,7 +2046,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </div>
       <div class="flex items-center gap-2">
         <label class="text-[10px] font-bold theme-muted uppercase" for="tw-tpl-store">Store</label>
-        <input id="tw-tpl-store" value="artisancrafts" class="px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono w-40 focus:outline-none focus:border-primary"/>
+        <input id="tw-tpl-store" value="" placeholder="store-slug (or blank for all)" class="px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono w-44 focus:outline-none focus:border-primary"/>
         <button type="button" onclick="window.closeAdminInvoiceTemplates()" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer" aria-label="Close"><span class="material-symbols-outlined text-xl notranslate" translate="no">close</span></button>
       </div>
     </div>
@@ -2062,12 +2063,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
    POST /api/admin/invoice-settings which auto-syncs to published stores. */
 (function () {
   var SAMPLE = {
-    invoiceNumber: 'INV-2026-24815', invoiceGeneratedAt: new Date().toISOString(),
-    orderNumber: 'ORD-9821', storeName: 'ArtisanCrafts', storeId: 'artisancrafts',
-    buyer: { name: 'Verified Vendora Customer', email: 'customer@example.com', phone: '+91 98220 11223' },
-    address: { recipientName: 'Verified Vendora Customer', lines: ['42, Johari Bazaar'], city: 'Jaipur', state: 'Rajasthan', postalCode: '302003' },
-    items: [{ title: 'Blue Pottery Vase (Handcrafted)', quantity: 2, price: 2100, amount: 4200 }, { title: 'Brass Diya (Set of 4)', quantity: 1, price: 1299, amount: 1299 }],
-    subtotal: 5499, discount: 0, paymentMethod: 'UPI (GPay)', paymentStatus: 'paid', total: 5499, gstin: '08AABCU9603R1ZM'
+    invoiceNumber: 'INV-PREVIEW-001', invoiceGeneratedAt: new Date().toISOString(),
+    orderNumber: 'ORD-PREVIEW', storeName: 'Storefront Preview', storeId: 'preview',
+    buyer: { name: 'Verified Customer', email: 'buyer@store.example', phone: '+91 ••••••••••' },
+    address: { recipientName: 'Verified Customer', lines: ['Customer Street Address'], city: 'City', state: 'State', postalCode: '000000' },
+    items: [{ title: 'Sample Catalog Item', quantity: 1, price: 1000, amount: 1000 }],
+    subtotal: 1000, discount: 0, paymentMethod: 'UPI', paymentStatus: 'paid', total: 1000, gstin: '—'
   };
   var THEMES = [
     { id: 'CLASSIC_GST', cls: 'twt-classic', name: 'Classic GST Tax', desc: 'Formal tax invoice, bordered ledger tables, GST breakdown.' },
@@ -2104,7 +2105,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   window.closeAdminInvoiceTemplates = function () { var m = document.getElementById('admin-invoice-templates-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow = ''; } };
   window.twTplApply = async function (themeId, themeName) {
     var el = document.getElementById('tw-tpl-store');
-    var storeId = (el && el.value.trim()) || 'artisancrafts';
+    var firstStore = (Array.isArray(window.ADMIN_STORES) && window.ADMIN_STORES[0] && (window.ADMIN_STORES[0].slug || window.ADMIN_STORES[0].id)) || '';
+    var storeId = (el && el.value.trim()) || firstStore;
+    if (!storeId) {
+      if (window.showSovereignToast) window.showSovereignToast('Select a store', 'Enter a live store slug or open from a store row.', 'warning');
+      return;
+    }
     if (window.showSovereignToast) window.showSovereignToast('Applying…', themeName + ' → ' + storeId, 'info');
     try {
       var res = await fetch('/api/admin/invoice-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: storeId, invoiceTheme: themeId }) });
@@ -2901,24 +2907,24 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           <div>
             <div class="flex items-center gap-2 flex-wrap mb-1">
               <span id="admin-modal-id-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/20">
-                STORE-IN-001
+                STORE
               </span>
               <span id="admin-modal-cat-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-surface-container text-on-surface-variant border border-outline-variant">
-                Heritage Crafts
+                Category
               </span>
               <span id="admin-modal-since-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-surface-container text-on-surface-variant">
-                Since Oct 2021
+                —
               </span>
               <span id="admin-modal-kyc-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                ✓ KYC Verified
+                Checking KYC...
               </span>
             </div>
             
             <h3 id="admin-modal-title" class="text-2xl sm:text-3xl font-black font-display text-on-surface tracking-tight flex items-center gap-2">
-              Store: ArtisanCrafts by Priya
+              Store Details
             </h3>
             <p id="admin-modal-slug-line" class="text-xs sm:text-sm text-on-surface-variant mt-0.5">
-              Slug: /store/artisancrafts • Domain: direct.artisancrafts.in • Theme: Royal Jaipur Luxe
+              Loading live store metadata...
             </p>
           </div>
         </div>

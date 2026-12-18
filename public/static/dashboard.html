@@ -70,7 +70,7 @@
           <span class="font-display font-black text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-emerald-400 bg-clip-text text-transparent">SellerHub</span>
         </a>
         <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-white/10">
-          <span id="headerStoreName" class="text-xs font-bold text-white">ArtisanCrafts by Priya</span>
+          <span id="headerStoreName" class="text-xs font-bold text-white">Seller Store</span>
           <span id="headerPublishBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">DRAFT</span>
         </div>
       </div>
@@ -90,7 +90,7 @@
         </a>
 
         <!-- See Published Storefront -->
-        <a id="headerStorefrontLink" href="/store/artisancrafts" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs transition-all flex items-center gap-1.5" title="Open Storefront in new tab">
+        <a id="headerStorefrontLink" href="/stores" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-bold text-xs transition-all flex items-center gap-1.5" title="Open Storefront in new tab">
           <span class="material-symbols-outlined text-sm">open_in_new</span>
           <span class="hidden md:inline">See Store</span>
         </a>
@@ -256,7 +256,7 @@
             <a href="/builder" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all">
               Open AI Store Builder
             </a>
-            <a id="emptyStateStorefrontBtn" href="/store/artisancrafts" target="_blank" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-all">
+            <a id="emptyStateStorefrontBtn" href="/stores" target="_blank" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-all">
               Preview Store
             </a>
           </div>
@@ -368,8 +368,8 @@
         const { stats, checklist, isEmpty, store } = data;
 
         // Synchronize store titles
-        const activeName = (cachedStore.name) || (store && store.name) || 'Vendora Store';
-        const activeSlug = (cachedStore.slug) || (store && store.slug) || 'artisancrafts';
+        const activeName = (cachedStore.name) || (store && store.name) || 'My Store';
+        const activeSlug = (cachedStore.slug) || (store && store.slug) || '';
         const isPub = (store && store.isPublished);
 
         document.getElementById('headerStoreName').textContent = activeName;
@@ -379,7 +379,7 @@
           ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold'
           : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
 
-        const storeUrl = `/store/${activeSlug}`;
+        const storeUrl = activeSlug ? `/store/${activeSlug}` : '/stores';
         document.getElementById('headerStorefrontLink').setAttribute('href', storeUrl);
         const emptyStoreBtn = document.getElementById('emptyStateStorefrontBtn');
         if (emptyStoreBtn) emptyStoreBtn.setAttribute('href', storeUrl);
