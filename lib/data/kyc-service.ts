@@ -148,6 +148,7 @@ export interface MembershipPlanRule {
   allowedDurations: number[];
   maxDurationMonths: number;
   priceInr: number;
+  annualDiscountPercent?: number;
   platformFeePercent: number;
   aiAgentsCount: number;
   skuLimit: string;
@@ -262,6 +263,7 @@ export function getEffectiveMembershipPlanRules(): Record<string, MembershipPlan
         allowedDurations: p.allowedDurations?.length ? p.allowedDurations : [1, 3, 6, 12],
         maxDurationMonths: p.maxDurationMonths || 24,
         priceInr: Number(p.priceInr || 0),
+        annualDiscountPercent: Number(p.annualDiscountPercent ?? 20),
         platformFeePercent: Number(p.platformFeePercent || 0),
         aiAgentsCount: Number(p.aiAgentsCount || 2),
         skuLimit: p.skuLimit || 'Unlimited SKUs',
@@ -270,6 +272,98 @@ export function getEffectiveMembershipPlanRules(): Record<string, MembershipPlan
     }
   } catch {}
   return merged;
+}
+
+export interface ComputedPlanBillingPricing {
+  planType: CanonicalPlanType;
+  rule: MembershipPlanRule;
+  billingCycle: MembershipInfo['billingCycle'];
+  durationMonths: number;
+  monthlyPriceInr: number;
+  annualGrossInr: number;
+  annualDiscountPercent: number;
+  annualPayableInr: number;
+  effectiveMonthlyOnAnnualInr: number;
+  amountInr: number;
+  amountPaise: number;
+  isFree: boolean;
+}
+
+/**
+ * Single source of truth for Monthly vs Annual vs Lifetime subscription pricing.
+ * Ensures both MONTHLY (1 mo) and ANNUAL (12 mo) work uniformly on every paid plan.
+ */
+export function computePlanBillingPricing(
+  planId: string,
+  requestedCycle?: string | null,
+  requestedMonths?: number
+): ComputedPlanBillingPricing {
+  const rules = getEffectiveMembershipPlanRules();
+  const targetPlan = (rules[planId] ? planId : 'sovereign_enterprise') as CanonicalPlanType;
+  const rule = rules[targetPlan] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
+
+  const upperCycle = String(requestedCycle || '').trim().toUpperCase();
+  const allowedCycles = new Set<MembershipInfo['billingCycle']>([
+    ...(rule.allowedCycles || []),
+    'MONTHLY',
+    'ANNUAL',
+  ]);
+  const billingCycle: MembershipInfo['billingCycle'] =
+    upperCycle === 'MONTHLY' || upperCycle === 'ANNUAL' || upperCycle === 'LIFETIME'
+      ? allowedCycles.has(upperCycle as MembershipInfo['billingCycle'])
+        ? (upperCycle as MembershipInfo['billingCycle'])
+        : 'MONTHLY'
+      : rule.allowedCycles?.[0] || 'MONTHLY';
+
+  const monthlyPriceInr = Math.max(0, Math.round(Number(rule.priceInr || 0)));
+  const annualDiscountPercent = Math.max(
+    0,
+    Math.min(90, Number(rule.annualDiscountPercent ?? 20))
+  );
+  const annualGrossInr = monthlyPriceInr * 12;
+  const annualPayableInr =
+    monthlyPriceInr <= 0
+      ? 0
+      : annualDiscountPercent > 0
+        ? Math.round((annualGrossInr * (100 - annualDiscountPercent)) / 100)
+        : annualGrossInr;
+  const effectiveMonthlyOnAnnualInr = Math.round(annualPayableInr / 12);
+
+  let durationMonths = 1;
+  let amountInr = monthlyPriceInr;
+  if (billingCycle === 'LIFETIME') {
+    durationMonths = Math.max(12, rule.maxDurationMonths || 120);
+    amountInr = monthlyPriceInr <= 0 ? 0 : Math.round(annualPayableInr * 2);
+  } else if (billingCycle === 'ANNUAL') {
+    const reqM =
+      typeof requestedMonths === 'number' && requestedMonths >= 12
+        ? Math.round(requestedMonths)
+        : 12;
+    durationMonths = Math.max(12, Math.min(rule.maxDurationMonths || 24, reqM));
+    amountInr = Math.round(annualPayableInr * (durationMonths / 12));
+  } else {
+    const reqM =
+      typeof requestedMonths === 'number' && requestedMonths > 0
+        ? Math.round(requestedMonths)
+        : 1;
+    durationMonths = Math.max(1, Math.min(rule.maxDurationMonths || 24, reqM));
+    amountInr = monthlyPriceInr * durationMonths;
+  }
+
+  return {
+    planType: targetPlan,
+    rule,
+    billingCycle,
+    durationMonths,
+    monthlyPriceInr,
+    annualGrossInr,
+    annualDiscountPercent,
+    annualPayableInr,
+    effectiveMonthlyOnAnnualInr,
+    amountInr,
+    amountPaise: Math.round(amountInr * 100),
+    isFree: amountInr <= 0,
+  };
 }
 
 export async function getDashboardMembershipSummary(rawStoreId: string) {
@@ -334,6 +428,12 @@ export async function renewDashboardMembership(
     } catch {}
   }
 
+  const pricing = computePlanBillingPricing(
+    record.membership.planType,
+    monthsToAdd >= 12 ? 'ANNUAL' : 'MONTHLY',
+    monthsToAdd
+  );
+
   record.membership = {
     ...record.membership,
     durationMonths: Math.min(rule.maxDurationMonths, (record.membership.durationMonths || 0) + monthsToAdd),
@@ -348,7 +448,7 @@ export async function renewDashboardMembership(
       planLabel: persisted.membership.planLabel,
       billingCycle: persisted.membership.billingCycle,
       durationMonths: monthsToAdd,
-      amountInr: rule.priceInr || 0,
+      amountInr: pricing.amountInr,
       actionLabel: 'Plan Renewed',
       ownerEmail: persisted.owner?.email,
       storeName: persisted.storeName,
@@ -375,11 +475,10 @@ export async function upgradeDashboardMembership(
   billingCycle?: MembershipInfo['billingCycle'],
   paymentGatewayId?: string
 ) {
-  const rules = getEffectiveMembershipPlanRules();
-  const targetPlan = (rules[planId] ? planId : 'sovereign_enterprise') as CanonicalPlanType;
-  const rule = rules[targetPlan] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
-  const cycle = billingCycle && rule.allowedCycles.includes(billingCycle) ? billingCycle : rule.allowedCycles[0];
-  const dur = cycle === 'LIFETIME' ? rule.maxDurationMonths : cycle === 'ANNUAL' ? Math.min(12, rule.maxDurationMonths) : 1;
+  const pricing = computePlanBillingPricing(planId, billingCycle);
+  const targetPlan = pricing.planType;
+  const cycle = pricing.billingCycle;
+  const dur = pricing.durationMonths;
 
   let platformGatewayLabel: string | undefined;
   if (paymentGatewayId) {
@@ -399,6 +498,7 @@ export async function upgradeDashboardMembership(
     durationMonths: dur,
     renewNow: true,
     paymentMethod: platformGatewayLabel,
+    paidAmountInr: pricing.amountInr,
   } as any);
   return getDashboardMembershipSummary(rawStoreId);
 }
@@ -1046,15 +1146,13 @@ export async function updateStoreMembership(
     billingCycle = planRule.allowedCycles[0];
   }
 
-  const rawDuration =
-    typeof input.durationMonths === 'number' && input.durationMonths > 0
-      ? Math.round(input.durationMonths)
-      : billingCycle === 'LIFETIME'
-        ? planRule.maxDurationMonths
-        : billingCycle === 'ANNUAL'
-          ? Math.min(12, planRule.maxDurationMonths)
-          : 1;
-  const durationMonths = Math.max(1, Math.min(planRule.maxDurationMonths, rawDuration));
+  const pricing = computePlanBillingPricing(
+    planType,
+    billingCycle,
+    input.durationMonths
+  );
+  const effectiveDurationMonths = Math.max(1, Math.min(planRule.maxDurationMonths, pricing.durationMonths));
+  const resolvedCycle = pricing.billingCycle;
 
   let startedAt = record.membership.startedAt;
   let expiresAt = record.membership.expiresAt;
@@ -1063,15 +1161,15 @@ export async function updateStoreMembership(
     const base = new Date();
     startedAt = base.toISOString();
     const expDate = new Date(base);
-    expDate.setMonth(expDate.getMonth() + durationMonths);
+    expDate.setMonth(expDate.getMonth() + effectiveDurationMonths);
     expiresAt = expDate.toISOString();
   }
 
   record.membership = {
     planType,
     planLabel: planRule.label || PLAN_LABELS[planType] || planType,
-    billingCycle,
-    durationMonths,
+    billingCycle: resolvedCycle,
+    durationMonths: effectiveDurationMonths,
     startedAt,
     expiresAt,
     daysRemaining: computeDaysRemaining(expiresAt),
@@ -1083,12 +1181,16 @@ export async function updateStoreMembership(
 
   const persisted = persistRecord(record);
   try {
+    const recordedAmount =
+      typeof (input as any).paidAmountInr === 'number'
+        ? Number((input as any).paidAmountInr)
+        : pricing.amountInr;
     recordPlanSubscriptionTransaction(record.storeId, {
       planType: persisted.membership.planType,
       planLabel: persisted.membership.planLabel,
       billingCycle: persisted.membership.billingCycle,
       durationMonths: persisted.membership.durationMonths,
-      amountInr: planRule.priceInr || 0,
+      amountInr: recordedAmount,
       actionLabel: input.renewNow ? 'Plan Upgraded / Activated' : 'Plan Updated',
       ownerEmail: persisted.owner?.email,
       storeName: persisted.storeName,
@@ -1102,7 +1204,7 @@ export async function updateStoreMembership(
       source: 'SYSTEM',
       severity: 'SUCCESS',
       title: 'Membership Plan Updated',
-      message: `${persisted.membership.planLabel} (${billingCycle}, ${durationMonths} mo) synced across Dashboard, Builder & Admin.`,
+      message: `${persisted.membership.planLabel} (${persisted.membership.billingCycle}, ${persisted.membership.durationMonths} mo) synced across Dashboard, Builder & Admin.`,
       actionUrl: '/seller/kyc',
     });
   } catch {}

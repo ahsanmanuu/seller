@@ -2405,6 +2405,75 @@
             </div>
           </div>
         </div>
+
+        <!-- Live Billing Summary & SuperAdmin Gateway Checkout Panel -->
+        <div id="upgrade-modal-checkout-panel" class="mt-4 space-y-3">
+          <div id="upgrade-modal-pay-summary" class="p-3.5 rounded-2xl border border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-base text-indigo-600 dark:text-indigo-400 notranslate" translate="no">receipt_long</span>
+              <span id="upgrade-modal-summary-text" class="font-bold text-slate-800 dark:text-slate-100">Select a plan &amp; billing cycle below to calculate payable amount.</span>
+            </div>
+            <span id="upgrade-modal-summary-amount" class="font-mono font-black text-sm text-indigo-700 dark:text-indigo-300">₹0</span>
+          </div>
+
+          <div id="upgrade-modal-error" class="hidden p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-start gap-2">
+            <span class="material-symbols-outlined text-base shrink-0 notranslate" translate="no">error</span>
+            <span id="upgrade-modal-error-text"></span>
+          </div>
+
+          <!-- Gateway Pending / Cashfree / Razorpay Return Verification Box -->
+          <div id="upgrade-modal-gateway-status" class="hidden p-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
+                <span id="upgrade-modal-gw-status-title">Awaiting Gateway Payment Confirmation</span>
+              </div>
+              <span id="upgrade-modal-gw-order-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/10 dark:bg-white/10 text-slate-700 dark:text-slate-200"></span>
+            </div>
+            <p id="upgrade-modal-gw-status-desc" class="text-[11px] text-slate-700 dark:text-slate-300"></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="upgrade-modal-recheck-btn" type="button" onclick="window.verifyUpgradeOrderPayment()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">fact_check</span>
+                <span>Verify Payment Status</span>
+              </button>
+              <button id="upgrade-modal-reopen-cf-btn" type="button" onclick="window.reopenCashfreeCheckout()" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
+                <span>Reopen Cashfree Checkout</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Bharat UPI QR & UTR Verification Panel -->
+          <div id="upgrade-modal-upi-panel" class="hidden p-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/5 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base text-emerald-600 dark:text-emerald-400 notranslate" translate="no">qr_code_2</span>
+                  <span>Direct Bharat UPI Payment (SuperAdmin Platform VPA)</span>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Scan or pay via any UPI app (GPay / PhonePe / Paytm), then submit the 12-digit UTR reference number to verify &amp; activate.</p>
+              </div>
+              <a id="upgrade-modal-upi-link" href="#" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs notranslate" translate="no">smartphone</span>
+                <span>Open UPI App</span>
+              </a>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <img id="upgrade-modal-upi-qr" src="" alt="Platform UPI QR" class="w-28 h-28 rounded-xl border border-slate-300 dark:border-slate-700 bg-white p-1 shrink-0" />
+              <div class="flex-1 min-w-[200px] space-y-2">
+                <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300">
+                  <div>Payable: <strong id="upgrade-modal-upi-amount" class="text-emerald-600 dark:text-emerald-400"></strong></div>
+                  <div>VPA ID: <strong id="upgrade-modal-upi-vpa"></strong></div>
+                  <div>Order ID: <strong id="upgrade-modal-upi-orderid"></strong></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="upgrade-modal-utr-input" type="text" placeholder="Enter 12-digit UTR / Ref ID (e.g. 429812345678)" class="flex-1 min-w-[210px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs" />
+                  <button id="upgrade-modal-utr-verify-btn" type="button" onclick="window.verifyUpgradeOrderPayment()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">Verify UTR &amp; Activate</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Modal Footer -->
@@ -2412,14 +2481,14 @@
         <div class="flex flex-wrap items-center gap-3 text-xs">
           <div class="flex items-center gap-2">
             <label for="upgrade-modal-cycle-select" class="text-slate-600 dark:text-slate-300 font-bold">Billing:</label>
-            <select id="upgrade-modal-cycle-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
-              <option value="MONTHLY">Monthly</option>
-              <option value="ANNUAL" selected>Annual</option>
+            <select id="upgrade-modal-cycle-select" onchange="window.onUpgradeCycleOrGatewayChange()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+              <option value="MONTHLY">Monthly (1 mo)</option>
+              <option value="ANNUAL" selected>Annual (12 mo · Save 20%)</option>
             </select>
           </div>
           <div class="flex items-center gap-2">
             <label for="upgrade-modal-gateway-select" class="text-slate-600 dark:text-slate-300 font-bold">Gateway:</label>
-            <select id="upgrade-modal-gateway-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+            <select id="upgrade-modal-gateway-select" onchange="window.onUpgradeCycleOrGatewayChange()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
               <option value="direct_upi">Direct Bharat UPI / QR</option>
             </select>
           </div>
@@ -5525,12 +5594,18 @@
     const btn = document.getElementById('renew-modal-confirm-btn');
     if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Extending...';
     try {
-      const res = await fetch('/api/seller/' + currentStoreId + '/membership/renew', { method: 'POST' });
-      const data = await res.json();
+      const res = await fetch('/api/seller/' + currentStoreId + '/membership/renew', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ months: 12 }) });
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         await window.fetchMembershipSilently();
         window.closeRenewModal();
         if (window.sellerShowToast) window.sellerShowToast(data.message || 'Membership plan extended by 1 Year ✓', 'verified');
+      } else if (res.status === 402 || data.code === 'PAYMENT_REQUIRED') {
+        window.closeRenewModal();
+        if (window.openUpgradeModal) window.openUpgradeModal();
+        if (window.sellerShowToast) window.sellerShowToast('Complete SuperAdmin gateway checkout to renew this paid tier.', 'payments');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Renewal failed.', 'error');
       }
     } catch(e) {}
     finally {
@@ -5538,48 +5613,142 @@
     }
   };
 
-  // MEMBERSHIP UPGRADE MODAL (Synced via live /api/public/promos-plans + broadcast)
+  // MEMBERSHIP UPGRADE MODAL (Synced via live /api/public/promos-plans + Verified Gateway Checkout)
   let selectedUpgradePlanId = 'sovereign_enterprise';
+  let activePendingSubscriptionOrder = null;
+  let activePendingCashfreeMode = 'sandbox';
+  window.__SELLER_DYNAMIC_PLANS__ = [];
   window.__SELLER_DYNAMIC_PLAN_IDS__ = ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise'];
+  window.__SELLER_DYNAMIC_GATEWAYS__ = [];
+
+  window.getUpgradePlanPricing = function(p, cycle) {
+    const monthly = Math.max(0, Math.round(Number(p && p.priceInr || 0)));
+    const isStarter = monthly === 0 || Boolean(p && p.isDefaultStarter);
+    if (isStarter) {
+      return { isStarter: true, monthly: 0, annual: 0, annualGross: 0, discountPct: 0, payable: 0, months: 4, label: '₹0 / ' + ((p && p.durationDays) || 120) + 'd Free' };
+    }
+    const discountPct = Math.max(0, Math.min(90, Number(p && p.annualDiscountPercent != null ? p.annualDiscountPercent : 20)));
+    const annualGross = monthly * 12;
+    const annual = discountPct > 0 ? Math.round(annualGross * (100 - discountPct) / 100) : annualGross;
+    const upperCycle = String(cycle || 'ANNUAL').toUpperCase();
+    if (upperCycle === 'MONTHLY') {
+      return { isStarter: false, monthly, annual, annualGross, discountPct, payable: monthly, months: 1, label: '₹' + monthly.toLocaleString('en-IN') + ' / mo' };
+    }
+    return { isStarter: false, monthly, annual, annualGross, discountPct, payable: annual, months: 12, label: '₹' + annual.toLocaleString('en-IN') + ' / yr' };
+  };
+
+  window.showUpgradeModalError = function(msg) {
+    const box = document.getElementById('upgrade-modal-error');
+    const txt = document.getElementById('upgrade-modal-error-text');
+    if (!box || !txt) return;
+    if (!msg) {
+      box.classList.add('hidden');
+      txt.textContent = '';
+      return;
+    }
+    txt.textContent = String(msg);
+    box.classList.remove('hidden');
+  };
+
+  window.hideUpgradeCheckoutSubpanels = function() {
+    const upiPanel = document.getElementById('upgrade-modal-upi-panel');
+    const gwPanel = document.getElementById('upgrade-modal-gateway-status');
+    if (upiPanel) upiPanel.classList.add('hidden');
+    if (gwPanel) gwPanel.classList.add('hidden');
+  };
+
+  window.updateUpgradeSummaryBar = function() {
+    const cycleEl = document.getElementById('upgrade-modal-cycle-select');
+    const cycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
+    const plans = Array.isArray(window.__SELLER_DYNAMIC_PLANS__) ? window.__SELLER_DYNAMIC_PLANS__ : [];
+    const plan = plans.find(p => p.planType === selectedUpgradePlanId);
+    const sumText = document.getElementById('upgrade-modal-summary-text');
+    const sumAmt = document.getElementById('upgrade-modal-summary-amount');
+    const btn = document.getElementById('upgrade-modal-apply-btn');
+    if (!plan) return;
+    const calc = window.getUpgradePlanPricing(plan, cycle);
+    if (calc.isStarter) {
+      if (sumText) sumText.textContent = `${plan.name} · Auto Starter (${plan.durationDays || 120} days free · ₹0 payable)`;
+      if (sumAmt) sumAmt.textContent = 'FREE';
+      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span> <span>Activate Free Tier</span>';
+    } else if (cycle === 'MONTHLY') {
+      if (sumText) sumText.textContent = `${plan.name} · Monthly Plan (1 Month validity)`;
+      if (sumAmt) sumAmt.textContent = '₹' + calc.payable.toLocaleString('en-IN');
+      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span> <span>Pay ₹' + calc.payable.toLocaleString('en-IN') + ' &amp; Upgrade</span>';
+    } else {
+      const saveInr = Math.max(0, calc.annualGross - calc.annual);
+      if (sumText) sumText.textContent = `${plan.name} · Annual Plan (12 Months · Save ₹${saveInr.toLocaleString('en-IN')} / ${calc.discountPct}% off)`;
+      if (sumAmt) sumAmt.textContent = '₹' + calc.payable.toLocaleString('en-IN');
+      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span> <span>Pay ₹' + calc.payable.toLocaleString('en-IN') + ' &amp; Upgrade</span>';
+    }
+  };
+
+  window.renderUpgradePlansGrid = function() {
+    const grid = document.getElementById('upgrade-modal-plans-grid');
+    const plans = Array.isArray(window.__SELLER_DYNAMIC_PLANS__) ? window.__SELLER_DYNAMIC_PLANS__ : [];
+    const cycleEl = document.getElementById('upgrade-modal-cycle-select');
+    const cycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
+    if (!grid || plans.length === 0) return;
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    window.__SELLER_DYNAMIC_PLAN_IDS__ = plans.map(p => p.planType);
+    grid.innerHTML = plans.map(p => {
+      const calc = window.getUpgradePlanPricing(p, cycle);
+      const feats = (p.features || []).slice(0, 4).map(f => `<div class="flex items-start gap-1.5"><span class="text-emerald-500 font-bold">✓</span><span>${esc(f)}</span></div>`).join('');
+      const annualSub = !calc.isStarter && cycle === 'ANNUAL' && calc.discountPct > 0
+        ? `<div class="text-[9px] font-mono text-emerald-600 dark:text-emerald-400 text-right"><span class="line-through text-slate-400 mr-1">₹${calc.annualGross.toLocaleString('en-IN')}</span>Save ${calc.discountPct}%</div>`
+        : '';
+      return `<div id="upgrade-card-${esc(p.planType)}" onclick="window.selectUpgradePlan('${esc(p.planType)}')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5">`
+        + `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(p.name)}</strong>${p.highlighted ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] font-bold uppercase">Popular</span>' : ''}${calc.isStarter ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">Auto Starter</span>' : ''}</div><span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold block mt-0.5">${esc(p.badge || p.skuLimit || '')}</span></div><div class="shrink-0 text-right"><span class="text-xs font-mono font-black text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg whitespace-nowrap inline-block">${esc(calc.label)}</span>${annualSub}</div></div>`
+        + `<div class="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Number(p.platformFeePercent || 0)}% Fee</span><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">${Number(p.aiAgentsCount || 0)} AI Agents</span>${p.skuLimit ? `<span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${esc(p.skuLimit)}</span>` : ''}</div>`
+        + `<div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1.5 border-t border-slate-200 dark:border-white/10">${feats}</div></div>`;
+    }).join('');
+    if (!window.__SELLER_DYNAMIC_PLAN_IDS__.includes(selectedUpgradePlanId)) {
+      selectedUpgradePlanId = window.__SELLER_DYNAMIC_PLAN_IDS__[0];
+    }
+    window.selectUpgradePlan(selectedUpgradePlanId);
+  };
+
+  window.onUpgradeCycleOrGatewayChange = function() {
+    window.showUpgradeModalError('');
+    window.hideUpgradeCheckoutSubpanels();
+    activePendingSubscriptionOrder = null;
+    window.renderUpgradePlansGrid();
+  };
+
   window.syncSellerMembershipPlans = async function() {
     try {
       const res = await fetch('/api/public/promos-plans?forSeller=1&storeId=' + encodeURIComponent(currentStoreId || 'artisancrafts'), { cache: 'no-store' });
       if (!res.ok) return;
       const d = await res.json();
       if (!d || !d.success || !Array.isArray(d.plans)) return;
-      const grid = document.getElementById('upgrade-modal-plans-grid');
       if (Array.isArray(d.paymentGateways) && d.paymentGateways.length > 0) {
+        window.__SELLER_DYNAMIC_GATEWAYS__ = d.paymentGateways;
         const gwSel = document.getElementById('upgrade-modal-gateway-select');
         if (gwSel) {
           const escGw = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
           const prevVal = gwSel.value;
-          gwSel.innerHTML = d.paymentGateways.map(g => `<option value="${escGw(g.id)}">${escGw(g.name)} (${escGw(g.mode || 'LIVE')})</option>`).join('');
+          gwSel.innerHTML = d.paymentGateways.map(g => {
+            const credNote = g.hasServerCredentials === false ? ' [No API Key]' : '';
+            return `<option value="${escGw(g.id)}">${escGw(g.name)} (${escGw(g.mode || 'LIVE')})${escGw(credNote)}</option>`;
+          }).join('');
           if (d.paymentGateways.some(g => g.id === prevVal)) gwSel.value = prevVal;
+          else {
+            const configured = d.paymentGateways.find(g => g.hasServerCredentials !== false);
+            if (configured) gwSel.value = configured.id;
+          }
         }
       }
-      if (grid && d.plans.length > 0) {
-        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        window.__SELLER_DYNAMIC_PLAN_IDS__ = d.plans.map(p => p.planType);
-        grid.innerHTML = d.plans.map(p => {
-          const priceNum = Math.round(Number(p.priceInr || 0));
-          const isStarter = priceNum === 0 || Boolean(p.isDefaultStarter);
-          const feats = (p.features || []).slice(0, 4).map(f => `<div class="flex items-start gap-1.5"><span class="text-emerald-500 font-bold">✓</span><span>${esc(f)}</span></div>`).join('');
-          const priceStr = isStarter ? `₹0 / ${p.durationDays || 120}d Free` : `₹${priceNum.toLocaleString('en-IN')} / mo`;
-          return `<div id="upgrade-card-${esc(p.planType)}" onclick="window.selectUpgradePlan('${esc(p.planType)}')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5">`
-            + `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(p.name)}</strong>${p.highlighted ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] font-bold uppercase">Popular</span>' : ''}${isStarter ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">Auto Starter</span>' : ''}</div><span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold block mt-0.5">${esc(p.badge || p.skuLimit || '')}</span></div><span class="text-xs font-mono font-black text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">${esc(priceStr)}</span></div>`
-            + `<div class="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Number(p.platformFeePercent || 0)}% Fee</span><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">${Number(p.aiAgentsCount || 0)} AI Agents</span>${p.skuLimit ? `<span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${esc(p.skuLimit)}</span>` : ''}</div>`
-            + `<div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1.5 border-t border-slate-200 dark:border-white/10">${feats}</div></div>`;
-        }).join('');
-        if (!window.__SELLER_DYNAMIC_PLAN_IDS__.includes(selectedUpgradePlanId)) {
-          selectedUpgradePlanId = window.__SELLER_DYNAMIC_PLAN_IDS__[0];
-        }
-        window.selectUpgradePlan(selectedUpgradePlanId);
+      if (d.plans.length > 0) {
+        window.__SELLER_DYNAMIC_PLANS__ = d.plans;
+        window.renderUpgradePlansGrid();
       }
     } catch(_) {}
   };
   window.openUpgradeModal = function() {
     const m = document.getElementById('membership-upgrade-modal');
     if (!m) return;
+    window.showUpgradeModalError('');
+    window.hideUpgradeCheckoutSubpanels();
     m.style.display = 'flex';
     m.classList.remove('hidden');
     m.classList.add('flex');
@@ -5597,6 +5766,9 @@
 
   window.selectUpgradePlan = function(planId) {
     selectedUpgradePlanId = planId;
+    window.showUpgradeModalError('');
+    window.hideUpgradeCheckoutSubpanels();
+    activePendingSubscriptionOrder = null;
     (window.__SELLER_DYNAMIC_PLAN_IDS__ || ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise']).forEach(p => {
       const card = document.getElementById('upgrade-card-' + p);
       if (card) {
@@ -5607,6 +5779,80 @@
         }
       }
     });
+    window.updateUpgradeSummaryBar();
+  };
+
+  window.loadCashfreeSdkV3 = function() {
+    if (typeof window.Cashfree === 'function') return Promise.resolve(window.Cashfree);
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById('cashfree-sdk-v3-script');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Cashfree));
+        existing.addEventListener('error', () => reject(new Error('Failed to load Cashfree SDK')));
+        return;
+      }
+      const s = document.createElement('script');
+      s.id = 'cashfree-sdk-v3-script';
+      s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      s.async = true;
+      s.onload = () => typeof window.Cashfree === 'function' ? resolve(window.Cashfree) : reject(new Error('Cashfree SDK global missing'));
+      s.onerror = () => reject(new Error('Unable to load Cashfree Checkout SDK from sdk.cashfree.com'));
+      document.head.appendChild(s);
+    });
+  };
+
+  window.reopenCashfreeCheckout = async function() {
+    if (!activePendingSubscriptionOrder || !activePendingSubscriptionOrder.paymentSessionId) return;
+    try {
+      const CashfreeCtor = await window.loadCashfreeSdkV3();
+      const cf = CashfreeCtor({ mode: activePendingCashfreeMode || 'sandbox' });
+      const res = await cf.checkout({
+        paymentSessionId: activePendingSubscriptionOrder.paymentSessionId,
+        redirectTarget: '_modal',
+      });
+      if (res && res.error) {
+        window.showUpgradeModalError(res.error.message || 'Cashfree checkout was cancelled or failed.');
+      }
+      await window.verifyUpgradeOrderPayment(activePendingSubscriptionOrder.orderId);
+    } catch (err) {
+      window.showUpgradeModalError((err && err.message) || 'Failed to launch Cashfree modal.');
+    }
+  };
+
+  window.verifyUpgradeOrderPayment = async function(explicitOrderId, explicitUtr) {
+    const orderId = explicitOrderId || (activePendingSubscriptionOrder && activePendingSubscriptionOrder.orderId);
+    if (!orderId) return false;
+    const utrEl = document.getElementById('upgrade-modal-utr-input');
+    const utrReference = explicitUtr || (utrEl && utrEl.value ? utrEl.value.trim() : '');
+    const recheckBtn = document.getElementById('upgrade-modal-recheck-btn');
+    const utrBtn = document.getElementById('upgrade-modal-utr-verify-btn');
+    if (recheckBtn) recheckBtn.disabled = true;
+    if (utrBtn) { utrBtn.disabled = true; utrBtn.textContent = 'Verifying...'; }
+    window.showUpgradeModalError('');
+    try {
+      const res = await fetch('/api/seller/membership/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify', orderId, utrReference }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.verified) {
+        activePendingSubscriptionOrder = null;
+        window.hideUpgradeCheckoutSubpanels();
+        await window.fetchMembershipSilently();
+        window.closeUpgradeModal();
+        if (window.sellerShowToast) window.sellerShowToast(data.message || 'Payment verified & membership upgraded!', 'stars');
+        return true;
+      }
+      window.showUpgradeModalError(data.message || data.error || 'Payment has not been verified yet.');
+      return false;
+    } catch (e) {
+      window.showUpgradeModalError('Verification network error. Please try again.');
+      return false;
+    } finally {
+      if (recheckBtn) recheckBtn.disabled = false;
+      if (utrBtn) { utrBtn.disabled = false; utrBtn.textContent = 'Verify UTR & Activate'; }
+    }
   };
 
   window.handleMembershipUpgrade = async function() {
@@ -5615,25 +5861,105 @@
     const gwEl = document.getElementById('upgrade-modal-gateway-select');
     const billingCycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
     const paymentGatewayId = (gwEl && gwEl.value) ? gwEl.value : 'direct_upi';
-    if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Applying...';
+    window.showUpgradeModalError('');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Initiating Checkout...';
+    }
     try {
-      const res = await fetch('/api/seller/' + currentStoreId + '/membership/upgrade', {
+      const res = await fetch('/api/seller/membership/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: selectedUpgradePlanId, billingCycle, paymentGatewayId })
+        body: JSON.stringify({
+          action: 'create_order',
+          storeId: currentStoreId || 'artisancrafts',
+          planId: selectedUpgradePlanId,
+          billingCycle,
+          paymentGatewayId,
+          returnUrl: window.location.origin + window.location.pathname,
+        }),
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        window.showUpgradeModalError(data.error || 'Failed to initiate subscription checkout.');
+        if (window.sellerShowToast) window.sellerShowToast(data.error || 'Checkout failed.', 'error');
+        return;
+      }
+
+      if (!data.requiresPayment) {
         await window.fetchMembershipSilently();
         window.closeUpgradeModal();
-        if (window.sellerShowToast) window.sellerShowToast(data.message || 'Membership upgraded successfully!', 'stars');
+        if (window.sellerShowToast) window.sellerShowToast('Starter membership activated cleanly!', 'stars');
+        return;
       }
-    } catch(e) {}
-    finally {
-      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span> <span>Apply Selected Tier</span>';
+
+      activePendingSubscriptionOrder = data.order || null;
+      activePendingCashfreeMode = data.cashfreeMode || 'sandbox';
+      window.hideUpgradeCheckoutSubpanels();
+
+      if (data.provider === 'cashfree' && data.order && data.order.paymentSessionId) {
+        const gwPanel = document.getElementById('upgrade-modal-gateway-status');
+        const cfBtn = document.getElementById('upgrade-modal-reopen-cf-btn');
+        const orderBadge = document.getElementById('upgrade-modal-gw-order-badge');
+        const desc = document.getElementById('upgrade-modal-gw-status-desc');
+        if (orderBadge) orderBadge.textContent = data.order.orderId + ' · ₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
+        if (desc) desc.textContent = `Cashfree (${String(data.cashfreeMode || 'sandbox').toUpperCase()}) checkout session created. Complete payment in the Cashfree window; membership unlocks automatically after server confirmation.`;
+        if (gwPanel) gwPanel.classList.remove('hidden');
+        if (cfBtn) cfBtn.classList.remove('hidden');
+        await window.reopenCashfreeCheckout();
+      } else if (data.provider === 'direct_upi' && data.order && data.order.upiIntentUrl) {
+        const upiPanel = document.getElementById('upgrade-modal-upi-panel');
+        const qrImg = document.getElementById('upgrade-modal-upi-qr');
+        const linkEl = document.getElementById('upgrade-modal-upi-link');
+        const amtEl = document.getElementById('upgrade-modal-upi-amount');
+        const vpaEl = document.getElementById('upgrade-modal-upi-vpa');
+        const ordEl = document.getElementById('upgrade-modal-upi-orderid');
+        if (amtEl) amtEl.textContent = '₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
+        if (vpaEl) vpaEl.textContent = data.order.upiVpa || '';
+        if (ordEl) ordEl.textContent = data.order.orderId;
+        if (linkEl) linkEl.href = data.order.upiIntentUrl;
+        if (qrImg) qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(data.order.upiIntentUrl);
+        if (upiPanel) upiPanel.classList.remove('hidden');
+      } else if (data.order) {
+        // Other configured REST / Hybrid gateway
+        const gwPanel = document.getElementById('upgrade-modal-gateway-status');
+        const upiPanel = document.getElementById('upgrade-modal-upi-panel');
+        const orderBadge = document.getElementById('upgrade-modal-gw-order-badge');
+        const desc = document.getElementById('upgrade-modal-gw-status-desc');
+        if (orderBadge) orderBadge.textContent = data.order.orderId + ' · ₹' + Number(data.order.amountInr || 0).toLocaleString('en-IN');
+        if (desc) desc.textContent = `${data.order.gatewayName} checkout session created (${data.order.providerMode}). Verify payment reference below after settlement.`;
+        if (gwPanel) gwPanel.classList.remove('hidden');
+        if (upiPanel) upiPanel.classList.remove('hidden');
+      }
+    } catch (e) {
+      window.showUpgradeModalError('Unexpected checkout error. Please check gateway configuration.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        window.updateUpgradeSummaryBar();
+      }
     }
   };
-  document.addEventListener('DOMContentLoaded', function(){ window.syncSellerMembershipPlans(); });
+  document.addEventListener('DOMContentLoaded', async function(){
+    await window.syncSellerMembershipPlans();
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const returnedOrderId = qs.get('upgrade_order_id');
+      if (returnedOrderId) {
+        qs.delete('upgrade_order_id');
+        const cleanUrl = window.location.pathname + (qs.toString() ? '?' + qs.toString() : '') + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl);
+        const ok = await window.verifyUpgradeOrderPayment(returnedOrderId);
+        if (!ok && window.openUpgradeModal) {
+          window.openUpgradeModal();
+          activePendingSubscriptionOrder = { orderId: returnedOrderId };
+          const gwPanel = document.getElementById('upgrade-modal-gateway-status');
+          if (gwPanel) gwPanel.classList.remove('hidden');
+          window.showUpgradeModalError('Returned from Cashfree for order ' + returnedOrderId + ' — payment is not marked PAID yet. Click Verify Payment Status to re-check.');
+        }
+      }
+    } catch(_) {}
+  });
 
   // =========================================================================
   // 16. NEW SELLER ONBOARDING WIZARD & DYNAMIC MULTI-TENANT STORE ENGINE

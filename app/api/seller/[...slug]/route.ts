@@ -702,10 +702,52 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const requestedStoreId = extractStoreIdFromRequest(request, body, parts.length > 2 ? parts[0] : undefined);
     const ctx = await getActiveStoreContext(requestedStoreId);
-    const { renewDashboardMembership } = await import('@/lib/data/kyc-service');
+    const resolvedStoreId = ctx.store.slug || ctx.store.id;
+    const months = Number(body.months || 12);
+    const {
+      computePlanBillingPricing,
+      getDashboardMembershipSummary,
+      renewDashboardMembership,
+    } = await import('@/lib/data/kyc-service');
+    const currentMem = await getDashboardMembershipSummary(resolvedStoreId);
+    const pricing = computePlanBillingPricing(
+      currentMem?.membership?.planId || 'starter',
+      months >= 12 ? 'ANNUAL' : 'MONTHLY',
+      months
+    );
+    if (!pricing.isFree) {
+      const { assertPaidSubscriptionOrderVerified } = await import('@/lib/data/subscription-payment-service');
+      try {
+        const paidOrder = await assertPaidSubscriptionOrderVerified({
+          paymentOrderId: body.paymentOrderId || body.orderId,
+          storeId: resolvedStoreId,
+          planId: pricing.planType,
+          billingCycle: pricing.billingCycle,
+        });
+        if (paidOrder.activatedAt) {
+          const latest = await getDashboardMembershipSummary(resolvedStoreId);
+          return NextResponse.json({
+            success: true,
+            message: `Membership plan extended until ${latest.expiryDate} ✓`,
+            ...latest,
+          });
+        }
+      } catch (payErr: any) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: payErr?.code || 'PAYMENT_REQUIRED',
+            error: payErr?.message || 'Verified payment is required to renew a paid membership tier.',
+            amountInr: pricing.amountInr,
+            billingCycle: pricing.billingCycle,
+          },
+          { status: payErr?.statusCode || 402 }
+        );
+      }
+    }
     const summary = await renewDashboardMembership(
-      ctx.store.slug || ctx.store.id,
-      Number(body.months || 12),
+      resolvedStoreId,
+      months,
       body.paymentGatewayId ? String(body.paymentGatewayId) : undefined
     );
     return NextResponse.json({
@@ -719,11 +761,48 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const requestedStoreId = extractStoreIdFromRequest(request, body, parts.length > 2 ? parts[0] : undefined);
     const ctx = await getActiveStoreContext(requestedStoreId);
-    const { upgradeDashboardMembership } = await import('@/lib/data/kyc-service');
+    const resolvedStoreId = ctx.store.slug || ctx.store.id;
+    const planId = body.planId || 'sovereign_enterprise';
+    const {
+      computePlanBillingPricing,
+      getDashboardMembershipSummary,
+      upgradeDashboardMembership,
+    } = await import('@/lib/data/kyc-service');
+    const pricing = computePlanBillingPricing(planId, body.billingCycle);
+    if (!pricing.isFree) {
+      const { assertPaidSubscriptionOrderVerified } = await import('@/lib/data/subscription-payment-service');
+      try {
+        const paidOrder = await assertPaidSubscriptionOrderVerified({
+          paymentOrderId: body.paymentOrderId || body.orderId,
+          storeId: resolvedStoreId,
+          planId: pricing.planType,
+          billingCycle: pricing.billingCycle,
+        });
+        if (paidOrder.activatedAt) {
+          const latest = await getDashboardMembershipSummary(resolvedStoreId);
+          return NextResponse.json({
+            success: true,
+            message: `Membership updated to ${latest.planName} after verified payment!`,
+            ...latest,
+          });
+        }
+      } catch (payErr: any) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: payErr?.code || 'PAYMENT_REQUIRED',
+            error: payErr?.message || 'Verified payment is required to activate a paid membership tier.',
+            amountInr: pricing.amountInr,
+            billingCycle: pricing.billingCycle,
+          },
+          { status: payErr?.statusCode || 402 }
+        );
+      }
+    }
     const summary = await upgradeDashboardMembership(
-      ctx.store.slug || ctx.store.id,
-      body.planId || 'sovereign_enterprise',
-      body.billingCycle,
+      resolvedStoreId,
+      pricing.planType,
+      pricing.billingCycle,
       body.paymentGatewayId ? String(body.paymentGatewayId) : undefined
     );
     return NextResponse.json({

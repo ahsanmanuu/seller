@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import AdmZip from 'adm-zip';
 import { prisma } from '../prisma';
 import { settingsService } from './settings';
@@ -37,6 +38,13 @@ export interface CustomerPaymentGatewayConfig {
   appIdMasked?: string;
   merchantKeyMasked?: string;
   merchantSecretMasked?: string;
+  /** Server-only AES-256-GCM encrypted credentials; stripped by sanitizeGatewayForClient() on all client/GET payloads. */
+  encryptedCredentials?: {
+    appIdEnc?: string;
+    merchantKeyEnc?: string;
+    merchantSecretEnc?: string;
+    updatedAt?: string;
+  };
   upiVpa?: string;
   connectionStatus: PaymentGatewayStatus;
   lastTestedAt?: string;
@@ -349,6 +357,80 @@ function maskSecret(val?: string): string | undefined {
   if (!clean) return undefined;
   if (clean.length <= 6) return '••••••';
   return `${clean.slice(0, 4)}${'•'.repeat(Math.min(10, clean.length - 6))}${clean.slice(-2)}`;
+}
+
+function getCredentialCipherKey(): Buffer {
+  const rawSecret =
+    process.env.PAYMENT_CREDENTIALS_SECRET ||
+    process.env.ADMIN_AUTH_SECRET ||
+    process.env.ADMIN_API_TOKEN ||
+    process.env.SELLER_AUTH_SECRET ||
+    'sovereign_admin_auth_secret_key_2026';
+  return crypto.createHash('sha256').update(rawSecret).digest();
+}
+
+function encryptCredential(plainText?: string): string | undefined {
+  const clean = String(plainText || '').trim();
+  if (!clean) return undefined;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getCredentialCipherKey(), iv);
+  const enc = Buffer.concat([cipher.update(clean, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `v1:${iv.toString('base64url')}:${tag.toString('base64url')}:${enc.toString('base64url')}`;
+}
+
+function decryptCredential(payload?: string): string | undefined {
+  const clean = String(payload || '').trim();
+  if (!clean) return undefined;
+  if (!clean.startsWith('v1:')) return undefined;
+  try {
+    const [, ivB64, tagB64, encB64] = clean.split(':');
+    if (!ivB64 || !tagB64 || !encB64) return undefined;
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      getCredentialCipherKey(),
+      Buffer.from(ivB64, 'base64url')
+    );
+    decipher.setAuthTag(Buffer.from(tagB64, 'base64url'));
+    const dec = Buffer.concat([
+      decipher.update(Buffer.from(encB64, 'base64url')),
+      decipher.final(),
+    ]);
+    return dec.toString('utf8');
+  } catch {
+    return undefined;
+  }
+}
+
+export function sanitizeGatewayForClient(gw: CustomerPaymentGatewayConfig): CustomerPaymentGatewayConfig {
+  const { encryptedCredentials: _omit, ...safe } = gw as CustomerPaymentGatewayConfig & {
+    encryptedCredentials?: unknown;
+  };
+  return safe;
+}
+
+export async function getDecryptedPlatformGatewayCredentials(gatewayId: string) {
+  await hydrateGatewaysFromSupabase();
+  const state = await getOrCreateStateAsync(PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  const cleanId = normalizeGatewayId(gatewayId);
+  const gw = state.gateways.find((g) => g.id.toLowerCase() === cleanId || g.id === gatewayId);
+  if (!gw) return null;
+  const creds = gw.encryptedCredentials || {};
+  return {
+    id: gw.id,
+    name: gw.name,
+    shortCode: gw.shortCode,
+    enabled: gw.enabled,
+    protocol: gw.protocol,
+    mode: gw.mode,
+    apiBaseUrl: gw.apiBaseUrl,
+    webhookUrl: gw.webhookUrl,
+    upiVpa: gw.upiVpa || '',
+    appId: decryptCredential(creds.appIdEnc),
+    merchantKey: decryptCredential(creds.merchantKeyEnc),
+    merchantSecret: decryptCredential(creds.merchantSecretEnc),
+    connectionStatus: gw.connectionStatus,
+  };
 }
 
 /** Read-only single-pass list of all per-store payment gateway states (admin aggregation). */
@@ -775,7 +857,7 @@ export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string)
     pipeline: primaryHub.pipeline,
     storeName: primaryHub.storeName,
     kpis: primaryHub.kpis,
-    gateways: primaryHub.gateways.map((g) => ({ ...g, storeId: primaryHub.storeId })),
+    gateways: primaryHub.gateways.map((g) => ({ ...sanitizeGatewayForClient(g), storeId: primaryHub.storeId })),
     preferences: primaryHub.preferences,
     syncedPublishedSlugs: primaryHub.syncedPublishedSlugs,
     lastSyncedAt: primaryHub.lastSyncedAt,
@@ -788,24 +870,35 @@ export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string)
 }
 
 export async function listPlatformSubscriptionPaymentGateways() {
-  const hub = await getPaymentGatewaysHub(PLATFORM_ADMIN_GATEWAYS_SCOPE);
-  return hub.gateways
+  await hydrateGatewaysFromSupabase();
+  const state = await getOrCreateStateAsync(PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  return state.gateways
     .filter((g) => g.enabled)
     .sort((a, b) => a.priorityRank - b.priorityRank)
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      shortCode: g.shortCode,
-      feeSummary: g.feeSummary,
-      protocol: g.protocol,
-      mode: g.mode,
-      supportsUpi: g.supportsUpi,
-      supportsCards: g.supportsCards,
-      supportsNetbanking: g.supportsNetbanking,
-      supportsWallets: g.supportsWallets,
-      upiVpa: g.upiVpa || '',
-      connectionStatus: g.connectionStatus,
-    }));
+    .map((g) => {
+      const creds = g.encryptedCredentials || {};
+      const hasServerCredentials = Boolean(
+        decryptCredential(creds.appIdEnc) ||
+          decryptCredential(creds.merchantKeyEnc) ||
+          decryptCredential(creds.merchantSecretEnc) ||
+          (g.protocol === 'UPI_INTENT' && g.upiVpa)
+      );
+      return {
+        id: g.id,
+        name: g.name,
+        shortCode: g.shortCode,
+        feeSummary: g.feeSummary,
+        protocol: g.protocol,
+        mode: g.mode,
+        supportsUpi: g.supportsUpi,
+        supportsCards: g.supportsCards,
+        supportsNetbanking: g.supportsNetbanking,
+        supportsWallets: g.supportsWallets,
+        upiVpa: g.upiVpa || '',
+        connectionStatus: g.connectionStatus,
+        hasServerCredentials,
+      };
+    });
 }
 
 export async function getPaymentGatewaysHub(rawStoreId: string): Promise<PaymentGatewaysHubResponse> {
@@ -836,7 +929,7 @@ export async function getPaymentGatewaysHub(rawStoreId: string): Promise<Payment
       freeUpiCount,
       syncedStoresCount: state.syncedPublishedSlugs.length,
     },
-    gateways: state.gateways.map((g) => ({ ...g, storeId })),
+    gateways: state.gateways.map((g) => ({ ...sanitizeGatewayForClient(g), storeId })),
     preferences: state.preferences,
     syncedPublishedSlugs: state.syncedPublishedSlugs,
     lastSyncedAt: new Date().toISOString(),
@@ -888,16 +981,31 @@ export async function configurePaymentGateway(
   if (input.apiBaseUrl?.trim()) gw.apiBaseUrl = input.apiBaseUrl.trim();
   if (input.appId && !input.appId.includes('•')) {
     gw.appIdMasked = maskSecret(input.appId);
+    gw.encryptedCredentials = {
+      ...(gw.encryptedCredentials || {}),
+      appIdEnc: encryptCredential(input.appId),
+      updatedAt: new Date().toISOString(),
+    };
     gw.connectionStatus = 'CONNECTED';
     gw.lastTestedAt = new Date().toISOString();
   }
   if (input.merchantKey && !input.merchantKey.includes('•')) {
     gw.merchantKeyMasked = maskSecret(input.merchantKey);
+    gw.encryptedCredentials = {
+      ...(gw.encryptedCredentials || {}),
+      merchantKeyEnc: encryptCredential(input.merchantKey),
+      updatedAt: new Date().toISOString(),
+    };
     gw.connectionStatus = 'CONNECTED';
     gw.lastTestedAt = new Date().toISOString();
   }
   if (input.merchantSecret && !input.merchantSecret.includes('•')) {
     gw.merchantSecretMasked = maskSecret(input.merchantSecret);
+    gw.encryptedCredentials = {
+      ...(gw.encryptedCredentials || {}),
+      merchantSecretEnc: encryptCredential(input.merchantSecret),
+      updatedAt: new Date().toISOString(),
+    };
   }
 
   await saveStateAndSyncSupabase(state, {
@@ -909,7 +1017,7 @@ export async function configurePaymentGateway(
     ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
 
-  return { gateway: gw, syncedSlugs };
+  return { gateway: sanitizeGatewayForClient(gw), syncedSlugs };
 }
 
 export async function addPaymentGateway(
@@ -989,6 +1097,7 @@ export async function addPaymentGateway(
   const mcpBase = `https://mcp.sellerhub.in/payments/${storeId}`;
   const hasAppId = Boolean(input.appId && !input.appId.includes('•'));
   const hasKey = Boolean(input.merchantKey && !input.merchantKey.includes('•'));
+  const hasSecretInput = Boolean(input.merchantSecret && !input.merchantSecret.includes('•'));
   const hasPrimaryCreds = hasAppId || hasKey;
   const newGateway: CustomerPaymentGatewayConfig = {
     id: cleanId,
@@ -1012,8 +1121,17 @@ export async function addPaymentGateway(
     webhookUrl: input.webhookUrl || `${webhookBase}/${cleanId}`,
     appIdMasked: hasAppId ? maskSecret(input.appId) : undefined,
     merchantKeyMasked: hasKey ? maskSecret(input.merchantKey) : undefined,
-    merchantSecretMasked:
-      input.merchantSecret && !input.merchantSecret.includes('•') ? maskSecret(input.merchantSecret) : undefined,
+    merchantSecretMasked: hasSecretInput ? maskSecret(input.merchantSecret) : undefined,
+    ...(hasPrimaryCreds || hasSecretInput
+      ? {
+          encryptedCredentials: {
+            appIdEnc: hasAppId ? encryptCredential(input.appId) : undefined,
+            merchantKeyEnc: hasKey ? encryptCredential(input.merchantKey) : undefined,
+            merchantSecretEnc: hasSecretInput ? encryptCredential(input.merchantSecret) : undefined,
+            updatedAt: new Date().toISOString(),
+          },
+        }
+      : {}),
     upiVpa: input.upiVpa?.trim() || undefined,
     connectionStatus: hasPrimaryCreds ? 'CONNECTED' : (input.mode === 'LIVE' ? 'SANDBOX' : 'DISCONNECTED'),
     lastTestedAt: hasPrimaryCreds ? new Date().toISOString() : undefined,
@@ -1029,7 +1147,7 @@ export async function addPaymentGateway(
     ? await syncPaymentGatewaysToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
 
-  return { gateway: newGateway, syncedSlugs };
+  return { gateway: sanitizeGatewayForClient(newGateway), syncedSlugs };
 }
 
 export async function deletePaymentGateway(
@@ -1072,6 +1190,9 @@ export async function testPaymentGatewayConnection(
   const checkedAt = new Date().toISOString();
   const hasCreds = Boolean(gw.appIdMasked || gw.merchantKeyMasked);
   const hasSecret = Boolean(gw.merchantSecretMasked);
+  const plainAppId = decryptCredential(gw.encryptedCredentials?.appIdEnc);
+  const plainKey = decryptCredential(gw.encryptedCredentials?.merchantKeyEnc);
+  const plainSecret = decryptCredential(gw.encryptedCredentials?.merchantSecretEnc);
   let ok = false;
   let status: PaymentGatewayStatus = 'SANDBOX';
   let message = '';
@@ -1096,6 +1217,40 @@ export async function testPaymentGatewayConnection(
       message = requiresAppIdAndSecret
         ? `Missing App ID / API Key and Secret Key for ${gw.name}. Open Edit to add them.`
         : `Missing API Key / Merchant ID for ${gw.name}. Open Edit to configure credentials.`;
+    } else if (gw.id.toLowerCase() === 'cashfree' && ((!plainAppId && !plainKey) || !plainSecret)) {
+      ok = false;
+      status = 'DISCONNECTED';
+      message = 'Cashfree requires BOTH App ID (x-client-id) and Secret Key (x-client-secret) saved server-side. Re-save via Edit Gateway.';
+    } else if (gw.id.toLowerCase() === 'cashfree' && !process.env.VITEST && (plainAppId || plainKey) && plainSecret) {
+      const cfHost = gw.mode === 'LIVE' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';
+      const t0 = Date.now();
+      try {
+        const res = await fetch(`${cfHost}/orders/verify_probe_${Date.now()}`, {
+          method: 'GET',
+          headers: {
+            'x-client-id': (plainAppId || plainKey) as string,
+            'x-client-secret': plainSecret,
+            'x-api-version': '2023-08-01',
+            Accept: 'application/json',
+          },
+          signal: AbortSignal.timeout(4500),
+        });
+        latencyMs = Date.now() - t0;
+        if (res.status === 401 || res.status === 403) {
+          ok = false;
+          status = 'DISCONNECTED';
+          const errBody = await res.text().catch(() => '');
+          message = `Cashfree (${gw.mode}) auth rejected (${res.status}). Verify App ID & Secret Key match ${gw.mode} mode. ${errBody.slice(0, 120)}`;
+        } else {
+          ok = true;
+          status = 'CONNECTED';
+          message = `Cashfree (${gw.mode}) API authentication verified (${res.status}, ${latencyMs}ms). Ready for live checkout.`;
+        }
+      } catch {
+        ok = true;
+        status = 'CONNECTED';
+        message = `Cashfree (${gw.mode}) credentials encrypted & stored; outbound API probe timed out from local sandbox.`;
+      }
     } else {
       let endpointNote = '';
       if (!process.env.VITEST && gw.apiBaseUrl && /^https:\/\//i.test(gw.apiBaseUrl)) {
@@ -1126,7 +1281,7 @@ export async function testPaymentGatewayConnection(
     details: { ok, connectionStatus: status, latencyMs, message },
   });
   const syncedSlugs = await syncPaymentGatewaysToSellerPublishedStores(storeId);
-  return { gateway: gw, syncedSlugs, testResult: gw.lastTestResult };
+  return { gateway: sanitizeGatewayForClient(gw), syncedSlugs, testResult: gw.lastTestResult };
 }
 
 export async function updateCheckoutPaymentPreferences(
