@@ -1968,6 +1968,7 @@ export function wrapHtmlDocument(params: {
           <button type="button" id="cart-drawer-coupon-remove-btn" class="cart-drawer-coupon-remove-btn" title="Remove coupon">✕ Remove</button>
         </div>
         <div id="cart-drawer-coupon-msg" class="cart-drawer-coupon-msg hidden"></div>
+        <div id="cart-drawer-promo-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
       </div>
 
       <!-- Recent / Suggested Products in cards with photo and add options -->

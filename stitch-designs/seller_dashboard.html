@@ -2331,9 +2331,9 @@
         </button>
       </div>
 
-      <!-- Modal Body (4 Tier Cards) -->
+      <!-- Modal Body (Dynamic Plans Synced from SuperAdmin) -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll text-xs">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div id="upgrade-modal-plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           
           <!-- Plan 1: Starter -->
           <div id="upgrade-card-starter" onclick="window.selectUpgradePlan('starter')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
@@ -5525,12 +5525,35 @@
 
   // MEMBERSHIP UPGRADE MODAL
   let selectedUpgradePlanId = 'sovereign_enterprise';
+  window.__SELLER_DYNAMIC_PLAN_IDS__ = ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'];
+  window.syncSellerMembershipPlans = async function() {
+    try {
+      const res = await fetch('/api/public/promos-plans?forSeller=1&storeId=' + encodeURIComponent(currentStoreId || 'artisancrafts'), { cache: 'no-store' });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || !d.success || !Array.isArray(d.plans)) return;
+      const grid = document.getElementById('upgrade-modal-plans-grid');
+      if (grid && d.plans.length > 0) {
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        window.__SELLER_DYNAMIC_PLAN_IDS__ = d.plans.map(p => p.planType);
+        grid.innerHTML = d.plans.map(p => {
+          const feats = (p.features || []).slice(0, 4).map(f => `<div>• ${esc(f)}</div>`).join('');
+          const priceStr = Number(p.priceInr || 0) === 0 ? `₹0 / ${p.durationDays || 120}d` : `₹${Math.round(Number(p.priceInr || 0)).toLocaleString('en-IN')} / mo`;
+          return `<div id="upgrade-card-${esc(p.planType)}" onclick="window.selectUpgradePlan('${esc(p.planType)}')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">`
+            + `<div class="flex items-center justify-between"><div><strong class="text-sm font-bold text-slate-900 dark:text-white block">${esc(p.name)}</strong><span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">${esc(p.badge || p.skuLimit || '')}</span></div><span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${esc(priceStr)}</span></div>`
+            + `<div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">${feats}</div></div>`;
+        }).join('');
+        window.selectUpgradePlan(selectedUpgradePlanId);
+      }
+    } catch(_) {}
+  };
   window.openUpgradeModal = function() {
     const m = document.getElementById('membership-upgrade-modal');
     if (!m) return;
     m.style.display = 'flex';
     m.classList.remove('hidden');
     m.classList.add('flex');
+    window.syncSellerMembershipPlans();
     window.selectUpgradePlan(selectedUpgradePlanId);
   };
   window.closeUpgradeModal = function() {
@@ -5544,7 +5567,7 @@
 
   window.selectUpgradePlan = function(planId) {
     selectedUpgradePlanId = planId;
-    ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].forEach(p => {
+    (window.__SELLER_DYNAMIC_PLAN_IDS__ || ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise']).forEach(p => {
       const card = document.getElementById('upgrade-card-' + p);
       if (card) {
         if (p === planId) {

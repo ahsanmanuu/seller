@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
+import { listPlatformPromos, validatePlatformPromo } from './platform-plans-promos-service';
 
 export interface PromotionOffer {
   id: string;
@@ -133,26 +134,117 @@ function savePromotions(promotions: PromotionOffer[]): void {
 export const promotionsService = {
   async getPromotionsForStore(storeId: string = 'artisancrafts'): Promise<PromotionOffer[]> {
     const all = loadPromotions();
-    const filtered = all.filter((p) => p.active && (p.storeId === storeId || p.storeId === '*'));
-    return filtered.length > 0 ? filtered : all.filter((p) => p.active);
+    const nowMs = Date.now();
+    const notExpired = (exp?: string) => !exp || Date.parse(exp) > nowMs;
+    const storePromos = all.filter(
+      (p) => p.active && notExpired(p.expiresAt) && (p.storeId === storeId || p.storeId === '*')
+    );
+
+    // Merge SuperAdmin-configured platform promos mapped to seller stores
+    const platformPromos = await listPlatformPromos({
+      activeOnly: true,
+      includeExpired: false,
+      scope: 'SELLER_STORES',
+      storeId,
+    }).catch(() => []);
+
+    const mappedPlatform: PromotionOffer[] = platformPromos.map((pr) => ({
+      id: pr.id,
+      code: pr.code,
+      title: pr.title,
+      description: pr.description || `SuperAdmin Platform Offer (${pr.code})`,
+      discountType: pr.discountType,
+      discountValue: pr.discountValue,
+      minSpend: pr.minOrderInr || undefined,
+      maxDiscount: pr.maxDiscountInr || undefined,
+      badge:
+        pr.discountType === 'percentage'
+          ? `${pr.discountValue}% OFF`
+          : `₹${pr.discountValue} OFF`,
+      isPopular: true,
+      storeId,
+      active: pr.active,
+      expiresAt: pr.expiresAt,
+    }));
+
+    const seen = new Set(mappedPlatform.map((p) => p.code.toUpperCase()));
+    const combined = [
+      ...mappedPlatform,
+      ...storePromos.filter((p) => !seen.has(p.code.toUpperCase())),
+    ];
+    return combined.length > 0 ? combined : all.filter((p) => p.active && notExpired(p.expiresAt));
   },
 
   async validatePromoCode(
     code: string,
     cartSubtotal: number = 0,
     shippingFee: number = 0,
-    storeId: string = 'artisancrafts'
+    storeId: string = 'artisancrafts',
+    actorRole: 'buyer' | 'user' | 'seller' | 'admin' = 'buyer'
   ): Promise<{
     valid: boolean;
     offer?: PromotionOffer;
     discountAmount: number;
     error?: string;
+    forbiddenForRole?: boolean;
   }> {
+    if (String(actorRole || '').toLowerCase() === 'seller') {
+      return {
+        valid: false,
+        discountAmount: 0,
+        forbiddenForRole: true,
+        error: 'Sellers cannot apply promo codes. Only buyers can apply promo codes at checkout.',
+      };
+    }
+
     if (!code) {
       return { valid: false, discountAmount: 0, error: 'Please enter a promo code.' };
     }
 
     const cleanCode = code.trim().toUpperCase();
+
+    // 1. Validate against SuperAdmin Platform Promos first
+    const platformCheck = await validatePlatformPromo({
+      code: cleanCode,
+      subtotalInr: cartSubtotal,
+      context: 'SELLER_STORES',
+      storeId,
+      actorRole,
+    }).catch(() => null);
+
+    if (platformCheck?.promo) {
+      if (!platformCheck.valid) {
+        return {
+          valid: false,
+          discountAmount: 0,
+          error: platformCheck.error || `Promo code "${cleanCode}" is invalid or expired.`,
+        };
+      }
+      const pr = platformCheck.promo;
+      return {
+        valid: true,
+        offer: {
+          id: pr.id,
+          code: pr.code,
+          title: pr.title,
+          description: pr.description,
+          discountType: pr.discountType,
+          discountValue: pr.discountValue,
+          minSpend: pr.minOrderInr || undefined,
+          maxDiscount: pr.maxDiscountInr || undefined,
+          badge:
+            pr.discountType === 'percentage'
+              ? `${pr.discountValue}% OFF`
+              : `₹${pr.discountValue} OFF`,
+          storeId,
+          active: pr.active,
+          expiresAt: pr.expiresAt,
+        },
+        discountAmount: platformCheck.discountAmount,
+      };
+    }
+
+    // 2. Fallback to store-level promotions catalog (respecting expiry)
     const promotions = await this.getPromotionsForStore(storeId);
     const offer = promotions.find((p) => p.code.toUpperCase() === cleanCode);
 
@@ -161,6 +253,14 @@ export const promotionsService = {
         valid: false,
         discountAmount: 0,
         error: `Promo code "${cleanCode}" is invalid or expired.`,
+      };
+    }
+
+    if (offer.expiresAt && Date.parse(offer.expiresAt) <= Date.now()) {
+      return {
+        valid: false,
+        discountAmount: 0,
+        error: `Promo code "${cleanCode}" has expired.`,
       };
     }
 

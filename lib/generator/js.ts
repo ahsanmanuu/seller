@@ -238,21 +238,22 @@ export function generateStoreJs(blueprint?: any): string {
         const res = await fetch('/api/promotions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code, cartSubtotal: subtotal, shippingFee: 0, storeId: getStoreSlug() }),
+          body: JSON.stringify({ code, cartSubtotal: subtotal, shippingFee: 0, storeId: getStoreSlug(), actorRole: 'buyer' }),
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.valid && data.offer) {
-            localStorage.setItem(this.COUPON_KEY, JSON.stringify(data.offer));
-            localStorage.setItem(getStoreKey('sovereign_coupon_pct'), data.offer.discountType === 'percentage' ? String(data.offer.discountValue) : '0');
-            this.renderDrawer();
-            if (typeof window.renderCartPage === 'function') window.renderCartPage();
-            return { success: true, offer: data.offer };
-          }
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.valid && data.offer) {
+          localStorage.setItem(this.COUPON_KEY, JSON.stringify(data.offer));
+          localStorage.setItem(getStoreKey('sovereign_coupon_pct'), data.offer.discountType === 'percentage' ? String(data.offer.discountValue) : '0');
+          this.renderDrawer();
+          if (typeof window.renderCartPage === 'function') window.renderCartPage();
+          return { success: true, offer: data.offer };
+        }
+        if (data && data.error) {
+          return { success: false, error: data.error };
         }
       } catch (_) {}
 
-      // Fallback offline catalog of heritage promotions
+      // Fallback offline catalog of heritage promotions (when API unreachable)
       const fallbacks = {
         'FESTIVE2026': { code: 'FESTIVE2026', title: 'Festive Season Privilege', discountType: 'percentage', discountValue: 15, badge: '15% OFF' },
         'ARTISAN10': { code: 'ARTISAN10', title: 'Atelier Welcome Gift', discountType: 'percentage', discountValue: 10, badge: '10% OFF' },
@@ -270,7 +271,26 @@ export function generateStoreJs(blueprint?: any): string {
         return { success: true, offer };
       }
 
-      return { success: false, error: 'Invalid voucher code. Try "FESTIVE2026" or "ARTISAN10".' };
+      return { success: false, error: 'Invalid or expired voucher code.' };
+    },
+    loadAvailablePromos: async function () {
+      const container = document.getElementById('cart-drawer-promo-chips');
+      if (!container) return;
+      try {
+        const res = await fetch('/api/public/promos-plans?scope=SELLER_STORES&storeId=' + encodeURIComponent(getStoreSlug()), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const promos = Array.isArray(data?.promos) ? data.promos : [];
+        if (promos.length === 0) {
+          container.innerHTML = '';
+          return;
+        }
+        container.innerHTML = promos.slice(0, 6).map(function (p) {
+          const disc = p.discountType === 'percentage' ? (p.discountValue + '% OFF') : ('₹' + p.discountValue + ' OFF');
+          const exp = p.expiresAt ? new Date(p.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+          return '<button type="button" data-quick-promo="' + String(p.code).replace(/"/g, '&quot;') + '" style="font-size:10px;padding:3px 8px;border-radius:999px;border:1px dashed rgba(16,185,129,0.5);background:rgba(16,185,129,0.08);color:#059669;font-weight:700;cursor:pointer;" title="' + String(p.title || p.code).replace(/"/g, '&quot;') + (exp ? ' • Exp ' + exp : '') + '">' + p.code + ' • ' + disc + (exp ? ' (Exp ' + exp + ')' : '') + '</button>';
+        }).join('');
+      } catch (_) {}
     },
     removeCoupon: function () {
       localStorage.removeItem(this.COUPON_KEY);
@@ -316,6 +336,7 @@ export function generateStoreJs(blueprint?: any): string {
       try {
         localStorage.setItem(this.ADDRESS_KEY, JSON.stringify(addr));
         this.renderDrawerAddress();
+      if (typeof this.loadAvailablePromos === 'function') this.loadAvailablePromos();
         if (typeof window.renderCartPage === 'function') window.renderCartPage();
       } catch (_) {}
     },
@@ -488,6 +509,7 @@ export function generateStoreJs(blueprint?: any): string {
       if (!container) return;
 
       this.renderDrawerAddress();
+      if (typeof this.loadAvailablePromos === 'function') this.loadAvailablePromos();
 
       const items = this.getItems();
       const freeThreshold = Number(window.__SOVEREIGN_FREE_SHIPPING_THRESHOLD__ || 1999);
@@ -8524,6 +8546,26 @@ export function generateStoreJs(blueprint?: any): string {
 
       if (e.target.closest('#cart-drawer-close') || e.target.closest('#sovereign-cart-overlay')) {
         Cart.closeDrawer();
+        return;
+      }
+
+      // Quick Promo Chip click inside Cart Drawer
+      const quickPromoBtn = e.target.closest('[data-quick-promo]');
+      if (quickPromoBtn) {
+        const code = quickPromoBtn.getAttribute('data-quick-promo');
+        const input = document.getElementById('cart-drawer-coupon-input');
+        const msg = document.getElementById('cart-drawer-coupon-msg');
+        if (input && code) input.value = code;
+        if (code) {
+          const res = await Cart.applyCoupon(code);
+          if (res.success) {
+            if (input) input.value = '';
+            if (msg) msg.classList.add('hidden');
+          } else if (msg) {
+            msg.textContent = res.error || 'Promo cannot be applied.';
+            msg.classList.remove('hidden');
+          }
+        }
         return;
       }
 

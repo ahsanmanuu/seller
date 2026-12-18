@@ -7,6 +7,10 @@ import { updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { isStoreCustomerCodBlocked } from '@/lib/data/customers-service';
 import { promotionsService } from '@/lib/data/promotions';
 import { redeemPromoAndAwardPoints } from '@/lib/data/promo-campaign-service';
+import {
+  recordPlatformPromoRedemption,
+  validatePlatformPromo,
+} from '@/lib/data/platform-plans-promos-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,15 +86,36 @@ export async function POST(request: NextRequest) {
     // service first; legacy DIWALI30 rule kept as fallback/default.
     let discount = 0;
     let appliedPromo: string | null = null;
+    let matchedPlatformPromo = false;
     const explicitCode = String(promoCode || '').trim().toUpperCase();
+    const actorRole = String((body as any)?.actorRole || 'buyer').toLowerCase() as 'buyer' | 'seller' | 'admin';
     if (explicitCode) {
       try {
-        const v = await promotionsService.validatePromoCode(explicitCode, subtotal, 0, targetStoreSlug);
-        if (v.valid) {
-          discount = v.discountAmount;
+        const pv = await validatePlatformPromo({
+          code: explicitCode,
+          subtotalInr: subtotal,
+          context: 'SELLER_STORES',
+          storeId: targetStoreSlug,
+          actorRole,
+        });
+        if (pv.forbiddenForRole) {
+          return NextResponse.json({ success: false, error: pv.error }, { status: 403 });
+        }
+        if (pv.valid) {
+          discount = pv.discountAmount;
           appliedPromo = explicitCode;
+          matchedPlatformPromo = true;
         }
       } catch {}
+      if (!appliedPromo) {
+        try {
+          const v = await promotionsService.validatePromoCode(explicitCode, subtotal, 0, targetStoreSlug, actorRole);
+          if (v.valid) {
+            discount = v.discountAmount;
+            appliedPromo = explicitCode;
+          }
+        } catch {}
+      }
       if (!appliedPromo && explicitCode === 'DIWALI30' && subtotal >= 999) {
         discount = Math.min(1500, Math.round((subtotal * 30) / 100));
         appliedPromo = 'DIWALI30';
@@ -162,10 +187,12 @@ export async function POST(request: NextRequest) {
       });
     } catch {}
 
-    // Record redemption in the seller campaign ledger (usage count + bonus
-    // points). Legacy DIWALI30 has no campaign record — best-effort only.
+    // Record redemption in the seller campaign ledger & SuperAdmin platform promo ledger.
     if (appliedPromo && appliedPromo !== 'DIWALI30') {
       try {
+        if (matchedPlatformPromo) {
+          await recordPlatformPromoRedemption(appliedPromo, discount);
+        }
         redeemPromoAndAwardPoints(targetStoreSlug, {
           promoCode: appliedPromo,
           customerName: shippingAddress.recipientName,

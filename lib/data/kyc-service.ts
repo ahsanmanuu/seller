@@ -8,6 +8,7 @@ import { invalidateAdminTransactionsCache } from './admin-transactions-service';
 import { invalidateAdminEscrowCache } from './admin-escrow-service';
 import { pushStoreAlertNotification } from './notification-service';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { readPlatformPlansPromosSync } from './platform-plans-promos-service';
 import {
   fetchAllKycAndMembershipsFromSupabase,
   invalidateSupabaseKycCache,
@@ -247,10 +248,35 @@ export const MEMBERSHIP_PLAN_RULES: Record<MembershipInfo['planType'], Membershi
   },
 };
 
+export function getEffectiveMembershipPlanRules(): Record<string, MembershipPlanRule> {
+  const merged: Record<string, MembershipPlanRule> = { ...MEMBERSHIP_PLAN_RULES };
+  try {
+    const store = readPlatformPlansPromosSync();
+    for (const p of store.plans || []) {
+      if (!p?.planType) continue;
+      merged[p.planType] = {
+        planType: p.planType as any,
+        label: p.name,
+        badge: p.badge || p.name,
+        allowedCycles: p.allowedCycles?.length ? (p.allowedCycles as any) : ['MONTHLY', 'ANNUAL'],
+        allowedDurations: p.allowedDurations?.length ? p.allowedDurations : [1, 3, 6, 12],
+        maxDurationMonths: p.maxDurationMonths || 24,
+        priceInr: Number(p.priceInr || 0),
+        platformFeePercent: Number(p.platformFeePercent || 0),
+        aiAgentsCount: Number(p.aiAgentsCount || 2),
+        skuLimit: p.skuLimit || 'Unlimited SKUs',
+        features: Array.isArray(p.features) && p.features.length > 0 ? p.features : ['0% Commission'],
+      };
+    }
+  } catch {}
+  return merged;
+}
+
 export async function getDashboardMembershipSummary(rawStoreId: string) {
   const record = await getStoreKyc(rawStoreId);
   const m = record.membership;
-  const rule = MEMBERSHIP_PLAN_RULES[m.planType] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
+  const rules = getEffectiveMembershipPlanRules();
+  const rule = rules[m.planType] || rules.sovereign_enterprise || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
   const remainingDays = computeDaysRemaining(m.expiresAt);
   const subDate = (m.startedAt || new Date().toISOString()).slice(0, 10);
   const expDate = (m.expiresAt || new Date(Date.now() + 365 * 86400000).toISOString()).slice(0, 10);
@@ -284,7 +310,8 @@ export async function getDashboardMembershipSummary(rawStoreId: string) {
 
 export async function renewDashboardMembership(rawStoreId: string, extendMonths = 12) {
   const record = await getStoreKyc(rawStoreId);
-  const rule = MEMBERSHIP_PLAN_RULES[record.membership.planType] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
+  const rules = getEffectiveMembershipPlanRules();
+  const rule = rules[record.membership.planType] || rules.sovereign_enterprise || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
   const currentExp = new Date(record.membership.expiresAt || Date.now());
   const base = Number.isNaN(currentExp.getTime()) || currentExp < new Date() ? new Date() : currentExp;
   const monthsToAdd = Math.max(1, Math.min(rule.maxDurationMonths, Math.round(extendMonths)));
@@ -330,8 +357,9 @@ export async function upgradeDashboardMembership(
   planId: CanonicalPlanType,
   billingCycle?: MembershipInfo['billingCycle']
 ) {
-  const targetPlan = MEMBERSHIP_PLAN_RULES[planId] ? planId : 'sovereign_enterprise';
-  const rule = MEMBERSHIP_PLAN_RULES[targetPlan];
+  const rules = getEffectiveMembershipPlanRules();
+  const targetPlan = (rules[planId] ? planId : 'sovereign_enterprise') as CanonicalPlanType;
+  const rule = rules[targetPlan] || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
   const cycle = billingCycle && rule.allowedCycles.includes(billingCycle) ? billingCycle : rule.allowedCycles[0];
   const dur = cycle === 'LIFETIME' ? rule.maxDurationMonths : cycle === 'ANNUAL' ? Math.min(12, rule.maxDurationMonths) : 1;
   await updateStoreMembership(rawStoreId, {
@@ -974,11 +1002,12 @@ export async function updateStoreMembership(
   }
 ): Promise<StoreKycRecord> {
   const record = await getStoreKyc(rawStoreId);
+  const rules = getEffectiveMembershipPlanRules();
   const planType =
-    input.planType && MEMBERSHIP_PLAN_RULES[input.planType]
+    input.planType && rules[input.planType]
       ? input.planType
       : record.membership.planType;
-  const planRule = MEMBERSHIP_PLAN_RULES[planType] || MEMBERSHIP_PLAN_RULES.PRO_MERCHANT;
+  const planRule = rules[planType] || rules.PRO_MERCHANT || MEMBERSHIP_PLAN_RULES.PRO_MERCHANT;
 
   let billingCycle = input.billingCycle || record.membership.billingCycle;
   if (!planRule.allowedCycles.includes(billingCycle)) {

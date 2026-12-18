@@ -25,14 +25,19 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { code, cartSubtotal = 0, shippingFee = 0, storeId = 'artisancrafts' } = body;
+    const { code, cartSubtotal = 0, shippingFee = 0, storeId = 'artisancrafts', actorRole = 'buyer' } = body;
 
     const result = await promotionsService.validatePromoCode(
       code,
       Number(cartSubtotal) || 0,
       Number(shippingFee) || 0,
-      storeId
+      storeId,
+      actorRole
     );
+
+    if ((result as any).forbiddenForRole) {
+      return NextResponse.json({ success: false, ...result }, { status: 403 });
+    }
 
     return NextResponse.json({
       success: result.valid,

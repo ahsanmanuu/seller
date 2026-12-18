@@ -3667,6 +3667,20 @@
         </div>
       </div>
 
+      <!-- SuperAdmin Platform Promo Codes (Read-Only View for Sellers · Buyer Checkout Only) -->
+      <div id="seller-platform-promos-readonly" class="p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-500 text-base notranslate" translate="no">verified</span>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">SuperAdmin Platform Promo Codes</h3>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">READ-ONLY · BUYER CHECKOUT ONLY (SELLERS CANNOT APPLY)</span>
+        </div>
+        <div id="seller-platform-promos-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs text-slate-500">
+          Syncing SuperAdmin promo codes mapped to your store…
+        </div>
+      </div>
+
       <!-- Festive Countdown Banner & Dynamic Offers -->
       <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs space-y-4">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -7083,9 +7097,38 @@
         OFFER_HUB_DATA = data;
         hydrateOfferHubDom();
       }
+      if (typeof window.loadSellerReadOnlyPlatformPromos === 'function') {
+        window.loadSellerReadOnlyPlatformPromos();
+      }
     } catch (err) {
       console.warn('[OfferHub] Load error:', err);
     }
+  };
+
+  window.loadSellerReadOnlyPlatformPromos = async function () {
+    const box = document.getElementById('seller-platform-promos-list');
+    if (!box) return;
+    try {
+      const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
+      const res = await fetch('/api/public/promos-plans?forSeller=1&scope=SELLER_STORES&storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+      const data = await res.json();
+      const promos = Array.isArray(data?.promos) ? data.promos : [];
+      if (promos.length === 0) {
+        box.innerHTML = '<div class="col-span-full text-xs text-slate-400">No active SuperAdmin platform promos mapped to this store currently.</div>';
+        return;
+      }
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      box.innerHTML = promos.map(pr => {
+        const disc = pr.discountType === 'percentage' ? `${pr.discountValue}% OFF` : `₹${pr.discountValue} OFF`;
+        const exp = pr.expiresAt ? new Date(pr.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+        return `<div class="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-1.5">`
+          + `<div class="flex items-center justify-between gap-2"><span class="font-mono font-black text-indigo-600 dark:text-indigo-400">${esc(pr.code)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">${esc(disc)}</span></div>`
+          + `<div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">${esc(pr.title || pr.code)}</div>`
+          + `<div class="text-[10px] font-mono text-slate-400">Min ₹${Number(pr.minOrderInr || 0).toLocaleString('en-IN')} · Exp: ${esc(exp)}</div>`
+          + `<div class="text-[9px] font-mono text-amber-500 pt-1">View-only for Seller · Redeemed by Buyers at Checkout</div>`
+          + `</div>`;
+      }).join('');
+    } catch (_) {}
   };
 
   window.selectOfferFreeProvider = function (providerId) {

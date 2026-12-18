@@ -163,6 +163,7 @@
     /* Fix global platform_theme.css p-justification stretching inside compact Admin UI */
     #admin-view-overview p,
     #admin-view-ranking p,
+    #admin-view-promos-plans p,
     #admin-view-features p,
     #admin-view-themes p,
     #admin-view-security p,
@@ -754,6 +755,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <span id="sidebar-wallet-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 font-bold">…</span>
 </button>
+<!-- Tab 1b4: Promos & Membership Plan Studio -->
+<button type="button" id="nav-tab-promos-plans" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('promos-plans')" title="Customize Membership Plans &amp; Buyer Promo Codes across Landing, Seller &amp; Storefronts (Admin Auth)">
+<div class="flex items-center gap-2.5">
+<span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="loyalty">loyalty</span></span>
+<span>Promos &amp; Membership Plan</span>
+</div>
+<span id="sidebar-promos-chip" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30 font-bold">LIVE</span>
+</button>
 <!-- Tab 1c: Platform Features Hub -->
 <button type="button" id="nav-tab-features" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/[0.06] hover:text-white font-medium text-xs cursor-pointer transition-all" onclick="window.openAdminGuardedSection('features')" title="Admin Feature Flags, AI Modules &amp; Stack Governance">
 <div class="flex items-center gap-2.5">
@@ -896,6 +905,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-wallet" aria-label="Transactions and wallet" onclick="window.openAdminGuardedSection('wallet')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">account_balance_wallet</span>
         <span>Wallet</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" id="hdr-tab-promos-plans" aria-label="Promos and membership plans" onclick="window.openAdminGuardedSection('promos-plans')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+        <span class="material-symbols-outlined text-sm text-amber-400 notranslate" translate="no">loyalty</span>
+        <span>Plans &amp; Promos</span>
       </button>
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-operations" aria-label="Operations and support" onclick="window.openAdminGuardedSection('operations')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-sky-400 hover:bg-sky-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-sky-400 notranslate" translate="no">hub</span>
@@ -2316,6 +2329,247 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
 <!-- END TAB VIEW 3: SUPERADMIN SECURITY VAULT -->
 
 <!-- ========================================================================= -->
+<!-- TAB VIEW 3B: PROMOS & MEMBERSHIP PLAN STUDIO (Admin -> Landing/Seller/Buyer) -->
+<!-- ========================================================================= -->
+<div id="admin-view-promos-plans" class="space-y-space-lg hidden">
+
+  <!-- A. HEADER + ACTION TOOLBAR (Share, Print, PDF, Bulk Download) + KPI STRIP -->
+  <div class="px-4 py-4 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1 shrink-0">
+          <span class="material-symbols-outlined text-xs notranslate" translate="no">loyalty</span><span>Plans &amp; Promos Studio</span>
+        </span>
+        <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Promos &amp; Membership Plan</h2>
+        <span id="pp-updated" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-surface-container text-on-surface-variant border border-outline-variant whitespace-nowrap">Loading…</span>
+      </div>
+      <div id="pp-toolbar" class="tw-toolbar flex items-center flex-wrap gap-1.5 shrink-0" role="toolbar" aria-label="Promos and Membership Plans toolbar">
+        <button type="button" onclick="window.ppBulkDownload('csv')" class="tw-btn tw-btn-csv" title="Bulk Download CSV (all plans &amp; promos)"><span class="material-symbols-outlined notranslate" translate="no">table_chart</span><span>Bulk CSV</span></button>
+        <button type="button" onclick="window.ppBulkDownload('json')" class="tw-btn" title="Bulk Download JSON bundle"><span class="material-symbols-outlined notranslate" translate="no">download</span><span>Bulk JSON</span></button>
+        <button type="button" onclick="window.ppPrint()" class="tw-btn tw-btn-print" title="Print Plans &amp; Promos Report"><span class="material-symbols-outlined notranslate" translate="no">print</span><span>Print</span></button>
+        <button type="button" onclick="window.ppPdf()" class="tw-btn tw-btn-pdf" title="Save PDF Report"><span class="material-symbols-outlined notranslate" translate="no">picture_as_pdf</span><span>PDF</span></button>
+        <button type="button" onclick="window.ppShare()" class="tw-btn tw-btn-share" title="Share Plans &amp; Promos summary"><span class="material-symbols-outlined notranslate" translate="no">share</span><span>Share</span></button>
+        <button type="button" onclick="window.ppResetPlans()" class="tw-btn text-amber-400" title="Restore default Starter / Growth / Pro / Enterprise plans"><span class="material-symbols-outlined notranslate" translate="no">restart_alt</span><span>Restore Plans</span></button>
+        <button type="button" onclick="window.loadAdminPromosPlansView(true)" class="tw-btn" title="Silent Refresh Now"><span class="material-symbols-outlined notranslate" translate="no">refresh</span></button>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-[11px] text-on-surface-variant">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-sm text-indigo-400 notranslate" translate="no">verified_user</span>
+        <span><strong>Live Sync Mapping:</strong> Membership Plans sync to <strong>Landing Page</strong> &amp; <strong>Seller Subscription/Upgrade</strong>. Promo Codes map to <strong>Admin</strong>, <strong>Seller (Read-Only View)</strong>, <strong>Buyer Checkouts</strong> &amp; <strong>Landing Page</strong> — <strong class="text-amber-400">Sellers cannot apply promo codes (Buyer-only checkout before Expiry)</strong>.</span>
+      </div>
+    </div>
+    <div id="pp-kpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-gutter" aria-label="Promos and Plans KPIs"></div>
+  </div>
+
+  <!-- B. ANALYTICS CHARTS (Plan Pricing & Subscribers + Promo Redemptions & Expiry Health) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+    <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-sm font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-indigo-400 text-lg notranslate" translate="no">bar_chart</span> Membership Plan Revenue &amp; Subscribers</h3>
+        <span class="text-[11px] font-mono text-on-surface-variant">Live Mapped Tiers</span>
+      </div>
+      <div id="pp-chart-plans" class="w-full min-h-[190px] flex items-center justify-center text-xs text-on-surface-variant">Loading plan chart…</div>
+    </div>
+    <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-sm font-bold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-emerald-400 text-lg notranslate" translate="no">donut_large</span> Promo Code Redemptions &amp; Expiry Status</h3>
+        <span class="text-[11px] font-mono text-on-surface-variant">Buyer Checkouts Only</span>
+      </div>
+      <div id="pp-chart-promos" class="w-full min-h-[190px] flex items-center justify-center text-xs text-on-surface-variant">Loading promo chart…</div>
+    </div>
+  </div>
+
+  <!-- C. MEMBERSHIP PLAN STUDIO (CREATE / CUSTOMIZE / SAVE / EDIT / DELETE / DOWNLOAD) -->
+  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-base font-black font-display text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-indigo-400 text-lg notranslate" translate="no">workspace_premium</span>
+          <span>Membership Plan Studio</span>
+        </h3>
+        <p class="text-xs text-on-surface-variant">Configure tiers mapped live to Landing Page pricing cards &amp; Seller Subscription/Upgrade modals.</p>
+      </div>
+      <button type="button" onclick="window.ppNewPlanForm()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">add</span><span>New Membership Plan</span>
+      </button>
+    </div>
+
+    <form id="pp-plan-form" onsubmit="window.ppSavePlan(event)" class="p-4 rounded-xl bg-surface-container/60 border border-outline-variant space-y-3">
+      <input type="hidden" id="pp-plan-id" value="" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Plan Key (planType)</label>
+          <input id="pp-plan-type" type="text" required placeholder="e.g. PRO_MERCHANT" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Display Name</label>
+          <input id="pp-plan-name" type="text" required placeholder="Pro Merchant" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Badge Label</label>
+          <input id="pp-plan-badge" type="text" placeholder="Most Popular" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Monthly Price (INR ₹)</label>
+          <input id="pp-plan-price" type="number" min="0" required value="750" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Duration Days</label>
+          <input id="pp-plan-days" type="number" min="1" value="30" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Annual Discount (%)</label>
+          <input id="pp-plan-annual-disc" type="number" min="0" max="90" value="20" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Platform Fee (%)</label>
+          <input id="pp-plan-fee" type="number" min="0" max="50" step="0.1" value="0" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">AI Agents &amp; SKU Limit</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pp-plan-agents" type="number" min="0" value="12" title="AI Agents" class="w-full px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+            <input id="pp-plan-sku" type="text" value="Unlimited SKUs" placeholder="SKU Limit" class="w-full px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface" />
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Plan Description</label>
+          <input id="pp-plan-desc" type="text" placeholder="Short summary shown on Landing Page &amp; Seller Upgrade..." class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Features (one per line)</label>
+          <textarea id="pp-plan-features" rows="2" placeholder="Unlimited products&#10;All 12 AI Agents" class="w-full px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono"></textarea>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-4 text-xs text-on-surface">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="pp-plan-active" type="checkbox" checked class="rounded text-indigo-600" /> Active</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="pp-plan-landing" type="checkbox" checked class="rounded text-indigo-600" /> Show on Landing Page</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="pp-plan-highlight" type="checkbox" class="rounded text-indigo-600" /> Highlighted Badge</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="pp-plan-starter" type="checkbox" class="rounded text-emerald-600" /> Default Starter Plan</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.ppNewPlanForm()" class="px-3 py-2 rounded-xl border border-outline-variant text-xs font-bold text-on-surface-variant hover:text-on-surface cursor-pointer">Clear Form</button>
+          <button type="submit" id="pp-plan-save-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-md hover:brightness-110 cursor-pointer flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">save</span><span>Save &amp; Sync Plan</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div id="pp-plans-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+  </div>
+
+  <!-- D. PROMO CODE STUDIO (CREATE / EDIT / EXPIRY / MAPPING / INDIVIDUAL & BULK DOWNLOAD) -->
+  <div class="rounded-2xl bg-surface-container-lowest border border-outline-variant p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-base font-black font-display text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-400 text-lg notranslate" translate="no">local_offer</span>
+          <span>Platform Promo Code Studio</span>
+        </h3>
+        <p class="text-xs text-on-surface-variant">Create &amp; manage expiring promo codes for Buyer Checkouts (Landing Page &amp; Seller Stores). Visible to Sellers read-only.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="pp-promo-search" type="text" oninput="window.ppRenderPromos()" placeholder="Search code, title, scope…" class="px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface" />
+        <select id="pp-promo-filter" onchange="window.ppRenderPromos()" class="tw-select">
+          <option value="ALL">All Statuses</option>
+          <option value="ACTIVE">Active Only</option>
+          <option value="EXPIRED">Expired Only</option>
+          <option value="PAUSED">Paused Only</option>
+        </select>
+      </div>
+    </div>
+
+    <form id="pp-promo-form" onsubmit="window.ppSavePromo(event)" class="p-4 rounded-xl bg-surface-container/60 border border-outline-variant space-y-3">
+      <input type="hidden" id="pp-promo-id" value="" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Promo Code (Uppercase)</label>
+          <input id="pp-promo-code" type="text" required placeholder="e.g. SUPER25" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono uppercase" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Offer Title</label>
+          <input id="pp-promo-title" type="text" required placeholder="Super Saver 25% OFF" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Discount Type &amp; Value</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="pp-promo-type" class="px-2 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface">
+              <option value="percentage">% Percent</option>
+              <option value="fixed">₹ Flat INR</option>
+            </select>
+            <input id="pp-promo-val" type="number" min="1" required value="15" class="px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Expiry Date &amp; Time</label>
+          <input id="pp-promo-expiry" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Min Order (₹) &amp; Max Cap (₹)</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="pp-promo-min" type="number" min="0" value="499" title="Min Order INR" class="px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+            <input id="pp-promo-max" type="number" min="0" value="1000" title="Max Discount Cap (0 = no cap)" class="px-2.5 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Checkout Mapping Scope</label>
+          <select id="pp-promo-scope" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface">
+            <option value="ALL">ALL (Landing + Seller Stores • Buyer Only)</option>
+            <option value="LANDING_SUBSCRIPTION">Landing Page Checkouts Only (Buyer)</option>
+            <option value="SELLER_STORES">Seller Stores Checkout Only (Buyer)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Target Store Slugs (empty = All)</label>
+          <input id="pp-promo-stores" type="text" placeholder="artisancrafts, lumina" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-on-surface-variant mb-1">Usage Limit (0 = Unlimited)</label>
+          <input id="pp-promo-limit" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-4 text-xs text-on-surface">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="pp-promo-active" type="checkbox" checked class="rounded text-emerald-600" /> Active</label>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold">Buyer Checkout Only · Seller Read-Only</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.ppNewPromoForm()" class="px-3 py-2 rounded-xl border border-outline-variant text-xs font-bold text-on-surface-variant hover:text-on-surface cursor-pointer">Clear Form</button>
+          <button type="submit" id="pp-promo-save-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold shadow-md hover:brightness-110 cursor-pointer flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm notranslate" translate="no">local_offer</span><span>Save &amp; Map Promo</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-outline-variant text-[11px] font-mono text-outline uppercase">
+            <th class="py-2.5 px-3">Promo Code</th>
+            <th class="py-2.5 px-3">Discount &amp; Limits</th>
+            <th class="py-2.5 px-3">Mapping Scope</th>
+            <th class="py-2.5 px-3">Redemptions &amp; Savings</th>
+            <th class="py-2.5 px-3">Expiry &amp; Status</th>
+            <th class="py-2.5 px-3 text-right">Actions &amp; Download</th>
+          </tr>
+        </thead>
+        <tbody id="pp-promos-tbody" class="divide-y divide-outline-variant/60">
+          <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading promo codes…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<!-- END TAB VIEW 3B: PROMOS & MEMBERSHIP PLAN STUDIO -->
+
+<!-- ========================================================================= -->
 <!-- TAB VIEW 4: ADMIN-GATED ORIGINAL PLATFORM FEATURES PAGE (/features)       -->
 <!-- ========================================================================= -->
 <div id="admin-view-features" class="space-y-4 hidden">
@@ -3368,6 +3622,7 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
       overview: document.getElementById('admin-view-overview'),
       ranking: document.getElementById('admin-view-ranking'),
       wallet: document.getElementById('admin-view-wallet'),
+      'promos-plans': document.getElementById('admin-view-promos-plans'),
       stores: document.getElementById('admin-view-stores'),
       features: document.getElementById('admin-view-features'),
       themes: document.getElementById('admin-view-themes'),
@@ -3380,6 +3635,7 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
       stores: document.getElementById('nav-tab-stores'),
       ranking: document.getElementById('nav-tab-ranking'),
       wallet: document.getElementById('nav-tab-wallet'),
+      'promos-plans': document.getElementById('nav-tab-promos-plans'),
       features: document.getElementById('nav-tab-features'),
       themes: document.getElementById('nav-tab-themes'),
       kyc: document.getElementById('nav-tab-kyc'),
@@ -3394,6 +3650,7 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
       stores: document.getElementById('hdr-tab-stores'),
       ranking: document.getElementById('hdr-tab-ranking'),
       wallet: document.getElementById('hdr-tab-wallet'),
+      'promos-plans': document.getElementById('hdr-tab-promos-plans'),
       operations: document.getElementById('hdr-tab-operations'),
       security: document.getElementById('hdr-tab-security'),
     };
@@ -3462,6 +3719,9 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
       window.location.hash = '#wallet';
       if (window.loadAdminWalletView) window.loadAdminWalletView();
       if (window.loadAdminWalletGateways) window.loadAdminWalletGateways();
+    } else if (tabName === 'promos-plans') {
+      window.location.hash = '#promos-plans';
+      if (window.loadAdminPromosPlansView) window.loadAdminPromosPlansView();
     } else {
       window.location.hash = '';
     }
@@ -4569,6 +4829,10 @@ html.dark #tw-chart .tw-svg { color: #94a3b8; }
       window.openAdminGuardedSection('themes');
     } else if (window.location.hash === '#operations' || window.location.search.includes('tab=operations')) {
       window.openAdminGuardedSection('operations');
+    } else if (window.location.hash === '#wallet' || window.location.search.includes('tab=wallet')) {
+      window.openAdminGuardedSection('wallet');
+    } else if (window.location.hash === '#promos-plans' || window.location.search.includes('tab=promos-plans')) {
+      window.openAdminGuardedSection('promos-plans');
     } else if (
       window.location.hash === '#security' ||
       window.location.hash === '#audit' ||
@@ -12328,6 +12592,490 @@ var pauseState = {};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchModals);
   else watchModals();
+})();
+
+(function(){
+  var PP_STATE = { plans: [], promos: [], analytics: null, stores: [], updatedAt: null };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); };
+  var fmtInr = function(n){ return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN'); };
+  var toast = function(t, m, tp){ if (typeof window.adminShowToast === 'function') window.adminShowToast(t, m, tp || 'info'); };
+  var broadcastConfigSync = function(){
+    try { localStorage.setItem('sellerhub_plans_promos_sync_ts', String(Date.now())); } catch(_) {}
+    try { if (window.BroadcastChannel) { var bc = new BroadcastChannel('sellerhub_platform_config'); bc.postMessage({ type: 'PLANS_PROMOS_UPDATED', ts: Date.now() }); bc.close(); } } catch(_) {}
+  };
+
+  function defaultExpiryLocal(){
+    var d = new Date(Date.now() + 90 * 86400000);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  function toDatetimeLocal(iso){
+    if (!iso) return defaultExpiryLocal();
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return defaultExpiryLocal();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  function downloadFile(filename, content, mime){
+    var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
+  function renderKpis(){
+    var box = document.getElementById('pp-kpis');
+    if (!box) return;
+    var s = (PP_STATE.analytics && PP_STATE.analytics.summary) || {};
+    var items = [
+      { label: 'Active Plans', value: (s.activePlans || 0) + ' / ' + (s.totalPlans || 0), sub: 'Mapped Landing & Seller', cls: 'text-indigo-400' },
+      { label: 'Subscribers Mapped', value: String(s.totalSubscribers || 0), sub: 'Registered Stores', cls: 'text-emerald-400' },
+      { label: 'Active Promos', value: String(s.activePromos || 0), sub: 'Buyer Checkouts Ready', cls: 'text-emerald-400' },
+      { label: 'Expired Promos', value: String(s.expiredPromos || 0), sub: 'Auto-Blocked at Checkout', cls: 'text-rose-400' },
+      { label: 'Promo Redemptions', value: String(s.totalPromoRedemptions || 0), sub: 'Verified Buyer Uses', cls: 'text-amber-400' },
+      { label: 'Buyer Savings', value: fmtInr(s.totalDiscountGrantedInr || 0), sub: 'Platform-Wide Discounts', cls: 'text-cyan-400' },
+    ];
+    box.innerHTML = items.map(function(it){
+      return '<div class="p-3 rounded-xl bg-surface-container/60 border border-outline-variant">'
+        + '<div class="text-[10px] font-mono uppercase text-on-surface-variant">' + esc(it.label) + '</div>'
+        + '<div class="text-lg font-black font-mono mt-0.5 ' + it.cls + '">' + esc(it.value) + '</div>'
+        + '<div class="text-[10px] text-on-surface-variant truncate">' + esc(it.sub) + '</div></div>';
+    }).join('');
+
+    var chip = document.getElementById('sidebar-promos-chip');
+    if (chip) chip.textContent = (s.activePlans || 0) + 'P·' + (s.activePromos || 0) + 'C';
+  }
+
+  function renderCharts(){
+    var planBox = document.getElementById('pp-chart-plans');
+    var promoBox = document.getElementById('pp-chart-promos');
+    var planDist = (PP_STATE.analytics && PP_STATE.analytics.planDistribution) || [];
+    var promoPerf = (PP_STATE.analytics && PP_STATE.analytics.promoPerformance) || [];
+
+    if (planBox) {
+      if (!planDist.length) {
+        planBox.innerHTML = '<div class="text-xs text-on-surface-variant py-8">No plan metrics available yet.</div>';
+      } else {
+        var maxMetric = Math.max.apply(null, planDist.map(function(d){ return Math.max(d.priceInr || 0, d.subscriberCount * 500, 100); })) || 1000;
+        var colors = ['#6366f1', '#10b981', '#06b6d4', '#f59e0b', '#ec4899'];
+        var W = 440, H = 175, barW = Math.min(54, Math.floor((W - 60) / Math.max(1, planDist.length)) - 12);
+        var bars = planDist.map(function(d, idx){
+          var x = 34 + idx * ((W - 60) / Math.max(1, planDist.length));
+          var h = Math.max(8, Math.round((Math.max(d.priceInr || 250, d.subscriberCount * 400) / maxMetric) * 110));
+          var y = 132 - h;
+          var col = colors[idx % colors.length];
+          return '<g><rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + col + '" opacity="0.88"><title>' + esc(d.name) + ': ' + fmtInr(d.priceInr) + '/mo · ' + d.subscriberCount + ' stores</title></rect>'
+            + '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">' + esc(d.subscriberCount + ' st') + '</text>'
+            + '<text x="' + (x + barW / 2).toFixed(1) + '" y="148" text-anchor="middle" font-size="9" fill="currentColor">' + esc((d.name || d.planType).slice(0, 11)) + '</text>'
+            + '<text x="' + (x + barW / 2).toFixed(1) + '" y="161" text-anchor="middle" font-size="8" opacity="0.7" fill="currentColor">' + esc(fmtInr(d.priceInr)) + '</text></g>';
+        }).join('');
+        planBox.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-44 text-on-surface" role="img" aria-label="Membership plan bar chart"><line x1="24" y1="132" x2="' + (W - 12) + '" y2="132" stroke="currentColor" stroke-opacity="0.2" />' + bars + '</svg>';
+      }
+    }
+
+    if (promoBox) {
+      var activeC = promoPerf.filter(function(p){ return p.status === 'ACTIVE'; }).length;
+      var pausedC = promoPerf.filter(function(p){ return p.status === 'PAUSED'; }).length;
+      var expC = promoPerf.filter(function(p){ return p.status === 'EXPIRED'; }).length;
+      var totalP = Math.max(1, activeC + pausedC + expC);
+      var R = 44, C = 2 * Math.PI * R;
+      var segs = [
+        { label: 'Active', val: activeC, color: '#10b981' },
+        { label: 'Paused', val: pausedC, color: '#f59e0b' },
+        { label: 'Expired', val: expC, color: '#f43f5e' }
+      ];
+      var off = 0, circles = '';
+      segs.forEach(function(sg){
+        var len = (sg.val / totalP) * C;
+        if (sg.val > 0) {
+          circles += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + sg.color + '" stroke-width="14" stroke-dasharray="' + Math.max(0, len - 2).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '"></circle>';
+        }
+        off += len;
+      });
+      var topPromos = promoPerf.slice(0, 4).map(function(pr){
+        var maxUse = Math.max(1, pr.usageLimit || Math.max.apply(null, promoPerf.map(function(x){ return x.usageCount || 1; })) || 50);
+        var pct = Math.min(100, Math.round(((pr.usageCount || 0) / maxUse) * 100));
+        return '<div class="space-y-1"><div class="flex items-center justify-between text-[11px] font-mono"><span class="font-bold text-on-surface">' + esc(pr.code) + ' <span class="text-[9px] px-1.5 py-0.5 rounded bg-surface-container">' + esc(pr.status) + '</span></span><span class="text-emerald-400">' + (pr.usageCount || 0) + ' uses · ' + fmtInr(pr.totalDiscountGrantedInr) + '</span></div>'
+          + '<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full ' + (pr.status === 'EXPIRED' ? 'bg-rose-500' : 'bg-emerald-500') + '" style="width:' + Math.max(4, pct) + '%"></div></div></div>';
+      }).join('');
+      promoBox.innerHTML = '<div class="w-full flex flex-col sm:flex-row items-center gap-4">'
+        + '<svg width="120" height="120" viewBox="0 0 120 120" class="shrink-0 text-on-surface"><g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="14"/>' + circles + '</g><text x="60" y="56" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.7">Promos</text><text x="60" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">' + promoPerf.length + '</text></svg>'
+        + '<div class="flex-1 w-full space-y-2">' + (topPromos || '<div class="text-xs text-on-surface-variant">Create promo codes to see redemption metrics.</div>')
+        + '<div class="flex items-center gap-3 text-[10px] font-mono pt-1"><span class="text-emerald-400">● Active: ' + activeC + '</span><span class="text-amber-400">● Paused: ' + pausedC + '</span><span class="text-rose-400">● Expired: ' + expC + '</span></div>'
+        + '</div></div>';
+    }
+  }
+
+  function renderPlans(){
+    var grid = document.getElementById('pp-plans-grid');
+    if (!grid) return;
+    var plans = PP_STATE.plans || [];
+    if (!plans.length) {
+      grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-on-surface-variant">No plans configured.</div>';
+      return;
+    }
+    grid.innerHTML = plans.map(function(p, idx){
+      var featHtml = (p.features || []).slice(0, 4).map(function(f){ return '<li>• ' + esc(f) + '</li>'; }).join('');
+      return '<div class="p-4 rounded-2xl border ' + (p.highlighted ? 'border-indigo-500/60 bg-indigo-500/5' : 'border-outline-variant bg-surface-container/40') + ' flex flex-col justify-between gap-3">'
+        + '<div class="space-y-2">'
+        + '<div class="flex items-center justify-between gap-2"><span class="font-display font-bold text-sm text-on-surface">' + esc(p.name) + '</span><span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ' + (p.active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30') + '">' + (p.active ? 'ACTIVE' : 'PAUSED') + '</span></div>'
+        + '<div class="flex items-baseline gap-1.5"><span class="text-2xl font-black font-mono text-on-surface">' + fmtInr(p.priceInr) + '</span><span class="text-[11px] text-on-surface-variant">/ ' + (p.durationDays || 30) + 'd · key: <code>' + esc(p.planType) + '</code></span></div>'
+        + '<div class="flex flex-wrap gap-1.5 text-[10px] font-mono">'
+        + (p.showOnLanding ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300">Landing Page</span>' : '')
+        + '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Seller Upgrade</span>'
+        + (p.isDefaultStarter ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">Auto Starter</span>' : '')
+        + '</div>'
+        + '<ul class="text-[11px] text-on-surface-variant space-y-1 pt-1 border-t border-outline-variant/60">' + featHtml + '</ul>'
+        + '</div>'
+        + '<div class="flex items-center justify-between gap-1.5 pt-2 border-t border-outline-variant/60">'
+        + '<button type="button" onclick="window.ppEditPlan(' + idx + ')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 text-[11px] font-bold cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-xs notranslate" translate="no">edit</span>Edit</button>'
+        + '<button type="button" onclick="window.ppDownloadIndividualPlan(' + idx + ')" class="px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-[11px] font-bold cursor-pointer flex items-center gap-1" title="Individual JSON download"><span class="material-symbols-outlined text-xs notranslate" translate="no">download</span>JSON</button>'
+        + (p.isDefaultStarter ? '<span class="text-[10px] font-mono text-on-surface-variant px-2">Protected</span>' : '<button type="button" onclick="window.ppDeletePlan(\'' + esc(p.id) + '\')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-[11px] font-bold cursor-pointer flex items-center gap-1"><span class="material-symbols-outlined text-xs notranslate" translate="no">delete</span>Delete</button>')
+        + '</div></div>';
+    }).join('');
+  }
+
+  window.ppRenderPromos = function(){
+    var tbody = document.getElementById('pp-promos-tbody');
+    if (!tbody) return;
+    var q = String((document.getElementById('pp-promo-search') && document.getElementById('pp-promo-search').value) || '').trim().toLowerCase();
+    var flt = String((document.getElementById('pp-promo-filter') && document.getElementById('pp-promo-filter').value) || 'ALL');
+    var nowMs = Date.now();
+    var rows = (PP_STATE.promos || []).map(function(pr, idx){
+      var expMs = Date.parse(pr.expiresAt || '');
+      var isExp = isNaN(expMs) || expMs <= nowMs;
+      var status = !pr.active ? 'PAUSED' : isExp ? 'EXPIRED' : 'ACTIVE';
+      return { pr: pr, idx: idx, status: status };
+    }).filter(function(item){
+      if (flt !== 'ALL' && item.status !== flt) return false;
+      if (q) {
+        var hay = (item.pr.code + ' ' + item.pr.title + ' ' + item.pr.scope + ' ' + (item.pr.targetStoreIds || []).join(',')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-on-surface-variant">No matching promo codes found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(function(item){
+      var pr = item.pr, status = item.status;
+      var badgeCls = status === 'ACTIVE' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : status === 'EXPIRED' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      var discTxt = pr.discountType === 'percentage' ? (pr.discountValue + '% OFF') : (fmtInr(pr.discountValue) + ' OFF');
+      var storesTxt = (pr.targetStoreIds && pr.targetStoreIds.length) ? pr.targetStoreIds.join(', ') : 'All Mapped Stores';
+      var expStr = pr.expiresAt ? new Date(pr.expiresAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+      return '<tr>'
+        + '<td class="py-2.5 px-3"><div class="font-mono font-black text-on-surface">' + esc(pr.code) + '</div><div class="text-[11px] text-on-surface-variant">' + esc(pr.title) + '</div></td>'
+        + '<td class="py-2.5 px-3 font-mono"><div class="font-bold text-indigo-300">' + esc(discTxt) + '</div><div class="text-[10px] text-on-surface-variant">Min ' + fmtInr(pr.minOrderInr) + (pr.maxDiscountInr ? ' · Cap ' + fmtInr(pr.maxDiscountInr) : '') + '</div></td>'
+        + '<td class="py-2.5 px-3"><div class="text-[11px] font-bold text-on-surface">' + esc(pr.scope) + '</div><div class="text-[10px] text-on-surface-variant">' + esc(storesTxt) + '</div><div class="text-[9px] font-mono text-amber-400">Buyer Checkout · Seller Read-Only</div></td>'
+        + '<td class="py-2.5 px-3 font-mono"><div>' + (pr.usageCount || 0) + (pr.usageLimit ? ' / ' + pr.usageLimit : ' / ∞') + '</div><div class="text-[10px] text-emerald-400">' + fmtInr(pr.totalDiscountGrantedInr) + ' saved</div></td>'
+        + '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ' + badgeCls + '">' + status + '</span><div class="text-[10px] font-mono text-on-surface-variant mt-1">Exp: ' + esc(expStr) + '</div></td>'
+        + '<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">'
+        + '<button type="button" onclick="window.ppEditPromo(' + item.idx + ')" class="tw-act text-indigo-400" title="Edit promo"><span class="material-symbols-outlined text-base notranslate" translate="no">edit</span></button>'
+        + '<button type="button" onclick="window.ppTogglePromo(\'' + esc(pr.id) + '\',' + (!pr.active) + ')" class="tw-act" title="' + (pr.active ? 'Pause' : 'Resume') + '"><span class="material-symbols-outlined text-base notranslate" translate="no">' + (pr.active ? 'toggle_on' : 'toggle_off') + '</span></button>'
+        + '<button type="button" onclick="window.ppDownloadIndividualPromo(' + item.idx + ')" class="tw-act text-cyan-400" title="Download promo JSON"><span class="material-symbols-outlined text-base notranslate" translate="no">download</span></button>'
+        + '<button type="button" onclick="window.ppDeletePromo(\'' + esc(pr.id) + '\')" class="tw-act text-rose-400" title="Delete promo"><span class="material-symbols-outlined text-base notranslate" translate="no">delete</span></button>'
+        + '</td></tr>';
+    }).join('');
+  };
+
+  window.ppNewPlanForm = function(){
+    document.getElementById('pp-plan-id').value = '';
+    document.getElementById('pp-plan-type').value = '';
+    document.getElementById('pp-plan-name').value = '';
+    document.getElementById('pp-plan-badge').value = 'Custom Tier';
+    document.getElementById('pp-plan-price').value = '999';
+    document.getElementById('pp-plan-days').value = '30';
+    document.getElementById('pp-plan-annual-disc').value = '20';
+    document.getElementById('pp-plan-fee').value = '0';
+    document.getElementById('pp-plan-agents').value = '6';
+    document.getElementById('pp-plan-sku').value = 'Unlimited SKUs';
+    document.getElementById('pp-plan-desc').value = '';
+    document.getElementById('pp-plan-features').value = '0% SellerHub platform fee\nAll Production Themes';
+    document.getElementById('pp-plan-active').checked = true;
+    document.getElementById('pp-plan-landing').checked = true;
+    document.getElementById('pp-plan-highlight').checked = false;
+    document.getElementById('pp-plan-starter').checked = false;
+  };
+
+  window.ppEditPlan = function(idx){
+    var p = (PP_STATE.plans || [])[idx];
+    if (!p) return;
+    document.getElementById('pp-plan-id').value = p.id || '';
+    document.getElementById('pp-plan-type').value = p.planType || '';
+    document.getElementById('pp-plan-name').value = p.name || '';
+    document.getElementById('pp-plan-badge').value = p.badge || '';
+    document.getElementById('pp-plan-price').value = String(p.priceInr || 0);
+    document.getElementById('pp-plan-days').value = String(p.durationDays || 30);
+    document.getElementById('pp-plan-annual-disc').value = String(p.annualDiscountPercent || 20);
+    document.getElementById('pp-plan-fee').value = String(p.platformFeePercent || 0);
+    document.getElementById('pp-plan-agents').value = String(p.aiAgentsCount || 2);
+    document.getElementById('pp-plan-sku').value = p.skuLimit || '';
+    document.getElementById('pp-plan-desc').value = p.description || '';
+    document.getElementById('pp-plan-features').value = (p.features || []).join('\n');
+    document.getElementById('pp-plan-active').checked = p.active !== false;
+    document.getElementById('pp-plan-landing').checked = p.showOnLanding !== false;
+    document.getElementById('pp-plan-highlight').checked = Boolean(p.highlighted);
+    document.getElementById('pp-plan-starter').checked = Boolean(p.isDefaultStarter);
+    document.getElementById('pp-plan-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  window.ppSavePlan = async function(ev){
+    ev.preventDefault();
+    var plan = {
+      id: document.getElementById('pp-plan-id').value.trim() || undefined,
+      planType: document.getElementById('pp-plan-type').value.trim(),
+      name: document.getElementById('pp-plan-name').value.trim(),
+      badge: document.getElementById('pp-plan-badge').value.trim(),
+      priceInr: Number(document.getElementById('pp-plan-price').value || 0),
+      durationDays: Number(document.getElementById('pp-plan-days').value || 30),
+      annualDiscountPercent: Number(document.getElementById('pp-plan-annual-disc').value || 20),
+      platformFeePercent: Number(document.getElementById('pp-plan-fee').value || 0),
+      aiAgentsCount: Number(document.getElementById('pp-plan-agents').value || 2),
+      skuLimit: document.getElementById('pp-plan-sku').value.trim(),
+      description: document.getElementById('pp-plan-desc').value.trim(),
+      features: document.getElementById('pp-plan-features').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
+      active: document.getElementById('pp-plan-active').checked,
+      showOnLanding: document.getElementById('pp-plan-landing').checked,
+      highlighted: document.getElementById('pp-plan-highlight').checked,
+      isDefaultStarter: document.getElementById('pp-plan-starter').checked
+    };
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_plan', plan: plan })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Failed to save plan');
+      applyResponse(d);
+      window.ppNewPlanForm();
+      broadcastConfigSync();
+      toast('Plan Saved & Synced', plan.name + ' live on Landing & Seller dashboards', 'success');
+    } catch (e) { toast('Save Plan Error', e.message, 'error'); }
+  };
+
+  window.ppDeletePlan = async function(planId){
+    if (!confirm('Delete this membership plan?')) return;
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_plan', planId: planId })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Delete failed');
+      applyResponse(d);
+      broadcastConfigSync();
+      toast('Plan Deleted', 'Removed plan cleanly', 'success');
+    } catch (e) { toast('Delete Plan Error', e.message, 'error'); }
+  };
+
+  window.ppResetPlans = async function(){
+    if (!confirm('Restore default Starter (120d), Growth, Bharat Pro, Pro Merchant (₹750) & Enterprise (₹5,500) plans?')) return;
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset_plans' })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Restore failed');
+      applyResponse(d);
+      broadcastConfigSync();
+      toast('Default Plans Restored', 'All canonical plans synced', 'success');
+    } catch (e) { toast('Restore Error', e.message, 'error'); }
+  };
+
+  window.ppNewPromoForm = function(){
+    document.getElementById('pp-promo-id').value = '';
+    document.getElementById('pp-promo-code').value = '';
+    document.getElementById('pp-promo-title').value = '';
+    document.getElementById('pp-promo-type').value = 'percentage';
+    document.getElementById('pp-promo-val').value = '15';
+    document.getElementById('pp-promo-expiry').value = defaultExpiryLocal();
+    document.getElementById('pp-promo-min').value = '499';
+    document.getElementById('pp-promo-max').value = '1000';
+    document.getElementById('pp-promo-scope').value = 'ALL';
+    document.getElementById('pp-promo-stores').value = '';
+    document.getElementById('pp-promo-limit').value = '0';
+    document.getElementById('pp-promo-active').checked = true;
+  };
+
+  window.ppEditPromo = function(idx){
+    var pr = (PP_STATE.promos || [])[idx];
+    if (!pr) return;
+    document.getElementById('pp-promo-id').value = pr.id || '';
+    document.getElementById('pp-promo-code').value = pr.code || '';
+    document.getElementById('pp-promo-title').value = pr.title || '';
+    document.getElementById('pp-promo-type').value = pr.discountType || 'percentage';
+    document.getElementById('pp-promo-val').value = String(pr.discountValue || 10);
+    document.getElementById('pp-promo-expiry').value = toDatetimeLocal(pr.expiresAt);
+    document.getElementById('pp-promo-min').value = String(pr.minOrderInr || 0);
+    document.getElementById('pp-promo-max').value = String(pr.maxDiscountInr || 0);
+    document.getElementById('pp-promo-scope').value = pr.scope || 'ALL';
+    document.getElementById('pp-promo-stores').value = (pr.targetStoreIds || []).join(', ');
+    document.getElementById('pp-promo-limit').value = String(pr.usageLimit || 0);
+    document.getElementById('pp-promo-active').checked = pr.active !== false;
+    document.getElementById('pp-promo-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  window.ppSavePromo = async function(ev){
+    ev.preventDefault();
+    var expVal = document.getElementById('pp-promo-expiry').value;
+    var promo = {
+      id: document.getElementById('pp-promo-id').value.trim() || undefined,
+      code: document.getElementById('pp-promo-code').value.trim().toUpperCase(),
+      title: document.getElementById('pp-promo-title').value.trim(),
+      discountType: document.getElementById('pp-promo-type').value,
+      discountValue: Number(document.getElementById('pp-promo-val').value || 10),
+      expiresAt: expVal ? new Date(expVal).toISOString() : undefined,
+      minOrderInr: Number(document.getElementById('pp-promo-min').value || 0),
+      maxDiscountInr: Number(document.getElementById('pp-promo-max').value || 0),
+      scope: document.getElementById('pp-promo-scope').value,
+      targetStoreIds: document.getElementById('pp-promo-stores').value.split(',').map(function(s){ return s.trim().toLowerCase(); }).filter(Boolean),
+      usageLimit: Number(document.getElementById('pp-promo-limit').value || 0),
+      active: document.getElementById('pp-promo-active').checked
+    };
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_promo', promo: promo })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Failed to save promo');
+      applyResponse(d);
+      window.ppNewPromoForm();
+      broadcastConfigSync();
+      toast('Promo Saved & Mapped', promo.code + ' synced for Buyer Checkouts (Sellers Read-Only)', 'success');
+    } catch (e) { toast('Save Promo Error', e.message, 'error'); }
+  };
+
+  window.ppTogglePromo = async function(promoId, nextActive){
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_promo', promoId: promoId, active: nextActive })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Toggle failed');
+      applyResponse(d);
+      broadcastConfigSync();
+      toast('Promo Updated', d.message || 'Status updated', 'success');
+    } catch (e) { toast('Promo Error', e.message, 'error'); }
+  };
+
+  window.ppDeletePromo = async function(promoId){
+    if (!confirm('Delete this promo code?')) return;
+    try {
+      var res = await fetch('/api/admin/promos-plans', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete_promo', promoId: promoId })
+      });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Delete failed');
+      applyResponse(d);
+      broadcastConfigSync();
+      toast('Promo Deleted', 'Removed promo cleanly', 'success');
+    } catch (e) { toast('Delete Promo Error', e.message, 'error'); }
+  };
+
+  window.ppDownloadIndividualPlan = function(idx){
+    var p = (PP_STATE.plans || [])[idx];
+    if (!p) return;
+    downloadFile('plan-' + (p.planType || 'tier') + '.json', JSON.stringify(p, null, 2), 'application/json');
+  };
+
+  window.ppDownloadIndividualPromo = function(idx){
+    var pr = (PP_STATE.promos || [])[idx];
+    if (!pr) return;
+    downloadFile('promo-' + (pr.code || 'code') + '.json', JSON.stringify(pr, null, 2), 'application/json');
+  };
+
+  window.ppBulkDownload = function(fmt){
+    if (fmt === 'json') {
+      downloadFile('sellerhub-plans-promos-bulk.json', JSON.stringify({ plans: PP_STATE.plans, promos: PP_STATE.promos, analytics: PP_STATE.analytics, exportedAt: new Date().toISOString() }, null, 2), 'application/json');
+      return;
+    }
+    var rows = [['Kind','Code/Key','Name/Title','Amount/Discount','Scope/Target','Uses/Fee','Expiry/Days','Status']];
+    (PP_STATE.plans || []).forEach(function(p){
+      rows.push(['PLAN', p.planType, p.name, 'INR ' + p.priceInr, p.showOnLanding ? 'Landing + Seller' : 'Seller Upgrade', p.platformFeePercent + '% fee', (p.durationDays || 30) + ' days', p.active ? 'ACTIVE' : 'PAUSED']);
+    });
+    (PP_STATE.promos || []).forEach(function(pr){
+      var d = pr.discountType === 'percentage' ? (pr.discountValue + '%') : ('INR ' + pr.discountValue);
+      rows.push(['PROMO', pr.code, pr.title, d, pr.scope + ' (Buyer Only)', String(pr.usageCount || 0), pr.expiresAt || '', pr.active ? 'ACTIVE' : 'PAUSED']);
+    });
+    var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+    downloadFile('sellerhub-plans-promos-bulk.csv', csv, 'text/csv');
+  };
+
+  function buildReportHtml(){
+    var planRows = (PP_STATE.plans || []).map(function(p){
+      return '<tr><td>' + esc(p.name) + '<br><small>' + esc(p.planType) + '</small></td><td>INR ' + (p.priceInr || 0) + '</td><td>' + (p.durationDays || 30) + ' days</td><td>' + (p.platformFeePercent || 0) + '%</td><td>' + (p.active ? 'Active' : 'Paused') + '</td></tr>';
+    }).join('');
+    var promoRows = (PP_STATE.promos || []).map(function(pr){
+      return '<tr><td><strong>' + esc(pr.code) + '</strong><br><small>' + esc(pr.title) + '</small></td><td>' + esc(pr.discountType === 'percentage' ? pr.discountValue + '%' : 'INR ' + pr.discountValue) + '</td><td>' + esc(pr.scope) + ' (Buyer Only)</td><td>' + (pr.usageCount || 0) + '</td><td>' + esc(pr.expiresAt || '') + '</td></tr>';
+    }).join('');
+    return '<!doctype html><html><head><meta charset="utf-8"><title>SellerHub Plans &amp; Promos Report</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}h1{font-size:18px}h2{font-size:14px;margin-top:18px}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f3f4f6}</style></head><body><h1>SellerHub — Promos &amp; Membership Plans Report</h1><p>Generated ' + new Date().toLocaleString('en-IN') + '</p><h2>Membership Plans</h2><table><thead><tr><th>Plan</th><th>Price</th><th>Cycle Days</th><th>Fee</th><th>Status</th></tr></thead><tbody>' + planRows + '</tbody></table><h2>Promo Codes (Buyer Checkout Only)</h2><table><thead><tr><th>Promo</th><th>Discount</th><th>Scope</th><th>Uses</th><th>Expiry</th></tr></thead><tbody>' + promoRows + '</tbody></table></body></html>';
+  }
+
+  window.ppPrint = function(){
+    var w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(buildReportHtml());
+    w.document.close();
+    setTimeout(function(){ w.print(); }, 300);
+  };
+  window.ppPdf = window.ppPrint;
+
+  window.ppShare = async function(){
+    var s = (PP_STATE.analytics && PP_STATE.analytics.summary) || {};
+    var text = 'SellerHub Promos & Plans Summary: ' + (s.activePlans || 0) + ' active plans, ' + (s.activePromos || 0) + ' active promo codes, ' + (s.totalPromoRedemptions || 0) + ' redemptions (Buyer Savings: ' + fmtInr(s.totalDiscountGrantedInr || 0) + ').';
+    try {
+      if (navigator.share) { await navigator.share({ title: 'SellerHub Promos & Plans', text: text, url: window.location.href }); return; }
+    } catch(_) {}
+    try { await navigator.clipboard.writeText(text); toast('Summary Copied', 'Promos & Plans summary copied to clipboard', 'success'); }
+    catch(_) { prompt('Copy Summary:', text); }
+  };
+
+  function applyResponse(d){
+    PP_STATE.plans = d.plans || [];
+    PP_STATE.promos = d.promos || [];
+    PP_STATE.analytics = d.analytics || null;
+    PP_STATE.stores = d.stores || [];
+    PP_STATE.updatedAt = d.updatedAt;
+    var badge = document.getElementById('pp-updated');
+    if (badge) badge.textContent = 'Synced ' + new Date().toLocaleTimeString('en-IN') + ' · 30s live';
+    renderKpis();
+    renderCharts();
+    renderPlans();
+    window.ppRenderPromos();
+  }
+
+  window.loadAdminPromosPlansView = async function(force){
+    try {
+      var res = await fetch('/api/admin/promos-plans' + (force ? '?refresh=1' : ''), { cache: 'no-store' });
+      var d = await res.json();
+      if (!res.ok || !d.success) throw new Error(d.error || 'Failed to load Plans & Promos');
+      applyResponse(d);
+    } catch (e) {
+      var badge = document.getElementById('pp-updated');
+      if (badge) badge.textContent = 'Sync error';
+      toast('Load Error', e.message, 'error');
+    }
+  };
+
+  var expInput = document.getElementById('pp-promo-expiry');
+  if (expInput && !expInput.value) expInput.value = defaultExpiryLocal();
+
+  setInterval(function(){
+    var view = document.getElementById('admin-view-promos-plans');
+    if (view && !view.classList.contains('hidden')) {
+      window.loadAdminPromosPlansView(false);
+    }
+  }, 30000);
 })();
 </script>
 </body></html>
