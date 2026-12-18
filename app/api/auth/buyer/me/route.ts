@@ -8,7 +8,7 @@ import {
 import { ordersService } from '@/lib/data/orders';
 import { listBuyerAddresses } from '@/lib/data/addresses';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { success, error, withApiHandler } from '@/lib/api/response';
+import { success, error, withApiHandler, ApiResponse } from '@/lib/api/response';
 
 async function handleGet(request: NextRequest, _requestId: string) {
   // Ensure local data is hydrated from Supabase after Render sleep/restart
@@ -43,7 +43,7 @@ async function handleGet(request: NextRequest, _requestId: string) {
   return success({ user, orders, addresses }, { requestId: _requestId });
 }
 
-async function handlePatch(request: NextRequest, _requestId: string) {
+async function handlePatch(request: NextRequest, _requestId: string): Promise<NextResponse<ApiResponse<{ supabaseSynced?: boolean; message: string; user?: any; token?: string }>>> {
   const authHeader = request.headers.get('Authorization') || '';
   const token = authHeader.replace(/^Bearer\s+/i, '');
 

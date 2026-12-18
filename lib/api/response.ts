@@ -170,8 +170,8 @@ export function normalizeError(err: unknown): ApiError {
   return { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' };
 }
 
-export function withApiHandler(
-  handler: (request: NextRequest, requestId: string) => Promise<NextResponse<ApiResponse<unknown>>>
+export function withApiHandler<T = unknown>(
+  handler: (request: NextRequest, requestId: string) => Promise<NextResponse<ApiResponse<T>>>
 ) {
   return async (request: NextRequest): Promise<NextResponse<ApiResponse<unknown>>> => {
     const requestId = randomUUID();

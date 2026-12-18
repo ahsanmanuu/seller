@@ -1,7 +1,6 @@
 import { sanitizeStoreId } from './sanitize';
 
-export const ARTISAN_LEGACY_ALIASES = ['artisancrafts', 'store_artisan_01', 'store_artisan_crafts'] as const;
-export type ArtisanLegacyAlias = typeof ARTISAN_LEGACY_ALIASES[number];
+export const ARTISAN_LEGACY_ALIASES = ['artisancrafts', 'store_artisan_01', 'store_artisan_crafts'];
 
 /**
  * Normalizes any storeId or store slug into a safe tenant key.
