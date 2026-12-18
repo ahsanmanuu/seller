@@ -3777,6 +3777,65 @@
   }
 
   var _fallbackSelectedPlan = 'sovereign_enterprise';
+  window.__SELLER_DYNAMIC_PLAN_IDS__ = ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise'];
+  window.__SELLER_DYNAMIC_PLANS__ = [];
+  function escPlanHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  window.syncSellerMembershipPlans = async function () {
+    try {
+      var storeId = resolveSellerStoreSlug();
+      var res = await fetch('/api/public/promos-plans?forSeller=1&storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+      if (!res.ok) return;
+      var d = await res.json();
+      if (!d || !d.success || !Array.isArray(d.plans) || d.plans.length === 0) return;
+      window.__SELLER_DYNAMIC_PLANS__ = d.plans;
+      window.__SELLER_DYNAMIC_PLAN_IDS__ = d.plans.map(function (p) { return p.planType; });
+
+      var modal = document.getElementById('membership-upgrade-modal');
+      var grid = document.getElementById('upgrade-modal-plans-grid') || (modal && modal.querySelector('.grid'));
+      if (!grid) return;
+
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3.5';
+      grid.innerHTML = d.plans.map(function (p) {
+        var priceNum = Math.round(Number(p.priceInr || 0));
+        var isStarter = priceNum === 0 || Boolean(p.isDefaultStarter);
+        var priceStr = isStarter
+          ? ('₹0 / ' + (p.durationDays || 120) + 'd Free')
+          : ('₹' + priceNum.toLocaleString('en-IN') + ' / mo');
+        var feats = (p.features || []).slice(0, 4).map(function (f) {
+          return '<div class="flex items-start gap-1.5"><span class="text-emerald-500 font-bold">✓</span><span>' + escPlanHtml(f) + '</span></div>';
+        }).join('');
+        var feeTxt = Number(p.platformFeePercent || 0) + '% Fee';
+        var agentsTxt = Number(p.aiAgentsCount || 0) + ' AI Agents';
+        return '<div id="upgrade-card-' + escPlanHtml(p.planType) + '" onclick="window.selectUpgradePlan(\'' + escPlanHtml(p.planType) + '\')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5">'
+          + '<div class="flex items-start justify-between gap-2">'
+          + '<div class="min-w-0">'
+          + '<div class="flex items-center gap-1.5 flex-wrap"><strong class="text-sm font-extrabold text-slate-900 dark:text-white">' + escPlanHtml(p.name) + '</strong>'
+          + (p.highlighted ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] font-bold uppercase">Popular</span>' : '')
+          + (isStarter ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">Auto Starter</span>' : '')
+          + '</div>'
+          + '<span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold block mt-0.5">' + escPlanHtml(p.badge || p.skuLimit || '') + '</span>'
+          + '</div>'
+          + '<span class="text-xs font-mono font-black text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">' + escPlanHtml(priceStr) + '</span>'
+          + '</div>'
+          + '<div class="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold">'
+          + '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">' + escPlanHtml(feeTxt) + '</span>'
+          + '<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">' + escPlanHtml(agentsTxt) + '</span>'
+          + (p.skuLimit ? '<span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">' + escPlanHtml(p.skuLimit) + '</span>' : '')
+          + '</div>'
+          + '<div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1.5 border-t border-slate-200 dark:border-white/10">' + feats + '</div>'
+          + '</div>';
+      }).join('');
+
+      if (!window.__SELLER_DYNAMIC_PLAN_IDS__.includes(_fallbackSelectedPlan)) {
+        _fallbackSelectedPlan = window.__SELLER_DYNAMIC_PLAN_IDS__[0];
+      }
+      window.selectUpgradePlan(_fallbackSelectedPlan);
+    } catch (e) {}
+  };
   if (typeof window.closeRenewModal !== 'function') {
     window.closeRenewModal = function () {
       var m = document.getElementById('membership-renew-modal');
@@ -3801,54 +3860,74 @@
       finally { if (btn) btn.disabled = false; }
     };
   }
-  if (typeof window.selectUpgradePlan !== 'function') {
-    window.selectUpgradePlan = function (planId) {
-      _fallbackSelectedPlan = planId;
-      ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].forEach(function (p) {
-        var card = document.getElementById('upgrade-card-' + p);
-        if (!card) return;
-        card.className = p === planId
-          ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30'
-          : 'p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group';
-      });
-    };
-  }
-  if (typeof window.openUpgradeModal !== 'function') {
-    window.openUpgradeModal = function () {
-      var m = document.getElementById('membership-upgrade-modal');
-      if (!m) return;
-      m.style.display = 'flex'; m.classList.remove('hidden'); m.classList.add('flex');
-      window.selectUpgradePlan(_fallbackSelectedPlan);
-    };
-  }
+  window.selectUpgradePlan = function (planId) {
+    _fallbackSelectedPlan = planId;
+    window.__SELECTED_UPGRADE_PLAN_ID__ = planId;
+    (window.__SELLER_DYNAMIC_PLAN_IDS__ || ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise']).forEach(function (p) {
+      var card = document.getElementById('upgrade-card-' + p);
+      if (!card) return;
+      card.className = p === planId
+        ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 cursor-pointer transition-all duration-200 space-y-2.5 ring-2 ring-emerald-500/40 shadow-md'
+        : 'p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5';
+    });
+  };
+  window.openUpgradeModal = function () {
+    var m = document.getElementById('membership-upgrade-modal');
+    if (!m) return;
+    m.style.display = 'flex'; m.classList.remove('hidden'); m.classList.add('flex');
+    window.syncSellerMembershipPlans();
+    window.selectUpgradePlan(_fallbackSelectedPlan);
+  };
   if (typeof window.closeUpgradeModal !== 'function') {
     window.closeUpgradeModal = function () {
       var m = document.getElementById('membership-upgrade-modal');
       if (m) { m.style.display = 'none'; m.classList.add('hidden'); m.classList.remove('flex'); }
     };
   }
-  if (typeof window.handleMembershipUpgrade !== 'function') {
-    window.handleMembershipUpgrade = async function () {
-      var btn = document.getElementById('upgrade-modal-apply-btn');
-      if (btn) btn.disabled = true;
-      try {
-        var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/upgrade', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planId: _fallbackSelectedPlan, billingCycle: 'ANNUAL' }),
-        });
-        var data = await res.json().catch(function () { return {}; });
-        if (res.ok && data.success) {
-          window.closeUpgradeModal();
-          if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
-          window.showSovereignToast('Plan Upgraded', data.message || 'Membership upgraded successfully.', 'success');
-        } else {
-          window.showSovereignToast('Upgrade Failed', data.error || 'Could not upgrade plan.', 'warning');
-        }
-      } catch (e) {}
-      finally { if (btn) btn.disabled = false; }
-    };
+  window.handleMembershipUpgrade = async function () {
+    var btn = document.getElementById('upgrade-modal-apply-btn');
+    var cycleEl = document.getElementById('upgrade-modal-cycle-select');
+    var billingCycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
+    if (btn) btn.disabled = true;
+    try {
+      var res = await fetch('/api/seller/' + encodeURIComponent(resolveSellerStoreSlug()) + '/membership/upgrade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId: _fallbackSelectedPlan, billingCycle: billingCycle }),
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok && data.success) {
+        window.closeUpgradeModal();
+        if (typeof window.fetchMembershipSilently === 'function') await window.fetchMembershipSilently();
+        window.showSovereignToast('Plan Upgraded', data.message || 'Membership upgraded successfully.', 'success');
+      } else {
+        window.showSovereignToast('Upgrade Failed', data.error || 'Could not upgrade plan.', 'warning');
+      }
+    } catch (e) {}
+    finally { if (btn) btn.disabled = false; }
+  };
+  if (document.getElementById('membership-upgrade-modal')) {
+    window.syncSellerMembershipPlans();
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      if (document.getElementById('membership-upgrade-modal')) window.syncSellerMembershipPlans();
+    });
   }
+  window.addEventListener('storage', function (e) {
+    if (e && e.key === 'sellerhub_plans_promos_sync_ts' && document.getElementById('membership-upgrade-modal')) {
+      window.syncSellerMembershipPlans();
+    }
+  });
+  try {
+    if (window.BroadcastChannel) {
+      var _pbc = new BroadcastChannel('sellerhub_platform_config');
+      _pbc.onmessage = function (ev) {
+        if (ev && ev.data && ev.data.type === 'PLANS_PROMOS_UPDATED' && document.getElementById('membership-upgrade-modal')) {
+          window.syncSellerMembershipPlans();
+        }
+      };
+    }
+  } catch (e) {}
   if (typeof window.updateMerchantPassword !== 'function') {
     window.updateMerchantPassword = async function () {
       var newPass = document.getElementById('profile-new-password')?.value;

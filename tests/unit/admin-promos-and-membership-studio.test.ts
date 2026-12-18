@@ -52,6 +52,7 @@ describe('Promos & Membership Plan Studio — Service, Policies & APIs', () => {
     });
 
     const landingPlans = await listPlatformPlans({ activeOnly: true, landingOnly: true });
+    expect(['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise'].every((k) => landingPlans.some((p) => p.planType === k))).toBe(true);
     const created = landingPlans.find((p) => p.planType === 'CUSTOM_STUDIO_TEST');
     expect(created).toBeTruthy();
     expect(created?.priceInr).toBe(1499);

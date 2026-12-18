@@ -3852,30 +3852,66 @@
         if (savingsMarginDisp) savingsMarginDisp.innerText = retainedPct + "% Retained";
       };
 
-      // 6. PRICING BILLING CYCLE TOGGLE
+      // 6. PRICING BILLING CYCLE TOGGLE (Supports All Static & SuperAdmin-Synced Dynamic Plans)
       let isAnnualBilling = false;
-      window.toggleBillingCycle = function () {
-        isAnnualBilling = !isAnnualBilling;
-        const knob = document.getElementById("billing-toggle-knob");
+      function refreshLandingCardPrices() {
+        const factor = (currentRegion.rate || 85) / 85;
+        const sym = currentRegion.symbol || "₹";
+        const grid = document.getElementById("landing-pricing-cards-grid");
+        if (grid) {
+          grid.querySelectorAll("[data-plan-card]").forEach(function (card) {
+            const baseInr = Number(card.getAttribute("data-plan-price-inr") || 0);
+            const discPct = Number(card.getAttribute("data-annual-discount") || 20);
+            const isStarter = card.getAttribute("data-is-starter") === "1" || baseInr === 0;
+            const days = Number(card.getAttribute("data-duration-days") || 120);
+            const pEl = card.querySelector("[data-plan-price-display]");
+            const cEl = card.querySelector("[data-plan-cycle-display]");
+            const ctaEl = card.querySelector("[data-plan-cta-btn]");
+            const planName = card.getAttribute("data-plan-name") || "Plan";
+            if (isStarter) {
+              if (pEl) pEl.innerText = sym + "0";
+              if (cEl) cEl.innerText = "/ " + days + " days";
+            } else {
+              const effInr = isAnnualBilling ? Math.round(baseInr * (1 - discPct / 100)) : baseInr;
+              const converted = Math.round(effInr * factor);
+              if (pEl) pEl.innerText = sym + converted.toLocaleString();
+              if (cEl) cEl.innerText = isAnnualBilling ? "/month (billed annually)" : "/month";
+              if (ctaEl && card.getAttribute("data-highlighted") === "1") {
+                ctaEl.innerText = "Start " + planName + " (" + sym + converted.toLocaleString() + "/mo)";
+              }
+            }
+          });
+        }
+        const starterVal = document.querySelector(".price-starter-val");
         const pricePro = document.getElementById("price-pro-display");
         const priceEnt = document.getElementById("price-ent-display");
         const proCycle = document.getElementById("price-pro-cycle");
         const entCycle = document.getElementById("price-ent-cycle");
-        const factor = (currentRegion.rate || 85) / 85;
+        if (starterVal && !starterVal.hasAttribute("data-plan-price-display")) starterVal.innerText = sym + "0";
+        if (pricePro && !pricePro.hasAttribute("data-plan-price-display")) {
+          const basePro = Number(pricePro.getAttribute("data-plan-price-inr") || 750);
+          pricePro.innerText = sym + Math.round((isAnnualBilling ? basePro * 0.8 : basePro) * factor).toLocaleString();
+          if (proCycle) proCycle.innerText = isAnnualBilling ? "/month (billed annually)" : "/month";
+        }
+        if (priceEnt && !priceEnt.hasAttribute("data-plan-price-display")) {
+          const baseEnt = Number(priceEnt.getAttribute("data-plan-price-inr") || 5500);
+          priceEnt.innerText = sym + Math.round((isAnnualBilling ? baseEnt * 0.8 : baseEnt) * factor).toLocaleString();
+          if (entCycle) entCycle.innerText = isAnnualBilling ? "/month (billed annually)" : "/month";
+        }
+      }
 
+      window.toggleBillingCycle = function () {
+        isAnnualBilling = !isAnnualBilling;
+        const knob = document.getElementById("billing-toggle-knob");
+        if (knob) {
+          knob.className = isAnnualBilling
+            ? "w-5 h-5 rounded-full bg-white transition-transform translate-x-7"
+            : "w-5 h-5 rounded-full bg-white transition-transform translate-x-0";
+        }
+        refreshLandingCardPrices();
         if (isAnnualBilling) {
-          if (knob) knob.className = "w-5 h-5 rounded-full bg-white transition-transform translate-x-7";
-          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(600 * factor).toLocaleString();
-          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(4400 * factor).toLocaleString();
-          if (proCycle) proCycle.innerText = "/month (billed annually)";
-          if (entCycle) entCycle.innerText = "/month (billed annually)";
           window.sellerShowToast("Annual billing: 20% discount activated", "savings");
         } else {
-          if (knob) knob.className = "w-5 h-5 rounded-full bg-white transition-transform translate-x-0";
-          if (pricePro) pricePro.innerText = currentRegion.symbol + Math.round(750 * factor).toLocaleString();
-          if (priceEnt) priceEnt.innerText = currentRegion.symbol + Math.round(5500 * factor).toLocaleString();
-          if (proCycle) proCycle.innerText = "/month";
-          if (entCycle) entCycle.innerText = "/month";
           window.sellerShowToast("Monthly billing selected", "calendar_month");
         }
       };
@@ -5383,14 +5419,10 @@
 
       // Function to sync pricing display with active region
       function syncPricingWithRegion() {
-        const pricePro = document.getElementById("price-pro-display");
-        const priceEnt = document.getElementById("price-ent-display");
-        const starterVal = document.querySelector(".price-starter-val");
-        const factor = (currentRegion.rate || 85) / 85;
-        const sym = currentRegion.symbol || "₹";
-        if (starterVal) starterVal.innerText = sym + "0";
-        if (pricePro) pricePro.innerText = sym + (isAnnualBilling ? Math.round(600 * factor) : Math.round(750 * factor)).toLocaleString();
-        if (priceEnt) priceEnt.innerText = sym + (isAnnualBilling ? Math.round(4400 * factor) : Math.round(5500 * factor)).toLocaleString();
+        if (typeof refreshLandingCardPrices === "function") {
+          refreshLandingCardPrices();
+          return;
+        }
       }
 
       // Direct Email Reset Link Hash Detector (#reset-password?token=...&email=...)
@@ -7034,33 +7066,44 @@
       var d = await res.json();
       if (!d || !d.success) return;
 
-      // 1. Hydrate Landing Pricing Cards
+      // 1. Hydrate Landing Pricing Cards (ALL active plans configured in SuperAdmin)
       var grid = document.getElementById('landing-pricing-cards-grid');
       if (grid && Array.isArray(d.plans) && d.plans.length > 0) {
         var visiblePlans = d.plans.filter(function(p){ return p.active && p.showOnLanding !== false; });
         if (visiblePlans.length > 0) {
+          grid.className = visiblePlans.length === 4
+            ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch'
+            : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch';
           grid.innerHTML = visiblePlans.map(function(p){
-            var isStarter = Number(p.priceInr || 0) === 0 || p.isDefaultStarter;
+            var priceNum = Math.round(Number(p.priceInr || 0));
+            var isStarter = priceNum === 0 || Boolean(p.isDefaultStarter);
             var isEnt = String(p.planType || '').toLowerCase().indexOf('enterprise') >= 0;
-            var priceText = '₹' + Math.round(Number(p.priceInr || 0)).toLocaleString('en-IN');
+            var priceText = '₹' + priceNum.toLocaleString('en-IN');
             var cycleText = isStarter ? ('/ ' + (p.durationDays || 120) + ' days') : '/month';
             var feats = (p.features || []).map(function(f){
-              return '<li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm notranslate" translate="no">check_circle</span> ' + esc(f) + '</li>';
+              return '<li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 text-sm shrink-0 notranslate" translate="no">check_circle</span> <span>' + esc(f) + '</span></li>';
             }).join('');
+            var specsRow = '<div class="flex flex-wrap gap-1.5 text-[10px] font-mono pt-1">'
+              + '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">' + Number(p.platformFeePercent || 0) + '% Fee</span>'
+              + '<span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold">' + Number(p.aiAgentsCount || 0) + ' AI Agents</span>'
+              + (p.skuLimit ? '<span class="px-2 py-0.5 rounded-md bg-slate-500/15 theme-body font-bold">' + esc(p.skuLimit) + '</span>' : '')
+              + '</div>';
             var btnHtml = isEnt
-              ? '<button onclick="window.toggleAuthModal(\'admin\')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 theme-heading font-semibold text-xs transition-colors cursor-pointer">Talk to Enterprise Team</button>'
+              ? '<button onclick="window.toggleAuthModal(\'admin\')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 border border-black/10 dark:border-white/15 theme-heading font-semibold text-xs transition-colors cursor-pointer">Talk to Enterprise Team</button>'
               : (p.highlighted
-                ? '<button onclick="window.toggleAuthModal(\'register\')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">Start ' + esc(p.name) + ' (' + priceText + '/mo)</button>'
-                : '<button onclick="window.toggleAuthModal(\'register\')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 theme-heading font-semibold text-xs transition-colors cursor-pointer">' + (isStarter ? ('Activate ' + (p.durationDays || 120) + '-Day ' + esc(p.name)) : ('Choose ' + esc(p.name))) + '</button>');
-            return '<div class="theme-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all ' + (p.highlighted ? 'relative border-2 border-indigo-500 shadow-2xl mt-4 lg:mt-0' : '') + '">'
+                ? '<button data-plan-cta-btn="1" onclick="window.toggleAuthModal(\'register\')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">Start ' + esc(p.name) + ' (' + priceText + '/mo)</button>'
+                : '<button data-plan-cta-btn="1" onclick="window.toggleAuthModal(\'register\')" class="w-full py-3 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 border border-black/10 dark:border-white/15 theme-heading font-semibold text-xs transition-colors cursor-pointer">' + (isStarter ? ('Activate ' + (p.durationDays || 120) + '-Day ' + esc(p.name)) : ('Start ' + esc(p.name) + ' (' + priceText + '/mo)')) + '</button>');
+            return '<div data-plan-card="1" data-plan-type="' + esc(p.planType) + '" data-plan-name="' + esc(p.name) + '" data-plan-price-inr="' + priceNum + '" data-annual-discount="' + Number(p.annualDiscountPercent || 20) + '" data-is-starter="' + (isStarter ? '1' : '0') + '" data-duration-days="' + Number(p.durationDays || 120) + '" data-highlighted="' + (p.highlighted ? '1' : '0') + '" class="theme-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between space-y-6 transition-all hover:-translate-y-1 ' + (p.highlighted ? 'relative border-2 border-indigo-500 shadow-2xl mt-4 lg:mt-0' : '') + '">'
               + (p.highlighted ? '<div class="absolute -top-3.5 left-1/2 -translate-x-1/2 max-w-[calc(100%-2rem)] px-3.5 sm:px-4 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shadow-md whitespace-nowrap text-center">' + esc(p.badge || 'Most Popular for Scaling') + '</div>' : '')
               + '<div class="space-y-4 ' + (p.highlighted ? 'pt-3' : '') + '">'
               + '<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-display text-lg font-bold theme-heading">' + esc(p.name) + '</span><span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 whitespace-nowrap">' + esc(p.badge || 'Plan') + '</span></div>'
-              + '<div class="flex items-baseline gap-1.5"><span class="' + (isStarter ? 'price-starter-val ' : '') + 'font-display text-4xl sm:text-5xl font-extrabold theme-heading"' + (p.highlighted ? ' id="price-pro-display"' : (isEnt ? ' id="price-ent-display"' : '')) + '>' + priceText + '</span><span class="text-xs theme-muted font-medium"' + (p.highlighted ? ' id="price-pro-cycle"' : (isEnt ? ' id="price-ent-cycle"' : '')) + '>' + cycleText + '</span></div>'
+              + '<div class="flex items-baseline gap-1.5"><span data-plan-price-display="1" data-plan-price-inr="' + priceNum + '" class="' + (isStarter ? 'price-starter-val ' : '') + 'font-display text-4xl sm:text-5xl font-extrabold theme-heading"' + (p.highlighted ? ' id="price-pro-display"' : (isEnt ? ' id="price-ent-display"' : '')) + '>' + priceText + '</span><span data-plan-cycle-display="1" class="text-xs theme-muted font-medium"' + (p.highlighted ? ' id="price-pro-cycle"' : (isEnt ? ' id="price-ent-cycle"' : '')) + '>' + cycleText + '</span></div>'
               + '<p class="text-xs theme-muted">' + esc(p.description || '') + '</p>'
+              + specsRow
               + '<ul class="space-y-2.5 text-xs theme-body pt-2 border-t border-black/5 dark:border-white/5">' + feats + '</ul>'
               + '</div>' + btnHtml + '</div>';
           }).join('');
+          if (typeof refreshLandingCardPrices === 'function') refreshLandingCardPrices();
         }
       }
 
@@ -7093,14 +7136,23 @@
       }
     } catch (_) {}
   };
-  document.addEventListener('DOMContentLoaded', function(){ window.syncLandingPlansAndPromos(); });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ window.syncLandingPlansAndPromos(); });
+  } else {
+    window.syncLandingPlansAndPromos();
+  }
+  window.addEventListener('storage', function(e){
+    if (e && e.key === 'sellerhub_plans_promos_sync_ts') window.syncLandingPlansAndPromos();
+  });
+  window.addEventListener('focus', function(){ window.syncLandingPlansAndPromos(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) window.syncLandingPlansAndPromos(); });
   try {
     if (window.BroadcastChannel) {
       var bc = new BroadcastChannel('sellerhub_platform_config');
       bc.onmessage = function(ev){ if (ev && ev.data && ev.data.type === 'PLANS_PROMOS_UPDATED') window.syncLandingPlansAndPromos(); };
     }
   } catch(_) {}
-  setInterval(function(){ if (!document.hidden) window.syncLandingPlansAndPromos(); }, 30000);
+  setInterval(function(){ if (!document.hidden) window.syncLandingPlansAndPromos(); }, 15000);
 })();
 </script>
 

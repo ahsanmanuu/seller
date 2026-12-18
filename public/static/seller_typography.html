@@ -1934,9 +1934,9 @@
         </button>
       </div>
 
-      <!-- Modal Body (4 Tier Cards) -->
+      <!-- Modal Body (Dynamic Plans Synced from SuperAdmin) -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll text-xs">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div id="upgrade-modal-plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           
           <!-- Plan 1: Starter -->
           <div id="upgrade-card-starter" onclick="window.selectUpgradePlan('starter')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
@@ -2010,8 +2010,14 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
-        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Plan changes take effect immediately</span>
+      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#090d18] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs">
+          <label for="upgrade-modal-cycle-select" class="text-slate-600 dark:text-slate-300 font-bold">Billing:</label>
+          <select id="upgrade-modal-cycle-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+            <option value="MONTHLY">Monthly</option>
+            <option value="ANNUAL" selected>Annual</option>
+          </select>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.closeUpgradeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
           <button id="upgrade-modal-apply-btn" type="button" onclick="window.handleMembershipUpgrade()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer">

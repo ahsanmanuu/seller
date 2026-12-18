@@ -411,10 +411,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div>
               <label class="block font-bold mb-1 text-slate-600 dark:text-slate-300">Membership Type</label>
-              <select id="membership-plan-select" onchange="syncMembershipDropdownConstraints()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+              <select id="membership-plan-select" onchange="syncMembershipDropdownConstraints()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 dark:[color-scheme:dark] text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 font-bold">
                 <option value="starter">Starter Plan (120 Days Free — ₹0)</option>
                 <option value="growth">Growth D2C (₹750/mo)</option>
-                <option value="bharat_pro">Pro Merchant (₹750/mo)</option>
+                <option value="bharat_pro">Bharat Pro (₹750/mo)</option>
+                <option value="PRO_MERCHANT">Pro Merchant (₹750/mo)</option>
                 <option value="sovereign_enterprise">Enterprise Scale (₹5,500/mo)</option>
               </select>
             </div>
@@ -535,9 +536,49 @@
     let MEMBERSHIP_PLANS = {
       starter: { label: 'Starter Plan (120 Days Free)', badge: '120-Day Starter', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [4, 12], maxDurationMonths: 12, priceInr: 0, platformFeePercent: 0, aiAgentsCount: 2, features: ['120 Days Free Auto-Activated', '0% SellerHub Platform Fee', '50 SKU Catalog Limit', '2 AI Autonomous Agents'] },
       growth: { label: 'Growth D2C', badge: 'Growth Tier', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24], maxDurationMonths: 24, priceInr: 750, platformFeePercent: 0, aiAgentsCount: 4, features: ['4 AI Autonomous Agents', '0% SellerHub Platform Fee', '200 SKU Catalog Limit', 'Max 24 Months'] },
-      bharat_pro: { label: 'Pro Merchant', badge: 'Pro Merchant', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24, 36], maxDurationMonths: 36, priceInr: 750, platformFeePercent: 0, aiAgentsCount: 12, features: ['All 12 AI Autonomous Agents', '0% SellerHub Platform Fee', 'Unlimited SKUs • Custom Domain', '₹750 / month'] },
+      bharat_pro: { label: 'Bharat Pro', badge: 'Bharat Pro', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [3, 6, 12, 24, 36], maxDurationMonths: 36, priceInr: 750, platformFeePercent: 1.5, aiAgentsCount: 8, features: ['8 AI Autonomous Agents (+Logistics)', '1.5% Gateway Platform Fee', '1,000 SKU Catalog Limit', 'ONDC Protocol Ready'] },
+      PRO_MERCHANT: { label: 'Pro Merchant', badge: 'Most Popular', allowedCycles: ['MONTHLY', 'ANNUAL'], allowedDurations: [1, 3, 6, 12, 24], maxDurationMonths: 24, priceInr: 750, platformFeePercent: 0, aiAgentsCount: 12, features: ['All 12 AI Autonomous Agents', '0% SellerHub Platform Fee', 'Unlimited SKUs • Custom Domain', '₹750 / month'] },
       sovereign_enterprise: { label: 'Enterprise Scale', badge: 'Enterprise Scale', allowedCycles: ['ANNUAL', 'MONTHLY', 'LIFETIME'], allowedDurations: [1, 12, 24, 36, 120], maxDurationMonths: 120, priceInr: 5500, platformFeePercent: 0.0, aiAgentsCount: 12, features: ['Multi-Store Cluster (up to 10 stores)', '0.0% Zero Platform Brokerage', 'Unlimited Catalogs & SKUs', '₹5,500 / month'] },
     };
+
+    async function hydrateDynamicMembershipPlans() {
+      try {
+        const res = await fetch('/api/public/promos-plans?forSeller=1', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!d || !d.success || !Array.isArray(d.plans) || d.plans.length === 0) return;
+        const nextMap = {};
+        d.plans.forEach(p => {
+          if (!p || !p.planType) return;
+          nextMap[p.planType] = {
+            label: p.name,
+            badge: p.badge || p.name,
+            allowedCycles: Array.isArray(p.allowedCycles) && p.allowedCycles.length ? p.allowedCycles : ['MONTHLY', 'ANNUAL'],
+            allowedDurations: Array.isArray(p.allowedDurations) && p.allowedDurations.length ? p.allowedDurations : [1, 3, 6, 12],
+            maxDurationMonths: Number(p.maxDurationMonths || 24),
+            priceInr: Number(p.priceInr || 0),
+            platformFeePercent: Number(p.platformFeePercent || 0),
+            aiAgentsCount: Number(p.aiAgentsCount || 2),
+            skuLimit: p.skuLimit || 'Unlimited SKUs',
+            durationDays: Number(p.durationDays || 30),
+            features: Array.isArray(p.features) && p.features.length ? p.features : ['0% Commission'],
+          };
+        });
+        if (Object.keys(nextMap).length > 0) {
+          MEMBERSHIP_PLANS = nextMap;
+          const sel = document.getElementById('membership-plan-select');
+          if (sel) {
+            const cur = sel.value;
+            sel.innerHTML = Object.entries(MEMBERSHIP_PLANS).map(([k, p]) => {
+              const priceLabel = Number(p.priceInr || 0) === 0 ? `${p.durationDays || 120} Days Free — ₹0` : `₹${Number(p.priceInr).toLocaleString('en-IN')}/mo`;
+              return `<option value="${escapeHtml(k)}">${escapeHtml(p.label)} (${escapeHtml(priceLabel)})</option>`;
+            }).join('');
+            if (cur && MEMBERSHIP_PLANS[cur]) sel.value = cur;
+          }
+        }
+      } catch {}
+    }
+    hydrateDynamicMembershipPlans();
     let ACTIVE_STORE_ID = '';
     let kycSyncCountdown = 20;
     let kycSyncTimer = null;
@@ -733,10 +774,9 @@
       // Membership (normalized with Dashboard tiers)
       const legacyPlanMap = {
         SOVEREIGN_FREE_0_COMM: 'starter',
-        PRO_MERCHANT: 'bharat_pro',
         ENTERPRISE_SWARM: 'sovereign_enterprise',
       };
-      const normalizedPlan = legacyPlanMap[k.membership.planType] || (MEMBERSHIP_PLANS[k.membership.planType] ? k.membership.planType : 'sovereign_enterprise');
+      const normalizedPlan = legacyPlanMap[k.membership.planType] || (MEMBERSHIP_PLANS[k.membership.planType] ? k.membership.planType : Object.keys(MEMBERSHIP_PLANS)[0] || 'starter');
       document.getElementById('membership-plan-select').value = normalizedPlan;
       syncMembershipDropdownConstraints(k.membership.billingCycle, k.membership.durationMonths);
       document.getElementById('membership-expiry-date').textContent = (k.membership.expiresAt || '').slice(0, 10);
@@ -1196,21 +1236,22 @@
       }
     }
 
-    function openMembershipPlanPopup() {
+    async function openMembershipPlanPopup() {
+      await hydrateDynamicMembershipPlans();
       const planType = document.getElementById('membership-plan-select').value;
       const billingCycle = document.getElementById('membership-cycle-select').value;
       const durationMonths = Number(document.getElementById('membership-duration-input').value || 12);
-      const rule = MEMBERSHIP_PLANS[planType] || MEMBERSHIP_PLANS.sovereign_enterprise;
+      const rule = MEMBERSHIP_PLANS[planType] || Object.values(MEMBERSHIP_PLANS)[0];
       const clampedDuration = Math.min(rule.maxDurationMonths, Math.max(1, durationMonths));
       const exp = new Date();
       exp.setMonth(exp.getMonth() + clampedDuration);
 
       const tierSelectorHtml = `
-        <div class="grid grid-cols-2 gap-2 pb-2">
-          ${Object.entries(MEMBERSHIP_PLANS).filter(([k]) => ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'].includes(k)).map(([k, p]) => `
-            <button type="button" onclick="document.getElementById('membership-plan-select').value='${k}';syncMembershipDropdownConstraints();openMembershipPlanPopup();" class="p-2.5 rounded-xl border text-left transition cursor-pointer ${k === planType ? 'border-emerald-500 bg-emerald-500/10' : 'border-slate-200 dark:border-white/10 hover:border-amber-500/50'}">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-2">
+          ${Object.entries(MEMBERSHIP_PLANS).map(([k, p]) => `
+            <button type="button" onclick="document.getElementById('membership-plan-select').value='${escapeHtml(k)}';syncMembershipDropdownConstraints();openMembershipPlanPopup();" class="p-3 rounded-xl border-2 text-left transition cursor-pointer ${k === planType ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 hover:border-indigo-500/60'}">
               <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(p.label)}</div>
-              <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">₹${p.priceInr} • ${p.platformFeePercent ?? 0}% Fee • Max ${p.maxDurationMonths}m</div>
+              <div class="text-[10px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">${Number(p.priceInr || 0) === 0 ? `₹0 (${p.durationDays || 120}d)` : `₹${p.priceInr}/mo`} • ${p.platformFeePercent ?? 0}% Fee • Max ${p.maxDurationMonths}m</div>
             </button>
           `).join('')}
         </div>

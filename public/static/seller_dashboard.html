@@ -2334,81 +2334,88 @@
       <!-- Modal Body (Dynamic Plans Synced from SuperAdmin) -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll text-xs">
         <div id="upgrade-modal-plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          
-          <!-- Plan 1: Starter -->
-          <div id="upgrade-card-starter" onclick="window.selectUpgradePlan('starter')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+          <!-- Plans hydrated dynamically from /api/public/promos-plans; starter/growth/bharat_pro/PRO_MERCHANT/sovereign_enterprise + custom tiers -->
+          <div id="upgrade-card-starter" onclick="window.selectUpgradePlan('starter')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between">
               <div>
-                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Starter Plan (120 Days)</strong>
-                <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">Auto-Activated Free Trial</span>
+                <strong class="text-sm font-extrabold text-slate-900 dark:text-white block">Starter Plan</strong>
+                <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400">120 Days Free</span>
               </div>
-              <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">₹0 / 120d</span>
+              <span class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-lg">₹0 / 120d</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
-              <div>• 2 AI Autonomous Agents</div>
-              <div>• 0% SellerHub Platform Fee</div>
+            <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
+              <div>• 2 AI Autonomous Agents · 0% Fee</div>
               <div>• 50 SKU Catalog Limit</div>
             </div>
           </div>
 
-          <!-- Plan 2: Growth -->
-          <div id="upgrade-card-growth" onclick="window.selectUpgradePlan('growth')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+          <div id="upgrade-card-growth" onclick="window.selectUpgradePlan('growth')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between">
               <div>
-                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Growth D2C</strong>
-                <span class="text-[10px] font-mono text-slate-500">Scaling Indian Brands</span>
+                <strong class="text-sm font-extrabold text-slate-900 dark:text-white block">Growth D2C</strong>
+                <span class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Growth Tier</span>
               </div>
-              <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">₹750 / mo</span>
+              <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 px-2.5 py-1 rounded-lg">₹750 / mo</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
-              <div>• 4 AI Autonomous Agents</div>
-              <div>• 0% SellerHub Platform Fee</div>
+            <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
+              <div>• 4 AI Autonomous Agents · 0% Fee</div>
               <div>• 200 SKU Catalog Limit</div>
             </div>
           </div>
 
-          <!-- Plan 3: Pro Merchant -->
-          <div id="upgrade-card-bharat_pro" onclick="window.selectUpgradePlan('bharat_pro')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">
+          <div id="upgrade-card-bharat_pro" onclick="window.selectUpgradePlan('bharat_pro')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between">
               <div>
-                <strong class="text-sm font-bold text-slate-900 dark:text-white block">Pro Merchant</strong>
-                <span class="text-[10px] font-mono text-slate-500">Unlimited SKUs &amp; Themes</span>
+                <strong class="text-sm font-extrabold text-slate-900 dark:text-white block">Bharat Pro</strong>
+                <span class="text-[10px] font-mono text-slate-600 dark:text-slate-400">ONDC Logistics Tier</span>
               </div>
-              <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">₹750 / mo</span>
+              <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 px-2.5 py-1 rounded-lg">₹750 / mo</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">
-              <div>• 12 AI Autonomous Agents</div>
-              <div>• All 34 Production Themes</div>
+            <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
+              <div>• 8 AI Autonomous Agents · 1.5% Fee</div>
+              <div>• 1,000 SKU Catalog Limit</div>
+            </div>
+          </div>
+
+          <div id="upgrade-card-PRO_MERCHANT" onclick="window.selectUpgradePlan('PRO_MERCHANT')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <strong class="text-sm font-extrabold text-slate-900 dark:text-white block">Pro Merchant</strong>
+                <span class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">Most Popular for Scaling</span>
+              </div>
+              <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 px-2.5 py-1 rounded-lg">₹750 / mo</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
+              <div>• All 12 AI Autonomous Agents · 0% Fee</div>
               <div>• Unlimited SKUs &amp; Custom Domain</div>
             </div>
           </div>
 
-          <!-- Plan 4: Enterprise Scale (Selected by Default) -->
-          <div id="upgrade-card-sovereign_enterprise" onclick="window.selectUpgradePlan('sovereign_enterprise')" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30">
+          <div id="upgrade-card-sovereign_enterprise" onclick="window.selectUpgradePlan('sovereign_enterprise')" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/40 shadow-md">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm">👑</span>
-                <div>
-                  <strong class="text-sm font-bold text-slate-900 dark:text-white block">Enterprise Scale</strong>
-                  <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Multi-Store • Full Swarms</span>
-                </div>
+              <div>
+                <strong class="text-sm font-extrabold text-slate-900 dark:text-white block">Enterprise Scale</strong>
+                <span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Dedicated SLA · Full Swarms</span>
               </div>
-              <span class="text-xs font-mono font-black text-emerald-700 dark:text-emerald-400">₹5,500 / mo</span>
+              <span class="text-xs font-mono font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg">₹5,500 / mo</span>
             </div>
             <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 space-y-1">
-              <div>• 12/12 Full Autonomous Swarms</div>
-              <div>• <strong>0.0% Zero Platform Brokerage</strong></div>
-              <div>• <strong>Unlimited Catalogs &amp; SKUs</strong></div>
-              <div>• Dedicated 24/7 Account Concierge</div>
+              <div>• 12/12 Full Autonomous Swarms · 0.0% Fee</div>
+              <div>• Multi-Store Cluster &amp; Unlimited SKUs</div>
             </div>
           </div>
-
         </div>
       </div>
 
       <!-- Modal Footer -->
-      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
-        <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Plan changes take effect immediately</span>
+      <div class="flex-shrink-0 px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#090d18] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs">
+          <label for="upgrade-modal-cycle-select" class="text-slate-600 dark:text-slate-300 font-bold">Billing:</label>
+          <select id="upgrade-modal-cycle-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#141b2d] text-slate-900 dark:text-white font-mono text-xs font-bold">
+            <option value="MONTHLY">Monthly</option>
+            <option value="ANNUAL" selected>Annual</option>
+          </select>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.closeUpgradeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
           <button id="upgrade-modal-apply-btn" type="button" onclick="window.handleMembershipUpgrade()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:brightness-110 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
@@ -5523,9 +5530,9 @@
     }
   };
 
-  // MEMBERSHIP UPGRADE MODAL
+  // MEMBERSHIP UPGRADE MODAL (Synced via live /api/public/promos-plans + broadcast)
   let selectedUpgradePlanId = 'sovereign_enterprise';
-  window.__SELLER_DYNAMIC_PLAN_IDS__ = ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise'];
+  window.__SELLER_DYNAMIC_PLAN_IDS__ = ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise'];
   window.syncSellerMembershipPlans = async function() {
     try {
       const res = await fetch('/api/public/promos-plans?forSeller=1&storeId=' + encodeURIComponent(currentStoreId || 'artisancrafts'), { cache: 'no-store' });
@@ -5537,12 +5544,18 @@
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         window.__SELLER_DYNAMIC_PLAN_IDS__ = d.plans.map(p => p.planType);
         grid.innerHTML = d.plans.map(p => {
-          const feats = (p.features || []).slice(0, 4).map(f => `<div>• ${esc(f)}</div>`).join('');
-          const priceStr = Number(p.priceInr || 0) === 0 ? `₹0 / ${p.durationDays || 120}d` : `₹${Math.round(Number(p.priceInr || 0)).toLocaleString('en-IN')} / mo`;
-          return `<div id="upgrade-card-${esc(p.planType)}" onclick="window.selectUpgradePlan('${esc(p.planType)}')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group">`
-            + `<div class="flex items-center justify-between"><div><strong class="text-sm font-bold text-slate-900 dark:text-white block">${esc(p.name)}</strong><span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">${esc(p.badge || p.skuLimit || '')}</span></div><span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${esc(priceStr)}</span></div>`
-            + `<div class="text-[11px] font-mono text-slate-600 dark:text-slate-400 space-y-1">${feats}</div></div>`;
+          const priceNum = Math.round(Number(p.priceInr || 0));
+          const isStarter = priceNum === 0 || Boolean(p.isDefaultStarter);
+          const feats = (p.features || []).slice(0, 4).map(f => `<div class="flex items-start gap-1.5"><span class="text-emerald-500 font-bold">✓</span><span>${esc(f)}</span></div>`).join('');
+          const priceStr = isStarter ? `₹0 / ${p.durationDays || 120}d Free` : `₹${priceNum.toLocaleString('en-IN')} / mo`;
+          return `<div id="upgrade-card-${esc(p.planType)}" onclick="window.selectUpgradePlan('${esc(p.planType)}')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5">`
+            + `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(p.name)}</strong>${p.highlighted ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[9px] font-bold uppercase">Popular</span>' : ''}${isStarter ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold uppercase">Auto Starter</span>' : ''}</div><span class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold block mt-0.5">${esc(p.badge || p.skuLimit || '')}</span></div><span class="text-xs font-mono font-black text-indigo-600 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">${esc(priceStr)}</span></div>`
+            + `<div class="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Number(p.platformFeePercent || 0)}% Fee</span><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">${Number(p.aiAgentsCount || 0)} AI Agents</span>${p.skuLimit ? `<span class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${esc(p.skuLimit)}</span>` : ''}</div>`
+            + `<div class="text-[11px] text-slate-700 dark:text-slate-300 space-y-1 pt-1.5 border-t border-slate-200 dark:border-white/10">${feats}</div></div>`;
         }).join('');
+        if (!window.__SELLER_DYNAMIC_PLAN_IDS__.includes(selectedUpgradePlanId)) {
+          selectedUpgradePlanId = window.__SELLER_DYNAMIC_PLAN_IDS__[0];
+        }
         window.selectUpgradePlan(selectedUpgradePlanId);
       }
     } catch(_) {}
@@ -5567,13 +5580,13 @@
 
   window.selectUpgradePlan = function(planId) {
     selectedUpgradePlanId = planId;
-    (window.__SELLER_DYNAMIC_PLAN_IDS__ || ['starter', 'growth', 'bharat_pro', 'sovereign_enterprise']).forEach(p => {
+    (window.__SELLER_DYNAMIC_PLAN_IDS__ || ['starter', 'growth', 'bharat_pro', 'PRO_MERCHANT', 'sovereign_enterprise']).forEach(p => {
       const card = document.getElementById('upgrade-card-' + p);
       if (card) {
         if (p === planId) {
-          card.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 cursor-pointer transition-all space-y-2.5 ring-2 ring-emerald-500/30';
+          card.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 cursor-pointer transition-all duration-200 space-y-2.5 ring-2 ring-emerald-500/40 shadow-md';
         } else {
-          card.className = 'p-4 rounded-2xl border-2 border-slate-200 dark:border-white/10 hover:border-indigo-500/50 bg-slate-50/60 dark:bg-white/[0.02] cursor-pointer transition-all space-y-2.5 group';
+          card.className = 'p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/80 hover:border-indigo-500 bg-white dark:bg-[#141b2d] cursor-pointer transition-all duration-200 space-y-2.5 shadow-sm hover:-translate-y-0.5';
         }
       }
     });
@@ -5581,12 +5594,14 @@
 
   window.handleMembershipUpgrade = async function() {
     const btn = document.getElementById('upgrade-modal-apply-btn');
+    const cycleEl = document.getElementById('upgrade-modal-cycle-select');
+    const billingCycle = (cycleEl && cycleEl.value) ? cycleEl.value : 'ANNUAL';
     if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Applying...';
     try {
       const res = await fetch('/api/seller/' + currentStoreId + '/membership/upgrade', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId: selectedUpgradePlanId, billingCycle: 'ANNUAL' })
+        body: JSON.stringify({ planId: selectedUpgradePlanId, billingCycle })
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -5599,6 +5614,7 @@
       if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span> <span>Apply Selected Tier</span>';
     }
   };
+  document.addEventListener('DOMContentLoaded', function(){ window.syncSellerMembershipPlans(); });
 
   // =========================================================================
   // 16. NEW SELLER ONBOARDING WIZARD & DYNAMIC MULTI-TENANT STORE ENGINE

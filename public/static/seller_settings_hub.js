@@ -7121,11 +7121,11 @@
       box.innerHTML = promos.map(pr => {
         const disc = pr.discountType === 'percentage' ? `${pr.discountValue}% OFF` : `₹${pr.discountValue} OFF`;
         const exp = pr.expiresAt ? new Date(pr.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-        return `<div class="p-3 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-1.5">`
-          + `<div class="flex items-center justify-between gap-2"><span class="font-mono font-black text-indigo-600 dark:text-indigo-400">${esc(pr.code)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">${esc(disc)}</span></div>`
-          + `<div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">${esc(pr.title || pr.code)}</div>`
-          + `<div class="text-[10px] font-mono text-slate-400">Min ₹${Number(pr.minOrderInr || 0).toLocaleString('en-IN')} · Exp: ${esc(exp)}</div>`
-          + `<div class="text-[9px] font-mono text-amber-500 pt-1">View-only for Seller · Redeemed by Buyers at Checkout</div>`
+        return `<div class="p-3.5 rounded-xl bg-white dark:bg-slate-900/75 border border-slate-200 dark:border-white/10 hover:border-indigo-500/40 transition-all shadow-xs space-y-2">`
+          + `<div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md bg-indigo-500/10 border border-indigo-500/25 font-mono font-black text-indigo-600 dark:text-indigo-400">${esc(pr.code)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">${esc(disc)}</span></div>`
+          + `<div class="text-xs font-bold text-slate-800 dark:text-slate-100">${esc(pr.title || pr.code)}</div>`
+          + `<div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Min ₹${Number(pr.minOrderInr || 0).toLocaleString('en-IN')} · Exp: ${esc(exp)}</div>`
+          + `<div class="pt-1.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[9px] font-mono font-bold text-amber-600 dark:text-amber-400"><span>View-Only · Buyer Checkout</span><span>Seller Blocked</span></div>`
           + `</div>`;
       }).join('');
     } catch (_) {}

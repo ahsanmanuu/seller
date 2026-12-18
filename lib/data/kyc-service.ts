@@ -1045,7 +1045,7 @@ export async function updateStoreMembership(
     daysRemaining: computeDaysRemaining(expiresAt),
     autoRenew:
       typeof input.autoRenew === 'boolean' ? input.autoRenew : record.membership.autoRenew,
-    commissionRate: 0,
+    commissionRate: Number(planRule.platformFeePercent ?? 0),
     status: 'ACTIVE',
   };
 

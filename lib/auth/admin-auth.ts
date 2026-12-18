@@ -154,8 +154,20 @@ export function verifyAdminCredentials(rawEmail: string, rawPassword: string): {
       (process.env.NODE_ENV === 'production' ? '' : 'sellerhub-master-key-2026')
   ).trim();
 
-  if (!configuredPassword) return { valid: false, email };
-  return { valid: safeEqual(configuredPassword, password), email };
+  if (configuredPassword && safeEqual(configuredPassword, password)) {
+    return { valid: true, email };
+  }
+  // In local development, also allow the UI's "Load Demo Credentials" passkey alongside ADMIN_PASSWORD / ADMIN_API_TOKEN
+  if (process.env.NODE_ENV !== 'production') {
+    if (safeEqual('sellerhub-master-key-2026', password)) {
+      return { valid: true, email };
+    }
+    const apiTok = String(process.env.ADMIN_API_TOKEN || '').trim();
+    if (apiTok && safeEqual(apiTok, password)) {
+      return { valid: true, email };
+    }
+  }
+  return { valid: false, email };
 }
 
 export function resetAdminPasswordWithToken(
