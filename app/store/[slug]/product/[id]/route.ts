@@ -39,7 +39,7 @@ export async function GET(
           targetSlug = activeSlug;
         }
       }
-    } catch {}
+    } catch { }
   }
 
   const hasLocalProduct = fs.existsSync(path.join(baseDir, targetSlug, 'product.html'));
