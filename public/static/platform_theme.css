@@ -2421,7 +2421,43 @@ html.light #fresh-store-launchpad .grid>div .text-\[11px\] {
     height: 4.25rem !important;
   }
 }
-@media (max-width: 1279px) {
+
+/* Laptop screens (1024px-1279px): compact header with controlled wrapping */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .seller-dashboard-body .master-header-capsule.cockpit-header {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    min-height: 4.25rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    gap: 0.5rem !important;
+  }
+  .seller-dashboard-body .master-header-capsule.cockpit-header > div {
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .seller-dashboard-body .master-header-capsule.cockpit-header > div:first-child {
+    order: 1;
+    flex: 0 0 auto;
+  }
+  .seller-dashboard-body .master-header-capsule.cockpit-header > div:last-child {
+    order: 2;
+    flex: 0 0 auto;
+    margin-left: auto !important;
+  }
+  /* Hide less critical items on laptop screens to prevent overflow */
+  .seller-dashboard-body .master-header-capsule.cockpit-header #seasonal-alert-header-btn,
+  .seller-dashboard-body .master-header-capsule.cockpit-header #festival-alert-header-btn,
+  .seller-dashboard-body .master-header-capsule.cockpit-header #font-family-btn,
+  .seller-dashboard-body .master-header-capsule.cockpit-header #font-size-btn,
+  .seller-dashboard-body .master-header-capsule.cockpit-header #lang-btn,
+  .seller-dashboard-body .master-header-capsule.cockpit-header #region-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
   .seller-dashboard-body .master-header-capsule.cockpit-header,
   .seller-dashboard-body .master-header-capsule.cockpit-header > div {
     flex-wrap: wrap !important;
