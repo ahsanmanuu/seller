@@ -150,6 +150,7 @@ export const LiveCheckoutSummary: React.FC<{
   upsellsTitle?: string;
   customStyle?: React.CSSProperties;
   onNavigate?: (target: string) => void;
+  requireAuth?: boolean;
 }> = ({
   nodeId,
   storeId,
@@ -162,6 +163,7 @@ export const LiveCheckoutSummary: React.FC<{
   upsellsTitle = 'Recommended for You',
   customStyle,
   onNavigate,
+  requireAuth = true,
 }) => {
   const { cart, clearCart, showToast, lastConfirmedOrder, setLastConfirmedOrder } = usePreviewCommerceStore();
   const { user, token, isAuthenticated, openAuthModal } = useBuyerAuthStore();
@@ -182,6 +184,8 @@ export const LiveCheckoutSummary: React.FC<{
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const confirmedOrder = lastConfirmedOrder;
+  const [gettingLocation, setGettingLocation] = useState(false);
+  const [locationSupported, setLocationSupported] = useState(false);
 
   useEffect(() => {
     if (!storeId) return;
@@ -230,9 +234,69 @@ export const LiveCheckoutSummary: React.FC<{
 
   const subtotalPaise = cart.reduce((sum, i) => sum + (Number(i.price) || 0) * (i.quantity || 1), 0);
 
+  // GPS Location Handler
+  const handleGetCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      setLocationSupported(false);
+      setFormError('GPS not supported in this browser');
+      return;
+    }
+    setLocationSupported(true);
+    setGettingLocation(true);
+    setFormError(null);
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0,
+        });
+      });
+      const { latitude, longitude } = position.coords;
+      // Reverse geocode using a free API
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`);
+      const data = await response.json();
+      if (data.address) {
+        const addr = data.address;
+        if (addr.road || addr.street || addr.pedestrian) {
+          setStreet(`${addr.house_number || ''} ${addr.road || addr.street || addr.pedestrian || ''}`.trim());
+        }
+        if (addr.suburb || addr.neighbourhood || addr.village) {
+          // Could add to landmark if needed
+        }
+        if (addr.city || addr.town || addr.village) {
+          setCity(addr.city || addr.town || addr.village || '');
+        }
+        if (addr.state) {
+          setStateVal(addr.state);
+        }
+        if (addr.postcode) {
+          setPostalCode(addr.postcode.replace(/\s+/g, ''));
+        }
+        if (addr.country_code) {
+          // Country is India by default
+        }
+      }
+      setFormError(null);
+      showToast('Location filled from GPS');
+    } catch (err: any) {
+      setFormError('Could not get location. Please fill address manually.');
+    } finally {
+      setGettingLocation(false);
+    }
+  };
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    
+    // Check authentication requirement
+    if (requireAuth && !isAuthenticated) {
+      setFormError('Please sign in to place an order');
+      openAuthModal('signin');
+      return;
+    }
+    
     if (cart.length === 0) {
       setFormError('Your shopping bag is empty. Add a product before placing an order.');
       return;
@@ -284,7 +348,9 @@ export const LiveCheckoutSummary: React.FC<{
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        setFormError(json.error || 'Could not place order');
+        // Properly handle error response - extract message string
+        const errorMsg = typeof json.error === 'string' ? json.error : (json.error?.message || 'Could not place order');
+        setFormError(errorMsg);
         return;
       }
       setLastConfirmedOrder(json.data);
@@ -397,14 +463,30 @@ export const LiveCheckoutSummary: React.FC<{
               onChange={(e) => setPhone(e.target.value)}
               className="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
             />
-            <input
-              type="text"
-              id="checkout-street"
-              placeholder="Street / House / Landmark *"
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
-              className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
-            />
+            <div className="sm:col-span-2">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  id="checkout-street"
+                  placeholder="Street / House / Landmark *"
+                  value={street}
+                  onChange={(e) => setStreet(e.target.value)}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                />
+                {allowMapPicker && (
+                  <button
+                    type="button"
+                    onClick={handleGetCurrentLocation}
+                    disabled={gettingLocation || !locationSupported}
+                    className="px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer hover:bg-emerald-500/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap"
+                    title={locationSupported ? (gettingLocation ? 'Getting location...' : 'Use GPS to fill address') : 'GPS not supported in this browser'}
+                  >
+                    <span className="material-symbols-outlined text-sm">{gettingLocation ? 'gps_fixed' : 'my_location'}</span>
+                    <span className="hidden sm:inline">{gettingLocation ? 'Locating...' : 'Use GPS'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
             <input
               type="text"
               id="checkout-pin"
