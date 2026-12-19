@@ -1611,21 +1611,16 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- ========================================================================= -->
 <div id="admin-view-wallet" class="space-y-space-lg hidden">
 
-  <!-- WORKSPACE SUB-NAVIGATION BAR (Separates Money Ledger from Payment Gateways cleanly) -->
+  <!-- WORKSPACE SUB-NAVIGATION BAR (Simplified - Ledger only, Gateways on dedicated page) -->
   <div id="tw-subnav" class="tw-surface-panel px-3.5 py-2.5 rounded-2xl border border-outline-variant shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance &amp; Gateways sections">
+    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance sections">
       <button type="button" role="tab" aria-selected="true" id="tw-subtab-all" onclick="window.twSwitchWalletSubtab('all')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">view_agenda</span>
         <span>All Finance</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn">
+      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">receipt_long</span>
         <span>Ledger &amp; Invoices</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-gateways" onclick="window.twSwitchWalletSubtab('gateways')" class="tw-subtab-btn">
-        <span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span>
-        <span>Payment Gateways</span>
-        <span id="tw-subnav-gw-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">…</span>
       </button>
     </div>
     <div class="text-[11px] font-mono theme-muted hidden sm:flex items-center gap-2">
@@ -1742,20 +1737,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 
-  <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) -->
-  <div id="tw-section-plans" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-5 shadow-sm space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h3 class="font-display text-base font-extrabold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-indigo-400 notranslate" translate="no">workspace_premium</span> Mapped Membership Plans (Landing Page &amp; Seller Upgrade Sync)</h3>
-        <p class="text-xs text-on-surface-variant mt-0.5">All active tiers below appear on Landing Page Pricing and Seller Dashboard Upgrade Popups.</p>
-      </div>
-      <button type="button" onclick="window.openAdminGuardedSection('promos-plans')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span><span>Create / Edit Plan</span></button>
-    </div>
-    <div id="tw-active-plans-strip" class="flex flex-wrap gap-2 text-xs text-on-surface-variant">Loading mapped plans…</div>
-  </div>
-
-  <!-- D. PAYMENT GATEWAY CONFIGURATION -->
-  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-6 shadow-sm space-y-4">
+  <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) - REMOVED: Available on dedicated Promos & Plans page -->
+  <!-- D. PAYMENT GATEWAY CONFIGURATION - REMOVED: Available on dedicated Payment Gateways page -->
+  <!-- Both sections removed as they are available on dedicated pages: Promos & Plans page and Payment Gateways page -->
     <!-- Band 1: Title, Description & Pipeline KPI Strip -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-start gap-3 min-w-0">
@@ -2207,22 +2191,17 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   st.walletSubtab = 'all';
 
   window.twSwitchWalletSubtab = function (mode) {
-    var next = (mode === 'ledger' || mode === 'gateways') ? mode : 'all';
+    var next = (mode === 'ledger') ? mode : 'all';
     st.walletSubtab = next;
     var hero = $('tw-hero-card');
     var trend = $('tw-section-trend');
     var ledger = $('tw-section-ledger');
-    var plans = $('tw-section-plans');
-    var gwPanel = $('tw-gateways-panel');
     var showLedger = (next === 'all' || next === 'ledger');
-    var showGateways = (next === 'all' || next === 'gateways');
     if (hero) hero.classList.toggle('hidden', !showLedger);
     if (trend) trend.classList.toggle('hidden', !showLedger);
     if (ledger) ledger.classList.toggle('hidden', !showLedger);
-    if (plans) plans.classList.toggle('hidden', !showLedger);
-    if (gwPanel) gwPanel.classList.toggle('hidden', !showGateways);
 
-    ['all', 'ledger', 'gateways'].forEach(function (k) {
+    ['all', 'ledger'].forEach(function (k) {
       var b = $('tw-subtab-' + k);
       if (!b) return;
       var active = (k === next);
@@ -2231,21 +2210,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     });
 
     var navWallet = $('nav-tab-wallet');
-    var navGw = $('nav-tab-gateways');
     var walletEl = $('admin-view-wallet');
     if (walletEl && !walletEl.classList.contains('hidden')) {
       if (navWallet) {
-        navWallet.className = (next !== 'gateways') ? 'adm-nav-item is-active' : 'adm-nav-item';
-        navWallet.setAttribute('aria-current', next !== 'gateways' ? 'true' : 'false');
+        navWallet.className = 'adm-nav-item is-active';
+        navWallet.setAttribute('aria-current', 'true');
       }
-      if (navGw) {
-        navGw.className = (next === 'gateways') ? 'adm-nav-item is-active' : 'adm-nav-item';
-        navGw.setAttribute('aria-current', next === 'gateways' ? 'true' : 'false');
-      }
-      window.location.hash = next === 'gateways' ? '#gateways' : '#wallet';
-    }
-    if (showGateways && (!st.gateways || !st.gateways.length)) {
-      window.loadAdminWalletGateways && window.loadAdminWalletGateways();
     }
   };
 

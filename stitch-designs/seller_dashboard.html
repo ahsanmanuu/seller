@@ -534,6 +534,67 @@
        capsule rule so this !important override wins on specificity. */
     body.seller-dashboard-body .master-header-capsule.cockpit-header #font-family-btn,
     body.seller-dashboard-body .master-header-capsule.cockpit-header #font-size-btn { display: none !important; }
+
+    /* Search bar responsive width fix */
+    #omnibar-search-input { width: 100% !important; max-width: none !important; }
+    .lg\:w-72, .xl\:w-80 { width: 100% !important; max-width: none !important; }
+
+    /* Telemetry cards stack vertically on mobile */
+    .grid-cols-1.md\:grid-cols-3 { grid-template-columns: 1fr !important; }
+
+    /* Header capsule flex wrap on mobile */
+    .master-header-capsule { flex-wrap: wrap !important; padding: 0.5rem !important; }
+    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-end !important; margin-top: 0.5rem !important; }
+
+    /* Main content padding fix */
+    main { padding-left: 1rem !important; padding-right: 1rem !important; }
+
+    /* KPI grid stack on mobile */
+    .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-5 { grid-template-columns: repeat(2, 1fr) !important; }
+    @media (max-width: 480px) {
+      .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-5 { grid-template-columns: 1fr !important; }
+    }
+
+    /* Table horizontal scroll */
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+    /* Card grid responsive */
+    .xl\:grid-cols-4 { grid-template-columns: 1fr !important; }
+    @media (min-width: 640px) {
+      .xl\:grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+    @media (min-width: 1024px) {
+      .xl\:grid-cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
+    }
+
+    /* Sidebar overlay on mobile */
+    #seller-parent-sidebar { transform: translateX(-100%) !important; transition: transform 0.3s ease !important; }
+    #seller-parent-sidebar.open { transform: translateX(0) !important; }
+    body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: translateX(0) !important; }
+    body.seller-dashboard-body.sidebar-open > div.ml-64 { margin-left: 0 !important; }
+
+    /* Search bar full width on mobile */
+    .lg\:w-72, .xl\:w-80 { width: 100% !important; max-width: none !important; }
+    #omnibar-search-input { width: 100% !important; }
+
+    /* Telemetry cards stack */
+    .grid-cols-1.md\:grid-cols-3 { grid-template-columns: 1fr !important; }
+
+    /* Header capsule flex wrap */
+    .master-header-capsule { flex-wrap: wrap !important; }
+    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-end !important; margin-top: 0.5rem !important; }
+
+    /* KPI cards responsive */
+    .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
+    @media (max-width: 480px) {
+      .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 { grid-template-columns: 1fr !important; }
+    }
+
+    /* Table horizontal scroll */
+    .custom-scroll, .overflow-x-auto { -webkit-overflow-scrolling: touch; overflow-x: auto !important; }
+
+    /* Sidebar toggle button for mobile */
+    #mobile-sidebar-toggle { display: flex !important; }
   }
 </style>
 </head>
@@ -782,8 +843,13 @@
     <div class="max-w-[1720px] mx-auto relative">
       <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200">
         
-        <!-- Left: "See Store" & "Edit Store" -->
+        <!-- Left: Mobile Sidebar Toggle, "See Store" & "Edit Store" -->
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Mobile Sidebar Toggle (hidden on desktop) -->
+          <button id="mobile-sidebar-toggle" onclick="window.toggleMobileSidebar()" class="lg:hidden h-9 w-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Toggle Navigation Menu" aria-label="Toggle Navigation Menu">
+            <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-300 notranslate" translate="no">menu</span>
+          </button>
+          
           <a id="header-visit-store-btn" href="/store" target="_blank" class="h-9 px-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 shadow-md shadow-emerald-600/25 hover:shadow-emerald-600/40 transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0" title="Open live public store in new tab">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">visibility</span>
             <span>See Store</span>
@@ -795,7 +861,7 @@
           </button>
         </div>
 
-        <!-- Right: Notifications, Seasonal/Festival Alerts, Typography, Language, Currency, Theme, Profile, Logout -->
+        <!-- Right: Core Actions Only - Notifications, Theme, Profile, Logout -->
         <div class="flex flex-wrap xl:flex-nowrap items-center justify-end gap-1.5 min-w-0">
           
           <!-- Notification Bell with Popover -->
@@ -827,42 +893,6 @@
               </div>
             </div>
           </div>
-
-          <!-- 1. Dedicated Seasonal Alert Button -->
-          <button onclick="window.handleHeaderSeasonalAlertClick()" id="seasonal-alert-header-btn" aria-label="Seasonal Weather &amp; Logistics Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 hover:bg-cyan-100 dark:hover:bg-cyan-500/25 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0" title="Seasonal Climate &amp; Logistics Alert • Click to open">
-            <span class="material-symbols-outlined text-sm text-cyan-600 dark:text-cyan-400 notranslate" translate="no">routine</span>
-            <span id="seasonal-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-600 text-white shadow-xs max-w-[145px] truncate">...</span>
-          </button>
-
-          <!-- 2. Dedicated Festival Alert Button -->
-          <button onclick="window.handleHeaderFestivalAlertClick()" id="festival-alert-header-btn" aria-label="Festival &amp; Holiday Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 hover:bg-amber-50 dark:hover:bg-amber-500/20 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0" title="GPS-Filtered Festival &amp; Holiday Alerts • Click to open">
-            <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
-            <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
-            <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">Checking</span>
-          </button>
-
-          <!-- 3. Font Style Switcher Icon (Opens Typography Studio Modal) -->
-          <button onclick="window.openTypographyStudioModal('font-style')" id="font-family-btn" aria-label="Switch Font Style" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Open Typography Studio">
-            <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">font_download</span>
-          </button>
-
-          <!-- 4. Font Size Switcher Icon (Opens Typography Studio Modal) -->
-          <button onclick="window.openTypographyStudioModal('font-size')" id="font-size-btn" aria-label="Adjust Font Size" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0" title="Adjust Interface Scaling">
-            <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">format_size</span>
-          </button>
-
-          <!-- Universal Language Selector -->
-          <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
-            <span class="material-symbols-outlined text-sm text-indigo-600 dark:text-indigo-400 notranslate" translate="no">translate</span>
-            <span id="header-lang-label" class="hidden sm:inline-block max-w-[68px] truncate align-middle">English</span>
-          </button>
-
-          <!-- Working Currency & Region Selector (Opens #region-modal) -->
-          <button onclick="window.openRegionModal()" id="region-btn" aria-label="Region and Currency" class="h-9 inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-mono font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-white/5 dark:hover:bg-white/10 border border-emerald-300 dark:border-white/10 hover:border-emerald-500/50 text-emerald-800 dark:text-emerald-400 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 group" title="Change Regional Currency &amp; Exchange Rates">
-            <span id="header-flag" class="text-sm notranslate" translate="no">🇮🇳</span>
-            <span id="header-currency-label" class="whitespace-nowrap notranslate text-emerald-800 dark:text-emerald-400 font-bold" translate="no">INR ₹</span>
-            <span class="material-symbols-outlined text-xs text-emerald-700 dark:text-slate-400 group-hover:text-emerald-600 notranslate" translate="no">expand_more</span>
-          </button>
 
           <!-- Dark & Light Mode Toggle -->
           <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
@@ -8773,6 +8803,22 @@
     `;
     document.body.appendChild(modal);
   })();
+
+  // Mobile Sidebar Toggle
+  window.toggleMobileSidebar = function() {
+    const sidebar = document.getElementById('seller-parent-sidebar');
+    const body = document.body;
+    if (sidebar && body) {
+      const isOpen = sidebar.classList.toggle('open');
+      body.classList.toggle('sidebar-open', isOpen);
+      // Prevent body scroll when sidebar is open
+      if (isOpen) {
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+      }
+    }
+  };
 </script>
 </body>
 </html>
