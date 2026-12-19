@@ -88,11 +88,49 @@
         </div>
 
         <div class="space-y-1.5">
+          <label for="storeName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Store / Brand Name</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5">storefront</span>
+            <input type="text" id="storeName" placeholder="e.g. Royal Jaipur Crafts Store" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
           <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Merchant Email</label>
           <div class="relative flex items-center">
             <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5">mail</span>
             <input type="email" id="email" placeholder="artisan@yourbrand.in" required class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
           </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Phone / WhatsApp</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-base text-slate-400 absolute left-3.5">phone</span>
+            <input type="tel" id="phone" placeholder="+91 98765 43210" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="category" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Business Category</label>
+          <select id="category" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all">
+            <option value="heritage">Handloom, Heritage Art & GI Crafts</option>
+            <option value="electronics">Electronics, Computers & Mobile Accessories</option>
+            <option value="tech">Studio Acoustics, Audio & Smart Gadgets</option>
+            <option value="fashion">Fashion, Apparel & Ethnic Wear</option>
+            <option value="footwear">Performance Footwear & Streetwear</option>
+            <option value="jewelry">Jewelry, Silverware & Gemstones</option>
+            <option value="wellness">Health, Ayurveda & Personal Wellness</option>
+            <option value="beauty">Beauty, Cosmetics & Skincare</option>
+            <option value="gourmet">Grocery, Organic Foods, Coffee & Spices</option>
+            <option value="home">Home Decor, Furniture & Living</option>
+            <option value="books">Books, Stationery & Educational Supplies</option>
+            <option value="sports">Sports, Fitness & Outdoor Gear</option>
+            <option value="toys">Toys, Games & Baby Care</option>
+            <option value="automotive">Automotive Parts & Accessories</option>
+            <option value="b2b">B2B Wholesale, Packaging & Industrial</option>
+            <option value="general">General Retail & Multi-Category Store</option>
+          </select>
         </div>
 
         <div class="space-y-1.5">
@@ -167,21 +205,27 @@
       const successBanner = document.getElementById('signupSuccessBanner');
       const emailVal = document.getElementById('email').value.trim();
       const nameVal = document.getElementById('name').value.trim();
+      const storeNameVal = document.getElementById('storeName')?.value?.trim() || nameVal + '\'s Store';
+      const phoneVal = document.getElementById('phone')?.value?.trim() || '';
+      const categoryVal = document.getElementById('category')?.value || 'general';
       btn.disabled = true;
       errorEl.textContent = '';
 
       try {
-        const res = await fetch('/api/auth/signup', {
+        const res = await fetch('/api/seller/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             email: emailVal,
             password: document.getElementById('password').value,
             name: nameVal,
+            storeName: storeNameVal,
+            phone: phoneVal,
+            category: categoryVal,
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Signup failed');
+        if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : (data.error?.message || 'Signup failed'));
 
         // Persist user profile & starter store metadata to avoid re-asking name/email in onboarding
         const qSignup = new URLSearchParams(window.location.search);

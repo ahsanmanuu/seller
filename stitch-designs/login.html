@@ -204,7 +204,7 @@
       btn.disabled = true;
       errorEl.textContent = '';
       try {
-        const res = await fetch('/api/auth/login', {
+        const res = await fetch('/api/seller/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -213,7 +213,7 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Login failed');
+        if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : (data.error?.message || 'Login failed'));
         if (data.store) localStorage.setItem('sellerhub_current_store', JSON.stringify(data.store));
         window.location.href = data.redirect || '/dashboard';
       } catch (err) {
