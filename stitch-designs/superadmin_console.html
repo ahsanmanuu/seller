@@ -246,6 +246,163 @@
     body {
       overflow-y: visible;
     }
+
+    /* ========================================================================= */
+    /* SUPERADMIN CONSOLE — GRID/FLEX CHILD OVERFLOW PROTECTION                  */
+    /* Prevent cards, panels, text from merging/overflowing on all breakpoints   */
+    /* ========================================================================= */
+    #admin-view-overview,
+    #admin-view-ranking,
+    #admin-view-wallet,
+    #admin-view-promos-plans,
+    #admin-view-features,
+    #admin-view-themes,
+    #admin-view-stores,
+    #admin-view-kyc,
+    #admin-view-operations,
+    #admin-view-security,
+    #admin-section-inbound,
+    #admin-section-escrow {
+      min-width: 0 !important;
+    }
+
+    /* Grid children: force min-width: 0 so they respect grid tracks */
+    #admin-view-overview > section > div,
+    #admin-view-overview > div > div,
+    #admin-view-ranking > section > div,
+    #admin-view-ranking > div > div,
+    #admin-view-wallet > section > div,
+    #admin-view-wallet > div > div,
+    #admin-view-promos-plans > section > div,
+    #admin-view-promos-plans > div > div,
+    #admin-view-features > section > div,
+    #admin-view-features > div > div,
+    #admin-view-themes > section > div,
+    #admin-view-themes > div > div,
+    #admin-view-stores > section > div,
+    #admin-view-stores > div > div,
+    #admin-view-kyc > section > div,
+    #admin-view-kyc > div > div,
+    #admin-view-operations > section > div,
+    #admin-view-operations > div > div,
+    #admin-view-security > section > div,
+    #admin-view-security > div > div,
+    #admin-section-inbound > section > div,
+    #admin-section-inbound > div > div,
+    #admin-section-escrow > section > div,
+    #admin-section-escrow > div > div,
+    main > section > div,
+    main > div > div {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Flex children in header action clusters and card interiors */
+    .header-action-cluster > *,
+    .admin-kpi-card > *,
+    .admin-section-card > *,
+    .admin-live-card > *,
+    [role="dialog"] > div > * {
+      min-width: 0 !important;
+      flex-shrink: 1 !important;
+    }
+
+    /* Text wrapping: prevent long text from expanding containers */
+    #admin-view-overview p,
+    #admin-view-overview span,
+    #admin-view-overview div,
+    #admin-view-ranking p,
+    #admin-view-ranking span,
+    #admin-view-ranking div,
+    #admin-view-wallet p,
+    #admin-view-wallet span,
+    #admin-view-wallet div,
+    #admin-view-promos-plans p,
+    #admin-view-promos-plans span,
+    #admin-view-promos-plans div,
+    #admin-view-features p,
+    #admin-view-features span,
+    #admin-view-features div,
+    #admin-view-themes p,
+    #admin-view-themes span,
+    #admin-view-themes div,
+    #admin-view-stores p,
+    #admin-view-stores span,
+    #admin-view-stores div,
+    #admin-view-kyc p,
+    #admin-view-kyc span,
+    #admin-view-kyc div,
+    #admin-view-operations p,
+    #admin-view-operations span,
+    #admin-view-operations div,
+    #admin-view-security p,
+    #admin-view-security span,
+    #admin-view-security div {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      max-width: 100% !important;
+    }
+
+    /* Card content: prevent overflow */
+    .admin-kpi-card,
+    .admin-section-card,
+    .admin-live-card,
+    .pp-plan-card,
+    .tw-kpi-card {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+
+    /* Table responsiveness */
+    .admin-table-wrap,
+    .custom-scrollbar {
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Modal content overflow */
+    [role="dialog"] {
+      min-width: 0 !important;
+    }
+    [role="dialog"] > div {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Sidebar: prevent content from pushing layout */
+    #admin-sidebar {
+      min-width: 0 !important;
+    }
+    #admin-sidebar > * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+
+    /* Responsive grid gap adjustments */
+    @media (max-width: 1023px) {
+      #admin-view-overview section.grid,
+      #admin-view-ranking section.grid,
+      #admin-view-wallet section.grid,
+      #admin-view-promos-plans section.grid {
+        gap: 1rem !important;
+      }
+    }
+
+    @media (max-width: 767px) {
+      #admin-view-overview section.grid,
+      #admin-view-ranking section.grid,
+      #admin-view-wallet section.grid,
+      #admin-view-promos-plans section.grid {
+        gap: 0.75rem !important;
+      }
+      .admin-kpi-card,
+      .admin-section-card {
+        padding: 1rem !important;
+      }
+    }
     /* Single-scrollbar viewport lock when viewing embedded original pages (/features, /themes, /registered-stores) */
     body.admin-embed-mode {
       height: 100vh !important;
