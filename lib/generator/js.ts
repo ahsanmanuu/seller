@@ -5925,6 +5925,7 @@ export function generateStoreJs(blueprint?: any): string {
             state: savedEntry.state,
             postalCode: savedEntry.pincode,
             country: 'India',
+            ...(addrData && addrData.lat != null && addrData.lon != null ? { latitude: Number(addrData.lat), longitude: Number(addrData.lon) } : {}),
             isDefault: savedEntry.isDefault,
             customerEmail: user.email,
             storeId: (window.SovereignStore && window.SovereignStore.storeId) || getStoreSlug() || 'artisancrafts'
@@ -6239,15 +6240,70 @@ export function generateStoreJs(blueprint?: any): string {
       label: (cityInp && cityInp.value && cityInp.value !== '__custom__') ? (cityInp.value + ' Location') : 'Selected Delivery Location',
     };
 
-    // Live GPS Geolocation Detection
+    // Live GPS Geolocation Detection (server-backed /api/geo/reverse + /api/geo/detect fallback)
     const detectGpsBtn = document.getElementById('btn-detect-gps');
     const detectGpsLabel = document.getElementById('btn-detect-gps-label');
     const gpsStatusText = document.getElementById('map-gps-status-text');
     const useLiveGpsBtn = document.getElementById('btn-use-live-gps');
 
+    function applyCheckoutResolvedGeo(geo, lat, lon, sourceLabel) {
+      const detectedCity = geo.city || geo.district || 'Jaipur';
+      const detectedState = geo.state || 'Rajasthan';
+      const detectedPin = geo.pincode || geo.postalCode || '302006';
+      const road = geo.formattedAddress || geo.road || geo.suburb || 'Live Geolocation Pin';
+      const fullAddr = road.toLowerCase().includes(detectedCity.toLowerCase()) ? road : (road + ', ' + detectedCity);
+
+      pickedLocation = {
+        addr: fullAddr,
+        city: detectedCity,
+        state: detectedState,
+        pincode: detectedPin,
+        lat: Number.isFinite(Number(lat)) ? Number(lat) : (geo.lat ?? null),
+        lon: Number.isFinite(Number(lon)) ? Number(lon) : (geo.lng ?? null),
+        label: '📍 ' + detectedCity + (detectedPin ? (' (' + detectedPin + ')') : ''),
+      };
+
+      if (pickedLocation.lat != null && pickedLocation.lon != null) {
+        if (mapLatLonDisplay) mapLatLonDisplay.textContent = pickedLocation.lat.toFixed(4) + '° N, ' + pickedLocation.lon.toFixed(4) + '° E (' + sourceLabel + ')';
+        updateOsmMap(pickedLocation.lat, pickedLocation.lon);
+        try {
+          localStorage.setItem(getStoreKey('sovereign_dispatch_location'), JSON.stringify({
+            ...pickedLocation,
+            updatedAt: new Date().toISOString(),
+          }));
+        } catch (_) {}
+      }
+
+      if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
+      if (gpsStatusText) gpsStatusText.textContent = (sourceLabel === 'Live' ? 'Detected: ' : 'Approximate (IP): ') + pickedLocation.addr + ' (' + detectedPin + ')';
+      if (useLiveGpsBtn) useLiveGpsBtn.classList.remove('hidden');
+
+      if (streetInp && pickedLocation.addr) streetInp.value = pickedLocation.addr;
+      if (stateInp && pickedLocation.state) stateInp.value = pickedLocation.state;
+      populateCitiesForState(pickedLocation.state, pickedLocation.city, pickedLocation.pincode);
+      syncAddressSilently(pickedLocation);
+    }
+
     function detectLiveGpsLocation() {
+      const tryIpFallback = function (prefixMsg) {
+        fetch('/api/geo/detect?storeId=' + encodeURIComponent(getStoreSlug()), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('ip_unavailable')); })
+          .then(function (d) {
+            if (!d || (!d.city && d.latitude == null)) throw new Error('ip_empty');
+            if (detectGpsLabel) detectGpsLabel.textContent = '✓ Approximate Pin';
+            applyCheckoutResolvedGeo(d, d.latitude, d.longitude, d.source === 'store_profile' ? 'Hub Profile' : 'Network IP');
+            if (gpsStatusText && prefixMsg) {
+              gpsStatusText.textContent = prefixMsg + ' — Resolved ' + (d.city || '') + (d.state ? (', ' + d.state) : '') + (d.pincode ? (' (' + d.pincode + ')') : '') + '. Confirm or search to refine.';
+            }
+          })
+          .catch(function () {
+            if (detectGpsLabel) detectGpsLabel.textContent = 'Detect Live GPS';
+            if (gpsStatusText) gpsStatusText.textContent = 'GPS permission unavailable. Please select from registered hubs or away locations.';
+          });
+      };
+
       if (!navigator.geolocation) {
-        if (gpsStatusText) gpsStatusText.textContent = 'Geolocation is not supported in this browser environment.';
+        tryIpFallback('Browser GPS unsupported');
         return;
       }
       if (detectGpsLabel) detectGpsLabel.textContent = 'Detecting GPS...';
@@ -6261,59 +6317,31 @@ export function generateStoreJs(blueprint?: any): string {
           if (mapLatLonDisplay) mapLatLonDisplay.textContent = lat.toFixed(4) + '° N, ' + lon.toFixed(4) + '° E (Live)';
           updateOsmMap(lat, lon);
 
-          const reverseUrl = 'https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lon + '&format=json';
-          fetch(reverseUrl, { headers: { 'Accept': 'application/json' } })
-            .then(function (res) { return res.json(); })
+          fetch('/api/geo/reverse?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon), { cache: 'no-store' })
+            .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('reverse_api_err')); })
             .then(function (geo) {
-              const addr = geo.address || {};
-              const detectedCity = addr.city || addr.town || addr.village || addr.suburb || addr.state_district || 'Jaipur';
-              const detectedState = addr.state || 'Rajasthan';
-              const detectedPin = addr.postcode ? addr.postcode.replace(/[^0-9]/g, '').slice(0, 6) : '302006';
-              const road = addr.road || addr.neighbourhood || addr.suburb || 'Live Geolocation Pin';
-
-              pickedLocation = {
-                addr: road + ', ' + detectedCity,
-                city: detectedCity,
-                state: detectedState,
-                pincode: detectedPin,
-                label: '📍 ' + detectedCity + ' (' + detectedPin + ')',
-              };
-
-              if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
-              if (gpsStatusText) gpsStatusText.textContent = 'Detected: ' + pickedLocation.addr + ', ' + detectedCity + ' (' + detectedPin + ')';
-              if (useLiveGpsBtn) useLiveGpsBtn.classList.remove('hidden');
-
-              if (streetInp) streetInp.value = pickedLocation.addr;
-              if (stateInp) stateInp.value = pickedLocation.state;
-              populateCitiesForState(pickedLocation.state, pickedLocation.city, pickedLocation.pincode);
-              syncAddressSilently(pickedLocation);
+              if (!geo || (!geo.city && !geo.state)) throw new Error('empty_geo');
+              applyCheckoutResolvedGeo(geo, lat, lon, 'Live');
             })
             .catch(function () {
-              const fallbackCity = (lat > 25 && lon < 77) ? 'Jaipur' : (lat > 27 ? 'New Delhi' : (lat < 15 ? 'Bengaluru' : 'Mumbai'));
-              const fallbackState = fallbackCity === 'Jaipur' ? 'Rajasthan' : (fallbackCity === 'New Delhi' ? 'Delhi' : (fallbackCity === 'Bengaluru' ? 'Karnataka' : 'Maharashtra'));
-              const fallbackPin = fallbackCity === 'Jaipur' ? '302006' : (fallbackCity === 'New Delhi' ? '110021' : (fallbackCity === 'Bengaluru' ? '560001' : '400001'));
-
-              pickedLocation = {
-                addr: 'Detected GPS Location, ' + fallbackCity,
-                city: fallbackCity,
-                state: fallbackState,
-                pincode: fallbackPin,
-                label: '📍 ' + fallbackCity + ' Quarter',
-              };
-
-              if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
-              if (gpsStatusText) gpsStatusText.textContent = 'Detected: ' + pickedLocation.addr + ' (PIN ' + fallbackPin + ')';
-              if (useLiveGpsBtn) useLiveGpsBtn.classList.remove('hidden');
-
-              if (streetInp) streetInp.value = pickedLocation.addr;
-              if (stateInp) stateInp.value = pickedLocation.state;
-              populateCitiesForState(pickedLocation.state, pickedLocation.city, pickedLocation.pincode);
-              syncAddressSilently(pickedLocation);
+              return fetch('https://nominatim.openstreetmap.org/reverse?lat=' + lat + '&lon=' + lon + '&format=json&addressdetails=1', { headers: { 'Accept': 'application/json' } })
+                .then(function (res) { return res.json(); })
+                .then(function (geo) {
+                  const addr = geo.address || {};
+                  applyCheckoutResolvedGeo({
+                    city: addr.city || addr.town || addr.village || addr.state_district || addr.suburb || '',
+                    state: addr.state || '',
+                    pincode: addr.postcode ? addr.postcode.replace(/[^0-9]/g, '').slice(0, 6) : '',
+                    road: addr.road || addr.neighbourhood || addr.suburb || 'Live Geolocation Pin',
+                  }, lat, lon, 'Live');
+                })
+                .catch(function () {
+                  if (gpsStatusText) gpsStatusText.textContent = 'GPS coordinates locked (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + '). Please select/confirm city & PIN below.';
+                });
             });
         },
         function () {
-          if (detectGpsLabel) detectGpsLabel.textContent = 'Detect Live GPS';
-          if (gpsStatusText) gpsStatusText.textContent = 'GPS permission unavailable. Please select from registered hubs or away locations.';
+          tryIpFallback('GPS permission unavailable');
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -6378,6 +6406,8 @@ export function generateStoreJs(blueprint?: any): string {
           city: city,
           state: state,
           pincode: pin,
+          lat: lat,
+          lon: lon,
           label: (btn.querySelector('.font-bold') && btn.querySelector('.font-bold').textContent) || ('📍 ' + city),
         };
         if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
@@ -6405,6 +6435,8 @@ export function generateStoreJs(blueprint?: any): string {
           city: city,
           state: state,
           pincode: pin,
+          lat: lat,
+          lon: lon,
           label: '🌐 ' + label,
         };
         if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
@@ -6461,6 +6493,8 @@ export function generateStoreJs(blueprint?: any): string {
         city: resolved.city || '',
         state: resolved.state || '',
         pincode: resolved.pincode || '',
+        lat: lat,
+        lon: lon,
         label: '📍 ' + (resolved.city || resolved.state) + (resolved.pincode ? (' (' + resolved.pincode + ')') : ''),
       };
       if (mapPreviewEl) mapPreviewEl.textContent = pickedLocation.label;
@@ -7218,6 +7252,9 @@ export function generateStoreJs(blueprint?: any): string {
           postalCode: validation.data.pincode,
           pincode: validation.data.pincode,
           country: 'India',
+          ...(pickedLocation && pickedLocation.lat != null && pickedLocation.lon != null
+            ? { latitude: Number(pickedLocation.lat), longitude: Number(pickedLocation.lon) }
+            : {}),
         },
         items: items.map((i) => ({
           productId: i.id,

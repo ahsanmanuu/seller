@@ -3296,8 +3296,36 @@
     };
 
     bind('unified-header-mobile-menu-btn', function () {
-      const aside = document.querySelector('aside');
-      if (aside) aside.classList.toggle('-translate-x-full');
+      if (typeof window.toggleMobileSidebar === 'function') {
+        window.toggleMobileSidebar();
+        return;
+      }
+      const aside = document.getElementById('seller-parent-sidebar') || document.getElementById('seller-unified-sidebar') || document.querySelector('body > aside:first-of-type') || document.querySelector('aside');
+      if (!aside || !document.body) return;
+      const isOpen = !(aside.classList.contains('open') || !aside.classList.contains('-translate-x-full'));
+      aside.classList.toggle('open', isOpen);
+      aside.classList.toggle('-translate-x-full', !isOpen);
+      document.body.classList.toggle('sidebar-open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+      let backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
+      if (isOpen) {
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'seller-mobile-sidebar-backdrop';
+          backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
+          backdrop.addEventListener('click', function () {
+            aside.classList.remove('open');
+            aside.classList.add('-translate-x-full');
+            document.body.classList.remove('sidebar-open');
+            document.body.style.overflow = '';
+            backdrop.style.display = 'none';
+          });
+          document.body.appendChild(backdrop);
+        }
+        backdrop.style.display = 'block';
+      } else if (backdrop) {
+        backdrop.style.display = 'none';
+      }
     });
     bind('header-edit-store-btn', function () {
       if (typeof window.openStoreConfigModal === 'function') window.openStoreConfigModal();

@@ -37,6 +37,9 @@ export const EditorShell: React.FC = () => {
   const [isStoreReady, setIsStoreReady] = useState(false);
   const { themeMode } = usePlatformTheme();
   const activeStoreSlug = useBuilderStore((s) => s.blueprint?.store?.slug || s.activeTenantSlug || 'artisancrafts');
+  const mobileActivePane = useEditorStore((s) => s.mobileActivePane);
+  const setMobileActivePane = useEditorStore((s) => s.setMobileActivePane);
+  const selectedComponentId = useEditorStore((s) => s.selectedComponentId);
 
   useSupabaseRealtimeSync({
     storeId: activeStoreSlug,
@@ -554,16 +557,81 @@ export const EditorShell: React.FC = () => {
         {/* Top Toolbar */}
         <TopToolbar onOpenShortcuts={() => setIsShortcutsOpen(true)} />
 
+        {/* Mobile Workspace Switcher (< lg viewports) */}
+        <div
+          className="lg:hidden shrink-0 flex items-center gap-1 px-2 py-1.5 bg-slate-100 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800"
+          role="tablist"
+          aria-label="Mobile Builder Workspace Panes"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileActivePane === 'tree'}
+            onClick={() => {
+              useEditorStore.getState().setLeftSidebarCollapsed(false);
+              setMobileActivePane('tree');
+            }}
+            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              mobileActivePane === 'tree'
+                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+            }`}
+          >
+            <span className="material-symbols-outlined text-sm notranslate" translate="no">account_tree</span>
+            <span>Structure</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileActivePane === 'canvas'}
+            onClick={() => setMobileActivePane('canvas')}
+            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              mobileActivePane === 'canvas'
+                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+            }`}
+          >
+            <span className="material-symbols-outlined text-sm notranslate" translate="no">web</span>
+            <span>Canvas</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileActivePane === 'inspector'}
+            onClick={() => {
+              useEditorStore.getState().setRightSidePanelCollapsed(false);
+              setMobileActivePane('inspector');
+            }}
+            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              mobileActivePane === 'inspector'
+                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+            }`}
+          >
+            <span className="material-symbols-outlined text-sm notranslate" translate="no">tune</span>
+            <span>Inspector</span>
+            {selectedComponentId && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            )}
+          </button>
+        </div>
+
         {/* Tri-Panel Workspace Area */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex overflow-hidden min-h-0">
           {/* Left Sidebar (Tree / Add Section / Shortcuts) */}
-          <LeftSidebar />
+          <div className={`${mobileActivePane === 'tree' ? 'flex w-full' : 'hidden'} lg:flex lg:w-auto h-full shrink-0 min-h-0 [&>aside]:max-lg:!w-full [&>aside]:max-lg:!max-w-full [&>aside]:max-lg:!relative [&>aside]:max-lg:!top-0`}>
+            <LeftSidebar />
+          </div>
 
           {/* Center Canvas (Live Interactive Stage) */}
-          <CanvasStage />
+          <div className={`${mobileActivePane === 'canvas' ? 'flex w-full flex-1' : 'hidden'} lg:flex lg:flex-1 h-full min-w-0 min-h-0`}>
+            <CanvasStage />
+          </div>
 
           {/* Right Side Panel (5-Tab Dynamic Inspector) */}
-          <RightSidePanel />
+          <div className={`${mobileActivePane === 'inspector' ? 'flex w-full' : 'hidden'} lg:flex lg:w-auto h-full shrink-0 min-h-0 [&>aside]:max-lg:!w-full [&>aside]:max-lg:!max-w-full [&>aside]:max-lg:!relative [&>aside]:max-lg:!top-0`}>
+            <RightSidePanel />
+          </div>
         </div>
 
         {/* Modals & Overlays */}

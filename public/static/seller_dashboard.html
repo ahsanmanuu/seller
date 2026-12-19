@@ -95,12 +95,14 @@
        permanent 256px main offset is removed below lg. Presentation only. */
     #seller-parent-sidebar button { min-height: 40px !important; }
     @media (max-width: 1023px) {
-      body.seller-dashboard-body { flex-direction: column !important; }
-      #seller-parent-sidebar { position: relative !important; width: 100% !important; height: auto !important; max-height: 38vh; overflow-y: auto; transform: none !important; }
+      body.seller-dashboard-body { display: block !important; }
+      #seller-parent-sidebar { position: fixed !important; top: 0 !important; left: 0 !important; width: min(84vw, 18rem) !important; height: 100dvh !important; max-height: 100dvh !important; overflow-y: auto !important; z-index: 60 !important; transform: translateX(-100%) !important; transition: transform 0.3s ease !important; }
+      #seller-parent-sidebar.open,
+      body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: translateX(0) !important; }
       #seller-parent-sidebar > div { max-height: none !important; height: auto !important; overflow: visible !important; }
       #seller-settings-drawer > aside { width: 100% !important; height: auto !important; max-height: 34vh; overflow-y: auto; flex-shrink: 0; }
       #seller-settings-drawer > main { width: 100% !important; height: auto !important; flex: 1 1 auto !important; min-height: 0; }
-      body > div[class*="ml-64"] { margin-left: 0 !important; }
+      body > div[class*="ml-64"] { margin-left: 0 !important; width: 100% !important; }
       #seller-parent-sidebar nav a, #seller-parent-sidebar nav button { min-height: 40px !important; }
     }
 
@@ -948,7 +950,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 w-full flex-1 text-xs font-mono">
         
         <!-- Live Location -->
-        <div id="telemetry-location-capsule" class="min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all shadow-xs cursor-pointer group" onclick="window.refreshLiveLocation()" title="Click to re-verify live GPS coordinates">
+        <div id="telemetry-location-capsule" class="min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all shadow-xs cursor-pointer group" onclick="window.refreshLiveLocation(true)" title="Click to re-verify & sync live GPS coordinates">
           <span class="relative flex h-2.5 w-2.5 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -4096,20 +4098,68 @@
     setInterval(updateClock, 1000);
   }
 
-  // 3. LIVE LOCATION DETECTION
-  window.refreshLiveLocation = async function() {
+  // 3. LIVE LOCATION DETECTION (Store-scoped + real browser GPS + DB/Supabase persistence)
+  window.refreshLiveLocation = async function(forceFresh = false) {
     const locText = document.getElementById('telemetry-location-text');
+    const sid = (typeof window.getActiveStoreSlug === 'function' ? window.getActiveStoreSlug() : '') || window.currentStoreId || 'artisancrafts';
+    if (forceFresh && locText) {
+      locText.innerHTML = 'Locking GPS... <span class="text-[10px] text-amber-500 font-semibold">(Satellite)</span>';
+    }
     try {
-      const res = await fetch('/api/seller/live-location');
+      let coords = null;
+      if (forceFresh && typeof navigator !== 'undefined' && navigator.geolocation) {
+        coords = await new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          );
+        });
+      }
+      if (!coords) {
+        try {
+          const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || localStorage.getItem('sellerhub_seller_gps') || 'null');
+          if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
+            coords = { lat: cached.lat, lng: cached.lng };
+          }
+        } catch {}
+      }
+
+      const qp = new URLSearchParams({ storeId: sid });
+      if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
+        qp.set('lat', String(coords.lat));
+        qp.set('lng', String(coords.lng));
+        if (forceFresh) qp.set('persist', '1');
+        try {
+          localStorage.setItem('sellerhub_gps_coords', JSON.stringify({ lat: coords.lat, lng: coords.lng, ts: Date.now() }));
+        } catch {}
+      }
+
+      const res = await fetch('/api/seller/live-location?' + qp.toString(), { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
-        if (data && data.city && locText) {
-          locText.innerHTML = `${data.city}, ${data.state} <span class="text-[10px] text-emerald-400 font-normal">(${data.coordinates.latitude.toFixed(2)}°N, ${data.coordinates.longitude.toFixed(2)}°E • GPS)</span>`;
+        if (data && (data.city || data.state) && locText) {
+          const label = [data.city, data.state].filter(Boolean).join(', ');
+          const cStr = data.coordinates && data.coordinates.latitude != null
+            ? `(${Number(data.coordinates.latitude).toFixed(2)}°N, ${Number(data.coordinates.longitude).toFixed(2)}°E • ${data.source === 'gps' ? 'Live GPS' : 'Synced'})`
+            : '(Synced)';
+          locText.innerHTML = `${label} <span class="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">${cStr}</span>`;
+          if (forceFresh && coords) {
+            fetch('/api/seller/live-location', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ storeId: sid, lat: coords.lat, lng: coords.lng, city: data.city, state: data.state, pincode: data.pincode, country: data.country, address: data.address })
+            }).catch(() => {});
+          }
+          return;
         }
+      }
+      if (locText) {
+        locText.innerHTML = 'Set Store Location <span class="text-[10px] text-amber-500 font-semibold">(Tap for GPS)</span>';
       }
     } catch (e) {
       if (locText) {
-        locText.innerHTML = 'Darbhanga, Bihar <span class="text-[10px] text-emerald-400 font-normal">(26.13°N, 85.89°E • GPS)</span>';
+        locText.innerHTML = 'Set Store Location <span class="text-[10px] text-amber-500 font-semibold">(Tap for GPS)</span>';
       }
     }
   };
@@ -7233,6 +7283,10 @@
         throw new Error('Invalid 15-character GSTIN format (e.g. 27AABCU9603R1ZM). Please fix Step 1 before launching.');
       }
 
+      const onboardGeo = (() => {
+        try { return JSON.parse(localStorage.getItem('sellerhub_seller_gps') || localStorage.getItem('sellerhub_gps_coords') || 'null') || {}; } catch { return {}; }
+      })();
+
       const res = await fetch('/api/seller/onboarding/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -7254,6 +7308,13 @@
           ifsc,
           ...(logoUrl ? { logoUrl, faviconUrl: logoUrl } : {}),
           ...(tagline ? { tagline } : {}),
+          ...(onboardGeo.city ? { city: onboardGeo.city } : {}),
+          ...(onboardGeo.state ? { state: onboardGeo.state } : {}),
+          ...(onboardGeo.pincode ? { pincode: onboardGeo.pincode } : {}),
+          ...(onboardGeo.country ? { country: onboardGeo.country } : {}),
+          ...(onboardGeo.address ? { address: onboardGeo.address } : {}),
+          ...(onboardGeo.lat != null ? { latitude: onboardGeo.lat } : {}),
+          ...(onboardGeo.lng != null ? { longitude: onboardGeo.lng } : {}),
           paymentVerified: window.onboardPaymentVerified || true,
           utrNumber: window.onboardPaymentUtr || `UTR-2026-${Math.floor(100000000000 + Math.random() * 900000000000)}`,
           catalogMode: selectedCatalogOptionMode || 'clean_blank'
@@ -8816,19 +8877,27 @@
     document.body.appendChild(modal);
   })();
 
-  // Mobile Sidebar Toggle
-  window.toggleMobileSidebar = function() {
+  // Mobile Sidebar Toggle with dismiss backdrop
+  window.toggleMobileSidebar = function(forceState) {
     const sidebar = document.getElementById('seller-parent-sidebar');
     const body = document.body;
-    if (sidebar && body) {
-      const isOpen = sidebar.classList.toggle('open');
-      body.classList.toggle('sidebar-open', isOpen);
-      // Prevent body scroll when sidebar is open
-      if (isOpen) {
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = '';
+    if (!sidebar || !body) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', nextOpen);
+    body.classList.toggle('sidebar-open', nextOpen);
+    document.body.style.overflow = nextOpen ? 'hidden' : '';
+    let backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
+    if (nextOpen) {
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'seller-mobile-sidebar-backdrop';
+        backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
+        backdrop.addEventListener('click', function() { window.toggleMobileSidebar(false); });
+        document.body.appendChild(backdrop);
       }
+      backdrop.style.display = 'block';
+    } else if (backdrop) {
+      backdrop.style.display = 'none';
     }
   };
   (function () {
@@ -8846,6 +8915,7 @@
         if (window.syncDashboardRiskTelemetry) window.syncDashboardRiskTelemetry();
         if (window.fetchMembershipSilently) window.fetchMembershipSilently();
         if (window.fetchGoogleBusinessSilently) window.fetchGoogleBusinessSilently();
+        if (window.refreshLiveLocation) window.refreshLiveLocation(false);
         if (window.updateNetworkSignalTelemetry) window.updateNetworkSignalTelemetry(false);
       }, 450);
     });

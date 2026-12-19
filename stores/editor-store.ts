@@ -21,6 +21,7 @@ export interface EditorStoreState {
   isLeftSidebarCollapsed: boolean;
   isRightSidePanelCollapsed: boolean;
   isOverlayMode: boolean;
+  mobileActivePane: 'canvas' | 'tree' | 'inspector';
 
   // Actions
   setHoverComponentId: (id: string | null) => void;
@@ -33,6 +34,7 @@ export interface EditorStoreState {
   setRightSidePanelCollapsed: (collapsed: boolean) => void;
   toggleOverlayMode: () => void;
   setOverlayMode: (overlay: boolean) => void;
+  setMobileActivePane: (pane: 'canvas' | 'tree' | 'inspector') => void;
   toggleTreeExpansion: (nodeId: string) => void;
   setTreeExpanded: (nodeId: string, expanded: boolean) => void;
   openAddSectionModal: (target?: { parentId?: string | null; targetIndex?: number }) => void;
@@ -66,6 +68,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   isLeftSidebarCollapsed: false,
   isRightSidePanelCollapsed: false,
   isOverlayMode: false,
+  mobileActivePane: 'canvas',
 
   setHoverComponentId: (id) => set({ hoverComponentId: id }),
   
@@ -89,6 +92,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   setRightSidePanelCollapsed: (collapsed) => set({ isRightSidePanelCollapsed: collapsed }),
   toggleOverlayMode: () => set((state) => ({ isOverlayMode: !state.isOverlayMode })),
   setOverlayMode: (overlay) => set({ isOverlayMode: overlay }),
+  setMobileActivePane: (pane) => set({ mobileActivePane: pane }),
 
   openAddSectionModal: (target) => {
     set({

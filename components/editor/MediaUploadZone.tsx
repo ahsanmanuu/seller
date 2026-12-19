@@ -144,7 +144,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
   return (
     <div className="space-y-2 text-xs">
       <div className="flex items-center justify-between">
-        <label className="font-semibold text-slate-300 block">{label}</label>
+        <label className="font-semibold text-slate-700 dark:text-slate-300 block">{label}</label>
         <button
           type="button"
           onClick={() => setShowAssetLibrary(!showAssetLibrary)}

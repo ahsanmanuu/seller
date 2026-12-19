@@ -220,50 +220,20 @@ async function reverseGeocodeGps(lat: number, lng: number): Promise<{
   country?: string;
   countryCode?: string;
 } | null> {
-  // 1. Primary: OpenStreetMap Nominatim Reverse Geocode (accurate city/town/district)
   try {
-    const nomRes = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=10&addressdetails=1`,
-      {
-        headers: { 'User-Agent': 'SellerHub-Commerce-OS/1.0' },
-        signal: AbortSignal.timeout(3500),
-      }
-    );
-    if (nomRes.ok) {
-      const nom: any = await nomRes.json();
-      const addr = nom?.address || {};
-      const city = addr.city || addr.town || addr.village || addr.municipality || addr.state_district || addr.county;
-      const state = addr.state || addr.region;
-      const country = addr.country;
-      const countryCode = addr.country_code ? String(addr.country_code).toUpperCase() : undefined;
-      if (city || state) {
-        return { city, state, country, countryCode };
-      }
-    }
-  } catch {
-    // fallback to BigDataCloud
-  }
-
-  // 2. Secondary: BigDataCloud Reverse Geocode Client Open API
-  try {
-    const bdcRes = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=en`,
-      { signal: AbortSignal.timeout(3500) }
-    );
-    if (bdcRes.ok) {
-      const geo: any = await bdcRes.json();
-      const city = geo?.city || geo?.locality;
-      const state = geo?.principalSubdivision;
-      const country = geo?.countryName;
-      const countryCode = geo?.countryCode ? String(geo.countryCode).toUpperCase() : undefined;
-      if (city || state) {
-        return { city, state, country, countryCode };
-      }
+    const { reverseGeocodeCoordinates } = await import('@/lib/geo/reverse-geocode');
+    const resolved = await reverseGeocodeCoordinates(lat, lng);
+    if (resolved && (resolved.city || resolved.state)) {
+      return {
+        city: resolved.city,
+        state: resolved.state,
+        country: resolved.country,
+        countryCode: resolved.countryCode,
+      };
     }
   } catch {
     // ignore
   }
-
   return null;
 }
 

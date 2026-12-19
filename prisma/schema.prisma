@@ -17,6 +17,13 @@ model Store {
   ownerEmail           String?
   description          String?
   category             String?
+  address              String?
+  city                 String?
+  state                String?
+  pincode              String?
+  country              String?               @default("India")
+  latitude             Float?
+  longitude            Float?
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   blueprintRecords     BlueprintRecord[]
@@ -145,6 +152,12 @@ model StoreSettings {
   email          String
   phone          String
   address        String
+  city           String?
+  state          String?
+  pincode        String?
+  country        String?  @default("India")
+  latitude       Float?
+  longitude      Float?
   socialLinks    String   @default("{}") // JSON string of social profiles
   paymentMethods String   @default("[]") // JSON string of accepted methods
   policies       String   @default("{}") // JSON string of shipping, return, privacy policies

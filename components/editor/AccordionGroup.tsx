@@ -91,7 +91,14 @@ export const AccordionGroup: React.FC<AccordionGroupProps> = ({
         </div>
       </button>
 
-      <div className={`px-3 pb-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5 ${bodyClassName} ${!expanded ? 'opacity-50 max-h-0 overflow-hidden transition-all duration-200' : ''}`}>
+      <div
+        aria-hidden={!expanded}
+        className={`border-slate-200/80 dark:border-slate-800/80 space-y-2.5 transition-all duration-200 ${bodyClassName} ${
+          expanded
+            ? 'px-3 pb-3 pt-2 border-t opacity-100'
+            : 'px-3 py-0 border-t-0 max-h-0 overflow-hidden opacity-0 pointer-events-none select-none'
+        }`}
+      >
         {children}
       </div>
     </div>

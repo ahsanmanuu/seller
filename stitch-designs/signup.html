@@ -198,6 +198,31 @@
       syncIcon();
     })();
 
+    // Silently pre-capture IP/GPS location hint into sellerhub_seller_gps if not yet stored
+    (function captureInitialSellerGeoHint() {
+      try {
+        const cur = JSON.parse(localStorage.getItem('sellerhub_seller_gps') || 'null');
+        if (cur && cur.city) return;
+        fetch('/api/geo/detect', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && (d.city || d.latitude != null)) {
+              localStorage.setItem('sellerhub_seller_gps', JSON.stringify({
+                lat: d.latitude ?? null,
+                lng: d.longitude ?? null,
+                city: d.city || '',
+                state: d.state || '',
+                pincode: d.pincode || '',
+                country: d.country || 'India',
+                address: d.formattedAddress || '',
+                ts: Date.now()
+              }));
+            }
+          })
+          .catch(() => {});
+      } catch {}
+    })();
+
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('signupBtn');
@@ -208,6 +233,9 @@
       const storeNameVal = document.getElementById('storeName')?.value?.trim() || nameVal + '\'s Store';
       const phoneVal = document.getElementById('phone')?.value?.trim() || '';
       const categoryVal = document.getElementById('category')?.value || 'general';
+      const cachedGeo = (() => {
+        try { return JSON.parse(localStorage.getItem('sellerhub_seller_gps') || 'null') || {}; } catch { return {}; }
+      })();
       btn.disabled = true;
       errorEl.textContent = '';
 
@@ -222,6 +250,13 @@
             storeName: storeNameVal,
             phone: phoneVal,
             category: categoryVal,
+            ...(cachedGeo.city ? { city: cachedGeo.city } : {}),
+            ...(cachedGeo.state ? { state: cachedGeo.state } : {}),
+            ...(cachedGeo.pincode ? { pincode: cachedGeo.pincode } : {}),
+            ...(cachedGeo.country ? { country: cachedGeo.country } : {}),
+            ...(cachedGeo.address ? { address: cachedGeo.address } : {}),
+            ...(cachedGeo.lat != null ? { latitude: cachedGeo.lat } : {}),
+            ...(cachedGeo.lng != null ? { longitude: cachedGeo.lng } : {}),
           }),
         });
         const data = await res.json();

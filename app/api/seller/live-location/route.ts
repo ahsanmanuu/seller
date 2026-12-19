@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { settingsService } from '@/lib/data/settings';
+import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import {
+  cleanCityName,
+  detectLocationFromIp,
+  extractPublicClientIp,
+  reverseGeocodeCoordinates,
+} from '@/lib/geo/reverse-geocode';
+import {
+  persistSellerLocationEverywhere,
+  resolveCompleteSellerLocation,
+} from '@/lib/geo/persist-location';
 
 export const dynamic = 'force-dynamic';
-
-// GET /api/seller/live-location[?lat=&lng=] — store location for the seller
-// telemetry capsule. City/state are parsed from the store's saved address
-// (settings/blueprint, existing storage); coordinates come from explicit
-// GPS query params, blueprint coordinates, or a city-centroid lookup.
-// Response keeps the legacy fields (location/node/latencyMs) and adds the
-// structured { city, state, coordinates:{latitude,longitude} } the
-// dashboard widget consumes.
 
 const STATE_KEYS = new Set([
   'up', 'uttar pradesh', 'rj', 'rajasthan', 'dl', 'delhi', 'mh', 'maharashtra',
@@ -84,58 +87,187 @@ export async function GET(request: NextRequest) {
       extractStoreIdFromRequest(request, undefined, cookieStoreId || undefined) ||
       normalizeTenantStoreId(cookieStoreId, 'artisancrafts');
 
-    const settings: any = await settingsService.get(undefined, storeId).catch(() => null);
-    let address = String(settings?.address || '');
-    let bpCity = '';
-    let bpState = '';
-    let bpLat: number | null = null;
-    let bpLng: number | null = null;
+    const [settings, dbStore, bp] = await Promise.all([
+      settingsService.get(undefined, storeId).catch(() => null) as Promise<any>,
+      prisma.store.findFirst({ where: { OR: [{ id: storeId }, { slug: storeId }] } }).catch(() => null) as Promise<any>,
+      blueprintStorage.load({ storeId }).catch(() => null),
+    ]);
+
+    let socialLoc: any = null;
     try {
-      const bp = await blueprintStorage.load({ storeId });
-      const bs: any = bp?.data?.blueprint?.store || null;
-      if (bs) {
-        if (!address) address = String(bs.address || bs.storeAddress || '');
-        bpCity = String(bs.city || '');
-        bpState = String(bs.state || '');
-        const la = Number(bs.latitude);
-        const lo = Number(bs.longitude);
-        if (Number.isFinite(la) && Number.isFinite(lo) && la !== 0 && lo !== 0) {
-          bpLat = la;
-          bpLng = lo;
-        }
-      }
+      const social =
+        typeof settings?.socialLinks === 'string'
+          ? JSON.parse(settings.socialLinks)
+          : settings?.socialLinks || {};
+      socialLoc = social?._location || null;
     } catch {}
 
-    const latParam = Number(request.nextUrl.searchParams.get('lat'));
-    const lngParam = Number(request.nextUrl.searchParams.get('lng'));
-    const hasQueryCoords =
-      Number.isFinite(latParam) && Number.isFinite(lngParam) && latParam !== 0 && lngParam !== 0;
+    const bs: any = bp?.data?.blueprint?.store || null;
+    let address = String(settings?.address || dbStore?.address || bs?.address || bs?.storeAddress || '');
+    const savedCity = cleanCityName(settings?.city || dbStore?.city || socialLoc?.city || bs?.city || '');
+    const savedState = String(settings?.state || dbStore?.state || socialLoc?.state || bs?.state || '').trim();
+    const savedPincode = String(settings?.pincode || dbStore?.pincode || socialLoc?.pincode || bs?.pincode || '').trim();
+    const savedCountry = String(settings?.country || dbStore?.country || socialLoc?.country || bs?.country || 'India').trim();
 
-    const parsed = parseAddressCityState(address);
-    const city = bpCity || parsed.city;
-    const state = bpState || parsed.state;
+    let savedLat: number | null = null;
+    let savedLng: number | null = null;
+    for (const pair of [
+      [settings?.latitude, settings?.longitude],
+      [dbStore?.latitude, dbStore?.longitude],
+      [socialLoc?.latitude ?? socialLoc?.lat, socialLoc?.longitude ?? socialLoc?.lng],
+      [bs?.latitude, bs?.longitude],
+    ]) {
+      const la = Number(pair[0]);
+      const lo = Number(pair[1]);
+      if (Number.isFinite(la) && Number.isFinite(lo) && la !== 0 && lo !== 0) {
+        savedLat = la;
+        savedLng = lo;
+        break;
+      }
+    }
+
+    const sp = request.nextUrl.searchParams;
+    const latRaw = sp.get('lat') ?? sp.get('latitude');
+    const lngRaw = sp.get('lng') ?? sp.get('lon') ?? sp.get('longitude');
+    const latParam = latRaw !== null ? Number(latRaw) : NaN;
+    const lngParam = lngRaw !== null ? Number(lngRaw) : NaN;
+    const hasQueryCoords =
+      Number.isFinite(latParam) &&
+      Number.isFinite(lngParam) &&
+      Math.abs(latParam) <= 90 &&
+      Math.abs(lngParam) <= 180 &&
+      latParam !== 0 &&
+      lngParam !== 0;
+
+    let city = savedCity;
+    let state = savedState;
+    let pincode = savedPincode;
+    let country = savedCountry;
+    let latitude: number | null = hasQueryCoords ? latParam : savedLat;
+    let longitude: number | null = hasQueryCoords ? lngParam : savedLng;
+    let source: string = hasQueryCoords
+      ? 'gps'
+      : savedLat !== null
+      ? 'store-profile'
+      : 'store-address';
+
+    // Accurate server-side reverse geocode when live GPS coordinates are passed
+    if (hasQueryCoords) {
+      const geo = await reverseGeocodeCoordinates(latParam, lngParam).catch(() => null);
+      if (geo) {
+        if (geo.city) city = geo.city;
+        if (geo.state) state = geo.state;
+        if (geo.pincode) pincode = geo.pincode;
+        if (geo.country) country = geo.country;
+        if (!address && geo.formattedAddress) address = geo.formattedAddress;
+      }
+      if (sp.get('persist') === '1' || (!savedCity && !savedLat)) {
+        await persistSellerLocationEverywhere(storeId, {
+          address: address || [city, state, pincode, country].filter(Boolean).join(', '),
+          street: address || city || '',
+          city: city || '',
+          state: state || '',
+          pincode: pincode || '',
+          country: country || 'India',
+          latitude: latParam,
+          longitude: lngParam,
+        }).catch(() => null);
+      }
+    } else if (!city || !state) {
+      const parsed = parseAddressCityState(address);
+      if (!city && parsed.city) city = parsed.city;
+      if (!state && parsed.state) state = parsed.state;
+    }
+
+    // If still missing city or coords, inspect client IP
+    if (!city && latitude === null) {
+      const clientIp = extractPublicClientIp(request.headers);
+      const ipGeo = clientIp ? await detectLocationFromIp(clientIp).catch(() => null) : null;
+      if (ipGeo && (ipGeo.city || ipGeo.latitude !== null)) {
+        city = city || ipGeo.city;
+        state = state || ipGeo.state;
+        pincode = pincode || ipGeo.pincode;
+        country = ipGeo.country || country;
+        latitude = latitude ?? ipGeo.latitude;
+        longitude = longitude ?? ipGeo.longitude;
+        source = 'ip';
+      }
+    }
+
     const centroid = city ? CITY_COORDS[city.toLowerCase()] : undefined;
-    const latitude = hasQueryCoords ? latParam : bpLat ?? centroid?.[0] ?? null;
-    const longitude = hasQueryCoords ? lngParam : bpLng ?? centroid?.[1] ?? null;
+    if (latitude === null && centroid) {
+      latitude = centroid[0];
+      longitude = centroid[1];
+    }
     const hasCoords = latitude !== null && longitude !== null;
 
     return NextResponse.json(
       {
         success: true,
         storeId,
-        city: city && hasCoords ? city : null,
-        state: state && hasCoords ? state : null,
+        city: city || null,
+        state: state || null,
+        pincode: pincode || null,
+        country: country || 'India',
+        address: address || null,
         coordinates: hasCoords ? { latitude, longitude } : null,
-        location: city && state ? `${city}, ${state}, India` : null,
+        location: [city, state, country].filter(Boolean).join(', ') || null,
         node: 'IN-DEL-01 (Edge Sync)',
         latencyMs: 14,
-        source: hasQueryCoords ? 'gps' : bpLat !== null ? 'store-blueprint' : centroid ? 'store-address' : 'unresolved',
+        source: hasCoords || city ? source : 'unresolved',
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message || 'Live location failed' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    const storeId =
+      extractStoreIdFromRequest(request, body, cookieStoreId || undefined) ||
+      normalizeTenantStoreId(cookieStoreId, 'artisancrafts');
+
+    const resolved = await resolveCompleteSellerLocation(body);
+    if (!resolved) {
+      return NextResponse.json(
+        { success: false, error: 'Location coordinates or city/address fields are required.' },
+        { status: 400 }
+      );
+    }
+
+    const persisted = await persistSellerLocationEverywhere(storeId, resolved, {
+      email: body.email ? String(body.email).trim().toLowerCase() : undefined,
+      storeName: body.storeName ? String(body.storeName).trim() : undefined,
+    });
+
+    const hasCoords = persisted.latitude !== null && persisted.longitude !== null;
+    return NextResponse.json(
+      {
+        success: true,
+        storeId,
+        city: persisted.city || null,
+        state: persisted.state || null,
+        pincode: persisted.pincode || null,
+        country: persisted.country || 'India',
+        address: persisted.address || null,
+        coordinates: hasCoords
+          ? { latitude: persisted.latitude, longitude: persisted.longitude }
+          : null,
+        location: [persisted.city, persisted.state, persisted.country].filter(Boolean).join(', ') || null,
+        source: hasCoords ? 'gps' : 'store-profile',
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Failed to save live location' },
       { status: 500 }
     );
   }

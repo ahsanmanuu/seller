@@ -6,6 +6,7 @@ import { settingsService } from '@/lib/data/settings';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { isLegacyArtisanStore } from '@/lib/branding/store-branding';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
+import { persistSellerLocationEverywhere, resolveCompleteSellerLocation } from '@/lib/geo/persist-location';
 
 export const dynamic = 'force-dynamic';
 
@@ -383,12 +384,45 @@ export async function POST(request: NextRequest) {
       }
     } catch { }
 
+    let savedLocation: any = null;
+    try {
+      const resolvedLoc = await resolveCompleteSellerLocation(body);
+      if (resolvedLoc) {
+        savedLocation = await persistSellerLocationEverywhere(storeId, resolvedLoc, {
+          email: email ? String(email).trim().toLowerCase() : undefined,
+          storeName: name.trim(),
+        });
+      }
+    } catch (locErr: any) {
+      console.warn('[api/onboarding/store] Location sync warning:', locErr?.message);
+    }
+
     const storeContext = {
       id: storeId,
       name: name.trim(),
       slug: cleanSlug,
       category,
       currency,
+      ...(savedLocation
+        ? {
+            city: savedLocation.city,
+            state: savedLocation.state,
+            pincode: savedLocation.pincode,
+            country: savedLocation.country,
+            latitude: savedLocation.latitude,
+            longitude: savedLocation.longitude,
+            address: {
+              street: savedLocation.street || savedLocation.address || '',
+              city: savedLocation.city || '',
+              state: savedLocation.state || '',
+              pincode: savedLocation.pincode || '',
+              country: savedLocation.country || 'India',
+              lat: savedLocation.latitude,
+              lng: savedLocation.longitude,
+              coordinates: { lat: savedLocation.latitude, lng: savedLocation.longitude },
+            },
+          }
+        : {}),
       logoUrl: effectiveLogoUrl || '',
       faviconUrl: effectiveFaviconUrl || '',
       themeId,

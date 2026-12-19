@@ -34,3 +34,6 @@ prisma/dev.db
 *.db-shm
 *.sqlite
 *.sqlite3
+
+# Dynamic incremental local backups & restore points
+/.backups/

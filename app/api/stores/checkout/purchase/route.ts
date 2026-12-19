@@ -134,6 +134,13 @@ const handler = async (request: NextRequest) => {
     const utrNumber = payment?.utr || `UTR-2026-${Math.floor(10000000 + Math.random() * 90000000)}`;
     const isCod = payment?.method === 'COD';
 
+    const rawLat = customer.latitude ?? customer.lat ?? body?.latitude ?? body?.lat;
+    const rawLng = customer.longitude ?? customer.lng ?? customer.lon ?? body?.longitude ?? body?.lng ?? body?.lon;
+    const latNum = rawLat !== undefined && rawLat !== null && rawLat !== '' ? Number(rawLat) : NaN;
+    const lngNum = rawLng !== undefined && rawLng !== null && rawLng !== '' ? Number(rawLng) : NaN;
+    const latitude = Number.isFinite(latNum) && Math.abs(latNum) <= 90 && latNum !== 0 ? latNum : null;
+    const longitude = Number.isFinite(lngNum) && Math.abs(lngNum) <= 180 && lngNum !== 0 ? lngNum : null;
+
     const shippingAddress = {
       recipientName: String(customer.name).trim(),
       customerName: String(customer.name).trim(),
@@ -144,6 +151,7 @@ const handler = async (request: NextRequest) => {
       state: String(customer.state || 'Karnataka').trim(),
       pincode: String(customer.pincode || '560038').trim(),
       country: String(customer.country || 'India').trim(),
+      ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
     };
 
     const order = await ordersService.create({

@@ -8,6 +8,7 @@ import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '..
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 import { persistOrderInvoiceToSupabase } from '../storage/invoice-manifest-storage';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 export type { OrderData, OrderItemData };
 
 const FALLBACK_ORDERS_FILE = resolveRuntimeDataFile('orders.json', [
@@ -283,7 +284,14 @@ export const ordersService = {
       try {
         const mappedStoreId =
           targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId;
-        const { error: ordErr } = await supabaseAdmin.from('orders').upsert(
+        const sAddr: any = data.shippingAddress || {};
+        const shipLat = sAddr.latitude ?? sAddr.lat ?? null;
+        const shipLng = sAddr.longitude ?? sAddr.lng ?? null;
+        const fullShipAddr = [sAddr.addressLine1 || sAddr.street || '', sAddr.landmark || '', sAddr.city || '', sAddr.state || '', sAddr.postalCode || sAddr.pincode || '']
+          .filter(Boolean)
+          .join(', ');
+        const okOrd = await safeSupabaseUpsert(
+          'orders',
           {
             id: orderId,
             order_number: orderNumber,
@@ -296,19 +304,20 @@ export const ordersService = {
             customer_name: data.customerName,
             customer_email: data.email,
             customer_phone: data.phone || data.shippingAddress?.phone || '',
+            customer_address: fullShipAddr || null,
             customer_city: data.shippingAddress?.city || '',
             customer_state: data.shippingAddress?.state || '',
             customer_pincode: data.shippingAddress?.postalCode || (data.shippingAddress as any)?.pincode || '',
+            shipping_latitude: Number.isFinite(Number(shipLat)) ? Number(shipLat) : null,
+            shipping_longitude: Number.isFinite(Number(shipLng)) ? Number(shipLng) : null,
             carrier: (data as any).carrier || 'BlueDart Air',
             awb_number: data.awb || null,
             sla_adherence: data.fulfillmentStatus || 'ON_SCHEDULE',
             created_at: now,
           },
-          { onConflict: 'id' }
+          'id'
         );
-        if (ordErr) {
-          console.warn('[OrdersService.create] Supabase orders upsert notice:', ordErr.message);
-        } else if (rawItems.length > 0) {
+        if (okOrd && rawItems.length > 0) {
           const lineItems = rawItems.map((it: any, idx: number) => {
             const qty = Number(it.quantity) || 1;
             const price = Number(it.price) || 0;

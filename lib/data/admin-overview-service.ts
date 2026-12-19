@@ -22,9 +22,40 @@ async function loadMergedAdminStores(): Promise<{
   registeredStoreIds: string[];
 }> {
   const [dbStores, dbSettings, cloud, dbDeployments, dbArtifacts] = await Promise.all([
-    prisma.store.findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } }).catch(() => [] as any[]),
+    prisma.store
+      .findMany({
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          ownerEmail: true,
+          address: true,
+          city: true,
+          state: true,
+          pincode: true,
+          country: true,
+          latitude: true,
+          longitude: true,
+        },
+      })
+      .catch(() => [] as any[]),
     prisma.storeSettings
-      .findMany({ select: { storeId: true, email: true, phone: true, address: true, logoUrl: true } })
+      .findMany({
+        select: {
+          storeId: true,
+          email: true,
+          phone: true,
+          address: true,
+          city: true,
+          state: true,
+          pincode: true,
+          country: true,
+          latitude: true,
+          longitude: true,
+          socialLinks: true,
+          logoUrl: true,
+        },
+      })
       .catch(() => [] as any[]),
     fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
     prisma.publishedDeployment.findMany({ select: { storeId: true } }).catch(() => [] as any[]),
@@ -67,7 +98,13 @@ async function loadMergedAdminStores(): Promise<{
         storeId: row.store_id,
         email: s.email || s.kyc?.owner?.email || '',
         phone: s.phone || s.kyc?.owner?.phone || '',
-        address: s.address || '',
+        address: (row as any).address || s.address || '',
+        city: (row as any).city || s.city || s.socialLinks?._location?.city || '',
+        state: (row as any).state || s.state || s.socialLinks?._location?.state || '',
+        pincode: (row as any).pincode || s.pincode || s.socialLinks?._location?.pincode || '',
+        country: (row as any).country || s.country || s.socialLinks?._location?.country || 'India',
+        latitude: (row as any).latitude ?? s.latitude ?? s.socialLinks?._location?.latitude ?? null,
+        longitude: (row as any).longitude ?? s.longitude ?? s.socialLinks?._location?.longitude ?? null,
         logoUrl: s.theme?.logoUrl || s.theme?.baseSettings?.logo?.logo_url || '',
       });
     }
@@ -75,13 +112,24 @@ async function loadMergedAdminStores(): Promise<{
 
   const byKey = new Map<string, any>();
   const storeNames = new Map<string, string>();
-  const addStore = (raw: { id?: string; slug?: string; name?: string; ownerEmail?: string; phone?: string }) => {
+  const addStore = (raw: any) => {
     const id = String(raw.id || raw.slug || '').trim();
     const slug = String(raw.slug || raw.id || '').trim();
     if (!id && !slug) return;
     const keys = [id.toLowerCase(), slug.toLowerCase()].filter(Boolean);
     if (keys.some((k) => byKey.has(k))) return;
     const st = settingsByKey.get(id.toLowerCase()) || settingsByKey.get(slug.toLowerCase());
+    let stSocialLoc: any = null;
+    try {
+      const soc = typeof st?.socialLinks === 'string' ? JSON.parse(st.socialLinks) : st?.socialLinks || {};
+      stSocialLoc = soc?._location || null;
+    } catch {}
+    const locCity = raw.city || st?.city || stSocialLoc?.city || raw.preferences?.location?.city || '';
+    const locState = raw.state || st?.state || stSocialLoc?.state || raw.preferences?.location?.state || '';
+    const locPin = raw.pincode || st?.pincode || stSocialLoc?.pincode || raw.preferences?.location?.pincode || '';
+    const locStreet = raw.address || st?.address || stSocialLoc?.street || stSocialLoc?.address || '';
+    const locLat = raw.latitude ?? st?.latitude ?? stSocialLoc?.latitude ?? raw.preferences?.location?.latitude ?? null;
+    const locLng = raw.longitude ?? st?.longitude ?? stSocialLoc?.longitude ?? raw.preferences?.location?.longitude ?? null;
     const name = String(raw.name || slug || id || 'Store');
     const isPublished =
       publishedSlugSet.has(slug.toLowerCase()) ||
@@ -96,7 +144,18 @@ async function loadMergedAdminStores(): Promise<{
       publishedUrl: isPublished && slug ? unifiedUrl : '',
       storefrontUrl: unifiedUrl,
       logoUrl: String(st?.logoUrl || ''),
-      address: st?.address ? String(st.address) : undefined,
+      address:
+        locStreet || locCity || locState || locPin
+          ? {
+              street: String(locStreet || ''),
+              city: String(locCity || ''),
+              state: String(locState || ''),
+              pincode: String(locPin || ''),
+              country: String(raw.country || st?.country || 'India'),
+              lat: Number.isFinite(Number(locLat)) ? Number(locLat) : null,
+              lng: Number.isFinite(Number(locLng)) ? Number(locLng) : null,
+            }
+          : undefined,
       owner: {
         name: '',
         phone: String(st?.phone || raw.phone || ''),
@@ -111,7 +170,21 @@ async function loadMergedAdminStores(): Promise<{
 
   for (const s of dbStores) addStore(s);
   for (const s of cloud.stores || []) {
-    addStore({ id: s.id, slug: s.slug, name: s.name, ownerEmail: s.owner_email, phone: s.phone });
+    addStore({
+      id: s.id,
+      slug: s.slug,
+      name: s.name,
+      ownerEmail: s.owner_email,
+      phone: s.phone,
+      address: (s as any).address,
+      city: (s as any).city,
+      state: (s as any).state,
+      pincode: (s as any).pincode,
+      country: (s as any).country,
+      latitude: (s as any).latitude,
+      longitude: (s as any).longitude,
+      preferences: s.preferences,
+    });
   }
 
   const rankings = Array.from(new Set(byKey.values()));

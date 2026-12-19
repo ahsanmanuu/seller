@@ -2634,3 +2634,37 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
   .sf-wx-icon { font-size: 40px; }
   .sf-gauge-value { font-size: 14px; }
 }
+
+/* Defensive mobile slide-in sidebar drawer for all seller unified & parent sidebars */
+@media (max-width: 1023px) {
+  #seller-unified-sidebar,
+  #seller-parent-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: min(84vw, 18rem) !important;
+    z-index: 60 !important;
+    overflow-y: auto !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s ease !important;
+  }
+  #seller-unified-sidebar.open,
+  #seller-unified-sidebar:not(.-translate-x-full).open,
+  body.sidebar-open #seller-unified-sidebar,
+  #seller-parent-sidebar.open,
+  body.sidebar-open #seller-parent-sidebar {
+    transform: translateX(0) !important;
+  }
+}
+@media (min-width: 1024px) {
+  #seller-unified-sidebar,
+  #seller-parent-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100dvh !important;
+    transform: translateX(0) !important;
+  }
+}

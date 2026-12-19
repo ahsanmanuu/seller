@@ -94,6 +94,12 @@ export async function POST(request: NextRequest) {
     const landmark = String(shippingAddress?.landmark || body.landmark || '').trim();
     const label = String(shippingAddress?.label || (city ? `Delivery (${city})` : 'Home')).trim();
     const country = String(shippingAddress?.country || body.country || 'India').trim() || 'India';
+    const rawLat = shippingAddress?.latitude ?? shippingAddress?.lat ?? body.latitude ?? body.lat;
+    const rawLng = shippingAddress?.longitude ?? shippingAddress?.lng ?? shippingAddress?.lon ?? body.longitude ?? body.lng ?? body.lon;
+    const latNum = rawLat !== undefined && rawLat !== null && rawLat !== '' ? Number(rawLat) : NaN;
+    const lngNum = rawLng !== undefined && rawLng !== null && rawLng !== '' ? Number(rawLng) : NaN;
+    const latitude = Number.isFinite(latNum) && Math.abs(latNum) <= 90 && latNum !== 0 ? latNum : null;
+    const longitude = Number.isFinite(lngNum) && Math.abs(lngNum) <= 180 && lngNum !== 0 ? lngNum : null;
 
     const missingFields = {
       street: street.length < 3,
@@ -133,6 +139,7 @@ export async function POST(request: NextRequest) {
       pincode: postalCode,
       country,
       label,
+      ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
     };
 
     const storeId = extractStoreIdFromRequest(request, body, verifiedBuyer?.storeId || 'artisancrafts') || 'artisancrafts';
@@ -223,6 +230,7 @@ export async function POST(request: NextRequest) {
           state,
           postalCode,
           country,
+          ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
           isDefault: false,
         });
         if (addrResult.success && addrResult.address) {

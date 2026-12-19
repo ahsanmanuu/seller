@@ -377,7 +377,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
   };
 
   return (
-    <header className="min-h-12 sm:h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex flex-wrap sm:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1 sm:gap-x-2 gap-y-1.5 py-1.5 sm:py-0 relative overflow-visible">
+    <header className="min-h-[48px] h-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex flex-wrap xl:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1.5 sm:gap-x-2 gap-y-1.5 py-1.5 relative overflow-visible">
       {/* Left: Brand & Page Switcher */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-visible">
         <Link
@@ -556,13 +556,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
         </div>
 
         {/* Responsive viewport sizes */}
-        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
           1280px
         </span>
-        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
           768px
         </span>
-        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono sm:inline ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
           390px
         </span>
       </div>
@@ -579,7 +579,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open Live Store Preview"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
-          <span className="inline sm:inline">Open Preview</span>
+          <span className="hidden sm:inline">Preview</span>
+          <span className="hidden 2xl:inline">Tab</span>
         </a>
 
         {/* Quick Icon & Badge Gallery Trigger */}
@@ -596,7 +597,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open Icon & Badge Gallery"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
-          <span>Icons</span>
+          <span className="hidden xl:inline">Icons</span>
         </button>
 
         {/* AI Chat Button */}
@@ -613,7 +614,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open AI Chat"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
-          <span>AI Chat</span>
+          <span className="hidden xl:inline">AI Chat</span>
         </button>
 
         {/* Concierge, Enquiries & Tools Dropdown Menu */}
@@ -626,7 +627,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             aria-expanded={isMoreMenuOpen}
           >
             <span className="material-symbols-outlined text-base text-emerald-500 shrink-0 notranslate" translate="no">support_agent</span>
-            <span className="font-semibold text-xs whitespace-nowrap hidden sm:inline">Concierge &amp; Enquiries</span>
+            <span className="font-semibold text-xs whitespace-nowrap hidden md:inline">Concierge<span className="hidden 2xl:inline"> &amp; Enquiries</span></span>
             {inquiryCount > 0 ? (
               <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold animate-pulse shrink-0">
                 {inquiryCount}

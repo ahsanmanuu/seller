@@ -4969,6 +4969,14 @@
       var lng = place.longitude != null ? Number(place.longitude) : null;
       if (lat !== null && !isNaN(lat)) __addrSetHidden('address-modal-lat', String(lat));
       if (lng !== null && !isNaN(lng)) __addrSetHidden('address-modal-lng', String(lng));
+      var streetInp = document.getElementById('address-modal-street');
+      if (streetInp && !streetInp.value.trim() && (place.formattedAddress || place.road || place.street)) {
+        streetInp.value = String(place.formattedAddress || place.road || place.street).trim();
+      }
+      var lmInp = document.getElementById('address-modal-landmark');
+      if (lmInp && !lmInp.value.trim() && (place.area || place.suburb)) {
+        lmInp.value = String(place.area || place.suburb).trim();
+      }
       var countrySel = document.getElementById('address-modal-country');
       var cc = 'IN';
       if (countrySel && place.countryCode) {
@@ -5000,13 +5008,15 @@
     }
 
     function __addrGeoFallbackIP() {
-      return fetch('https://ipapi.co/json/', { cache: 'no-store' })
+      return fetch('/api/geo/detect', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('ip lookup failed')); })
         .then(function (j) {
+          if (!j || !j.success || (!j.city && !j.state)) throw new Error('ip lookup empty');
           __addrApplyPlace({
-            countryCode: j.country_code, city: j.city, state: j.region, postalCode: j.postal,
-            latitude: j.latitude, longitude: j.longitude,
-          }, 'IP location');
+            countryCode: j.countryCode, city: j.city, state: j.state, postalCode: j.pincode || j.postalCode,
+            latitude: j.latitude ?? j.lat, longitude: j.longitude ?? j.lng,
+            formattedAddress: j.formattedAddress, area: j.area,
+          }, j.source === 'store_profile' ? 'Hub location' : 'IP location');
         });
     }
 
@@ -5027,24 +5037,45 @@
       navigator.geolocation.getCurrentPosition(function (pos) {
         var lat = pos.coords.latitude;
         var lng = pos.coords.longitude;
-        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng), { headers: { 'Accept': 'application/json' } })
+        fetch('/api/geo/reverse?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('reverse geocode failed')); })
           .then(function (j) {
-            var a = (j && j.address) || {};
+            if (!j || (!j.city && !j.state)) throw new Error('reverse empty');
             __addrApplyPlace({
-              countryCode: a.country_code ? String(a.country_code).toUpperCase() : undefined,
-              city: a.city || a.town || a.village || a.county,
-              state: a.state,
-              postalCode: a.postcode,
+              countryCode: j.countryCode ? String(j.countryCode).toUpperCase() : undefined,
+              city: j.city || j.district,
+              state: j.state,
+              postalCode: j.pincode || j.postalCode,
+              road: j.road,
+              suburb: j.suburb,
+              area: j.area,
+              formattedAddress: j.formattedAddress,
               latitude: lat,
               longitude: lng,
             }, 'GPS location');
           })
           .catch(function () {
-            __addrApplyPlace({ latitude: lat, longitude: lng }, 'GPS location');
-            if (desc) desc.textContent = 'GPS captured (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ') — city/pincode lookup unavailable, please confirm manually.';
+            fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng), { headers: { 'Accept': 'application/json' } })
+              .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('nom failed')); })
+              .then(function (j) {
+                var a = (j && j.address) || {};
+                __addrApplyPlace({
+                  countryCode: a.country_code ? String(a.country_code).toUpperCase() : undefined,
+                  city: a.city || a.town || a.village || a.state_district || a.county,
+                  state: a.state,
+                  postalCode: a.postcode,
+                  road: a.road,
+                  suburb: a.suburb,
+                  latitude: lat,
+                  longitude: lng,
+                }, 'GPS location');
+              })
+              .catch(function () {
+                __addrApplyPlace({ latitude: lat, longitude: lng }, 'GPS location');
+                if (desc) desc.textContent = 'GPS captured (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ') — city/pincode lookup unavailable, please confirm manually.';
+              });
           });
-      }, function () { return fail(); }, { timeout: 12000, maximumAge: 60000 });
+      }, function () { return fail(); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
     };
 
     window.renderBuyerAddresses = function (addresses) {

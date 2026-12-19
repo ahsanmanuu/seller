@@ -704,8 +704,48 @@
         if (spinner) spinner.classList.remove('hidden');
       }
 
+      const applyDetectedOnboardingGeo = (geo, latVal, lngVal, labelSuffix) => {
+        const city = geo.city || geo.district || '—';
+        const state = geo.state || '—';
+        const pincode = geo.pincode || geo.postalCode || '—';
+        const countryCode = (geo.countryCode || 'IN').toUpperCase();
+        const address = geo.formattedAddress || [city !== '—' ? city : '', state !== '—' ? state : '', pincode !== '—' ? pincode : ''].filter(Boolean).join(', ');
+        try {
+          localStorage.setItem('sellerhub_seller_gps', JSON.stringify({
+            lat: latVal ?? geo.latitude ?? geo.lat ?? null,
+            lng: lngVal ?? geo.longitude ?? geo.lng ?? null,
+            city: city !== '—' ? city : '',
+            state: state !== '—' ? state : '',
+            pincode: pincode !== '—' ? pincode : '',
+            country: geo.country || 'India',
+            countryCode,
+            address,
+            ts: Date.now()
+          }));
+        } catch {}
+
+        const cityEl = document.getElementById('ob-detected-city');
+        const stateEl = document.getElementById('ob-detected-state');
+        const pincodeEl = document.getElementById('ob-detected-pincode');
+        const countryEl = document.getElementById('ob-detected-country');
+        if (cityEl) cityEl.innerText = city;
+        if (stateEl) stateEl.innerText = state;
+        if (pincodeEl) pincodeEl.innerText = pincode;
+        if (countryEl) countryEl.innerText = countryCode;
+        if (display) display.classList.remove('hidden');
+        window.sellerShowToast('📍 Location detected' + (labelSuffix ? ' (' + labelSuffix + ')' : '') + ': ' + city + ', ' + state + ' (' + pincode + ')', 'my_location');
+      };
+
+      const runIpFallback = async () => {
+        const ipRes = await fetch('/api/geo/detect', { cache: 'no-store' });
+        if (!ipRes.ok) throw new Error('ip_detect_failed');
+        const ipData = await ipRes.json();
+        if (!ipData || (!ipData.city && !ipData.state)) throw new Error('ip_detect_empty');
+        applyDetectedOnboardingGeo(ipData, ipData.latitude, ipData.longitude, 'Network IP');
+      };
+
       if (!navigator.geolocation) {
-        window.sellerShowToast('GPS not supported in this browser', 'error');
+        try { await runIpFallback(); } catch { window.sellerShowToast('GPS not supported in this browser', 'error'); }
         if (btn) {
           btn.disabled = false;
           if (btnText) btnText.innerText = 'Detect My Location';
@@ -725,45 +765,38 @@
 
         const { latitude, longitude } = position.coords;
 
-        // Store GPS coordinates in localStorage for builder mapping
+        // Resolve via unified server reverse-geocode first (accurate city/state/pincode)
+        let resolvedGeo = null;
         try {
-          localStorage.setItem('sellerhub_seller_gps', JSON.stringify({
-            lat: latitude,
-            lng: longitude,
-            ts: Date.now()
-          }));
+          const revRes = await fetch(`/api/geo/reverse?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`, { cache: 'no-store' });
+          if (revRes.ok) resolvedGeo = await revRes.json();
         } catch {}
 
-        // Reverse geocode using OpenStreetMap Nominatim
-        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`, {
-          headers: { 'Accept-Language': 'en' }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const addr = data.address || {};
-
-          const city = addr.city || addr.town || addr.suburb || addr.village || addr.state_district || '—';
-          const state = addr.state || '—';
-          const pincode = addr.postcode || '—';
-          const countryCode = (addr.country_code || 'in').toUpperCase();
-
-          // Update display
-          const cityEl = document.getElementById('ob-detected-city');
-          const stateEl = document.getElementById('ob-detected-state');
-          const pincodeEl = document.getElementById('ob-detected-pincode');
-          const countryEl = document.getElementById('ob-detected-country');
-
-          if (cityEl) cityEl.innerText = city;
-          if (stateEl) stateEl.innerText = state;
-          if (pincodeEl) pincodeEl.innerText = pincode;
-          if (countryEl) countryEl.innerText = countryCode;
-
-          if (display) display.classList.remove('hidden');
-          window.sellerShowToast('📍 Location detected: ' + city + ', ' + state + ' (' + pincode + ')', 'my_location');
+        if (resolvedGeo && (resolvedGeo.city || resolvedGeo.state)) {
+          applyDetectedOnboardingGeo(resolvedGeo, latitude, longitude, 'GPS');
+        } else {
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`, {
+            headers: { 'Accept-Language': 'en' }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            const addr = data.address || {};
+            applyDetectedOnboardingGeo({
+              city: addr.city || addr.town || addr.municipality || addr.state_district || addr.suburb || addr.village || '—',
+              state: addr.state || '—',
+              pincode: addr.postcode || '—',
+              countryCode: (addr.country_code || 'in').toUpperCase(),
+              country: addr.country || 'India',
+              formattedAddress: data.display_name || '',
+            }, latitude, longitude, 'GPS');
+          }
         }
       } catch (err) {
-        window.sellerShowToast('Could not detect location. Please fill manually.', 'error');
+        try {
+          await runIpFallback();
+        } catch {
+          window.sellerShowToast('Could not detect location. Please fill manually.', 'error');
+        }
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -943,7 +976,15 @@
       // Progressive loading feedback state
       submitBtnText.textContent = 'Synthesizing SellerHub Blueprint...';
 
+      const savedSellerGeo = (() => {
+        try { return JSON.parse(localStorage.getItem('sellerhub_seller_gps') || 'null') || {}; } catch { return {}; }
+      })();
+      const obCityTxt = document.getElementById('ob-detected-city')?.innerText?.trim();
+      const obStateTxt = document.getElementById('ob-detected-state')?.innerText?.trim();
+      const obPinTxt = document.getElementById('ob-detected-pincode')?.innerText?.trim();
+
       const payload = {
+        storeId: (() => { try { return JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}').id || undefined; } catch { return undefined; } })(),
         name: storeNameInput.value.trim(),
         slug: storeSlugInput.value.trim(),
         category: document.getElementById('storeCategory').value,
@@ -956,6 +997,13 @@
         catalogMode: selectedCatalogMode,
         tagline: document.getElementById('storeTagline').value,
         logoUrl: document.getElementById('obLogoUrl')?.value.trim() || '',
+        city: savedSellerGeo.city || (obCityTxt && obCityTxt !== '—' ? obCityTxt : undefined),
+        state: savedSellerGeo.state || (obStateTxt && obStateTxt !== '—' ? obStateTxt : undefined),
+        pincode: savedSellerGeo.pincode || (obPinTxt && obPinTxt !== '—' ? obPinTxt : undefined),
+        country: savedSellerGeo.country || 'India',
+        address: savedSellerGeo.address || undefined,
+        latitude: savedSellerGeo.lat ?? undefined,
+        longitude: savedSellerGeo.lng ?? undefined,
       };
 
       try {

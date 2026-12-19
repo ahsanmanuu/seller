@@ -3,6 +3,8 @@ import path from 'path';
 import { prisma } from '../prisma';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { emitRealtimeEvent } from '../realtime/event-bus';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 
 export interface CustomerAddress {
   id: string;
@@ -490,7 +492,8 @@ export async function upsertBuyerAddress(raw: any): Promise<{
           .update({ is_default: false, updated_at: now })
           .eq('customer_email', savedAddress.customerEmail);
       }
-      const { error: caErr } = await supabaseAdmin.from('customer_addresses').upsert(
+      await safeSupabaseUpsert(
+        'customer_addresses',
         {
           id: savedAddress.id,
           customer_email: savedAddress.customerEmail,
@@ -504,13 +507,15 @@ export async function upsertBuyerAddress(raw: any): Promise<{
           city: savedAddress.city,
           state: savedAddress.state,
           pincode: savedAddress.postalCode,
+          country: savedAddress.country || 'India',
+          latitude: savedAddress.latitude ?? null,
+          longitude: savedAddress.longitude ?? null,
           is_default: savedAddress.isDefault,
           created_at: savedAddress.createdAt,
           updated_at: savedAddress.updatedAt,
         },
-        { onConflict: 'id' }
+        'id'
       );
-      if (caErr) console.warn('[AddressesService] customer_addresses upsert notice:', caErr.message);
 
       if (savedAddress.isDefault) {
         await supabaseAdmin
@@ -518,7 +523,8 @@ export async function upsertBuyerAddress(raw: any): Promise<{
           .update({ is_default: false, updated_at: now })
           .eq('customer_email', savedAddress.customerEmail);
       }
-      await supabaseAdmin.from('sync_buyer_address').upsert(
+      await safeSupabaseUpsert(
+        'sync_buyer_address',
         {
           id: savedAddress.id,
           customer_email: savedAddress.customerEmail,
@@ -539,10 +545,17 @@ export async function upsertBuyerAddress(raw: any): Promise<{
           created_at: savedAddress.createdAt,
           updated_at: savedAddress.updatedAt,
         },
-        { onConflict: 'id' }
+        'id'
       );
     } catch { }
   }
+
+  emitRealtimeEvent({
+    table: 'customer_addresses',
+    eventType: existingFallbackIdx >= 0 ? 'UPDATE' : 'INSERT',
+    storeId: savedAddress.storeId,
+    recordId: savedAddress.id,
+  });
 
   const allUserAddresses = await listBuyerAddresses(savedAddress.customerEmail);
   return {

@@ -108,17 +108,17 @@ export const PageSettingsTab: React.FC<PageSettingsTabProps> = ({
       >
 
         {/* Live Browser Tab Preview Pill */}
-        <div className="rounded-xl bg-slate-900 border border-slate-700/80 p-2 space-y-1">
-          <div className="text-[9px] uppercase tracking-wider font-mono text-slate-400">
+        <div className="rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 p-2 space-y-1">
+          <div className="text-[9px] uppercase tracking-wider font-mono text-slate-500 dark:text-slate-400">
             Live Browser Tab Preview
           </div>
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
+          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
             <img
               src={previewTabIcon}
               alt={storeName}
               className="w-4 h-4 rounded-sm object-contain shrink-0"
             />
-            <span className="text-[11px] font-semibold text-slate-100 truncate">
+            <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">
               {previewTabTitle}
             </span>
           </div>
@@ -310,7 +310,7 @@ export const PageSettingsTab: React.FC<PageSettingsTabProps> = ({
             value={page.backgroundImage || ''}
             onChange={(e) => onUpdatePage({ backgroundImage: e.target.value })}
             placeholder="https://images.unsplash.com/..."
-            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-200 outline-none"
+            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-slate-800 dark:text-slate-200 outline-none"
           />
         </div>
       </AccordionGroup>

@@ -17,6 +17,7 @@ import { recordPlanSubscriptionTransaction } from '../data/wallet-service';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
+import { persistSellerLocationEverywhere, resolveCompleteSellerLocation } from '../geo/persist-location';
 
 export const SELLER_SESSION_COOKIE = 'sellerhub_seller_session';
 const SELLER_AUTH_SECRET = process.env.SELLER_AUTH_SECRET || process.env.BUYER_AUTH_SECRET || 'sovereign_seller_auth_secret_key_2026';
@@ -1028,6 +1029,32 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   }
 
   const token = signSellerToken({ email: userEmail, storeId });
+
+  // Persist seller registration location (GPS + city/state/pincode/country/address) across Prisma, db.json, Blueprint & Supabase
+  let savedLocation: any = null;
+  try {
+    const resolvedLoc = await resolveCompleteSellerLocation(body);
+    if (resolvedLoc) {
+      savedLocation = await persistSellerLocationEverywhere(storeId, resolvedLoc, {
+        email: userEmail,
+        ownerName: userStoreName,
+        storeName: userStoreName,
+      });
+      storeObj.address = {
+        street: savedLocation.street || savedLocation.address || '',
+        city: savedLocation.city || '',
+        state: savedLocation.state || '',
+        pincode: savedLocation.pincode || '',
+        country: savedLocation.country || 'India',
+        lat: savedLocation.latitude,
+        lng: savedLocation.longitude,
+        coordinates: { lat: savedLocation.latitude, lng: savedLocation.longitude },
+      };
+    }
+  } catch (locErr: any) {
+    console.warn('[registerSellerAndStore] Location persistence warning:', locErr?.message);
+  }
+
   return {
     status: 201,
     success: true,
@@ -1609,6 +1636,29 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
     email: String(body.email || latestStore?.ownerEmail || 'seller@sellerhub.in').trim().toLowerCase(),
     storeId: finalSlug,
   });
+
+  // Persist seller location updates supplied during onboarding (Step 1-6) across Prisma, db.json, Blueprint & Supabase
+  try {
+    const resolvedLoc = await resolveCompleteSellerLocation(body);
+    if (resolvedLoc) {
+      const savedLocation = await persistSellerLocationEverywhere(finalSlug, resolvedLoc, {
+        email: String(body.email || latestStore?.ownerEmail || '').trim().toLowerCase() || undefined,
+        storeName: updatedStore.name,
+      });
+      (updatedStore as any).address = {
+        street: savedLocation.street || savedLocation.address || '',
+        city: savedLocation.city || '',
+        state: savedLocation.state || '',
+        pincode: savedLocation.pincode || '',
+        country: savedLocation.country || 'India',
+        lat: savedLocation.latitude,
+        lng: savedLocation.longitude,
+        coordinates: { lat: savedLocation.latitude, lng: savedLocation.longitude },
+      };
+    }
+  } catch (locErr: any) {
+    console.warn('[completeOrUpdateOnboarding] Location persistence warning:', locErr?.message);
+  }
 
   return {
     status: 200,
