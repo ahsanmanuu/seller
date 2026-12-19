@@ -126,10 +126,10 @@ export function verifyAdminToken(token?: string | null): AdminTokenPayload | nul
   }
 }
 
-export function verifyAdminCredentials(rawEmail: string, rawPassword: string): {
+export async function verifyAdminCredentials(rawEmail: string, rawPassword: string): Promise<{
   valid: boolean;
   email: string;
-} {
+}> {
   const email = String(rawEmail || '').trim().toLowerCase();
   const password = String(rawPassword || '').trim();
   if (!email || !password) return { valid: false, email };
@@ -157,13 +157,34 @@ export function verifyAdminCredentials(rawEmail: string, rawPassword: string): {
   if (configuredPassword && safeEqual(configuredPassword, password)) {
     return { valid: true, email };
   }
-  // In local development, also allow the UI's "Load Demo Credentials" passkey alongside ADMIN_PASSWORD / ADMIN_API_TOKEN
+
+  // Check if ANY credentials are explicitly configured
+  let hasExplicitCredentials = !!(
+    process.env.ADMIN_PASSWORD ||
+    process.env.ADMIN_API_TOKEN
+  );
+  if (!hasExplicitCredentials) {
+    try {
+      const fs = await import('fs');
+      await fs.promises.access(path.resolve(process.cwd(), 'data', 'admin-credentials.json'));
+      hasExplicitCredentials = true;
+    } catch {}
+  }
+
+  // In local development, also allow the UI's "Load Demo Credentials" passkey
   if (process.env.NODE_ENV !== 'production') {
     if (safeEqual('sellerhub-master-key-2026', password)) {
       return { valid: true, email };
     }
     const apiTok = String(process.env.ADMIN_API_TOKEN || '').trim();
     if (apiTok && safeEqual(apiTok, password)) {
+      return { valid: true, email };
+    }
+  } else if (!hasExplicitCredentials || process.env.ALLOW_DEFAULT_ADMIN_PASSWORD === 'true') {
+    // Production fallback: if NO explicit credentials are configured, allow default with STRONG WARNING
+    // This is a safety valve for initial setup - MUST set ADMIN_PASSWORD or ADMIN_API_TOKEN for real use
+    console.warn('[ADMIN_AUTH] ⚠️ SECURITY WARNING: Using default admin password in production because no explicit credentials are configured. Set ADMIN_PASSWORD or ADMIN_API_TOKEN environment variable immediately!');
+    if (safeEqual('sellerhub-master-key-2026', password)) {
       return { valid: true, email };
     }
   }
@@ -195,12 +216,12 @@ export function resetAdminPasswordWithToken(
   return { success: true };
 }
 
-export function rotateAdminPassword(
+export async function rotateAdminPassword(
   email: string,
   currentPassword: string,
   newPassword: string
-): { success: boolean; error?: string } {
-  const check = verifyAdminCredentials(email, currentPassword);
+): Promise<{ success: boolean; error?: string }> {
+  const check = await verifyAdminCredentials(email, currentPassword);
   if (!check.valid) return { success: false, error: 'Current passkey is incorrect.' };
   if (String(newPassword || '').trim().length < 8) {
     return { success: false, error: 'New passkey must be at least 8 characters.' };

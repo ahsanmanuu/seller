@@ -52,14 +52,14 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(isAdminRequestAuthenticated(headerCookieReq)).toBe(true);
   });
 
-  it('validates SuperAdmin credentials and rejects invalid passkeys', () => {
-    const bad = verifyAdminCredentials('superadmin@sellerhub.in', 'wrong-password');
+  it('validates SuperAdmin credentials and rejects invalid passkeys', async () => {
+    const bad = await verifyAdminCredentials('superadmin@sellerhub.in', 'wrong-password');
     expect(bad.valid).toBe(false);
 
-    const badEmail = verifyAdminCredentials('random@sellerhub.in', 'sellerhub-master-key-2026');
+    const badEmail = await verifyAdminCredentials('random@sellerhub.in', 'sellerhub-master-key-2026');
     expect(badEmail.valid).toBe(false);
 
-    const ok = verifyAdminCredentials('superadmin@sellerhub.in', 'sellerhub-master-key-2026');
+    const ok = await verifyAdminCredentials('superadmin@sellerhub.in', 'sellerhub-master-key-2026');
     expect(ok.valid).toBe(true);
   });
 

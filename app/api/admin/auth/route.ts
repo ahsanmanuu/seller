@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
       if (!session) {
         return NextResponse.json({ success: false, error: 'Admin authentication required.' }, { status: 401 });
       }
-      const rotated = rotateAdminPassword(
+      const rotated = await rotateAdminPassword(
         session.email,
         String(body.currentPassword || ''),
         String(body.newPassword || '')
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
     // Increment rate limit on login attempt
     const rateLimitInfo = await incrementRateLimit(identifier);
 
-    const check = verifyAdminCredentials(email, passkey);
+    const check = await verifyAdminCredentials(email, passkey);
 
     if (!check.valid) {
       appendAdminAuthAudit({
