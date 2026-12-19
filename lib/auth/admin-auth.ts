@@ -69,6 +69,29 @@ function writeStoredCredentials(creds: StoredAdminCredentials): void {
   fs.writeFileSync(ADMIN_CREDS_FILE, JSON.stringify(creds, null, 2), 'utf-8');
 }
 
+// Initialize default admin credentials if not exist (for production deployments without env vars)
+export function ensureAdminCredentialsInitialized(): void {
+  if (fs.existsSync(ADMIN_CREDS_FILE)) return;
+  
+  try {
+    const defaultPassword = 'sellerhub-master-key-2026';
+    const { hash, salt } = hashPassword(defaultPassword);
+    const creds: StoredAdminCredentials = {
+      email: 'superadmin@sellerhub.in',
+      passwordHash: hash,
+      salt,
+      updatedAt: new Date().toISOString(),
+    };
+    writeStoredCredentials(creds);
+    console.log('[ADMIN_AUTH] Initialized default admin credentials file');
+  } catch (e) {
+    console.warn('[ADMIN_AUTH] Failed to initialize default credentials:', e);
+  }
+}
+
+// Auto-initialize default credentials if missing (for production deployments)
+ensureAdminCredentialsInitialized();
+
 export function appendAdminAuthAudit(entry: {
   event: 'LOGIN_SUCCESS' | 'LOGIN_FAILED' | 'LOGOUT' | 'PASSWORD_ROTATED' | '2FA_VERIFIED' | '2FA_FAILED';
   email: string;
