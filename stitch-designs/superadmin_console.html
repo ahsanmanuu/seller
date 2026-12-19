@@ -4740,8 +4740,9 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       document.getElementById('admin-auth-preload-style')?.remove();
       document.getElementById('admin-inline-auth-gate')?.classList.add('hidden');
     } catch (err) {
+      const safeMsg = window.safeErrorMessage ? window.safeErrorMessage(err) : (err?.message || 'Sign in failed');
       if (errEl) {
-        errEl.textContent = err?.message || 'Sign in failed';
+        errEl.textContent = safeMsg;
         errEl.classList.remove('hidden');
       }
     } finally {

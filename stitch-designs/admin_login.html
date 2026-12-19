@@ -660,8 +660,9 @@
         else if (safeNext.startsWith('/admin/security/audit')) safeNext = '/admin?tab=security&section=audit';
         window.location.href = safeNext;
       } catch (err) {
-        // Error state with retry
-        if (errTxt) errTxt.textContent = err?.message || 'Sign in failed';
+        // Error state with retry - use safe error message to prevent [object Object]
+        const safeMsg = window.safeErrorMessage ? window.safeErrorMessage(err) : (err?.message || 'Sign in failed');
+        if (errTxt) errTxt.textContent = safeMsg;
         errBox.classList.remove('hidden');
         card.classList.add('shake-x');
         retryBtn.classList.remove('hidden');
@@ -675,7 +676,7 @@
         btnText.textContent = 'Authenticate & Enter Console';
         btnArrow.classList.remove('hidden');
 
-        announceToScreenReader('Authentication failed: ' + (err?.message || 'Unknown error'));
+        announceToScreenReader('Authentication failed: ' + safeMsg);
       }
     });
 

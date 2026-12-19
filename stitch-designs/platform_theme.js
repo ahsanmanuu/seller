@@ -39,6 +39,23 @@
     }
   }, true);
 
+  // Safe error message extractor - prevents [object Object] in UI
+  window.safeErrorMessage = function(err) {
+    if (!err) return 'Unknown error';
+    if (typeof err === 'string') return err;
+    if (err instanceof Error) return err.message;
+    if (err && typeof err === 'object') {
+      try {
+        if (err.message) return String(err.message);
+        if (err.error) return String(err.error);
+        return JSON.stringify(err);
+      } catch {
+        return String(err);
+      }
+    }
+    return String(err);
+  };
+
   // 2. Global Dark/Light Mode Toggle
   window.toggleDarkMode = function () {
     const html = document.documentElement;
@@ -769,12 +786,13 @@
         window.location.href = '/admin';
       }, 300);
     } catch (err) {
+      const safeMsg = window.safeErrorMessage(err);
       if (errBox) {
-        errBox.textContent = 'Admin authentication error';
+        errBox.textContent = safeMsg;
         errBox.classList.remove('hidden');
       }
       if (window.sellerShowToast) {
-        window.sellerShowToast('Admin authentication error', 'error');
+        window.sellerShowToast(safeMsg, 'error');
       }
       if (btn) {
         btn.disabled = false;
@@ -1953,13 +1971,22 @@
 
   // 7. Global Toast Notification Utility (Ultra High-Contrast Guarantee for Success & Rejection)
   window.sellerShowToast = function (message, icon = 'check_circle', duration = 3500) {
+    // Safety: Ensure message is always a string to prevent [object Object]
+    if (message && typeof message !== 'string') {
+      try {
+        message = typeof message === 'object' ? JSON.stringify(message) : String(message);
+      } catch {
+        message = String(message);
+      }
+    }
     let toast = document.getElementById('seller-toast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'seller-toast';
       document.body.appendChild(toast);
     }
-    const isError = icon === 'error' || icon === 'cancel' || icon === 'warning' || (typeof message === 'string' && (message.includes('Failed') || message.includes('✕') || message.includes('Error') || message.includes('Rejected')));
+    const msgStr = String(message || '');
+    const isError = icon === 'error' || icon === 'cancel' || icon === 'warning' || (msgStr.includes('Failed') || msgStr.includes('✕') || msgStr.includes('Error') || msgStr.includes('Rejected'));
     const iconName = typeof icon === 'string' ? icon : (isError ? 'error' : 'check_circle');
     const borderColor = isError ? '#ef4444' : '#10b981';
     const iconColor = isError ? '#f87171' : '#34d399';
@@ -1969,7 +1996,7 @@
     toast.style.cssText = `position: fixed !important; bottom: 24px !important; right: 24px !important; z-index: 2000000 !important; background-color: #0f172a !important; color: #ffffff !important; border: 2px solid ${borderColor} !important; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6), 0 0 20px ${shadowColor} !important;`;
     toast.innerHTML = `
       <span id="toast-icon" class="material-symbols-outlined text-xl notranslate shrink-0" style="color: ${iconColor} !important;" translate="no">${iconName}</span>
-      <span id="toast-text" class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${message}</span>
+      <span id="toast-text" class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${msgStr}</span>
     `;
 
     toast.style.transform = 'translateY(0)';
