@@ -32,7 +32,13 @@ function verifyCsrfToken(token: string): boolean {
 export async function GET(request: NextRequest) {
   const token = generateCsrfToken();
   const res = NextResponse.json({ success: true, token });
-  const isHttps = request.headers.get('x-forwarded-proto') === 'https' || request.url.startsWith('https://');
+  // Robust HTTPS detection for production
+  const forwardedProto = request.headers.get('x-forwarded-proto');
+  const host = request.headers.get('host') || '';
+  const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+  const isHttps = forwardedProto === 'https' || 
+                  request.url.startsWith('https://') || 
+                  (!isLocalhost && forwardedProto !== 'http');
   res.cookies.set(CSRF_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',

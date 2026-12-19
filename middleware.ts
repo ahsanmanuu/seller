@@ -168,9 +168,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isHttps =
-    request.headers.get('x-forwarded-proto') === 'https' ||
-    request.nextUrl.protocol === 'https:';
+  // Robust HTTPS detection for production (Render, Vercel, etc.)
+  const forwardedProto = request.headers.get('x-forwarded-proto');
+  const host = request.headers.get('host') || '';
+  const isLocalhost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+  const isHttps = forwardedProto === 'https' || 
+                  request.nextUrl.protocol === 'https:' || 
+                  (!isLocalhost && forwardedProto !== 'http');
 
   // CSRF protection for API routes
   if (pathname.startsWith('/api/')) {
