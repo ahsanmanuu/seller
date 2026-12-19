@@ -771,9 +771,9 @@
       btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span><span>Verifying Root Authority...</span>';
     }
     try {
-      const csrfRes = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
+      const csrfRes = await fetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
       const csrfData = await csrfRes.json().catch(() => ({}));
-      const csrfToken = csrfData?.token || '';
+      const csrfToken = csrfData?.csrfToken || '';
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: {
@@ -4085,7 +4085,7 @@
         rawUrl.indexOf('/api/realtime/') === -1 &&
         rawUrl.indexOf('/api/health') === -1 &&
         rawUrl.indexOf('/api/admin/auth') === -1 &&
-        rawUrl.indexOf('/api/admin/csrf') === -1 &&
+        rawUrl.indexOf('/api/csrf-token') === -1 &&
         rawUrl.indexOf('/api/seller/orders/invoice') === -1 &&
         rawUrl.indexOf('refresh=1') === -1 &&
         !hasCustomAuth;
