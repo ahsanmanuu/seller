@@ -14,6 +14,23 @@ import {
   verifyTotpToken,
 } from '@/lib/auth/admin-auth';
 
+// Safe error message extractor - ensures string output
+function safeErrorMessage(err: unknown): string {
+  if (!err) return 'Unknown error';
+  if (typeof err === 'string') return err;
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === 'object') {
+    try {
+      if ('message' in err && typeof (err as any).message === 'string') return (err as any).message;
+      if ('error' in err && typeof (err as any).error === 'string') return (err as any).error;
+      return JSON.stringify(err);
+    } catch {
+      return String(err);
+    }
+  }
+  return String(err);
+}
+
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_LOGIN_ATTEMPTS = 5;
 const RATE_LIMIT_PREFIX = 'admin:ratelimit:';
@@ -33,12 +50,22 @@ async function checkRateLimit(identifier: string): Promise<{
   resetAt: number;
 }> {
   const key = `${RATE_LIMIT_PREFIX}${identifier}`;
-  const current = await redis.get(key);
+  let current: string | null = null;
+  try {
+    current = await redis.get(key);
+  } catch (redisErr) {
+    console.warn('[AdminAuth] Redis GET rate limit failed:', safeErrorMessage(redisErr));
+  }
   const attempts = current ? parseInt(current, 10) : 0;
   const remaining = Math.max(0, MAX_LOGIN_ATTEMPTS - attempts);
   let resetAt = Date.now() + RATE_LIMIT_WINDOW_MS;
   if (current) {
-    const ttl = await redis.ttl(key);
+    let ttl = -1;
+    try {
+      ttl = await redis.ttl(key);
+    } catch (redisErr) {
+      console.warn('[AdminAuth] Redis TTL rate limit failed:', safeErrorMessage(redisErr));
+    }
     if (ttl > 0) resetAt = Date.now() + ttl * 1000;
   }
   return { allowed: attempts < MAX_LOGIN_ATTEMPTS, attempts, remaining, resetAt };
@@ -51,15 +78,29 @@ async function incrementRateLimit(identifier: string): Promise<{
   rateLimited: boolean;
 }> {
   const key = `${RATE_LIMIT_PREFIX}${identifier}`;
-  const current = await redis.get(key);
+  let current: string | null = null;
+  try {
+    current = await redis.get(key);
+  } catch (redisErr) {
+    console.warn('[AdminAuth] Redis GET increment rate limit failed:', safeErrorMessage(redisErr));
+  }
   const attempts = current ? parseInt(current, 10) : 0;
   const newAttempts = attempts + 1;
-  if (newAttempts === 1) {
-    await redis.set(key, String(newAttempts), 'PX', RATE_LIMIT_WINDOW_MS);
-  } else {
-    await redis.incr(key);
+  try {
+    if (newAttempts === 1) {
+      await redis.set(key, String(newAttempts), 'PX', RATE_LIMIT_WINDOW_MS);
+    } else {
+      await redis.incr(key);
+    }
+  } catch (redisErr) {
+    console.warn('[AdminAuth] Redis SET/INCR rate limit failed:', safeErrorMessage(redisErr));
   }
-  const ttl = await redis.ttl(key);
+  let ttl = -1;
+  try {
+    ttl = await redis.ttl(key);
+  } catch (redisErr) {
+    console.warn('[AdminAuth] Redis TTL increment rate limit failed:', safeErrorMessage(redisErr));
+  }
   const resetAt = Date.now() + (ttl > 0 ? ttl * 1000 : RATE_LIMIT_WINDOW_MS);
   return {
     attempts: newAttempts,
@@ -71,7 +112,11 @@ async function incrementRateLimit(identifier: string): Promise<{
 
 async function clearRateLimit(identifier: string): Promise<void> {
   const key = `${RATE_LIMIT_PREFIX}${identifier}`;
-  await redis.del(key);
+  try {
+    await redis.del(key);
+  } catch (redisErr) {
+    console.warn('[AdminAuth] Redis DEL rate limit failed:', safeErrorMessage(redisErr));
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -180,7 +225,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if 2FA is enabled for this admin
-    const totpSecret = await redis.get(`admin:totp:${check.email}`);
+    let totpSecret: string | null = null;
+    try {
+      totpSecret = await redis.get(`admin:totp:${check.email}`);
+    } catch (redisErr) {
+      console.warn('[AdminAuth] Redis GET totpSecret failed:', safeErrorMessage(redisErr));
+      totpSecret = null;
+    }
     if (totpSecret) {
       // 2FA is enabled - require second factor
       const totpToken = String(body.totp || '').trim();
@@ -194,14 +245,28 @@ export async function POST(request: NextRequest) {
         }
       } else if (backupCode) {
         // Verify backup code
-        const codesRaw = await redis.get(`admin:backup:${check.email}`);
+        let codesRaw: string | null = null;
+        try {
+          codesRaw = await redis.get(`admin:backup:${check.email}`);
+        } catch (redisErr) {
+          console.warn('[AdminAuth] Redis GET backup codes failed:', safeErrorMessage(redisErr));
+          codesRaw = null;
+        }
         if (codesRaw) {
-          const codes = JSON.parse(codesRaw);
-          const index = codes.indexOf(backupCode);
-          if (index !== -1) {
-            codes.splice(index, 1);
-            await redis.set(`admin:backup:${check.email}`, JSON.stringify(codes));
-            verified = true;
+          try {
+            const codes = JSON.parse(codesRaw);
+            const index = codes.indexOf(backupCode);
+            if (index !== -1) {
+              codes.splice(index, 1);
+              try {
+                await redis.set(`admin:backup:${check.email}`, JSON.stringify(codes));
+              } catch (redisSetErr) {
+                console.warn('[AdminAuth] Redis SET backup codes failed:', safeErrorMessage(redisSetErr));
+              }
+              verified = true;
+            }
+          } catch (parseErr) {
+            console.warn('[AdminAuth] Failed to parse backup codes:', safeErrorMessage(parseErr));
           }
         }
       }
@@ -257,7 +322,7 @@ export async function POST(request: NextRequest) {
     return res;
   } catch (err: any) {
     return NextResponse.json(
-      { success: false, error: err?.message || 'Admin authentication failed' },
+      { success: false, error: safeErrorMessage(err) },
       { status: 500 }
     );
   }
