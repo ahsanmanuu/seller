@@ -765,7 +765,9 @@
           document.getElementById('admin-modal-twofa-group')?.classList.remove('hidden');
           setTimeout(() => document.getElementById('admin-login-totp')?.focus(), 50);
         }
-        const msg = data.error || 'Invalid SuperAdmin credentials';
+        // Ensure msg is always a string - data.error might be an object
+        const rawMsg = data.error || 'Invalid SuperAdmin credentials';
+        const msg = window.safeErrorMessage ? window.safeErrorMessage(rawMsg) : String(rawMsg);
         if (errBox) {
           errBox.textContent = msg;
           errBox.classList.remove('hidden');

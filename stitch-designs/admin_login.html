@@ -637,9 +637,11 @@
           if (res.status === 429) {
             const resetAt = data.resetAt || (Date.now() + 60000);
             updateRateLimitUI(data.remaining || 0, resetAt);
-            throw new Error(data.error || 'Too many attempts. Please wait before trying again.');
+            const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Too many attempts. Please wait before trying again.');
+            throw new Error(msg);
           }
-          throw new Error(data?.error || 'Invalid SuperAdmin credentials');
+          const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Invalid SuperAdmin credentials');
+          throw new Error(msg);
         }
 
         // Success state

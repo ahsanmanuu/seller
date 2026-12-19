@@ -4782,7 +4782,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           document.getElementById('adm-inline-twofa-group')?.classList.remove('hidden');
           setTimeout(() => document.getElementById('adm-inline-totp')?.focus(), 50);
         }
-        throw new Error(data?.error || 'Invalid SuperAdmin credentials');
+        const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Invalid SuperAdmin credentials');
+        throw new Error(msg);
       }
       syncAdminSessionBadge(data.admin);
       document.getElementById('admin-auth-preload-style')?.remove();
