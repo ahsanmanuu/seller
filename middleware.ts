@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import crypto from 'crypto';
 
 const ADMIN_SESSION_COOKIE = 'sellerhub_admin_session';
 const CSRF_COOKIE_NAME = 'sellerhub_csrf_token';
@@ -36,6 +35,55 @@ const SESSION_COOKIE_NAMES = [
 const CSRF_SECRET = process.env.CSRF_SECRET || 'sellerhub-csrf-secret-2026';
 const CSRF_TTL_MS = 60 * 60 * 1000; // 1 hour
 
+// Web Crypto API helpers for edge runtime compatibility
+async function getHmacKey(secret: string): Promise<CryptoKey> {
+  const encoder = new TextEncoder();
+  const keyData = encoder.encode(secret);
+  return crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function generateCsrfToken(): Promise<string> {
+  const timestamp = Date.now();
+  const randomBytes = crypto.getRandomValues(new Uint8Array(16));
+  const random = Array.from(randomBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  const payload = `${timestamp}.${random}`;
+  
+  const key = await getHmacKey(CSRF_SECRET);
+  const encoder = new TextEncoder();
+  const sigBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
+  const sig = Array.from(new Uint8Array(sigBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  
+  return `${payload}.${sig}`;
+}
+
+async function verifyCsrfToken(token: string): Promise<boolean> {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const payload = `${parts[0]}.${parts[1]}`;
+    const sig = parts[2];
+    
+    const key = await getHmacKey(CSRF_SECRET);
+    const encoder = new TextEncoder();
+    const expectedBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
+    const expected = Array.from(new Uint8Array(expectedBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    
+    // Timing-safe comparison
+    if (expected.length !== sig.length) return false;
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) {
+      diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+    }
+    if (diff !== 0) return false;
+    
+    const timestamp = parseInt(parts[0], 10);
+    if (Date.now() - timestamp > CSRF_TTL_MS) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function base64UrlToUint8Array(b64url: string): Uint8Array {
   const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
   const base64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/');
@@ -49,30 +97,6 @@ function uint8ArrayToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function generateCsrfToken(): string {
-  const timestamp = Date.now();
-  const random = crypto.randomBytes(16).toString('hex');
-  const payload = `${timestamp}.${random}`;
-  const sig = crypto.createHmac('sha256', CSRF_SECRET).update(payload).digest('hex');
-  return `${payload}.${sig}`;
-}
-
-function verifyCsrfToken(token: string): boolean {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return false;
-    const payload = `${parts[0]}.${parts[1]}`;
-    const sig = parts[2];
-    const expected = crypto.createHmac('sha256', CSRF_SECRET).update(payload).digest('hex');
-    if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return false;
-    const timestamp = parseInt(parts[0], 10);
-    if (Date.now() - timestamp > CSRF_TTL_MS) return false;
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isCsrfExempt(pathname: string): boolean {
@@ -153,7 +177,7 @@ export async function middleware(request: NextRequest) {
     // Handle CSRF token generation endpoint (legacy - redirects to admin CSRF endpoint)
     if (pathname === '/api/csrf-token' && method === 'GET') {
       const existingToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
-      const csrfToken = existingToken || generateCsrfToken();
+      const csrfToken = existingToken || await generateCsrfToken();
       const response = NextResponse.json({ success: true, token: csrfToken });
       response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
         httpOnly: true,
@@ -185,7 +209,8 @@ export async function middleware(request: NextRequest) {
       const cookieToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
       const headerToken = request.headers.get(CSRF_HEADER_NAME);
 
-      const matchesCsrf = Boolean(cookieToken && headerToken && cookieToken === headerToken && verifyCsrfToken(cookieToken));
+      const tokenValid = cookieToken ? await verifyCsrfToken(cookieToken) : false;
+      const matchesCsrf = Boolean(cookieToken && headerToken && cookieToken === headerToken && tokenValid);
 
       const hasAnySessionCookie = SESSION_COOKIE_NAMES.some((name) =>
         Boolean(request.cookies.get(name)?.value)
@@ -205,9 +230,9 @@ export async function middleware(request: NextRequest) {
   }
 
   // Ensure every page visit receives a readable double-submit csrf_token cookie on GET
-  const ensureCsrfCookie = (res: NextResponse): NextResponse => {
+  const ensureCsrfCookie = async (res: NextResponse): Promise<NextResponse> => {
     if (method === 'GET' && !request.cookies.get(CSRF_COOKIE_NAME)?.value) {
-      res.cookies.set(CSRF_COOKIE_NAME, generateCsrfToken(), {
+      res.cookies.set(CSRF_COOKIE_NAME, await generateCsrfToken(), {
         httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
@@ -249,10 +274,10 @@ export async function middleware(request: NextRequest) {
   ) {
     const cleanPath = pathname === '/index' ? '/index.html' : pathname;
     const targetUrl = new URL(`/preview${cleanPath}`, request.url);
-    return ensureCsrfCookie(NextResponse.rewrite(targetUrl));
+    return await ensureCsrfCookie(NextResponse.rewrite(targetUrl));
   }
 
-  return ensureCsrfCookie(NextResponse.next());
+  return await ensureCsrfCookie(NextResponse.next());
 }
 
 export const config = {
