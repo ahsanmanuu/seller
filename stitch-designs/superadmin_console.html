@@ -4779,9 +4779,9 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       submitBtn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin notranslate" translate="no">sync</span><span>Verifying authority…</span>';
     }
     try {
-      const csrfRes = await adminNativeFetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
+      const csrfRes = await adminNativeFetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
       const csrfData = await csrfRes.json().catch(() => ({}));
-      const csrfToken = csrfData?.csrfToken || '';
+      const csrfToken = csrfData?.token || '';
       if (document.getElementById('adm-inline-remember')?.checked && emailVal) {
         localStorage.setItem('sellerhub_admin_last_email', emailVal);
       }

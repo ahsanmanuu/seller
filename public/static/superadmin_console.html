@@ -4,6 +4,29 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>SellerHub OS — Master SuperAdmin Console</title>
+<script>
+  window.safeErrorMessage = function(err) {
+    if (!err) return 'Unknown error';
+    if (typeof err === 'string') return err;
+    if (err instanceof Error) return err.message;
+    if (err && typeof err === 'object') {
+      try {
+        if (err.message && typeof err.message === 'string') return String(err.message);
+        if (err.error && typeof err.error === 'string') return String(err.error);
+        if (err.detail && typeof err.detail === 'string') return String(err.detail);
+        return JSON.stringify(err);
+      } catch { return String(err); }
+    }
+    return String(err);
+  };
+  window.addEventListener('error', function(e) {
+    if (e.error) console.error('[SuperAdmin Error]', window.safeErrorMessage(e.error));
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    console.error('[SuperAdmin Rejection]', window.safeErrorMessage(e.reason));
+    e.preventDefault();
+  });
+</script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -245,6 +268,306 @@
     }
     body {
       overflow-y: visible;
+    }
+
+    /* ========================================================================= */
+    /* SUPERADMIN CONSOLE — GRID/FLEX CHILD OVERFLOW PROTECTION                  */
+    /* Prevent cards, panels, text from merging/overflowing on all breakpoints   */
+    /* ========================================================================= */
+
+    /* Root view containers */
+    #admin-view-overview,
+    #admin-view-ranking,
+    #admin-view-wallet,
+    #admin-view-promos-plans,
+    #admin-view-features,
+    #admin-view-themes,
+    #admin-view-stores,
+    #admin-view-kyc,
+    #admin-view-operations,
+    #admin-view-security,
+    #admin-section-inbound,
+    #admin-section-escrow {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Grid/Flex CONTAINERS (elements with grid/flex classes that are direct children of views) */
+    #admin-view-overview > section,
+    #admin-view-overview > div,
+    #admin-view-ranking > section,
+    #admin-view-ranking > div,
+    #admin-view-wallet > section,
+    #admin-view-wallet > div,
+    #admin-view-promos-plans > section,
+    #admin-view-promos-plans > div,
+    #admin-view-features > section,
+    #admin-view-features > div,
+    #admin-view-themes > section,
+    #admin-view-themes > div,
+    #admin-view-stores > section,
+    #admin-view-stores > div,
+    #admin-view-kyc > section,
+    #admin-view-kyc > div,
+    #admin-view-operations > section,
+    #admin-view-operations > div,
+    #admin-view-security > section,
+    #admin-view-security > div,
+    #admin-section-inbound > section,
+    #admin-section-inbound > div,
+    #admin-section-escrow > section,
+    #admin-section-escrow > div,
+    main > section,
+    main > div {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Grid/Flex CHILDREN (cards, panels, items inside grids) */
+    #admin-view-overview > section > *,
+    #admin-view-overview > div > *,
+    #admin-view-ranking > section > *,
+    #admin-view-ranking > div > *,
+    #admin-view-wallet > section > *,
+    #admin-view-wallet > div > *,
+    #admin-view-promos-plans > section > *,
+    #admin-view-promos-plans > div > *,
+    #admin-view-features > section > *,
+    #admin-view-features > div > *,
+    #admin-view-themes > section > *,
+    #admin-view-themes > div > *,
+    #admin-view-stores > section > *,
+    #admin-view-stores > div > *,
+    #admin-view-kyc > section > *,
+    #admin-view-kyc > div > *,
+    #admin-view-operations > section > *,
+    #admin-view-operations > div > *,
+    #admin-view-security > section > *,
+    #admin-view-security > div > *,
+    #admin-section-inbound > section > *,
+    #admin-section-inbound > div > *,
+    #admin-section-escrow > section > *,
+    #admin-section-escrow > div > *,
+    main > section > *,
+    main > div > * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      flex-shrink: 1 !important;
+    }
+
+    /* Flex children in header action clusters and card interiors */
+    .header-action-cluster > *,
+    .admin-kpi-card > *,
+    .admin-section-card > *,
+    .admin-live-card > *,
+    .pp-plan-card > *,
+    .tw-kpi-card > *,
+    [role="dialog"] > div > * {
+      min-width: 0 !important;
+      flex-shrink: 1 !important;
+    }
+
+    /* Text wrapping: prevent long text from expanding containers */
+    #admin-view-overview *,
+    #admin-view-ranking *,
+    #admin-view-wallet *,
+    #admin-view-promos-plans *,
+    #admin-view-features *,
+    #admin-view-themes *,
+    #admin-view-stores *,
+    #admin-view-kyc *,
+    #admin-view-operations *,
+    #admin-view-security *,
+    #admin-section-inbound *,
+    #admin-section-escrow * {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* Card content: prevent overflow */
+    .admin-kpi-card,
+    .admin-section-card,
+    .admin-live-card,
+    .pp-plan-card,
+    .tw-kpi-card {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+
+    /* Table responsiveness */
+    .admin-table-wrap,
+    .custom-scrollbar {
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Modal content overflow */
+    [role="dialog"] {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+    [role="dialog"] > div {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* Sidebar: prevent content from pushing layout */
+    #admin-sidebar {
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+    #admin-sidebar > * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+    }
+
+    /* Responsive grid gap adjustments */
+    @media (max-width: 1023px) {
+      #admin-view-overview .grid,
+      #admin-view-ranking .grid,
+      #admin-view-wallet .grid,
+      #admin-view-promos-plans .grid,
+      #admin-view-features .grid,
+      #admin-view-themes .grid,
+      #admin-view-stores .grid,
+      #admin-view-kyc .grid,
+      #admin-view-operations .grid,
+      #admin-view-security .grid {
+        gap: 1rem !important;
+      }
+    }
+
+    @media (max-width: 767px) {
+      #admin-view-overview .grid,
+      #admin-view-ranking .grid,
+      #admin-view-wallet .grid,
+      #admin-view-promos-plans .grid,
+      #admin-view-features .grid,
+      #admin-view-themes .grid,
+      #admin-view-stores .grid,
+      #admin-view-kyc .grid,
+      #admin-view-operations .grid,
+      #admin-view-security .grid {
+        gap: 0.75rem !important;
+      }
+      .admin-kpi-card,
+      .admin-section-card,
+      .admin-live-card,
+      .pp-plan-card,
+      .tw-kpi-card {
+        padding: 1rem !important;
+      }
+    }
+
+    /* ========================================================================= */
+    /* LAPTOP SCREEN FIXES (1024px - 1479px) - prevent horizontal overflow      */
+    /* ========================================================================= */
+    @media (min-width: 1024px) and (max-width: 1479px) {
+      .master-header-capsule {
+        flex-wrap: wrap !important;
+        height: auto !important;
+        min-height: 4rem !important;
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+        row-gap: 0.45rem !important;
+      }
+      .master-header-capsule nav {
+        order: 3 !important;
+        flex-basis: 100% !important;
+        width: 100% !important;
+        justify-content: flex-start !important;
+        flex-wrap: wrap !important;
+        gap: 0.25rem !important;
+      }
+      .master-header-capsule nav button {
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+      }
+      #admin-brand-text { display: none !important; }
+    }
+
+    /* ========================================================================= */
+    /* TABLET FIXES (768px - 1023px)                                            */
+    /* ========================================================================= */
+    @media (max-width: 1023px) {
+      header nav { display: none !important; }
+      #mobile-nav-drawer:not(.hidden) {
+        position: absolute !important;
+        top: calc(100% + 0.5rem) !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 60 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        max-height: 82vh !important;
+        overflow-y: auto !important;
+      }
+      .master-header-capsule nav { display: none !important; }
+    }
+
+    /* ========================================================================= */
+    /* UNIVERSAL GRID/FLEX OVERFLOW PREVENTION (All Screen Sizes)               */
+    /* ========================================================================= */
+    /* Force all grid/flex containers to respect boundaries */
+    .grid, .flex {
+      min-width: 0 !important;
+    }
+    .grid > *, .flex > * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      flex-shrink: 1 !important;
+    }
+
+    /* Prevent text from expanding containers */
+    * {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* Card components - prevent overflow */
+    [class*="card"], [class*="panel"], [class*="kpi"], [class*="Card"], [class*="Panel"] {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Table responsiveness */
+    table, .table-wrap {
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    table td, table th {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* ========================================================================= */
+    /* MOBILE FIXES (< 768px)                                                   */
+    /* ========================================================================= */
+    @media (max-width: 767px) {
+      #admin-brand-text { display: none !important; }
+      #header-lang-label,
+      #lang-expand-icon,
+      #header-currency-label { display: none !important; }
+      #mobile-nav-drawer:not(.hidden) { display: flex !important; }
+      [role="dialog"] { align-items: flex-start !important; }
+      [role="dialog"] > div { padding: 1rem !important; }
+      
+      /* Extra mobile grid gap reduction */
+      .grid {
+        gap: 0.75rem !important;
+      }
+      .grid > * {
+        padding: 0.75rem !important;
+      }
     }
     /* Single-scrollbar viewport lock when viewing embedded original pages (/features, /themes, /registered-stores) */
     body.admin-embed-mode {
@@ -1005,7 +1328,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- TAB VIEW 1: PLATFORM OVERVIEW -->
 <div id="admin-view-overview" class="space-y-space-lg">
 <!-- SECTION 1: 4 EXECUTIVE KPI CARDS -->
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
 <!-- KPI 1: GMV -->
 <div id="kpi-gmv-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Total GMV — view store-wise earnings details" title="View store-wise earnings" style="cursor:pointer" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between halo-emerald relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"></div>
@@ -1116,7 +1439,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span>Live overview could not be loaded. Numbers below may be stale.</span>
 <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">Retry</button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
 <span class="flex items-baseline gap-2 mt-1.5 flex-wrap"><span id="ov-stores-val" class="text-2xl font-extrabold text-on-surface admin-live-sk">00</span></span>
@@ -1176,7 +1499,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
 
 <!-- LIVE PLATFORM ACTIVITY (users, transactions, trending, live feed) -->
-<section id="admin-activity-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
+<section id="admin-activity-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
   <div class="lg:col-span-5 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col min-h-[320px]">
     <div class="flex items-center justify-between gap-2">
       <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>Live Feed</h2>
@@ -1194,7 +1517,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
   <div class="lg:col-span-7 flex flex-col gap-gutter">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter">
       <div class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-indigo-500/25 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400"></div>
         <div class="flex items-start justify-between">
@@ -1246,7 +1569,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </style>
 
 <!-- SECTION 3: TWO-COLUMN MID-TIER SECTION -->
-<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<section class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
 <!-- Left Column: Vendor KYC & Compliance Verification Queue (7 Cols) -->
 <div id="admin-section-kyc" class="lg:col-span-7 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
 <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
@@ -1420,7 +1743,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="text-label-sm font-label-sm text-primary/80" id="escrow-net-sub">after commission, statutory &amp; refunds</span>
 </div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-sm">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-sm">
 <div class="lg:col-span-7 p-space-sm rounded bg-surface-container-low border border-outline-variant min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <span class="text-label-sm font-label-sm font-bold text-on-surface">Cash-flow trend</span>
@@ -1436,7 +1759,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 </div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-sm">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
 <div class="p-space-sm rounded bg-surface-container-low border border-outline-variant">
 <span class="font-label-sm text-label-sm font-bold text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">account_balance_wallet</span>Platform P&amp;L</span>
 <div class="mt-2 space-y-1.5 text-[12px]">
@@ -1611,21 +1934,16 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- ========================================================================= -->
 <div id="admin-view-wallet" class="space-y-space-lg hidden">
 
-  <!-- WORKSPACE SUB-NAVIGATION BAR (Separates Money Ledger from Payment Gateways cleanly) -->
+  <!-- WORKSPACE SUB-NAVIGATION BAR (Simplified - Ledger only, Gateways on dedicated page) -->
   <div id="tw-subnav" class="tw-surface-panel px-3.5 py-2.5 rounded-2xl border border-outline-variant shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance &amp; Gateways sections">
+    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance sections">
       <button type="button" role="tab" aria-selected="true" id="tw-subtab-all" onclick="window.twSwitchWalletSubtab('all')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">view_agenda</span>
         <span>All Finance</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn">
+      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">receipt_long</span>
         <span>Ledger &amp; Invoices</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-gateways" onclick="window.twSwitchWalletSubtab('gateways')" class="tw-subtab-btn">
-        <span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span>
-        <span>Payment Gateways</span>
-        <span id="tw-subnav-gw-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">…</span>
       </button>
     </div>
     <div class="text-[11px] font-mono theme-muted hidden sm:flex items-center gap-2">
@@ -1677,7 +1995,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
 
     <!-- Band 3: KPI summary strip -->
-    <div id="tw-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Wallet key figures"></div>
+    <div id="tw-kpis" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="Wallet key figures"></div>
   </div>
 
   <!-- B. TREND CHART -->
@@ -1742,20 +2060,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 
-  <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) -->
-  <div id="tw-section-plans" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-5 shadow-sm space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h3 class="font-display text-base font-extrabold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-indigo-400 notranslate" translate="no">workspace_premium</span> Mapped Membership Plans (Landing Page &amp; Seller Upgrade Sync)</h3>
-        <p class="text-xs text-on-surface-variant mt-0.5">All active tiers below appear on Landing Page Pricing and Seller Dashboard Upgrade Popups.</p>
-      </div>
-      <button type="button" onclick="window.openAdminGuardedSection('promos-plans')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">add_circle</span><span>Create / Edit Plan</span></button>
-    </div>
-    <div id="tw-active-plans-strip" class="flex flex-wrap gap-2 text-xs text-on-surface-variant">Loading mapped plans…</div>
-  </div>
-
-  <!-- D. PAYMENT GATEWAY CONFIGURATION -->
-  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-6 shadow-sm space-y-4">
+  <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) - REMOVED: Available on dedicated Promos & Plans page -->
+  <!-- D. PAYMENT GATEWAY CONFIGURATION - REMOVED: Available on dedicated Payment Gateways page -->
+  <!-- Both sections removed as they are available on dedicated pages: Promos & Plans page and Payment Gateways page -->
     <!-- Band 1: Title, Description & Pipeline KPI Strip -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-start gap-3 min-w-0">
@@ -1825,7 +2132,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span id="gw-dup-msg" class="text-[11px] font-medium"></span>
         <button type="button" id="gw-dup-edit-btn" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] shrink-0 cursor-pointer">Edit Existing</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-name">Gateway Name *</label>
           <input id="gw-inp-name" type="text" required placeholder="e.g. Cashfree Payments or Razorpay India" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
@@ -1835,7 +2142,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <input id="gw-inp-id" type="text" required placeholder="e.g. cashfree" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-code">Short Code</label>
           <input id="gw-inp-code" type="text" maxlength="6" placeholder="CF" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono uppercase focus:outline-none focus:border-primary" />
@@ -1867,7 +2174,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           </span>
           <span id="gw-cred-hint" class="text-[10px] font-mono text-indigo-400 font-semibold">Supports App ID / Client ID, API Key &amp; Secret Key</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div id="gw-wrap-appid">
             <label id="gw-lbl-appid" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-appid">App ID / Client ID</label>
             <input id="gw-inp-appid" type="text" autocomplete="off" placeholder="e.g. CF App ID (x-client-id)" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
@@ -1899,7 +2206,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-fee">Fee Summary</label>
           <input id="gw-inp-fee" type="text" placeholder="0% UPI • 2% Cards" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
@@ -2207,22 +2514,17 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   st.walletSubtab = 'all';
 
   window.twSwitchWalletSubtab = function (mode) {
-    var next = (mode === 'ledger' || mode === 'gateways') ? mode : 'all';
+    var next = (mode === 'ledger') ? mode : 'all';
     st.walletSubtab = next;
     var hero = $('tw-hero-card');
     var trend = $('tw-section-trend');
     var ledger = $('tw-section-ledger');
-    var plans = $('tw-section-plans');
-    var gwPanel = $('tw-gateways-panel');
     var showLedger = (next === 'all' || next === 'ledger');
-    var showGateways = (next === 'all' || next === 'gateways');
     if (hero) hero.classList.toggle('hidden', !showLedger);
     if (trend) trend.classList.toggle('hidden', !showLedger);
     if (ledger) ledger.classList.toggle('hidden', !showLedger);
-    if (plans) plans.classList.toggle('hidden', !showLedger);
-    if (gwPanel) gwPanel.classList.toggle('hidden', !showGateways);
 
-    ['all', 'ledger', 'gateways'].forEach(function (k) {
+    ['all', 'ledger'].forEach(function (k) {
       var b = $('tw-subtab-' + k);
       if (!b) return;
       var active = (k === next);
@@ -2231,21 +2533,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     });
 
     var navWallet = $('nav-tab-wallet');
-    var navGw = $('nav-tab-gateways');
     var walletEl = $('admin-view-wallet');
     if (walletEl && !walletEl.classList.contains('hidden')) {
       if (navWallet) {
-        navWallet.className = (next !== 'gateways') ? 'adm-nav-item is-active' : 'adm-nav-item';
-        navWallet.setAttribute('aria-current', next !== 'gateways' ? 'true' : 'false');
+        navWallet.className = 'adm-nav-item is-active';
+        navWallet.setAttribute('aria-current', 'true');
       }
-      if (navGw) {
-        navGw.className = (next === 'gateways') ? 'adm-nav-item is-active' : 'adm-nav-item';
-        navGw.setAttribute('aria-current', next === 'gateways' ? 'true' : 'false');
-      }
-      window.location.hash = next === 'gateways' ? '#gateways' : '#wallet';
-    }
-    if (showGateways && (!st.gateways || !st.gateways.length)) {
-      window.loadAdminWalletGateways && window.loadAdminWalletGateways();
     }
   };
 
@@ -2815,7 +3108,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </div>
     </div>
     <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
-      <div id="tw-tpl-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="tw-tpl-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
     </div>
   </div>
 </div>
@@ -3227,7 +3520,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 
   <div id="dash-sec-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
     <!-- Card 1: Two-Factor Authentication (TOTP) -->
     <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4">
       <div class="flex items-center justify-between border-b border-outline-variant/60 pb-3">
@@ -3284,7 +3577,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         </div>
         <form onsubmit="window.dashRotatePasskey(event)" class="space-y-3">
           <input id="dash-pk-current" aria-label="Current master passkey" type="password" placeholder="Current Master Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
             <input id="dash-pk-new" aria-label="New master passkey" type="password" placeholder="New Passkey (8+ chars)" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
             <input id="dash-pk-confirm" aria-label="Confirm new master passkey" type="password" placeholder="Confirm New Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
           </div>
@@ -3300,7 +3593,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           </div>
           <button type="button" onclick="window.handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Revoke &amp; Sign Out</button>
         </div>
-        <div id="dash-sec-session-grid" class="grid grid-cols-2 gap-2.5 text-xs font-mono">
+        <div id="dash-sec-session-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Email</span><span id="dash-sess-email" class="text-on-surface font-bold">Loading…</span></div>
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Role &amp; Expires</span><span id="dash-sess-exp" class="text-emerald-400 font-bold">Loading…</span></div>
         </div>
@@ -3407,7 +3700,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   </div>
 
   <!-- B. INTERACTIVE ANALYTICS CHARTS -->
-  <div id="pp-charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+  <div id="pp-charts-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
     <div class="lg:col-span-7 pp-panel p-4 sm:p-5 space-y-3 relative">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h3 class="text-sm font-extrabold pp-heading flex items-center gap-2">
@@ -3458,7 +3751,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-plan-form" onsubmit="window.ppSavePlan(event)" class="space-y-4">
         <input type="hidden" id="pp-plan-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-plan-type">Plan Key (planType) *</label>
             <input id="pp-plan-type" type="text" required placeholder="e.g. PRO_MERCHANT" class="pp-input font-mono" />
@@ -3495,7 +3788,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-plan-desc">Plan Summary Description</label>
             <input id="pp-plan-desc" type="text" placeholder="Short pitch displayed on Landing Page &amp; Seller Upgrade Modal..." class="pp-input" />
@@ -3569,7 +3862,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-promo-form" onsubmit="window.ppSavePromo(event)" class="space-y-4">
         <input type="hidden" id="pp-promo-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-promo-code">Promo Code (A-Z, 0-9) *</label>
             <input id="pp-promo-code" type="text" required placeholder="e.g. SUPER25" oninput="window.ppUpdatePromoPreview()" class="pp-input font-mono uppercase" />
@@ -4051,7 +4344,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           <div><span class="text-outline text-[10px] block">UPI / Bank Status</span><strong id="admin-modal-bank-status" class="font-mono text-emerald-400">Pending</strong></div>
         </div>
 
-        <div id="admin-modal-kyc-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div id="admin-modal-kyc-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
           <div class="text-outline col-span-full py-2">Loading uploaded KYC documents...</div>
         </div>
       </div>
@@ -4100,7 +4393,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <span id="privacy-records-count" class="text-[11px] font-mono theme-muted"></span>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
       <label class="flex items-start gap-2.5 theme-card rounded-xl border border-black/10 dark:border-white/10 p-3.5 cursor-pointer">
         <input id="privacy-show-banner" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500">
         <span><strong class="theme-heading block text-xs">Show cookie banner</strong><span class="theme-muted text-[11px]">Off by default — consent is applied silently.</span></span>
@@ -4114,7 +4407,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         <span><strong class="theme-heading block text-xs">Default marketing consent</strong><span class="theme-muted text-[11px]">Applied when no banner choice exists.</span></span>
       </label>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-policy-version">Policy version</label><input id="privacy-policy-version" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm" placeholder="2026-11"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-title">Banner title</label><input id="privacy-banner-title" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-text">Banner text</label><input id="privacy-banner-text" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
@@ -4512,14 +4805,16 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           document.getElementById('adm-inline-twofa-group')?.classList.remove('hidden');
           setTimeout(() => document.getElementById('adm-inline-totp')?.focus(), 50);
         }
-        throw new Error(data?.error || 'Invalid SuperAdmin credentials');
+        const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Invalid SuperAdmin credentials');
+        throw new Error(msg);
       }
       syncAdminSessionBadge(data.admin);
       document.getElementById('admin-auth-preload-style')?.remove();
       document.getElementById('admin-inline-auth-gate')?.classList.add('hidden');
     } catch (err) {
+      const safeMsg = window.safeErrorMessage ? window.safeErrorMessage(err) : (err?.message || 'Sign in failed');
       if (errEl) {
-        errEl.textContent = err?.message || 'Sign in failed';
+        errEl.textContent = safeMsg;
         errEl.classList.remove('hidden');
       }
     } finally {
@@ -6716,9 +7011,9 @@ var pauseState = {};
           </div>
         </div>
         <div id="so-donut" class="shrink-0 flex items-center gap-3"></div>
-        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
+        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface_container hover:bg-surface-container_high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-3">
         <div class="rounded-2xl border border-outline-variant bg-surface-container p-3 flex items-center gap-3">
           <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><span class="material-symbols-outlined notranslate" translate="no">group</span></span>
           <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wide text-outline">Users</div><div id="so-card-users" class="text-lg font-black text-on-surface">—</div><div id="so-card-users-sub" class="text-[10px] text-outline truncate">store owners</div></div>

@@ -401,10 +401,10 @@
     // ===== CSRF TOKEN MANAGEMENT =====
     async function fetchCsrfToken() {
       try {
-        const res = await fetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
+        const res = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
         const data = await res.json();
-        if (data.success && data.csrfToken) {
-          document.getElementById('csrf-token').value = data.csrfToken;
+        if (data.success && data.token) {
+          document.getElementById('csrf-token').value = data.token;
         }
       } catch (e) {
         console.warn('CSRF token fetch failed:', e);

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import crypto from 'crypto';
 
 const ADMIN_SESSION_COOKIE = 'sellerhub_admin_session';
-const CSRF_COOKIE_NAME = 'csrf_token';
-const ADMIN_CSRF_COOKIE_NAME = 'sellerhub_csrf_token';
+const CSRF_COOKIE_NAME = 'sellerhub_csrf_token';
 const CSRF_HEADER_NAME = 'x-csrf-token';
 const PUBLIC_ADMIN_PATHS = new Set([
   '/admin/login',
@@ -33,6 +33,9 @@ const SESSION_COOKIE_NAMES = [
   'seller_session',
 ];
 
+const CSRF_SECRET = process.env.CSRF_SECRET || 'sellerhub-csrf-secret-2026';
+const CSRF_TTL_MS = 60 * 60 * 1000; // 1 hour
+
 function base64UrlToUint8Array(b64url: string): Uint8Array {
   const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
   const base64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/');
@@ -49,7 +52,27 @@ function uint8ArrayToBase64Url(bytes: Uint8Array): string {
 }
 
 function generateCsrfToken(): string {
-  return crypto.randomUUID();
+  const timestamp = Date.now();
+  const random = crypto.randomBytes(16).toString('hex');
+  const payload = `${timestamp}.${random}`;
+  const sig = crypto.createHmac('sha256', CSRF_SECRET).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function verifyCsrfToken(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const payload = `${parts[0]}.${parts[1]}`;
+    const sig = parts[2];
+    const expected = crypto.createHmac('sha256', CSRF_SECRET).update(payload).digest('hex');
+    if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) return false;
+    const timestamp = parseInt(parts[0], 10);
+    if (Date.now() - timestamp > CSRF_TTL_MS) return false;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function isCsrfExempt(pathname: string): boolean {
@@ -127,17 +150,17 @@ export async function middleware(request: NextRequest) {
 
   // CSRF protection for API routes
   if (pathname.startsWith('/api/')) {
-    // Handle CSRF token generation endpoint
+    // Handle CSRF token generation endpoint (legacy - redirects to admin CSRF endpoint)
     if (pathname === '/api/csrf-token' && method === 'GET') {
       const existingToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
       const csrfToken = existingToken || generateCsrfToken();
-      const response = NextResponse.json({ csrfToken });
+      const response = NextResponse.json({ success: true, token: csrfToken });
       response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
-        httpOnly: false,
+        httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
         path: '/',
-        maxAge: 60 * 60 * 24, // 24 hours
+        maxAge: 60 * 60, // 1 hour
       });
       return response;
     }
@@ -160,16 +183,9 @@ export async function middleware(request: NextRequest) {
       }
 
       const cookieToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
-      const adminCookieToken = request.cookies.get(ADMIN_CSRF_COOKIE_NAME)?.value;
       const headerToken = request.headers.get(CSRF_HEADER_NAME);
 
-      const matchesStandardCsrf = Boolean(cookieToken && headerToken && cookieToken === headerToken);
-      const matchesAdminCsrf = Boolean(
-        pathname.startsWith('/api/admin/') &&
-          adminCookieToken &&
-          headerToken &&
-          adminCookieToken === headerToken
-      );
+      const matchesCsrf = Boolean(cookieToken && headerToken && cookieToken === headerToken && verifyCsrfToken(cookieToken));
 
       const hasAnySessionCookie = SESSION_COOKIE_NAMES.some((name) =>
         Boolean(request.cookies.get(name)?.value)
@@ -177,7 +193,7 @@ export async function middleware(request: NextRequest) {
 
       // Require double-submit CSRF token whenever a session cookie or CSRF cookie is present
       // (unless stateless Bearer auth is used).
-      if (!hasBearerAuth && !matchesStandardCsrf && !matchesAdminCsrf) {
+      if (!hasBearerAuth && !matchesCsrf) {
         if (hasAnySessionCookie || cookieToken) {
           return createCsrfErrorResponse();
         }
@@ -192,11 +208,11 @@ export async function middleware(request: NextRequest) {
   const ensureCsrfCookie = (res: NextResponse): NextResponse => {
     if (method === 'GET' && !request.cookies.get(CSRF_COOKIE_NAME)?.value) {
       res.cookies.set(CSRF_COOKIE_NAME, generateCsrfToken(), {
-        httpOnly: false,
+        httpOnly: true,
         secure: isHttps,
         sameSite: 'lax',
         path: '/',
-        maxAge: 60 * 60 * 24,
+        maxAge: 60 * 60, // 1 hour
       });
     }
     return res;

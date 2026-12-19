@@ -88,9 +88,9 @@ export const PlatformThemeProvider: React.FC<{ children: React.ReactNode }> = ({
           let token = readCsrfCookie();
           if (!token) {
             try {
-              const r = await origFetch('/api/csrf-token', { credentials: 'same-origin' });
+              const r = await origFetch('/api/admin/csrf', { credentials: 'same-origin' });
               const j = await r.json().catch(() => null);
-              token = (j && j.csrfToken) || readCsrfCookie();
+              token = (j && j.token) || readCsrfCookie();
             } catch {}
           }
           if (token) {

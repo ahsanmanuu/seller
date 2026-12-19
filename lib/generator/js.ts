@@ -35,9 +35,9 @@ export function generateStoreJs(blueprint?: any): string {
           let token = readCsrfToken();
           if (!token) {
             try {
-              const r = await __origStoreFetch('/api/csrf-token', { credentials: 'same-origin' });
+              const r = await __origStoreFetch('/api/admin/csrf', { credentials: 'same-origin' });
               const j = await r.json().catch(function () { return null; });
-              token = (j && j.csrfToken) || readCsrfToken();
+              token = (j && j.token) || readCsrfToken();
             } catch (_) {}
           }
           if (token) {

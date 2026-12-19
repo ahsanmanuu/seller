@@ -4052,9 +4052,9 @@
           }
         };
         if (token) return sendWithToken(token);
-        return __origFetch('/api/csrf-token', { credentials: 'same-origin' })
+        return __origFetch('/api/admin/csrf', { credentials: 'same-origin' })
           .then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (j) { return sendWithToken((j && j.csrfToken) || readCsrfToken()); })
+          .then(function (j) { return sendWithToken((j && j.token) || readCsrfToken()); })
           .catch(function () { return __origFetch(input, init); });
       }
 

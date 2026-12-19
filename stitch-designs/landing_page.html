@@ -5363,9 +5363,9 @@
           const feedback = document.getElementById("auth-login-feedback");
           if (feedback) feedback.classList.add("hidden");
           try {
-            const csrfRes = await fetch("/api/csrf-token", { method: "GET", credentials: "same-origin" });
+            const csrfRes = await fetch("/api/admin/csrf", { method: "GET", credentials: "same-origin" });
             const csrfData = await csrfRes.json().catch(() => ({}));
-            const csrfToken = csrfData?.csrfToken || "";
+            const csrfToken = csrfData?.token || "";
             const res = await fetch("/api/admin/auth", {
               method: "POST",
               headers: {

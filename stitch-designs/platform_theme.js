@@ -771,9 +771,9 @@
       btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span><span>Verifying Root Authority...</span>';
     }
     try {
-      const csrfRes = await fetch('/api/csrf-token', { method: 'GET', credentials: 'same-origin' });
+      const csrfRes = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
       const csrfData = await csrfRes.json().catch(() => ({}));
-      const csrfToken = csrfData?.csrfToken || '';
+      const csrfToken = csrfData?.token || '';
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: {
@@ -4085,7 +4085,7 @@
         rawUrl.indexOf('/api/realtime/') === -1 &&
         rawUrl.indexOf('/api/health') === -1 &&
         rawUrl.indexOf('/api/admin/auth') === -1 &&
-        rawUrl.indexOf('/api/csrf-token') === -1 &&
+        rawUrl.indexOf('/api/admin/csrf') === -1 &&
         rawUrl.indexOf('/api/seller/orders/invoice') === -1 &&
         rawUrl.indexOf('refresh=1') === -1 &&
         !hasCustomAuth;
@@ -4110,9 +4110,9 @@
           }
         };
         if (token) return sendWithToken(token);
-        return __origFetch('/api/csrf-token', { credentials: 'same-origin' })
+        return __origFetch('/api/admin/csrf', { credentials: 'same-origin' })
           .then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (j) { return sendWithToken((j && j.csrfToken) || readCsrfToken()); })
+          .then(function (j) { return sendWithToken((j && j.token) || readCsrfToken()); })
           .catch(function () { return __origFetch(input, init); });
       }
 

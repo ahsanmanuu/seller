@@ -19,6 +19,32 @@
       } catch (e) {}
     })();
   </script>
+  <script>
+    // Global error handlers for admin login page
+    window.safeErrorMessage = function(err) {
+      if (!err) return 'Unknown error';
+      if (typeof err === 'string') return err;
+      if (err instanceof Error) return err.message;
+      if (err && typeof err === 'object') {
+        try {
+          if (err.message && typeof err.message === 'string') return String(err.message);
+          if (err.error && typeof err.error === 'string') return String(err.error);
+          if (err.detail && typeof err.detail === 'string') return String(err.detail);
+          return JSON.stringify(err);
+        } catch {
+          return String(err);
+        }
+      }
+      return String(err);
+    };
+    window.addEventListener('error', function(e) {
+      if (e.error) console.error('[AdminLogin Error]', window.safeErrorMessage(e.error));
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      console.error('[AdminLogin Rejection]', window.safeErrorMessage(e.reason));
+      e.preventDefault();
+    });
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -637,9 +663,11 @@
           if (res.status === 429) {
             const resetAt = data.resetAt || (Date.now() + 60000);
             updateRateLimitUI(data.remaining || 0, resetAt);
-            throw new Error(data.error || 'Too many attempts. Please wait before trying again.');
+            const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Too many attempts. Please wait before trying again.');
+            throw new Error(msg);
           }
-          throw new Error(data?.error || 'Invalid SuperAdmin credentials');
+          const msg = window.safeErrorMessage ? window.safeErrorMessage(data.error) : String(data.error || 'Invalid SuperAdmin credentials');
+          throw new Error(msg);
         }
 
         // Success state
@@ -660,8 +688,9 @@
         else if (safeNext.startsWith('/admin/security/audit')) safeNext = '/admin?tab=security&section=audit';
         window.location.href = safeNext;
       } catch (err) {
-        // Error state with retry
-        if (errTxt) errTxt.textContent = err?.message || 'Sign in failed';
+        // Error state with retry - use safe error message to prevent [object Object]
+        const safeMsg = window.safeErrorMessage ? window.safeErrorMessage(err) : (err?.message || 'Sign in failed');
+        if (errTxt) errTxt.textContent = safeMsg;
         errBox.classList.remove('hidden');
         card.classList.add('shake-x');
         retryBtn.classList.remove('hidden');
@@ -675,7 +704,7 @@
         btnText.textContent = 'Authenticate & Enter Console';
         btnArrow.classList.remove('hidden');
 
-        announceToScreenReader('Authentication failed: ' + (err?.message || 'Unknown error'));
+        announceToScreenReader('Authentication failed: ' + safeMsg);
       }
     });
 
