@@ -399,16 +399,24 @@
     }
 
     // ===== CSRF TOKEN MANAGEMENT =====
-    async function fetchCsrfToken() {
-      try {
-        const res = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
-        const data = await res.json();
-        if (data.success && data.token) {
-          document.getElementById('csrf-token').value = data.token;
+    async function fetchCsrfToken(retries = 3) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const res = await fetch('/api/admin/csrf', { method: 'GET', credentials: 'same-origin' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.success && data.token) {
+            document.getElementById('csrf-token').value = data.token;
+            console.log('[AdminLogin] CSRF token fetched successfully');
+            return true;
+          }
+        } catch (e) {
+          console.warn(`[AdminLogin] CSRF token fetch attempt ${i + 1} failed:`, e);
+          if (i < retries - 1) await new Promise(r => setTimeout(r, 500));
         }
-      } catch (e) {
-        console.warn('CSRF token fetch failed:', e);
       }
+      console.error('[AdminLogin] Failed to fetch CSRF token after retries');
+      return false;
     }
 
     // ===== RATE LIMIT STATUS =====
@@ -627,7 +635,17 @@
       btnSpinner.classList.remove('hidden');
 
       try {
-        const csrfToken = document.getElementById('csrf-token')?.value || '';
+        // Ensure CSRF token is available - fetch if missing
+        let csrfToken = document.getElementById('csrf-token')?.value || '';
+        if (!csrfToken) {
+          console.log('[AdminLogin] CSRF token missing, fetching...');
+          const fetched = await fetchCsrfToken(1);
+          if (!fetched) {
+            throw new Error('Security token unavailable. Please refresh the page.');
+          }
+          csrfToken = document.getElementById('csrf-token')?.value || '';
+        }
+        
         const rememberChecked = document.getElementById('adm-remember')?.checked;
 
         if (rememberChecked && emailVal) {

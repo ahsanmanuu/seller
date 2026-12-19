@@ -21,6 +21,11 @@ const CSRF_EXEMPT_PATHS = new Set([
   // Seller store save/publish endpoints - authenticated via seller session cookie
   '/api/store/save',
   '/api/store/publish',
+  // Admin auth endpoints - route handler validates CSRF internally
+  '/api/admin/auth',
+  '/api/admin/csrf',
+  '/api/admin/rate-limit',
+  '/api/admin/forgot-passkey',
 ]);
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
