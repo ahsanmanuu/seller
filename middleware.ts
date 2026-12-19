@@ -16,6 +16,9 @@ const CSRF_EXEMPT_PATHS = new Set([
   '/api/webhooks/payments/cashfree',
   '/api/webhooks/',
   '/api/seller/social-media/webhook',
+  // Seller auth endpoints must be exempt - they CREATE the session/token
+  '/api/seller/auth/login',
+  '/api/seller/auth/register',
 ]);
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
