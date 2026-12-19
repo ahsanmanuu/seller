@@ -159,6 +159,49 @@ export default function AdminSecurityPage() {
 
   return (
     <div className="min-h-screen bg-[#090D16] text-slate-100 p-4 md:p-8">
+      <style jsx>{`
+        /* Admin Security Page - Grid/Flex Child Overflow Protection */
+        .min-h-screen {
+          min-width: 0 !important;
+        }
+        .max-w-3xl {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        .space-y-6 > * {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        .flex, .grid {
+          min-width: 0 !important;
+        }
+        .flex > *, .grid > * {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          flex-shrink: 1 !important;
+        }
+        section, div, p, span, h1, h2, h3, label, input, button {
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+          max-width: 100% !important;
+        }
+        .space-y-4 > *, .space-y-6 > * {
+          min-width: 0 !important;
+        }
+        @media (max-width: 1023px) {
+          .flex.flex-wrap, .grid {
+            gap: 1rem !important;
+          }
+        }
+        @media (max-width: 767px) {
+          .flex.flex-wrap, .grid {
+            gap: 0.75rem !important;
+          }
+          section, .p-6 {
+            padding: 1rem !important;
+          }
+        }
+      `}</style>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div className="flex items-center gap-3.5">

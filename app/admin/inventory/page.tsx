@@ -502,6 +502,58 @@ export default function AdminInventoryPage() {
 
   return (
     <div className="min-h-screen bg-[#090D16] text-slate-100 p-6 md:p-8">
+      <style jsx>{`
+        /* Admin Inventory Page - Grid/Flex Child Overflow Protection */
+        .min-h-screen {
+          min-width: 0 !important;
+        }
+        .max-w-7xl {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        .space-y-6 > * {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        .flex, .grid {
+          min-width: 0 !important;
+        }
+        .flex > *, .grid > * {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          flex-shrink: 1 !important;
+        }
+        section, div, p, span, h1, h2, h3, label, input, button, td, th {
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+          max-width: 100% !important;
+        }
+        .space-y-4 > *, .space-y-6 > * {
+          min-width: 0 !important;
+        }
+        .grid.grid-cols-2, .grid.grid-cols-4 {
+          min-width: 0 !important;
+        }
+        @media (max-width: 1023px) {
+          .flex.flex-wrap, .grid {
+            gap: 1rem !important;
+          }
+          .grid.grid-cols-2, .grid.grid-cols-4 {
+            gap: 1rem !important;
+          }
+        }
+        @media (max-width: 767px) {
+          .flex.flex-wrap, .grid {
+            gap: 0.75rem !important;
+          }
+          .grid.grid-cols-2, .grid.grid-cols-4 {
+            gap: 0.75rem !important;
+          }
+          .p-4, .p-6 {
+            padding: 1rem !important;
+          }
+        }
+      `}</style>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">

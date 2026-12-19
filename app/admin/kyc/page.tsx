@@ -268,7 +268,63 @@ export default function AdminKycPage() {
 
   return (
     <main className={`min-h-screen bg-slate-100 text-slate-900 dark:bg-[#090D16] dark:text-slate-100 ${embedded ? 'p-3' : 'p-4 md:p-8'}`}>
-      <style>{`@keyframes kycRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#kyc-page-tbody tr{animation:kycRowIn .4s cubic-bezier(.22,1,.36,1) backwards;transition:background-color .15s ease}@media (prefers-reduced-motion: reduce){#kyc-page-tbody tr{animation:none!important}}${embedded ? '#kyc-page-aside,#kyc-page-header,#kyc-page-footer{display:none!important}' : ''}`}</style>
+      <style>{`@keyframes kycRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#kyc-page-tbody tr{animation:kycRowIn .4s cubic-bezier(.22,1,.36,1) backwards;transition:background-color .15s ease}@media (prefers-reduced-motion: reduce){#kyc-page-tbody tr{animation:none!important}}${embedded ? '#kyc-page-aside,#kyc-page-header,#kyc-page-footer{display:none!important}' : ''}
+
+/* Admin KYC Page - Grid/Flex Child Overflow Protection */
+#kyc-page-tbody td,
+#kyc-page-tbody th {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+#kyc-page-aside {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#kyc-page-aside > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+#kyc-page-header {
+  min-width: 0 !important;
+}
+#kyc-page-header > * {
+  min-width: 0 !important;
+  flex-shrink: 1 !important;
+}
+
+.grid {
+  min-width: 0 !important;
+}
+.grid > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 1023px) {
+  .grid.grid-cols-2, .grid.grid-cols-3, .grid.grid-cols-6 {
+    gap: 1rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid.grid-cols-2, .grid.grid-cols-3, .grid.grid-cols-6 {
+    gap: 0.75rem !important;
+  }
+  .statCard {
+    padding: 1rem !important;
+  }
+}
+
+.table-wrap {
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}`}</style>
       <div className="mx-auto max-w-[1600px]">
         <div className="flex items-start gap-5">
           <aside id="kyc-page-aside" className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl border border-white/10 bg-gradient-to-b from-[#0d1526] to-[#0a101d] p-3 text-slate-200 shadow-xl lg:flex" aria-label="SuperAdmin sections">

@@ -166,6 +166,45 @@ export default function AdminAiChatPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+      <style jsx>{`
+        /* Admin AI Chat Page - Grid/Flex Child Overflow Protection */
+        .min-h-screen {
+          min-width: 0 !important;
+        }
+        .max-w-7xl {
+          min-width: 0 !important;
+          max-width: 100% !important;
+        }
+        .grid, .flex {
+          min-width: 0 !important;
+        }
+        .flex > *, .grid > * {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          flex-shrink: 1 !important;
+        }
+        section, div, p, span, h1, h2, h3, label, input, button, textarea {
+          overflow-wrap: anywhere !important;
+          word-break: break-word !important;
+          max-width: 100% !important;
+        }
+        .space-y-4 > *, .space-y-6 > * {
+          min-width: 0 !important;
+        }
+        @media (max-width: 1023px) {
+          .flex.flex-wrap, .grid {
+            gap: 1rem !important;
+          }
+        }
+        @media (max-width: 767px) {
+          .flex.flex-wrap, .grid {
+            gap: 0.75rem !important;
+          }
+          .p-4, .p-5, .p-6 {
+            padding: 1rem !important;
+          }
+        }
+      `}</style>
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed top-4 right-4 z-50 p-4 rounded-xl bg-emerald-950 border border-emerald-500 text-emerald-200 text-xs shadow-2xl animate-fade-in flex items-center gap-3">
