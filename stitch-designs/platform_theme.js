@@ -40,20 +40,49 @@
   }, true);
 
   // Safe error message extractor - prevents [object Object] in UI
+  // Defined early so it's available for all error handlers
   window.safeErrorMessage = function(err) {
     if (!err) return 'Unknown error';
     if (typeof err === 'string') return err;
     if (err instanceof Error) return err.message;
     if (err && typeof err === 'object') {
       try {
-        if (err.message) return String(err.message);
-        if (err.error) return String(err.error);
+        if (err.message && typeof err.message === 'string') return String(err.message);
+        if (err.error && typeof err.error === 'string') return String(err.error);
+        if (err.detail && typeof err.detail === 'string') return String(err.detail);
         return JSON.stringify(err);
       } catch {
         return String(err);
       }
     }
     return String(err);
+  };
+
+  // Global error handlers to catch any unhandled errors
+  window.addEventListener('error', function(e) {
+    if (e.error) {
+      const msg = window.safeErrorMessage(e.error);
+      console.error('[Global Error]', msg);
+      // Don't show toast for every script error to avoid spam
+    }
+  });
+
+  window.addEventListener('unhandledrejection', function(e) {
+    const msg = window.safeErrorMessage(e.reason);
+    console.error('[Unhandled Rejection]', msg);
+    if (window.sellerShowToast) {
+      window.sellerShowToast(msg, 'error');
+    }
+    e.preventDefault();
+  });
+
+  // Patch console.error to catch [object Object] logs
+  const origConsoleError = console.error;
+  console.error = function(...args) {
+    const processed = args.map(arg => 
+      arg && typeof arg === 'object' && !(arg instanceof Error) ? window.safeErrorMessage(arg) : arg
+    );
+    origConsoleError.apply(console, processed);
   };
 
   // 2. Global Dark/Light Mode Toggle
