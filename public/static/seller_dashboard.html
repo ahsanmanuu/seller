@@ -947,10 +947,10 @@
       </div>
 
       <!-- Aligned Telemetry Cards: Location, Clock, Signal -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 w-full flex-1 text-xs font-mono">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 w-full flex-1 text-xs font-mono">
         
         <!-- Live Location -->
-        <div id="telemetry-location-capsule" class="min-w-0 flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all shadow-xs cursor-pointer group" onclick="window.refreshLiveLocation(true)" title="Click to re-verify & sync live GPS coordinates">
+        <div id="telemetry-location-capsule" class="min-w-0 flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all shadow-xs cursor-pointer group" onclick="window.refreshLiveLocation(true)" title="Click to re-verify & sync live GPS coordinates">
           <span class="relative flex h-2.5 w-2.5 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -1071,14 +1071,14 @@
         </div>
         <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">Real-time telemetry synchronized across Shiprocket logistics, Razorpay/UPI gateway, and 6 active AI autonomous agents.</p>
       </div>
-      <div class="flex items-center gap-3">
-        <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-2">
-          <span class="material-symbols-outlined text-sm text-emerald-600 dark:text-emerald-400 notranslate" translate="no">bolt</span>
-          <span>Gateway Latency: <strong id="gateway-latency-val" class="text-slate-900 dark:text-white font-bold">14ms</strong></span>
+      <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
+        <div class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-[11px] sm:text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="material-symbols-outlined text-sm text-emerald-600 dark:text-emerald-400 shrink-0 notranslate" translate="no">bolt</span>
+          <span class="truncate">Latency: <strong id="gateway-latency-val" class="text-slate-900 dark:text-white font-bold">14ms</strong></span>
         </div>
-        <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-2">
-          <span class="material-symbols-outlined text-sm text-amber-600 dark:text-amber-400 notranslate" translate="no">security</span>
-          <span>GSTIN: <strong class="text-slate-900 dark:text-white font-bold">08AAACP1234F1Z8</strong></span>
+        <div class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-[11px] sm:text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="material-symbols-outlined text-sm text-amber-600 dark:text-amber-400 shrink-0 notranslate" translate="no">security</span>
+          <span class="truncate">GSTIN: <strong class="text-slate-900 dark:text-white font-bold">08AAACP1234F1Z8</strong></span>
         </div>
       </div>
     </div>
@@ -1139,100 +1139,100 @@
     </div>
 
     <!-- 4 PRIMARY KPI CARDS (PRO MULTICOLOR) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div id="main-kpi-grid" class="sd-kpi-grid-2x2 grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
       
       <!-- Card 1: Today Sales (Vibrant Emerald) -->
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/50 to-white dark:from-emerald-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-emerald-400/80 dark:border-emerald-500/40 hover:border-emerald-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
+      <div class="sd-kpi-card p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/50 to-white dark:from-emerald-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-emerald-400/80 dark:border-emerald-500/40 hover:border-emerald-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600"></div>
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
-              <span class="material-symbols-outlined text-base notranslate" translate="no">payments</span>
+        <div class="flex items-center justify-between gap-1 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-sm sm:text-base notranslate" translate="no">payments</span>
             </div>
-            <span class="text-emerald-900 dark:text-emerald-300 font-bold uppercase tracking-wider text-xs font-mono">Today Sales &amp; GMV</span>
+            <span class="text-emerald-900 dark:text-emerald-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Sales &amp; GMV</span>
           </div>
-          <span class="text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-500/30 text-xs font-mono font-bold">+18.4%</span>
+          <span class="text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">+18.4%</span>
         </div>
-        <div class="mt-3.5 flex items-baseline justify-between">
-          <div id="kpi-today-sales-val" class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight"><span class="currency-symbol">₹</span>—</div>
-          <div class="w-20 h-9 text-emerald-600 dark:text-emerald-400">
-            <svg class="w-full h-full stroke-current fill-none stroke-[2.5]" viewBox="0 0 64 32">
+        <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
+          <div id="kpi-today-sales-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate"><span class="currency-symbol">₹</span>—</div>
+          <div class="hidden sm:block w-20 h-9 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <svg class="w-full h-full stroke-current fill-none stroke-[2.5]" width="80" height="36" viewBox="0 0 64 32">
               <path d="M0 26 L12 20 L24 24 L36 12 L48 16 L64 4" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </div>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-emerald-500/20 flex items-center justify-between text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
-          <span>142 orders placed today</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold">₹593 avg ticket</span>
+        <div class="mt-2 pt-2 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
+          <span class="truncate">142 orders today</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold shrink-0">₹593 avg</span>
         </div>
       </div>
 
       <!-- Card 2: Active Orders (Vibrant Indigo) -->
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-50 via-blue-50/50 to-white dark:from-indigo-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-indigo-400/80 dark:border-indigo-500/40 hover:border-indigo-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
+      <div class="sd-kpi-card p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50 via-blue-50/50 to-white dark:from-indigo-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-indigo-400/80 dark:border-indigo-500/40 hover:border-indigo-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600"></div>
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center font-bold">
-              <span class="material-symbols-outlined text-base notranslate" translate="no">local_shipping</span>
+        <div class="flex items-center justify-between gap-1 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-sm sm:text-base notranslate" translate="no">local_shipping</span>
             </div>
-            <span class="text-indigo-900 dark:text-indigo-300 font-bold uppercase tracking-wider text-xs font-mono">Active Orders</span>
+            <span class="text-indigo-900 dark:text-indigo-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Active Orders</span>
           </div>
-          <span class="text-indigo-800 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-500/30 text-xs font-mono font-bold">12 Ready</span>
+          <span class="text-indigo-800 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">12 Ready</span>
         </div>
-        <div class="mt-3.5 flex items-baseline justify-between">
-          <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight">— <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">orders</span></div>
-          <span class="material-symbols-outlined text-2xl text-indigo-600 dark:text-indigo-400 notranslate" translate="no">inventory_2</span>
+        <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
+          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">orders</span></div>
+          <span class="hidden sm:inline material-symbols-outlined text-2xl text-indigo-600 dark:text-indigo-400 notranslate" translate="no">inventory_2</span>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-indigo-500/20 flex items-center justify-between text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
-          <span>8 Delhivery | 4 BlueDart Air</span>
-          <span class="text-indigo-700 dark:text-indigo-400 font-bold">AWB Synced ✓</span>
+        <div class="mt-2 pt-2 border-t border-indigo-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
+          <span class="truncate">8 Delhivery | 4 Air</span>
+          <span class="text-indigo-700 dark:text-indigo-400 font-bold shrink-0">AWB ✓</span>
         </div>
       </div>
 
       <!-- Card 3: Inbound Social Leads (Vibrant Amber/Orange) -->
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/50 to-white dark:from-amber-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-amber-400/80 dark:border-amber-500/40 hover:border-amber-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
+      <div class="sd-kpi-card p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/50 to-white dark:from-amber-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-amber-400/80 dark:border-amber-500/40 hover:border-amber-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600"></div>
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-              <span class="material-symbols-outlined text-base notranslate" translate="no">mark_chat_unread</span>
+        <div class="flex items-center justify-between gap-1 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-sm sm:text-base notranslate" translate="no">mark_chat_unread</span>
             </div>
-            <span class="text-amber-900 dark:text-amber-300 font-bold uppercase tracking-wider text-xs font-mono truncate">Inbound Leads</span>
-            </div>
-            <span class="text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-300 dark:border-amber-500/30 text-xs font-mono font-bold shrink-0">24.2% Conv</span>
+            <span class="text-amber-900 dark:text-amber-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Leads</span>
+          </div>
+          <span class="text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-amber-300 dark:border-amber-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">24.2%</span>
         </div>
-        <div class="mt-3.5 flex items-baseline justify-between">
-          <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight">— <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">leads</span></div>
-          <span class="material-symbols-outlined text-2xl text-amber-500 notranslate" translate="no">forum</span>
+        <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
+          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">leads</span></div>
+          <span class="hidden sm:inline material-symbols-outlined text-2xl text-amber-500 notranslate" translate="no">forum</span>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-amber-500/20 flex items-center gap-2 text-xs font-mono">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-transparent">WA: 72</span>
-          <span class="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-400 font-bold border border-purple-300 dark:border-transparent">IG: 38</span>
-          <span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-400 font-bold border border-sky-300 dark:border-transparent">FB: 18</span>
+        <div class="mt-2 pt-2 border-t border-amber-500/20 flex flex-wrap items-center gap-1 text-[10px] sm:text-xs font-mono">
+          <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-transparent">WA:72</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-400 font-bold border border-purple-300 dark:border-transparent">IG:38</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-400 font-bold border border-sky-300 dark:border-transparent">FB:18</span>
         </div>
       </div>
 
       <!-- Card 4: AI Swarm Automations (Vibrant Purple/Fuchsia) -->
-      <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-50 via-fuchsia-50/50 to-white dark:from-purple-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-purple-400/80 dark:border-purple-500/40 hover:border-purple-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
+      <div class="sd-kpi-card p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-50 via-fuchsia-50/50 to-white dark:from-purple-950/40 dark:via-[#121722] dark:to-[#0e131d] border-2 border-purple-400/80 dark:border-purple-500/40 hover:border-purple-500 transition-all duration-300 shadow-md hover:shadow-lg group relative overflow-hidden cursor-pointer">
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500"></div>
-        <div class="flex items-center justify-between text-xs font-semibold">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-700 dark:text-purple-400 flex items-center justify-center font-bold">
-              <span class="material-symbols-outlined text-base notranslate" translate="no">smart_toy</span>
+        <div class="flex items-center justify-between gap-1 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-500/20 text-purple-700 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
+              <span class="material-symbols-outlined text-sm sm:text-base notranslate" translate="no">smart_toy</span>
             </div>
-            <span class="text-purple-900 dark:text-purple-300 font-bold uppercase tracking-wider text-xs font-mono">AI Swarm Engine</span>
+            <span class="text-purple-900 dark:text-purple-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">AI Swarm</span>
           </div>
-          <span class="text-purple-800 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-300 dark:border-purple-500/30 text-xs font-mono font-bold">94% Auto</span>
+          <span class="text-purple-800 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-purple-300 dark:border-purple-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">94%</span>
         </div>
-        <div class="mt-3.5 flex items-baseline justify-between">
-          <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight">— <span class="text-sm font-semibold text-slate-600 dark:text-slate-400">running</span></div>
-          <span class="material-symbols-outlined text-2xl text-purple-600 dark:text-purple-400 notranslate" translate="no">auto_awesome</span>
+        <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
+          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">active</span></div>
+          <span class="hidden sm:inline material-symbols-outlined text-2xl text-purple-600 dark:text-purple-400 notranslate" translate="no">auto_awesome</span>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-purple-500/20 flex items-center justify-between text-xs font-mono">
-          <span id="kpi-savings-val" class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-            <span class="currency-symbol">₹</span>18,400 saved today
+        <div class="mt-2 pt-2 border-t border-purple-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono">
+          <span id="kpi-savings-val" class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-0.5 truncate">
+            <span class="currency-symbol">₹</span>18.4k saved
           </span>
-          <span class="text-purple-700 dark:text-purple-400 font-semibold">14ms latency</span>
+          <span class="text-purple-700 dark:text-purple-400 font-semibold shrink-0">14ms</span>
         </div>
       </div>
 
@@ -1353,7 +1353,7 @@
         <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-2xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-sm shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24">
+              <svg class="w-6 h-6" width="24" height="24" viewBox="0 0 24 24" style="width:24px;height:24px;flex-shrink:0;">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.87c2.26-2.09 3.67-5.17 3.67-9.15z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3.05c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.28v3.15C3.26 21.36 7.34 24 12 24z"/>
                 <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.28C.46 8.23 0 10.06 0 12s.46 3.77 1.28 5.39l3.99-3.15z"/>
@@ -1455,7 +1455,7 @@
       </div>
 
       <!-- Gateway KPI Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
+      <div class="sd-kpi-grid-2x2 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-xs font-mono">
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold text-sm shrink-0">
             <span class="material-symbols-outlined notranslate" translate="no">check_circle</span>

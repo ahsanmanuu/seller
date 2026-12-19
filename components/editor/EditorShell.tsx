@@ -553,13 +553,13 @@ export const EditorShell: React.FC = () => {
 
   return (
     <DataContextProvider>
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-100 dark:bg-[#090D16] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-150">
+      <div className="flex flex-col h-screen w-screen overflow-hidden bg-render-surface dark:bg-render-bg text-render-text dark:text-render-text font-sans transition-colors duration-200">
         {/* Top Toolbar */}
         <TopToolbar onOpenShortcuts={() => setIsShortcutsOpen(true)} />
 
         {/* Mobile Workspace Switcher (< lg viewports) */}
         <div
-          className="lg:hidden shrink-0 flex items-center gap-1 px-2 py-1.5 bg-slate-100 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800"
+          className="lg:hidden shrink-0 flex items-center gap-1 px-2 py-1.5 bg-render-surface dark:bg-render-bg border-b border-render-border dark:border-render-border"
           role="tablist"
           aria-label="Mobile Builder Workspace Panes"
         >
@@ -573,8 +573,8 @@ export const EditorShell: React.FC = () => {
             }}
             className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               mobileActivePane === 'tree'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                ? 'bg-render-surface-elevated dark:bg-render-surface text-render-violet-dark dark:text-render-violet shadow-xs border border-render-violet-border dark:border-render-violet-border'
+                : 'text-render-text-muted dark:text-render-text-muted hover:bg-render-surface dark:hover:bg-render-surface'
             }`}
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">account_tree</span>
@@ -587,8 +587,8 @@ export const EditorShell: React.FC = () => {
             onClick={() => setMobileActivePane('canvas')}
             className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               mobileActivePane === 'canvas'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                ? 'bg-render-surface-elevated dark:bg-render-surface text-render-violet-dark dark:text-render-violet shadow-xs border border-render-violet-border dark:border-render-violet-border'
+                : 'text-render-text-muted dark:text-render-text-muted hover:bg-render-surface dark:hover:bg-render-surface'
             }`}
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">web</span>
@@ -604,14 +604,14 @@ export const EditorShell: React.FC = () => {
             }}
             className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
               mobileActivePane === 'inspector'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs border border-slate-200 dark:border-slate-700'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                ? 'bg-render-surface-elevated dark:bg-render-surface text-render-violet-dark dark:text-render-violet shadow-xs border border-render-violet-border dark:border-render-violet-border'
+                : 'text-render-text-muted dark:text-render-text-muted hover:bg-render-surface dark:hover:bg-render-surface'
             }`}
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">tune</span>
             <span>Inspector</span>
             {selectedComponentId && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-render-violet shrink-0" />
             )}
           </button>
         </div>

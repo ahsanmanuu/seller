@@ -92,12 +92,12 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
       style={{
-        backgroundColor: '#020617',
-        color: '#F8FAFC',
-        borderColor: 'rgba(52, 211, 153, 0.9)',
+        backgroundColor: 'var(--render-bg)',
+        color: 'var(--render-text)',
+        borderColor: 'var(--render-violet)',
         isolation: 'isolate',
       }}
-      className={`sovereign-canvas-toolbar z-[9995] bg-slate-950 text-white border-2 border-emerald-400/90 rounded-xl shadow-[0_14px_40px_rgba(0,0,0,0.78)] ring-1 ring-white/20 select-none text-xs ${
+      className={`sovereign-canvas-toolbar z-[9995] bg-render-bg text-render-text border-2 border-render-violet-border rounded-xl shadow-[0_14px_40px_rgba(0,0,0,0.78)] ring-1 ring-render-violet/20 select-none text-xs ${
         isCompactCardNode
           ? 'absolute bottom-[calc(100%+6px)] left-0 w-max max-w-[min(92vw,720px)] flex flex-nowrap items-center gap-1 px-2 py-1.5 whitespace-nowrap'
           : 'sticky top-2 left-2 mx-2 mb-2 w-fit max-w-[calc(100%-16px)] flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-2'
@@ -115,8 +115,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             e.dataTransfer.setData('application/sovereign-canvas-node', JSON.stringify({ id: liveNode.id, type: liveNode.type }));
             e.dataTransfer.effectAllowed = 'move';
           }}
-          style={{ backgroundColor: '#1E293B', color: '#E2E8F0' }}
-          className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-emerald-300 cursor-grab active:cursor-grabbing flex items-center shrink-0"
+          style={{ backgroundColor: 'var(--render-surface)', color: 'var(--render-text)' }}
+          className="p-1.5 rounded-lg bg-render-surface hover:bg-render-surface text-render-text hover:text-render-violet-dark cursor-grab active:cursor-grabbing flex items-center shrink-0"
           title="Drag to reorder or drop into a container"
         >
           <span className="material-symbols-outlined text-base notranslate" translate="no">drag_indicator</span>
@@ -125,8 +125,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
       {/* Component Type & Label Badge */}
       <span
-        style={{ backgroundColor: '#064E3B', color: '#A7F3D0', borderColor: 'rgba(52, 211, 153, 0.6)' }}
-        className="font-bold text-xs text-emerald-200 uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-950 border border-emerald-400/60 shrink-0"
+        style={{ backgroundColor: 'var(--render-violet)', color: 'var(--render-text-inverse)', borderColor: 'var(--render-violet-border)' }}
+        className="font-bold text-xs text-render-text-inverse uppercase tracking-wider px-2.5 py-1 rounded-lg bg-render-violet border border-render-violet-border shrink-0"
       >
         {label}
       </span>
@@ -135,8 +135,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       <button
         type="button"
         onClick={() => openInspectorTab('content')}
-        style={{ backgroundColor: '#1E293B', color: '#F8FAFC', borderColor: '#334155' }}
-        className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 text-white transition-colors cursor-pointer border border-slate-700"
+        style={{ backgroundColor: 'var(--render-surface)', color: 'var(--render-text)', borderColor: 'var(--render-border)' }}
+        className="px-2.5 py-1.5 rounded-lg bg-render-surface hover:bg-render-surface text-xs font-semibold flex items-center gap-1.5 text-render-text transition-colors cursor-pointer border border-render-border"
         title="Edit Content & Properties"
       >
         <span className="material-symbols-outlined text-[15px] notranslate" translate="no">edit</span>
@@ -147,8 +147,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       <button
         type="button"
         onClick={() => openInspectorTab('design')}
-        style={{ backgroundColor: '#1E293B', color: '#F8FAFC', borderColor: '#334155' }}
-        className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 text-white transition-colors cursor-pointer border border-slate-700"
+        style={{ backgroundColor: 'var(--render-surface)', color: 'var(--render-text)', borderColor: 'var(--render-border)' }}
+        className="px-2.5 py-1.5 rounded-lg bg-render-surface hover:bg-render-surface text-xs font-semibold flex items-center gap-1.5 text-render-text transition-colors cursor-pointer border border-render-border"
         title="Custom Styling & Design"
       >
         <span className="material-symbols-outlined text-[15px] notranslate" translate="no">palette</span>
@@ -157,55 +157,55 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
       {/* Quick Font Resize (A- / A+) & Inline Color Controls */}
       <div
-        style={{ backgroundColor: '#0F172A', borderColor: '#334155' }}
-        className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg border border-slate-700"
+        style={{ backgroundColor: 'var(--render-surface)', borderColor: 'var(--render-border)' }}
+        className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg border border-render-border"
       >
         <button
           type="button"
           onClick={() => handleFontSizeStep(-1)}
-          style={{ backgroundColor: '#1E293B', color: '#F8FAFC' }}
-          className="px-1.5 py-1 rounded text-[11px] font-bold hover:bg-slate-700 cursor-pointer"
+          style={{ backgroundColor: 'var(--render-surface)', color: 'var(--render-text)' }}
+          className="px-1.5 py-1 rounded text-[11px] font-bold hover:bg-render-surface cursor-pointer"
           title="Decrease Text Size"
         >
           A-
         </button>
-        <span style={{ color: '#94A3B8' }} className="text-[10px] font-mono px-0.5">
+        <span style={{ color: 'var(--render-text-dim)' }} className="text-[10px] font-mono px-0.5">
           {String(liveNode.styles?.fontSize || '16px')}
         </span>
         <button
           type="button"
           onClick={() => handleFontSizeStep(1)}
-          style={{ backgroundColor: '#1E293B', color: '#F8FAFC' }}
-          className="px-1.5 py-1 rounded text-[11px] font-bold hover:bg-slate-700 cursor-pointer"
+          style={{ backgroundColor: 'var(--render-surface)', color: 'var(--render-text)' }}
+          className="px-1.5 py-1 rounded text-[11px] font-bold hover:bg-render-surface cursor-pointer"
           title="Increase Text Size"
         >
           A+
         </button>
         <label className="inline-flex items-center cursor-pointer ml-0.5" title="Quick Text Color">
-          <span style={{ color: '#CBD5E1' }} className="text-[10px] font-bold mr-1">T</span>
+          <span style={{ color: 'var(--render-text-dim)' }} className="text-[10px] font-bold mr-1">T</span>
           <input
             type="color"
-            value={String(liveNode.styles?.textColor || liveNode.styles?.color || '#F8FAFC').startsWith('#') ? String(liveNode.styles?.textColor || liveNode.styles?.color) : '#F8FAFC'}
+            value={String(liveNode.styles?.textColor || liveNode.styles?.color || '#FFFFFF').startsWith('#') ? String(liveNode.styles?.textColor || liveNode.styles?.color) : '#FFFFFF'}
             onChange={(e) => updateComponentStyles(currentPageId, liveNode.id, { textColor: e.target.value, color: e.target.value })}
-            className="w-5 h-5 rounded border border-slate-600 bg-transparent cursor-pointer p-0"
+            className="w-5 h-5 rounded border border-render-border bg-transparent cursor-pointer p-0"
           />
         </label>
         <label className="inline-flex items-center cursor-pointer ml-0.5" title="Quick Link Color">
-          <span style={{ color: '#34D399' }} className="text-[10px] font-bold mr-1">L</span>
+          <span style={{ color: 'var(--render-violet)' }} className="text-[10px] font-bold mr-1">L</span>
           <input
             type="color"
-            value={String((liveNode.styles as any)?.linkColor || '#10B981').startsWith('#') ? String((liveNode.styles as any)?.linkColor) : '#10B981'}
+            value={String((liveNode.styles as any)?.linkColor || '#7C3AED').startsWith('#') ? String((liveNode.styles as any)?.linkColor) : '#7C3AED'}
             onChange={(e) => updateComponentStyles(currentPageId, liveNode.id, { linkColor: e.target.value } as any)}
-            className="w-5 h-5 rounded border border-slate-600 bg-transparent cursor-pointer p-0"
+            className="w-5 h-5 rounded border border-render-border bg-transparent cursor-pointer p-0"
           />
         </label>
         <label className="inline-flex items-center cursor-pointer ml-0.5" title="Quick Button Background Color">
-          <span style={{ color: '#FBBF24' }} className="text-[10px] font-bold mr-1">Btn</span>
+          <span style={{ color: 'var(--render-violet-dark)' }} className="text-[10px] font-bold mr-1">Btn</span>
           <input
             type="color"
-            value={String((liveNode.styles as any)?.ctaBgColor || '#10B981').startsWith('#') ? String((liveNode.styles as any)?.ctaBgColor) : '#10B981'}
+            value={String((liveNode.styles as any)?.ctaBgColor || '#7C3AED').startsWith('#') ? String((liveNode.styles as any)?.ctaBgColor) : '#7C3AED'}
             onChange={(e) => updateComponentStyles(currentPageId, liveNode.id, { ctaBgColor: e.target.value } as any)}
-            className="w-5 h-5 rounded border border-slate-600 bg-transparent cursor-pointer p-0"
+            className="w-5 h-5 rounded border border-render-border bg-transparent cursor-pointer p-0"
           />
         </label>
       </div>
@@ -215,7 +215,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
         <button
           type="button"
           onClick={() => setIsTextFlyoutOpen(!isTextFlyoutOpen)}
-          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border ${isTextFlyoutOpen ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold' : 'bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border-slate-700'
+          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border ${isTextFlyoutOpen ? 'bg-render-violet text-render-text-inverse border-render-violet font-bold' : 'bg-render-surface hover:bg-render-surface text-render-text-dim border-render-border'
             }`}
           title="Quick Edit Headings, Subheadings & Texts on Canvas"
         >
@@ -227,17 +227,17 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
         {isTextFlyoutOpen && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-32px)] max-h-[70vh] overflow-y-auto bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-3.5 shadow-2xl z-[9999] text-xs space-y-2.5 animate-in fade-in zoom-in-95 select-text"
+            className="absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-32px)] max-h-[70vh] overflow-y-auto bg-render-bg/95 backdrop-blur-xl border border-render-border/80 rounded-2xl p-3.5 shadow-2xl z-[9999] text-xs space-y-2.5 animate-in fade-in zoom-in-95 select-text"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-              <div className="flex items-center gap-1.5 font-bold text-white text-xs">
-                <span className="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">edit_note</span>
+            <div className="flex items-center justify-between border-b border-render-border pb-2">
+              <div className="flex items-center gap-1.5 font-bold text-render-text text-xs">
+                <span className="material-symbols-outlined text-sm text-render-violet notranslate" translate="no">edit_note</span>
                 <span>Canvas Text &amp; Headings</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTextFlyoutOpen(false)}
-                className="text-slate-400 hover:text-white text-xs p-1 cursor-pointer"
+                className="text-render-text-dim hover:text-render-text text-xs p-1 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-sm notranslate" translate="no">close</span>
               </button>
@@ -253,9 +253,9 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 builderState.updateComponentProps(currentPageId, liveNode.id, { slides: nextSlides });
               };
               return (
-                <div className="space-y-2 p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40">
+                <div className="space-y-2 p-2.5 rounded-xl bg-render-bg/90 border border-render-violet-border/40">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] uppercase font-bold text-emerald-300 tracking-wider">
+                    <span className="text-[10px] uppercase font-bold text-render-violet tracking-wider">
                       Edit Slide {safeIdx + 1}
                     </span>
                     <div className="flex items-center gap-1 flex-wrap">
@@ -266,8 +266,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                           onClick={() => setActiveToolbarSlideIdx(idx)}
                           className={`px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer border ${
                             safeIdx === idx
-                              ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                              : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
+                              ? 'bg-render-violet text-render-text-inverse border-render-violet-border'
+                              : 'bg-render-surface text-render-text-dim border-render-border hover:text-render-text'
                           }`}
                         >
                           {idx + 1}
@@ -276,44 +276,44 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-slate-400 block">Slide Title</label>
+                    <label className="text-[10px] uppercase font-bold text-render-text-dim block">Slide Title</label>
                     <input
                       type="text"
                       value={curSlide.title || ''}
                       onChange={(e) => patchSlide({ title: e.target.value })}
                       placeholder="Slide heading..."
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white outline-none focus:border-emerald-500"
+                      className="w-full bg-render-bg border border-render-border rounded-lg px-2 py-1 text-xs text-render-text outline-none focus:border-render-violet-border"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-slate-400 block">Slide Subtitle</label>
+                    <label className="text-[10px] uppercase font-bold text-render-text-dim block">Slide Subtitle</label>
                     <textarea
                       rows={2}
                       value={curSlide.subtitle || ''}
                       onChange={(e) => patchSlide({ subtitle: e.target.value })}
                       placeholder="Slide description..."
-                      className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white outline-none focus:border-emerald-500 resize-none"
+                      className="w-full bg-render-bg border border-render-border rounded-lg px-2 py-1 text-xs text-render-text outline-none focus:border-render-violet-border resize-none"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-slate-400 block">Badge (Optional)</label>
+                      <label className="text-[10px] uppercase font-bold text-render-text-dim block">Badge (Optional)</label>
                       <input
                         type="text"
                         value={curSlide.badgeText || ''}
                         onChange={(e) => patchSlide({ badgeText: e.target.value })}
                         placeholder="e.g. Featured"
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none focus:border-emerald-500"
+                        className="w-full bg-render-bg border border-render-border rounded-lg px-2 py-1 text-[11px] text-render-text outline-none focus:border-render-violet-border"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-slate-400 block">Button Text</label>
+                      <label className="text-[10px] uppercase font-bold text-render-text-dim block">Button Text</label>
                       <input
                         type="text"
                         value={curSlide.ctaText || ''}
                         onChange={(e) => patchSlide({ ctaText: e.target.value })}
                         placeholder="Explore..."
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none focus:border-emerald-500"
+                        className="w-full bg-render-bg border border-render-border rounded-lg px-2 py-1 text-[11px] text-render-text outline-none focus:border-render-violet-border"
                       />
                     </div>
                   </div>
@@ -323,7 +323,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
             {/* Heading / Title */}
             <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+              <label className="text-[10px] uppercase font-bold text-render-text-dim tracking-wider block">
                 Heading / Title
               </label>
               <input
@@ -343,13 +343,13 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, patch);
                 }}
                 placeholder="Enter heading..."
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
+                className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border"
               />
             </div>
 
             {/* Subheading / Subtitle */}
             <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+              <label className="text-[10px] uppercase font-bold text-render-text-dim tracking-wider block">
                 Subheading / Subtitle
               </label>
               <textarea
@@ -368,14 +368,14 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, patch);
                 }}
                 placeholder="Enter subheading..."
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500 resize-none"
+                className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border resize-none"
               />
             </div>
 
             {/* Announcement / Message (if present or applicable) */}
             {(node.props?.message !== undefined || node.type === 'announcement-bar') && (
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-amber-400 tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-render-violet-dark tracking-wider block">
                   Announcement Ticker Text
                 </label>
                 <input
@@ -383,7 +383,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   value={node.props?.message || ''}
                   onChange={(e) => builderState.updateComponentProps(currentPageId, node.id, { message: e.target.value })}
                   placeholder="Enter announcement text..."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
+                  className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border"
                 />
               </div>
             )}
@@ -391,7 +391,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             {/* Rich Text / Body Content (if present or rich-text) */}
             {(node.props?.content !== undefined || node.props?.body !== undefined || node.type === 'rich-text') && (
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-sky-400 tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-render-violet-dark tracking-wider block">
                   Body / Rich Content
                 </label>
                 <textarea
@@ -404,7 +404,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     builderState.updateComponentProps(currentPageId, node.id, patch);
                   }}
                   placeholder="Enter body content..."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500 resize-none"
+                  className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border resize-none"
                 />
               </div>
             )}
@@ -412,7 +412,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             {/* Banner / Hero Image URL Quick Editor */}
             {(node.type === 'hero' || node.type === 'image-with-text' || node.props?.imageUrl !== undefined || node.props?.backgroundUrl !== undefined) && (
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-render-violet tracking-wider block">
                   Banner / Image URL
                 </label>
                 <input
@@ -427,7 +427,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     });
                   }}
                   placeholder="https://... or /uploads/..."
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-white outline-none focus:border-emerald-500"
+                  className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-render-text outline-none focus:border-render-violet-border"
                 />
               </div>
             )}
@@ -449,7 +449,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     });
                   }}
                   placeholder="e.g. 50% Off / Handcrafted"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
+                  className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border"
                 />
               </div>
             )}
@@ -457,7 +457,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             {/* CTA Button Text */}
             {(node.props?.primaryCtaText !== undefined || node.props?.ctaText !== undefined || node.props?.buttonText !== undefined || node.props?.label !== undefined || node.type === 'button') && (
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-render-violet tracking-wider block">
                   Button Action Label
                 </label>
                 <input
@@ -474,15 +474,15 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     builderState.updateComponentProps(currentPageId, node.id, patch);
                   }}
                   placeholder="e.g. Shop Collection →"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-emerald-500"
+                  className="w-full bg-render-bg border border-render-border rounded-lg px-2.5 py-1.5 text-xs text-render-text outline-none focus:border-render-violet-border"
                 />
               </div>
             )}
 
             {/* Quick Heading Level (H1-H6), Text Decoration & Width/Height Resize */}
-            <div className="pt-2 border-t border-slate-800 space-y-2">
+            <div className="pt-2 border-t border-render-border space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Text Style</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim">Text Style</span>
                 <div className="flex gap-1">
                   {[
                     { key: 'underline', label: 'U', cls: 'underline', title: 'Underline' },
@@ -502,8 +502,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                         }
                         className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${dec.cls} ${
                           active
-                            ? 'bg-emerald-500 text-slate-950 border-emerald-500'
-                            : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500'
+                            ? 'bg-render-violet text-render-text-inverse border-render-violet-border'
+                            : 'bg-render-bg border-render-border text-render-text hover:border-render-violet-border'
                         }`}
                       >
                         {dec.label}
@@ -520,8 +520,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     }
                     className={`px-2 py-0.5 rounded text-[10px] font-bold italic border cursor-pointer ${
                       liveNode.styles?.fontStyle === 'italic'
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-500'
-                        : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500'
+                        ? 'bg-render-violet text-render-text-inverse border-render-violet-border'
+                        : 'bg-render-bg border-render-border text-render-text hover:border-render-violet-border'
                     }`}
                   >
                     I
@@ -536,8 +536,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                     }
                     className={`px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
                       liveNode.styles?.textTransform === 'uppercase'
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-500'
-                        : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-500'
+                        ? 'bg-render-violet text-render-text-inverse border-render-violet-border'
+                        : 'bg-render-bg border-render-border text-render-text hover:border-render-violet-border'
                     }`}
                   >
                     TT
@@ -545,7 +545,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Heading Level</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim">Heading Level</span>
                 <div className="flex gap-1">
                   {(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((t) => (
                     <button
@@ -554,8 +554,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                       onClick={() => builderState.updateComponentProps(currentPageId, liveNode.id, { headingTag: t })}
                       className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border cursor-pointer ${
                         liveNode.props?.headingTag === t
-                          ? 'bg-emerald-500 text-slate-950 border-emerald-500'
-                          : 'bg-slate-900 border-slate-700 text-slate-300'
+                          ? 'bg-render-violet text-render-text-inverse border-render-violet-border'
+                          : 'bg-render-bg border-render-border text-render-text-dim'
                       }`}
                     >
                       {t}
@@ -564,14 +564,14 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Quick Resize</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim">Quick Resize</span>
                 <div className="flex gap-1">
                   {['50%', '75%', '100%'].map((w) => (
                     <button
                       key={w}
                       type="button"
                       onClick={() => updateComponentStyles(currentPageId, node.id, { width: w })}
-                      className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-slate-200 hover:border-emerald-500 cursor-pointer"
+                      className="px-1.5 py-0.5 rounded bg-render-bg border border-render-border text-[9px] font-mono text-render-text hover:border-render-violet-border cursor-pointer"
                     >
                       {w}
                     </button>
@@ -581,7 +581,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                       key={h}
                       type="button"
                       onClick={() => updateComponentStyles(currentPageId, node.id, { minHeight: h === 'auto' ? '' : h })}
-                      className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-emerald-300 hover:border-emerald-500 cursor-pointer"
+                      className="px-1.5 py-0.5 rounded bg-render-bg border border-render-border text-[9px] font-mono text-render-violet hover:border-render-violet-border cursor-pointer"
                     >
                       H:{h}
                     </button>
@@ -595,12 +595,12 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
       {/* Header Menu Animation Quick Switcher */}
       {node.type === 'header' && (
-        <div className="flex items-center gap-1 bg-slate-950/70 p-0.5 rounded-lg border border-slate-800 text-[10px]">
-          <span className="text-slate-400 font-semibold px-1">Menu Anim:</span>
+        <div className="flex items-center gap-1 bg-render-bg/70 p-0.5 rounded-lg border border-render-border text-[10px]">
+          <span className="text-render-text-dim font-semibold px-1">Menu Anim:</span>
           <select
             value={node.props?.menuAnimation || 'hover-lift'}
             onChange={(e) => builderState.updateComponentProps(currentPageId, node.id, { menuAnimation: e.target.value })}
-            className="bg-slate-900 text-emerald-400 font-semibold rounded px-1.5 py-0.5 outline-none cursor-pointer border border-slate-700"
+            className="bg-render-bg text-render-violet font-semibold rounded px-1.5 py-0.5 outline-none cursor-pointer border border-render-border"
           >
             <option value="none">None</option>
             <option value="hover-lift">Hover Lift</option>
@@ -621,7 +621,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             setRightSidePanelCollapsed(false);
             setSidePanelTab('code');
           }}
-          className="px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 text-xs font-mono font-bold flex items-center gap-1.5 border border-amber-400/60 transition-colors cursor-pointer"
+          className="px-2.5 py-1.5 rounded-lg bg-render-violet/25 hover:bg-render-violet/35 text-render-violet-dark text-xs font-mono font-bold flex items-center gap-1.5 border border-render-violet-border/60 transition-colors cursor-pointer"
           title="Edit HTML / CSS / JS Code"
         >
           <span>&lt;/&gt;</span>
@@ -651,7 +651,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             }
           });
         }}
-        className="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 text-amber-200 transition-colors cursor-pointer border border-slate-700"
+        className="px-2.5 py-1.5 rounded-lg bg-render-surface/90 hover:bg-render-surface text-xs font-semibold flex items-center gap-1.5 text-render-violet-dark transition-colors cursor-pointer border border-render-border"
         title="Open Icon & Badge Gallery"
       >
         <span className="material-symbols-outlined text-[15px] notranslate" translate="no">category</span>
@@ -662,8 +662,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       {/* Header Actions Quick Customizer (Search Box, Cart, Sign In, Wishlist) */}
       {node.type === 'header' && (
         <>
-          <div className="w-px h-4 bg-slate-700/80 mx-0.5" />
-          <div className="flex items-center gap-0.5 bg-slate-950/70 p-0.5 rounded-lg border border-slate-800">
+          <div className="w-px h-4 bg-render-surface/80 mx-0.5" />
+          <div className="flex items-center gap-0.5 bg-render-bg/70 p-0.5 rounded-lg border border-render-border">
             {/* Search Box Trigger */}
             <button
               type="button"
@@ -672,7 +672,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, { searchIcon: picked });
                 }, node.props?.searchIcon || 'search');
               }}
-              className="px-1.5 py-0.5 rounded hover:bg-slate-800 text-[10px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-1.5 py-0.5 rounded hover:bg-render-surface text-[10px] text-render-text-dim hover:text-render-text flex items-center gap-1 cursor-pointer transition-colors"
               title="Change Search Icon from Gallery (Click to pick icon)"
             >
               {/^[a-z0-9_]+$/i.test((node.props?.searchIcon || 'search').trim()) ? (
@@ -691,8 +691,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 builderState.updateComponentProps(currentPageId, node.id, { searchTransparent: !current });
               }}
               className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer transition-colors flex items-center gap-1 ${node.props?.searchTransparent !== false
-                  ? 'bg-emerald-500/20 text-emerald-400 font-bold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'bg-render-violet/20 text-render-violet font-bold'
+                  : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
                 }`}
               title="Toggle Search Box Transparency (No Fill vs Solid Box)"
             >
@@ -710,7 +710,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, { signInIcon: picked });
                 }, node.props?.signInIcon || 'person');
               }}
-              className="px-1.5 py-0.5 rounded hover:bg-slate-800 text-[10px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-1.5 py-0.5 rounded hover:bg-render-surface text-[10px] text-render-text-dim hover:text-render-text flex items-center gap-1 cursor-pointer transition-colors"
               title="Change Sign In Icon from Gallery (Click to pick icon)"
             >
               {/^[a-z0-9_]+$/i.test((node.props?.signInIcon || 'person').trim()) ? (
@@ -729,7 +729,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, { cartIcon: picked });
                 }, node.props?.cartIcon || 'shopping_cart');
               }}
-              className="px-1.5 py-0.5 rounded hover:bg-slate-800 text-[10px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-1.5 py-0.5 rounded hover:bg-render-surface text-[10px] text-render-text-dim hover:text-render-text flex items-center gap-1 cursor-pointer transition-colors"
               title="Change Cart Icon from Gallery (Click to pick icon)"
             >
               {/^[a-z0-9_]+$/i.test((node.props?.cartIcon || 'shopping_cart').trim()) ? (
@@ -748,7 +748,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   builderState.updateComponentProps(currentPageId, node.id, { wishlistIcon: picked });
                 }, node.props?.wishlistIcon || 'favorite');
               }}
-              className="px-1.5 py-0.5 rounded hover:bg-slate-800 text-[10px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-1.5 py-0.5 rounded hover:bg-render-surface text-[10px] text-render-text-dim hover:text-render-text flex items-center gap-1 cursor-pointer transition-colors"
               title="Change Wishlist Icon from Gallery (Click to pick icon)"
             >
               {/^[a-z0-9_]+$/i.test((node.props?.wishlistIcon || 'favorite').trim()) ? (
@@ -763,16 +763,16 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       )}
 
       {/* Vertical Divider */}
-      <div className="w-px h-4 bg-slate-700/80 mx-0.5" />
+      <div className="w-px h-4 bg-render-surface/80 mx-0.5" />
 
       {/* Quick Color Controls: Text Color & Background / Card Color */}
-      <div className="flex items-center gap-1 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80 shrink-0">
+      <div className="flex items-center gap-1 bg-render-bg/90 p-0.5 rounded-lg border border-render-border/80 shrink-0">
         {/* Text Color Quick Picker */}
         <label
-          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-slate-800 cursor-pointer text-[10px]"
+          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-render-surface cursor-pointer text-[10px]"
           title="Change Text Color"
         >
-          <span className="font-bold text-[11px] text-amber-400 font-mono">A</span>
+          <span className="font-bold text-[11px] text-render-violet-dark font-mono">A</span>
           <input
             type="color"
             value={
@@ -804,10 +804,10 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
         {/* Card / Surface Background Quick Picker */}
         <label
-          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-slate-800 cursor-pointer text-[10px]"
+          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-render-surface cursor-pointer text-[10px]"
           title="Change Card / Background Fill"
         >
-          <span className="material-symbols-outlined text-xs text-emerald-400 notranslate" translate="no">format_color_fill</span>
+          <span className="material-symbols-outlined text-xs text-render-violet notranslate" translate="no">format_color_fill</span>
           <input
             type="color"
             value={liveNode.styles?.cardBgColor?.startsWith('#') ? liveNode.styles.cardBgColor : liveNode.styles?.backgroundColor?.startsWith('#') ? liveNode.styles.backgroundColor : '#0F172A'}
@@ -826,10 +826,10 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
         {/* Card Border Color Quick Picker */}
         <label
-          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-slate-800 cursor-pointer text-[10px]"
+          className="flex items-center gap-0.5 px-1 py-0.5 rounded hover:bg-render-surface cursor-pointer text-[10px]"
           title="Change Border Color"
         >
-          <span className="material-symbols-outlined text-xs text-sky-400 notranslate" translate="no">border_color</span>
+          <span className="material-symbols-outlined text-xs text-render-violet-dark notranslate" translate="no">border_color</span>
           <input
             type="color"
             value={liveNode.styles?.cardBorderColor?.startsWith('#') ? liveNode.styles.cardBorderColor : liveNode.styles?.borderColor?.startsWith('#') ? liveNode.styles.borderColor : '#1E293B'}
@@ -862,7 +862,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
           className={`px-1 py-0.5 rounded text-[10px] cursor-pointer transition-colors flex items-center justify-center ${
             liveNode.styles?.backgroundColor === 'transparent' || liveNode.styles?.cardBgColor === 'transparent'
               ? 'bg-rose-500/20 text-rose-400 font-bold'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
           }`}
           title="Toggle No Fill (Transparent)"
         >
@@ -871,11 +871,11 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       </div>
 
       {/* Vertical Divider */}
-      <div className="w-px h-4 bg-slate-700/80 mx-0.5 shrink-0" />
+      <div className="w-px h-4 bg-render-surface/80 mx-0.5 shrink-0" />
 
       {/* Shape / Border Radius Quick Controls (Inline on wide components, in More popover on compact cards) */}
       {!isCompactCardNode && (
-      <div className="flex items-center gap-0.5 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80 shrink-0">
+      <div className="flex items-center gap-0.5 bg-render-bg/90 p-0.5 rounded-lg border border-render-border/80 shrink-0">
         {[
           { radius: '9999px', iconShape: 'pill', icon: 'pill', title: 'Pill / Capsule Shape (Rounded Full)' },
           { radius: '12px', iconShape: 'rounded', icon: 'crop_square', title: 'Rounded Corners (12px)' },
@@ -897,7 +897,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 }
               }}
               className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer transition-colors flex items-center justify-center ${
-                isActive ? 'bg-emerald-500/20 text-emerald-400 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                isActive ? 'bg-render-violet/20 text-render-violet font-bold' : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
               }`}
               title={shape.title}
             >
@@ -909,25 +909,25 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       )}
 
       {/* Vertical Divider */}
-      {!isCompactCardNode && <div className="w-px h-4 bg-slate-700/80 mx-0.5 shrink-0" />}
+      {!isCompactCardNode && <div className="w-px h-4 bg-render-surface/80 mx-0.5 shrink-0" />}
 
       {/* Font Size Adjusters */}
-      <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700 shrink-0">
+      <div className="flex items-center gap-1 bg-render-bg p-1 rounded-lg border border-render-border shrink-0">
         <button
           type="button"
           onClick={() => handleFontSizeStep(-1)}
-          className="px-2 py-0.5 rounded hover:bg-slate-700 font-mono font-bold text-xs text-slate-100 transition-colors cursor-pointer"
+          className="px-2 py-0.5 rounded hover:bg-render-surface font-mono font-bold text-xs text-render-text transition-colors cursor-pointer"
           title="Decrease Text Size (A-)"
         >
           A-
         </button>
-        <span className="text-[11px] text-slate-300 font-mono px-1">
+        <span className="text-[11px] text-render-text-dim font-mono px-1">
           {(isCardLike ? liveNode.styles?.h3Size : undefined) || liveNode.styles?.fontSize || '16px'}
         </span>
         <button
           type="button"
           onClick={() => handleFontSizeStep(1)}
-          className="px-2 py-0.5 rounded hover:bg-slate-700 font-mono font-bold text-xs text-slate-100 transition-colors cursor-pointer"
+          className="px-2 py-0.5 rounded hover:bg-render-surface font-mono font-bold text-xs text-render-text transition-colors cursor-pointer"
           title="Increase Text Size (A+)"
         >
           A+
@@ -936,7 +936,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
       {/* Text Alignment Presets */}
       {!isCompactCardNode && (
-      <div className="flex items-center gap-0.5 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80 shrink-0">
+      <div className="flex items-center gap-0.5 bg-render-bg/90 p-0.5 rounded-lg border border-render-border/80 shrink-0">
         {[
           { align: 'left', icon: 'format_align_left', title: 'Align Left' },
           { align: 'center', icon: 'format_align_center', title: 'Align Center' },
@@ -953,8 +953,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             }}
             className={`px-1 py-0.5 rounded flex items-center justify-center cursor-pointer transition-colors ${
               activeAlign === item.align
-                ? 'bg-emerald-500/20 text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-render-violet/20 text-render-violet font-bold'
+                : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
             }`}
             title={item.title}
           >
@@ -966,7 +966,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
 
       {/* Padding Presets */}
       {!isCompactCardNode && (
-      <div className="hidden md:flex items-center gap-0.5 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/80 shrink-0">
+      <div className="hidden md:flex items-center gap-0.5 bg-render-bg/90 p-0.5 rounded-lg border border-render-border/80 shrink-0">
         {[
           { label: 'S', val: '8px 12px', title: 'Small Padding (8px 12px)' },
           { label: 'M', val: '16px 20px', title: 'Medium Padding (16px 20px)' },
@@ -985,8 +985,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
             }
             className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold cursor-pointer transition-colors ${
               activePadding === pad.val
-                ? 'bg-emerald-500/20 text-emerald-400'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-render-violet/20 text-render-violet'
+                : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
             }`}
             title={pad.title}
           >
@@ -1019,21 +1019,21 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
               style={{ backgroundColor: '#020617', color: '#F8FAFC', borderColor: 'rgba(52, 211, 153, 0.7)' }}
-              className="absolute top-full left-0 mt-1.5 w-64 bg-slate-950 border-2 border-emerald-400/70 rounded-xl p-2.5 shadow-2xl z-[9999] space-y-2.5 text-xs"
+              className="absolute top-full left-0 mt-1.5 w-64 bg-render-bg border-2 border-render-violet-border/70 rounded-xl p-2.5 shadow-2xl z-[9999] space-y-2.5 text-xs"
             >
-              <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-                <span className="font-bold text-emerald-300 text-[11px] uppercase tracking-wider">Card Tools</span>
+              <div className="flex items-center justify-between border-b border-render-border pb-1.5">
+                <span className="font-bold text-render-violet text-[11px] uppercase tracking-wider">Card Tools</span>
                 <button
                   type="button"
                   onClick={() => setIsCardMoreOpen(false)}
-                  className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
+                  className="text-render-text-dim hover:text-render-text p-0.5 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-sm notranslate" translate="no">close</span>
                 </button>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Corner Shape</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim block">Corner Shape</span>
                 <div className="grid grid-cols-4 gap-1">
                   {[
                     { radius: '9999px', label: 'Pill' },
@@ -1052,8 +1052,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                       }
                       className={`px-1.5 py-1 rounded text-[10px] font-semibold border cursor-pointer ${
                         activeRadius === shape.radius
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                          : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                          ? 'bg-render-violet/20 border-render-violet-border text-render-violet'
+                          : 'bg-render-bg border-render-border text-render-text hover:bg-render-surface'
                       }`}
                     >
                       {shape.label}
@@ -1063,7 +1063,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Text Alignment</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim block">Text Alignment</span>
                 <div className="grid grid-cols-3 gap-1">
                   {[
                     { align: 'left', label: 'Left' },
@@ -1081,8 +1081,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                       }}
                       className={`px-1.5 py-1 rounded text-[10px] font-semibold border cursor-pointer ${
                         activeAlign === item.align
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                          : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                          ? 'bg-render-violet/20 border-render-violet-border text-render-violet'
+                          : 'bg-render-bg border-render-border text-render-text hover:bg-render-surface'
                       }`}
                     >
                       {item.label}
@@ -1092,7 +1092,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Card Padding</span>
+                <span className="text-[10px] uppercase font-bold text-render-text-dim block">Card Padding</span>
                 <div className="grid grid-cols-4 gap-1">
                   {[
                     { label: 'S', val: '8px 12px' },
@@ -1112,8 +1112,8 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                       }
                       className={`px-1.5 py-1 rounded text-[10px] font-mono font-bold border cursor-pointer ${
                         activePadding === pad.val
-                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                          : 'bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800'
+                          ? 'bg-render-violet/20 border-render-violet-border text-render-violet'
+                          : 'bg-render-bg border-render-border text-render-text hover:bg-render-surface'
                       }`}
                     >
                       {pad.label}
@@ -1122,12 +1122,12 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 pt-1 border-t border-slate-800">
+              <div className="grid grid-cols-2 gap-1 pt-1 border-t border-render-border">
                 <button
                   type="button"
                   disabled={Boolean(liveNode.locked)}
                   onClick={() => moveComponentUp(currentPageId, liveNode.id)}
-                  className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 text-[10px] font-semibold cursor-pointer disabled:opacity-40"
+                  className="px-2 py-1 rounded bg-render-bg border border-render-border text-render-text hover:bg-render-surface text-[10px] font-semibold cursor-pointer disabled:opacity-40"
                 >
                   Move Up
                 </button>
@@ -1135,7 +1135,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
                   type="button"
                   disabled={Boolean(liveNode.locked)}
                   onClick={() => moveComponentDown(currentPageId, liveNode.id)}
-                  className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 text-[10px] font-semibold cursor-pointer disabled:opacity-40"
+                  className="px-2 py-1 rounded bg-render-bg border border-render-border text-render-text hover:bg-render-surface text-[10px] font-semibold cursor-pointer disabled:opacity-40"
                 >
                   Move Down
                 </button>
@@ -1146,11 +1146,11 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       )}
 
       {/* Vertical Divider */}
-      <div className="w-px h-4 bg-slate-700/80 mx-0.5" />
+      <div className="w-px h-4 bg-render-surface/80 mx-0.5" />
 
       {/* Quick Insert Placement Actions */}
       {!isCompactCardNode && (
-      <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700">
+      <div className="flex items-center gap-1 bg-render-bg p-1 rounded-lg border border-render-border">
         <button
           type="button"
           onClick={() => {
@@ -1161,7 +1161,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
               targetIndex: placement ? placement.index : undefined,
             });
           }}
-          className="px-2 py-1 rounded hover:bg-slate-700 text-xs font-semibold text-slate-100 flex items-center gap-1 cursor-pointer transition-colors"
+          className="px-2 py-1 rounded hover:bg-render-surface text-xs font-semibold text-render-text flex items-center gap-1 cursor-pointer transition-colors"
           title="Insert component/section before this"
         >
           <span className="material-symbols-outlined text-[15px] notranslate" translate="no">vertical_align_top</span>
@@ -1177,7 +1177,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
               targetIndex: placement ? placement.index + 1 : undefined,
             });
           }}
-          className="px-2 py-1 rounded hover:bg-slate-700 text-xs font-semibold text-slate-100 flex items-center gap-1 cursor-pointer transition-colors"
+          className="px-2 py-1 rounded hover:bg-render-surface text-xs font-semibold text-render-text flex items-center gap-1 cursor-pointer transition-colors"
           title="Insert component/section after this"
         >
           <span className="material-symbols-outlined text-[15px] notranslate" translate="no">vertical_align_bottom</span>
@@ -1192,7 +1192,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
         type="button"
         disabled={Boolean(liveNode.locked)}
         onClick={() => moveComponentUp(currentPageId, liveNode.id)}
-        className="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
+        className="p-1.5 rounded-lg bg-render-surface/90 hover:bg-render-surface text-render-text border border-render-border transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
         title={liveNode.locked ? 'Component is locked' : 'Move Component Up'}
         aria-label="Move Up"
       >
@@ -1206,7 +1206,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
         type="button"
         disabled={Boolean(liveNode.locked)}
         onClick={() => moveComponentDown(currentPageId, liveNode.id)}
-        className="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
+        className="p-1.5 rounded-lg bg-render-surface/90 hover:bg-render-surface text-render-text border border-render-border transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
         title={liveNode.locked ? 'Component is locked' : 'Move Component Down'}
         aria-label="Move Down"
       >
@@ -1218,7 +1218,7 @@ export const CanvasComponentToolbar: React.FC<CanvasComponentToolbarProps> = ({
       <button
         type="button"
         onClick={() => duplicateComponent(currentPageId, liveNode.id)}
-        className="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-700 transition-colors cursor-pointer flex items-center justify-center"
+        className="p-1.5 rounded-lg bg-render-surface/90 hover:bg-render-surface text-render-text border border-render-border transition-colors cursor-pointer flex items-center justify-center"
         title="Duplicate Component (Ctrl+D)"
         aria-label="Duplicate"
       >

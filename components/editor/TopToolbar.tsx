@@ -377,28 +377,28 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
   };
 
   return (
-    <header className="min-h-[48px] h-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex flex-wrap xl:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1.5 sm:gap-x-2 gap-y-1.5 py-1.5 relative overflow-visible">
+    <header className="min-h-[48px] h-auto border-b border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface px-2 sm:px-3 flex flex-wrap xl:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1.5 sm:gap-x-2 gap-y-1.5 py-1.5 relative overflow-visible">
       {/* Left: Brand & Page Switcher */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-visible">
         <Link
           href={`/seller?storeId=${encodeURIComponent(canonicalSlug)}`}
-          className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium flex items-center gap-1 transition-colors shrink-0 px-1 py-1"
+          className="text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text-inverse font-medium flex items-center gap-1 transition-colors shrink-0 px-1 py-1"
           title="Return to Seller Dashboard"
         >
           <span className="material-symbols-outlined text-base notranslate" translate="no">arrow_back</span>
           <span className="hidden sm:inline">Dashboard</span>
         </Link>
-        <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+        <span className="text-render-text-dim dark:text-render-text-dim hidden sm:inline">|</span>
 
         {/* Page Switcher Dropdown */}
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider hidden md:inline">
+          <span className="text-render-text-dim dark:text-render-text-muted font-semibold text-[10px] uppercase tracking-wider hidden md:inline">
             Page:
           </span>
           <select
             value={currentPageId}
             onChange={(e) => setCurrentPageId(e.target.value)}
-            className="max-w-[95px] sm:max-w-[130px] md:max-w-[160px] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-1.5 py-1 text-slate-800 dark:text-slate-100 font-medium outline-none focus:border-emerald-500 cursor-pointer truncate text-xs"
+            className="max-w-[95px] sm:max-w-[130px] md:max-w-[160px] bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border rounded-lg px-1.5 py-1 text-render-text dark:text-render-text font-medium outline-none focus:border-render-violet cursor-pointer truncate text-xs"
             title="Switch Active Storefront Page"
           >
             {blueprint.pages.map((p) => (
@@ -410,7 +410,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           <button
             type="button"
             onClick={() => editorState.openAddPageModal()}
-            className="px-1.5 sm:px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center gap-0.5 transition-all cursor-pointer shadow-xs shrink-0"
+            className="px-1.5 sm:px-2 py-1 rounded-lg bg-render-violet-light hover:bg-render-violet-light border border-render-violet-border text-render-violet-dark dark:text-render-violet text-xs font-bold flex items-center gap-0.5 transition-all cursor-pointer shadow-xs shrink-0"
             title="Create a new storefront page (e.g. Privacy Policy, Transit Insurance, Terms of Service)"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">add</span>
@@ -423,20 +423,20 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           <button
             type="button"
             onClick={() => setIsPanelsMenuOpen(!isPanelsMenuOpen)}
-            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 font-semibold flex items-center gap-1 transition-colors cursor-pointer text-xs shadow-xs"
+            className="px-2 py-1 rounded-lg bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-bg text-render-text dark:text-render-text border border-render-border dark:border-render-border font-semibold flex items-center gap-1 transition-colors cursor-pointer text-xs shadow-xs"
             title="Workspace Panels: Toggle Tree, Inspector & Float"
             aria-expanded={isPanelsMenuOpen}
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">view_quilt</span>
             <span className="hidden sm:inline">Panels</span>
-            <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${isPanelsMenuOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3 h-3 text-render-text-dim transition-transform ${isPanelsMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isPanelsMenuOpen && (
-            <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 z-[9999] flex flex-col gap-1.5 text-xs select-none max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] max-sm:overflow-y-auto">
-              <div className="px-2 py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
+            <div className="absolute left-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-render-surface-elevated/95 dark:bg-render-surface/95 backdrop-blur-2xl border border-render-border dark:border-render-border shadow-2xl p-2.5 z-[9999] flex flex-col gap-1.5 text-xs select-none max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] max-sm:overflow-y-auto">
+              <div className="px-2 py-1 text-[10px] font-bold text-render-text-dim dark:text-render-text-dim uppercase tracking-wider flex items-center justify-between">
                 <span>Workspace Layout Panels</span>
-                <span className="text-[9px] text-emerald-500 font-mono font-bold">Studio</span>
+                <span className="text-[9px] text-render-violet-dark font-mono font-bold">Studio</span>
               </div>
 
               {/* Toggle Left Tree Sidebar */}
@@ -446,23 +446,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   toggleLeftSidebar();
                   setIsPanelsMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition-colors text-left cursor-pointer group border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60"
+                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-render-surface dark:hover:bg-render-bg/80 text-render-text dark:text-render-text transition-colors text-left cursor-pointer group border border-transparent hover:border-render-border dark:hover:border-render-border/60"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <span className="w-8 h-8 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-base notranslate" translate="no">account_tree</span>
                   </span>
                   <div>
-                    <div className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
+                    <div className="font-semibold text-render-text dark:text-render-text group-hover:text-render-violet-dark transition-colors">
                       Tree (Structure)
                     </div>
-                    <div className="text-[10px] text-slate-400">Component hierarchy</div>
+                    <div className="text-[10px] text-render-text-dim">Component hierarchy</div>
                   </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                   !isLeftSidebarCollapsed
-                    ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                    ? 'bg-render-violet-light text-render-violet-dark border border-render-violet-border'
+                    : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                 }`}>
                   {!isLeftSidebarCollapsed ? 'Visible' : 'Hidden'}
                 </span>
@@ -475,23 +475,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   toggleRightSidePanel();
                   setIsPanelsMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition-colors text-left cursor-pointer group border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60"
+                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-render-surface dark:hover:bg-render-bg/80 text-render-text dark:text-render-text transition-colors text-left cursor-pointer group border border-transparent hover:border-render-border dark:hover:border-render-border/60"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <span className="w-8 h-8 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-base notranslate" translate="no">tune</span>
                   </span>
                   <div>
-                    <div className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
+                    <div className="font-semibold text-render-text dark:text-render-text group-hover:text-render-violet-dark transition-colors">
                       Inspector (Styles)
                     </div>
-                    <div className="text-[10px] text-slate-400">Design &amp; property controls</div>
+                    <div className="text-[10px] text-render-text-dim">Design &amp; property controls</div>
                   </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                   !isRightSidePanelCollapsed
-                    ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                    ? 'bg-render-violet-light text-render-violet-dark border border-render-violet-border'
+                    : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                 }`}>
                   {!isRightSidePanelCollapsed ? 'Visible' : 'Hidden'}
                 </span>
@@ -504,23 +504,23 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   toggleOverlayMode();
                   setIsPanelsMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-200 transition-colors text-left cursor-pointer group border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60"
+                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-render-surface dark:hover:bg-render-bg/80 text-render-text dark:text-render-text transition-colors text-left cursor-pointer group border border-transparent hover:border-render-border dark:hover:border-render-border/60"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <span className="w-8 h-8 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-base notranslate" translate="no">layers</span>
                   </span>
                   <div>
-                    <div className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors">
+                    <div className="font-semibold text-render-text dark:text-render-text group-hover:text-render-violet-dark transition-colors">
                       Float Mode
                     </div>
-                    <div className="text-[10px] text-slate-400">Overlay panels above canvas</div>
+                    <div className="text-[10px] text-render-text-dim">Overlay panels above canvas</div>
                   </div>
                 </div>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                   isOverlayMode
-                    ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                    ? 'bg-render-violet-light text-render-violet-dark border border-render-violet-border'
+                    : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                 }`}>
                   {isOverlayMode ? 'ACTIVE' : 'DOCKED'}
                 </span>
@@ -534,12 +534,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
       {/* Center: Responsive Preview Modes & Undo/Redo */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-visible">
         {/* Undo / Redo Buttons */}
-        <div className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 shrink-0">
+        <div className="flex items-center gap-0.5 bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border rounded-lg p-0.5 shrink-0">
           <button
             onClick={() => undo()}
             disabled={!canUndo}
             title="Undo last change (Ctrl+Z)"
-            className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
+            className="px-1.5 py-1 rounded text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text disabled:opacity-30 disabled:hover:text-render-text-dim transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">undo</span>
             <span className="hidden xl:inline">Undo</span>
@@ -548,7 +548,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             onClick={() => redo()}
             disabled={!canRedo}
             title="Redo change (Ctrl+Y)"
-            className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
+            className="px-1.5 py-1 rounded text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text disabled:opacity-30 disabled:hover:text-render-text-dim transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">redo</span>
             <span className="hidden xl:inline">Redo</span>
@@ -556,13 +556,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
         </div>
 
         {/* Responsive viewport sizes */}
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-render-text-dim dark:text-render-text-muted font-mono ml-1">
           1280px
         </span>
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-render-text-dim dark:text-render-text-muted font-mono ml-1">
           768px
         </span>
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
+        <span className="hidden 2xl:inline text-[10px] text-render-text-dim dark:text-render-text-muted font-mono ml-1">
           390px
         </span>
       </div>
@@ -575,11 +575,11 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={syncWorkingDraftForPreview}
-          className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
+          className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-render-violet-border bg-render-violet-light hover:bg-render-violet-light text-render-violet-dark dark:text-render-violet font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
           title="Open Live Store Preview"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
-          <span className="hidden sm:inline">Preview</span>
+          <span className="hidden sm:inline">Open Preview</span>
           <span className="hidden 2xl:inline">Tab</span>
         </a>
 
@@ -593,7 +593,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               }
             });
           }}
-          className="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
+          className="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg border border-render-border dark:border-render-border bg-slate-100 hover:bg-render-surface dark:bg-render-bg dark:hover:bg-slate-700 text-render-text dark:text-render-text font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
           title="Open Icon & Badge Gallery"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
@@ -610,7 +610,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               }
             });
           }}
-          className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
+          className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg border border-render-violet-border bg-render-violet-light hover:bg-render-violet-light text-render-violet-dark dark:text-render-violet font-semibold transition-colors cursor-pointer shrink-0 text-xs shadow-xs"
           title="Open AI Chat"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
@@ -622,79 +622,79 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           <button
             type="button"
             onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-            className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold flex items-center gap-1.5 transition-all cursor-pointer text-xs shrink-0 shadow-xs hover:border-emerald-500/40"
+            className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text border border-render-border dark:border-render-border font-semibold flex items-center gap-1.5 transition-all cursor-pointer text-xs shrink-0 shadow-xs hover:border-render-violet-border"
             title="Customer Enquiries, AI Concierge & Storefront Tools"
             aria-expanded={isMoreMenuOpen}
           >
-            <span className="material-symbols-outlined text-base text-emerald-500 shrink-0 notranslate" translate="no">support_agent</span>
-            <span className="font-semibold text-xs whitespace-nowrap hidden md:inline">Concierge<span className="hidden 2xl:inline"> &amp; Enquiries</span></span>
+            <span className="material-symbols-outlined text-base text-render-violet-dark shrink-0 notranslate" translate="no">support_agent</span>
+            <span className="font-semibold text-xs whitespace-nowrap hidden md:inline">Concierge<span className="hidden 2xl:inline">{' & '} Enquiries</span></span>
             {inquiryCount > 0 ? (
-              <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold animate-pulse shrink-0">
+              <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-render-text-inverse text-[10px] font-bold animate-pulse shrink-0">
                 {inquiryCount}
               </span>
             ) : null}
-            <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform shrink-0 ${isMoreMenuOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3.5 h-3.5 text-render-text-dim transition-transform shrink-0 ${isMoreMenuOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {/* Wide, Well-Formatted, Structured Concierge & Tools Popup Menu */}
           <div
-            className={`absolute right-0 top-full mt-2 w-[340px] sm:w-[440px] md:w-[470px] max-w-[calc(100vw-1rem)] rounded-2xl bg-white/95 dark:bg-[#0B1120]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-3 z-[9999] flex flex-col gap-2.5 text-xs max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] ${
+            className={`absolute right-0 top-full mt-2 w-[340px] sm:w-[440px] md:w-[470px] max-w-[calc(100vw-1rem)] rounded-2xl bg-render-surface-elevated/95 dark:bg-render-surface/95 backdrop-blur-2xl border border-render-border dark:border-render-border shadow-2xl p-3 z-[9999] flex flex-col gap-2.5 text-xs max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-2 max-sm:w-auto max-sm:max-h-[70dvh] ${
               isMoreMenuOpen ? 'block' : 'hidden'
             }`}
           >
             {/* Header: Concierge Hub Identity Banner */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-500/20">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-render-violet/10 via-render-violet/10 to-render-violet/10 border border-render-violet-border">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark dark:text-render-violet border border-render-violet-border flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-lg notranslate" translate="no">support_agent</span>
                 </div>
                 <div>
-                  <div className="font-bold text-slate-900 dark:text-white text-xs">
+                  <div className="font-bold text-render-text dark:text-render-text-inverse text-xs">
                     Concierge &amp; Storefront Hub
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                     Customer inquiries, AI assistants &amp; live preview tools
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-render-violet-light border border-render-violet-border text-render-violet-dark dark:text-render-violet text-[10px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-render-violet animate-pulse" />
                 <span>Live Hub</span>
               </div>
             </div>
 
             {/* Section 1: Customer & AI Concierge Communications */}
             <div className="space-y-1.5">
-              <div className="px-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
+              <div className="px-1 text-[10px] font-bold text-render-text-dim dark:text-render-text-dim uppercase tracking-wider flex items-center justify-between">
                 <span>Customer &amp; AI Concierge</span>
-                <span className="text-[9px] font-mono text-emerald-500">3 Channels</span>
+                <span className="text-[9px] font-mono text-render-violet-dark">3 Channels</span>
               </div>
 
               <Link
                 href="/admin/inquiries"
                 target="_blank"
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-amber-500/50 bg-slate-50/70 hover:bg-amber-500/5 dark:bg-slate-900/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 transition-all group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-render-border dark:border-render-border hover:border-render-violet-border bg-render-surface/70 hover:bg-render-violet-light dark:bg-render-bg/60 dark:hover:bg-render-surface text-render-text dark:text-render-text transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg notranslate" translate="no">mark_email_unread</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition-colors text-xs flex items-center gap-1.5">
+                    <div className="font-bold text-render-text dark:text-render-text group-hover:text-render-violet transition-colors text-xs flex items-center gap-1.5">
                       <span>Customer Enquiries Inbox</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                       Review contact submissions, customer inquiries &amp; phone leads
                     </div>
                   </div>
                 </div>
                 {inquiryCount > 0 ? (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold animate-pulse shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500 text-render-text-inverse text-[10px] font-bold animate-pulse shrink-0">
                     {inquiryCount} new
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-400 bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded-full font-mono shrink-0">0 new</span>
+                  <span className="text-[10px] text-render-text-dim bg-render-surface dark:bg-render-bg px-2 py-0.5 rounded-full font-mono shrink-0">0 new</span>
                 )}
               </Link>
 
@@ -702,22 +702,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                 href="/admin/ai-chat"
                 target="_blank"
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-emerald-500/50 bg-slate-50/70 hover:bg-emerald-500/5 dark:bg-slate-900/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 transition-all group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-render-border dark:border-render-border hover:border-render-violet-border bg-render-surface/70 hover:bg-render-violet-light dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg notranslate" translate="no">smart_toy</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors text-xs flex items-center gap-1.5">
+                    <div className="font-bold text-render-text dark:text-render-text group-hover:text-render-violet-dark transition-colors text-xs flex items-center gap-1.5">
                       <span>AI Concierge Studio</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                       Fine-tune persona, custom prompts &amp; catalog knowledge
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
+                <span className="text-[10px] text-render-violet-dark dark:text-render-violet font-bold bg-render-violet-light border border-render-violet-border px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-render-violet-dark group-hover:text-render-text-inverse transition-colors">
                   Configure ↗
                 </span>
               </Link>
@@ -726,32 +726,32 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                 href="/builder/chat"
                 target="_blank"
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-indigo-500/50 bg-slate-50/70 hover:bg-indigo-500/5 dark:bg-slate-900/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 transition-all group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-render-border dark:border-render-border hover:border-render-violet-border bg-render-surface/70 hover:bg-render-violet-light dark:bg-render-bg/60 dark:hover:bg-render-surface text-render-text dark:text-render-text transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg notranslate" translate="no">auto_awesome</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-400 transition-colors text-xs flex items-center gap-1.5">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-render-violet transition-colors text-xs flex items-center gap-1.5">
                       <span>Artisan AI Copilot</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                       AI pair-builder for copy, promotions &amp; layout suggestions
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] text-indigo-400 font-bold bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                <span className="text-[10px] text-indigo-400 font-bold bg-render-violet-light border border-render-violet-border px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-render-violet-dark group-hover:text-render-text-inverse transition-colors">
                   Copilot ↗
                 </span>
               </Link>
             </div>
 
             {/* Section 2: Storefront Previews & Live Environments */}
-            <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-800/80">
-              <div className="px-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
+            <div className="space-y-1.5 pt-1 border-t border-render-border dark:border-render-border">
+              <div className="px-1 text-[10px] font-bold text-render-text-dim dark:text-render-text-dim uppercase tracking-wider flex items-center justify-between">
                 <span>Dual Storefront Previews</span>
-                <span className="text-[9px] font-mono text-cyan-500">Live &amp; Draft</span>
+                <span className="text-[9px] font-mono text-render-violet-dark">Live &amp; Draft</span>
               </div>
 
               <Link
@@ -761,22 +761,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   setIsMoreMenuOpen(false);
                   syncWorkingDraftForPreview();
                 }}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-cyan-500/50 bg-slate-50/70 hover:bg-cyan-500/5 dark:bg-slate-900/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 transition-all group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-render-border dark:border-render-border hover:border-render-violet-border bg-render-surface/70 hover:bg-render-violet-light dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg notranslate" translate="no">visibility</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-cyan-400 transition-colors text-xs flex items-center gap-1.5">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-render-violet-dark transition-colors text-xs flex items-center gap-1.5">
                       <span>Interactive Draft Preview</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                       Live synced canvas render with active edits in new browser tab
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-cyan-500 group-hover:text-slate-950 transition-colors">
+                <span className="text-[10px] text-render-violet-dark dark:text-render-violet font-bold bg-render-violet-light border border-render-violet-border px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-render-violet-dark group-hover:text-render-text-inverse transition-colors">
                   Preview ↗
                 </span>
               </Link>
@@ -786,30 +786,30 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 hover:border-emerald-500/50 bg-slate-50/70 hover:bg-emerald-500/5 dark:bg-slate-900/60 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-200 transition-all group"
+                className="flex items-center justify-between p-2.5 rounded-xl border border-render-border dark:border-render-border hover:border-render-violet-border bg-render-surface/70 hover:bg-render-violet-light dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-xl bg-render-violet-light text-render-violet-dark border border-render-violet-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <span className="material-symbols-outlined text-lg notranslate" translate="no">public</span>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-400 transition-colors text-xs flex items-center gap-1.5">
+                    <div className="font-bold text-slate-900 dark:text-slate-100 group-hover:text-render-violet transition-colors text-xs flex items-center gap-1.5">
                       <span>Live Published Storefront</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[10px] text-render-text-dim dark:text-render-text-muted">
                       Production static storefront hosted on current domain
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
+                <span className="text-[10px] text-render-violet-dark dark:text-render-violet font-bold bg-render-violet-light border border-render-violet-border px-2.5 py-1 rounded-lg shrink-0 group-hover:bg-render-violet-dark group-hover:text-render-text-inverse transition-colors">
                   Live ⚡
                 </span>
               </a>
             </div>
 
             {/* Section 3: Workspace Quick Controls & Shortcuts */}
-            <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-800/80">
-              <div className="px-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="space-y-1.5 pt-1 border-t border-render-border dark:border-render-border">
+              <div className="px-1 text-[10px] font-bold text-render-text-dim dark:text-render-text-dim uppercase tracking-wider">
                 <span>Workspace Controls &amp; Tools</span>
               </div>
 
@@ -821,18 +821,18 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                     toggleLeftSidebar();
                     setIsMoreMenuOpen(false);
                   }}
-                  className="flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer text-left group"
+                  className="flex items-center justify-between p-2 rounded-xl border border-render-border dark:border-render-border bg-render-surface/60 dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg text-render-text dark:text-render-text transition-all cursor-pointer text-left group"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-render-violet-dark flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-sm notranslate" translate="no">account_tree</span>
                     </span>
-                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-200">Left Tree</span>
+                    <span className="font-semibold text-xs text-render-text dark:text-render-text">Left Tree</span>
                   </div>
                   <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold font-mono ${
                     !isLeftSidebarCollapsed
-                      ? 'bg-emerald-500/10 text-emerald-500'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                      ? 'bg-emerald-500/10 text-render-violet-dark'
+                      : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                   }`}>
                     {!isLeftSidebarCollapsed ? 'ON' : 'OFF'}
                   </span>
@@ -845,18 +845,18 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                     toggleRightSidePanel();
                     setIsMoreMenuOpen(false);
                   }}
-                  className="flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer text-left group"
+                  className="flex items-center justify-between p-2 rounded-xl border border-render-border dark:border-render-border bg-render-surface/60 dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg text-render-text dark:text-render-text transition-all cursor-pointer text-left group"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-sm notranslate" translate="no">tune</span>
                     </span>
-                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-200">Inspector</span>
+                    <span className="font-semibold text-xs text-render-text dark:text-render-text">Inspector</span>
                   </div>
                   <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold font-mono ${
                     !isRightSidePanelCollapsed
-                      ? 'bg-emerald-500/10 text-emerald-500'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                      ? 'bg-emerald-500/10 text-render-violet-dark'
+                      : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                   }`}>
                     {!isRightSidePanelCollapsed ? 'ON' : 'OFF'}
                   </span>
@@ -869,18 +869,18 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                     toggleOverlayMode();
                     setIsMoreMenuOpen(false);
                   }}
-                  className="flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer text-left group"
+                  className="flex items-center justify-between p-2 rounded-xl border border-render-border dark:border-render-border bg-render-surface/60 dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg text-render-text dark:text-render-text transition-all cursor-pointer text-left group"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-sm notranslate" translate="no">layers</span>
                     </span>
-                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-200">Float Mode</span>
+                    <span className="font-semibold text-xs text-render-text dark:text-render-text">Float Mode</span>
                   </div>
                   <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold font-mono ${
                     isOverlayMode
                       ? 'bg-amber-500/10 text-amber-500'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                      : 'bg-render-surface dark:bg-render-bg text-render-text-dim'
                   }`}>
                     {isOverlayMode ? 'FLOAT' : 'DOCK'}
                   </span>
@@ -897,13 +897,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                     });
                     setIsMoreMenuOpen(false);
                   }}
-                  className="flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer text-left group"
+                  className="flex items-center justify-between p-2 rounded-xl border border-render-border dark:border-render-border bg-render-surface/60 dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg text-render-text dark:text-render-text transition-all cursor-pointer text-left group"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-400 flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-render-violet-light text-render-violet-dark flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
                     </span>
-                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-200">Icon Studio</span>
+                    <span className="font-semibold text-xs text-render-text dark:text-render-text">Icon Studio</span>
                   </div>
                   <span className="text-[10px] text-teal-600 dark:text-teal-400 font-bold font-mono bg-teal-500/10 px-1.5 py-0.5 rounded">200+</span>
                 </button>
@@ -920,18 +920,18 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                     window.dispatchEvent(new CustomEvent('open-builder-shortcuts'));
                   }
                 }}
-                className="w-full flex items-center justify-between p-2 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer text-left group"
+                className="w-full flex items-center justify-between p-2 rounded-xl border border-render-border dark:border-render-border bg-render-surface/60 dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg text-render-text dark:text-render-text transition-all cursor-pointer text-left group"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-render-violet-light text-render-violet-dark flex items-center justify-center shrink-0">
                     <Keyboard className="w-4 h-4" />
                   </span>
                   <div>
-                    <div className="font-semibold text-xs text-slate-900 dark:text-slate-200">Keyboard Shortcuts Guide</div>
-                    <div className="text-[10px] text-slate-400">View quick hotkeys for visual building</div>
+                    <div className="font-semibold text-xs text-render-text dark:text-render-text">Keyboard Shortcuts Guide</div>
+                    <div className="text-[10px] text-render-text-dim">View quick hotkeys for visual building</div>
                   </div>
                 </div>
-                <kbd className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-mono font-bold border border-slate-300 dark:border-slate-700">
+                <kbd className="px-2 py-0.5 rounded bg-render-surface dark:bg-render-bg text-render-text dark:text-render-text text-[10px] font-mono font-bold border border-slate-300 dark:border-slate-700">
                   ?
                 </kbd>
               </button>
@@ -946,7 +946,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           id="toolbar-pro-themes-btn"
           onClick={() => useEditorStore.getState().openThemeStudioModal()}
           title={`Choose from ${THEME_PRESETS_CATALOG.length} Animated & Gallery Storefront Themes`}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer shrink-0 font-semibold text-xs shadow-xs"
+          className="flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/35 bg-render-violet-light hover:bg-render-violet-light text-render-violet-dark dark:text-render-violet transition-colors cursor-pointer shrink-0 font-semibold text-xs shadow-xs"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
           <span className="hidden lg:inline">Themes ({THEME_PRESETS_CATALOG.length})</span>
@@ -967,7 +967,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           id="toolbar-theme-toggle"
           aria-label="Toggle Light and Dark Mode"
           title={(blueprint?.theme?.mode || themeMode) === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
-          className="flex items-center gap-1 px-1.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0 font-medium text-xs shadow-xs"
+          className="flex items-center gap-1 px-1.5 py-1 rounded-lg border border-render-border dark:border-render-border bg-slate-100 hover:bg-render-surface dark:bg-render-bg dark:hover:bg-slate-700 text-render-text dark:text-render-text transition-colors cursor-pointer shrink-0 font-medium text-xs shadow-xs"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">
             {(blueprint?.theme?.mode || themeMode) === 'light' ? 'dark_mode' : 'light_mode'}
@@ -995,12 +995,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
               aria-label={isSaved ? 'Saved Draft' : 'Save Draft'}
               className={`px-2 sm:px-2.5 py-1 rounded-lg font-medium border transition-all disabled:opacity-50 shrink-0 cursor-pointer flex items-center gap-1 text-xs shadow-xs ${
                 isSaved
-                  ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                  ? 'bg-render-violet-light hover:bg-render-violet-light text-render-violet-dark dark:text-render-violet border-render-violet-border'
                   : isUnsaved
-                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-render-violet-dark dark:text-render-violet border-render-violet-border'
                   : isError
-                  ? 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/40'
-                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700'
+                  ? 'bg-rose-500/10 hover:bg-rose-500/20 text-render-violet-dark dark:text-render-violet border-render-violet-border'
+                  : 'bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text border border-render-border dark:border-render-border'
               }`}
             >
               {isSaving ? (
@@ -1010,22 +1010,22 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                 </>
               ) : isError ? (
                 <>
-                  <span className="material-symbols-outlined text-sm text-rose-500 notranslate" translate="no">error</span>
+                  <span className="material-symbols-outlined text-sm text-render-violet-dark notranslate" translate="no">error</span>
                   <span>Save Failed</span>
-                  <span className="w-4 h-4 rounded-full bg-rose-500/20 text-rose-500 font-bold text-[10px] flex items-center justify-center leading-none">✕</span>
+                  <span className="w-4 h-4 rounded-full bg-render-violet-light text-render-violet-dark font-bold text-[10px] flex items-center justify-center leading-none">✕</span>
                 </>
               ) : isSaved ? (
                 <>
-                  <span className="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">check_circle</span>
+                  <span className="material-symbols-outlined text-sm text-render-violet-dark notranslate" translate="no">check_circle</span>
                   <span className="hidden sm:inline">Saved v{builderState.savedVersion || 1}</span>
-                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-[10px] flex items-center justify-center leading-none" title="Saved">✓</span>
+                  <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-render-violet-dark dark:text-render-violet font-bold text-[10px] flex items-center justify-center leading-none" title="Saved">✓</span>
                   <span className="sr-only">Save Draft</span>
                 </>
               ) : isUnsaved ? (
                 <>
                   <span className="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">save</span>
                   <span className="hidden sm:inline">Save Draft</span>
-                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-[10px] flex items-center justify-center leading-none" title="Unsaved changes">✕</span>
+                  <span className="w-4 h-4 rounded-full bg-amber-500/20 text-render-violet-dark dark:text-render-violet font-bold text-[10px] flex items-center justify-center leading-none" title="Unsaved changes">✕</span>
                   <span className="sr-only">Unsaved</span>
                 </>
               ) : (
@@ -1042,7 +1042,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
         <button
           onClick={handlePublish}
           disabled={isPublishing}
-          className="px-2.5 sm:px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold shadow-sm shadow-emerald-500/20 transition-all disabled:opacity-50 shrink-0 cursor-pointer flex items-center gap-1 text-xs"
+          className="px-2.5 sm:px-3 py-1 rounded-lg bg-gradient-to-r from-render-violet to-render-violet-dark hover:from-render-violet-dark hover:to-render-violet-dark text-render-text-inverse font-bold shadow-sm shadow-render-violet/20 transition-all disabled:opacity-50 shrink-0 cursor-pointer flex items-center gap-1 text-xs"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">rocket_launch</span>
           <span>{isPublishing ? 'Publishing...' : 'Publish'}</span>
@@ -1052,12 +1052,12 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
       {/* Publish Success Modal */}
       {isPublishModalOpen && publishedUrl && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/75 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto overscroll-contain">
-          <div className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain my-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 text-slate-900 dark:text-slate-100">
+          <div className="w-full max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] overflow-y-auto overscroll-contain my-auto bg-render-surface-elevated dark:bg-render-bg border border-render-border dark:border-render-border rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 text-render-text dark:text-render-text">
             <div className="flex items-center justify-between">
-              <span className="material-symbols-outlined text-3xl text-emerald-500 notranslate" translate="no">celebration</span>
+              <span className="material-symbols-outlined text-3xl text-render-violet-dark notranslate" translate="no">celebration</span>
               <button
                 onClick={() => setIsPublishModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg text-sm cursor-pointer"
+                className="text-render-text-dim hover:text-render-text dark:hover:text-render-text-inverse p-1 rounded-lg text-sm cursor-pointer"
               >
                 <span className="material-symbols-outlined text-base notranslate" translate="no">close</span>
               </button>
@@ -1065,15 +1065,15 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
 
 
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Storefront Published Successfully!</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Compiled <strong className="text-slate-800 dark:text-slate-200">{publishedStoreMeta?.name || blueprint?.store?.name || canonicalSlug}</strong> (<code className="font-mono text-emerald-500">@{publishedStoreMeta?.slug || canonicalSlug}</code>) to standalone static HTML/CSS/JS.
+              <h3 className="text-lg font-bold text-render-text dark:text-render-text-inverse">Storefront Published Successfully!</h3>
+              <p className="text-xs text-render-text-dim dark:text-render-text-muted mt-1">
+                Compiled <strong className="text-render-text dark:text-render-text">{publishedStoreMeta?.name || blueprint?.store?.name || canonicalSlug}</strong> (<code className="font-mono text-render-violet-dark">@{publishedStoreMeta?.slug || canonicalSlug}</code>) to standalone static HTML/CSS/JS.
               </p>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1">
-              <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Local Live URL</span>
-              <p className="font-mono text-xs text-emerald-600 dark:text-emerald-400 break-all select-all font-semibold">
+            <div className="p-3 bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border rounded-xl space-y-1">
+              <span className="text-[10px] text-render-text-dim uppercase tracking-wider font-semibold">Local Live URL</span>
+              <p className="font-mono text-xs text-render-violet-dark dark:text-render-violet break-all select-all font-semibold">
                 {publishedUrl}
               </p>
             </div>
@@ -1084,7 +1084,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   window.open(publishedUrl, '_blank');
                   setIsPublishModalOpen(false);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-render-violet hover:bg-render-violet-dark text-render-text-inverse font-bold text-xs transition shadow-lg shadow-render-violet/20 cursor-pointer"
               >
                 Open in New Tab ↗
               </button>
@@ -1094,7 +1094,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
                   navigator.clipboard?.writeText(publishedUrl);
                   alert('URL copied to clipboard!');
                 }}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-render-surface dark:bg-render-bg dark:hover:bg-slate-700 text-render-text dark:text-render-text text-xs font-semibold border border-render-border dark:border-render-border transition cursor-pointer"
               >
                 Copy Link
               </button>

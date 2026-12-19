@@ -19,13 +19,13 @@ export default function AdminParentFooter() {
   if (HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null;
 
   return (
-    <footer className="w-full border-t border-indigo-500/25 bg-gradient-to-r from-[#0d1526] via-[#111a30] to-[#0d1526] text-slate-400">
+    <footer className="w-full border-t border-render-violet-border bg-gradient-to-r from-render-bg via-render-bg to-render-bg text-render-text-muted">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-3 py-3 text-[11px] sm:px-4">
         <span>SellerHub Admin · SuperAdmin Console</span>
         <span className="flex items-center gap-4">
-          <a href="/admin" className="transition hover:text-white">Console</a>
-          <a href="/admin/kyc" className="transition hover:text-white">Vendor KYC</a>
-          <a href="/admin/security" className="transition hover:text-white">Security</a>
+          <a href="/admin" className="transition hover:text-render-text">Console</a>
+          <a href="/admin/kyc" className="transition hover:text-render-text">Vendor KYC</a>
+          <a href="/admin/security" className="transition hover:text-render-text">Security</a>
           <span>© 2026 SellerHub</span>
         </span>
       </div>

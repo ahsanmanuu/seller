@@ -2668,3 +2668,62 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
     transform: translateX(0) !important;
   }
 }
+
+/* =========================================================================
+   Modern Interactive Polish, Motion & Scroll Paint Stability (Seller Cockpit)
+   ========================================================================= */
+@keyframes sdFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.seller-dashboard-body main > div,
+.seller-dashboard-body main > section {
+  contain: layout style;
+  animation: sdFadeRise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.seller-dashboard-body main > *:nth-child(2) { animation-delay: 0.04s; }
+.seller-dashboard-body main > *:nth-child(3) { animation-delay: 0.08s; }
+.seller-dashboard-body main > *:nth-child(4) { animation-delay: 0.12s; }
+.seller-dashboard-body main > *:nth-child(5) { animation-delay: 0.16s; }
+.seller-dashboard-body main > *:nth-child(6) { animation-delay: 0.2s; }
+
+.seller-dashboard-body .sd-kpi-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.seller-dashboard-body .sd-kpi-card:hover {
+  transform: translateY(-2px);
+}
+
+.seller-dashboard-body .sd-kpi-card:active {
+  transform: scale(0.985);
+}
+
+@media (max-width: 639px) {
+  .seller-dashboard-body .sd-kpi-grid-2x2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.625rem !important;
+  }
+  .seller-dashboard-body header.sticky {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-dashboard-body main > div,
+  .seller-dashboard-body main > section,
+  .seller-dashboard-body .sd-kpi-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

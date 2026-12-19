@@ -273,38 +273,38 @@ export const LeftSidebar: React.FC = () => {
           style={{ paddingLeft: `${depth * 14 + 8}px` }}
           className={`group relative py-1.5 pr-2 rounded-lg flex flex-col gap-1 cursor-pointer border transition-all ${
             isDragTarget
-              ? 'border-t-2 border-t-emerald-400 bg-emerald-50 dark:bg-emerald-950/20'
+              ? 'border-t-2 border-t-emerald-400 bg-render-violet-light dark:bg-render-violet-light'
               : isSelected
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-300 shadow-xs font-semibold'
-              : 'border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-emerald-500/40 text-slate-800 dark:text-slate-200 shadow-2xs'
+              ? 'bg-render-violet-light dark:bg-render-violet-light border-render-violet-border text-render-violet-dark dark:text-render-violet shadow-xs font-semibold'
+              : 'border-render-border/80 dark:border-render-border/80 bg-white dark:bg-render-bg/60 hover:bg-render-surface dark:hover:bg-render-bg/60 hover:border-render-violet-border/40 text-render-text dark:text-render-text shadow-2xs'
           } ${isHidden ? 'opacity-50 italic' : ''}`}
         >
           {/* Top Row: Drag Handle / Index, Icon, Complete Name (never covered) */}
           <div className="flex items-center gap-1.5 w-full min-w-0">
             {isTopLevel && !isLocked && (
               <span
-                className="text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 cursor-grab text-[11px] select-none flex items-center shrink-0"
+                className="text-render-text-dim hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text cursor-grab text-[11px] select-none flex items-center shrink-0"
                 title="Drag to reorder section"
               >
                 <span className="material-symbols-outlined text-xs notranslate" translate="no">drag_indicator</span>
               </span>
             )}
             {isTopLevel && (
-              <span className="text-slate-400 dark:text-slate-500 text-[10px] font-mono w-3.5 text-right shrink-0">
+              <span className="text-render-text-dim dark:text-render-text-dim text-[10px] font-mono w-3.5 text-right shrink-0">
                 {index + 1}
               </span>
             )}
             {depth > 0 && (
-              <span className="text-slate-400 dark:text-slate-500 text-[10px] shrink-0">└</span>
+              <span className="text-render-text-dim dark:text-render-text-dim text-[10px] shrink-0">└</span>
             )}
             <span
-              className="font-semibold text-[11px] leading-snug text-slate-800 dark:text-slate-100 truncate whitespace-nowrap overflow-hidden text-ellipsis flex-1 min-w-0"
+              className="font-semibold text-[11px] leading-snug text-render-text dark:text-render-text truncate whitespace-nowrap overflow-hidden text-ellipsis flex-1 min-w-0"
               title={node.name || node.type}
             >
               {node.name || node.type}
             </span>
             {isContainer && (
-              <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/10 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-mono shrink-0 font-bold">
+              <span className="text-[9px] px-1 py-0.2 rounded bg-render-violet/10 dark:bg-render-bg text-render-violet-dark dark:text-render-violet font-mono shrink-0 font-bold">
                 box
               </span>
             )}
@@ -312,7 +312,7 @@ export const LeftSidebar: React.FC = () => {
 
           {/* Compact Non-Overlapping Quick Action Strip on Hover / Selection */}
           <div
-            className={`items-center justify-end gap-0.5 pt-1 border-t border-slate-200/70 dark:border-slate-800/70 ${
+            className={`items-center justify-end gap-0.5 pt-1 border-t border-render-border/70 dark:border-render-border/70 ${
               isSelected || hoveredNodeId === node.id
                 ? 'flex'
                 : 'hidden group-hover:flex group-focus-within:flex'
@@ -327,7 +327,7 @@ export const LeftSidebar: React.FC = () => {
                   openAddSectionModal({ parentId: node.id });
                 }}
                 title="Add child block into container"
-                className="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-5 h-5 rounded hover:bg-render-surface dark:hover:bg-render-surface hover:text-render-violet-dark dark:hover:text-render-violet text-render-text-muted dark:text-render-text-muted flex items-center justify-center transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[12px] notranslate" translate="no">add</span>
               </button>
@@ -344,7 +344,7 @@ export const LeftSidebar: React.FC = () => {
               className={`w-5 h-5 rounded transition-colors flex items-center justify-center cursor-pointer ${
                 isHidden
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
+                  : 'text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text-inverse hover:bg-render-surface dark:hover:bg-render-surface'
               }`}
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">
@@ -363,7 +363,7 @@ export const LeftSidebar: React.FC = () => {
               className={`w-5 h-5 rounded transition-colors flex items-center justify-center cursor-pointer ${
                 isLocked
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
+                  : 'text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text-inverse hover:bg-render-surface dark:hover:bg-render-surface'
               }`}
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">
@@ -380,7 +380,7 @@ export const LeftSidebar: React.FC = () => {
               }}
               disabled={index === 0 || isLocked}
               title="Move Up"
-              className="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-5 h-5 rounded hover:bg-render-surface dark:hover:bg-render-surface text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text-inverse disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">arrow_upward</span>
             </button>
@@ -401,7 +401,7 @@ export const LeftSidebar: React.FC = () => {
                     : false)
               }
               title="Move Down"
-              className="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-5 h-5 rounded hover:bg-render-surface dark:hover:bg-render-surface text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text-inverse disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">arrow_downward</span>
             </button>
@@ -414,7 +414,7 @@ export const LeftSidebar: React.FC = () => {
                 duplicateComponent(currentPageId, node.id);
               }}
               title="Duplicate"
-              className="w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-5 h-5 rounded hover:bg-render-surface dark:hover:bg-render-surface text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text-inverse flex items-center justify-center transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">content_copy</span>
             </button>
@@ -430,7 +430,7 @@ export const LeftSidebar: React.FC = () => {
               }}
               disabled={isLocked}
               title={isLocked ? 'Section is locked' : 'Delete'}
-              className="w-5 h-5 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-5 h-5 rounded hover:bg-rose-100 dark:hover:bg-rose-950/60 text-render-text-muted dark:text-render-text-muted hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-20 flex items-center justify-center transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[12px] notranslate" translate="no">delete</span>
             </button>
@@ -465,17 +465,17 @@ export const LeftSidebar: React.FC = () => {
 
   if (isLeftSidebarCollapsed) {
     return (
-      <aside className="w-12 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col items-center py-3 gap-3 shrink-0 z-20 text-slate-700 dark:text-slate-300 transition-all shadow-xs">
+      <aside className="w-12 border-r border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface flex flex-col items-center py-3 gap-3 shrink-0 z-20 text-render-text dark:text-render-text transition-all shadow-xs">
         <button
           type="button"
           onClick={toggleLeftSidebar}
           title="Expand Left Panel"
-          className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-xs transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-surface text-render-violet-dark dark:text-render-violet font-bold flex items-center justify-center text-xs transition-colors cursor-pointer"
           aria-label="Expand sidebar"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">chevron_right</span>
         </button>
-        <div className="w-8 h-[1px] bg-slate-200 dark:border-slate-800" />
+        <div className="w-8 h-[1px] bg-render-surface dark:border-render-border" />
         <button
           type="button"
           onClick={() => {
@@ -483,10 +483,10 @@ export const LeftSidebar: React.FC = () => {
             toggleLeftSidebar();
           }}
           title={`Structure Tree (${sections.length} sections)`}
-          className="relative w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="relative w-8 h-8 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg flex items-center justify-center text-sm transition-colors cursor-pointer"
         >
-          <span className="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">account_tree</span>
-          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-bold flex items-center justify-center">
+          <span className="material-symbols-outlined text-base text-render-violet-dark notranslate" translate="no">account_tree</span>
+          <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-render-violet text-render-text-inverse text-[9px] font-bold flex items-center justify-center">
             {sections.length}
           </span>
         </button>
@@ -497,7 +497,7 @@ export const LeftSidebar: React.FC = () => {
             toggleLeftSidebar();
           }}
           title="Component Library"
-          className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg flex items-center justify-center text-sm transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-base text-indigo-400 notranslate" translate="no">extension</span>
         </button>
@@ -508,7 +508,7 @@ export const LeftSidebar: React.FC = () => {
             toggleLeftSidebar();
           }}
           title="HTML Elements & Bootstrap Palette"
-          className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg flex items-center justify-center text-sm transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-base text-amber-500 notranslate" translate="no">code_blocks</span>
         </button>
@@ -516,7 +516,7 @@ export const LeftSidebar: React.FC = () => {
           type="button"
           onClick={() => openAddSectionModal()}
           title="Add Section Modal"
-          className="w-8 h-8 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg bg-render-violet/10 hover:bg-render-violet/20 text-render-violet-dark dark:text-render-violet font-bold flex items-center justify-center text-sm transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-base notranslate" translate="no">add</span>
         </button>
@@ -524,9 +524,9 @@ export const LeftSidebar: React.FC = () => {
           type="button"
           onClick={() => openAddPageModal()}
           title="Add Page"
-          className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg flex items-center justify-center text-sm transition-colors cursor-pointer"
         >
-          <span className="material-symbols-outlined text-base text-slate-400 notranslate" translate="no">description</span>
+          <span className="material-symbols-outlined text-base text-render-text-dim notranslate" translate="no">description</span>
         </button>
       </aside>
     );
@@ -538,18 +538,18 @@ export const LeftSidebar: React.FC = () => {
         isOverlayMode
           ? 'absolute left-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
           : 'relative'
-      } w-80 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-xs text-slate-800 dark:text-slate-200 transition-all`}
+      } w-80 border-r border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface flex flex-col h-full z-20 shrink-0 text-xs text-render-text dark:text-render-text transition-all`}
     >
       {/* 3-Tab Switcher & Collapse Button */}
-      <div className="h-12 border-b border-slate-200 dark:border-slate-800 px-3 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60">
-        <div className="grid grid-cols-3 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex-1 text-center font-semibold text-[11px]">
+      <div className="h-12 border-b border-render-border dark:border-render-border px-3 flex items-center justify-between gap-2 bg-render-surface dark:bg-render-bg/60">
+        <div className="grid grid-cols-3 p-1 bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border rounded-lg flex-1 text-center font-semibold text-[11px]">
           <button
             type="button"
             onClick={() => setActiveTab('tree')}
             className={`py-1 rounded transition-colors flex items-center justify-center gap-1 cursor-pointer ${
               activeTab === 'tree'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet font-bold shadow-xs'
+                : 'text-render-text-muted hover:text-render-text dark:text-render-text-muted dark:hover:text-render-text'
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">account_tree</span>
@@ -560,8 +560,8 @@ export const LeftSidebar: React.FC = () => {
             onClick={() => setActiveTab('library')}
             className={`py-1 rounded transition-colors flex items-center justify-center gap-1 cursor-pointer ${
               activeTab === 'library'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet font-bold shadow-xs'
+                : 'text-render-text-muted hover:text-render-text dark:text-render-text-muted dark:hover:text-render-text'
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">add</span>
@@ -572,8 +572,8 @@ export const LeftSidebar: React.FC = () => {
             onClick={() => setActiveTab('elements')}
             className={`py-1 rounded transition-colors flex items-center justify-center gap-1 cursor-pointer ${
               activeTab === 'elements'
-                ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet font-bold shadow-xs'
+                : 'text-render-text-muted hover:text-render-text dark:text-render-text-muted dark:hover:text-render-text'
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">code_blocks</span>
@@ -585,7 +585,7 @@ export const LeftSidebar: React.FC = () => {
           onClick={toggleLeftSidebar}
           title="Collapse Sidebar"
           aria-label="Collapse Left Sidebar"
-          className="w-7 h-7 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
+          className="w-7 h-7 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg text-render-text-dim hover:text-render-text dark:text-render-text-muted dark:hover:text-slate-100 flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">chevron_left</span>
         </button>
@@ -608,7 +608,7 @@ export const LeftSidebar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openAddPageModal()}
-                  className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] text-render-violet-dark dark:text-render-violet hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   title="Add new storefront page"
                 >
                   <span className="material-symbols-outlined text-xs notranslate" translate="no">add</span> Add Page
@@ -623,8 +623,8 @@ export const LeftSidebar: React.FC = () => {
                       key={p.id}
                       className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between transition-colors group ${
                         isCurrent
-                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-semibold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                          ? 'bg-emerald-50 dark:bg-render-violet/10 text-emerald-700 dark:text-render-violet border border-render-violet-border dark:border-render-violet-border font-semibold'
+                          : 'text-render-text dark:text-render-text hover:bg-render-surface dark:hover:bg-render-bg/60'
                       }`}
                     >
                       <button
@@ -632,9 +632,9 @@ export const LeftSidebar: React.FC = () => {
                         onClick={() => setCurrentPageId(p.id)}
                         className="flex items-center gap-2 truncate text-left flex-1 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-xs text-slate-400 notranslate" translate="no">description</span>
+                        <span className="material-symbols-outlined text-xs text-render-text-dim notranslate" translate="no">description</span>
                         <span className="truncate text-xs">{p.name}</span>
-                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">{p.path}</span>
+                        <span className="text-[10px] font-mono text-render-text-dim dark:text-render-text-dim">{p.path}</span>
                       </button>
 
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -644,7 +644,7 @@ export const LeftSidebar: React.FC = () => {
                             e.stopPropagation();
                             duplicatePage(p.id);
                           }}
-                          className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-700/50 flex items-center cursor-pointer"
+                          className="p-1 text-render-text-dim hover:text-render-text-inverse rounded hover:bg-render-surface flex items-center cursor-pointer"
                           title="Duplicate Page"
                         >
                           <span className="material-symbols-outlined text-xs notranslate" translate="no">content_copy</span>
@@ -658,7 +658,7 @@ export const LeftSidebar: React.FC = () => {
                                 removePage(p.id);
                               }
                             }}
-                            className="p-1 text-slate-400 hover:text-rose-400 rounded hover:bg-rose-500/10 flex items-center cursor-pointer"
+                            className="p-1 text-render-text-dim hover:text-rose-400 rounded hover:bg-rose-500/10 flex items-center cursor-pointer"
                             title="Delete Page"
                           >
                             <span className="material-symbols-outlined text-xs notranslate" translate="no">delete</span>
@@ -683,7 +683,7 @@ export const LeftSidebar: React.FC = () => {
               <div className="flex items-center justify-end">
                 <button
                   onClick={() => openAddSectionModal({ parentId: null })}
-                  className="px-2 py-0.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer border border-emerald-500/30 shrink-0"
+                  className="px-2 py-0.5 rounded-md bg-render-violet/10 hover:bg-render-violet text-render-violet-dark dark:text-render-violet hover:text-render-text-inverse text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer border border-render-violet-border/30 shrink-0"
                   title="Add new section to page"
                 >
                   <span className="material-symbols-outlined text-xs notranslate" translate="no">add</span> Add Section +
@@ -691,7 +691,7 @@ export const LeftSidebar: React.FC = () => {
               </div>
 
               {sections.length === 0 ? (
-                <div className="p-4 text-center border border-dashed border-slate-300 dark:border-slate-800 rounded-lg text-slate-500 text-xs bg-white dark:bg-slate-950/40">
+                <div className="p-4 text-center border border-dashed border-render-border dark:border-render-border rounded-lg text-render-text-dim text-xs bg-white dark:bg-render-surface">
                   No sections on this page. Click &quot;+ Add Section&quot; above to insert.
                 </div>
               ) : (
@@ -716,30 +716,30 @@ export const LeftSidebar: React.FC = () => {
                     selectComponent(null);
                     setSidePanelTab('page');
                   }}
-                  className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-colors"
+                  className="p-2 rounded-lg bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border hover:border-render-border dark:hover:border-render-border text-left transition-colors"
                 >
-                  <span className="block font-semibold text-slate-800 dark:text-slate-200">Page Settings</span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Route, SEO, Layout</span>
+                  <span className="block font-semibold text-render-text dark:text-render-text">Page Settings</span>
+                  <span className="text-[10px] text-render-text-dim dark:text-render-text-muted">Route, SEO, Layout</span>
                 </button>
                 <button
                   onClick={() => {
                     selectComponent(null);
                     setSidePanelTab('theme');
                   }}
-                  className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-colors"
+                  className="p-2 rounded-lg bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border hover:border-render-border dark:hover:border-render-border text-left transition-colors"
                 >
-                  <span className="block font-semibold text-slate-800 dark:text-slate-200">Global Theme</span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Palette & fonts</span>
+                  <span className="block font-semibold text-render-text dark:text-render-text">Global Theme</span>
+                  <span className="text-[10px] text-render-text-dim dark:text-render-text-muted">Palette & fonts</span>
                 </button>
                 <button
                   onClick={() => {
                     selectComponent(null);
                     setSidePanelTab('anatomy');
                   }}
-                  className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left col-span-2 transition-colors"
+                  className="p-2 rounded-lg bg-render-surface dark:bg-render-bg border border-render-border dark:border-render-border hover:border-render-border dark:hover:border-render-border text-left col-span-2 transition-colors"
                 >
-                  <span className="block font-semibold text-slate-800 dark:text-slate-200">Component Anatomy Defaults</span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400">Header, footer, product card, button & badge defaults</span>
+                  <span className="block font-semibold text-render-text dark:text-render-text">Component Anatomy Defaults</span>
+                  <span className="text-[10px] text-render-text-dim dark:text-render-text-muted">Header, footer, product card, button & badge defaults</span>
                 </button>
               </div>
             </AccordionGroup>
@@ -748,13 +748,13 @@ export const LeftSidebar: React.FC = () => {
           /* Component Library / Add Section Tab */
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="font-bold text-[10px] uppercase tracking-wider text-render-text-dim dark:text-render-text-muted">
                 Section Catalog ({filteredLibraryTemplates.length})
               </span>
               <button
                 type="button"
                 onClick={() => openAddSectionModal({ parentId: null })}
-                className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-semibold cursor-pointer"
+                className="text-[11px] text-render-violet-dark dark:text-render-violet hover:underline font-semibold cursor-pointer"
               >
                 Open Full Modal ↗
               </button>
@@ -762,14 +762,14 @@ export const LeftSidebar: React.FC = () => {
 
             {/* Section Search Input */}
             <div className="relative">
-              <span className="material-symbols-outlined text-sm text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none notranslate" translate="no">search</span>
+              <span className="material-symbols-outlined text-sm text-render-text-dim absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none notranslate" translate="no">search</span>
               <input
                 type="search"
                 value={librarySearch}
                 onChange={(e) => setLibrarySearch(e.target.value)}
                 aria-label="Search section blocks"
                 placeholder="Search hero, grid, FAQ, footer..."
-                className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-render-border dark:border-render-border bg-render-surface dark:bg-render-bg text-xs text-render-text dark:text-render-text placeholder:text-render-text-dim focus:outline-none focus:ring-2 focus:ring-render-violet/40"
               />
             </div>
 
@@ -787,8 +787,8 @@ export const LeftSidebar: React.FC = () => {
                 onClick={() => setLibraryCategory('All')}
                 className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors ${
                   libraryCategory === 'All'
-                    ? 'bg-emerald-500 text-slate-950 font-bold'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-render-violet text-render-text-inverse font-bold'
+                    : 'bg-render-surface dark:bg-render-bg text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text'
                 }`}
               >
                 All
@@ -799,8 +799,8 @@ export const LeftSidebar: React.FC = () => {
                   onClick={() => setLibraryCategory(cat)}
                   className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-colors ${
                     libraryCategory === cat
-                      ? 'bg-emerald-500 text-slate-950 font-bold'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-render-violet text-render-text-inverse font-bold'
+                      : 'bg-render-surface dark:bg-render-bg text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text'
                   }`}
                 >
                   {cat}
@@ -827,10 +827,10 @@ export const LeftSidebar: React.FC = () => {
                     e.dataTransfer.setData('application/sovereign-section-template', JSON.stringify(tmpl));
                     e.dataTransfer.effectAllowed = 'copy';
                   }}
-                  className="p-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 flex items-center justify-between hover:border-emerald-500/60 hover:shadow-xs transition-all group cursor-grab active:cursor-grabbing"
+                  className="p-2.5 rounded-xl border border-render-border/90 dark:border-render-border bg-white dark:bg-render-bg/70 flex items-center justify-between hover:border-render-violet-border/60 hover:shadow-xs transition-all group cursor-grab active:cursor-grabbing"
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0 mr-2">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 font-bold group-hover:scale-105 transition-transform">
+                    <div className="w-8 h-8 rounded-lg bg-render-violet/10 border border-render-violet-border/20 text-render-violet-dark dark:text-render-violet flex items-center justify-center text-base shrink-0 font-bold group-hover:scale-105 transition-transform">
                       {/^[a-z0-9_]+$/i.test(tmpl.icon.trim()) ? (
                         <span className="material-symbols-outlined text-lg notranslate" translate="no">{tmpl.icon}</span>
                       ) : (
@@ -838,10 +838,10 @@ export const LeftSidebar: React.FC = () => {
                       )}
                     </div>
                     <div className="flex-1 min-w-0 overflow-hidden">
-                      <span className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate whitespace-nowrap block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <span className="font-bold text-xs text-render-text dark:text-render-text truncate whitespace-nowrap block group-hover:text-render-violet-dark dark:group-hover:text-render-violet transition-colors">
                         {tmpl.name}
                       </span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate whitespace-nowrap">
+                      <span className="text-[10px] text-render-text-dim dark:text-render-text-muted block truncate whitespace-nowrap">
                         {tmpl.category} • {tmpl.type}
                       </span>
                     </div>
@@ -873,7 +873,7 @@ export const LeftSidebar: React.FC = () => {
                       setActiveTab('tree');
                       useEditorStore.getState().setRightSidePanelCollapsed(false);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors shrink-0 shadow-xs cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-render-violet hover:bg-render-violet-dark text-render-text-inverse font-bold text-xs transition-colors shrink-0 shadow-xs cursor-pointer flex items-center gap-1"
                     title={`Add ${tmpl.name} to page`}
                   >
                     <span className="material-symbols-outlined text-xs notranslate" translate="no">add</span>
@@ -889,16 +889,16 @@ export const LeftSidebar: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="font-bold text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                <span className="font-bold text-[10px] uppercase tracking-wider text-render-text-dim dark:text-render-text-muted block">
                   Bootstrap 6 Elements & Code
                 </span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span className="text-[10px] text-render-violet-dark dark:text-render-violet font-semibold">
                   {BOOTSTRAP_CATALOG.length} Standard + {customElements.length} Custom
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 {copiedNotification && (
-                  <span className="text-[10px] bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-full font-bold animate-pulse">
+                  <span className="text-[10px] bg-render-violet text-render-text-inverse px-2 py-0.5 rounded-full font-bold animate-pulse">
                     {copiedNotification}
                   </span>
                 )}
@@ -916,7 +916,7 @@ export const LeftSidebar: React.FC = () => {
                       customAttributes: {},
                     })
                   }
-                  className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] cursor-pointer shrink-0"
+                  className="px-2 py-1 rounded-lg bg-render-violet hover:bg-render-violet-dark text-render-text-inverse font-bold text-[10px] cursor-pointer shrink-0"
                   title="Insert blank editable HTML / Bootstrap block"
                 >
                   + Blank HTML
@@ -926,19 +926,19 @@ export const LeftSidebar: React.FC = () => {
 
             {/* Search Input */}
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-2.5 top-2 text-xs text-slate-400" translate="no">search</span>
+              <span className="material-symbols-outlined absolute left-2.5 top-2 text-xs text-render-text-dim" translate="no">search</span>
               <input
                 type="text"
                 value={elementSearch}
                 onChange={(e) => setElementSearch(e.target.value)}
                 placeholder="Search buttons, inputs, navbar, cards..."
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-1 focus:ring-emerald-500"
+                className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-render-border dark:border-render-border bg-white dark:bg-render-bg text-render-text dark:text-render-text text-xs focus:ring-1 focus:ring-render-violet"
               />
               {elementSearch && (
                 <button
                   type="button"
                   onClick={() => setElementSearch('')}
-                  className="absolute right-2 top-2 text-slate-400 hover:text-slate-200"
+                  className="absolute right-2 top-2 text-render-text-dim hover:text-render-text"
                 >
                   <span className="material-symbols-outlined text-xs" translate="no">close</span>
                 </button>
@@ -965,8 +965,8 @@ export const LeftSidebar: React.FC = () => {
                     onClick={() => setElementCategory(cat.id)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                       isActive
-                        ? 'bg-emerald-500 text-slate-950 font-bold shadow-xs'
-                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200/60 dark:border-slate-800'
+                        ? 'bg-render-violet text-render-text-inverse font-bold shadow-xs'
+                        : 'bg-render-surface dark:bg-render-bg/80 text-render-text-muted dark:text-render-text-muted hover:text-render-text dark:hover:text-render-text border border-render-border/60 dark:border-render-border'
                     }`}
                   >
                     <span className="material-symbols-outlined text-xs" translate="no">{cat.icon}</span>
@@ -974,8 +974,8 @@ export const LeftSidebar: React.FC = () => {
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
                         isActive
-                          ? 'bg-slate-950/20 text-slate-950 font-bold'
-                          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                          ? 'bg-render-bg/20 text-render-text-inverse font-bold'
+                          : 'bg-slate-200 dark:bg-slate-700 text-render-text-muted dark:text-render-text'
                       }`}
                     >
                       {count}
@@ -1019,19 +1019,19 @@ export const LeftSidebar: React.FC = () => {
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 truncate">
-                              <span className="material-symbols-outlined text-amber-500 text-base" translate="no">{item.icon || 'code_blocks'}</span>
-                              <span className="font-semibold text-slate-900 dark:text-white truncate text-xs">{item.name}</span>
+                              <span className="material-symbols-outlined text-render-violet-dark text-base" translate="no">{item.icon || 'code_blocks'}</span>
+                              <span className="font-semibold text-render-text dark:text-render-text-inverse truncate text-xs">{item.name}</span>
                             </div>
                             <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-500 font-mono">Custom</span>
                           </div>
                           {item.description && (
-                            <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1">{item.description}</p>
+                            <p className="text-[10px] text-render-text-dim dark:text-render-text-muted line-clamp-1">{item.description}</p>
                           )}
                           <div className="flex items-center gap-1.5 pt-1">
                             <button
                               type="button"
                               onClick={() => handleAddBootstrapElement(item)}
-                              className="flex-1 py-1 px-2 rounded bg-amber-500 text-slate-950 font-bold text-[10px] hover:bg-amber-400 transition-colors cursor-pointer flex items-center justify-center gap-1"
+                              className="flex-1 py-1 px-2 rounded bg-amber-500 text-render-text-inverse font-bold text-[10px] hover:bg-render-violet-dark transition-colors cursor-pointer flex items-center justify-center gap-1"
                             >
                               <span>+ Add to Canvas</span>
                             </button>
@@ -1041,7 +1041,7 @@ export const LeftSidebar: React.FC = () => {
                                 setCodeModalElement(item);
                                 setActiveCodeTab('html');
                               }}
-                              className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                              className="px-2 py-1 rounded bg-render-surface dark:bg-render-bg text-render-text dark:text-render-text font-mono text-[10px] hover:bg-render-surface dark:hover:bg-render-surface transition-colors cursor-pointer"
                               title="Inspect Code"
                             >
                               &lt;/&gt;
@@ -1088,18 +1088,18 @@ export const LeftSidebar: React.FC = () => {
                       e.dataTransfer.setData('application/sovereign-html-element', JSON.stringify(item));
                       e.dataTransfer.effectAllowed = 'copy';
                     }}
-                    className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-emerald-500/50 transition-colors space-y-1.5 cursor-grab active:cursor-grabbing"
+                    className="p-2.5 rounded-lg border border-render-border dark:border-render-border bg-render-surface dark:bg-render-bg/60 hover:border-render-violet-border/50 transition-colors space-y-1.5 cursor-grab active:cursor-grabbing"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className="material-symbols-outlined text-slate-400 text-xs shrink-0 notranslate" translate="no">drag_indicator</span>
-                        <span className="material-symbols-outlined text-emerald-500 text-base shrink-0 notranslate" translate="no">{item.icon}</span>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200 truncate text-xs">{item.name}</span>
+                        <span className="material-symbols-outlined text-render-text-dim text-xs shrink-0 notranslate" translate="no">drag_indicator</span>
+                        <span className="material-symbols-outlined text-render-violet-dark text-base shrink-0 notranslate" translate="no">{item.icon}</span>
+                        <span className="font-semibold text-render-text dark:text-render-text truncate text-xs">{item.name}</span>
                       </div>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono uppercase">{item.category}</span>
+                      <span className="text-[9px] px-1.5 py-0.2 rounded bg-render-surface dark:bg-render-bg text-render-text-dim dark:text-render-text-muted font-mono uppercase">{item.category}</span>
                     </div>
 
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    <p className="text-[10px] text-render-text-dim dark:text-render-text-muted line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
 
@@ -1107,7 +1107,7 @@ export const LeftSidebar: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAddBootstrapElement(item)}
-                        className="flex-1 py-1 px-2.5 rounded bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 dark:text-emerald-400 hover:text-slate-950 font-bold text-[10px] border border-emerald-500/30 transition-colors cursor-pointer flex items-center justify-center gap-1"
+                        className="flex-1 py-1 px-2.5 rounded bg-render-violet/10 hover:bg-render-violet text-render-violet-dark dark:text-render-violet hover:text-render-text-inverse font-bold text-[10px] border border-render-violet-border/30 transition-colors cursor-pointer flex items-center justify-center gap-1"
                       >
                         <span className="material-symbols-outlined text-xs" translate="no">add</span>
                         <span>Insert</span>
@@ -1119,7 +1119,7 @@ export const LeftSidebar: React.FC = () => {
                           setCodeModalElement(item);
                           setActiveCodeTab('html');
                         }}
-                        className="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text font-mono text-[10px] border border-render-border dark:border-render-border transition-colors cursor-pointer"
                         title="View & Inspect Code"
                       >
                         &lt;/&gt;
@@ -1132,7 +1132,7 @@ export const LeftSidebar: React.FC = () => {
                           setCopiedNotification(`Copied ${item.name}!`);
                           setTimeout(() => setCopiedNotification(null), 2000);
                         }}
-                        className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
+                        className="p-1 rounded hover:bg-render-surface dark:hover:bg-render-bg text-render-text-dim hover:text-render-text dark:text-render-text-muted dark:hover:text-render-text-inverse transition-colors cursor-pointer"
                         title="Copy HTML Markup"
                       >
                         <span className="material-symbols-outlined text-xs" translate="no">content_copy</span>
@@ -1149,35 +1149,35 @@ export const LeftSidebar: React.FC = () => {
 
       {/* Code Inspection & Copy Modal */}
       {codeModalElement && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-50 bg-render-bg backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-render-bg border border-render-border dark:border-render-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             {/* Header */}
-            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/50">
+            <div className="p-4 border-b border-render-border dark:border-render-border flex items-center justify-between bg-render-surface dark:bg-render-surface">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-emerald-500 text-xl" translate="no">{codeModalElement.icon || 'code'}</span>
+                <span className="material-symbols-outlined text-render-violet-dark text-xl" translate="no">{codeModalElement.icon || 'code'}</span>
                 <div>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">{codeModalElement.name}</h4>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">Bootstrap 6 Component Code Inspector</p>
+                  <h4 className="font-bold text-sm text-render-text dark:text-render-text-inverse">{codeModalElement.name}</h4>
+                  <p className="text-[10px] text-render-text-dim dark:text-render-text-muted">Bootstrap 6 Component Code Inspector</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setCodeModalElement(null)}
-                className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg text-render-text-dim hover:text-render-text-inverse cursor-pointer"
               >
                 <span className="material-symbols-outlined text-base" translate="no">close</span>
               </button>
             </div>
 
             {/* Code Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 px-3 pt-2 gap-2 text-xs font-mono">
+            <div className="flex border-b border-render-border dark:border-render-border bg-render-surface dark:bg-render-bg px-3 pt-2 gap-2 text-xs font-mono">
               <button
                 type="button"
                 onClick={() => setActiveCodeTab('html')}
                 className={`px-3 py-1.5 rounded-t-lg font-bold transition-colors cursor-pointer ${
                   activeCodeTab === 'html'
-                    ? 'bg-slate-900 dark:bg-slate-900 text-emerald-400 border-t border-x border-slate-800'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-render-bg dark:bg-render-bg text-render-violet border-t border-x border-render-border'
+                    : 'text-render-text-dim hover:text-render-text-inverse'
                 }`}
               >
                 HTML Markup
@@ -1187,8 +1187,8 @@ export const LeftSidebar: React.FC = () => {
                 onClick={() => setActiveCodeTab('css')}
                 className={`px-3 py-1.5 rounded-t-lg font-bold transition-colors cursor-pointer ${
                   activeCodeTab === 'css'
-                    ? 'bg-slate-900 dark:bg-slate-900 text-sky-400 border-t border-x border-slate-800'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-render-bg dark:bg-render-bg text-sky-400 border-t border-x border-render-border'
+                    : 'text-render-text-dim hover:text-render-text-inverse'
                 }`}
               >
                 Classes & CSS
@@ -1198,8 +1198,8 @@ export const LeftSidebar: React.FC = () => {
                 onClick={() => setActiveCodeTab('js')}
                 className={`px-3 py-1.5 rounded-t-lg font-bold transition-colors cursor-pointer ${
                   activeCodeTab === 'js'
-                    ? 'bg-slate-900 dark:bg-slate-900 text-amber-400 border-t border-x border-slate-800'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-render-bg dark:bg-render-bg text-amber-400 border-t border-x border-render-border'
+                    : 'text-render-text-dim hover:text-render-text-inverse'
                 }`}
               >
                 JavaScript
@@ -1207,22 +1207,22 @@ export const LeftSidebar: React.FC = () => {
             </div>
 
             {/* Code Content */}
-            <div className="p-4 bg-slate-950 flex-1 overflow-y-auto">
+            <div className="p-4 bg-render-bg flex-1 overflow-y-auto">
               {activeCodeTab === 'html' && (
-                <pre className="text-emerald-400 font-mono text-xs whitespace-pre-wrap leading-relaxed select-text">
+                <pre className="text-render-violet font-mono text-xs whitespace-pre-wrap leading-relaxed select-text">
                   {codeModalElement.htmlMarkup}
                 </pre>
               )}
               {activeCodeTab === 'css' && (
                 <div className="space-y-3 font-mono text-xs">
                   <div>
-                    <span className="text-slate-400 text-[10px] block mb-1">Bootstrap Classes:</span>
-                    <p className="text-sky-300 p-2 rounded bg-slate-900 border border-slate-800 select-text">
+                    <span className="text-render-text-dim text-[10px] block mb-1">Bootstrap Classes:</span>
+                    <p className="text-sky-300 p-2 rounded bg-render-bg border border-render-border select-text">
                       {codeModalElement.bootstrapClasses || '(none)'}
                     </p>
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[10px] block mb-1">Custom CSS:</span>
+                    <span className="text-render-text-dim text-[10px] block mb-1">Custom CSS:</span>
                     <pre className="text-sky-400 whitespace-pre-wrap select-text">
                       {(codeModalElement as any).customCss || '/* No custom CSS required */'}
                     </pre>
@@ -1237,7 +1237,7 @@ export const LeftSidebar: React.FC = () => {
             </div>
 
             {/* Footer Actions */}
-            <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between">
+            <div className="p-3 border-t border-render-border dark:border-render-border bg-render-surface dark:bg-render-surface flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
@@ -1251,7 +1251,7 @@ export const LeftSidebar: React.FC = () => {
                   setCopiedNotification('Copied to clipboard!');
                   setTimeout(() => setCopiedNotification(null), 2000);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-surface text-render-text dark:text-render-text text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-xs" translate="no">content_copy</span>
                 <span>Copy Current Tab</span>
@@ -1260,7 +1260,7 @@ export const LeftSidebar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setCodeModalElement(null)}
-                  className="px-3 py-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg text-render-text-muted dark:text-render-text-muted text-xs cursor-pointer"
                 >
                   Close
                 </button>
@@ -1270,7 +1270,7 @@ export const LeftSidebar: React.FC = () => {
                     handleAddBootstrapElement(codeModalElement);
                     setCodeModalElement(null);
                   }}
-                  className="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-render-violet hover:bg-render-violet-dark text-render-text-inverse font-bold text-xs shadow-md transition-colors cursor-pointer"
                 >
                   + Insert into Page
                 </button>
@@ -1281,21 +1281,21 @@ export const LeftSidebar: React.FC = () => {
       )}
 
       {/* Bottom: Data Source Status Badges */}
-      <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-1.5">
-        <span className="font-bold text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+      <div className="p-3 border-t border-render-border dark:border-render-border bg-render-surface dark:bg-render-surface space-y-1.5">
+        <span className="font-bold text-[10px] uppercase tracking-wider text-render-text-dim dark:text-render-text-muted block">
           Connected Data Sources
         </span>
         <div className="flex flex-wrap gap-1">
-          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-render-violet-light dark:bg-render-violet-light text-render-violet-dark dark:text-render-violet border border-render-violet-border dark:border-render-violet-border text-[10px]">
             ● Products
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-render-violet-light dark:bg-render-violet-light text-render-violet-dark dark:text-render-violet border border-render-violet-border dark:border-render-violet-border text-[10px]">
             ● Inventory
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-render-violet-light dark:bg-render-violet-light text-render-violet-dark dark:text-render-violet border border-render-violet-border dark:border-render-violet-border text-[10px]">
             ● Orders
           </span>
-          <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-[10px]">
+          <span className="px-1.5 py-0.5 rounded bg-render-violet-light dark:bg-render-violet-light text-render-violet-dark dark:text-render-violet border border-render-violet-border dark:border-render-violet-border text-[10px]">
             ● Logistics
           </span>
         </div>
