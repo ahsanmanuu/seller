@@ -19,6 +19,9 @@ const CSRF_EXEMPT_PATHS = new Set([
   // Seller auth endpoints must be exempt - they CREATE the session/token
   '/api/seller/auth/login',
   '/api/seller/auth/register',
+  // Seller store save/publish endpoints - authenticated via seller session cookie
+  '/api/store/save',
+  '/api/store/publish',
 ]);
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
