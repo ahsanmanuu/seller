@@ -6698,7 +6698,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         var tw = $('gmv-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
-  window.loadAdminStoreApiCard = loadApiCard;
+  window.loadAdminStoreApiCard = function(){ if (typeof loadApiCard === 'function') loadApiCard(); };
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -7725,7 +7725,7 @@ var pauseState = {};
         if (!state.loaded) { var tw = $('ts-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
-  window.loadAdminStoreApiCard = loadApiCard;
+  window.loadAdminStoreApiCard = function(){ if (typeof loadApiCard === 'function') loadApiCard(); };
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -8119,7 +8119,7 @@ var pauseState = {};
         var tw = $('ld-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
-  window.loadAdminStoreApiCard = loadApiCard;
+  window.loadAdminStoreApiCard = function(){ if (typeof loadApiCard === 'function') loadApiCard(); };
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -9097,7 +9097,7 @@ var pauseState = {};
       })
       .catch(function(){});
   }
-  window.loadAdminStoreApiCard = loadApiCard;
+  window.loadAdminStoreApiCard = function(){ if (typeof loadApiCard === 'function') loadApiCard(); };
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === '7d') from.setDate(t.getDate() - 6);
@@ -9623,7 +9623,7 @@ var pauseState = {};
         var tw = $('rs-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
-  window.loadAdminStoreApiCard = loadApiCard;
+  window.loadAdminStoreApiCard = function(){ if (typeof loadApiCard === 'function') loadApiCard(); };
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
