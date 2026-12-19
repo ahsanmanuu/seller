@@ -487,6 +487,46 @@
     }
 
     /* ========================================================================= */
+    /* UNIVERSAL GRID/FLEX OVERFLOW PREVENTION (All Screen Sizes)               */
+    /* ========================================================================= */
+    /* Force all grid/flex containers to respect boundaries */
+    .grid, .flex {
+      min-width: 0 !important;
+    }
+    .grid > *, .flex > * {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      flex-shrink: 1 !important;
+    }
+
+    /* Prevent text from expanding containers */
+    * {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* Card components - prevent overflow */
+    [class*="card"], [class*="panel"], [class*="kpi"], [class*="Card"], [class*="Panel"] {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Table responsiveness */
+    table, .table-wrap {
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    table td, table th {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* ========================================================================= */
     /* MOBILE FIXES (< 768px)                                                   */
     /* ========================================================================= */
     @media (max-width: 767px) {
@@ -497,6 +537,14 @@
       #mobile-nav-drawer:not(.hidden) { display: flex !important; }
       [role="dialog"] { align-items: flex-start !important; }
       [role="dialog"] > div { padding: 1rem !important; }
+      
+      /* Extra mobile grid gap reduction */
+      .grid {
+        gap: 0.75rem !important;
+      }
+      .grid > * {
+        padding: 0.75rem !important;
+      }
     }
     /* Single-scrollbar viewport lock when viewing embedded original pages (/features, /themes, /registered-stores) */
     body.admin-embed-mode {
