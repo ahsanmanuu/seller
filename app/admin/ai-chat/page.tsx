@@ -61,11 +61,14 @@ export default function AdminAiChatPage() {
 
   useEffect(() => {
     fetchConfig();
+    const onRt = () => { if (!document.hidden) fetchConfig(); };
+    window.addEventListener('sellerhub:realtime', onRt);
+    return () => window.removeEventListener('sellerhub:realtime', onRt);
   }, []);
 
   const fetchConfig = async () => {
     try {
-      const res = await fetch('/api/chat/config?storeId=artisancrafts');
+      const res = await fetch('/api/chat/config?storeId=artisancrafts', { credentials: 'same-origin' });
       const data = await res.json();
       if (data.success && data.config) {
         setConfig(data.config);
@@ -179,14 +182,11 @@ export default function AdminAiChatPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, textarea {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -220,27 +220,27 @@ export default function AdminAiChatPage() {
       )}
 
       {/* Top Header */}
-      <header className="h-14 border-b border-slate-800 bg-slate-900/60 px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-20 backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      <header className="min-h-14 border-b border-slate-800 bg-slate-900/60 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-20 backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <Link
             href="/builder"
-            className="text-xs text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition-colors"
+            className="text-xs text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition-colors shrink-0"
           >
             ← Back to Builder
           </Link>
-          <div className="h-4 w-[1px] bg-slate-800" />
-          <div className="flex items-center gap-2">
-            <span className="text-xl">✨</span>
+          <div className="hidden sm:block h-4 w-[1px] bg-slate-800" />
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="text-xl shrink-0">✨</span>
             <h1 className="text-sm font-bold text-white tracking-wide">
               Storefront AI Concierge Studio
             </h1>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider shrink-0">
               Bidirectional Assistant
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/admin/inquiries"
             className="text-xs px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 font-medium transition-colors"
@@ -267,10 +267,10 @@ export default function AdminAiChatPage() {
       </header>
 
       {/* Main Studio Area */}
-      <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+      <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Form: Configuration */}
-        <div className="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6 overflow-y-auto max-h-[calc(100vh-100px)]">
-          <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
+        <div className="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6 lg:overflow-y-auto lg:max-h-[calc(100vh-140px)] min-w-0">
+          <div className="border-b border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-white uppercase tracking-wider">
                 Persona &amp; Core Capabilities

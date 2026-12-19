@@ -770,7 +770,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 @media (prefers-reduced-motion: reduce){.escrow-tile,#escrow-line-chart .esc-line,#escrow-line-chart .esc-dot{animation:none!important}#escrow-line-chart .esc-dot{opacity:1!important}}
 /* Dashboard readability + density (r76): contrast, truncation, hover, ticker. Scoped to overview; flows unchanged. */
 #admin-view-overview .admin-kpi-card{min-width:0}
-#admin-view-overview .admin-kpi-card span{overflow-wrap:anywhere}
+#admin-view-overview .admin-kpi-card span{overflow-wrap:break-word;word-break:normal}
 .dark #admin-view-overview .text-outline{color:#9db4cc!important}
 .dark #admin-view-overview .text-on-surface-variant{color:#c7d3e4!important}
 #admin-live-overview .act-moved{padding:1rem!important}
@@ -782,7 +782,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 #act-trending-list>div{min-width:0}
 #admin-kyc-tbody tr{transition:background-color .15s ease}
 #admin-kyc-tbody tr:hover{background:rgba(99,102,241,.10)!important}
-#admin-kyc-tbody td{min-width:0;overflow-wrap:anywhere}
+#admin-kyc-tbody td{min-width:0;overflow-wrap:break-word;word-break:normal}
 #admin-inbound-ticker{background:rgba(15,23,42,.06)}
 .dark #admin-inbound-ticker{background:rgba(2,6,23,.45)}
 #admin-inbound-ticker>div{padding:6px 8px;border-radius:8px;background:rgba(99,102,241,.10);margin-bottom:4px;line-height:1.45;color:#334155}
@@ -1168,18 +1168,18 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   </div>
 </header>
 <!-- MAIN BODY CONTENT CANVAS -->
-<main class="p-gutter-desktop space-y-space-lg">
+<main class="p-3 sm:p-5 lg:p-gutter-desktop space-y-space-lg min-w-0 w-full">
 <!-- TAB VIEW 1: PLATFORM OVERVIEW -->
 <div id="admin-view-overview" class="space-y-space-lg">
 <!-- SECTION 1: 4 EXECUTIVE KPI CARDS -->
-<section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <!-- KPI 1: GMV -->
 <div id="kpi-gmv-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Total GMV — view store-wise earnings details" title="View store-wise earnings" style="cursor:pointer" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between halo-emerald relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"></div>
-<div class="flex items-start justify-between">
-<div>
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0 flex-1">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Total GMV (Month)</span>
-<div class="flex items-baseline gap-2 mt-1.5">
+<div class="flex flex-wrap items-baseline gap-2 mt-1.5">
 <span id="kpi-gmv-val" class="text-data-metric font-data-metric text-on-surface">—</span>
 <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold border border-emerald-500/30">
 <span class="material-symbols-outlined text-[14px] notranslate" translate="no" data-icon="trending_up">trending_up</span> <span id="kpi-gmv-delta">—</span>
@@ -1190,7 +1190,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="material-symbols-outlined notranslate" translate="no" data-icon="currency_rupee">currency_rupee</span>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label-sm text-on-surface-variant">
 <span id="kpi-gmv-target">Last 30 days</span>
 <span class="text-emerald-300 font-mono" id="kpi-gmv-daily">Daily avg: —</span>
 </div>
@@ -1198,10 +1198,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- KPI 2: Active Merchant Stores -->
 <div id="kpi-stores-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Active Merchant Stores — view all merchant stores" title="View all merchant stores" style="cursor:pointer" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-amber-500/25 flex flex-col justify-between relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400"></div>
-<div class="flex items-start justify-between">
-<div>
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0 flex-1">
 <span class="font-mono text-[11px] font-bold text-amber-400 uppercase tracking-wider">Active Merchant Stores</span>
-<div class="flex items-baseline gap-2 mt-1.5">
+<div class="flex flex-wrap items-baseline gap-2 mt-1.5">
 <span id="kpi-active-stores-val" class="text-data-metric font-data-metric text-on-surface admin-live-sk">00</span>
 <span id="kpi-pending-kyc-badge" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[11px] font-bold border border-amber-500/30">
                   Syncing KYC…
@@ -1212,7 +1212,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="material-symbols-outlined notranslate" translate="no" data-icon="storefront">storefront</span>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label-sm text-on-surface-variant">
 <span class="text-emerald-400 font-semibold" id="kpi-stores-active">—</span>
 <span class="text-outline" id="kpi-stores-states">— states</span>
 </div>
@@ -1220,10 +1220,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- KPI 3: Cross-Channel Leads -->
 <div class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-cyan-500/25 flex flex-col justify-between relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400"></div>
-<div class="flex items-start justify-between">
-<div>
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0 flex-1">
 <span class="font-mono text-[11px] font-bold text-cyan-400 uppercase tracking-wider">Cross-Channel Leads</span>
-<div class="flex items-baseline gap-2 mt-1.5">
+<div class="flex flex-wrap items-baseline gap-2 mt-1.5">
 <span id="kpi-leads-val" class="text-data-metric font-data-metric text-on-surface">—</span>
 <span class="font-label-sm text-label-sm text-cyan-300" id="kpi-leads-sub">—</span>
 </div>
@@ -1240,7 +1240,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div id="lead-seg-2" class="bg-fuchsia-400 h-full" style="width: 0%"></div>
 <div id="lead-seg-3" class="bg-amber-400 h-full" style="width: 0%"></div>
 </div>
-<div class="flex justify-between items-center text-label-sm font-label-sm text-outline mt-2">
+<div class="flex flex-wrap justify-between items-center gap-2 text-label-sm font-label-sm text-outline mt-2">
 <span class="text-emerald-400 font-semibold" id="lead-lbl-0">—</span>
 <span class="text-indigo-400 font-semibold" id="lead-lbl-1">—</span>
 <span class="text-fuchsia-400 font-semibold" id="lead-lbl-2">—</span>
@@ -1251,10 +1251,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- KPI 4: Multi-Agent Load -->
 <div class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-violet-500/25 flex flex-col justify-between halo-violet relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400"></div>
-<div class="flex items-start justify-between">
-<div>
+<div class="flex items-start justify-between gap-2">
+<div class="min-w-0 flex-1">
 <span class="font-mono text-[11px] font-bold text-violet-300 uppercase tracking-wider">Platform Agent Load</span>
-<div class="flex items-baseline gap-2 mt-1.5">
+<div class="flex flex-wrap items-baseline gap-2 mt-1.5">
 <span id="kpi-agent-load-val" class="text-data-metric font-data-metric text-violet-300">— / —</span>
 <span id="kpi-agent-status-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-emerald-400 border border-violet-500/30 text-[11px] font-mono font-bold">Syncing…</span>
 </div>
@@ -1263,7 +1263,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="material-symbols-outlined notranslate" translate="no" data-icon="neurology">neurology</span>
 </div>
 </div>
-<div class="mt-4 pt-3 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 text-label-sm font-label-sm text-on-surface-variant">
 <span id="kpi-agent-sub1">—</span>
 <span class="text-fuchsia-300 font-mono" id="kpi-agent-sub2">—</span>
 </div>
@@ -1283,7 +1283,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span>Live overview could not be loaded. Numbers below may be stale.</span>
 <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">Retry</button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
 <span class="flex items-baseline gap-2 mt-1.5 flex-wrap"><span id="ov-stores-val" class="text-2xl font-extrabold text-on-surface admin-live-sk">00</span></span>
@@ -1343,9 +1343,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
 
 <!-- LIVE PLATFORM ACTIVITY (users, transactions, trending, live feed) -->
-<section id="admin-activity-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
-  <div class="lg:col-span-5 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col min-h-[320px]">
-    <div class="flex items-center justify-between gap-2">
+<section id="admin-activity-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
+  <div class="lg:col-span-5 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col min-h-[320px] min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>Live Feed</h2>
       <div class="flex items-center gap-2">
         <span id="activity-updated" class="text-[11px] font-mono text-outline">Loading…</span>
@@ -1360,8 +1360,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <div class="gmv-rank-row-sk"></div><div class="gmv-rank-row-sk"></div><div class="gmv-rank-row-sk"></div><div class="gmv-rank-row-sk"></div><div class="gmv-rank-row-sk"></div>
     </div>
   </div>
-  <div class="lg:col-span-7 flex flex-col gap-gutter">
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter">
+  <div class="lg:col-span-7 flex flex-col gap-gutter min-w-0">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter">
       <div class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-indigo-500/25 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400"></div>
         <div class="flex items-start justify-between">
@@ -1413,10 +1413,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </style>
 
 <!-- SECTION 3: TWO-COLUMN MID-TIER SECTION -->
-<section class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
 <!-- Left Column: Vendor KYC & Compliance Verification Queue (7 Cols) -->
-<div id="admin-section-kyc" class="lg:col-span-7 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
-<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
+<div id="admin-section-kyc" class="lg:col-span-7 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant">
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-tertiary notranslate" translate="no" data-icon="verified_user">verified_user</span>
 <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface">Vendor KYC &amp; Compliance Verification Queue</h2>
@@ -1453,12 +1453,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- Right Column: Multi-Channel Lead Ingestion API Monitor (5 Cols) -->
 <div class="lg:col-span-5 flex flex-col gap-gutter min-w-0"><div id="admin-section-inbound" class="flex-1 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
 <div class="flex-1 flex flex-col justify-start">
-<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary notranslate" translate="no" data-icon="cable">cable</span>
+<div class="flex flex-wrap items-center justify-between gap-2 pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary notranslate shrink-0" translate="no" data-icon="cable">cable</span>
 <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface">Inbound API Pipeline Monitor</h2>
 </div>
-<span class="text-label-sm font-label-sm text-primary flex items-center gap-1">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-1 shrink-0">
 <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span> Live Ingestion
               </span>
 </div>
@@ -1643,7 +1643,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="material-symbols-outlined text-xs notranslate" translate="no">leaderboard</span>
 <span>SellerHub Merchant Oversight</span>
 </span>
-<h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Store Ranking &amp; Merchant Oversight</h2>
+<h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-normal sm:whitespace-nowrap">Store Ranking &amp; Merchant Oversight</h2>
 <span id="ranking-total-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">● … Stores Registered</span>
 <span id="admin-active-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 whitespace-nowrap">… Active • … Suspended</span>
 </div>
@@ -1678,7 +1678,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       
       <!-- Live Search Bar -->
-      <div class="relative flex-1 min-w-[280px]">
+      <div class="relative flex-1 min-w-0 sm:min-w-[280px]">
         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-base notranslate" translate="no">search</span>
         <input 
           id="admin-store-search" aria-label="Search stores by name, ID, owner, city or GSTIN" 
@@ -1778,16 +1778,20 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- ========================================================================= -->
 <div id="admin-view-wallet" class="space-y-space-lg hidden">
 
-  <!-- WORKSPACE SUB-NAVIGATION BAR (Simplified - Ledger only, Gateways on dedicated page) -->
+  <!-- WORKSPACE SUB-NAVIGATION BAR -->
   <div id="tw-subnav" class="tw-surface-panel px-3.5 py-2.5 rounded-2xl border border-outline-variant shadow-sm flex flex-wrap items-center justify-between gap-2.5">
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance sections">
       <button type="button" role="tab" aria-selected="true" id="tw-subtab-all" onclick="window.twSwitchWalletSubtab('all')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">view_agenda</span>
         <span>All Finance</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn is-active">
+      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">receipt_long</span>
         <span>Ledger &amp; Invoices</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" id="tw-subtab-gateways" onclick="window.twSwitchWalletSubtab('gateways')" class="tw-subtab-btn">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span>
+        <span>Payment Gateways</span>
       </button>
     </div>
     <div class="text-[11px] font-mono theme-muted hidden sm:flex items-center gap-2">
@@ -1805,7 +1809,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <span class="material-symbols-outlined text-xs notranslate" translate="no">account_balance_wallet</span>
           <span>SellerHub Money Ledger</span>
         </span>
-        <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-nowrap">Transactions &amp; Wallet</h2>
+        <h2 class="text-xl font-black font-display text-on-surface tracking-tight whitespace-normal sm:whitespace-nowrap">Transactions &amp; Wallet</h2>
         <span id="tw-updated" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-surface-container-low text-on-surface-variant border border-outline-variant whitespace-nowrap">Loading…</span>
       </div>
       <div class="tw-toolbar flex flex-wrap items-center gap-2 shrink-0" role="group" aria-label="Ledger filters">
@@ -1824,7 +1828,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
     <!-- Band 2: Full-width search + aligned export & studio actions -->
     <div class="flex flex-col xl:flex-row xl:items-center gap-2.5 pt-3 border-t border-outline-variant">
-      <div class="relative flex-1 min-w-[240px]">
+      <div class="relative flex-1 min-w-0 sm:min-w-[240px]">
         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-base notranslate pointer-events-none" translate="no">search</span>
         <input id="tw-search" type="text" oninput="window.onTwSearch(this.value)" placeholder="Search store, owner, mobile, order number or plan…" class="w-full h-[36px] pl-10 pr-3 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-outline text-xs focus:outline-none focus:border-primary transition-all font-sans"/>
       </div>
@@ -1904,16 +1908,15 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 
-  <!-- C2. LIVE MAPPED PLATFORM MEMBERSHIP PLANS STRIP (Synced with Promos & Plans, Landing & Seller) - REMOVED: Available on dedicated Promos & Plans page -->
-  <!-- D. PAYMENT GATEWAY CONFIGURATION - REMOVED: Available on dedicated Payment Gateways page -->
-  <!-- Both sections removed as they are available on dedicated pages: Promos & Plans page and Payment Gateways page -->
+  <!-- D. PAYMENT GATEWAY CONFIGURATION (Platform Subscription & Seller-to-Buyer) -->
+  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-6 shadow-sm space-y-4">
     <!-- Band 1: Title, Description & Pipeline KPI Strip -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-      <div class="flex items-start gap-3 min-w-0">
+      <div class="flex items-start gap-3 flex-1 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-xl notranslate" translate="no">payments</span>
         </div>
-        <div class="min-w-0">
+        <div class="flex-1 min-w-0">
           <h3 class="font-display text-lg font-extrabold theme-heading tracking-tight">Payment Gateway Configuration</h3>
           <p class="text-xs theme-muted mt-0.5 leading-relaxed">Configure Cashfree (App ID + Secret), Razorpay, PhonePe, Paytm, PayU, Instamojo, Easebuzz, Direct UPI &amp; COD. Encrypted in Supabase and verified live against PSP servers.</p>
         </div>
@@ -1928,7 +1931,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <span class="material-symbols-outlined text-sm notranslate" translate="no">admin_panel_settings</span>
           <span>Platform → Seller</span>
         </button>
-        <select id="tw-gw-scope" onchange="window.twChangeGatewayScope(this.value)" class="tw-select h-[36px] px-3 rounded-xl text-xs font-semibold min-w-[230px] max-w-full focus:outline-none" aria-label="Gateway Pipeline Scope">
+        <select id="tw-gw-scope" onchange="window.twChangeGatewayScope(this.value)" class="tw-select h-[36px] px-3 rounded-xl text-xs font-semibold w-full sm:w-auto sm:min-w-[230px] max-w-full focus:outline-none" aria-label="Gateway Pipeline Scope">
           <option value="__platform_admin__">Platform Subscription Gateways (Global)</option>
         </select>
       </div>
@@ -2050,7 +2053,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-fee">Fee Summary</label>
           <input id="gw-inp-fee" type="text" placeholder="0% UPI • 2% Cards" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
@@ -2358,17 +2361,20 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   st.walletSubtab = 'all';
 
   window.twSwitchWalletSubtab = function (mode) {
-    var next = (mode === 'ledger') ? mode : 'all';
+    var next = (mode === 'ledger' || mode === 'gateways') ? mode : 'all';
     st.walletSubtab = next;
     var hero = $('tw-hero-card');
     var trend = $('tw-section-trend');
     var ledger = $('tw-section-ledger');
+    var gwPanel = $('tw-gateways-panel');
     var showLedger = (next === 'all' || next === 'ledger');
+    var showGateways = (next === 'all' || next === 'gateways');
     if (hero) hero.classList.toggle('hidden', !showLedger);
     if (trend) trend.classList.toggle('hidden', !showLedger);
     if (ledger) ledger.classList.toggle('hidden', !showLedger);
+    if (gwPanel) gwPanel.classList.toggle('hidden', !showGateways);
 
-    ['all', 'ledger'].forEach(function (k) {
+    ['all', 'ledger', 'gateways'].forEach(function (k) {
       var b = $('tw-subtab-' + k);
       if (!b) return;
       var active = (k === next);
@@ -2377,11 +2383,17 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     });
 
     var navWallet = $('nav-tab-wallet');
+    var navGw = $('nav-tab-gateways');
     var walletEl = $('admin-view-wallet');
     if (walletEl && !walletEl.classList.contains('hidden')) {
+      var isGwOnly = (next === 'gateways');
       if (navWallet) {
-        navWallet.className = 'adm-nav-item is-active';
-        navWallet.setAttribute('aria-current', 'true');
+        navWallet.className = isGwOnly ? 'adm-nav-item' : 'adm-nav-item is-active';
+        navWallet.setAttribute('aria-current', String(!isGwOnly));
+      }
+      if (navGw) {
+        navGw.className = isGwOnly ? 'adm-nav-item is-active' : 'adm-nav-item';
+        navGw.setAttribute('aria-current', String(isGwOnly));
       }
     }
   };
@@ -3421,7 +3433,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         </div>
         <form onsubmit="window.dashRotatePasskey(event)" class="space-y-3">
           <input id="dash-pk-current" aria-label="Current master passkey" type="password" placeholder="Current Master Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input id="dash-pk-new" aria-label="New master passkey" type="password" placeholder="New Passkey (8+ chars)" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
             <input id="dash-pk-confirm" aria-label="Confirm new master passkey" type="password" placeholder="Confirm New Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
           </div>
@@ -3437,7 +3449,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           </div>
           <button type="button" onclick="window.handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Revoke &amp; Sign Out</button>
         </div>
-        <div id="dash-sec-session-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
+        <div id="dash-sec-session-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Email</span><span id="dash-sess-email" class="text-on-surface font-bold">Loading…</span></div>
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Role &amp; Expires</span><span id="dash-sess-exp" class="text-emerald-400 font-bold">Loading…</span></div>
         </div>
@@ -3494,7 +3506,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-xl font-black font-display pp-heading tracking-tight whitespace-nowrap">Promos &amp; Membership Plan</h2>
+            <h2 class="text-xl font-black font-display pp-heading tracking-tight whitespace-normal sm:whitespace-nowrap">Promos &amp; Membership Plan</h2>
             <span id="pp-updated" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center gap-1.5 whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               <span id="pp-updated-text">Live Sync · 30s</span>
@@ -3544,8 +3556,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   </div>
 
   <!-- B. INTERACTIVE ANALYTICS CHARTS -->
-  <div id="pp-charts-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
-    <div class="lg:col-span-7 pp-panel p-4 sm:p-5 space-y-3 relative">
+  <div id="pp-charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+    <div class="lg:col-span-7 pp-panel p-4 sm:p-5 space-y-3 relative min-w-0">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h3 class="text-sm font-extrabold pp-heading flex items-center gap-2">
           <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><span class="material-symbols-outlined text-base notranslate" translate="no">bar_chart</span></span>
@@ -3595,7 +3607,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-plan-form" onsubmit="window.ppSavePlan(event)" class="space-y-4">
         <input type="hidden" id="pp-plan-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-plan-type">Plan Key (planType) *</label>
             <input id="pp-plan-type" type="text" required placeholder="e.g. PRO_MERCHANT" class="pp-input font-mono" />
@@ -3706,7 +3718,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-promo-form" onsubmit="window.ppSavePromo(event)" class="space-y-4">
         <input type="hidden" id="pp-promo-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-promo-code">Promo Code (A-Z, 0-9) *</label>
             <input id="pp-promo-code" type="text" required placeholder="e.g. SUPER25" oninput="window.ppUpdatePromoPreview()" class="pp-input font-mono uppercase" />
@@ -4251,7 +4263,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         <span><strong class="theme-heading block text-xs">Default marketing consent</strong><span class="theme-muted text-[11px]">Applied when no banner choice exists.</span></span>
       </label>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-policy-version">Policy version</label><input id="privacy-policy-version" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm" placeholder="2026-11"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-title">Banner title</label><input id="privacy-banner-title" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-text">Banner text</label><input id="privacy-banner-text" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
@@ -5182,6 +5194,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     renderAdminStoresTable();
     updateStatusCountBadges();
   }
+  window.loadAdminStoreRankings = loadAdminStoreRankings;
 
   function fallbackAdminStores() {
     ADMIN_STORES = [];
@@ -6198,10 +6211,57 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     window.__adminOverviewTimer=setInterval(function(){
       if(document.hidden)return;
       var v=document.getElementById('admin-view-overview');
-      if(v&&v.classList.contains('hidden'))return;
-      window.loadAdminOverview(false);
-      const ovOps=document.getElementById('admin-view-operations'); if(ovOps&&!ovOps.classList.contains('hidden')){ window.__adminSilentRefresh = true; ['loadAdminTickets','loadAdminDelivery','loadAdminWarranties','loadAdminPayouts','loadAdminReviews','loadPrivacySettings'].forEach(function(f){ if(window[f])window[f](); }); setTimeout(function(){ window.__adminSilentRefresh = false; }, 1500); }
+      if(v&&!v.classList.contains('hidden')) window.loadAdminOverview(false);
+      var ovRank=document.getElementById('admin-view-ranking');
+      if(ovRank&&!ovRank.classList.contains('hidden')&&window.loadAdminStoreRankings) window.loadAdminStoreRankings(true);
+      var ovWallet=document.getElementById('admin-view-wallet');
+      if(ovWallet&&!ovWallet.classList.contains('hidden')){
+        if(window.loadAdminWalletView) window.loadAdminWalletView(true);
+        if(window.loadAdminWalletGateways) window.loadAdminWalletGateways();
+      }
+      var ovOps=document.getElementById('admin-view-operations');
+      if(ovOps&&!ovOps.classList.contains('hidden')){
+        window.__adminSilentRefresh = true;
+        ['loadAdminTickets','loadAdminDelivery','loadAdminWarranties','loadAdminPayouts','loadAdminReviews','loadPrivacySettings'].forEach(function(f){ if(window[f])window[f](); });
+        setTimeout(function(){ window.__adminSilentRefresh = false; }, 1500);
+      }
     },30000);
+    if(!window.__adminRealtimeSyncBound){
+      window.__adminRealtimeSyncBound=true;
+      var __rtTimer=null;
+      window.addEventListener('sellerhub:realtime',function(){
+        if(document.hidden)return;
+        if(__rtTimer)clearTimeout(__rtTimer);
+        __rtTimer=setTimeout(function(){
+          window.__shInvalidateFetchCache && window.__shInvalidateFetchCache('/api/');
+          var v=document.getElementById('admin-view-overview');
+          if(v&&!v.classList.contains('hidden')){
+            window.loadAdminOverview(false);
+            window.hydrateAdminDashboardOverview && window.hydrateAdminDashboardOverview();
+            window.loadAdminActivityFeed && window.loadAdminActivityFeed();
+            window.loadAdminEscrowLedger && window.loadAdminEscrowLedger();
+            window.loadAdminKycHealthStats && window.loadAdminKycHealthStats();
+            window.loadAdminAgentLoadCards && window.loadAdminAgentLoadCards();
+            window.loadAdminStoreApiCard && window.loadAdminStoreApiCard();
+          }
+          var ovRank=document.getElementById('admin-view-ranking');
+          if(ovRank&&!ovRank.classList.contains('hidden')&&window.loadAdminStoreRankings) window.loadAdminStoreRankings();
+          var ovWallet=document.getElementById('admin-view-wallet');
+          if(ovWallet&&!ovWallet.classList.contains('hidden')){
+            if(window.loadAdminWalletView) window.loadAdminWalletView(true);
+            if(window.loadAdminWalletGateways) window.loadAdminWalletGateways();
+          }
+          var ovPp=document.getElementById('admin-view-promos-plans');
+          if(ovPp&&!ovPp.classList.contains('hidden')&&window.loadAdminPromosPlansView) window.loadAdminPromosPlansView(false);
+          var ovOps=document.getElementById('admin-view-operations');
+          if(ovOps&&!ovOps.classList.contains('hidden')){
+            ['loadAdminTickets','loadAdminDelivery','loadAdminWarranties','loadAdminPayouts','loadAdminReviews'].forEach(function(f){ if(window[f])window[f](); });
+          }
+          var ovSec=document.getElementById('admin-view-security');
+          if(ovSec&&!ovSec.classList.contains('hidden')&&window.loadAdminSecurityDashboard) window.loadAdminSecurityDashboard();
+        },400);
+      });
+    }
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',startAdminOverviewLive);}else{startAdminOverviewLive();}
   window.addEventListener('pageshow',function(e){ if(e.persisted) window.loadAdminOverview(false); });
@@ -6638,6 +6698,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         var tw = $('gmv-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
+  window.loadAdminStoreApiCard = loadApiCard;
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -7426,6 +7487,7 @@ var pauseState = {};
         }
       });
   }
+  window.loadAdminActivityFeed = loadActivity;
   document.addEventListener('DOMContentLoaded', function(){
     loadActivity();
     var refresh = document.getElementById('activity-refresh');
@@ -7663,6 +7725,7 @@ var pauseState = {};
         if (!state.loaded) { var tw = $('ts-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
+  window.loadAdminStoreApiCard = loadApiCard;
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -8056,6 +8119,7 @@ var pauseState = {};
         var tw = $('ld-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
+  window.loadAdminStoreApiCard = loadApiCard;
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -9033,6 +9097,7 @@ var pauseState = {};
       })
       .catch(function(){});
   }
+  window.loadAdminStoreApiCard = loadApiCard;
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === '7d') from.setDate(t.getDate() - 6);
@@ -9558,6 +9623,7 @@ var pauseState = {};
         var tw = $('rs-table-wrap'); if (tw) tw.classList.add('hidden');
       });
   }
+  window.loadAdminStoreApiCard = loadApiCard;
   function setPreset(p){
     var t = today(), from = new Date(t);
     if (p === 'today') { /* from = today */ }
@@ -13103,6 +13169,7 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       if(o&&o.tickets)setMetric(cardByName('Email/SMS Agent'),'Notify queue',inr.format(o.tickets.whatsapp||0)+' WA tickets');
     }).catch(function(){});
   }
+  window.loadAdminAgentLoadCards = apply;
   document.addEventListener('DOMContentLoaded',function(){apply();setInterval(function(){if(!document.hidden)apply();},30000);});
 })();
 </script>
@@ -13267,6 +13334,7 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
         var er=$('escrow-error'); if(er){er.classList.remove('hidden');er.classList.add('flex');}
       });
   }
+  window.loadAdminEscrowLedger = loadEscrow;
   document.addEventListener('DOMContentLoaded',function(){
     loadEscrow();
     if(state.timer)clearInterval(state.timer);
@@ -13473,6 +13541,7 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       .then(function(d){if(d&&d.success&&d.stats)render(d.stats);})
       .catch(function(){});
   }
+  window.loadAdminKycHealthStats = loadStats;
   document.addEventListener('DOMContentLoaded',function(){
     loadStats();
     setInterval(function(){

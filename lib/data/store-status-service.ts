@@ -1,6 +1,7 @@
 import { redis } from '../redis';
 import { getTenantStoreAliases } from '../security/tenant';
 import { ensureHydratedFromSupabase, syncPlatformAdminStateToSupabase } from '../storage/supabase-hydration';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 // Persisted SuperAdmin activate/deactivate overrides (additive KV store).
 // Rankings, stores-overview and the seller lock gate all read the same source.
@@ -58,5 +59,6 @@ export async function setStoreStatusOverride(rawId: string, isActive: boolean): 
     } catch {}
     await syncPlatformAdminStateToSupabase('storeStatusOverrides', k, record).catch(() => undefined);
   }
+  emitRealtimeEvent({ table: 'stores', eventType: 'UPDATE', storeId: slug, recordId: slug });
   return record;
 }

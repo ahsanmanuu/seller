@@ -176,14 +176,11 @@ export default function AdminSecurityPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -204,10 +201,10 @@ export default function AdminSecurityPage() {
       `}</style>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 min-w-0">
             <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="w-11 h-11 object-contain rounded-2xl bg-white/10 p-2 border border-indigo-500/30 shrink-0" />
-            <div>
-              <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-1">
                 <Link href="/admin" className="hover:text-white transition">Admin Console</Link>
                 <span>/</span>
                 <span className="text-emerald-400 font-medium">Security</span>
@@ -334,7 +331,7 @@ export default function AdminSecurityPage() {
                 Store these codes securely. Each code can be used <strong>once</strong> if you lose access to your authenticator app.
               </p>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {state.backupCodes.map((code, index) => (
                   <button
                     key={index}
@@ -355,7 +352,7 @@ export default function AdminSecurityPage() {
                 ))}
               </div>
 
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-800/50">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/50">
                 <button
                   onClick={copyAllBackupCodes}
                   className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"

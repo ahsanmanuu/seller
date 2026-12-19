@@ -105,7 +105,7 @@ export default function AdminInventoryPage() {
         const parsed = JSON.parse(raw);
         return parsed.slug || parsed.id || 'dtech-cart';
       }
-    } catch {}
+    } catch { }
     return 'dtech-cart';
   };
 
@@ -140,7 +140,7 @@ export default function AdminInventoryPage() {
             ch.postMessage({ type: 'MEDIA_LIBRARY_UPDATED', url: urls[0] });
             ch.close();
           }
-        } catch {}
+        } catch { }
       } else {
         alert(json?.error || 'Failed to upload product image(s)');
       }
@@ -191,7 +191,7 @@ export default function AdminInventoryPage() {
         ch.postMessage({ type: 'CATALOG_PRODUCTS_UPDATED', action, timestamp: Date.now() });
         ch.close();
       }
-    } catch {}
+    } catch { }
   };
 
   useEffect(() => {
@@ -208,7 +208,7 @@ export default function AdminInventoryPage() {
           }
         };
       }
-    } catch {}
+    } catch { }
 
     const handleStorage = (ev: StorageEvent) => {
       if (ev.key === 'sovereign_catalog_sync_ts' || ev.key === 'sovereign_media_sync_ts') {
@@ -222,15 +222,19 @@ export default function AdminInventoryPage() {
 
     window.addEventListener('storage', handleStorage);
     window.addEventListener('focus', handleFocus);
+    window.addEventListener('sellerhub:realtime', handleFocus);
     document.addEventListener('visibilitychange', handleVisibility);
-    const interval = setInterval(fetchProducts, 10000);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchProducts();
+    }, 10000);
 
     return () => {
       try {
         channel?.close();
-      } catch {}
+      } catch { }
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('sellerhub:realtime', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
       clearInterval(interval);
     };
@@ -465,9 +469,9 @@ export default function AdminInventoryPage() {
       prev.map((p) =>
         p.id === product.id
           ? {
-              ...p,
-              inventory: p.inventory ? { ...p.inventory, stockStatus: nextStatus } : null,
-            }
+            ...p,
+            inventory: p.inventory ? { ...p.inventory, stockStatus: nextStatus } : null,
+          }
           : p
       )
     );
@@ -519,14 +523,11 @@ export default function AdminInventoryPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, td, th {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -572,7 +573,7 @@ export default function AdminInventoryPage() {
               Live commerce repository. Changes made here dynamically populate connected storefront components.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/builder"
               className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-semibold transition"
@@ -626,7 +627,7 @@ export default function AdminInventoryPage() {
               className="w-full pl-8 pr-4 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-emerald-500 transition"
             />
           </div>
-          <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -661,7 +662,7 @@ export default function AdminInventoryPage() {
               <p className="text-xs text-slate-500 mt-1">Try another filter or click Add Product to create one.</p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[820px] text-left text-xs">
               <thead className="bg-slate-900/80 text-[10px] text-slate-400 uppercase font-semibold border-b border-slate-800">
                 <tr>
                   <th className="p-3.5">Item & SKU</th>
@@ -694,7 +695,7 @@ export default function AdminInventoryPage() {
                   return (
                     <tr key={p.id} className="hover:bg-slate-800/30 transition-colors">
                       <td className="p-3.5">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-950 border border-slate-800 shrink-0">
                             {img ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
@@ -742,13 +743,12 @@ export default function AdminInventoryPage() {
                           type="button"
                           onClick={() => toggleStockStatus(p)}
                           title="Click to toggle In Stock / Out of Stock"
-                          className={`px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] border transition ${
-                            isOut
-                              ? 'bg-rose-500/20 text-rose-300 border-rose-500/30 hover:bg-rose-500/30'
-                              : isLow
+                          className={`px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] border transition ${isOut
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/30 hover:bg-rose-500/30'
+                            : isLow
                               ? 'bg-amber-500/20 text-amber-300 border-amber-500/30 hover:bg-amber-500/30'
                               : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30'
-                          }`}
+                            }`}
                         >
                           {currentStatus.replace('_', ' ')}
                         </button>
@@ -938,11 +938,10 @@ export default function AdminInventoryPage() {
                                     setFormCategoryOpen(false);
                                     setFormCategoryQuery('');
                                   }}
-                                  className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition ${
-                                    formCategory === cat
-                                      ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
-                                      : 'text-slate-200 hover:bg-slate-800'
-                                  }`}
+                                  className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition ${formCategory === cat
+                                    ? 'bg-emerald-500/20 text-emerald-300 font-semibold'
+                                    : 'text-slate-200 hover:bg-slate-800'
+                                    }`}
                                 >
                                   {cat}
                                 </button>
@@ -1042,9 +1041,8 @@ export default function AdminInventoryPage() {
                     {formImages.map((imgUrl, idx) => (
                       <div
                         key={`${imgUrl}-${idx}`}
-                        className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border ${
-                          (idx === 0 || formImageUrl === imgUrl) ? 'border-emerald-500' : 'border-slate-700'
-                        }`}
+                        className={`relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border ${(idx === 0 || formImageUrl === imgUrl) ? 'border-emerald-500' : 'border-slate-700'
+                          }`}
                       >
                         <img
                           src={imgUrl}
@@ -1112,11 +1110,10 @@ export default function AdminInventoryPage() {
                       key={t.id}
                       type="button"
                       onClick={() => setModalDetailTab(t.id)}
-                      className={`px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap transition ${
-                        modalDetailTab === t.id
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap transition ${modalDetailTab === t.id
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                        : 'bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800'
+                        }`}
                     >
                       {t.label}
                       {t.missing && <span className="ml-1 text-amber-400">• Missing</span>}

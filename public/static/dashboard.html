@@ -161,13 +161,13 @@
       </div>
 
       <!-- Checklist Items -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="checklistItemsGrid">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" id="checklistItemsGrid">
         <!-- Rendered dynamically -->
       </div>
     </div>
 
     <!-- STATS CARDS GRID -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="statsGrid">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="statsGrid">
       <!-- Card 1 -->
       <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 shadow-sm backdrop-blur-md">
         <div class="flex items-center justify-between text-slate-400 text-xs">
@@ -215,7 +215,7 @@
     </div>
 
     <!-- MAIN TWO COLUMN SECTION: ORDERS & PRODUCTS -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       
       <!-- ORDERS SECTION (2 cols) -->
       <div class="lg:col-span-2 rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md space-y-4">
@@ -483,6 +483,17 @@
     }
 
     loadDashboardData();
+    (function () {
+      var rtTimer = null;
+      window.addEventListener('sellerhub:realtime', function () {
+        if (document.hidden) return;
+        if (rtTimer) clearTimeout(rtTimer);
+        rtTimer = setTimeout(function () { loadDashboardData(); }, 450);
+      });
+      setInterval(function () {
+        if (!document.hidden) loadDashboardData();
+      }, 30000);
+    })();
   </script>
 </body>
 </html>

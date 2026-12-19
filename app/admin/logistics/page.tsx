@@ -177,14 +177,11 @@ export default function AdminLogisticsPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, td, th {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -221,7 +218,7 @@ export default function AdminLogisticsPage() {
               Delivery SLA rules, courier costs, and free shipping thresholds. Bound to cart totals and announcement banners.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/builder"
               className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-semibold transition"
@@ -248,7 +245,7 @@ export default function AdminLogisticsPage() {
               <p className="text-xs text-slate-500 mt-1">Click Add Shipping Method to create your courier SLA.</p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[780px] text-left text-xs">
               <thead className="bg-slate-900/80 text-[10px] text-slate-400 uppercase font-semibold border-b border-slate-800">
                 <tr>
                   <th className="p-3.5">Method & Courier</th>
@@ -328,8 +325,8 @@ export default function AdminLogisticsPage() {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-xl bg-[#0F172A] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+          <div className="w-full max-w-xl max-h-[90vh] bg-[#0F172A] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 shrink-0">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>{modalMode === 'create' ? '➕ Add Shipping Method' : '✏️ Edit Shipping Method'}</span>
               </h2>
@@ -341,7 +338,7 @@ export default function AdminLogisticsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleSave} className="p-6 space-y-4 text-xs overflow-y-auto">
               <div>
                 <label className="block text-slate-400 mb-1 font-semibold">Method Name *</label>
                 <input
@@ -406,7 +403,7 @@ export default function AdminLogisticsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-6 pt-2 border-t border-slate-800">
+              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-800">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"

@@ -483,6 +483,17 @@
     }
 
     loadDashboardData();
+    (function () {
+      var rtTimer = null;
+      window.addEventListener('sellerhub:realtime', function () {
+        if (document.hidden) return;
+        if (rtTimer) clearTimeout(rtTimer);
+        rtTimer = setTimeout(function () { loadDashboardData(); }, 450);
+      });
+      setInterval(function () {
+        if (!document.hidden) loadDashboardData();
+      }, 30000);
+    })();
   </script>
 </body>
 </html>

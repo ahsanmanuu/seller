@@ -69,7 +69,7 @@ export default function AdminStoreSettingsPage() {
         const parsed = JSON.parse(raw);
         if (parsed?.slug || parsed?.id) return String(parsed.slug || parsed.id);
       }
-    } catch {}
+    } catch { }
     return '';
   };
 
@@ -87,17 +87,17 @@ export default function AdminStoreSettingsPage() {
         let social: Record<string, string> = {};
         try {
           social = typeof s.socialLinks === 'string' ? JSON.parse(s.socialLinks) : s.socialLinks || {};
-        } catch {}
+        } catch { }
 
         let payments: string[] = ['upi', 'cards'];
         try {
           payments = typeof s.paymentMethods === 'string' ? JSON.parse(s.paymentMethods) : s.paymentMethods || [];
-        } catch {}
+        } catch { }
 
         let policies: Record<string, string> = {};
         try {
           policies = typeof s.policies === 'string' ? JSON.parse(s.policies) : s.policies || {};
-        } catch {}
+        } catch { }
 
         setForm({
           id: s.id,
@@ -129,6 +129,9 @@ export default function AdminStoreSettingsPage() {
 
   useEffect(() => {
     fetchSettings();
+    const onRt = () => { if (!document.hidden) fetchSettings(); };
+    window.addEventListener('sellerhub:realtime', onRt);
+    return () => window.removeEventListener('sellerhub:realtime', onRt);
   }, []);
 
   const handleTogglePayment = (method: string) => {
@@ -198,7 +201,7 @@ export default function AdminStoreSettingsPage() {
             });
             ch.close();
           }
-        } catch {}
+        } catch { }
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 4000);
       }
@@ -235,14 +238,11 @@ export default function AdminStoreSettingsPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, td, th, textarea {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -272,7 +272,7 @@ export default function AdminStoreSettingsPage() {
               <span>/</span>
               <span className="text-white">Store Settings</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold text-white tracking-tight">Store Settings & Identity</h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 Connected to Studio Preview
@@ -312,44 +312,40 @@ export default function AdminStoreSettingsPage() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab('general')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'general'
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-            }`}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'general'
+              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              }`}
           >
             🏢 Brand & Currency
           </button>
           <button
             onClick={() => setActiveTab('contact')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'contact'
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-            }`}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'contact'
+              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              }`}
           >
             📞 Contact & Social
           </button>
           <button
             onClick={() => setActiveTab('payments')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'payments'
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-            }`}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'payments'
+              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              }`}
           >
             💳 Payment Rails
           </button>
           <button
             onClick={() => setActiveTab('policies')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
-              activeTab === 'policies'
-                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-            }`}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${activeTab === 'policies'
+              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+              }`}
           >
             📜 Store Policies
           </button>
@@ -445,7 +441,7 @@ export default function AdminStoreSettingsPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 transition mb-3"
                 />
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs text-slate-400">Presets:</span>
                   {LOGO_PRESETS.map((preset) => (
                     <button
@@ -597,16 +593,15 @@ export default function AdminStoreSettingsPage() {
                     <div
                       key={item.id}
                       onClick={() => handleTogglePayment(item.id)}
-                      className={`p-4 rounded-xl border cursor-pointer transition flex items-start gap-3 ${
-                        active
-                          ? 'bg-emerald-950/20 border-emerald-500/40 text-white'
-                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
+                      className={`p-4 rounded-xl border cursor-pointer transition flex items-start gap-3 ${active
+                        ? 'bg-emerald-950/20 border-emerald-500/40 text-white'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                        }`}
                     >
                       <input
                         type="checkbox"
                         checked={active}
-                        onChange={() => {}}
+                        onChange={() => { }}
                         className="mt-1 accent-emerald-500 rounded cursor-pointer"
                       />
                       <div>
@@ -688,7 +683,7 @@ export default function AdminStoreSettingsPage() {
               Reset to Defaults
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {saveSuccess && (
                 <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1.5 animate-pulse">
                   <span>✓</span> Settings saved & applied to live storefront!

@@ -80,7 +80,12 @@ export default function AdminKycPage() {
       load();
     })();
     const t = setInterval(() => { if (!document.hidden) load(true); }, 30000);
-    return () => clearInterval(t);
+    const onRt = () => { if (!document.hidden) load(true); };
+    window.addEventListener('sellerhub:realtime', onRt);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('sellerhub:realtime', onRt);
+    };
   }, [load]);
 
   // Console embed mode (?embed=admin + theme sync from the SuperAdmin shell)
@@ -273,28 +278,25 @@ export default function AdminKycPage() {
 /* Admin KYC Page - Grid/Flex Child Overflow Protection */
 #kyc-page-tbody td,
 #kyc-page-tbody th {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 #kyc-page-aside {
-  min-width: 0 !important;
-  max-width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
 }
 #kyc-page-aside > * {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
+  min-width: 0;
+  max-width: 100%;
 }
 
 #kyc-page-header {
-  min-width: 0 !important;
+  min-width: 0;
 }
 #kyc-page-header > * {
-  min-width: 0 !important;
-  flex-shrink: 1 !important;
+  min-width: 0;
 }
 
 .grid {
@@ -354,10 +356,10 @@ export default function AdminKycPage() {
           </aside>
           <div className="min-w-0 flex-1">
         <div id="kyc-page-header" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
-          <div className="flex items-center gap-3.5">
+          <div className="flex flex-wrap items-center gap-3.5 min-w-0">
             <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="h-11 w-11 shrink-0 rounded-2xl border border-indigo-500/30 bg-slate-200 dark:bg-white/10 object-contain p-2" />
-            <div>
-              <div className="mb-1 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="min-w-0">
+              <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <a href="/admin" className="transition hover:text-slate-900 dark:hover:text-white">Admin Console</a>
                 <span>/</span>
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">Vendor KYC Queue</span>
@@ -419,7 +421,7 @@ export default function AdminKycPage() {
               <div className="mt-3 space-y-2.5">
                 {pipeline.map((x, i) => (
                   <div key={x.label} className="flex items-center gap-2 text-[11px]">
-                    <span className="w-44 shrink-0 truncate text-slate-600 dark:text-slate-300" title={x.label}>{x.label}</span>
+                    <span className="w-28 sm:w-44 shrink-0 truncate text-slate-600 dark:text-slate-300" title={x.label}>{x.label}</span>
                     <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                       <span className="block h-full rounded-full transition-all duration-700" style={{ width: `${x.pct}%`, background: x.c, transitionDelay: `${i * 70}ms` }} />
                     </span>

@@ -3,6 +3,7 @@ import fallbackInventoryData from './fallback/inventory.json';
 import { InventoryData } from './types';
 import { readDbJsonProducts } from './catalog-service';
 import { getTenantStoreAliases, isTenantMatch } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 export type { InventoryData };
 
 function loadFallbackInventory(): InventoryData[] {
@@ -175,6 +176,7 @@ export const inventoryService = {
         },
         include: { product: true },
       });
+      emitRealtimeEvent({ table: 'products', eventType: 'INSERT', storeId: created.product?.storeId || null, recordId: created.productId });
       return created as InventoryData;
     } catch (err) {
       console.warn('[InventoryService.create] Prisma error, returning in-memory mock:', err);
@@ -205,6 +207,7 @@ export const inventoryService = {
         },
         include: { product: true },
       });
+      emitRealtimeEvent({ table: 'products', eventType: 'UPDATE', storeId: updated.product?.storeId || null, recordId: updated.productId });
       return updated as InventoryData;
     } catch (err) {
       console.warn('[InventoryService.update] Prisma error:', err);

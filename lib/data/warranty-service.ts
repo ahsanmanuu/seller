@@ -4,6 +4,7 @@ import { ordersService } from './orders';
 import { productsService } from './products';
 import { getOrderDelivery } from './order-delivery-service';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 // Warranty vault records derived from delivered orders × seller product
 // warranty specs (additive JSON store; order/product pipelines unchanged).
@@ -63,6 +64,7 @@ function writeAll(records: WarrantyRecord[]) {
   const dir = path.dirname(FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(records, null, 2), 'utf-8');
+  emitRealtimeEvent({ table: 'customer_warranties', eventType: 'UPDATE', storeId: null, recordId: 'warranties' });
   if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
     import('../storage/supabase-settings-sync')
       .then((m) => m.syncWarrantiesToSupabaseSilently(records))

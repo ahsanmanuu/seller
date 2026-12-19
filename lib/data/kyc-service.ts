@@ -14,6 +14,7 @@ import {
   invalidateSupabaseKycCache,
   syncKycAndMembershipToSupabase,
 } from '../storage/supabase-settings-sync';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type KycDocType =
   | 'OWNER_PHOTO'
@@ -528,6 +529,7 @@ function writeAllKyc(map: Record<string, StoreKycRecord>): void {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(KYC_FILE, JSON.stringify(map, null, 2), 'utf-8');
   invalidateKycRecordsCache();
+  emitRealtimeEvent({ table: 'sellers', eventType: 'UPDATE', storeId: null, recordId: 'kyc' });
 }
 
 export function maskAccountNumber(acc: string): string {

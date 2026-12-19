@@ -5,6 +5,7 @@ import { readDbJsonProducts, writeDbJsonProducts, removeProductFromPublishedStor
 import { normalizeProductSpecificationProfile } from './product-specs';
 import { supabaseAdmin, isSupabaseConfigured, uploadStoreMedia } from '../storage/supabase-storage';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 async function normalizeAndUploadProductImages(rawImages: any, storeId = 'artisancrafts'): Promise<string[]> {
   let list: string[] = [];
@@ -354,6 +355,9 @@ const productsListInFlight = new Map<string, Promise<ProductData[]>>();
 export function invalidateProductsListCache(): void {
   productsListCache.clear();
 }
+
+import { registerRealtimeCacheInvalidator } from '../realtime/event-bus';
+registerRealtimeCacheInvalidator(invalidateProductsListCache);
 
 export const productsService = {
   /**
@@ -763,8 +767,10 @@ export const productsService = {
           const { syncProductToPrismaAndPublished } = await import('./catalog-service');
           await syncProductToPrismaAndPublished(savedCatalogEntry as any);
         } catch { }
+        emitRealtimeEvent({ table: 'products', eventType: 'INSERT', storeId: savedCatalogEntry.storeId, recordId: savedCatalogEntry.id });
         return normalizeCatalogProduct(savedCatalogEntry);
       }
+      emitRealtimeEvent({ table: 'products', eventType: 'INSERT', storeId: created.storeId, recordId: created.id });
       return normalizePrismaProduct(created);
     } catch (err) {
       console.warn('[ProductsService.create] Prisma error, returning in-memory mock:', err);
@@ -974,7 +980,9 @@ export const productsService = {
         } catch { }
       }
       const catalogItem = readDbJsonProducts().find((x) => x.id === id);
-      return catalogItem ? normalizeCatalogProduct(catalogItem) : normalizePrismaProduct(updated);
+      const result = catalogItem ? normalizeCatalogProduct(catalogItem) : normalizePrismaProduct(updated);
+      emitRealtimeEvent({ table: 'products', eventType: 'UPDATE', storeId: result.storeId, recordId: result.id });
+      return result;
     } catch (err) {
       console.warn('[ProductsService.update] Prisma error:', err);
       const existing = await this.get(id);
@@ -1035,6 +1043,7 @@ export const productsService = {
     }
 
     removeProductFromPublishedStores(id);
+    emitRealtimeEvent({ table: 'products', eventType: 'DELETE', storeId: storeId || null, recordId: id });
     return storeId ? deleted : deleted || true;
   },
 };

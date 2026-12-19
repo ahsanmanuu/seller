@@ -118,10 +118,10 @@ export default function AdminSecuritySectionPage() {
     <div className="min-h-screen bg-[#060913] text-slate-100 p-4 md:p-8">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-indigo-500/30" />
-            <div>
-              <div className="flex items-center gap-2 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-indigo-500/30 shrink-0" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                 <Link href="/admin" className="hover:text-white transition">Admin Console</Link>
                 <span>/</span>
                 <Link href="/admin/security" className="hover:text-white transition">Security</Link>
@@ -133,7 +133,7 @@ export default function AdminSecuritySectionPage() {
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link href="/admin/security" className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
               Security Hub
             </Link>
@@ -190,7 +190,7 @@ export default function AdminSecuritySectionPage() {
           </form>
         ) : section === 'sessions' ? (
           <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-white">Current Authenticated Session</h2>
                 <p className="text-xs text-slate-400 mt-0.5">Signed with HMAC-SHA256 HttpOnly cookie (`sellerhub_admin_session`)</p>
@@ -201,7 +201,7 @@ export default function AdminSecuritySectionPage() {
             </div>
             {session && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800"><span className="text-slate-400 block">Root Email</span><span className="text-white font-bold">{session.email}</span></div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 min-w-0"><span className="text-slate-400 block">Root Email</span><span className="text-white font-bold break-all">{session.email}</span></div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800"><span className="text-slate-400 block">Role &amp; 2FA</span><span className="text-emerald-400 font-bold">{session.role} • {session.twoFaEnabled ? '2FA Enforced' : '2FA Optional'}</span></div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800"><span className="text-slate-400 block">Issued At</span><span className="text-slate-200">{new Date(session.issuedAt).toLocaleString()}</span></div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800"><span className="text-slate-400 block">Expires At</span><span className="text-slate-200">{new Date(session.expiresAt).toLocaleString()}</span></div>
@@ -227,7 +227,7 @@ export default function AdminSecuritySectionPage() {
               <div className="space-y-2">
                 {events.slice(0, 50).map((ev) => (
                   <div key={ev.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className={`px-2 py-0.5 rounded font-bold ${ev.event.includes('FAILED') ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}`}>{ev.event}</span>
                       <span className="text-white">{ev.email}</span>
                       {ev.details && <span className="text-slate-400">• {ev.details}</span>}

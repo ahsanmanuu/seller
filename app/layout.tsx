@@ -24,7 +24,7 @@ async function initializeApp() {
 // Trigger initialization on module load (server-side during SSR, client-side on first render)
 if (typeof window === 'undefined') {
   // Server-side: start hydration but don't block page render
-  initializeApp().catch(() => {});
+  initializeApp().catch(() => { });
 } else {
   // Client-side: hydrate after mount
   if (typeof document !== 'undefined') {
@@ -59,12 +59,12 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
-        
+
         {/* DNS prefetch for other external resources */}
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-        
+
         {/* Optimized Google Fonts loading with font-display: swap */}
         <link
           rel="preload"
@@ -79,7 +79,7 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
         />
-        
+
         {/* Bootstrap CSS with Subresource Integrity */}
         <link
           rel="stylesheet"
@@ -87,7 +87,7 @@ export default function RootLayout({
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
           crossOrigin="anonymous"
         />
-        
+
         {/* Bootstrap Icons with SRI */}
         <link
           rel="stylesheet"
@@ -95,7 +95,7 @@ export default function RootLayout({
           integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD"
           crossOrigin="anonymous"
         />
-        
+
         {/* Bootstrap JS with SRI - loaded as module for better caching */}
         <script
           type="module"
@@ -104,7 +104,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
           defer
         />
-        
+
         {/* Theme initialization script - runs before hydration to prevent flash */}
         <script
           dangerouslySetInnerHTML={{
@@ -127,7 +127,7 @@ export default function RootLayout({
             `,
           }}
         />
-        
+
         {/* Performance monitoring */}
         <script
           dangerouslySetInnerHTML={{
@@ -159,11 +159,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-slate-50 dark:bg-sovereign-canvas text-slate-900 dark:text-slate-100 antialiased min-h-screen transition-colors duration-150">
+      <body className="bg-slate-50 dark:bg-sovereign-canvas text-slate-900 dark:text-slate-100 antialiased min-h-screen overflow-x-clip transition-colors duration-150">
         <PlatformThemeProvider>
           {children}
           <AgentationFeedback />
         </PlatformThemeProvider>
+        <script src="/static/realtime-sync.js" defer />
       </body>
     </html>
   );

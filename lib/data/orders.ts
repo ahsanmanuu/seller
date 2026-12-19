@@ -7,6 +7,7 @@ import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 import { persistOrderInvoiceToSupabase } from '../storage/invoice-manifest-storage';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 export type { OrderData, OrderItemData };
 
 const FALLBACK_ORDERS_FILE = resolveRuntimeDataFile('orders.json', [
@@ -333,6 +334,7 @@ export const ordersService = {
       }
     }
 
+    emitRealtimeEvent({ table: 'orders', eventType: 'INSERT', storeId: targetStoreId, recordId: orderId });
     return fullOrderRecord;
   },
 
@@ -381,7 +383,14 @@ export const ordersService = {
 
     if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
-        await supabaseAdmin.from('orders').delete().eq('id', id);
+        const sbPatch: Record<string, any> = { updated_at: now };
+        if (data.status !== undefined) sbPatch.status = data.status;
+        if (data.paymentStatus !== undefined) sbPatch.payment_status = data.paymentStatus;
+        if (data.fulfillmentStatus !== undefined) sbPatch.fulfillment_status = data.fulfillmentStatus;
+        if (data.customerName !== undefined) sbPatch.customer_name = data.customerName;
+        if (data.email !== undefined) sbPatch.customer_email = data.email;
+        if (data.total !== undefined) sbPatch.total_amount = data.total;
+        await supabaseAdmin.from('orders').update(sbPatch).eq('id', id);
       } catch {}
     }
 
@@ -395,9 +404,10 @@ export const ordersService = {
       };
       fallbackList[fbIdx] = merged;
       saveFallbackOrders(fallbackList);
+      emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: merged.storeId, recordId: id });
       return updatedDb ? { ...merged, ...updatedDb, shippingAddress: merged.shippingAddress || updatedDb.shippingAddress } : merged;
     }
-
+    if (updatedDb) emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: updatedDb.storeId, recordId: id });
     return updatedDb;
   },
 
@@ -435,6 +445,7 @@ export const ordersService = {
       deletedAny = true;
     }
 
+    if (deletedAny) emitRealtimeEvent({ table: 'orders', eventType: 'DELETE', storeId: storeId || null, recordId: id });
     return deletedAny;
   },
 };

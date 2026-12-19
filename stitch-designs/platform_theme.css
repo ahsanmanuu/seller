@@ -920,14 +920,14 @@ th {
   word-wrap: break-word;
 }
 
-/* Fluid wrap for complex agglutinative and long scripts (Malayalam, French, German, Russian) */
+/* Fluid wrap without collapsing flex/grid min-content widths */
 .theme-heading,
 .theme-body,
 .theme-muted,
 .theme-card,
 .glass-card,
 .macos-window {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
 }
 

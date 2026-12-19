@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export interface ContactInquiryData {
   id: string;
@@ -42,6 +43,7 @@ function saveInquiries(inquiries: ContactInquiryData[]): void {
   } catch (err) {
     console.warn('[contactService] Could not save inquiries file:', err);
   }
+  emitRealtimeEvent({ table: 'inquiries', eventType: 'UPDATE', storeId: null, recordId: 'contact' });
 }
 
 export const contactService = {

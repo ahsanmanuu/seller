@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
+import { emitRealtimeEvent, registerRealtimeCacheInvalidator } from '@/lib/realtime/event-bus';
 
 let supabaseNetworkDownUntil = 0;
 
@@ -63,6 +64,7 @@ export async function syncStoreDomainSettingToSupabase(
 ): Promise<void> {
   const cleanStoreId = String(storeId || 'artisancrafts').trim() || 'artisancrafts';
   const cleanDomain = String(domainKey || 'general').trim();
+  emitRealtimeEvent({ table: 'store_settings', eventType: 'UPDATE', storeId: cleanStoreId, recordId: cleanDomain });
   const now = new Date().toISOString();
   const payloadJson = JSON.stringify(sanitizedPayload ?? {});
 
@@ -514,6 +516,10 @@ export function invalidateSupabaseKycCache(): void {
   cachedWarrantiesAt = 0;
   cachedUsersAt = 0;
 }
+
+registerRealtimeCacheInvalidator(() => {
+  invalidateSupabaseKycCache();
+});
 
 /**
  * Hydrates KYC and Premium Membership records from Supabase (`store_settings`, `stores`,

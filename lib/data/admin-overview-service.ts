@@ -14,6 +14,7 @@ import {
   fetchSupabaseUsers,
   fetchSupabaseWarranties,
 } from '../storage/supabase-settings-sync';
+import { registerRealtimeCacheInvalidator } from '../realtime/event-bus';
 
 async function loadMergedAdminStores(): Promise<{
   rankings: any[];
@@ -503,6 +504,24 @@ export async function getAdminStoresOverview() {
   } catch {}
   return buildAdminStoresOverview({ rankings, kycs, overrides });
 }
+
+export function invalidateAllAdminOverviewCaches(): void {
+  overviewCache = null;
+  activityCache = null;
+  leadsOverviewCache = null;
+  agentLoadCache = null;
+  storeApiCache = null;
+  registeredCache = null;
+  kycRegistryCache = null;
+  bankingRegistryCache = null;
+  complaintsCache = null;
+  premiumCache = null;
+  liveChatCache = null;
+  warrantyCache = null;
+  usersCache = null;
+}
+
+registerRealtimeCacheInvalidator(invalidateAllAdminOverviewCaches);
 
 let overviewCache: { at: number; data: ReturnType<typeof buildAdminOverview> } | null = null;
 let overviewInFlight: Promise<ReturnType<typeof buildAdminOverview>> | null = null;

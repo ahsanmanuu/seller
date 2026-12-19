@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 // Delivery meta per order: milestone timestamps, carrier/AWB copy,
 // delivery instructions, contact numbers, and the delivery OTP.
@@ -61,6 +62,7 @@ function writeAll(all: Record<string, OrderDeliveryMeta>) {
   const dir = path.dirname(FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(all, null, 2), 'utf-8');
+  emitRealtimeEvent({ table: 'order_tracking_events', eventType: 'UPDATE', storeId: null, recordId: 'delivery' });
 }
 
 export function getOrderDelivery(orderId: string): OrderDeliveryMeta | null {

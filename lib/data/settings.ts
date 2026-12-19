@@ -3,6 +3,7 @@ import fallbackSettingsData from './fallback/settings.json';
 import { StoreSettingsData } from './types';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 import { ConflictError } from '../errors/conflict-error';
 export type { StoreSettingsData };
 
@@ -92,6 +93,7 @@ export const settingsService = {
           policies: typeof data.policies === 'string' ? data.policies : JSON.stringify(data.policies || {}),
         },
       });
+      emitRealtimeEvent({ table: 'store_settings', eventType: 'INSERT', storeId: safeStoreId, recordId: created.id });
       return created as StoreSettingsData;
     } catch (err) {
       console.warn('[SettingsService.create] Prisma error, returning in-memory mock:', err);
@@ -134,6 +136,7 @@ export const settingsService = {
           version: { increment: 1 },
         },
       });
+      emitRealtimeEvent({ table: 'store_settings', eventType: 'UPDATE', storeId: updated.storeId, recordId: updated.id });
       return updated as StoreSettingsData;
     } catch (err: any) {
       // Handle P2025 (record not found) - version mismatch

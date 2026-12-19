@@ -79,7 +79,12 @@ export default function AdminOrdersPage() {
     const timer = setInterval(() => {
       if (!document.hidden) fetchOrders();
     }, 30000);
-    return () => clearInterval(timer);
+    const onRt = () => { if (!document.hidden) fetchOrders(); };
+    window.addEventListener('sellerhub:realtime', onRt);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('sellerhub:realtime', onRt);
+    };
   }, []);
 
   const handleUpdateStatus = async (
@@ -148,14 +153,11 @@ export default function AdminOrdersPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, td, th {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -245,7 +247,7 @@ export default function AdminOrdersPage() {
               className="w-full pl-8 pr-4 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-emerald-500 transition"
             />
           </div>
-          <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -282,7 +284,7 @@ export default function AdminOrdersPage() {
               <p className="text-xs text-slate-500 mt-1">Orders placed via storefront checkout will appear here.</p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[780px] text-left text-xs">
               <thead className="bg-slate-900/80 text-[10px] text-slate-400 uppercase font-semibold border-b border-slate-800">
                 <tr>
                   <th className="p-3.5">Order ID</th>
@@ -309,24 +311,22 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="p-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                          o.paymentStatus === 'paid'
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : o.paymentStatus === 'refunded'
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${o.paymentStatus === 'paid'
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          : o.paymentStatus === 'refunded'
                             ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        }`}
+                          }`}
                       >
                         {o.paymentStatus}
                       </span>
                     </td>
                     <td className="p-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                          o.fulfillmentStatus === 'fulfilled'
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        }`}
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${o.fulfillmentStatus === 'fulfilled'
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                          }`}
                       >
                         {o.fulfillmentStatus}
                       </span>

@@ -1,5 +1,7 @@
 import { NextRequest } from 'next/server';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
+import { isTenantMatch } from '@/lib/security/tenant';
+import { RealtimeEventPayload, subscribeRealtimeEvents } from '@/lib/realtime/event-bus';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +15,16 @@ const WATCHED_TABLES = [
   'order_tracking_events',
   'store_settings',
   'store_assets',
+  'store_themes',
+  'logistics_methods',
+  'collections',
+  'collection_products',
+  'contact_inquiries',
   'customer_tickets',
   'customer_warranties',
   'customer_wallets',
+  'wallet_transactions',
+  'wishlist_items',
   'customer_reviews',
 ];
 
@@ -50,6 +59,27 @@ export async function GET(request: NextRequest) {
         send('ping', { ts: Date.now() });
       }, 25000);
 
+      const recentDedup = new Map<string, number>();
+      const emitFiltered = (evt: RealtimeEventPayload) => {
+        const rowStoreId = String(evt.storeId || '').trim();
+        if (storeIdFilter && rowStoreId && !isTenantMatch(rowStoreId, storeIdFilter)) {
+          return;
+        }
+        const dedupKey = `${evt.table}:${evt.eventType}:${rowStoreId}:${evt.recordId || ''}`;
+        const now = Date.now();
+        const prev = recentDedup.get(dedupKey);
+        if (prev && now - prev < 600) return;
+        recentDedup.set(dedupKey, now);
+        if (recentDedup.size > 200) {
+          for (const [k, ts] of recentDedup) {
+            if (now - ts > 2000) recentDedup.delete(k);
+          }
+        }
+        send('db_change', evt);
+      };
+
+      const unsubscribeLocal = subscribeRealtimeEvents(emitFiltered);
+
       let channel: any = null;
       if (isSupabaseConfigured() && supabaseAdmin) {
         try {
@@ -60,11 +90,7 @@ export async function GET(request: NextRequest) {
               { event: '*', schema: 'public', table },
               (payload: any) => {
                 const row: any = payload?.new || payload?.old || {};
-                const rowStoreId = String(row.store_id || row.slug || row.id || '').toLowerCase();
-                if (storeIdFilter && rowStoreId && rowStoreId !== storeIdFilter && !rowStoreId.includes(storeIdFilter)) {
-                  return;
-                }
-                send('db_change', {
+                emitFiltered({
                   table,
                   eventType: payload?.eventType || 'UPDATE',
                   storeId: row.store_id || row.slug || null,
@@ -86,6 +112,9 @@ export async function GET(request: NextRequest) {
         if (closed) return;
         closed = true;
         clearInterval(heartbeat);
+        try {
+          unsubscribeLocal();
+        } catch {}
         if (channel && supabaseAdmin) {
           try {
             void supabaseAdmin.removeChannel(channel);

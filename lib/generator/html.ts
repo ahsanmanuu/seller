@@ -1810,6 +1810,7 @@ export function wrapHtmlDocument(params: {
   <!-- Tailwind CSS Standalone CDN with Theme Configuration -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       darkMode: ['class', '[data-theme="dark"]'],
       theme: {

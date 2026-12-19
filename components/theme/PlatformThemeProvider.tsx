@@ -71,11 +71,30 @@ export const PlatformThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const origFetch = window.fetch.bind(window);
     const readCsrfCookie = () => {
       try {
-        const m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-        return m ? decodeURIComponent(m[1]) : '';
+        const m = document.cookie.match(/(?:^|;\s*)(?:sellerhub_csrf_token|csrf_token)=([^;]+)/);
+        const w = window as unknown as { __shCsrfTokenCache?: string };
+        return (m ? decodeURIComponent(m[1]) : '') || w.__shCsrfTokenCache || '';
       } catch {
         return '';
       }
+    };
+    const fetchCsrfSerialized = async () => {
+      const w = window as unknown as { __shCsrfTokenCache?: string; __shCsrfPromise?: Promise<string> | null };
+      const existing = readCsrfCookie();
+      if (existing) return existing;
+      if (w.__shCsrfPromise) return w.__shCsrfPromise;
+      w.__shCsrfPromise = origFetch('/api/admin/csrf', { credentials: 'same-origin' })
+        .then((r) => r.json().catch(() => null))
+        .then((j) => {
+          const tok = (j && j.token) || '';
+          if (tok) w.__shCsrfTokenCache = tok;
+          return tok;
+        })
+        .catch(() => '')
+        .finally(() => {
+          w.__shCsrfPromise = null;
+        });
+      return w.__shCsrfPromise;
     };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       try {
@@ -85,20 +104,23 @@ export const PlatformThemeProvider: React.FC<{ children: React.ReactNode }> = ({
           url.startsWith('/api/') ||
           (url.startsWith(window.location.origin + '/api/'));
         if (isSameOriginApi && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-          let token = readCsrfCookie();
-          if (!token) {
-            try {
-              const r = await origFetch('/api/admin/csrf', { credentials: 'same-origin' });
-              const j = await r.json().catch(() => null);
-              token = (j && j.token) || readCsrfCookie();
-            } catch {}
-          }
+          const token = await fetchCsrfSerialized();
           if (token) {
             const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
             if (!headers.has('x-csrf-token')) {
               headers.set('x-csrf-token', token);
             }
-            return origFetch(input, { ...init, headers, credentials: init?.credentials || 'same-origin' });
+            const res = await origFetch(input, { ...init, headers, credentials: init?.credentials || 'same-origin' });
+            if (res.status === 403) {
+              const w = window as unknown as { __shCsrfTokenCache?: string };
+              w.__shCsrfTokenCache = '';
+              const fresh = await fetchCsrfSerialized();
+              if (fresh) {
+                headers.set('x-csrf-token', fresh);
+                return origFetch(input, { ...init, headers, credentials: init?.credentials || 'same-origin' });
+              }
+            }
+            return res;
           }
         }
       } catch {}

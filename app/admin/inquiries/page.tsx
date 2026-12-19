@@ -43,9 +43,15 @@ export default function AdminInquiriesPage() {
 
   useEffect(() => {
     fetchInquiries();
-    // Realtime polling every 6 seconds
-    const interval = setInterval(fetchInquiries, 6000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchInquiries();
+    }, 10000);
+    const onRt = () => { if (!document.hidden) fetchInquiries(); };
+    window.addEventListener('sellerhub:realtime', onRt);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('sellerhub:realtime', onRt);
+    };
   }, []);
 
   const handleStatusChange = async (id: string, newStatus: 'unread' | 'contacted' | 'resolved') => {
@@ -108,14 +114,11 @@ export default function AdminInquiriesPage() {
           min-width: 0 !important;
         }
         .flex > *, .grid > * {
-          min-width: 0 !important;
-          max-width: 100% !important;
-          flex-shrink: 1 !important;
+          min-width: 0;
         }
         section, div, p, span, h1, h2, h3, label, input, button, td, th {
-          overflow-wrap: anywhere !important;
-          word-break: break-word !important;
-          max-width: 100% !important;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .space-y-4 > *, .space-y-6 > * {
           min-width: 0 !important;
@@ -154,7 +157,7 @@ export default function AdminInquiriesPage() {
               <span>/</span>
               <span className="text-white font-semibold">Concierge Inquiries</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold font-heading text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl md:text-3xl font-bold font-heading text-white tracking-tight flex flex-wrap items-center gap-2">
               <span>📬 User &amp; Buyer Inquiries</span>
               <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono font-normal">
                 Realtime Sync {lastRefreshed && `(${lastRefreshed})`}
@@ -183,7 +186,7 @@ export default function AdminInquiriesPage() {
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4">
             <span className="text-xs text-slate-400">Total Inquiries</span>
             <div className="text-2xl font-bold font-mono text-white mt-1">{inquiries.length}</div>
@@ -218,7 +221,7 @@ export default function AdminInquiriesPage() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+            <div className="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
               {(['All', 'unread', 'contacted', 'resolved'] as const).map((status) => (
                 <button
                   key={status}
@@ -279,8 +282,8 @@ export default function AdminInquiriesPage() {
                           : 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
                           <span className="font-bold text-sm text-white">{inq.fullName}</span>
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
@@ -326,7 +329,7 @@ export default function AdminInquiriesPage() {
 
           {/* Selected Inquiry Detail Drawer / Panel */}
           {selectedInquiry && (
-            <div className="lg:col-span-5 bg-slate-900 border border-slate-700/80 rounded-2xl p-5 space-y-4 shadow-2xl sticky top-6">
+            <div className="lg:col-span-5 bg-slate-900 border border-slate-700/80 rounded-2xl p-5 space-y-4 shadow-2xl lg:sticky lg:top-20">
               <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2">
                   <span className="text-lg">📜</span>
@@ -348,7 +351,7 @@ export default function AdminInquiriesPage() {
                   <p className="text-sm font-bold text-white">{selectedInquiry.fullName}</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block">
                       Email Address
@@ -396,7 +399,7 @@ export default function AdminInquiriesPage() {
                   <label className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block">
                     Update Concierge Workflow Status
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button
                       type="button"
                       disabled={updatingId === selectedInquiry.id}

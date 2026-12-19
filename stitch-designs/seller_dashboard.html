@@ -154,7 +154,7 @@
       min-height: fit-content !important;
       height: auto !important;
       overflow-wrap: break-word !important;
-      word-break: break-word !important;
+      word-break: normal !important;
     }
     .card p, .card span, .card h1, .card h2, .card h3, .card h4, .card div,
     [class*="card"] p, [class*="card"] span, [class*="card"] h1, [class*="card"] h2, [class*="card"] h3, [class*="card"] div {
@@ -171,7 +171,7 @@
     }
     .text-3xl, .text-2xl, .text-4xl, [class*="text-3xl"] {
       overflow-wrap: break-word !important;
-      word-break: break-word !important;
+      word-break: normal !important;
       max-width: 100% !important;
     }
     @media (min-width: 1280px) {
@@ -5138,8 +5138,10 @@
           if (document.getElementById('profile-bank-holder')) document.getElementById('profile-bank-holder').value = b.holderName || '';
         }
       }
+      // 10. Silent telemetry finished
     } catch (e) {}
-  };
+  }
+  window.fetchSilentTelemetry = fetchSilentTelemetry;;
 
   window.closeMerchantProfileModal = function() {
     const modal = document.getElementById('merchant-profile-modal');
@@ -5261,8 +5263,10 @@
         body: JSON.stringify({ newPassword: newPass, confirmPassword: confirmPass })
       });
       if (window.sellerShowToast) window.sellerShowToast('Master merchant password updated successfully ✓', 'lock_reset');
+      // 10. Silent telemetry finished
     } catch (e) {}
-  };
+  }
+  window.fetchSilentTelemetry = fetchSilentTelemetry;;
 
   // 9. REAL-TIME STORE OMNIBAR SEARCH & POPOVERS
   let omnibarCache = { storeId: null, fetchedAt: 0, orders: [], products: [], customers: [] };
@@ -5470,8 +5474,10 @@
           }
         }
       }
+      // 10. Silent telemetry finished
     } catch (e) {}
   }
+  window.fetchSilentTelemetry = fetchSilentTelemetry;
 
   // Toast utility fallback (Ultra High-Contrast, Top-Z-Index Guarantee)
   window.sellerShowToast = function(msg, icon = 'check_circle') {
@@ -5542,8 +5548,10 @@
           }
         }
       }
+      // 10. Silent telemetry finished
     } catch (e) {}
-  };
+  }
+  window.fetchSilentTelemetry = fetchSilentTelemetry;;
 
   // GOOGLE BUSINESS PROFILE FETCH & DOM UPDATE
   window.fetchGoogleBusinessSilently = async function() {
@@ -5576,8 +5584,10 @@
           if (mapsLink && g.mapsUrl) mapsLink.href = g.mapsUrl;
         }
       }
+      // 10. Silent telemetry finished
     } catch (e) {}
-  };
+  }
+  window.fetchSilentTelemetry = fetchSilentTelemetry;;
 
   // REAL-TIME SYNC WITH GOOGLE BUSINESS
   window.syncGoogleBusiness = async function() {
@@ -7614,9 +7624,10 @@
     // Live Dashboard Telemetry Fetch for Cancelled Orders & Low Stock
     async function syncDashboardRiskTelemetry() {
       try {
+        const storeScope = window.currentStoreId || (typeof currentStoreId !== 'undefined' ? currentStoreId : 'artisancrafts') || 'artisancrafts';
         const [cancRes, lowRes] = await Promise.all([
-          fetch('/api/seller/orders/cancelled').then(r => r.json()).catch(() => null),
-          fetch('/api/seller/catalog/low-stock').then(r => r.json()).catch(() => null)
+          fetch(`/api/seller/orders/cancelled?storeId=${encodeURIComponent(storeScope)}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null),
+          fetch(`/api/seller/catalog/low-stock?storeId=${encodeURIComponent(storeScope)}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null)
         ]);
 
         if (cancRes && cancRes.success) {
@@ -7652,6 +7663,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+      window.syncDashboardRiskTelemetry = syncDashboardRiskTelemetry;
       syncDashboardRiskTelemetry();
       setInterval(syncDashboardRiskTelemetry, 20000);
     });
@@ -8819,6 +8831,25 @@
       }
     }
   };
+  (function () {
+    var rtTimer = null;
+    window.addEventListener('sellerhub:realtime', function () {
+      if (document.hidden) return;
+      if (rtTimer) clearTimeout(rtTimer);
+      rtTimer = setTimeout(function () {
+        window.__shInvalidateFetchCache && window.__shInvalidateFetchCache('/api/');
+        if (window.loadSellerLiveOrders) window.loadSellerLiveOrders();
+        if (window.loadSellerWarranties) window.loadSellerWarranties();
+        if (window.loadSellerPayouts) window.loadSellerPayouts();
+        if (window.loadSellerReviews) window.loadSellerReviews();
+        if (window.fetchSilentTelemetry) window.fetchSilentTelemetry();
+        if (window.syncDashboardRiskTelemetry) window.syncDashboardRiskTelemetry();
+        if (window.fetchMembershipSilently) window.fetchMembershipSilently();
+        if (window.fetchGoogleBusinessSilently) window.fetchGoogleBusinessSilently();
+        if (window.updateNetworkSignalTelemetry) window.updateNetworkSignalTelemetry(false);
+      }, 450);
+    });
+  })();
 </script>
 </body>
 </html>

@@ -39,6 +39,52 @@
     }
   }, true);
 
+  // Safe error message extractor - prevents [object Object] in UI
+  // Defined early so it's available for all error handlers
+  window.safeErrorMessage = function(err) {
+    if (!err) return 'Unknown error';
+    if (typeof err === 'string') return err;
+    if (err instanceof Error) return err.message;
+    if (err && typeof err === 'object') {
+      try {
+        if (err.message && typeof err.message === 'string') return String(err.message);
+        if (err.error && typeof err.error === 'string') return String(err.error);
+        if (err.detail && typeof err.detail === 'string') return String(err.detail);
+        return JSON.stringify(err);
+      } catch {
+        return String(err);
+      }
+    }
+    return String(err);
+  };
+
+  // Global error handlers to catch any unhandled errors
+  window.addEventListener('error', function(e) {
+    if (e.error) {
+      const msg = window.safeErrorMessage(e.error);
+      console.error('[Global Error]', msg);
+      // Don't show toast for every script error to avoid spam
+    }
+  });
+
+  window.addEventListener('unhandledrejection', function(e) {
+    const msg = window.safeErrorMessage(e.reason);
+    console.error('[Unhandled Rejection]', msg);
+    if (window.sellerShowToast) {
+      window.sellerShowToast(msg, 'error');
+    }
+    e.preventDefault();
+  });
+
+  // Patch console.error to catch [object Object] logs
+  const origConsoleError = console.error;
+  console.error = function(...args) {
+    const processed = args.map(arg => 
+      arg && typeof arg === 'object' && !(arg instanceof Error) ? window.safeErrorMessage(arg) : arg
+    );
+    origConsoleError.apply(console, processed);
+  };
+
   // 2. Global Dark/Light Mode Toggle
   window.toggleDarkMode = function () {
     const html = document.documentElement;
@@ -748,7 +794,9 @@
           document.getElementById('admin-modal-twofa-group')?.classList.remove('hidden');
           setTimeout(() => document.getElementById('admin-login-totp')?.focus(), 50);
         }
-        const msg = data.error || 'Invalid SuperAdmin credentials';
+        // Ensure msg is always a string - data.error might be an object
+        const rawMsg = data.error || 'Invalid SuperAdmin credentials';
+        const msg = window.safeErrorMessage ? window.safeErrorMessage(rawMsg) : String(rawMsg);
         if (errBox) {
           errBox.textContent = msg;
           errBox.classList.remove('hidden');
@@ -769,12 +817,13 @@
         window.location.href = '/admin';
       }, 300);
     } catch (err) {
+      const safeMsg = window.safeErrorMessage(err);
       if (errBox) {
-        errBox.textContent = 'Admin authentication error';
+        errBox.textContent = safeMsg;
         errBox.classList.remove('hidden');
       }
       if (window.sellerShowToast) {
-        window.sellerShowToast('Admin authentication error', 'error');
+        window.sellerShowToast(safeMsg, 'error');
       }
       if (btn) {
         btn.disabled = false;
@@ -1953,13 +2002,22 @@
 
   // 7. Global Toast Notification Utility (Ultra High-Contrast Guarantee for Success & Rejection)
   window.sellerShowToast = function (message, icon = 'check_circle', duration = 3500) {
+    // Safety: Ensure message is always a string to prevent [object Object]
+    if (message && typeof message !== 'string') {
+      try {
+        message = typeof message === 'object' ? JSON.stringify(message) : String(message);
+      } catch {
+        message = String(message);
+      }
+    }
     let toast = document.getElementById('seller-toast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'seller-toast';
       document.body.appendChild(toast);
     }
-    const isError = icon === 'error' || icon === 'cancel' || icon === 'warning' || (typeof message === 'string' && (message.includes('Failed') || message.includes('✕') || message.includes('Error') || message.includes('Rejected')));
+    const msgStr = String(message || '');
+    const isError = icon === 'error' || icon === 'cancel' || icon === 'warning' || (msgStr.includes('Failed') || msgStr.includes('✕') || msgStr.includes('Error') || msgStr.includes('Rejected'));
     const iconName = typeof icon === 'string' ? icon : (isError ? 'error' : 'check_circle');
     const borderColor = isError ? '#ef4444' : '#10b981';
     const iconColor = isError ? '#f87171' : '#34d399';
@@ -1969,7 +2027,7 @@
     toast.style.cssText = `position: fixed !important; bottom: 24px !important; right: 24px !important; z-index: 2000000 !important; background-color: #0f172a !important; color: #ffffff !important; border: 2px solid ${borderColor} !important; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6), 0 0 20px ${shadowColor} !important;`;
     toast.innerHTML = `
       <span id="toast-icon" class="material-symbols-outlined text-xl notranslate shrink-0" style="color: ${iconColor} !important;" translate="no">${iconName}</span>
-      <span id="toast-text" class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${message}</span>
+      <span id="toast-text" class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${msgStr}</span>
     `;
 
     toast.style.transform = 'translateY(0)';
@@ -3997,11 +4055,40 @@
         .catch(function () { return null; });
     };
 
+    var emitCrossTabRealtime = function (tableName) {
+      try {
+        var detail = { table: tableName || 'sync', eventType: 'UPDATE', timestamp: new Date().toISOString() };
+        window.__shInvalidateFetchCache && window.__shInvalidateFetchCache();
+        if (window.BroadcastChannel) {
+          var bc = new BroadcastChannel('sellerhub_realtime');
+          bc.postMessage(detail);
+          bc.close();
+        }
+        try { localStorage.setItem('sellerhub_rt_ping', JSON.stringify(detail)); } catch (_) {}
+      } catch (_) {}
+    };
+    window.addEventListener('sellerhub:realtime', function () {
+      try { __shortCache.clear(); } catch (_) {}
+    });
     var readCsrfToken = function () {
       try {
-        var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-        return m ? decodeURIComponent(m[1]) : '';
-      } catch (_) { return ''; }
+        var m = document.cookie.match(/(?:^|;\s*)(?:sellerhub_csrf_token|csrf_token)=([^;]+)/);
+        return (m ? decodeURIComponent(m[1]) : '') || window.__shCsrfTokenCache || '';
+      } catch (_) { return window.__shCsrfTokenCache || ''; }
+    };
+    var fetchCsrfTokenSerialized = function () {
+      var cached = readCsrfToken();
+      if (cached) return Promise.resolve(cached);
+      if (window.__shCsrfTokenPromise) return window.__shCsrfTokenPromise;
+      window.__shCsrfTokenPromise = __origFetch('/api/admin/csrf', { credentials: 'same-origin' })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (j) {
+          var tok = (j && j.token) || '';
+          if (tok) window.__shCsrfTokenCache = tok;
+          return tok;
+        })
+        .finally(function () { window.__shCsrfTokenPromise = null; });
+      return window.__shCsrfTokenPromise;
     };
 
     window.fetch = function (input, init) {
@@ -4020,6 +4107,7 @@
         }
       } catch (_) {}
 
+      var noStore = Boolean((init && (init.cache === 'no-store' || init.cache === 'reload')) || (input && input.cache === 'no-store'));
       var isApiGet =
         method === 'GET' &&
         typeof rawUrl === 'string' &&
@@ -4030,13 +4118,17 @@
         rawUrl.indexOf('/api/admin/csrf') === -1 &&
         rawUrl.indexOf('/api/seller/orders/invoice') === -1 &&
         rawUrl.indexOf('refresh=1') === -1 &&
+        !noStore &&
         !hasCustomAuth;
 
       if (method !== 'GET' && typeof rawUrl === 'string' && rawUrl.indexOf('/api/') !== -1) {
         __shortCache.clear();
-        var token = readCsrfToken();
+        var notifyAfter = function (res) {
+          if (res && res.ok) emitCrossTabRealtime(rawUrl);
+          return res;
+        };
         var sendWithToken = function (csrfTok) {
-          if (!csrfTok) return __origFetch(input, init);
+          if (!csrfTok) return __origFetch(input, init).then(notifyAfter);
           try {
             var nextHeaders = new Headers((init && init.headers) || (input && input.headers) || undefined);
             if (!nextHeaders.has('x-csrf-token')) {
@@ -4046,16 +4138,16 @@
               headers: nextHeaders,
               credentials: (init && init.credentials) || 'same-origin'
             });
-            return __origFetch(input, nextInit);
+            return __origFetch(input, nextInit).then(notifyAfter);
           } catch (_) {
-            return __origFetch(input, init);
+            return __origFetch(input, init).then(notifyAfter);
           }
         };
+        var token = readCsrfToken();
         if (token) return sendWithToken(token);
-        return __origFetch('/api/admin/csrf', { credentials: 'same-origin' })
-          .then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (j) { return sendWithToken((j && j.token) || readCsrfToken()); })
-          .catch(function () { return __origFetch(input, init); });
+        return fetchCsrfTokenSerialized()
+          .then(function (tok) { return sendWithToken(tok); })
+          .catch(function () { return __origFetch(input, init).then(notifyAfter); });
       }
 
       if (!isApiGet) {

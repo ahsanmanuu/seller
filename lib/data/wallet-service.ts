@@ -5,6 +5,7 @@ import { ordersService, OrderData } from './orders';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type WalletTransactionType = 'ORDER_CREDIT' | 'PAYOUT' | 'REFUND' | 'FEE' | 'ADJUSTMENT' | 'PLAN_SUBSCRIPTION';
 export type WalletTransactionStatus = 'SETTLED' | 'PENDING' | 'PROCESSING' | 'FAILED';
@@ -166,6 +167,7 @@ function saveStoreWalletState(state: StoreWalletPersistedState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllWallets(all);
+  emitRealtimeEvent({ table: 'customer_wallets', eventType: 'UPDATE', storeId: state.storeId, recordId: state.storeId });
 }
 
 function buildLast6Months(now = new Date()): MonthlyCashflowPoint[] {

@@ -5,6 +5,7 @@ import { ordersService, OrderData } from './orders';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type ReminderChannel = 'NOTIFICATION' | 'EMAIL' | 'MOBILE';
 export type ReviewStatus = 'PUBLISHED' | 'PENDING' | 'FLAGGED';
@@ -151,6 +152,7 @@ function saveFeedbackState(state: StoreFeedbackState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllFeedback(all);
+  emitRealtimeEvent({ table: 'customer_reviews', eventType: 'UPDATE', storeId: state.storeId, recordId: state.storeId });
 }
 
 export async function getStoreFeedbackDashboard(

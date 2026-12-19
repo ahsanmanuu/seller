@@ -7,6 +7,7 @@ import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export const PLATFORM_ADMIN_GATEWAYS_SCOPE = '__platform_admin__';
 
@@ -605,6 +606,7 @@ async function saveStateAndSyncSupabase(
 ): Promise<void> {
   state.pipeline = resolvePipelineForScope(state.storeId);
   saveState(state);
+  emitRealtimeEvent({ table: 'payment_gateways', eventType: 'UPDATE', storeId: state.storeId, recordId: audit?.gatewayId || state.storeId });
   lastSupabaseHydrateAt = 0;
   lastScopeHydrateAt.clear();
   if (process.env.VITEST) return;

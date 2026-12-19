@@ -5745,6 +5745,12 @@
     rtTimer = setTimeout(function () {
       try {
         if (typeof window.refreshBuyerOrders === 'function') window.refreshBuyerOrders();
+        if (typeof window.refreshBuyerTickets === 'function') window.refreshBuyerTickets();
+        if (typeof window.refreshBuyerWarranties === 'function') window.refreshBuyerWarranties();
+        if (typeof window.refreshBuyerWallet === 'function') window.refreshBuyerWallet();
+        if (typeof window.refreshBuyerReviews === 'function') window.refreshBuyerReviews();
+        if (typeof window.refreshBuyerAddresses === 'function') window.refreshBuyerAddresses();
+        if (typeof window.loadBuyerPromos === 'function') window.loadBuyerPromos();
         if (typeof window.loadCustomerPortalData === 'function') window.loadCustomerPortalData();
       } catch (_) {}
     }, 350);

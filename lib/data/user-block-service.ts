@@ -1,5 +1,6 @@
 import { redis } from '../redis';
 import { ensureHydratedFromSupabase, syncPlatformAdminStateToSupabase } from '../storage/supabase-hydration';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 // Persisted SuperAdmin buyer block/unblock overrides (additive KV store,
 // same pattern as store-status-service). Buyer login checks this override.
@@ -65,6 +66,7 @@ export async function setUserBlockOverride(
     } catch {}
     await syncPlatformAdminStateToSupabase('userBlocks', sk, record).catch(() => undefined);
   }
+  emitRealtimeEvent({ table: 'buyer_accounts', eventType: 'UPDATE', recordId: keys[0] || null });
   return record;
 }
 

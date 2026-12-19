@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ordersService } from './orders';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 import {
   isPlanSubscriptionWalletTxn,
   listMergedWalletAdjustmentsForAdmin,
@@ -72,6 +73,7 @@ export function updateEscrowConfig(patch: any): EscrowConfig {
     fs.writeFileSync(CONFIG_FILE, JSON.stringify(next, null, 2), 'utf-8');
   } catch {}
   cache = null;
+  emitRealtimeEvent({ table: 'escrow_config', eventType: 'UPDATE', storeId: 'platform', recordId: 'admin-escrow-config' });
   return next;
 }
 

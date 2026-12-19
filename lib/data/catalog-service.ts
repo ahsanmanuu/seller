@@ -3,6 +3,7 @@ import path from 'path';
 import { prisma } from '../prisma';
 import { supabaseAdmin, isSupabaseConfigured, uploadStoreMedia, deleteStoreMediaByUrl } from '../storage/supabase-storage';
 import { normalizeTenantStoreId, isTenantMatch } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 import {
   normalizeProductSpecificationProfile,
   getCategoryComplianceDefaults,
@@ -46,6 +47,7 @@ export function notifyCatalogChange(rawStoreId?: string): void {
       } catch {}
     });
   }
+  emitRealtimeEvent({ table: 'products', eventType: 'UPDATE', storeId, recordId: `rev_${catalogRevisions.get(storeId) || 1}` });
 }
 
 export interface CatalogStoreOverview {

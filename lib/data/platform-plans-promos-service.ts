@@ -5,6 +5,7 @@ import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-stor
 import { atomicWriteJsonFile, LEGACY_FALLBACK_DIR, resolveRuntimeDataFile } from './runtime-paths';
 import { invalidateAdminTransactionsCache } from './admin-transactions-service';
 import { invalidateAdminEscrowCache } from './admin-escrow-service';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type PlanCycleType = 'MONTHLY' | 'ANNUAL' | 'LIFETIME';
 export type PromoScopeType = 'ALL' | 'LANDING_SUBSCRIPTION' | 'SELLER_STORES';
@@ -445,6 +446,7 @@ function persistLocalStore(store: PlatformPlansPromosStore): void {
   } catch (err) {
     console.warn('[platform-plans-promos] Atomic write failed:', err);
   }
+  emitRealtimeEvent({ table: 'membership_plans', eventType: 'UPDATE', storeId: 'platform', recordId: 'promos_and_plans' });
 }
 
 async function mirrorToPrismaAndSupabase(store: PlatformPlansPromosStore): Promise<void> {

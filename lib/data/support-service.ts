@@ -4,6 +4,7 @@ import AdmZip from 'adm-zip';
 import { aiChatConfigService } from './ai-chat-config';
 import { settingsService } from './settings';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '../security/tenant';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type SupportChannel = 'LIVE_CHAT' | 'WHATSAPP' | 'EMAIL' | 'PLATFORM_SUPPORT';
 export type SupportPriority = 'URGENT' | 'HIGH' | 'NORMAL' | 'LOW';
@@ -189,6 +190,7 @@ function saveSupportState(state: StoreSupportState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllSupport(all);
+  emitRealtimeEvent({ table: 'customer_tickets', eventType: 'UPDATE', storeId: state.storeId, recordId: state.storeId });
   if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
     import('../storage/supabase-settings-sync')
       .then((m) => m.syncSupportTicketsToSupabaseSilently(state.storeId, state.conversations || []))

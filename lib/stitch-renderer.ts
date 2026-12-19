@@ -16,6 +16,12 @@ export function renderStitchHtml(
 
   let html = fs.readFileSync(filePath, 'utf8');
 
+  // Guard against uncaught ReferenceError if cdn.tailwindcss.com fails to load (offline/firewall).
+  html = html.replace(
+    /(<script[^>]*src=["']https:\/\/cdn\.tailwindcss\.com[^"']*["'][^>]*><\/script>)/i,
+    '$1\n<script>window.tailwind = window.tailwind || {};</script>'
+  );
+
   // Inject cookie consent script if needed and not present.
   // Always target the LAST </body> so literals inside inline scripts are safe.
   const injectBeforeBodyEnd = (markup: string) => {
