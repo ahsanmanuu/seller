@@ -1005,7 +1005,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- TAB VIEW 1: PLATFORM OVERVIEW -->
 <div id="admin-view-overview" class="space-y-space-lg">
 <!-- SECTION 1: 4 EXECUTIVE KPI CARDS -->
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
 <!-- KPI 1: GMV -->
 <div id="kpi-gmv-card" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Total GMV — view store-wise earnings details" title="View store-wise earnings" style="cursor:pointer" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between halo-emerald relative overflow-hidden">
 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"></div>
@@ -1116,7 +1116,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span>Live overview could not be loaded. Numbers below may be stale.</span>
 <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">Retry</button>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
 <span class="flex items-baseline gap-2 mt-1.5 flex-wrap"><span id="ov-stores-val" class="text-2xl font-extrabold text-on-surface admin-live-sk">00</span></span>
@@ -1176,7 +1176,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
 
 <!-- LIVE PLATFORM ACTIVITY (users, transactions, trending, live feed) -->
-<section id="admin-activity-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
+<section id="admin-activity-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter" aria-label="Live platform activity">
   <div class="lg:col-span-5 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col min-h-[320px]">
     <div class="flex items-center justify-between gap-2">
       <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>Live Feed</h2>
@@ -1194,7 +1194,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
   <div class="lg:col-span-7 flex flex-col gap-gutter">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter">
       <div class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-indigo-500/25 flex flex-col justify-between relative overflow-hidden">
         <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400"></div>
         <div class="flex items-start justify-between">
@@ -1246,7 +1246,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </style>
 
 <!-- SECTION 3: TWO-COLUMN MID-TIER SECTION -->
-<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<section class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
 <!-- Left Column: Vendor KYC & Compliance Verification Queue (7 Cols) -->
 <div id="admin-section-kyc" class="lg:col-span-7 p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
 <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant">
@@ -1420,7 +1420,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span class="text-label-sm font-label-sm text-primary/80" id="escrow-net-sub">after commission, statutory &amp; refunds</span>
 </div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-sm">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-sm">
 <div class="lg:col-span-7 p-space-sm rounded bg-surface-container-low border border-outline-variant min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <span class="text-label-sm font-label-sm font-bold text-on-surface">Cash-flow trend</span>
@@ -1436,7 +1436,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 </div>
 </div>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-sm">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
 <div class="p-space-sm rounded bg-surface-container-low border border-outline-variant">
 <span class="font-label-sm text-label-sm font-bold text-on-surface flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">account_balance_wallet</span>Platform P&amp;L</span>
 <div class="mt-2 space-y-1.5 text-[12px]">
@@ -1672,7 +1672,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
 
     <!-- Band 3: KPI summary strip -->
-    <div id="tw-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Wallet key figures"></div>
+    <div id="tw-kpis" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" aria-label="Wallet key figures"></div>
   </div>
 
   <!-- B. TREND CHART -->
@@ -1809,7 +1809,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span id="gw-dup-msg" class="text-[11px] font-medium"></span>
         <button type="button" id="gw-dup-edit-btn" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] shrink-0 cursor-pointer">Edit Existing</button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-name">Gateway Name *</label>
           <input id="gw-inp-name" type="text" required placeholder="e.g. Cashfree Payments or Razorpay India" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
@@ -1819,7 +1819,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <input id="gw-inp-id" type="text" required placeholder="e.g. cashfree" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-code">Short Code</label>
           <input id="gw-inp-code" type="text" maxlength="6" placeholder="CF" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface font-mono uppercase focus:outline-none focus:border-primary" />
@@ -1851,7 +1851,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           </span>
           <span id="gw-cred-hint" class="text-[10px] font-mono text-indigo-400 font-semibold">Supports App ID / Client ID, API Key &amp; Secret Key</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div id="gw-wrap-appid">
             <label id="gw-lbl-appid" class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-appid">App ID / Client ID</label>
             <input id="gw-inp-appid" type="text" autocomplete="off" placeholder="e.g. CF App ID (x-client-id)" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-on-surface font-mono focus:outline-none focus:border-primary" />
@@ -1883,7 +1883,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div>
           <label class="block text-[11px] font-bold theme-muted mb-1" for="gw-inp-fee">Fee Summary</label>
           <input id="gw-inp-fee" type="text" placeholder="0% UPI • 2% Cards" class="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-on-surface focus:outline-none focus:border-primary" />
@@ -2785,7 +2785,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </div>
     </div>
     <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
-      <div id="tw-tpl-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="tw-tpl-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
     </div>
   </div>
 </div>
@@ -3197,7 +3197,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 
   <div id="dash-sec-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
     <!-- Card 1: Two-Factor Authentication (TOTP) -->
     <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4">
       <div class="flex items-center justify-between border-b border-outline-variant/60 pb-3">
@@ -3254,7 +3254,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         </div>
         <form onsubmit="window.dashRotatePasskey(event)" class="space-y-3">
           <input id="dash-pk-current" aria-label="Current master passkey" type="password" placeholder="Current Master Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
             <input id="dash-pk-new" aria-label="New master passkey" type="password" placeholder="New Passkey (8+ chars)" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
             <input id="dash-pk-confirm" aria-label="Confirm new master passkey" type="password" placeholder="Confirm New Passkey" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-mono" />
           </div>
@@ -3270,7 +3270,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           </div>
           <button type="button" onclick="window.handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Revoke &amp; Sign Out</button>
         </div>
-        <div id="dash-sec-session-grid" class="grid grid-cols-2 gap-2.5 text-xs font-mono">
+        <div id="dash-sec-session-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs font-mono">
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Email</span><span id="dash-sess-email" class="text-on-surface font-bold">Loading…</span></div>
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant"><span class="text-outline block text-[10px]">Role &amp; Expires</span><span id="dash-sess-exp" class="text-emerald-400 font-bold">Loading…</span></div>
         </div>
@@ -3377,7 +3377,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   </div>
 
   <!-- B. INTERACTIVE ANALYTICS CHARTS -->
-  <div id="pp-charts-section" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+  <div id="pp-charts-section" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-gutter">
     <div class="lg:col-span-7 pp-panel p-4 sm:p-5 space-y-3 relative">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h3 class="text-sm font-extrabold pp-heading flex items-center gap-2">
@@ -3428,7 +3428,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-plan-form" onsubmit="window.ppSavePlan(event)" class="space-y-4">
         <input type="hidden" id="pp-plan-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-plan-type">Plan Key (planType) *</label>
             <input id="pp-plan-type" type="text" required placeholder="e.g. PRO_MERCHANT" class="pp-input font-mono" />
@@ -3465,7 +3465,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-plan-desc">Plan Summary Description</label>
             <input id="pp-plan-desc" type="text" placeholder="Short pitch displayed on Landing Page &amp; Seller Upgrade Modal..." class="pp-input" />
@@ -3539,7 +3539,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <form id="pp-promo-form" onsubmit="window.ppSavePromo(event)" class="space-y-4">
         <input type="hidden" id="pp-promo-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 text-xs">
           <div>
             <label class="pp-label" for="pp-promo-code">Promo Code (A-Z, 0-9) *</label>
             <input id="pp-promo-code" type="text" required placeholder="e.g. SUPER25" oninput="window.ppUpdatePromoPreview()" class="pp-input font-mono uppercase" />
@@ -4021,7 +4021,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           <div><span class="text-outline text-[10px] block">UPI / Bank Status</span><strong id="admin-modal-bank-status" class="font-mono text-emerald-400">Pending</strong></div>
         </div>
 
-        <div id="admin-modal-kyc-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        <div id="admin-modal-kyc-docs-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
           <div class="text-outline col-span-full py-2">Loading uploaded KYC documents...</div>
         </div>
       </div>
@@ -4070,7 +4070,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       </div>
       <span id="privacy-records-count" class="text-[11px] font-mono theme-muted"></span>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
       <label class="flex items-start gap-2.5 theme-card rounded-xl border border-black/10 dark:border-white/10 p-3.5 cursor-pointer">
         <input id="privacy-show-banner" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500">
         <span><strong class="theme-heading block text-xs">Show cookie banner</strong><span class="theme-muted text-[11px]">Off by default — consent is applied silently.</span></span>
@@ -4084,7 +4084,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         <span><strong class="theme-heading block text-xs">Default marketing consent</strong><span class="theme-muted text-[11px]">Applied when no banner choice exists.</span></span>
       </label>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-policy-version">Policy version</label><input id="privacy-policy-version" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm" placeholder="2026-11"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-title">Banner title</label><input id="privacy-banner-title" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
       <div><label class="text-[11px] font-bold uppercase tracking-wide theme-heading" for="privacy-banner-text">Banner text</label><input id="privacy-banner-text" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-white dark:bg-slate-900 theme-heading text-sm"></div>
@@ -6686,9 +6686,9 @@ var pauseState = {};
           </div>
         </div>
         <div id="so-donut" class="shrink-0 flex items-center gap-3"></div>
-        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
+        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface_container hover:bg-surface-container_high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-3">
         <div class="rounded-2xl border border-outline-variant bg-surface-container p-3 flex items-center gap-3">
           <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><span class="material-symbols-outlined notranslate" translate="no">group</span></span>
           <div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wide text-outline">Users</div><div id="so-card-users" class="text-lg font-black text-on-surface">—</div><div id="so-card-users-sub" class="text-[10px] text-outline truncate">store owners</div></div>
