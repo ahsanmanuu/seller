@@ -30,8 +30,19 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    const verifiedBuyer = token ? verifyBuyerToken(token) : null;
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+    const verifiedBuyer = verifyBuyerToken(bearerToken || cookieToken);
+    if (!verifiedBuyer) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'AUTH_REQUIRED',
+          error: 'Please sign in or register an account before placing an order.',
+        },
+        { status: 401 }
+      );
+    }
 
     const customerName = String(body.customerName || body.name || verifiedBuyer?.name || '').trim();
     const email = String(body.email || body.customerEmail || verifiedBuyer?.email || '').trim().toLowerCase();

@@ -23,14 +23,24 @@ export async function POST(
       );
     }
 
-    return NextResponse.json(
+    const res = NextResponse.json(
       {
         success: true,
         user: result.user,
+        buyer: result.user,
         token: result.token,
       },
       { status: 200 }
     );
+    if (result.token) {
+      res.cookies.set('sovereign_buyer_session', result.token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+    return res;
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error.message },

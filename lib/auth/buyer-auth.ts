@@ -421,11 +421,11 @@ export async function registerBuyer(params: {
     }
   } catch { }
 
-  // 3. Check Supabase buyers table directly (production multi-instance safety)
+  // 3. Check Supabase buyer_accounts table directly (production multi-instance safety)
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
       const { data: sbBuyer } = await supabaseAdmin
-        .from('buyers')
+        .from('buyer_accounts')
         .select('id,email')
         .ilike('email', normalizedEmail)
         .limit(1)
@@ -523,13 +523,51 @@ export async function loginBuyer(params: {
     return { success: true, user: demoUser, token };
   }
 
-  const buyer = await findBuyerRecord(normalizedEmail, storeId);
-  if (!buyer) {
-    return { success: false, error: 'Invalid email or password.' };
+  let buyer = await findBuyerRecord(normalizedEmail, storeId);
+  let isValid = buyer ? verifyPasswordAgainstRecord(password, buyer.passwordHash, buyer.salt) : false;
+
+  // Authoritative fallback: if local cache/SQLite missed the buyer or held a stale hash, verify against live Supabase public.buyer_accounts
+  if ((!buyer || !isValid) && isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    try {
+      const sbRes = await Promise.race([
+        supabaseAdmin
+          .from('buyer_accounts')
+          .select('*')
+          .ilike('email', normalizedEmail)
+          .limit(1)
+          .maybeSingle(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+      ]);
+      const data = sbRes && typeof sbRes === 'object' && 'data' in sbRes ? (sbRes as any).data : null;
+      if (data && data.password_hash) {
+        const decoded = decodePasswordRecord(data.password_hash, data.salt || data.password_salt);
+        if (verifyPasswordAgainstRecord(password, decoded.hash, decoded.salt)) {
+          buyer = {
+            id: data.id,
+            email: String(data.email || normalizedEmail).trim().toLowerCase(),
+            name: data.full_name || data.name || 'Valued User',
+            phone: data.phone || '',
+            avatar: data.avatar_url || '',
+            storeId: data.store_id || storeId || 'artisancrafts',
+            passwordHash: decoded.hash,
+            salt: decoded.salt,
+            createdAt: data.created_at || new Date().toISOString(),
+          };
+          isValid = true;
+          // Refresh local buyers.json cache silently
+          try {
+            const localList = loadBuyersFromDisk();
+            const idx = localList.findIndex((b) => b.email === buyer!.email);
+            if (idx >= 0) localList[idx] = buyer;
+            else localList.push(buyer);
+            saveBuyersToDisk(localList);
+          } catch {}
+        }
+      }
+    } catch {}
   }
 
-  const isValid = verifyPasswordAgainstRecord(password, buyer.passwordHash, buyer.salt);
-  if (!isValid) {
+  if (!buyer || !isValid) {
     return { success: false, error: 'Invalid email or password.' };
   }
 

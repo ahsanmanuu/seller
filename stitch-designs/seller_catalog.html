@@ -2549,13 +2549,29 @@
             </label>
           </div>
 
-          <!-- Optional Paste Page HTML fallback for sites that block automated cloud fetch -->
-          <details class="pt-1 text-[11px]">
-            <summary class="cursor-pointer text-slate-500 dark:text-slate-400 hover:text-purple-500 font-semibold select-none">
-              Site blocked auto-fetch? Paste Page HTML (Ctrl+U → Ctrl+A → Ctrl+C)
+          <!-- Optional Paste Page HTML fallback for sites that block automated cloud fetch (e.g. HTTP 429) -->
+          <details id="import-html-details" class="pt-1 text-[11px] rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] px-3 py-2">
+            <summary class="cursor-pointer text-slate-600 dark:text-slate-300 hover:text-purple-500 font-semibold select-none">
+              Site blocked auto-fetch (HTTP 403/429)? Paste Page HTML or upload saved .html file
             </summary>
-            <textarea id="import-html-override" rows="3" placeholder="Optional: paste raw product page HTML here to extract all real photos, specifications, and pricing from Flipkart, Amazon, Myntra, or Meesho..."
-              class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#121722] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-[11px] font-mono focus:outline-none focus:border-purple-500"></textarea>
+            <div class="mt-2 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="window.pasteHtmlAndExtract()"
+                  class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] cursor-pointer">
+                  Paste Clipboard HTML &amp; Extract
+                </button>
+                <label class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 font-bold text-[11px] cursor-pointer">
+                  Upload Saved .html File
+                  <input type="file" accept=".html,.htm,text/html" class="hidden" onchange="window.handleHtmlOverrideFile(event)" />
+                </label>
+                <button type="button" onclick="document.getElementById('import-html-override').value='';"
+                  class="px-2 py-1 rounded-lg text-slate-500 hover:text-rose-500 text-[11px] cursor-pointer">
+                  Clear
+                </button>
+              </div>
+              <textarea id="import-html-override" rows="3" placeholder="Open the product page in your browser → Ctrl+U (View Source) → Ctrl+A → Ctrl+C, then paste here and click Parse & Extract Data..."
+                class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121722] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-[11px] font-mono focus:outline-none focus:border-purple-500"></textarea>
+            </div>
           </details>
         </div>
 
@@ -7748,6 +7764,43 @@
         }
       };
 
+      window.pasteHtmlAndExtract = async function () {
+        const box = document.getElementById('import-html-override');
+        if (!box) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            if (!txt || txt.trim().length < 50) {
+              window.showCatalogToast('Clipboard does not contain page HTML. Open the product page, press Ctrl+U → Ctrl+A → Ctrl+C first.', 'info');
+              box.focus();
+              return;
+            }
+            box.value = txt;
+            await window.triggerUrlScrape();
+          } else {
+            box.focus();
+            window.showCatalogToast('Press Ctrl+V to paste page HTML into the box, then click Parse & Extract Data.', 'info');
+          }
+        } catch {
+          box.focus();
+          window.showCatalogToast('Clipboard permission blocked — press Ctrl+V inside the box, then click Parse & Extract Data.', 'info');
+        }
+      };
+      window.handleHtmlOverrideFile = function (event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async function () {
+          const box = document.getElementById('import-html-override');
+          if (box && typeof reader.result === 'string') {
+            box.value = reader.result;
+            await window.triggerUrlScrape();
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
       // Trigger URL Extraction & Attribute Mapping
       window.triggerUrlScrape = async function () {
         const urlInput = document.getElementById('import-url-input');
@@ -7876,12 +7929,14 @@
           document.getElementById('scrape-photos-count').textContent = (prod.images?.length || 0) + ' Photos Mapped';
           document.getElementById('scrape-specs-count').textContent = Object.keys(prod.specifications || {}).length + ' Specs Mapped';
 
-          // Show honest warning if marketplace blocked automated server-side fetch
+          // Show honest warning if marketplace blocked automated server-side fetch & auto-open Paste Page HTML box
           const warnEl = document.getElementById('scrape-blocked-warning');
+          const htmlDetails = document.getElementById('import-html-details');
           if (warnEl) {
             if (prod.blocked && prod.warning) {
               warnEl.textContent = '⚠ ' + prod.warning;
               warnEl.classList.remove('hidden');
+              if (htmlDetails) htmlDetails.open = true;
             } else {
               warnEl.textContent = '';
               warnEl.classList.add('hidden');
