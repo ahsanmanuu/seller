@@ -3437,3 +3437,83 @@ ALTER TABLE IF EXISTS public.orders ADD COLUMN IF NOT EXISTS shipping_latitude D
 ALTER TABLE IF EXISTS public.orders ADD COLUMN IF NOT EXISTS shipping_longitude DOUBLE PRECISION;
 DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.customer_addresses; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
+-- 14. DEDICATED MULTI-TENANT STORAGE BUCKETS & FULL PRODUCT/INVOICE/MANIFEST SCHEMA (2026-12)
+-- Ensures every seller's images, logos, videos, avatars, invoices, manifests, and KYC files
+-- are partitioned cleanly in Supabase Storage and metadata tables.
+INSERT INTO storage.buckets (id, name, public)
+VALUES
+  ('store-assets', 'store-assets', true),
+  ('product-images', 'product-images', true),
+  ('user-avatars', 'user-avatars', true),
+  ('order-documents', 'order-documents', false),
+  ('kyc-documents', 'kyc-documents', false),
+  ('admin-assets', 'admin-assets', false)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public read seller public buckets" ON storage.objects;
+CREATE POLICY "Public read seller public buckets" ON storage.objects
+  FOR SELECT USING (bucket_id IN ('store-assets', 'product-images', 'user-avatars'));
+
+DROP POLICY IF EXISTS "Service manage all seller buckets" ON storage.objects;
+CREATE POLICY "Service manage all seller buckets" ON storage.objects
+  FOR ALL USING (
+    bucket_id IN ('store-assets', 'product-images', 'user-avatars', 'order-documents', 'kyc-documents', 'admin-assets')
+    AND auth.role() = 'service_role'
+  )
+  WITH CHECK (
+    bucket_id IN ('store-assets', 'product-images', 'user-avatars', 'order-documents', 'kyc-documents', 'admin-assets')
+    AND auth.role() = 'service_role'
+  );
+
+-- Full product specification & scraped asset columns (matches lib/data/catalog-service.ts fullRow)
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS cover_image_url TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS video_aspect_ratio TEXT DEFAULT '16:9';
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS brand TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS manufacturer TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS packer TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS importer TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS dimensions TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS weight TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS warranty_details TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS support_phone TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS support_email TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS support_whatsapp TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS support_hours TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS cost_price NUMERIC;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS margin_percent NUMERIC;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS hsn_code TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS gst_rate NUMERIC;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS source_url TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS source_domain TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS imported_from TEXT;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS variants JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS image_details JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS weight_grams NUMERIC;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS dimensions_cm JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE IF EXISTS public.products ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now());
+
+-- Seller order manifests metadata table (matches lib/storage/invoice-manifest-storage.ts)
+CREATE TABLE IF NOT EXISTS public.order_manifests (
+  id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL,
+  store_id TEXT NOT NULL,
+  manifest_number TEXT,
+  file_url TEXT,
+  storage_path TEXT,
+  storage_type TEXT DEFAULT 'supabase_storage',
+  courier TEXT,
+  awb_number TEXT,
+  metadata JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+CREATE INDEX IF NOT EXISTS idx_order_manifests_store_id ON public.order_manifests(store_id);
+CREATE INDEX IF NOT EXISTS idx_order_manifests_order_id ON public.order_manifests(order_id);
+ALTER TABLE public.order_manifests ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service manages order manifests" ON public.order_manifests;
+CREATE POLICY "Service manages order manifests" ON public.order_manifests
+  FOR ALL USING (auth.role() = 'service_role')
+  WITH CHECK (auth.role() = 'service_role');
+
+DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.order_manifests; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+

@@ -619,6 +619,25 @@ function extractHtmlSpecifications(html: string): Record<string, string> {
     if (key && val && key.length < 50 && val.length < 300 && !specs[key]) specs[key] = val;
   }
 
+  // 7. Bullet list Key: Value pairs inside Amazon detailBullets / feature-bullets / spec lists
+  const liKvRegex = /<li[^>]*>([\s\S]{3,320}?)<\/li>/gi;
+  while ((match = liKvRegex.exec(html)) !== null && Object.keys(specs).length < 60) {
+    const text = cleanHtmlText(match[1]).replace(/[\u200f\u200e]+/g, '').trim();
+    const colonIdx = text.indexOf(':');
+    if (colonIdx > 1 && colonIdx < 42) {
+      const k = text.slice(0, colonIdx).replace(/[:\-_]+$/, '').trim();
+      const v = text.slice(colonIdx + 1).trim();
+      if (
+        k && v && v.length < 220 &&
+        /^[A-Za-z][A-Za-z0-9\s/&().-]+$/.test(k) &&
+        !/^(http|https|note|warning|tip|step|click)/i.test(k) &&
+        !specs[k]
+      ) {
+        specs[k] = v;
+      }
+    }
+  }
+
   return specs;
 }
 
@@ -1167,6 +1186,12 @@ export async function extractProductFromUrl(
   if (!specs['Brand'] && embedded.brand) {
     specs['Brand'] = embedded.brand;
   }
+  if (!specs['Brand'] && meta['product:brand']) specs['Brand'] = cleanHtmlText(meta['product:brand']);
+  if (!specs['Color'] && meta['product:color']) specs['Color'] = cleanHtmlText(meta['product:color']);
+  if (!specs['Material'] && meta['product:material']) specs['Material'] = cleanHtmlText(meta['product:material']);
+  if (!specs['Condition'] && meta['product:condition']) specs['Condition'] = cleanHtmlText(meta['product:condition']);
+  if (!specs['SKU'] && meta['product:retailer_item_id']) specs['SKU'] = cleanHtmlText(meta['product:retailer_item_id']);
+  if (!specs['Availability'] && meta['product:availability']) specs['Availability'] = cleanHtmlText(meta['product:availability']);
 
   // Preserve only extracted specifications without injecting fabricated dimensions or artisan boilerplate on general items
   const classificationPreview = classifyProduct(title, description, specs);

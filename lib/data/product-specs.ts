@@ -657,7 +657,7 @@ export function normalizeProductSpecificationProfile(raw: any): NormalizedProduc
     if (k === 'Manufacturer' || k === 'Packer' || k === 'Importer' || k === 'Warranty Details') continue;
     if (WARRANTY_TAB_KEYS.has(k)) continue;
     compactSpecifications[k] = v;
-    if (Object.keys(compactSpecifications).length >= 6) break;
+    if (Object.keys(compactSpecifications).length >= 12) break;
   }
 
   const hasExplicitWarranty = Boolean(

@@ -7798,15 +7798,25 @@
           if (document.getElementById('scrape-edit-origin')) document.getElementById('scrape-edit-origin').value = window.pickSpecValue(prod, 'Country of Origin', '');
           if (document.getElementById('scrape-edit-warranty')) document.getElementById('scrape-edit-warranty').value = window.pickSpecValue(prod, 'Warranty', '');
 
-          // 5. Populate Additional Specifications List (without duplicating mapped core fields)
+          // 5. Populate Additional Specifications List (keep every scraped spec except the 7 fields with dedicated modal inputs)
           const specsContainer = document.getElementById('scrape-edit-specs-list');
           if (specsContainer) {
             specsContainer.innerHTML = '';
-            const customSpecs = window.getCustomSpecsOnly(prod.specifications || {});
-            Object.entries(customSpecs).forEach(([k, v]) => {
+            const modalCoreManaged = new Set([
+              'SKU', 'Brand', 'Material', 'Dimensions', 'Weight', 'Country of Origin', 'Warranty'
+            ]);
+            const allRawSpecs = prod.specifications || {};
+            const extraSpecs = {};
+            Object.entries(allRawSpecs).forEach(([k, v]) => {
+              const canon = (window.CATALOG_SPEC_ALIAS_MAP && window.CATALOG_SPEC_ALIAS_MAP[String(k).trim().toLowerCase()]) || String(k).trim();
+              if (!modalCoreManaged.has(canon) && String(v || '').trim()) {
+                extraSpecs[canon] = String(v).trim();
+              }
+            });
+            Object.entries(extraSpecs).forEach(([k, v]) => {
               window.addScrapeSpecRow(k, v);
             });
-            if (Object.keys(customSpecs).length === 0) {
+            if (Object.keys(extraSpecs).length === 0) {
               window.addScrapeSpecRow('', '');
             }
           }
