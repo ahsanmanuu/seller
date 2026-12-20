@@ -46,10 +46,13 @@ export async function POST(request: NextRequest) {
       gstMode = 'exempt',
       gstin = '',
       msmeUdyam = '',
-      phone = '',
+      phone: rawPhone = '',
+      mobile: rawMobile = '',
       email = '',
       tagline = '',
+      storeId: requestedStoreId = '',
     } = body;
+    const phone = String(rawPhone || rawMobile || '').trim();
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       return NextResponse.json(
@@ -80,7 +83,10 @@ export async function POST(request: NextRequest) {
       .replace(/-+/g, '-')
       .replace(/^-|-$/g, '') || 'sovereign-store';
 
-    const storeId = sanitizeStoreId(cleanSlug);
+    const storeId =
+      requestedStoreId && typeof requestedStoreId === 'string' && requestedStoreId.trim()
+        ? sanitizeStoreId(requestedStoreId.trim())
+        : sanitizeStoreId(cleanSlug);
 
     const effectiveLogoUrl = String(rawLogoUrl || logo || '').trim();
     const effectiveFaviconUrl = String(rawFaviconUrl || favicon || effectiveLogoUrl || '').trim();

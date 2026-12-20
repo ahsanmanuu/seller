@@ -6226,7 +6226,15 @@
         const img = document.createElement('img');
         img.src = url;
         img.alt = altText || `Product photo ${idx + 1}`;
+        img.referrerPolicy = 'no-referrer';
+        img.loading = 'eager';
         img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+        img.onerror = function () {
+          if (this.dataset.retried) return;
+          this.dataset.retried = '1';
+          this.style.opacity = '0.35';
+          this.title = 'External image blocked by source host — click Edit to replace or upload';
+        };
         thumbWrap.appendChild(img);
 
         if (isCover) {

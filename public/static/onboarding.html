@@ -983,12 +983,16 @@
       const obStateTxt = document.getElementById('ob-detected-state')?.innerText?.trim();
       const obPinTxt = document.getElementById('ob-detected-pincode')?.innerText?.trim();
 
+      const savedStoreMeta = (() => {
+        try { return JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}') || {}; } catch { return {}; }
+      })();
       const payload = {
-        storeId: (() => { try { return JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}').id || undefined; } catch { return undefined; } })(),
+        storeId: savedStoreMeta.id || undefined,
         name: storeNameInput.value.trim(),
         slug: storeSlugInput.value.trim(),
         category: document.getElementById('storeCategory').value,
-        email: document.getElementById('merchantEmail').value,
+        email: document.getElementById('merchantEmail').value || savedStoreMeta.owner?.email || savedStoreMeta.email || '',
+        phone: savedStoreMeta.owner?.phone || savedStoreMeta.phone || savedStoreMeta.mobile || '',
         upiId: document.getElementById('upiId').value,
         gstMode: document.querySelector('input[name="obGstMode"]:checked')?.value || 'exempt',
         gstin: document.getElementById('gstin')?.value.trim().toUpperCase() || '',

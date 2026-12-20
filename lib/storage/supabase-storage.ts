@@ -19,7 +19,9 @@ function normalizeValidHttpUrl(raw?: string): string {
 
 const SUPABASE_URL = normalizeValidHttpUrl(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
 const SUPABASE_ANON_KEY = String(process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
-const SUPABASE_SERVICE_ROLE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const SUPABASE_SERVICE_ROLE_KEY = String(
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || ''
+).trim();
 
 export const BUCKET_ASSETS = process.env.SUPABASE_BUCKET_ASSETS || 'store-assets';
 export const BUCKET_PRODUCTS = process.env.SUPABASE_BUCKET_PRODUCTS || 'product-images';
@@ -360,30 +362,43 @@ export async function uploadStoreMedia(options: {
       const nowIso = new Date().toISOString();
       const fkStoreId = await resolveLiveStoreFkId(safeStoreId);
       try {
-        const { error: saErr } = await supabaseAdmin.from('store_assets').upsert(
-          {
-            id: assetId,
-            store_id: fkStoreId,
-            asset_type: assetType,
-            file_name: safeFileName,
-            file_path: relativeStoragePath,
-            public_url: publicUrl,
-            mime_type: mimeType || 'application/octet-stream',
-            size_bytes: fileBuffer.length,
-            metadata: {
-              ...(metadata || {}),
-              tenantStoreId: safeStoreId,
-              bucket,
-              storageType,
-              isVideo,
-              ownerRole: ownerRole || (assetType === 'avatars' ? 'USER' : assetType === 'admin' ? 'SUPERADMIN' : 'SELLER'),
-              relativePath: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
-              version: currentVersion,
+        const upsertAsset = async (targetStoreId: string) =>
+          supabaseAdmin!.from('store_assets').upsert(
+            {
+              id: assetId,
+              store_id: targetStoreId,
+              asset_type: assetType,
+              file_name: safeFileName,
+              file_path: relativeStoragePath,
+              public_url: publicUrl,
+              mime_type: mimeType || 'application/octet-stream',
+              size_bytes: fileBuffer.length,
+              metadata: {
+                ...(metadata || {}),
+                tenantStoreId: safeStoreId,
+                bucket,
+                storageType,
+                isVideo,
+                ownerRole: ownerRole || (assetType === 'avatars' ? 'USER' : assetType === 'admin' ? 'SUPERADMIN' : 'SELLER'),
+                relativePath: `/uploads/${safeStoreId}/${assetType}/${safeFileName}`,
+                version: currentVersion,
+              },
+              updated_at: nowIso,
             },
-            updated_at: nowIso,
-          },
-          { onConflict: 'id' }
-        );
+            { onConflict: 'id' }
+          );
+        let { error: saErr } = await upsertAsset(fkStoreId);
+        // If stores row does not exist yet in Supabase, auto-create a minimal placeholder row and retry once
+        if (saErr && /foreign key|violates foreign key|stores/i.test(saErr.message || '')) {
+          await supabaseAdmin
+            .from('stores')
+            .upsert(
+              { id: safeStoreId, name: safeStoreId, slug: safeStoreId, updated_at: nowIso },
+              { onConflict: 'id', ignoreDuplicates: true }
+            );
+          const retryRes = await upsertAsset(safeStoreId);
+          saErr = retryRes.error;
+        }
         if (saErr) {
           console.warn('[SupabaseStorage] store_assets upsert notice:', saErr.message);
         }

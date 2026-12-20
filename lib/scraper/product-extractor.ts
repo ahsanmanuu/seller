@@ -494,11 +494,13 @@ function extractEmbeddedJsonAssets(html: string, baseUrl: string): {
   specs: Record<string, string>;
   brand?: string;
   description?: string;
+  videoUrl?: string;
 } {
   const images: string[] = [];
   const specs: Record<string, string> = {};
   let brand: string | undefined;
   let description: string | undefined;
+  let videoUrl: string | undefined;
 
   const pushImg = (raw: any) => {
     if (typeof raw !== 'string') return;
@@ -560,7 +562,14 @@ function extractEmbeddedJsonAssets(html: string, baseUrl: string): {
     } catch {}
   }
 
-  return { images, specs, brand, description };
+  // Embedded product video URLs inside script JSON payloads
+  const jsonVidRe = /"(?:videoUrl|playbackUrl|contentUrl|mp4Url|hlsUrl)"\s*:\s*"(https?:[^"]+\.(?:mp4|webm|mov|m3u8)[^"]*)"/i;
+  const jvm = jsonVidRe.exec(html);
+  if (jvm) {
+    videoUrl = jvm[1].replace(/\\\//g, '/').replace(/\\u002F/gi, '/').replace(/&amp;/g, '&').trim();
+  }
+
+  return { images, specs, brand, description, videoUrl };
 }
 
 /**
@@ -1277,8 +1286,8 @@ export async function extractProductFromUrl(
     distinctImages.push(...fallbackImgs);
   }
 
-  // 7b. Extract Product Video (if present in OpenGraph or DOM)
-  let extractedVideoUrl = meta['og:video:secure_url'] || meta['og:video'] || meta['og:video:url'] || '';
+  // 7b. Extract Product Video (OpenGraph, DOM <video>/<source>, or embedded JSON payload)
+  let extractedVideoUrl = meta['og:video:secure_url'] || meta['og:video'] || meta['og:video:url'] || embedded.videoUrl || '';
   if (!extractedVideoUrl) {
     const vidMatch = /<(?:video|source)\s+[^>]*?src=["']([^"']+\.(?:mp4|webm|mov)(?:\?[^"']*)?)["']/i.exec(html);
     if (vidMatch) {
