@@ -33,6 +33,11 @@ const WATCHED_TABLES = [
   'social_media_messages',
   'social_media_assets',
   'social_media_post_comments',
+  'lead_generation_leads',
+  'lead_generation_competitors',
+  'lead_generation_messages',
+  'lead_generation_questions',
+  'lead_generation_attachments',
 ];
 
 /**

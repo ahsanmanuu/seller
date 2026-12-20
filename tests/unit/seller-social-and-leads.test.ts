@@ -134,7 +134,7 @@ describe('Seller Social Media Studio & Lead Generation AI CRM', () => {
     fs.mkdirSync(path.join(tempOutDir, 'data'), { recursive: true });
     fs.writeFileSync(path.join(tempOutDir, 'data', 'settings.json'), JSON.stringify({ storeName: 'Lead Store' }));
     try {
-      writeLeadSettingsToPublishedDir(STORE_A, tempOutDir);
+      await writeLeadSettingsToPublishedDir(STORE_A, tempOutDir);
       expect(fs.existsSync(path.join(tempOutDir, 'data', 'lead-config.json'))).toBe(true);
       const settings = JSON.parse(fs.readFileSync(path.join(tempOutDir, 'data', 'settings.json'), 'utf-8'));
       expect(settings.leadGeneration.storeId).toBe(STORE_A);

@@ -3,6 +3,7 @@ import path from 'path';
 import AdmZip from 'adm-zip';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export type LeadSourceChannel = 'WHATSAPP' | 'INSTAGRAM' | 'FACEBOOK' | 'GOOGLE_BUSINESS' | 'STOREFRONT_FORM' | 'AI_AGENT';
 export type LeadPipelineStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'PROPOSAL_SENT' | 'CONVERTED' | 'LOST';
@@ -326,6 +327,306 @@ function buildDefaultState(storeId: string): StoreLeadGenState {
   };
 }
 
+// =========================================================
+// Supabase bidirectional sync for lead generation tables
+// Reads from Supabase tables first, falls back to local JSON.
+// Writes to both local JSON and Supabase tables.
+// =========================================================
+
+let supabaseLeadReady = false;
+let supabaseLeadChecked = false;
+
+async function ensureSupabaseLeadReady(): Promise<boolean> {
+  if (supabaseLeadChecked) return supabaseLeadReady;
+  supabaseLeadChecked = true;
+  supabaseLeadReady = Boolean(isSupabaseConfigured() && supabaseAdmin);
+  return supabaseLeadReady;
+}
+
+async function loadLeadsFromSupabase(storeId: string): Promise<LeadRecord[]> {
+  if (!(await ensureSupabaseLeadReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_leads')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.lead_id,
+      name: row.name || '',
+      phone: row.phone || '',
+      email: row.email || '',
+      source: (row.source as LeadSourceChannel) || 'STOREFRONT_FORM',
+      status: (row.status as LeadPipelineStatus) || 'NEW',
+      potentialScore: row.potential_score || 0,
+      estimatedValueInr: row.estimated_value_inr || 0,
+      productInterest: row.product_interest || '',
+      scheduledDate: row.scheduled_date || '',
+      scheduledTime: row.scheduled_time || '',
+      reminderAt: row.reminder_at || undefined,
+      reminderNote: row.reminder_note || undefined,
+      lastMessage: row.last_message || '',
+      assignedAgent: row.assigned_agent || 'Lead Gen & Promo Velocity Agent',
+      createdAt: row.created_at || new Date().toISOString(),
+      updatedAt: row.updated_at || new Date().toISOString(),
+      messages: [],
+      questions: [],
+      tags: Array.isArray(row.tags) ? row.tags : [],
+      attachments: [],
+    }));
+  } catch { return []; }
+}
+
+async function loadCompetitorsFromSupabase(storeId: string): Promise<CompetitorTracker[]> {
+  if (!(await ensureSupabaseLeadReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_competitors')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('last_checked_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.competitor_id,
+      name: row.name || '',
+      websiteOrHandle: row.website_or_handle || '',
+      category: row.category || '',
+      avgPriceDiffPercent: row.avg_price_diff_percent || 0,
+      topProduct: row.top_product || '',
+      strengths: row.strengths || '',
+      weaknesses: row.weaknesses || '',
+      opportunityScore: row.opportunity_score || 0,
+      lastCheckedAt: row.last_checked_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function loadMessagesFromSupabase(storeId: string, leadId: string): Promise<LeadMessageEntry[]> {
+  if (!(await ensureSupabaseLeadReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_messages')
+      .select('*')
+      .eq('store_id', storeId)
+      .eq('lead_id', leadId)
+      .order('timestamp', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.message_id,
+      sender: (row.sender as LeadMessageEntry['sender']) || 'CUSTOMER',
+      text: row.text || '',
+      timestamp: row.timestamp || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function loadQuestionsFromSupabase(storeId: string, leadId: string): Promise<LeadQuestionEntry[]> {
+  if (!(await ensureSupabaseLeadReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_questions')
+      .select('*')
+      .eq('store_id', storeId)
+      .eq('lead_id', leadId)
+      .order('created_at', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.question_id,
+      question: row.question || '',
+      answer: row.answer || undefined,
+      answeredBy: (row.answered_by as LeadQuestionEntry['answeredBy']) || undefined,
+      createdAt: row.created_at || new Date().toISOString(),
+      answeredAt: row.answered_at || undefined,
+    }));
+  } catch { return []; }
+}
+
+async function loadAttachmentsFromSupabase(storeId: string, leadId: string): Promise<LeadAttachment[]> {
+  if (!(await ensureSupabaseLeadReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_attachments')
+      .select('*')
+      .eq('store_id', storeId)
+      .eq('lead_id', leadId)
+      .order('uploaded_at', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.attachment_id,
+      name: row.name || '',
+      url: row.url || '',
+      mimeType: row.mime_type || undefined,
+      uploadedAt: row.uploaded_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function saveLeadsToSupabase(storeId: string, leads: LeadRecord[]): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_leads').delete().eq('store_id', storeId);
+    if (leads.length > 0) {
+      await supabaseAdmin!.from('lead_generation_leads').insert(
+        leads.map((l) => ({
+          store_id: storeId,
+          lead_id: l.id,
+          name: l.name,
+          phone: l.phone,
+          email: l.email,
+          source: l.source,
+          status: l.status,
+          potential_score: l.potentialScore,
+          estimated_value_inr: l.estimatedValueInr,
+          product_interest: l.productInterest,
+          scheduled_date: l.scheduledDate,
+          scheduled_time: l.scheduledTime,
+          reminder_at: l.reminderAt || null,
+          reminder_note: l.reminderNote || null,
+          last_message: l.lastMessage,
+          assigned_agent: l.assignedAgent,
+          tags: l.tags || [],
+          notes: l.notes || null,
+          created_at: l.createdAt,
+          updated_at: l.updatedAt,
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveCompetitorsToSupabase(storeId: string, competitors: CompetitorTracker[]): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_competitors').delete().eq('store_id', storeId);
+    if (competitors.length > 0) {
+      await supabaseAdmin!.from('lead_generation_competitors').insert(
+        competitors.map((c) => ({
+          store_id: storeId,
+          competitor_id: c.id,
+          name: c.name,
+          website_or_handle: c.websiteOrHandle,
+          category: c.category,
+          avg_price_diff_percent: c.avgPriceDiffPercent,
+          top_product: c.topProduct,
+          strengths: c.strengths,
+          weaknesses: c.weaknesses,
+          opportunity_score: c.opportunityScore,
+          last_checked_at: c.lastCheckedAt,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveMessagesToSupabase(storeId: string, leadId: string, messages: LeadMessageEntry[]): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_messages').delete().eq('store_id', storeId).eq('lead_id', leadId);
+    if (messages.length > 0) {
+      await supabaseAdmin!.from('lead_generation_messages').insert(
+        messages.map((m) => ({
+          store_id: storeId,
+          lead_id: leadId,
+          message_id: m.id,
+          sender: m.sender,
+          text: m.text,
+          timestamp: m.timestamp,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveQuestionsToSupabase(storeId: string, leadId: string, questions: LeadQuestionEntry[]): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_questions').delete().eq('store_id', storeId).eq('lead_id', leadId);
+    if (questions.length > 0) {
+      await supabaseAdmin!.from('lead_generation_questions').insert(
+        questions.map((q) => ({
+          store_id: storeId,
+          lead_id: leadId,
+          question_id: q.id,
+          question: q.question,
+          answer: q.answer || null,
+          answered_by: q.answeredBy || null,
+          created_at: q.createdAt,
+          answered_at: q.answeredAt || null,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveAttachmentsToSupabase(storeId: string, leadId: string, attachments: LeadAttachment[]): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_attachments').delete().eq('store_id', storeId).eq('lead_id', leadId);
+    if (attachments.length > 0) {
+      await supabaseAdmin!.from('lead_generation_attachments').insert(
+        attachments.map((a) => ({
+          store_id: storeId,
+          lead_id: leadId,
+          attachment_id: a.id,
+          name: a.name,
+          url: a.url,
+          mime_type: a.mimeType || null,
+          uploaded_at: a.uploadedAt,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function loadStateFromSupabase(storeId: string): Promise<StoreLeadGenState | null> {
+  if (!(await ensureSupabaseLeadReady())) return null;
+  const [leads, competitors] = await Promise.all([
+    loadLeadsFromSupabase(storeId),
+    loadCompetitorsFromSupabase(storeId),
+  ]);
+  for (const l of leads) {
+    l.messages = await loadMessagesFromSupabase(storeId, l.id);
+    l.questions = await loadQuestionsFromSupabase(storeId, l.id);
+    l.attachments = await loadAttachmentsFromSupabase(storeId, l.id);
+  }
+  return {
+    storeId,
+    config: {
+      autoCaptureFromStorefront: true,
+      autoAiReplyEnabled: true,
+      reminderChannel: 'BOTH',
+      defaultFollowUpHours: 4,
+      highPotentialThreshold: 75,
+      leadAgentId: 'agent_marketing',
+      leadCaptureHeadline: 'Get Instant VIP Quote & Priority Dispatch',
+      autoSyncPublishedStores: true,
+    },
+    leads,
+    competitors,
+    syncedPublishedSlugs: [],
+    revision: 0,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+async function saveStateToSupabase(state: StoreLeadGenState): Promise<void> {
+  if (!(await ensureSupabaseLeadReady())) return;
+  await Promise.all([
+    saveLeadsToSupabase(state.storeId, state.leads),
+    saveCompetitorsToSupabase(state.storeId, state.competitors),
+    ...state.leads.map((l) => Promise.all([
+      saveMessagesToSupabase(state.storeId, l.id, l.messages),
+      saveQuestionsToSupabase(state.storeId, l.id, l.questions),
+      saveAttachmentsToSupabase(state.storeId, l.id, l.attachments),
+    ])),
+  ]);
+}
+
 function readAllStates(): Record<string, StoreLeadGenState> {
   try {
     if (!fs.existsSync(LEADS_FILE)) return {};
@@ -367,17 +668,33 @@ function normalizeLeadState(existing: StoreLeadGenState, def: StoreLeadGenState)
   };
 }
 
-function getOrCreateState(rawStoreId: string): StoreLeadGenState {
+async function getOrCreateState(rawStoreId: string): Promise<StoreLeadGenState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const all = readAllStates();
   const existing = all[storeId];
   const def = buildDefaultState(storeId);
+
+  // 1. If local JSON state exists, normalize and return it
   if (existing) return normalizeLeadState(existing, def);
-  return withLeadsFileLock(() => {
+
+  // 2. Try loading from Supabase tables (bidirectional sync)
+  return withLeadsFileLock(async () => {
     const fresh = readAllStates();
     if (fresh[storeId]) return normalizeLeadState(fresh[storeId], def);
+
+    // 3. Try Supabase as source of truth for new stores
+    const supabaseState = await loadStateFromSupabase(storeId);
+    if (supabaseState) {
+      fresh[storeId] = supabaseState;
+      writeAllStates(fresh);
+      return supabaseState;
+    }
+
+    // 4. Create default state and persist to both local + Supabase
     fresh[storeId] = def;
     writeAllStates(fresh);
+    // Persist defaults to Supabase in background (non-blocking)
+    void saveStateToSupabase(def).catch(() => {});
     return def;
   });
 }
@@ -390,6 +707,8 @@ function saveState(state: StoreLeadGenState): void {
     all[state.storeId] = state;
     writeAllStates(all);
   });
+  // Persist to Supabase tables in background (non-blocking, multi-tenant safe)
+  void saveStateToSupabase(state).catch(() => {});
   notifyLeadSubscribers(state.storeId);
 }
 
@@ -429,8 +748,8 @@ function listPublishedFoldersForStore(storeId: string): string[] {
   return Array.from(new Set(matches));
 }
 
-export function writeLeadSettingsToPublishedDir(storeId: string, outputDir: string): void {
-  const state = getOrCreateState(storeId);
+export async function writeLeadSettingsToPublishedDir(storeId: string, outputDir: string): Promise<void> {
+  const state = await getOrCreateState(storeId);
   const dataDir = path.join(outputDir, 'data');
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
@@ -480,10 +799,10 @@ async function syncLeadsToSupabaseSilently(state: StoreLeadGenState): Promise<vo
 
 export async function syncLeadSettingsToPublishedStores(rawStoreId: string): Promise<string[]> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const slugs = listPublishedFoldersForStore(storeId);
   for (const slug of slugs) {
-    writeLeadSettingsToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
+    await writeLeadSettingsToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
   }
   state.syncedPublishedSlugs = slugs;
   saveState(state);
@@ -506,7 +825,7 @@ export async function getLeadGenerationHub(
   filters?: { status?: string; source?: string; search?: string; date?: string }
 ): Promise<LeadGenHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const storeName = await resolveStoreName(storeId);
 
   const stFlt = String(filters?.status || 'all').toUpperCase();
@@ -557,7 +876,7 @@ export async function updateLeadGenConfig(
   patch: Partial<LeadGenConfig>
 ): Promise<{ syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const clean: Partial<LeadGenConfig> = {};
   if (typeof patch.autoCaptureFromStorefront === 'boolean') clean.autoCaptureFromStorefront = patch.autoCaptureFromStorefront;
   if (typeof patch.autoAiReplyEnabled === 'boolean') clean.autoAiReplyEnabled = patch.autoAiReplyEnabled;
@@ -661,7 +980,7 @@ export async function createLeadRecord(
   input: Partial<LeadRecord>
 ): Promise<{ lead: LeadRecord; deduplicated: boolean }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const { lead, created } = upsertLeadInState(state, input || {});
   persistLeadState(state);
   return { lead, deduplicated: !created };
@@ -673,7 +992,7 @@ export async function updateLeadRecord(
   patch: Partial<LeadRecord & { tags?: string[]; notes?: string }>
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const now = new Date().toISOString();
@@ -707,7 +1026,7 @@ export async function bulkImportLeads(
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   if (!Array.isArray(items) || items.length === 0) throw new Error('No leads to import.');
   if (items.length > 500) throw new Error('Import is limited to 500 leads per batch.');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   let createdCount = 0;
   let mergedCount = 0;
   let skippedCount = 0;
@@ -737,7 +1056,7 @@ export async function addLeadQuestion(
   questionText: string
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const question = String(questionText || '').trim();
@@ -758,7 +1077,7 @@ export async function addLeadAttachment(
   input: { name?: string; url: string; mimeType?: string }
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const [attachment] = sanitizeAttachments([input], new Date().toISOString());
@@ -775,7 +1094,7 @@ export async function deleteLeadAttachment(
   attachmentId: string
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const before = lead.attachments.length;
@@ -791,7 +1110,7 @@ export async function completeLeadReminder(
   leadId: string
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   lead.reminderAt = '';
@@ -811,7 +1130,7 @@ export async function ingestLeadWebhookEvent(
 ): Promise<{ eventType: string; captured: boolean; lead?: LeadRecord; deduplicated?: boolean }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   if (!event?.type) throw new Error('Webhook event type is required.');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   if (!state.config.autoCaptureFromStorefront) {
     return { eventType: event.type, captured: false };
   }
@@ -922,7 +1241,7 @@ export function listAllLeadOverviews(): LeadStoreOverview[] {
 
 export async function deleteLeadRecord(rawStoreId: string, leadId: string): Promise<{ deleted: boolean }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const before = state.leads.length;
   state.leads = state.leads.filter((l) => l.id !== leadId);
   if (state.leads.length === before) throw new Error('Lead not found.');
@@ -937,7 +1256,7 @@ export async function replyToLead(
   viaAiAgent = false
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const now = new Date().toISOString();
@@ -967,7 +1286,7 @@ export async function answerLeadQuestion(
   viaAiAgent = false
 ): Promise<{ lead: LeadRecord }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) throw new Error('Lead not found.');
   const q = lead.questions.find((x) => x.id === questionId);
@@ -988,7 +1307,7 @@ export async function upsertCompetitor(
   input: Partial<CompetitorTracker> & { id?: string }
 ): Promise<{ competitor: CompetitorTracker }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const now = new Date().toISOString();
   const existing = input.id ? state.competitors.find((c) => c.id === input.id) : undefined;
   if (existing) {
@@ -1016,7 +1335,7 @@ export async function upsertCompetitor(
 
 export async function deleteCompetitor(rawStoreId: string, compId: string): Promise<{ deleted: boolean }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const before = state.competitors.length;
   state.competitors = state.competitors.filter((c) => c.id !== compId);
   if (state.competitors.length === before) throw new Error('Competitor not found.');
@@ -1026,7 +1345,7 @@ export async function deleteCompetitor(rawStoreId: string, compId: string): Prom
 
 export async function runAiLeadAnalysis(rawStoreId: string): Promise<{ analyzedLeads: number; hotLeads: number }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const now = new Date().toISOString();
   for (const lead of state.leads) {
     if (lead.status === 'QUALIFIED' || lead.status === 'PROPOSAL_SENT') {
