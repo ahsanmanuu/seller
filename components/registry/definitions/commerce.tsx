@@ -7132,6 +7132,7 @@ export const productDetailDefinition: ComponentDefinition = {
     // Check if data is loading from DataContext
     const isLoading = Boolean(dataContext?.isLoading);
 
+    // Resolve product from DataContext (builder/preview mode)
     const matchedProd = dataContext?.selectedProductId
       ? dataContext?.products?.find(
           (item: any) =>
@@ -7139,7 +7140,16 @@ export const productDetailDefinition: ComponentDefinition = {
             item.slug === dataContext.selectedProductId
         )
       : null;
-    const resolvedProd = matchedProd || dataContext?.products?.[0];
+    let resolvedProd = matchedProd || dataContext?.products?.[0];
+
+    // In static/published mode, also check for globally injected product data
+    // (set by /api/product/[id] route SSR or product-data-fetcher.js)
+    if (!resolvedProd && typeof window !== 'undefined') {
+      const globalProd = (window as any).__SOVEREIGN_PRODUCT__;
+      if (globalProd && globalProd.id) {
+        resolvedProd = globalProd;
+      }
+    }
     
     // Show skeleton while loading
     if (isLoading) {

@@ -331,6 +331,30 @@ class RealtimeManager {
         const data = this.channels.get(storeId);
         if (data) this.handlePayload(storeId, { ...payload, table: 'store_blueprints' }, data.subscribers);
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'orders' }, data.subscribers);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_items' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'order_items' }, data.subscribers);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'logistics_methods' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'logistics_methods' }, data.subscribers);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_items' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'inventory_items' }, data.subscribers);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'buyer_accounts' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'buyer_accounts' }, data.subscribers);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wishlist_items' }, (payload) => {
+        const data = this.channels.get(storeId);
+        if (data) this.handlePayload(storeId, { ...payload, table: 'wishlist_items' }, data.subscribers);
+      })
       .on('broadcast', { event: 'heartbeat' }, () => {
         const data = this.channels.get(storeId);
         if (data) {

@@ -551,8 +551,16 @@ export const EditorShell: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [addToast, isShortcutsOpen]);
 
+  // Read product ID from URL for builder canvas product-detail rendering
+  const urlProductId =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('productId') ||
+        new URLSearchParams(window.location.search).get('id') ||
+        null
+      : null;
+
   return (
-    <DataContextProvider>
+    <DataContextProvider initialStoreProductId={urlProductId}>
       <div className="flex flex-col h-[100dvh] w-full max-w-full overflow-hidden bg-slate-100 dark:bg-[#111827] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-150">
         {/* Top Toolbar */}
         <TopToolbar onOpenShortcuts={() => setIsShortcutsOpen(true)} />

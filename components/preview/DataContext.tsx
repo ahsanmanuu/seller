@@ -48,6 +48,8 @@ export interface DataContextValue {
   saveSnapshot: () => void;
   mutateContext: (updates: Partial<DataContextValue>) => void;
   lastRefreshedAt?: string;
+  selectedProductId: string | null;
+  setSelectedProductId: (id: string | null) => void;
 }
 
 const defaultLogistics = [
@@ -134,6 +136,8 @@ const initialData: DataContextValue = {
   refetch: async () => {},
   saveSnapshot: () => {},
   mutateContext: () => {},
+  selectedProductId: null,
+  setSelectedProductId: () => {},
 };
 
 const DataContext = createContext<DataContextValue>(initialData);
@@ -142,7 +146,8 @@ export const DataContextProvider: React.FC<{
   children: React.ReactNode;
   initialMode?: DataSourceMode;
   storeId?: string;
-}> = ({ children, initialMode = 'live', storeId }) => {
+  initialStoreProductId?: string | null;
+}> = ({ children, initialMode = 'live', storeId, initialStoreProductId = null }) => {
   const builderStoreSlug = useBuilderStore((s) => s.blueprint?.store?.slug);
   // SSR-safe store identifier (never read window/localStorage during initial render)
   const ssrStoreId = storeId
@@ -182,6 +187,8 @@ export const DataContextProvider: React.FC<{
     isLoading: initialMode === 'live',
     mode: initialMode,
     lastRefreshedAt: '',
+    selectedProductId: initialStoreProductId,
+    setSelectedProductId: () => {},
   });
 
   const refetch = useCallback(async () => {
@@ -373,12 +380,18 @@ export const DataContextProvider: React.FC<{
     }));
   }, []);
 
+  const setSelectedProductId = useCallback((id: string | null) => {
+    setData((prev) => ({ ...prev, selectedProductId: id }));
+  }, []);
+
   const value: DataContextValue = {
     ...data,
     setMode,
     refetch,
     saveSnapshot,
     mutateContext,
+    selectedProductId: data.selectedProductId,
+    setSelectedProductId,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
