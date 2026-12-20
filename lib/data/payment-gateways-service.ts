@@ -943,10 +943,9 @@ export async function getAdminPaymentGatewaysOverview(requestedStoreId?: string)
 }
 
 export async function listPlatformSubscriptionPaymentGateways() {
-  // Read directly from local file to avoid race condition where Supabase hydration
-  // overwrites local file with stale data before async Supabase sync completes
-  // The local file is updated synchronously by saveState() before async Supabase sync
-  const state = getOrCreateState(PLATFORM_ADMIN_GATEWAYS_SCOPE);
+  // Hydrate from Supabase first so SuperAdmin-configured gateways are visible,
+  // then read from local file (which is updated synchronously by saveState()).
+  const state = await getOrCreateStateAsync(PLATFORM_ADMIN_GATEWAYS_SCOPE);
   return state.gateways
     .filter((g) => g.enabled)
     .sort((a, b) => a.priorityRank - b.priorityRank)

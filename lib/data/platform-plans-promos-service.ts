@@ -468,12 +468,14 @@ async function mirrorToPrismaAndSupabase(store: PlatformPlansPromosStore): Promi
       .from('sync_app_state')
       .upsert(
         {
-          id: 'platform_config:promos_and_plans',
+          key: 'platform_config:promos_and_plans',
+          namespace: 'platform_config',
+          scope_key: 'promos_and_plans',
           store_id: 'platform',
           payload: store as any,
           updated_at: store.updatedAt,
         },
-        { onConflict: 'id' }
+        { onConflict: 'key' }
       )
       .throwOnError();
   } catch {}
@@ -562,7 +564,7 @@ export async function hydratePlatformPlansPromos(forceRefresh = false): Promise<
       const { data: stateRow } = await supabaseAdmin
         .from('sync_app_state')
         .select('payload,updated_at')
-        .eq('id', 'platform_config:promos_and_plans')
+        .eq('key', 'platform_config:promos_and_plans')
         .maybeSingle();
 
       const cloudPayload = stateRow?.payload as any;
