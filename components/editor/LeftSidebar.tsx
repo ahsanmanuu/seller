@@ -536,9 +536,9 @@ export const LeftSidebar: React.FC = () => {
     <aside
       className={`${
         isOverlayMode
-          ? 'absolute left-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
+          ? 'absolute left-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#182235]/95'
           : 'relative'
-      } w-80 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-xs text-slate-800 dark:text-slate-200 transition-all`}
+      } w-64 xl:w-72 border-r border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#182235] flex flex-col h-full z-20 shrink-0 text-xs text-slate-800 dark:text-slate-200 transition-all`}
     >
       {/* 3-Tab Switcher & Collapse Button */}
       <div className="h-12 border-b border-slate-200 dark:border-slate-800 px-3 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60">

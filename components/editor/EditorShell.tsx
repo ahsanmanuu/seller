@@ -553,7 +553,7 @@ export const EditorShell: React.FC = () => {
 
   return (
     <DataContextProvider>
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-100 dark:bg-[#090D16] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-150">
+      <div className="flex flex-col h-[100dvh] w-full max-w-full overflow-hidden bg-slate-100 dark:bg-[#111827] text-slate-900 dark:text-slate-100 font-sans transition-colors duration-150">
         {/* Top Toolbar */}
         <TopToolbar onOpenShortcuts={() => setIsShortcutsOpen(true)} />
 

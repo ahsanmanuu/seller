@@ -46,8 +46,8 @@ html.light body {
 }
 
 html.dark body {
-  background-color: #090D16 !important;
-  color: #F8FAFC !important;
+  background-color: #111827 !important;
+  color: #F1F5F9 !important;
 }
 
 /* Universal Light & Dark Mode Form & Dialog Rules */

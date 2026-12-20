@@ -204,9 +204,9 @@ export const RightSidePanel: React.FC = () => {
       <aside
         className={`${
           isOverlayMode
-            ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
+            ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#182235]/95'
             : 'relative'
-        } w-96 max-w-[92vw] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
+        } w-72 xl:w-[340px] max-w-[92vw] border-l border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#182235] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
       >
         <div className="h-12 border-b border-slate-200 dark:border-slate-800 px-3 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60">
           <div className="flex gap-1.5 flex-1">
@@ -304,9 +304,9 @@ export const RightSidePanel: React.FC = () => {
       <aside
         className={`${
           isOverlayMode
-            ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
+            ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#182235]/95'
             : 'relative'
-        } w-[420px] max-w-[94vw] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
+        } w-72 xl:w-[340px] max-w-[94vw] border-l border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#182235] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
       >
         {/* Header */}
         <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">

@@ -377,28 +377,28 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
   };
 
   return (
-    <header className="min-h-[48px] h-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-2 sm:px-3 flex flex-wrap xl:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1.5 sm:gap-x-2 gap-y-1.5 py-1.5 relative overflow-visible">
+    <header className="min-h-[48px] h-auto w-full max-w-full border-b border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#182235] px-2 sm:px-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between text-xs z-50 shrink-0 select-none transition-colors gap-x-1.5 gap-y-1.5 py-1.5 relative overflow-visible">
       {/* Left: Brand & Page Switcher */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 overflow-visible">
+      <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink-0 overflow-visible">
         <Link
           href={`/seller?storeId=${encodeURIComponent(canonicalSlug)}`}
-          className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium flex items-center gap-1 transition-colors shrink-0 px-1 py-1"
+          className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-medium flex items-center gap-1 transition-colors shrink-0 px-1 py-1"
           title="Return to Seller Dashboard"
         >
           <span className="material-symbols-outlined text-base notranslate" translate="no">arrow_back</span>
-          <span className="hidden sm:inline">Dashboard</span>
+          <span className="hidden 2xl:inline">Dashboard</span>
         </Link>
-        <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+        <span className="text-slate-300 dark:text-slate-600 hidden 2xl:inline">|</span>
 
         {/* Page Switcher Dropdown */}
-        <div className="flex items-center gap-1 shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider hidden md:inline">
+        <div className="flex items-center gap-1 min-w-0 shrink-0">
+          <span className="text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider hidden 2xl:inline">
             Page:
           </span>
           <select
             value={currentPageId}
             onChange={(e) => setCurrentPageId(e.target.value)}
-            className="max-w-[95px] sm:max-w-[130px] md:max-w-[160px] bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-1.5 py-1 text-slate-800 dark:text-slate-100 font-medium outline-none focus:border-emerald-500 cursor-pointer truncate text-xs"
+            className="max-w-[92px] sm:max-w-[120px] xl:max-w-[140px] bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-1 text-slate-800 dark:text-slate-100 font-medium outline-none focus:border-emerald-500 cursor-pointer truncate text-xs"
             title="Switch Active Storefront Page"
           >
             {blueprint.pages.map((p) => (
@@ -542,7 +542,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">undo</span>
-            <span className="hidden xl:inline">Undo</span>
+            <span className="hidden 2xl:inline">Undo</span>
           </button>
           <button
             onClick={() => redo()}
@@ -551,7 +551,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">redo</span>
-            <span className="hidden xl:inline">Redo</span>
+            <span className="hidden 2xl:inline">Redo</span>
           </button>
         </div>
 
@@ -568,7 +568,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
       </div>
 
       {/* Right: Store Preview, Concierge & Enquiries Dropdown Menu, Theme Toggle, Save & Publish */}
-      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 overflow-visible w-full sm:w-auto justify-end sm:justify-start">
+      <div className="flex items-center gap-1 shrink-0 overflow-visible w-full lg:w-auto justify-between lg:justify-end">
         {/* Store Preview Button (Live Draft + Real-time Sync) */}
         <a
           href={previewHref}
@@ -597,7 +597,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open Icon & Badge Gallery"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
-          <span className="hidden xl:inline">Icons</span>
+          <span className="hidden 2xl:inline">Icons</span>
         </button>
 
         {/* AI Chat Button */}
@@ -614,7 +614,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open AI Chat"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
-          <span className="hidden xl:inline">AI Chat</span>
+          <span className="hidden 2xl:inline">AI Chat</span>
         </button>
 
         {/* Concierge, Enquiries & Tools Dropdown Menu */}
@@ -949,7 +949,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           className="flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer shrink-0 font-semibold text-xs shadow-xs"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
-          <span className="hidden lg:inline">Themes ({THEME_PRESETS_CATALOG.length})</span>
+          <span className="hidden 2xl:inline">Themes ({THEME_PRESETS_CATALOG.length})</span>
+          <span className="hidden md:inline 2xl:hidden">Themes</span>
         </button>
 
         {/* Dark & Light Theme Mode Switcher */}
