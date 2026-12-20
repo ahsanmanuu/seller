@@ -249,7 +249,7 @@ async function loadMergedBuyers(): Promise<any[]> {
   try {
     const fsMod = await import('fs');
     const pathMod = await import('path');
-    const diskRaw = fsMod.readFileSync(pathMod.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json'), 'utf-8');
+    const diskRaw = fsMod.readFileSync(pathMod.join(process.cwd(), 'data', 'buyers.json'), 'utf-8');
     const diskBuyers = JSON.parse(diskRaw);
     for (const b of Array.isArray(diskBuyers) ? diskBuyers : []) pushBuyer(b);
   } catch {}
@@ -2999,7 +2999,23 @@ export function buildUsersRegistry(input: {
   const buyerKey = (email: string) => String(email || '').trim().toLowerCase();
   const seen = new Set<string>();
   const rows: UsersRegistryRow[] = [];
-  for (const b of buyers || []) {
+  const buyersList: any[] = [...(buyers || [])];
+  // Include any buyer email that placed orders even if missing from buyer_accounts/buyers.json
+  for (const [ordEmail, ordList] of ordersByEmail.entries()) {
+    if (buyersList.some((x) => String(x?.email || '').trim().toLowerCase() === ordEmail)) continue;
+    const latest = [...ordList].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
+    if (!latest) continue;
+    buyersList.push({
+      id: `ord_buyer_${ordEmail.replace(/[^a-z0-9]/g, '_').slice(0, 24)}`,
+      email: ordEmail,
+      name: latest.customerName || ordEmail.split('@')[0] || 'Buyer',
+      phone: latest.phone || latest.shippingAddress?.phone || '',
+      storeId: latest.storeId || 'artisancrafts',
+      createdAt: latest.createdAt || now.toISOString(),
+    });
+  }
+
+  for (const b of buyersList) {
     const email = String(b.email || '').trim().toLowerCase();
     if (!email || seen.has(email)) continue;
     seen.add(email);

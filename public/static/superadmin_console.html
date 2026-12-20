@@ -947,6 +947,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <span id="sidebar-ranking-chip" class="adm-nav-chip bg-amber-500/20 text-amber-300 border-amber-500/30 shrink-0">…</span>
 </button>
+<!-- Tab 1b2-ord: Multi-Tenant Orders Command -->
+<button type="button" id="nav-tab-orders" class="adm-nav-item" onclick="window.openAdminOrdersPage()" title="All Tenant Orders — Latest, In Process, Transit, Delivered, Cancelled &amp; RTO">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-sky-500/15 text-sky-600 dark:text-sky-300"><span class="material-symbols-outlined text-sm notranslate" translate="no" data-icon="shopping_bag">shopping_bag</span></span>
+<span class="truncate">Orders</span>
+</div>
+<span id="sidebar-orders-chip" class="adm-nav-chip bg-sky-500/20 text-sky-300 border-sky-500/30 shrink-0">…</span>
+</button>
 <div class="adm-nav-group">Finance &amp; Gateways</div>
 <!-- Tab 1b3: Transactions & Wallet Ledger (cross-store money, invoices, gateways) -->
 <button type="button" id="nav-tab-wallet" class="adm-nav-item" onclick="window.openAdminGuardedSection('wallet')" title="Cross-Store Transactions, Wallet Ledger &amp; Invoices (Admin Auth)">
@@ -1261,6 +1269,46 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div id="admin-overview-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-500 dark:text-rose-300 flex flex-wrap items-center gap-2 justify-between" role="alert">
 <span>Live overview could not be loaded. Numbers below may be stale.</span>
 <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">Retry</button>
+</div>
+<!-- Multi-Tenant Orders Summary Card (clickable -> Detailed Orders Popup) -->
+<div id="kpi-orders-hub-card" role="button" tabindex="0" onclick="window.openAdminOrdersModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminOrdersModal();}" aria-haspopup="dialog" aria-label="Orders Command Card — open detailed orders popup" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-sky-500/30 relative overflow-hidden cursor-pointer transition-all hover:border-sky-400 hover:shadow-lg">
+  <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400"></div>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+        <span class="material-symbols-outlined notranslate" translate="no">shopping_bag</span>
+      </div>
+      <div class="min-w-0">
+        <div class="font-mono text-[11px] font-bold text-sky-400 uppercase tracking-wider">Multi-Tenant Orders Pulse</div>
+        <div class="flex flex-wrap items-baseline gap-2 mt-0.5">
+          <span id="ohc-total" class="text-2xl font-black font-display text-on-surface">—</span>
+          <span class="text-xs text-outline font-mono" id="ohc-gmv">GMV: —</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 max-w-xl">
+      <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+        <div class="text-[10px] font-mono font-bold text-indigo-400 uppercase">Latest Order</div>
+        <div id="ohc-latest" class="text-xs font-black text-on-surface truncate mt-0.5">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+        <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">Delivered</div>
+        <div id="ohc-delivered" class="text-base font-black text-emerald-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+        <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">Cancelled</div>
+        <div id="ohc-cancelled" class="text-base font-black text-rose-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+        <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">RTO</div>
+        <div id="ohc-rto" class="text-base font-black text-amber-400">—</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs font-bold text-sky-400 shrink-0">
+      <span>Open Orders Hub</span>
+      <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
+    </div>
+  </div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
@@ -4908,6 +4956,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     window.__admShowZoneLoader && window.__admShowZoneLoader(tabName, (tabName === 'stores' || tabName === 'features' || tabName === 'themes' || tabName === 'kyc') ? 12000 : 10000);
     const views = {
       overview: document.getElementById('admin-view-overview'),
+      orders: document.getElementById('admin-view-orders'),
       ranking: document.getElementById('admin-view-ranking'),
       wallet: document.getElementById('admin-view-wallet'),
       'promos-plans': document.getElementById('admin-view-promos-plans'),
@@ -4921,6 +4970,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     const navs = {
       overview: document.getElementById('nav-tab-overview'),
       stores: document.getElementById('nav-tab-stores'),
+      orders: document.getElementById('nav-tab-orders'),
       ranking: document.getElementById('nav-tab-ranking'),
       wallet: document.getElementById('nav-tab-wallet'),
       gateways: document.getElementById('nav-tab-gateways'),
@@ -4973,7 +5023,13 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     });
     Object.entries(navs).forEach(([k, el]) => { if (el) el.setAttribute('aria-current', (k === tabName || (k === 'audit' && tabName === 'security' && section === 'audit')) ? 'true' : 'false'); });
 
-    if (tabName === 'stores') {
+    if (tabName === 'orders') {
+      window.location.hash = '#orders';
+      const _ov = document.getElementById('admin-view-orders');
+      const _main = document.querySelector('main');
+      if (_ov && _main && _ov.parentElement !== _main) _main.appendChild(_ov);
+      if (window.__ohMountPage) window.__ohMountPage();
+    } else if (tabName === 'stores') {
       window.location.hash = '#stores';
       window.loadAdminEmbedFrame('admin-stores-frame');
     } else if (tabName === 'ranking') {
@@ -6475,7 +6531,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function isoDate(d){ var p = function(n){ return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
@@ -7037,7 +7093,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function fmtDate(s){ if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
   function $(id){ return document.getElementById(id); }
   var state = { rows: [], visible: [], timer: null, opener: null };
@@ -7411,7 +7467,7 @@ var pauseState = {};
 // Live platform activity: users / transactions / trending + real-time feed (15s silent poll).
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
   function ago(iso){
     var t = new Date(iso).getTime();
@@ -7627,7 +7683,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function isoDate(d){ var p = function(n){ return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
@@ -7944,7 +8000,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function isoDate(d){ var p = function(n){ return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
@@ -8339,7 +8395,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function fmtDateTime(s){ if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
   var STATUS_META = {
@@ -8802,7 +8858,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function isoDate(d){ var p = function(n){ return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -9343,7 +9399,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function isoDate(d){ var p = function(n){ return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function today(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -9865,7 +9921,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   var KYC_META = {
     VERIFIED: { label: 'Verified', cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' },
@@ -10354,7 +10410,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   var KYC_META = {
     VERIFIED: { label: 'Verified', cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' },
@@ -10834,7 +10890,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   var STATUS_META = {
     OPEN: { label: 'Open', cls: 'bg-rose-500/15 text-rose-500 border-rose-500/30' },
@@ -11241,7 +11297,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function fmtDateTime(s){ if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
   var PAY_META = {
@@ -11667,7 +11723,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   var state = { rows: [], visible: [], timer: null, opener: null, sig: null, selected: {}, notifiedCh: {} };
   function filteredRows(){
@@ -12063,7 +12119,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function fmtDateTime(s){ if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
@@ -12480,7 +12536,7 @@ var pauseState = {};
 <script>
 (function(){
   var inr = new Intl.NumberFormat('en-IN');
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
   function $(id){ return document.getElementById(id); }
   function fmtDateTime(s){ if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }); }
   function fmtINR(paise){ var v = Number(paise || 0) / 100; return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: v % 1 ? 2 : 0 }); }
@@ -14583,6 +14639,372 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       window.loadAdminPromosPlansView(false);
     }
   }, 30000);
+})();
+</script>
+
+<!-- ====================================================================== -->
+<!-- MULTI-TENANT ORDERS HUB: POPUP MODAL + FULL PAGE VIEW (ADMIN)          -->
+<!-- ====================================================================== -->
+<div id="admin-orders-hub-modal" class="hidden fixed inset-0 z-[10060] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="oh-modal-title">
+  <div class="w-full max-w-[1440px] max-h-[94vh] rounded-2xl bg-surface-container-lowest border border-outline-variant shadow-2xl flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-sky-500/10 via-indigo-500/5 to-emerald-500/10">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0"><span class="material-symbols-outlined notranslate" translate="no">shopping_bag</span></span>
+        <div class="min-w-0">
+          <h3 id="oh-modal-title" class="text-base sm:text-lg font-black font-display text-on-surface truncate">Multi-Tenant Orders Command Center</h3>
+          <p id="oh-modal-sub" class="text-[11px] font-mono text-outline truncate">All registered &amp; future storefronts · Live synced</p>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeAdminOrdersModal()" aria-label="Close orders popup" class="w-8 h-8 rounded-lg hover:bg-rose-500/15 text-outline hover:text-rose-400 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
+    </div>
+    <div id="oh-modal-host" class="flex-1 overflow-auto p-3 sm:p-4 min-h-0"></div>
+  </div>
+</div>
+
+<div id="admin-view-orders" class="hidden space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 class="text-xl sm:text-2xl font-black font-display text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-sky-400 notranslate" translate="no">shopping_bag</span>Orders Command Center</h2>
+      <p class="text-xs text-outline">Real-time orders across every registered and future tenant store</p>
+    </div>
+    <span id="oh-page-updated" class="text-[11px] font-mono text-outline"></span>
+  </div>
+  <div id="oh-page-host"></div>
+</div>
+
+<script>
+(function(){
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var fmtINR = function(v){ return '₹' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+  var fmtDT = function(s){ if(!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); };
+  var STATUS_META = {
+    IN_PROCESS: { label: 'In Process', cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/35', grad: 'linear-gradient(90deg,#6366f1,#818cf8)' },
+    TRANSIT: { label: 'Transit', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/35', grad: 'linear-gradient(90deg,#0ea5e9,#06b6d4)' },
+    DELIVERED: { label: 'Delivered', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35', grad: 'linear-gradient(90deg,#10b981,#059669)' },
+    CANCELLED: { label: 'Cancelled', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/35', grad: 'linear-gradient(90deg,#f43f5e,#e11d48)' },
+    RTO: { label: 'RTO', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/35', grad: 'linear-gradient(90deg,#f59e0b,#f97316)' }
+  };
+
+  var state = { orders: [], summary: {}, selected: {}, expandedId: null, search: '', status: 'ALL', sort: 'latest', host: null, loadedAt: 0, csrf: '' };
+
+  async function ohGetCsrf(force){
+    if (!force && state.csrf) return state.csrf;
+    try {
+      var r = await fetch('/api/admin/csrf', { cache: 'no-store', credentials: 'same-origin' });
+      var j = await r.json().catch(function(){ return {}; });
+      if (j && j.token) { state.csrf = j.token; return state.csrf; }
+    } catch (_) {}
+    return state.csrf || '';
+  }
+
+  async function ohMutate(url, method, payload){
+    var token = await ohGetCsrf(false);
+    var res = await fetch(url, {
+      method: method,
+      credentials: 'same-origin',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-CSRF-Token': token } : {}),
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 403) {
+      var errBody = await res.clone().json().catch(function(){ return {}; });
+      if ((errBody && errBody.code === 'CSRF_INVALID') || (errBody && errBody.error && errBody.error.code === 'CSRF_INVALID')) {
+        token = await ohGetCsrf(true);
+        res = await fetch(url, {
+          method: method,
+          credentials: 'same-origin',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-CSRF-Token': token } : {}),
+          body: JSON.stringify(payload)
+        });
+      }
+    }
+    return res;
+  }
+
+  function getWorkspaceHtml(){
+    return '<div class="space-y-3">'
+      + '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="oh-kpis"></div>'
+      + '<div class="p-3 rounded-xl bg-surface-container/60 border border-outline-variant" id="oh-chart"></div>'
+      + '<div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">'
+      +   '<input id="oh-search" type="search" placeholder="Search product, user, mobile, email, store…" value="' + esc(state.search) + '" oninput="window.ohSetSearch(this.value)" class="min-w-[200px] flex-1 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-sky-400" />'
+      +   '<select id="oh-filter" onchange="window.ohSetFilter(this.value)" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs text-on-surface shrink-0">'
+      +     '<option value="ALL"' + (state.status==='ALL'?' selected':'') + '>All Statuses</option>'
+      +     '<option value="IN_PROCESS"' + (state.status==='IN_PROCESS'?' selected':'') + '>In Process</option>'
+      +     '<option value="TRANSIT"' + (state.status==='TRANSIT'?' selected':'') + '>Transit</option>'
+      +     '<option value="DELIVERED"' + (state.status==='DELIVERED'?' selected':'') + '>Delivered</option>'
+      +     '<option value="CANCELLED"' + (state.status==='CANCELLED'?' selected':'') + '>Cancelled</option>'
+      +     '<option value="RTO"' + (state.status==='RTO'?' selected':'') + '>RTO</option>'
+      +   '</select>'
+      +   '<select id="oh-sort" onchange="window.ohSetSort(this.value)" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs text-on-surface shrink-0">'
+      +     '<option value="latest"' + (state.sort==='latest'?' selected':'') + '>Sort: Latest</option>'
+      +     '<option value="val_desc"' + (state.sort==='val_desc'?' selected':'') + '>Value: High → Low</option>'
+      +     '<option value="val_asc"' + (state.sort==='val_asc'?' selected':'') + '>Value: Low → High</option>'
+      +     '<option value="status"' + (state.sort==='status'?' selected':'') + '>Status</option>'
+      +     '<option value="store"' + (state.sort==='store'?' selected':'') + '>Store Name</option>'
+      +   '</select>'
+      +   '<button type="button" onclick="window.ohPrint()" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-bold hover:border-sky-400 whitespace-nowrap shrink-0 cursor-pointer">Print</button>'
+      +   '<button type="button" onclick="window.ohShare()" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-bold hover:border-sky-400 whitespace-nowrap shrink-0 cursor-pointer">Share</button>'
+      +   '<button type="button" onclick="window.ohExportPdf()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">PDF</button>'
+      +   '<button type="button" onclick="window.ohExportCsv()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">CSV</button>'
+      +   '<button type="button" onclick="window.ohLoad(true)" class="px-2.5 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-xs font-bold hover:border-sky-400 whitespace-nowrap shrink-0 cursor-pointer">↻</button>'
+      + '</div>'
+      + '<div class="rounded-xl border border-outline-variant overflow-x-auto bg-surface-container-lowest">'
+      +   '<table class="w-full text-left border-collapse text-xs min-w-[1160px]">'
+      +     '<thead class="bg-surface-container/80 text-[10px] font-mono uppercase tracking-wider text-outline border-b border-outline-variant">'
+      +       '<tr>'
+      +         '<th class="py-2.5 px-2.5 text-center w-8"><input type="checkbox" id="oh-sel-all" onchange="window.ohToggleAll(this.checked)" aria-label="Select all orders" /></th>'
+      +         '<th class="py-2.5 px-3">Product Name</th>'
+      +         '<th class="py-2.5 px-3">User Name</th>'
+      +         '<th class="py-2.5 px-3">Location</th>'
+      +         '<th class="py-2.5 px-3">Mobile</th>'
+      +         '<th class="py-2.5 px-3">Email</th>'
+      +         '<th class="py-2.5 px-3 text-right">Order Value</th>'
+      +         '<th class="py-2.5 px-3">Store Name</th>'
+      +         '<th class="py-2.5 px-3 text-center">Status (Insight)</th>'
+      +         '<th class="py-2.5 px-3">Actions</th>'
+      +       '</tr>'
+      +     '</thead>'
+      +     '<tbody id="oh-tbody" class="divide-y divide-outline-variant/30"></tbody>'
+      +   '</table>'
+      +   '<p id="oh-empty" class="hidden py-10 text-center text-xs text-outline">No orders match this search or filter.</p>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function filtered(){
+    var q = state.search.trim().toLowerCase();
+    var list = state.orders.filter(function(o){
+      if (state.status !== 'ALL' && o.status !== state.status) return false;
+      if (!q) return true;
+      return [o.orderNumber, o.productName, o.userName, o.location, o.mobile, o.email, o.storeName, o.status].join(' ').toLowerCase().indexOf(q) > -1;
+    });
+    list.sort(function(a, b){
+      if (state.sort === 'val_desc') return b.orderValueInr - a.orderValueInr;
+      if (state.sort === 'val_asc') return a.orderValueInr - b.orderValueInr;
+      if (state.sort === 'status') return String(a.status).localeCompare(String(b.status));
+      if (state.sort === 'store') return String(a.storeName).localeCompare(String(b.storeName));
+      return String(b.createdAt).localeCompare(String(a.createdAt));
+    });
+    return list;
+  }
+
+  function exportRows(singleId){
+    if (singleId) return state.orders.filter(function(o){ return o.id === singleId; });
+    var selIds = Object.keys(state.selected).filter(function(k){ return state.selected[k]; });
+    if (selIds.length) return state.orders.filter(function(o){ return state.selected[o.id]; });
+    return filtered();
+  }
+
+  function updateOverviewCard(){
+    var s = state.summary || {};
+    var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('ohc-total', (s.total != null ? s.total : '0') + ' Orders');
+    set('ohc-gmv', 'GMV: ' + fmtINR(s.totalValueInr || 0));
+    set('ohc-latest', s.latestOrderNumber ? ('#' + s.latestOrderNumber) : '—');
+    set('ohc-delivered', s.delivered != null ? s.delivered : 0);
+    set('ohc-cancelled', s.cancelled != null ? s.cancelled : 0);
+    set('ohc-rto', s.rto != null ? s.rto : 0);
+    set('sidebar-orders-chip', (s.total != null ? s.total : 0) + ' Live');
+  }
+
+  function render(){
+    updateOverviewCard();
+    if (!state.host) return;
+    var kpis = state.host.querySelector('#oh-kpis');
+    var s = state.summary || {};
+    if (kpis) {
+      var cards = [
+        ['In Process', s.inProcess || 0, 'text-indigo-400'],
+        ['Transit', s.transit || 0, 'text-sky-400'],
+        ['Delivered', s.delivered || 0, 'text-emerald-400'],
+        ['Cancelled', s.cancelled || 0, 'text-rose-400'],
+        ['RTO', s.rto || 0, 'text-amber-400']
+      ];
+      kpis.innerHTML = cards.map(function(c){
+        return '<div class="px-3 py-2 rounded-xl bg-surface-container border border-outline-variant"><div class="text-[10px] font-mono uppercase text-outline">' + c[0] + '</div><div class="text-lg font-black ' + c[2] + '">' + c[1] + '</div></div>';
+      }).join('');
+    }
+    var chart = state.host.querySelector('#oh-chart');
+    if (chart) {
+      var rows = [
+        ['In Process', s.inProcess || 0, STATUS_META.IN_PROCESS.grad],
+        ['Transit', s.transit || 0, STATUS_META.TRANSIT.grad],
+        ['Delivered', s.delivered || 0, STATUS_META.DELIVERED.grad],
+        ['Cancelled', s.cancelled || 0, STATUS_META.CANCELLED.grad],
+        ['RTO', s.rto || 0, STATUS_META.RTO.grad]
+      ];
+      var max = Math.max.apply(null, rows.map(function(r){ return r[1]; }).concat([1]));
+      chart.innerHTML = rows.map(function(r){
+        var pct = Math.max(2, Math.round((r[1] / max) * 100));
+        return '<div class="flex items-center gap-2 mb-1.5 last:mb-0"><span class="text-[10px] font-bold text-on-surface-variant w-20">' + r[0] + '</span>'
+          + '<div class="flex-1 h-2.5 rounded-full bg-slate-500/15 overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style="width:' + pct + '%;background:' + r[2] + '"></div></div>'
+          + '<span class="text-[10px] font-mono font-bold w-8 text-right">' + r[1] + '</span></div>';
+      }).join('');
+    }
+    var tb = state.host.querySelector('#oh-tbody');
+    var empty = state.host.querySelector('#oh-empty');
+    if (!tb) return;
+    var list = filtered();
+    if (empty) empty.classList.toggle('hidden', list.length > 0);
+    tb.innerHTML = list.map(function(o){
+      var sm = STATUS_META[o.status] || STATUS_META.IN_PROCESS;
+      var thumb = o.productImage
+        ? '<img src="' + esc(o.productImage) + '" referrerpolicy="no-referrer" alt="" class="w-8 h-8 rounded-lg object-cover border border-outline-variant shrink-0" />'
+        : '<div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 font-black text-xs flex items-center justify-center shrink-0">' + esc((o.productName || 'P').charAt(0).toUpperCase()) + '</div>';
+      var rowHtml = '<tr class="hover:bg-surface-container/40 transition-colors">'
+        + '<td class="py-2.5 px-2.5 text-center"><input type="checkbox" ' + (state.selected[o.id]?'checked':'') + ' onchange="window.ohToggleOne(\'' + esc(o.id) + '\', this.checked)" /></td>'
+        + '<td class="py-2.5 px-3"><div class="flex items-center gap-2 min-w-0">' + thumb + '<div class="min-w-0"><div class="font-bold text-on-surface truncate max-w-[180px]" title="' + esc(o.productName) + '">' + esc(o.productName) + '</div><div class="text-[10px] font-mono text-outline">#' + esc(o.orderNumber) + '</div></div></div></td>'
+        + '<td class="py-2.5 px-3 font-semibold text-on-surface whitespace-nowrap">' + esc(o.userName) + '</td>'
+        + '<td class="py-2.5 px-3 text-on-surface-variant max-w-[150px] truncate" title="' + esc(o.location) + '">' + esc(o.location) + '</td>'
+        + '<td class="py-2.5 px-3 font-mono text-on-surface-variant whitespace-nowrap">' + esc(o.mobile || '—') + '</td>'
+        + '<td class="py-2.5 px-3 text-on-surface-variant max-w-[160px] truncate" title="' + esc(o.email) + '">' + esc(o.email || '—') + '</td>'
+        + '<td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 whitespace-nowrap">' + fmtINR(o.orderValueInr) + '</td>'
+        + '<td class="py-2.5 px-3 font-semibold text-on-surface whitespace-nowrap">' + esc(o.storeName) + '</td>'
+        + '<td class="py-2.5 px-3 text-center"><button type="button" onclick="window.ohToggleInsight(\'' + esc(o.id) + '\')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer whitespace-nowrap ' + sm.cls + '" title="Click for order insights">' + sm.label + '</button></td>'
+        + '<td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">'
+        +   (o.status !== 'CANCELLED' && o.status !== 'DELIVERED' ? '<button type="button" onclick="window.ohCancel(\'' + esc(o.id) + '\')" class="px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[10px] font-bold cursor-pointer">Cancel</button>' : '')
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'seller\',\'email\')" class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 text-[10px] font-bold cursor-pointer" title="Email Seller">S:Mail</button>'
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'seller\',\'sms\')" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px] font-bold cursor-pointer" title="SMS Seller">S:SMS</button>'
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'seller\',\'whatsapp\')" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold cursor-pointer" title="WhatsApp Seller">S:WA</button>'
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'customer\',\'email\')" class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10px] font-bold cursor-pointer" title="Email Customer">C:Mail</button>'
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'customer\',\'sms\')" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold cursor-pointer" title="SMS Customer">C:SMS</button>'
+        +   '<button type="button" onclick="window.ohRemind(\'' + esc(o.id) + '\',\'customer\',\'whatsapp\')" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold cursor-pointer" title="WhatsApp Customer">C:WA</button>'
+        +   '<button type="button" onclick="window.ohExportCsv(\'' + esc(o.id) + '\')" class="px-1.5 py-0.5 rounded bg-slate-500/15 text-on-surface-variant text-[10px] font-bold cursor-pointer" title="Download single CSV">CSV</button>'
+        +   '<button type="button" onclick="window.ohExportPdf(\'' + esc(o.id) + '\')" class="px-1.5 py-0.5 rounded bg-slate-500/15 text-on-surface-variant text-[10px] font-bold cursor-pointer" title="Download single PDF">PDF</button>'
+        + '</div></td></tr>';
+      if (state.expandedId === o.id) {
+        rowHtml += '<tr class="bg-sky-500/5"><td colspan="10" class="p-3 text-[11px]"><div class="flex flex-wrap gap-4 justify-between">'
+          + '<div><strong>Order Insight #' + esc(o.orderNumber) + '</strong> · Created ' + fmtDT(o.createdAt) + ' · Qty: ' + o.itemCount + ' · Payment: ' + esc(o.paymentMethod) + ' (' + esc(o.paymentStatus) + ')</div>'
+          + '<div>Courier: ' + esc(o.courier || 'Unassigned') + ' · AWB: <span class="font-mono">' + esc(o.awbNumber || '—') + '</span> · Seller: ' + esc(o.sellerEmail || '—') + ' / ' + esc(o.sellerPhone || '—') + '</div>'
+          + '</div></td></tr>';
+      }
+      return rowHtml;
+    }).join('');
+  }
+
+  window.ohLoad = async function(force){
+    if (!force && state.loadedAt && Date.now() - state.loadedAt < 15000) { render(); return; }
+    try {
+      var res = await fetch('/api/admin/orders', { cache: 'no-store', credentials: 'same-origin' });
+      var d = await res.json().catch(function(){ return {}; });
+      if (res.ok && d.success) {
+        state.orders = d.orders || [];
+        state.summary = d.summary || {};
+        state.loadedAt = Date.now();
+        var u = document.getElementById('oh-page-updated');
+        if (u) u.textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN');
+        render();
+      }
+    } catch (_) {}
+  };
+  window.ohSetSearch = function(v){ state.search = v || ''; render(); };
+  window.ohSetFilter = function(v){ state.status = v || 'ALL'; render(); };
+  window.ohSetSort = function(v){ state.sort = v || 'latest'; render(); };
+  window.ohToggleOne = function(id, chk){ if(chk) state.selected[id]=true; else delete state.selected[id]; };
+  window.ohToggleAll = function(chk){ filtered().forEach(function(o){ if(chk) state.selected[o.id]=true; else delete state.selected[o.id]; }); render(); };
+  window.ohToggleInsight = function(id){ state.expandedId = state.expandedId === id ? null : id; render(); };
+
+  window.ohCancel = async function(orderId){
+    if (!confirm('Cancel order ' + orderId + '?')) return;
+    try {
+      var res = await ohMutate('/api/admin/orders', 'PATCH', { orderId: orderId, action: 'cancel' });
+      var d = await res.json().catch(function(){ return {}; });
+      if (window.showSovereignToast) window.showSovereignToast(res.ok ? 'Order Cancelled' : 'Cancel Failed', d.message || d.error || 'Updated', res.ok ? 'success' : 'warning');
+      window.ohLoad(true);
+    } catch (_) {}
+  };
+
+  window.ohRemind = async function(orderId, target, channel){
+    var o = state.orders.find(function(x){ return x.id === orderId; });
+    if (!o) return;
+    try {
+      var res = await ohMutate('/api/admin/orders/notify', 'POST', {
+        orderId: o.id, orderNumber: o.orderNumber, storeId: o.storeId, storeName: o.storeName,
+        productName: o.productName, status: o.status, target: target, channel: channel,
+        email: target === 'seller' ? o.sellerEmail : o.email,
+        phone: target === 'seller' ? o.sellerPhone : o.mobile
+      });
+      var d = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !d.success) {
+        if (window.showSovereignToast) window.showSovereignToast('Reminder Failed', d.error || 'Contact missing on file.', 'warning');
+        return;
+      }
+      if (d.actionUrl) window.open(d.actionUrl, channel === 'whatsapp' ? '_blank' : '_self', 'noopener');
+      if (window.showSovereignToast) window.showSovereignToast('Reminder Ready', 'Opened ' + channel.toUpperCase() + ' reminder for ' + target + '.', 'success');
+    } catch (_) {}
+  };
+
+  window.ohExportCsv = function(singleId){
+    var rows = exportRows(singleId);
+    var header = ['Order#','Product','User','Location','Mobile','Email','Value(INR)','Store','Status','Created'];
+    var csv = [header.join(',')].concat(rows.map(function(o){
+      return [o.orderNumber,o.productName,o.userName,o.location,o.mobile,o.email,o.orderValueInr,o.storeName,o.status,o.createdAt].map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }).join(',');
+    })).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = singleId ? ('order-' + singleId + '.csv') : 'sellerhub-orders.csv';
+    a.click();
+  };
+
+  window.ohExportPdf = function(singleId){
+    var rows = exportRows(singleId);
+    var w = window.open('', '_blank', 'width=960,height=700');
+    if (!w) return;
+    w.document.write('<html><head><title>Orders Report</title><style>body{font-family:system-ui,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}th{background:#f1f5f9}</style></head><body><h2>SellerHub — Multi-Tenant Orders Report</h2><p>Generated ' + new Date().toLocaleString('en-IN') + ' · ' + rows.length + ' order(s)</p><table><thead><tr><th>Order#</th><th>Product</th><th>User</th><th>Location</th><th>Mobile</th><th>Email</th><th>Value</th><th>Store</th><th>Status</th></tr></thead><tbody>' + rows.map(function(o){ return '<tr><td>' + esc(o.orderNumber) + '</td><td>' + esc(o.productName) + '</td><td>' + esc(o.userName) + '</td><td>' + esc(o.location) + '</td><td>' + esc(o.mobile) + '</td><td>' + esc(o.email) + '</td><td>' + fmtINR(o.orderValueInr) + '</td><td>' + esc(o.storeName) + '</td><td>' + esc(o.status) + '</td></tr>'; }).join('') + '</tbody></table></body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function(){ w.print(); }, 250);
+  };
+  window.ohPrint = function(){ window.ohExportPdf(); };
+  window.ohShare = async function(){
+    var rows = exportRows();
+    var text = 'SellerHub Orders Summary: ' + rows.length + ' order(s), Total Value: ' + fmtINR(rows.reduce(function(a,b){ return a + Number(b.orderValueInr || 0); }, 0));
+    if (navigator.share) { try { await navigator.share({ title: 'SellerHub Orders', text: text }); return; } catch(_){} }
+    try { await navigator.clipboard.writeText(text); if (window.showSovereignToast) window.showSovereignToast('Copied', 'Orders summary copied to clipboard.', 'success'); } catch(_){}
+  };
+
+  window.openAdminOrdersModal = function(){
+    var m = document.getElementById('admin-orders-hub-modal');
+    var host = document.getElementById('oh-modal-host');
+    if (!m || !host) return;
+    host.innerHTML = getWorkspaceHtml();
+    state.host = host;
+    m.classList.remove('hidden');
+    window.ohLoad(true);
+  };
+  window.closeAdminOrdersModal = function(){
+    var m = document.getElementById('admin-orders-hub-modal');
+    if (m) m.classList.add('hidden');
+  };
+
+  window.__ohMountPage = function(){
+    var host = document.getElementById('oh-page-host');
+    if (host) {
+      host.innerHTML = getWorkspaceHtml();
+      state.host = host;
+      window.ohLoad(true);
+    }
+  };
+
+  window.openAdminOrdersPage = function(){
+    if (window.openAdminGuardedSection) {
+      window.openAdminGuardedSection('orders');
+      return;
+    }
+    var view = document.getElementById('admin-view-orders');
+    var mainEl = document.querySelector('main');
+    if (view && mainEl && view.parentElement !== mainEl) mainEl.appendChild(view);
+    document.querySelectorAll('main > [id^="admin-view-"]').forEach(function(el){ el.classList.add('hidden'); });
+    if (view) view.classList.remove('hidden');
+    document.querySelectorAll('.adm-nav-item').forEach(function(el){ el.classList.remove('is-active'); });
+    var navBtn = document.getElementById('nav-tab-orders');
+    if (navBtn) navBtn.classList.add('is-active');
+    window.__ohMountPage();
+  };
+
+  // Initial silent load + 30s realtime refresh
+  setTimeout(function(){ window.ohLoad(false); }, 600);
+  setInterval(function(){ window.ohLoad(true); }, 30000);
+  window.addEventListener('sellerhub:realtime', function(){ window.ohLoad(true); });
 })();
 </script>
 </body></html>
