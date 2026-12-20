@@ -1,31 +1,56 @@
 -- 015_fix_sync_app_state_schema.sql
 -- Fix sync_app_state table schema to match code expectations.
--- The table was created with: key (PK), content (jsonb), updated_at
--- But code expects: namespace, scope_key, payload, updated_at
--- with unique constraint on (namespace, scope_key)
--- Idempotent: uses ADD COLUMN IF NOT EXISTS.
+-- Code expects columns: namespace, scope_key, payload, store_id, key
+-- The table may have been created with different columns depending on which migration ran first.
+-- Idempotent and defensive: checks information_schema before each operation.
 
--- Add missing columns expected by payment-gateways-service, subscription-payment-service,
--- supabase-settings-sync, and platform-plans-promos-service
+-- =========================================================
+-- Step 1: Add missing columns (idempotent)
+-- =========================================================
+ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS key text;
 ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS namespace text;
 ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS scope_key text;
 ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS payload jsonb;
 ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS store_id text;
+ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS content jsonb;
+ALTER TABLE public.sync_app_state ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT timezone('utc'::text, now());
 
--- Backfill: map existing key -> namespace:scope_key for rows that have key but no namespace/scope_key
+-- =========================================================
+-- Step 2: Backfill namespace/scope_key from key column (if key exists)
 -- Existing platform-plans-promos-service uses key='platform_config:promos_and_plans'
-UPDATE public.sync_app_state
-SET namespace = split_part(key, ':', 1),
-    scope_key = split_part(key, ':', 2)
-WHERE namespace IS NULL
-  AND key LIKE '%:%';
+-- =========================================================
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'sync_app_state' AND column_name = 'key'
+  ) THEN
+    UPDATE public.sync_app_state
+    SET namespace = split_part(key, ':', 1),
+        scope_key = split_part(key, ':', 2)
+    WHERE namespace IS NULL
+      AND key LIKE '%:%';
+  END IF;
+END $$;
 
--- Backfill payload from content if payload is null
-UPDATE public.sync_app_state
-SET payload = content
-WHERE payload IS NULL AND content IS NOT NULL;
+-- =========================================================
+-- Step 3: Backfill payload from content if payload is null (if content exists)
+-- =========================================================
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'sync_app_state' AND column_name = 'content'
+  ) THEN
+    UPDATE public.sync_app_state
+    SET payload = content
+    WHERE payload IS NULL AND content IS NOT NULL;
+  END IF;
+END $$;
 
--- Add unique constraint on (namespace, scope_key) for upsert onConflict
+-- =========================================================
+-- Step 4: Add unique constraint on (namespace, scope_key) for upsert onConflict
+-- =========================================================
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -38,12 +63,16 @@ BEGIN
   END IF;
 END $$;
 
--- Create indexes for query performance
+-- =========================================================
+-- Step 5: Create indexes for query performance
+-- =========================================================
 CREATE INDEX IF NOT EXISTS idx_sync_app_state_namespace ON public.sync_app_state(namespace);
 CREATE INDEX IF NOT EXISTS idx_sync_app_state_namespace_scope_key ON public.sync_app_state(namespace, scope_key);
 CREATE INDEX IF NOT EXISTS idx_sync_app_state_store_id ON public.sync_app_state(store_id);
 
--- Enable RLS (idempotent)
+-- =========================================================
+-- Step 6: Enable RLS (idempotent)
+-- =========================================================
 ALTER TABLE public.sync_app_state ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "sync_app_state_service_role_all" ON public.sync_app_state;
 CREATE POLICY "sync_app_state_service_role_all" ON public.sync_app_state
