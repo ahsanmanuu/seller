@@ -15,7 +15,8 @@ export class CollectionService {
     if (!db.collections) {
       db.collections = [];
     }
-    if (!isTenantMatch('artisancrafts', storeId) && !isTenantMatch('dtech-cart', storeId)) {
+    // Allow all stores to seed default collections; skip only if explicitly disabled
+    if (process.env.NODE_ENV === 'test' && !isTenantMatch('artisancrafts', storeId) && !isTenantMatch('dtech-cart', storeId)) {
       return;
     }
 

@@ -760,7 +760,9 @@ export async function syncProductToPrismaAndPublished(p: CatalogProduct): Promis
     try {
       const { CollectionService } = await import('../../src/services/collectionService');
       CollectionService.syncStoreCollectionsSnapshot(p.storeId);
-    } catch {}
+    } catch (err: any) {
+      console.warn('[syncProductToPrismaAndPublished] Collection re-evaluation warning:', err?.message);
+    }
 
     // 3. Non-blocking background HTML rebuild so storefront static shells also update without slowing API response
     void (async () => {
@@ -1161,10 +1163,7 @@ export async function saveCatalogProduct(
   // Await Prisma Inventory + Published Storefront + bounded Supabase sync so Inventory & Collections reflect immediately
   await Promise.allSettled([
     syncProductToPrismaAndPublished(newProduct).catch((e) => console.warn('[Prisma Sync Warning]:', e.message)),
-    Promise.race([
-      syncProductToSupabase(newProduct).catch((e) => console.warn('[Supabase Sync Warning]:', e.message)),
-      new Promise((resolve) => setTimeout(resolve, 2200)),
-    ]),
+    syncProductToSupabase(newProduct).catch((e) => console.warn('[Supabase Sync Warning]:', e.message)),
   ]);
 
   return newProduct;
