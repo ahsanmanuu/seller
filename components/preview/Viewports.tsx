@@ -20,10 +20,10 @@ export const ViewportSwitcher: React.FC<ViewportSwitcherProps> = ({
   onPageChange,
 }) => {
   return (
-    <div className="min-h-12 bg-render-bg border-b border-render-border px-3 sm:px-4 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs z-30 select-none text-render-text">
+    <div className="min-h-12 bg-[#0F172A] border-b border-slate-800 px-3 sm:px-4 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs z-30 select-none">
       {/* Page Selector Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto max-w-full sm:max-w-md py-0.5 flex-1 min-w-0">
-        <span className="text-render-text-dim font-semibold uppercase text-[10px] tracking-wider mr-1">
+        <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider mr-1">
           Page:
         </span>
         {pages.map((p) => {
@@ -34,8 +34,8 @@ export const ViewportSwitcher: React.FC<ViewportSwitcherProps> = ({
               onClick={() => onPageChange(p.id)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 isActive
-                  ? 'bg-render-violet-light text-render-violet-dark border border-render-violet-border font-semibold'
-                  : 'text-render-text-dim hover:text-render-text hover:bg-render-surface'
+                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
               }`}
             >
               {p.name}
@@ -46,13 +46,13 @@ export const ViewportSwitcher: React.FC<ViewportSwitcherProps> = ({
 
       {/* Viewport Width Buttons */}
       <div className="flex items-center gap-2">
-        <div className="flex items-center bg-render-surface border border-render-border rounded-lg p-0.5">
+        <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
           <button
             onClick={() => onModeChange('desktop')}
             className={`px-3 py-1 rounded-md flex items-center gap-1.5 transition-colors ${
               currentMode === 'desktop'
-                ? 'bg-render-surface text-render-violet-dark font-bold shadow-sm'
-                : 'text-render-text-dim hover:text-render-text'
+                ? 'bg-slate-800 text-emerald-400 font-bold shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Desktop View (1280px)"
           >
@@ -63,8 +63,8 @@ export const ViewportSwitcher: React.FC<ViewportSwitcherProps> = ({
             onClick={() => onModeChange('tablet')}
             className={`px-3 py-1 rounded-md flex items-center gap-1.5 transition-colors ${
               currentMode === 'tablet'
-                ? 'bg-render-surface text-render-violet-dark font-bold shadow-sm'
-                : 'text-render-text-dim hover:text-render-text'
+                ? 'bg-slate-800 text-emerald-400 font-bold shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Tablet View (768px)"
           >
@@ -75,8 +75,8 @@ export const ViewportSwitcher: React.FC<ViewportSwitcherProps> = ({
             onClick={() => onModeChange('mobile')}
             className={`px-3 py-1 rounded-md flex items-center gap-1.5 transition-colors ${
               currentMode === 'mobile'
-                ? 'bg-render-surface text-render-violet-dark font-bold shadow-sm'
-                : 'text-render-text-dim hover:text-render-text'
+                ? 'bg-slate-800 text-emerald-400 font-bold shadow-sm'
+                : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Mobile View (390px)"
           >

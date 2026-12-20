@@ -171,12 +171,12 @@ export const CanvasStage: React.FC = () => {
   return (
     <div
       ref={stageContainerRef}
-      className="flex-1 flex flex-col h-full overflow-hidden bg-render-surface dark:bg-render-bg relative select-none"
+      className="flex-1 flex flex-col h-full overflow-hidden bg-slate-200/90 dark:bg-[#070b14] relative select-none"
     >
       {/* =========================================================================
           1. PIXEL SETTING SCALE CONTROL BAR
           ========================================================================= */}
-      <div className="bg-render-surface-elevated dark:bg-render-surface backdrop-blur-md border-b border-render-border dark:border-render-border px-4 py-2 z-20 shrink-0 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs">
+      <div className="bg-white/95 dark:bg-[#0c121e]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 py-2 z-20 shrink-0 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs">
         {/* Left: Viewport Presets & Pixel Setting Dimensions */}
         <div className="flex items-center gap-2">
           {/* Preset Buttons */}

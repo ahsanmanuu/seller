@@ -55,17 +55,17 @@ export const RightSidePanel: React.FC = () => {
   // Collapsed Sidebar Strip
   if (isRightSidePanelCollapsed) {
     return (
-      <aside className="w-12 border-l border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface flex flex-col items-center py-3 gap-3 shrink-0 z-20 text-render-text-muted dark:text-render-text-dim transition-all shadow-xs">
+      <aside className="w-12 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col items-center py-3 gap-3 shrink-0 z-20 text-slate-700 dark:text-slate-300 transition-all shadow-xs">
         <button
           type="button"
           onClick={toggleRightSidePanel}
           title="Expand Right Panel"
-          className="w-8 h-8 rounded-lg bg-render-surface hover:bg-render-surface dark:bg-render-bg dark:hover:bg-render-bg text-render-violet-dark dark:text-render-violet font-bold flex items-center justify-center text-xs transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-xs transition-colors cursor-pointer"
           aria-label="Expand inspector"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">chevron_left</span>
         </button>
-        <div className="w-8 h-[1px] bg-render-border dark:bg-render-border" />
+        <div className="w-8 h-[1px] bg-slate-200 dark:bg-slate-800" />
         {selectedNode ? (
           <>
             <button
@@ -77,8 +77,8 @@ export const RightSidePanel: React.FC = () => {
               title="Content Tab"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'content'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">edit_note</span>
@@ -92,8 +92,8 @@ export const RightSidePanel: React.FC = () => {
               title="Design Tab"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'design'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">palette</span>
@@ -107,8 +107,8 @@ export const RightSidePanel: React.FC = () => {
               title="Layout Tab"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'layout'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">aspect_ratio</span>
@@ -122,8 +122,8 @@ export const RightSidePanel: React.FC = () => {
               title="Data Tab"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'data'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">dataset</span>
@@ -137,8 +137,8 @@ export const RightSidePanel: React.FC = () => {
               title="HTML Code & Bootstrap"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'code'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">code_blocks</span>
@@ -155,8 +155,8 @@ export const RightSidePanel: React.FC = () => {
               title="Page Settings"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'page'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">description</span>
@@ -170,8 +170,8 @@ export const RightSidePanel: React.FC = () => {
               title="Global Theme"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'theme'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">auto_awesome</span>
@@ -185,8 +185,8 @@ export const RightSidePanel: React.FC = () => {
               title="Anatomy Defaults"
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-colors cursor-pointer ${
                 sidePanelTab === 'anatomy'
-                  ? 'bg-render-violet-light text-render-violet-dark dark:text-render-violet font-bold'
-                  : 'hover:bg-render-surface dark:hover:bg-render-bg'
+                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <span className="material-symbols-outlined text-base notranslate" translate="no">account_balance</span>
@@ -206,16 +206,16 @@ export const RightSidePanel: React.FC = () => {
           isOverlayMode
             ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
             : 'relative'
-        } w-96 max-w-[92vw] border-l border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface flex flex-col h-full z-20 shrink-0 text-render-text dark:text-render-text transition-all`}
+        } w-96 max-w-[92vw] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
       >
-        <div className="h-12 border-b border-render-border dark:border-render-border px-3 flex items-center justify-between gap-2 bg-render-surface dark:bg-render-bg/60">
+        <div className="h-12 border-b border-slate-200 dark:border-slate-800 px-3 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60">
           <div className="flex gap-1.5 flex-1">
             <button
               onClick={() => setSidePanelTab('page')}
               className={`flex-1 py-1 rounded text-[11px] font-semibold transition-colors text-center ${
                 sidePanelTab === 'page'
-                  ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet border border-render-border dark:border-render-border shadow-xs'
-                  : 'text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text'
+                  ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               Page Settings
@@ -224,8 +224,8 @@ export const RightSidePanel: React.FC = () => {
               onClick={() => setSidePanelTab('theme')}
               className={`flex-1 py-1 rounded text-[11px] font-semibold transition-colors text-center ${
                 sidePanelTab === 'theme'
-                  ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet border border-render-border dark:border-render-border shadow-xs'
-                  : 'text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text'
+                  ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               Global Theme
@@ -234,8 +234,8 @@ export const RightSidePanel: React.FC = () => {
               onClick={() => setSidePanelTab('anatomy')}
               className={`flex-1 py-1 rounded text-[11px] font-semibold transition-colors text-center ${
                 sidePanelTab === 'anatomy'
-                  ? 'bg-render-surface-elevated dark:bg-render-bg text-render-violet-dark dark:text-render-violet border border-render-border dark:border-render-border shadow-xs'
-                  : 'text-render-text-muted hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text'
+                  ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               Anatomy
@@ -245,7 +245,7 @@ export const RightSidePanel: React.FC = () => {
             type="button"
             onClick={toggleRightSidePanel}
             title="Collapse Inspector"
-            className="w-7 h-7 rounded-lg hover:bg-render-surface dark:hover:bg-render-bg text-render-text-dim hover:text-render-text dark:text-render-text-dim dark:hover:text-render-text flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
+            className="w-7 h-7 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">chevron_right</span>
           </button>
@@ -273,10 +273,10 @@ export const RightSidePanel: React.FC = () => {
               }}
             />
           ) : (
-            <div className="py-12 text-center text-render-text-dim dark:text-render-text-muted space-y-3">
-              <span className="material-symbols-outlined text-3xl block text-render-text-dim notranslate" translate="no">touch_app</span>
-              <p className="text-xs font-medium text-render-text dark:text-render-text">No Component Selected</p>
-              <p className="text-[11px] text-render-text-dim dark:text-render-text-muted">
+            <div className="py-12 text-center text-slate-500 dark:text-slate-400 space-y-3">
+              <span className="material-symbols-outlined text-3xl block text-slate-400 notranslate" translate="no">touch_app</span>
+              <p className="text-xs font-medium text-slate-800 dark:text-slate-300">No Component Selected</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Click any section or block on the canvas to configure props, typography, colors, and layout.
               </p>
             </div>
@@ -306,7 +306,7 @@ export const RightSidePanel: React.FC = () => {
           isOverlayMode
             ? 'absolute right-0 top-12 bottom-0 z-30 shadow-2xl backdrop-blur-md bg-white/95 dark:bg-[#0F172A]/95'
             : 'relative'
-        } w-[420px] max-w-[94vw] border-l border-render-border dark:border-render-border bg-render-surface-elevated dark:bg-render-surface flex flex-col h-full z-20 shrink-0 text-render-text dark:text-render-text transition-all`}
+        } w-[420px] max-w-[94vw] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] flex flex-col h-full z-20 shrink-0 text-slate-900 dark:text-slate-100 transition-all`}
       >
         {/* Header */}
         <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
