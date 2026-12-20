@@ -820,6 +820,37 @@ export async function mirrorProductImagesToSupabase(
  * Master Extraction Function
  * Extracts photos, specifications, descriptions, prices, and attributes from any e-commerce product URL.
  */
+export function normalizeScrapedProductUrl(rawInput: string): string {
+  let s = String(rawInput || '')
+    .replace(/[\u200B-\u200F\uFEFF]/g, '')
+    .trim();
+  if (!s) return '';
+
+  // If pasted text contains a share message + URL (e.g. Amazon/Flipkart mobile share), extract the URL
+  const embedded = s.match(/https?:\/\/[^\s"'<>]+/i);
+  if (embedded) {
+    s = embedded[0];
+  } else {
+    // Otherwise repair common malformed schemes & wrapping quotes
+    s = s.replace(/^["'<(\s]+|["'>)\s.,;]+$/g, '');
+    s = s.replace(/^(https?:)\/([^/])/i, '$1//$2');
+  }
+
+  // Collapse accidental duplicate schemes (e.g. https://https://...)
+  s = s.replace(/^(https?:\/\/)+/i, (m) => (m.toLowerCase().startsWith('http://') ? 'http://' : 'https://'));
+
+  // Remove trailing punctuation copied with the link
+  s = s.replace(/[.,;)>'"\]]+$/g, '').trim();
+
+  // Replace any literal spaces inside the URL
+  if (!/^https?:\/\//i.test(s)) {
+    s = `https://${s}`;
+  }
+  s = s.replace(/\s+/g, '%20');
+
+  return s;
+}
+
 export async function extractProductFromUrl(
   rawProductUrl: string,
   options?: {
@@ -829,13 +860,18 @@ export async function extractProductFromUrl(
   }
 ): Promise<ExtractedProduct> {
   const storeId = options?.storeId || 'store_artisan_01';
-  const productUrl = /^https?:\/\//i.test(String(rawProductUrl || '').trim())
-    ? String(rawProductUrl).trim()
-    : `https://${String(rawProductUrl || '').trim()}`;
+  const productUrl = normalizeScrapedProductUrl(rawProductUrl);
   let domain = 'e-commerce-store';
+
+  if (!productUrl) {
+    throw new Error('Please provide a valid, well-formed website URL (e.g. https://store.com/products/item)');
+  }
 
   try {
     const parsed = new URL(productUrl);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) {
+      throw new Error('Invalid hostname');
+    }
     domain = parsed.hostname.replace(/^www\./, '');
   } catch {
     throw new Error('Please provide a valid, well-formed website URL (e.g. https://store.com/products/item)');

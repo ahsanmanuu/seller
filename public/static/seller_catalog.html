@@ -7703,12 +7703,18 @@
       // Trigger URL Extraction & Attribute Mapping
       window.triggerUrlScrape = async function () {
         const urlInput = document.getElementById('import-url-input');
-        const rawUrl = urlInput ? urlInput.value.trim() : '';
+        const rawUrl = urlInput ? urlInput.value.replace(/[\u200B-\u200F\uFEFF]/g, '').trim() : '';
         if (!rawUrl) {
           window.showCatalogToast('Please enter an e-commerce product URL', 'error');
           return;
         }
-        const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+        const embeddedMatch = rawUrl.match(/https?:\/\/[^\s"'<>]+/i);
+        let url = embeddedMatch ? embeddedMatch[0] : rawUrl.replace(/^["'<(\s]+|["'>)\s.,;]+$/g, '');
+        url = url.replace(/^(https?:)\/([^/])/i, '$1//$2');
+        url = url.replace(/^(https?:\/\/)+/i, (m) => (m.toLowerCase().startsWith('http://') ? 'http://' : 'https://'));
+        url = url.replace(/[.,;)>'"\]]+$/g, '').trim();
+        url = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+        url = url.replace(/\s+/g, '%20');
         if (urlInput && urlInput.value !== url) urlInput.value = url;
 
         const btn = document.getElementById('btn-trigger-scrape');
@@ -8693,284 +8699,284 @@
         }
       };
 
-        window.markCollectionDirty = function () {
-          window.collectionState.hasDirtyChanges = true;
-          const saveBar = document.getElementById('collection-save-bar');
-          if (saveBar) saveBar.classList.remove('hidden');
-        };
+      window.markCollectionDirty = function () {
+        window.collectionState.hasDirtyChanges = true;
+        const saveBar = document.getElementById('collection-save-bar');
+        if (saveBar) saveBar.classList.remove('hidden');
+      };
 
-        window.updateCollectionField = function (field, value) {
-          if (!window.collectionState.activeCollection) return;
-          window.collectionState.activeCollection[field] = value;
-          if (field === 'title') {
-            const header = document.getElementById('collection-detail-header-title');
-            if (header) header.textContent = value;
-            const serp = document.getElementById('serp-preview-title');
-            if (serp && (!window.collectionState.activeCollection.seo?.title || window.collectionState.activeCollection.seo.title === window.collectionState.originalCollection?.title)) {
-              serp.textContent = value;
-            }
+      window.updateCollectionField = function (field, value) {
+        if (!window.collectionState.activeCollection) return;
+        window.collectionState.activeCollection[field] = value;
+        if (field === 'title') {
+          const header = document.getElementById('collection-detail-header-title');
+          if (header) header.textContent = value;
+          const serp = document.getElementById('serp-preview-title');
+          if (serp && (!window.collectionState.activeCollection.seo?.title || window.collectionState.activeCollection.seo.title === window.collectionState.originalCollection?.title)) {
+            serp.textContent = value;
           }
-          window.markCollectionDirty();
-        };
+        }
+        window.markCollectionDirty();
+      };
 
-        window.updateCollectionSeo = function (field, value) {
-          if (!window.collectionState.activeCollection) return;
-          if (!window.collectionState.activeCollection.seo) {
-            window.collectionState.activeCollection.seo = { title: '', description: '' };
-          }
-          window.collectionState.activeCollection.seo[field] = value;
-          if (field === 'title') {
-            const serp = document.getElementById('serp-preview-title');
-            if (serp) serp.textContent = value || window.collectionState.activeCollection.title;
-          } else if (field === 'description') {
-            const serp = document.getElementById('serp-preview-desc');
-            if (serp) serp.textContent = value;
-          }
-          window.updateSeoCharCounts();
-          window.markCollectionDirty();
-        };
+      window.updateCollectionSeo = function (field, value) {
+        if (!window.collectionState.activeCollection) return;
+        if (!window.collectionState.activeCollection.seo) {
+          window.collectionState.activeCollection.seo = { title: '', description: '' };
+        }
+        window.collectionState.activeCollection.seo[field] = value;
+        if (field === 'title') {
+          const serp = document.getElementById('serp-preview-title');
+          if (serp) serp.textContent = value || window.collectionState.activeCollection.title;
+        } else if (field === 'description') {
+          const serp = document.getElementById('serp-preview-desc');
+          if (serp) serp.textContent = value;
+        }
+        window.updateSeoCharCounts();
+        window.markCollectionDirty();
+      };
 
-        window.updateSeoCharCounts = function () {
-          const titleInput = document.getElementById('col-seo-title-input');
-          const descInput = document.getElementById('col-seo-desc-input');
-          const titleCount = document.getElementById('col-seo-title-count');
-          const descCount = document.getElementById('col-seo-desc-count');
-          if (titleInput && titleCount) {
-            titleCount.textContent = `${titleInput.value.length} of 70 characters used`;
-          }
-          if (descInput && descCount) {
-            descCount.textContent = `${descInput.value.length} of 320 characters used`;
-          }
-        };
+      window.updateSeoCharCounts = function () {
+        const titleInput = document.getElementById('col-seo-title-input');
+        const descInput = document.getElementById('col-seo-desc-input');
+        const titleCount = document.getElementById('col-seo-title-count');
+        const descCount = document.getElementById('col-seo-desc-count');
+        if (titleInput && titleCount) {
+          titleCount.textContent = `${titleInput.value.length} of 70 characters used`;
+        }
+        if (descInput && descCount) {
+          descCount.textContent = `${descInput.value.length} of 320 characters used`;
+        }
+      };
 
-        window.toggleSeoEditor = function () {
-          const el = document.getElementById('col-seo-editor-container');
-          if (el) el.classList.toggle('hidden');
-        };
+      window.toggleSeoEditor = function () {
+        const el = document.getElementById('col-seo-editor-container');
+        if (el) el.classList.toggle('hidden');
+      };
 
-        window.saveCollection = async function () {
-          if (!window.collectionState.activeCollection) return;
-          const col = window.collectionState.activeCollection;
-          const saveBtnText = document.getElementById('save-collection-btn-text');
-          if (saveBtnText) saveBtnText.textContent = 'Saving...';
+      window.saveCollection = async function () {
+        if (!window.collectionState.activeCollection) return;
+        const col = window.collectionState.activeCollection;
+        const saveBtnText = document.getElementById('save-collection-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Saving...';
 
-          try {
-            const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
-            const res = await fetch('/api/admin/collections/' + col.id + '?storeId=' + encodeURIComponent(storeId), {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(col)
-            });
-            if (!res.ok) throw new Error('Failed to save collection');
-            const saved = await res.json();
-            window.collectionState.activeCollection = saved;
-            window.collectionState.originalCollection = JSON.parse(JSON.stringify(saved));
-            window.collectionState.hasDirtyChanges = false;
-
-            const saveBar = document.getElementById('collection-save-bar');
-            if (saveBar) saveBar.classList.add('hidden');
-
-            window.showCatalogToast('Collection saved & synced to Supabase & Storefront', 'success');
-            if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'saved', id: saved.id });
-            await window.loadCollections(false);
-            await window.fetchCollectionProducts(saved.id);
-          } catch (err) {
-            window.showCatalogToast(err.message, 'error');
-          } finally {
-            if (saveBtnText) saveBtnText.textContent = 'Save';
-          }
-        };
-
-        window.discardCollectionChanges = function () {
-          if (!window.collectionState.originalCollection) return;
-          window.collectionState.activeCollection = JSON.parse(JSON.stringify(window.collectionState.originalCollection));
+        try {
+          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
+          const res = await fetch('/api/admin/collections/' + col.id + '?storeId=' + encodeURIComponent(storeId), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(col)
+          });
+          if (!res.ok) throw new Error('Failed to save collection');
+          const saved = await res.json();
+          window.collectionState.activeCollection = saved;
+          window.collectionState.originalCollection = JSON.parse(JSON.stringify(saved));
           window.collectionState.hasDirtyChanges = false;
+
           const saveBar = document.getElementById('collection-save-bar');
           if (saveBar) saveBar.classList.add('hidden');
-          window.loadCollectionDetail(window.collectionState.originalCollection.id);
-          window.showCatalogToast('Collection changes discarded', 'info');
-        };
 
-        window.duplicateActiveCollection = async function () {
-          if (!window.collectionState.activeCollection) return;
+          window.showCatalogToast('Collection saved & synced to Supabase & Storefront', 'success');
+          if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'saved', id: saved.id });
+          await window.loadCollections(false);
+          await window.fetchCollectionProducts(saved.id);
+        } catch (err) {
+          window.showCatalogToast(err.message, 'error');
+        } finally {
+          if (saveBtnText) saveBtnText.textContent = 'Save';
+        }
+      };
+
+      window.discardCollectionChanges = function () {
+        if (!window.collectionState.originalCollection) return;
+        window.collectionState.activeCollection = JSON.parse(JSON.stringify(window.collectionState.originalCollection));
+        window.collectionState.hasDirtyChanges = false;
+        const saveBar = document.getElementById('collection-save-bar');
+        if (saveBar) saveBar.classList.add('hidden');
+        window.loadCollectionDetail(window.collectionState.originalCollection.id);
+        window.showCatalogToast('Collection changes discarded', 'info');
+      };
+
+      window.duplicateActiveCollection = async function () {
+        if (!window.collectionState.activeCollection) return;
+        try {
+          const res = await fetch('/api/admin/collections/' + window.collectionState.activeCollection.id + '/duplicate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storeId: window.catalogState?.storeId || 'store_artisan_01' })
+          });
+          if (!res.ok) throw new Error('Failed to duplicate collection');
+          const data = await res.json();
+          window.showCatalogToast('Collection duplicated successfully', 'success');
+          await window.loadCollections(false);
+          if (data.collection?.id) {
+            window.loadCollectionDetail(data.collection.id);
+          }
+        } catch (err) {
+          window.showCatalogToast(err.message, 'error');
+        }
+      };
+
+      window.deleteActiveCollection = async function () {
+        if (!window.collectionState.activeCollection) return;
+        const id = window.collectionState.activeCollection.id;
+        const confirmed = confirm('Are you sure you want to delete this collection? This action cannot be undone.');
+        if (!confirmed) return;
+
+        try {
+          const res = await fetch('/api/admin/collections/' + id + '?storeId=' + (window.catalogState?.storeId || 'store_artisan_01'), {
+            method: 'DELETE'
+          });
+          if (!res.ok) throw new Error('Failed to delete collection');
+          window.showCatalogToast('Collection deleted', 'success');
+          window.collectionState.activeCollection = null;
+          window.switchCollectionsSubView('list');
+          window.loadCollections(false);
+        } catch (err) {
+          window.showCatalogToast(err.message, 'error');
+        }
+      };
+
+      window.notifyCollectionsSync = function (detail) {
+        try {
+          if ('BroadcastChannel' in window) {
+            const ch = new BroadcastChannel('sovereign_builder_sync');
+            ch.postMessage({ type: 'COLLECTIONS_UPDATED', detail: detail || {}, ts: Date.now() });
+            ch.postMessage({ type: 'CATALOG_PRODUCTS_UPDATED', detail: detail || {}, ts: Date.now() });
+            ch.close();
+          }
+          localStorage.setItem('sovereign_catalog_sync_ts', String(Date.now()));
+        } catch { }
+      };
+
+      window.previewActiveCollection = function () {
+        const handle = window.collectionState.activeCollection?.handle || 'frontpage';
+        const storeSlug = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
+        const slug = storeSlug === 'ALL' || storeSlug === 'store_artisan_01' ? 'dtech-cart' : storeSlug;
+        const base = `${window.location.origin}/published/${encodeURIComponent(slug)}`;
+        window.open(`${base}/shop.html?collection=${encodeURIComponent(handle)}`, '_blank');
+      };
+
+      window.SMART_RULE_COLUMN_GROUPS = [
+        {
+          label: 'Core Product',
+          options: [
+            ['tag', 'Product tag'],
+            ['title', 'Product title'],
+            ['type', 'Product category / type'],
+            ['vendor', 'Brand / Vendor'],
+            ['sku', 'SKU code'],
+            ['status', 'Product status']
+          ]
+        },
+        {
+          label: 'Pricing & Margin',
+          options: [
+            ['price', 'Selling price (INR)'],
+            ['compare_at_price', 'Compare-at MRP (INR)'],
+            ['discount_percent', 'Discount % off MRP'],
+            ['margin_percent', 'Margin %'],
+            ['gst_rate', 'GST Rate %'],
+            ['hsn_code', 'HSN Code']
+          ]
+        },
+        {
+          label: 'Inventory & Fulfillment',
+          options: [
+            ['inventory_stock', 'Inventory stock'],
+            ['weight', 'Weight (grams)'],
+            ['is_cod_available', 'Cash on Delivery (COD)'],
+            ['dispatch_time', 'Dispatch timeline'],
+            ['return_policy', 'Return policy']
+          ]
+        },
+        {
+          label: 'Specs & Provenance',
+          options: [
+            ['material', 'Primary material'],
+            ['origin', 'Country / Origin'],
+            ['craft_technique', 'Craft technique'],
+            ['is_gi_tagged', 'GI Tagged / Heritage'],
+            ['warranty', 'Warranty']
+          ]
+        },
+        {
+          label: 'Media & Signals',
+          options: [
+            ['has_video', 'Has product video'],
+            ['rating', 'Customer rating (0-5)'],
+            ['order_count', 'Units sold / orders'],
+            ['created_days_ago', 'Age (days since created)']
+          ]
+        }
+      ];
+
+      window.SMART_RULE_RELATIONS = [
+        ['equals', 'is equal to'],
+        ['not_equals', 'is not equal to'],
+        ['contains', 'contains'],
+        ['not_contains', 'does not contain'],
+        ['starts_with', 'starts with'],
+        ['ends_with', 'ends with'],
+        ['greater_than', 'is greater than'],
+        ['less_than', 'is less than'],
+        ['between', 'is between (min,max)'],
+        ['is_true', 'is true / enabled'],
+        ['is_false', 'is false / disabled'],
+        ['is_empty', 'is empty'],
+        ['is_not_empty', 'is not empty']
+      ];
+
+      window.buildSmartRuleColumnOptions = function (selected) {
+        return window.SMART_RULE_COLUMN_GROUPS.map(g =>
+          `<optgroup label="${g.label}">${g.options.map(([v, l]) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${l}</option>`).join('')}</optgroup>`
+        ).join('');
+      };
+
+      window.buildSmartRuleRelationOptions = function (selected) {
+        return window.SMART_RULE_RELATIONS.map(([v, l]) =>
+          `<option value="${v}" ${selected === v ? 'selected' : ''}>${l}</option>`
+        ).join('');
+      };
+
+      let _rulePreviewTimer = null;
+      window.previewCollectionRulesLive = function () {
+        clearTimeout(_rulePreviewTimer);
+        _rulePreviewTimer = setTimeout(async () => {
+          const col = window.collectionState.activeCollection;
+          if (!col) return;
+          const badge = document.getElementById('col-live-match-badge');
+          if (badge) badge.textContent = 'Checking...';
           try {
-            const res = await fetch('/api/admin/collections/' + window.collectionState.activeCollection.id + '/duplicate', {
+            const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
+            const res = await fetch('/api/admin/collections/preview', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ storeId: window.catalogState?.storeId || 'store_artisan_01' })
+              body: JSON.stringify({
+                storeId,
+                ruleSet: col.ruleSet,
+                manualProductIds: col.manualProductIds || [],
+                excludeProductIds: col.excludeProductIds || [],
+                sortOrder: col.sortOrder || 'BEST_SELLING'
+              })
             });
-            if (!res.ok) throw new Error('Failed to duplicate collection');
             const data = await res.json();
-            window.showCatalogToast('Collection duplicated successfully', 'success');
-            await window.loadCollections(false);
-            if (data.collection?.id) {
-              window.loadCollectionDetail(data.collection.id);
+            if (data?.success) {
+              if (badge) badge.textContent = `${data.totalCount} matched`;
+              window.collectionState.collectionProducts = data.products || [];
+              window.renderCollectionProducts();
             }
-          } catch (err) {
-            window.showCatalogToast(err.message, 'error');
-          }
-        };
-
-        window.deleteActiveCollection = async function () {
-          if (!window.collectionState.activeCollection) return;
-          const id = window.collectionState.activeCollection.id;
-          const confirmed = confirm('Are you sure you want to delete this collection? This action cannot be undone.');
-          if (!confirmed) return;
-
-          try {
-            const res = await fetch('/api/admin/collections/' + id + '?storeId=' + (window.catalogState?.storeId || 'store_artisan_01'), {
-              method: 'DELETE'
-            });
-            if (!res.ok) throw new Error('Failed to delete collection');
-            window.showCatalogToast('Collection deleted', 'success');
-            window.collectionState.activeCollection = null;
-            window.switchCollectionsSubView('list');
-            window.loadCollections(false);
-          } catch (err) {
-            window.showCatalogToast(err.message, 'error');
-          }
-        };
-
-        window.notifyCollectionsSync = function (detail) {
-          try {
-            if ('BroadcastChannel' in window) {
-              const ch = new BroadcastChannel('sovereign_builder_sync');
-              ch.postMessage({ type: 'COLLECTIONS_UPDATED', detail: detail || {}, ts: Date.now() });
-              ch.postMessage({ type: 'CATALOG_PRODUCTS_UPDATED', detail: detail || {}, ts: Date.now() });
-              ch.close();
-            }
-            localStorage.setItem('sovereign_catalog_sync_ts', String(Date.now()));
           } catch { }
-        };
+        }, 220);
+      };
 
-        window.previewActiveCollection = function () {
-          const handle = window.collectionState.activeCollection?.handle || 'frontpage';
-          const storeSlug = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
-          const slug = storeSlug === 'ALL' || storeSlug === 'store_artisan_01' ? 'dtech-cart' : storeSlug;
-          const base = `${window.location.origin}/published/${encodeURIComponent(slug)}`;
-          window.open(`${base}/shop.html?collection=${encodeURIComponent(handle)}`, '_blank');
-        };
+      window.renderConditionRows = function (rules) {
+        const container = document.getElementById('col-conditions-list');
+        const countBadge = document.getElementById('col-conditions-count-badge');
+        if (countBadge) countBadge.textContent = `${rules.length} condition${rules.length === 1 ? '' : 's'}`;
+        if (!container) return;
 
-        window.SMART_RULE_COLUMN_GROUPS = [
-          {
-            label: 'Core Product',
-            options: [
-              ['tag', 'Product tag'],
-              ['title', 'Product title'],
-              ['type', 'Product category / type'],
-              ['vendor', 'Brand / Vendor'],
-              ['sku', 'SKU code'],
-              ['status', 'Product status']
-            ]
-          },
-          {
-            label: 'Pricing & Margin',
-            options: [
-              ['price', 'Selling price (INR)'],
-              ['compare_at_price', 'Compare-at MRP (INR)'],
-              ['discount_percent', 'Discount % off MRP'],
-              ['margin_percent', 'Margin %'],
-              ['gst_rate', 'GST Rate %'],
-              ['hsn_code', 'HSN Code']
-            ]
-          },
-          {
-            label: 'Inventory & Fulfillment',
-            options: [
-              ['inventory_stock', 'Inventory stock'],
-              ['weight', 'Weight (grams)'],
-              ['is_cod_available', 'Cash on Delivery (COD)'],
-              ['dispatch_time', 'Dispatch timeline'],
-              ['return_policy', 'Return policy']
-            ]
-          },
-          {
-            label: 'Specs & Provenance',
-            options: [
-              ['material', 'Primary material'],
-              ['origin', 'Country / Origin'],
-              ['craft_technique', 'Craft technique'],
-              ['is_gi_tagged', 'GI Tagged / Heritage'],
-              ['warranty', 'Warranty']
-            ]
-          },
-          {
-            label: 'Media & Signals',
-            options: [
-              ['has_video', 'Has product video'],
-              ['rating', 'Customer rating (0-5)'],
-              ['order_count', 'Units sold / orders'],
-              ['created_days_ago', 'Age (days since created)']
-            ]
-          }
-        ];
-
-        window.SMART_RULE_RELATIONS = [
-          ['equals', 'is equal to'],
-          ['not_equals', 'is not equal to'],
-          ['contains', 'contains'],
-          ['not_contains', 'does not contain'],
-          ['starts_with', 'starts with'],
-          ['ends_with', 'ends with'],
-          ['greater_than', 'is greater than'],
-          ['less_than', 'is less than'],
-          ['between', 'is between (min,max)'],
-          ['is_true', 'is true / enabled'],
-          ['is_false', 'is false / disabled'],
-          ['is_empty', 'is empty'],
-          ['is_not_empty', 'is not empty']
-        ];
-
-        window.buildSmartRuleColumnOptions = function (selected) {
-          return window.SMART_RULE_COLUMN_GROUPS.map(g =>
-            `<optgroup label="${g.label}">${g.options.map(([v, l]) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${l}</option>`).join('')}</optgroup>`
-          ).join('');
-        };
-
-        window.buildSmartRuleRelationOptions = function (selected) {
-          return window.SMART_RULE_RELATIONS.map(([v, l]) =>
-            `<option value="${v}" ${selected === v ? 'selected' : ''}>${l}</option>`
-          ).join('');
-        };
-
-        let _rulePreviewTimer = null;
-        window.previewCollectionRulesLive = function () {
-          clearTimeout(_rulePreviewTimer);
-          _rulePreviewTimer = setTimeout(async () => {
-            const col = window.collectionState.activeCollection;
-            if (!col) return;
-            const badge = document.getElementById('col-live-match-badge');
-            if (badge) badge.textContent = 'Checking...';
-            try {
-              const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
-              const res = await fetch('/api/admin/collections/preview', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  storeId,
-                  ruleSet: col.ruleSet,
-                  manualProductIds: col.manualProductIds || [],
-                  excludeProductIds: col.excludeProductIds || [],
-                  sortOrder: col.sortOrder || 'BEST_SELLING'
-                })
-              });
-              const data = await res.json();
-              if (data?.success) {
-                if (badge) badge.textContent = `${data.totalCount} matched`;
-                window.collectionState.collectionProducts = data.products || [];
-                window.renderCollectionProducts();
-              }
-            } catch { }
-          }, 220);
-        };
-
-        window.renderConditionRows = function (rules) {
-          const container = document.getElementById('col-conditions-list');
-          const countBadge = document.getElementById('col-conditions-count-badge');
-          if (countBadge) countBadge.textContent = `${rules.length} condition${rules.length === 1 ? '' : 's'}`;
-          if (!container) return;
-
-          container.innerHTML = rules.map((r, idx) => `
+        container.innerHTML = rules.map((r, idx) => `
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs bg-slate-50 dark:bg-[#121722] p-2 rounded-xl border border-slate-200 dark:border-white/10">
             <select onchange="window.updateConditionRow(${idx}, 'column', this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] font-medium max-w-[140px]">
             <select onchange="window.updateConditionRow(${idx}, 'relation', this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[11px] max-w-[125px]">
@@ -8980,61 +8986,61 @@
             <button type="button" onclick="window.removeConditionRow(${idx})" class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer">&times;</button>
           </div>
         `).join('');
-        };
+      };
 
-        window.addConditionRow = function () {
-          if (!window.collectionState.activeCollection) return;
-          if (!window.collectionState.activeCollection.ruleSet) {
-            window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
-          }
-          window.collectionState.activeCollection.ruleSet.rules.push({
-            column: 'tag',
-            relation: 'equals',
-            condition: 'Handcrafted'
-          });
-          window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.addConditionRow = function () {
+        if (!window.collectionState.activeCollection) return;
+        if (!window.collectionState.activeCollection.ruleSet) {
+          window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
+        }
+        window.collectionState.activeCollection.ruleSet.rules.push({
+          column: 'tag',
+          relation: 'equals',
+          condition: 'Handcrafted'
+        });
+        window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
 
-        window.removeConditionRow = function (idx) {
-          if (!window.collectionState.activeCollection?.ruleSet?.rules) return;
-          window.collectionState.activeCollection.ruleSet.rules.splice(idx, 1);
-          window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.removeConditionRow = function (idx) {
+        if (!window.collectionState.activeCollection?.ruleSet?.rules) return;
+        window.collectionState.activeCollection.ruleSet.rules.splice(idx, 1);
+        window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
 
-        window.updateConditionRow = function (idx, field, val) {
-          if (!window.collectionState.activeCollection?.ruleSet?.rules) return;
-          window.collectionState.activeCollection.ruleSet.rules[idx][field] = val;
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.updateConditionRow = function (idx, field, val) {
+        if (!window.collectionState.activeCollection?.ruleSet?.rules) return;
+        window.collectionState.activeCollection.ruleSet.rules[idx][field] = val;
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
 
-        window.applySmartRulePreset = function (presetKey) {
-          if (!window.collectionState.activeCollection) return;
-          if (!window.collectionState.activeCollection.ruleSet) {
-            window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
-          }
-          const presetMap = {
-            discount: { column: 'discount_percent', relation: 'greater_than', condition: '10' },
-            video: { column: 'has_video', relation: 'is_true', condition: 'true' },
-            cod: { column: 'is_cod_available', relation: 'is_true', condition: 'true' },
-            new: { column: 'created_days_ago', relation: 'less_than', condition: '31' }
-          };
-          const rule = presetMap[presetKey];
-          if (!rule) return;
-          window.collectionState.activeCollection.ruleSet.rules.push(rule);
-          window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
+      window.applySmartRulePreset = function (presetKey) {
+        if (!window.collectionState.activeCollection) return;
+        if (!window.collectionState.activeCollection.ruleSet) {
+          window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
+        }
+        const presetMap = {
+          discount: { column: 'discount_percent', relation: 'greater_than', condition: '10' },
+          video: { column: 'has_video', relation: 'is_true', condition: 'true' },
+          cod: { column: 'is_cod_available', relation: 'is_true', condition: 'true' },
+          new: { column: 'created_days_ago', relation: 'less_than', condition: '31' }
         };
+        const rule = presetMap[presetKey];
+        if (!rule) return;
+        window.collectionState.activeCollection.ruleSet.rules.push(rule);
+        window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
 
-        window.renderExcludeConditionRows = function (excludeRules) {
-          const container = document.getElementById('col-exclude-conditions-list');
-          if (!container) return;
-          container.innerHTML = (excludeRules || []).map((r, idx) => `
+      window.renderExcludeConditionRows = function (excludeRules) {
+        const container = document.getElementById('col-exclude-conditions-list');
+        if (!container) return;
+        container.innerHTML = (excludeRules || []).map((r, idx) => `
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-xs bg-rose-500/5 p-2 rounded-xl border border-rose-500/20">
             <select onchange="window.updateExcludeConditionRow(${idx}, 'column', this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-rose-500/20 text-[11px] font-medium max-w-[130px]">
               ${window.buildSmartRuleColumnOptions(r.column)}
@@ -9046,147 +9052,147 @@
             <button type="button" onclick="window.removeExcludeConditionRow(${idx})" class="text-slate-400 hover:text-rose-500 p-1 cursor-pointer">&times;</button>
           </div>
         `).join('');
-        };
+      };
 
-        window.addExcludeConditionRow = function () {
-          if (!window.collectionState.activeCollection) return;
-          if (!window.collectionState.activeCollection.ruleSet) {
-            window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
+      window.addExcludeConditionRow = function () {
+        if (!window.collectionState.activeCollection) return;
+        if (!window.collectionState.activeCollection.ruleSet) {
+          window.collectionState.activeCollection.ruleSet = { appliedDisjunctively: false, rules: [], excludeRules: [], excludeAppliedDisjunctively: true };
+        }
+        if (!window.collectionState.activeCollection.ruleSet.excludeRules) {
+          window.collectionState.activeCollection.ruleSet.excludeRules = [];
+        }
+        window.collectionState.activeCollection.ruleSet.excludeRules.push({
+          column: 'inventory_stock',
+          relation: 'less_than',
+          condition: '1'
+        });
+        window.renderExcludeConditionRows(window.collectionState.activeCollection.ruleSet.excludeRules);
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
+
+      window.updateExcludeConditionRow = function (idx, field, val) {
+        if (!window.collectionState.activeCollection?.ruleSet?.excludeRules) return;
+        window.collectionState.activeCollection.ruleSet.excludeRules[idx][field] = val;
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
+
+      window.removeExcludeConditionRow = function (idx) {
+        if (!window.collectionState.activeCollection?.ruleSet?.excludeRules) return;
+        window.collectionState.activeCollection.ruleSet.excludeRules.splice(idx, 1);
+        window.renderExcludeConditionRows(window.collectionState.activeCollection.ruleSet.excludeRules);
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
+
+      window.setAppliedDisjunctively = function (isAny) {
+        if (!window.collectionState.activeCollection?.ruleSet) return;
+        window.collectionState.activeCollection.ruleSet.appliedDisjunctively = isAny;
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
+
+      window.setExcludeAppliedDisjunctively = function (isAny) {
+        if (!window.collectionState.activeCollection?.ruleSet) return;
+        window.collectionState.activeCollection.ruleSet.excludeAppliedDisjunctively = isAny;
+        window.markCollectionDirty();
+        window.previewCollectionRulesLive();
+      };
+
+      window.setCollectionType = function (type) {
+        const rulesBlock = document.getElementById('col-conditions-rules-block');
+        if (rulesBlock) {
+          rulesBlock.style.display = type === 'SMART' ? 'block' : 'none';
+        }
+        if (!window.collectionState.activeCollection) return;
+        if (type === 'MANUAL') {
+          if (window.collectionState.activeCollection.ruleSet) {
+            window.collectionState.activeCollection.ruleSet.rules = [];
           }
-          if (!window.collectionState.activeCollection.ruleSet.excludeRules) {
-            window.collectionState.activeCollection.ruleSet.excludeRules = [];
+        } else if (type === 'SMART') {
+          if (!window.collectionState.activeCollection.ruleSet || window.collectionState.activeCollection.ruleSet.rules.length === 0) {
+            window.collectionState.activeCollection.ruleSet = {
+              appliedDisjunctively: false,
+              rules: [{ column: 'tag', relation: 'equals', condition: 'frontpage' }],
+              excludeRules: []
+            };
+            window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
           }
-          window.collectionState.activeCollection.ruleSet.excludeRules.push({
-            column: 'inventory_stock',
-            relation: 'less_than',
-            condition: '1'
-          });
-          window.renderExcludeConditionRows(window.collectionState.activeCollection.ruleSet.excludeRules);
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+        }
+        window.markCollectionDirty();
+      };
 
-        window.updateExcludeConditionRow = function (idx, field, val) {
-          if (!window.collectionState.activeCollection?.ruleSet?.excludeRules) return;
-          window.collectionState.activeCollection.ruleSet.excludeRules[idx][field] = val;
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.openCatalogAiDrawer = function () {
+        const modal = document.getElementById('catalog-ai-modal');
+        if (modal) modal.classList.remove('hidden');
+      };
 
-        window.removeExcludeConditionRow = function (idx) {
-          if (!window.collectionState.activeCollection?.ruleSet?.excludeRules) return;
-          window.collectionState.activeCollection.ruleSet.excludeRules.splice(idx, 1);
-          window.renderExcludeConditionRows(window.collectionState.activeCollection.ruleSet.excludeRules);
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.closeCatalogAiDrawer = function () {
+        const modal = document.getElementById('catalog-ai-modal');
+        if (modal) modal.classList.add('hidden');
+      };
 
-        window.setAppliedDisjunctively = function (isAny) {
-          if (!window.collectionState.activeCollection?.ruleSet) return;
-          window.collectionState.activeCollection.ruleSet.appliedDisjunctively = isAny;
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.catalogAiGenerateDescription = function () {
+        window.catalogAiAction('description');
+      };
 
-        window.setExcludeAppliedDisjunctively = function (isAny) {
-          if (!window.collectionState.activeCollection?.ruleSet) return;
-          window.collectionState.activeCollection.ruleSet.excludeAppliedDisjunctively = isAny;
-          window.markCollectionDirty();
-          window.previewCollectionRulesLive();
-        };
+      window.catalogAiAction = function (action) {
+        if (!window.collectionState.activeCollection) return;
+        const title = window.collectionState.activeCollection.title || 'Home page';
 
-        window.setCollectionType = function (type) {
-          const rulesBlock = document.getElementById('col-conditions-rules-block');
-          if (rulesBlock) {
-            rulesBlock.style.display = type === 'SMART' ? 'block' : 'none';
-          }
-          if (!window.collectionState.activeCollection) return;
-          if (type === 'MANUAL') {
-            if (window.collectionState.activeCollection.ruleSet) {
-              window.collectionState.activeCollection.ruleSet.rules = [];
-            }
-          } else if (type === 'SMART') {
-            if (!window.collectionState.activeCollection.ruleSet || window.collectionState.activeCollection.ruleSet.rules.length === 0) {
-              window.collectionState.activeCollection.ruleSet = {
-                appliedDisjunctively: false,
-                rules: [{ column: 'tag', relation: 'equals', condition: 'frontpage' }],
-                excludeRules: []
-              };
-              window.renderConditionRows(window.collectionState.activeCollection.ruleSet.rules);
-            }
-          }
-          window.markCollectionDirty();
-        };
+        if (action === 'description') {
+          const generated = `A distinguished signature assembly of handcrafted brassware, GI-tagged zardozi textiles, and generational Ayurvedic formulations curated exclusively for sovereign collectors.`;
+          const descInput = document.getElementById('collection-description-input');
+          if (descInput) descInput.value = generated;
+          window.updateCollectionField('descriptionHtml', `<p>${generated}</p>`);
+          window.showCatalogToast('Catalog AI drafted high-converting collection description', 'success');
+        } else if (action === 'rules') {
+          window.addConditionRow();
+          window.showCatalogToast('Catalog AI added smart condition for artisanal goods', 'success');
+        } else if (action === 'seo') {
+          const seoTitle = `${title} · Generational Artisanal Heirlooms`;
+          const seoDesc = `Shop authentic ${title} from certified Indian master artisans. Direct GI-tagged sourcing with worldwide sovereign delivery.`;
+          const titleInput = document.getElementById('col-seo-title-input');
+          if (titleInput) titleInput.value = seoTitle;
+          const descInput = document.getElementById('col-seo-desc-input');
+          if (descInput) descInput.value = seoDesc;
+          window.updateCollectionSeo('title', seoTitle);
+          window.updateCollectionSeo('description', seoDesc);
+          window.showCatalogToast('Catalog AI optimized Google Search & AEO Listing meta', 'success');
+        }
+        window.closeCatalogAiDrawer();
+      };
 
-        window.openCatalogAiDrawer = function () {
-          const modal = document.getElementById('catalog-ai-modal');
-          if (modal) modal.classList.remove('hidden');
-        };
+      window.submitCatalogAiCustomPrompt = function () {
+        const input = document.getElementById('catalog-ai-chat-input');
+        if (!input || !input.value.trim()) return;
+        window.showCatalogToast('Catalog AI applied: "' + input.value.trim() + '"', 'success');
+        input.value = '';
+        window.closeCatalogAiDrawer();
+      };
 
-        window.closeCatalogAiDrawer = function () {
-          const modal = document.getElementById('catalog-ai-modal');
-          if (modal) modal.classList.add('hidden');
-        };
+      window.catalogAiAddContext = function () {
+        window.showCatalogToast('Store catalog and theme context synced with Catalog AI', 'info');
+      };
 
-        window.catalogAiGenerateDescription = function () {
-          window.catalogAiAction('description');
-        };
+      window.catalogAiVoiceInput = function () {
+        window.showCatalogToast('Listening for voice prompt... (Atelier Voice AI Active)', 'info');
+      };
 
-        window.catalogAiAction = function (action) {
-          if (!window.collectionState.activeCollection) return;
-          const title = window.collectionState.activeCollection.title || 'Home page';
-
-          if (action === 'description') {
-            const generated = `A distinguished signature assembly of handcrafted brassware, GI-tagged zardozi textiles, and generational Ayurvedic formulations curated exclusively for sovereign collectors.`;
-            const descInput = document.getElementById('collection-description-input');
-            if (descInput) descInput.value = generated;
-            window.updateCollectionField('descriptionHtml', `<p>${generated}</p>`);
-            window.showCatalogToast('Catalog AI drafted high-converting collection description', 'success');
-          } else if (action === 'rules') {
-            window.addConditionRow();
-            window.showCatalogToast('Catalog AI added smart condition for artisanal goods', 'success');
-          } else if (action === 'seo') {
-            const seoTitle = `${title} · Generational Artisanal Heirlooms`;
-            const seoDesc = `Shop authentic ${title} from certified Indian master artisans. Direct GI-tagged sourcing with worldwide sovereign delivery.`;
-            const titleInput = document.getElementById('col-seo-title-input');
-            if (titleInput) titleInput.value = seoTitle;
-            const descInput = document.getElementById('col-seo-desc-input');
-            if (descInput) descInput.value = seoDesc;
-            window.updateCollectionSeo('title', seoTitle);
-            window.updateCollectionSeo('description', seoDesc);
-            window.showCatalogToast('Catalog AI optimized Google Search & AEO Listing meta', 'success');
-          }
-          window.closeCatalogAiDrawer();
-        };
-
-        window.submitCatalogAiCustomPrompt = function () {
-          const input = document.getElementById('catalog-ai-chat-input');
-          if (!input || !input.value.trim()) return;
-          window.showCatalogToast('Catalog AI applied: "' + input.value.trim() + '"', 'success');
-          input.value = '';
-          window.closeCatalogAiDrawer();
-        };
-
-        window.catalogAiAddContext = function () {
-          window.showCatalogToast('Store catalog and theme context synced with Catalog AI', 'info');
-        };
-
-        window.catalogAiVoiceInput = function () {
-          window.showCatalogToast('Listening for voice prompt... (Atelier Voice AI Active)', 'info');
-        };
-
-        window.openProductDetailModal = function (productId) {
-          const prod = (window.collectionState.collectionProducts || []).find(p => p.id === productId) ||
-            (window.catalogState.products || []).find(p => p.id === productId);
-          if (!prod) return;
-          const modal = document.getElementById('product-detail-modal');
-          const titleEl = document.getElementById('product-detail-modal-title');
-          const bodyEl = document.getElementById('product-detail-modal-body');
-          if (titleEl) titleEl.textContent = `Edit Product: ${prod.title}`;
-          if (bodyEl) {
-            const imgUrl = (prod.images && prod.images[0]) || '';
-            const tagsStr = Array.isArray(prod.tags) ? prod.tags.join(', ') : '';
-            bodyEl.innerHTML = `
+      window.openProductDetailModal = function (productId) {
+        const prod = (window.collectionState.collectionProducts || []).find(p => p.id === productId) ||
+          (window.catalogState.products || []).find(p => p.id === productId);
+        if (!prod) return;
+        const modal = document.getElementById('product-detail-modal');
+        const titleEl = document.getElementById('product-detail-modal-title');
+        const bodyEl = document.getElementById('product-detail-modal-body');
+        if (titleEl) titleEl.textContent = `Edit Product: ${prod.title}`;
+        if (bodyEl) {
+          const imgUrl = (prod.images && prod.images[0]) || '';
+          const tagsStr = Array.isArray(prod.tags) ? prod.tags.join(', ') : '';
+          bodyEl.innerHTML = `
           <div class="space-y-4 text-xs">
             <div class="flex flex-col sm:flex-row gap-4 items-start">
               <div class="w-24 h-24 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 overflow-hidden shrink-0 flex items-center justify-center">
@@ -9257,144 +9263,144 @@
               <button type="button" onclick="window.saveProductDetailModal('${prod.id}')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">Save &amp; Sync Product</button>
             </div>
           </div>`;
-          }
-          if (modal) {
-            modal.classList.remove('hidden');
-            modal.style.display = 'flex';
-          }
-        };
+        }
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.style.display = 'flex';
+        }
+      };
 
-        window.saveProductDetailModal = async function (productId) {
-          try {
-            const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01';
-            const imgUrl = document.getElementById('pd-edit-img')?.value?.trim();
-            const tagsRaw = document.getElementById('pd-edit-tags')?.value || '';
-            const payload = {
-              storeId,
-              title: document.getElementById('pd-edit-title')?.value?.trim() || 'Untitled Product',
-              basePrice: Number(document.getElementById('pd-edit-price')?.value || 0),
-              baseMrp: Number(document.getElementById('pd-edit-mrp')?.value || 0),
-              sku: document.getElementById('pd-edit-sku')?.value?.trim() || '',
-              stockQuantity: Number(document.getElementById('pd-edit-stock')?.value || 0),
-              category: document.getElementById('pd-edit-cat')?.value?.trim() || 'General',
-              status: document.getElementById('pd-edit-status')?.value || 'ACTIVE',
-              hsnCode: document.getElementById('pd-edit-hsn')?.value?.trim() || '',
-              tags: tagsRaw.split(',').map(s => s.trim()).filter(Boolean),
-              description: document.getElementById('pd-edit-desc')?.value?.trim() || '',
-              ...(imgUrl ? { images: [imgUrl] } : {}),
-            };
-            const res = await fetch(`/api/seller/catalog/${encodeURIComponent(productId)}?storeId=${encodeURIComponent(storeId)}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (res.ok && data?.success && data.product) {
-              const idx1 = (window.catalogState?.products || []).findIndex(p => p.id === productId);
-              if (idx1 >= 0) window.catalogState.products[idx1] = data.product;
-              const idx2 = (window.collectionState?.collectionProducts || []).findIndex(p => p.id === productId);
-              if (idx2 >= 0) window.collectionState.collectionProducts[idx2] = data.product;
-              if (typeof window.renderCatalogGrid === 'function') window.renderCatalogGrid();
-              window.closeProductDetailModal();
-              if (window.showCatalogToast) window.showCatalogToast('✓ Product properties saved & synced!', 'success');
-            } else {
-              if (window.showCatalogToast) window.showCatalogToast(data?.error || 'Failed to update product', 'error');
-            }
-          } catch (err) {
-            if (window.showCatalogToast) window.showCatalogToast('Failed to update product', 'error');
-          }
-        };
-
-        window.closeProductDetailModal = function () {
-          const modal = document.getElementById('product-detail-modal');
-          if (modal) {
-            modal.classList.add('hidden');
-            modal.style.display = 'none';
-          }
-        };
-
-        window.setCollectionItemViewMode = function (mode) {
-          window.collectionState.viewMode = mode;
-          const btnGrid = document.getElementById('btn-view-grid');
-          const btnList = document.getElementById('btn-view-list');
-          if (mode === 'grid') {
-            if (btnGrid) {
-              btnGrid.className = 'p-1.5 rounded-md bg-white dark:bg-white/10 text-emerald-500 shadow-xs cursor-pointer';
-              btnGrid.setAttribute('aria-pressed', 'true');
-            }
-            if (btnList) {
-              btnList.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer';
-              btnList.setAttribute('aria-pressed', 'false');
-            }
+      window.saveProductDetailModal = async function (productId) {
+        try {
+          const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01';
+          const imgUrl = document.getElementById('pd-edit-img')?.value?.trim();
+          const tagsRaw = document.getElementById('pd-edit-tags')?.value || '';
+          const payload = {
+            storeId,
+            title: document.getElementById('pd-edit-title')?.value?.trim() || 'Untitled Product',
+            basePrice: Number(document.getElementById('pd-edit-price')?.value || 0),
+            baseMrp: Number(document.getElementById('pd-edit-mrp')?.value || 0),
+            sku: document.getElementById('pd-edit-sku')?.value?.trim() || '',
+            stockQuantity: Number(document.getElementById('pd-edit-stock')?.value || 0),
+            category: document.getElementById('pd-edit-cat')?.value?.trim() || 'General',
+            status: document.getElementById('pd-edit-status')?.value || 'ACTIVE',
+            hsnCode: document.getElementById('pd-edit-hsn')?.value?.trim() || '',
+            tags: tagsRaw.split(',').map(s => s.trim()).filter(Boolean),
+            description: document.getElementById('pd-edit-desc')?.value?.trim() || '',
+            ...(imgUrl ? { images: [imgUrl] } : {}),
+          };
+          const res = await fetch(`/api/seller/catalog/${encodeURIComponent(productId)}?storeId=${encodeURIComponent(storeId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (res.ok && data?.success && data.product) {
+            const idx1 = (window.catalogState?.products || []).findIndex(p => p.id === productId);
+            if (idx1 >= 0) window.catalogState.products[idx1] = data.product;
+            const idx2 = (window.collectionState?.collectionProducts || []).findIndex(p => p.id === productId);
+            if (idx2 >= 0) window.collectionState.collectionProducts[idx2] = data.product;
+            if (typeof window.renderCatalogGrid === 'function') window.renderCatalogGrid();
+            window.closeProductDetailModal();
+            if (window.showCatalogToast) window.showCatalogToast('✓ Product properties saved & synced!', 'success');
           } else {
-            if (btnGrid) {
-              btnGrid.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer';
-              btnGrid.setAttribute('aria-pressed', 'false');
-            }
-            if (btnList) {
-              btnList.className = 'p-1.5 rounded-md bg-white dark:bg-white/10 text-emerald-500 shadow-xs cursor-pointer';
-              btnList.setAttribute('aria-pressed', 'true');
-            }
+            if (window.showCatalogToast) window.showCatalogToast(data?.error || 'Failed to update product', 'error');
           }
-          window.renderCollectionProducts();
-        };
+        } catch (err) {
+          if (window.showCatalogToast) window.showCatalogToast('Failed to update product', 'error');
+        }
+      };
 
-        window.cycleGridColumns = function () {
-          const cur = window.collectionState.columns || 4;
-          const next = cur === 4 ? 2 : cur === 2 ? 3 : 4;
-          window.collectionState.columns = next;
-          const label = document.getElementById('col-config-label');
-          if (label) label.textContent = `${next} cols`;
-          window.renderCollectionProducts();
-        };
+      window.closeProductDetailModal = function () {
+        const modal = document.getElementById('product-detail-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
+      };
 
-        window.setCollectionSortOrder = function (order) {
-          window.collectionState.sortOrder = order;
-          if (!window.collectionState.activeCollection) return;
-          window.collectionState.activeCollection.sortOrder = order;
+      window.setCollectionItemViewMode = function (mode) {
+        window.collectionState.viewMode = mode;
+        const btnGrid = document.getElementById('btn-view-grid');
+        const btnList = document.getElementById('btn-view-list');
+        if (mode === 'grid') {
+          if (btnGrid) {
+            btnGrid.className = 'p-1.5 rounded-md bg-white dark:bg-white/10 text-emerald-500 shadow-xs cursor-pointer';
+            btnGrid.setAttribute('aria-pressed', 'true');
+          }
+          if (btnList) {
+            btnList.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer';
+            btnList.setAttribute('aria-pressed', 'false');
+          }
+        } else {
+          if (btnGrid) {
+            btnGrid.className = 'p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer';
+            btnGrid.setAttribute('aria-pressed', 'false');
+          }
+          if (btnList) {
+            btnList.className = 'p-1.5 rounded-md bg-white dark:bg-white/10 text-emerald-500 shadow-xs cursor-pointer';
+            btnList.setAttribute('aria-pressed', 'true');
+          }
+        }
+        window.renderCollectionProducts();
+      };
+
+      window.cycleGridColumns = function () {
+        const cur = window.collectionState.columns || 4;
+        const next = cur === 4 ? 2 : cur === 2 ? 3 : 4;
+        window.collectionState.columns = next;
+        const label = document.getElementById('col-config-label');
+        if (label) label.textContent = `${next} cols`;
+        window.renderCollectionProducts();
+      };
+
+      window.setCollectionSortOrder = function (order) {
+        window.collectionState.sortOrder = order;
+        if (!window.collectionState.activeCollection) return;
+        window.collectionState.activeCollection.sortOrder = order;
+        window.markCollectionDirty();
+
+        // Sort collectionProducts in memory
+        const list = window.collectionState.collectionProducts || [];
+        if (order === 'TITLE_ASC') list.sort((a, b) => a.title.localeCompare(b.title));
+        else if (order === 'TITLE_DESC') list.sort((a, b) => b.title.localeCompare(a.title));
+        else if (order === 'PRICE_DESC') list.sort((a, b) => (b.basePrice || 0) - (a.basePrice || 0));
+        else if (order === 'PRICE_ASC') list.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
+        window.renderCollectionProducts();
+      };
+
+      window.handleImageUploadFile = async function (files) {
+        const file = files && files[0];
+        if (!file || !window.collectionState.activeCollection) return;
+        try {
+          window.showCatalogToast('Compressing & uploading collection banner...', 'info');
+          const uploadedUrl = await window.uploadProductAssetFile(file, 'banners');
+          if (!uploadedUrl) return;
+          window.collectionState.activeCollection.image = { url: uploadedUrl, altText: file.name };
+          const imgPreviewEl = document.getElementById('col-img-preview-el');
+          const imgContainer = document.getElementById('col-img-preview-container');
+          const imgRemoveBtn = document.getElementById('btn-col-img-remove');
+          if (imgPreviewEl) {
+            imgPreviewEl.src = uploadedUrl;
+            imgPreviewEl.classList.remove('hidden');
+          }
+          if (imgContainer) imgContainer.classList.add('hidden');
+          if (imgRemoveBtn) imgRemoveBtn.classList.remove('hidden');
           window.markCollectionDirty();
+        } catch (err) {
+          window.showCatalogToast('Banner upload error: ' + err.message, 'error');
+        }
+      };
 
-          // Sort collectionProducts in memory
-          const list = window.collectionState.collectionProducts || [];
-          if (order === 'TITLE_ASC') list.sort((a, b) => a.title.localeCompare(b.title));
-          else if (order === 'TITLE_DESC') list.sort((a, b) => b.title.localeCompare(a.title));
-          else if (order === 'PRICE_DESC') list.sort((a, b) => (b.basePrice || 0) - (a.basePrice || 0));
-          else if (order === 'PRICE_ASC') list.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
-          window.renderCollectionProducts();
-        };
-
-        window.handleImageUploadFile = async function (files) {
-          const file = files && files[0];
-          if (!file || !window.collectionState.activeCollection) return;
-          try {
-            window.showCatalogToast('Compressing & uploading collection banner...', 'info');
-            const uploadedUrl = await window.uploadProductAssetFile(file, 'banners');
-            if (!uploadedUrl) return;
-            window.collectionState.activeCollection.image = { url: uploadedUrl, altText: file.name };
-            const imgPreviewEl = document.getElementById('col-img-preview-el');
-            const imgContainer = document.getElementById('col-img-preview-container');
-            const imgRemoveBtn = document.getElementById('btn-col-img-remove');
-            if (imgPreviewEl) {
-              imgPreviewEl.src = uploadedUrl;
-              imgPreviewEl.classList.remove('hidden');
-            }
-            if (imgContainer) imgContainer.classList.add('hidden');
-            if (imgRemoveBtn) imgRemoveBtn.classList.remove('hidden');
-            window.markCollectionDirty();
-          } catch (err) {
-            window.showCatalogToast('Banner upload error: ' + err.message, 'error');
-          }
-        };
-
-        window.openCollectionBrowseModal = function () {
-          const col = window.collectionState.activeCollection;
-          if (!col) return;
-          let modal = document.getElementById('col-browse-products-modal');
-          if (!modal) {
-            modal = document.createElement('div');
-            modal.id = 'col-browse-products-modal';
-            modal.className = 'fixed inset-0 z-[100005] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4';
-            modal.innerHTML = `
+      window.openCollectionBrowseModal = function () {
+        const col = window.collectionState.activeCollection;
+        if (!col) return;
+        let modal = document.getElementById('col-browse-products-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'col-browse-products-modal';
+          modal.className = 'fixed inset-0 z-[100005] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4';
+          modal.innerHTML = `
           <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0f1422] border border-slate-200 dark:border-white/10 shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
               <div>
@@ -9407,26 +9413,26 @@
             <div id="col-browse-products-list" class="max-h-80 overflow-y-auto space-y-2 pr-1"></div>
           </div>
         `;
-            document.body.appendChild(modal);
-          }
-          modal.classList.remove('hidden');
-          window.renderCollectionBrowseList('');
-        };
+          document.body.appendChild(modal);
+        }
+        modal.classList.remove('hidden');
+        window.renderCollectionBrowseList('');
+      };
 
-        window.renderCollectionBrowseList = function (q) {
-          const col = window.collectionState.activeCollection;
-          const listEl = document.getElementById('col-browse-products-list');
-          if (!col || !listEl) return;
-          const query = String(q || '').toLowerCase().trim();
-          const manualSet = new Set(col.manualProductIds || []);
-          const excludeSet = new Set(col.excludeProductIds || []);
-          const all = (window.catalogState.products || []).filter(p =>
-            !query || (p.title || '').toLowerCase().includes(query) || (p.sku || '').toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query)
-          );
-          listEl.innerHTML = all.slice(0, 60).map(p => {
-            const isPinned = manualSet.has(p.id);
-            const isExcluded = excludeSet.has(p.id);
-            return `
+      window.renderCollectionBrowseList = function (q) {
+        const col = window.collectionState.activeCollection;
+        const listEl = document.getElementById('col-browse-products-list');
+        if (!col || !listEl) return;
+        const query = String(q || '').toLowerCase().trim();
+        const manualSet = new Set(col.manualProductIds || []);
+        const excludeSet = new Set(col.excludeProductIds || []);
+        const all = (window.catalogState.products || []).filter(p =>
+          !query || (p.title || '').toLowerCase().includes(query) || (p.sku || '').toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query)
+        );
+        listEl.innerHTML = all.slice(0, 60).map(p => {
+          const isPinned = manualSet.has(p.id);
+          const isExcluded = excludeSet.has(p.id);
+          return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 text-xs">
             <div class="min-w-0">
               <div class="font-bold text-slate-900 dark:text-white truncate">${p.title}</div>
@@ -9438,43 +9444,43 @@
             </div>
           </div>
         `;
-          }).join('') || '<div class="p-4 text-center text-xs text-slate-400">No matching products found.</div>';
-        };
+        }).join('') || '<div class="p-4 text-center text-xs text-slate-400">No matching products found.</div>';
+      };
 
-        window.toggleCollectionManualProduct = async function (productId, include) {
-          const col = window.collectionState.activeCollection;
-          if (!col) return;
-          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
-          const res = await fetch(`/api/admin/collections/${col.id}/products`, {
-            method: include ? 'POST' : 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ productIds: [productId], storeId })
-          });
-          const data = await res.json();
-          if (data?.collection) {
-            window.collectionState.activeCollection = data.collection;
-            window.renderCollectionBrowseList(document.getElementById('col-browse-search')?.value || '');
-            await window.fetchCollectionProducts(col.id);
-            if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'products_updated', id: col.id });
-          }
-        };
+      window.toggleCollectionManualProduct = async function (productId, include) {
+        const col = window.collectionState.activeCollection;
+        if (!col) return;
+        const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
+        const res = await fetch(`/api/admin/collections/${col.id}/products`, {
+          method: include ? 'POST' : 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productIds: [productId], storeId })
+        });
+        const data = await res.json();
+        if (data?.collection) {
+          window.collectionState.activeCollection = data.collection;
+          window.renderCollectionBrowseList(document.getElementById('col-browse-search')?.value || '');
+          await window.fetchCollectionProducts(col.id);
+          if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'products_updated', id: col.id });
+        }
+      };
 
-        window.removeCollectionImage = function () {
-          if (!window.collectionState.activeCollection) return;
-          window.collectionState.activeCollection.image = null;
-          const imgPreviewEl = document.getElementById('col-img-preview-el');
-          const imgContainer = document.getElementById('col-img-preview-container');
-          const imgRemoveBtn = document.getElementById('btn-col-img-remove');
-          if (imgPreviewEl) imgPreviewEl.classList.add('hidden');
-          if (imgContainer) imgContainer.classList.remove('hidden');
-          if (imgRemoveBtn) imgRemoveBtn.classList.add('hidden');
-          window.markCollectionDirty();
-        };
+      window.removeCollectionImage = function () {
+        if (!window.collectionState.activeCollection) return;
+        window.collectionState.activeCollection.image = null;
+        const imgPreviewEl = document.getElementById('col-img-preview-el');
+        const imgContainer = document.getElementById('col-img-preview-container');
+        const imgRemoveBtn = document.getElementById('btn-col-img-remove');
+        if (imgPreviewEl) imgPreviewEl.classList.add('hidden');
+        if (imgContainer) imgContainer.classList.remove('hidden');
+        if (imgRemoveBtn) imgRemoveBtn.classList.add('hidden');
+        window.markCollectionDirty();
+      };
 
-        window.renderMetafieldsList = function (metafields) {
-          const container = document.getElementById('col-metafields-list');
-          if (!container) return;
-          container.innerHTML = (metafields || []).map((m, idx) => `
+      window.renderMetafieldsList = function (metafields) {
+        const container = document.getElementById('col-metafields-list');
+        if (!container) return;
+        container.innerHTML = (metafields || []).map((m, idx) => `
           <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
             <div>
               <span class="text-purple-400 font-bold">${m.key}</span>: <span class="text-slate-300">${m.value}</span>
@@ -9482,114 +9488,114 @@
             <button type="button" onclick="window.removeCollectionMetafield(${idx})" class="text-slate-400 hover:text-rose-500 cursor-pointer">&times;</button>
           </div>
         `).join('');
+      };
+
+      window.addCollectionMetafield = function () {
+        const key = prompt('Enter metafield namespace.key (e.g. custom.artisan_curator):');
+        if (!key) return;
+        const val = prompt('Enter metafield value:');
+        if (!val) return;
+        if (!window.collectionState.activeCollection) return;
+        if (!window.collectionState.activeCollection.metafields) window.collectionState.activeCollection.metafields = [];
+        window.collectionState.activeCollection.metafields.push({ key: key.trim(), value: val.trim() });
+        window.renderMetafieldsList(window.collectionState.activeCollection.metafields);
+        window.markCollectionDirty();
+      };
+
+      window.removeCollectionMetafield = function (idx) {
+        if (!window.collectionState.activeCollection?.metafields) return;
+        window.collectionState.activeCollection.metafields.splice(idx, 1);
+        window.renderMetafieldsList(window.collectionState.activeCollection.metafields);
+        window.markCollectionDirty();
+      };
+
+      window.openCreateCollectionModal = function () {
+        const modal = document.getElementById('create-collection-modal');
+        if (modal) modal.classList.remove('hidden');
+      };
+
+      window.closeCreateCollectionModal = function () {
+        const modal = document.getElementById('create-collection-modal');
+        if (modal) modal.classList.add('hidden');
+      };
+
+      window.autoGenerateHandle = function (title) {
+        const handleInput = document.getElementById('create-col-handle');
+        if (handleInput) {
+          handleInput.value = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+      };
+
+      window.submitCreateCollectionForm = async function (e) {
+        e.preventDefault();
+        const title = document.getElementById('create-col-title')?.value;
+        const handle = document.getElementById('create-col-handle')?.value;
+        const desc = document.getElementById('create-col-desc')?.value;
+        const typeRadio = document.querySelector('input[name="create_col_type"]:checked');
+        const type = typeRadio ? typeRadio.value : 'SMART';
+
+        const payload = {
+          title,
+          handle,
+          descriptionHtml: desc ? `<p>${desc}</p>` : '',
+          storeId: window.catalogState?.storeId || 'store_artisan_01',
+          ruleSet: type === 'SMART' ? {
+            appliedDisjunctively: false,
+            rules: [{ column: 'tag', relation: 'equals', condition: handle }],
+            excludeRules: []
+          } : { appliedDisjunctively: false, rules: [], excludeRules: [] }
         };
 
-        window.addCollectionMetafield = function () {
-          const key = prompt('Enter metafield namespace.key (e.g. custom.artisan_curator):');
-          if (!key) return;
-          const val = prompt('Enter metafield value:');
-          if (!val) return;
-          if (!window.collectionState.activeCollection) return;
-          if (!window.collectionState.activeCollection.metafields) window.collectionState.activeCollection.metafields = [];
-          window.collectionState.activeCollection.metafields.push({ key: key.trim(), value: val.trim() });
-          window.renderMetafieldsList(window.collectionState.activeCollection.metafields);
-          window.markCollectionDirty();
-        };
-
-        window.removeCollectionMetafield = function (idx) {
-          if (!window.collectionState.activeCollection?.metafields) return;
-          window.collectionState.activeCollection.metafields.splice(idx, 1);
-          window.renderMetafieldsList(window.collectionState.activeCollection.metafields);
-          window.markCollectionDirty();
-        };
-
-        window.openCreateCollectionModal = function () {
-          const modal = document.getElementById('create-collection-modal');
-          if (modal) modal.classList.remove('hidden');
-        };
-
-        window.closeCreateCollectionModal = function () {
-          const modal = document.getElementById('create-collection-modal');
-          if (modal) modal.classList.add('hidden');
-        };
-
-        window.autoGenerateHandle = function (title) {
-          const handleInput = document.getElementById('create-col-handle');
-          if (handleInput) {
-            handleInput.value = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        try {
+          const res = await fetch('/api/admin/collections', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Failed to create collection');
+          const data = await res.json();
+          window.showCatalogToast('Collection created successfully', 'success');
+          window.closeCreateCollectionModal();
+          if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'created', id: data.collection?.id });
+          await window.loadCollections(false);
+          if (data.collection?.id) {
+            window.loadCollectionDetail(data.collection.id);
           }
-        };
+        } catch (err) {
+          window.showCatalogToast(err.message, 'error');
+        }
+      };
 
-        window.submitCreateCollectionForm = async function (e) {
-          e.preventDefault();
-          const title = document.getElementById('create-col-title')?.value;
-          const handle = document.getElementById('create-col-handle')?.value;
-          const desc = document.getElementById('create-col-desc')?.value;
-          const typeRadio = document.querySelector('input[name="create_col_type"]:checked');
-          const type = typeRadio ? typeRadio.value : 'SMART';
+      window.filterCollectionsList = function (query) {
+        const q = (query || '').toLowerCase().trim();
+        const filtered = (window.collectionState.collections || []).filter(c =>
+          c.title.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q)
+        );
+        window.renderCollectionsList(filtered);
+      };
 
-          const payload = {
-            title,
-            handle,
-            descriptionHtml: desc ? `<p>${desc}</p>` : '',
-            storeId: window.catalogState?.storeId || 'store_artisan_01',
-            ruleSet: type === 'SMART' ? {
-              appliedDisjunctively: false,
-              rules: [{ column: 'tag', relation: 'equals', condition: handle }],
-              excludeRules: []
-            } : { appliedDisjunctively: false, rules: [], excludeRules: [] }
-          };
+      window.openCommandPalette = function () {
+        const modal = document.getElementById('command-palette-modal');
+        const input = document.getElementById('command-palette-input');
+        if (modal) modal.classList.remove('hidden');
+        if (input) {
+          input.focus();
+          window.filterCommandPalette('');
+        }
+      };
 
-          try {
-            const res = await fetch('/api/admin/collections', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) throw new Error('Failed to create collection');
-            const data = await res.json();
-            window.showCatalogToast('Collection created successfully', 'success');
-            window.closeCreateCollectionModal();
-            if (window.notifyCollectionsSync) window.notifyCollectionsSync({ action: 'created', id: data.collection?.id });
-            await window.loadCollections(false);
-            if (data.collection?.id) {
-              window.loadCollectionDetail(data.collection.id);
-            }
-          } catch (err) {
-            window.showCatalogToast(err.message, 'error');
-          }
-        };
+      window.filterCommandPalette = function (query) {
+        const container = document.getElementById('command-palette-results');
+        if (!container) return;
+        const q = (query || '').toLowerCase().trim();
 
-        window.filterCollectionsList = function (query) {
-          const q = (query || '').toLowerCase().trim();
-          const filtered = (window.collectionState.collections || []).filter(c =>
-            c.title.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q)
-          );
-          window.renderCollectionsList(filtered);
-        };
+        const collections = (window.collectionState.collections || []).filter(c => !q || c.title.toLowerCase().includes(q));
+        const products = (window.catalogState.products || []).filter(p => !q || p.title.toLowerCase().includes(q)).slice(0, 5);
 
-        window.openCommandPalette = function () {
-          const modal = document.getElementById('command-palette-modal');
-          const input = document.getElementById('command-palette-input');
-          if (modal) modal.classList.remove('hidden');
-          if (input) {
-            input.focus();
-            window.filterCommandPalette('');
-          }
-        };
-
-        window.filterCommandPalette = function (query) {
-          const container = document.getElementById('command-palette-results');
-          if (!container) return;
-          const q = (query || '').toLowerCase().trim();
-
-          const collections = (window.collectionState.collections || []).filter(c => !q || c.title.toLowerCase().includes(q));
-          const products = (window.catalogState.products || []).filter(p => !q || p.title.toLowerCase().includes(q)).slice(0, 5);
-
-          let html = '';
-          if (collections.length > 0) {
-            html += '<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-400">Collections</div>';
-            html += collections.map(c => `
+        let html = '';
+        if (collections.length > 0) {
+          html += '<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-400">Collections</div>';
+          html += collections.map(c => `
             <div onclick="window.closeCommandPalette(); window.switchCatalogView('collections'); window.loadCollectionDetail('${c.id}')" class="p-2 rounded-xl hover:bg-purple-500/10 cursor-pointer flex items-center justify-between transition">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">collections_bookmark</span>
@@ -9598,11 +9604,11 @@
               <span class="text-[10px] font-mono text-slate-400">/collections/${c.handle}</span>
             </div>
           `).join('');
-          }
+        }
 
-          if (products.length > 0) {
-            html += '<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 mt-2">Products</div>';
-            html += products.map(p => `
+        if (products.length > 0) {
+          html += '<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 mt-2">Products</div>';
+          html += products.map(p => `
             <div onclick="window.closeCommandPalette(); window.openProductDetailModal('${p.id}')" class="p-2 rounded-xl hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">inventory_2</span>
@@ -9611,695 +9617,695 @@
               <span class="text-[10px] font-mono text-slate-400">₹${Number(p.basePrice || 0).toLocaleString('en-IN')}</span>
             </div>
           `).join('');
-          }
+        }
 
-          container.innerHTML = html || '<div class="p-4 text-center text-slate-400">No results found for "' + query + '"</div>';
-        };
+        container.innerHTML = html || '<div class="p-4 text-center text-slate-400">No results found for "' + query + '"</div>';
+      };
 
-        window.closeCommandPalette = function () {
-          const modal = document.getElementById('command-palette-modal');
-          if (modal) modal.classList.add('hidden');
-        };
+      window.closeCommandPalette = function () {
+        const modal = document.getElementById('command-palette-modal');
+        if (modal) modal.classList.add('hidden');
+      };
 
-        window.navigateCollectionPrev = function () {
-          const list = window.collectionState.collections || [];
-          const curId = window.collectionState.activeCollection?.id;
-          const curIdx = list.findIndex(c => c.id === curId);
-          if (curIdx > 0) {
-            window.loadCollectionDetail(list[curIdx - 1].id);
-          }
-        };
+      window.navigateCollectionPrev = function () {
+        const list = window.collectionState.collections || [];
+        const curId = window.collectionState.activeCollection?.id;
+        const curIdx = list.findIndex(c => c.id === curId);
+        if (curIdx > 0) {
+          window.loadCollectionDetail(list[curIdx - 1].id);
+        }
+      };
 
-        window.navigateCollectionNext = function () {
-          const list = window.collectionState.collections || [];
-          const curId = window.collectionState.activeCollection?.id;
-          const curIdx = list.findIndex(c => c.id === curId);
-          if (curIdx >= 0 && curIdx < list.length - 1) {
-            window.loadCollectionDetail(list[curIdx + 1].id);
-          }
-        };
+      window.navigateCollectionNext = function () {
+        const list = window.collectionState.collections || [];
+        const curId = window.collectionState.activeCollection?.id;
+        const curIdx = list.findIndex(c => c.id === curId);
+        if (curIdx >= 0 && curIdx < list.length - 1) {
+          window.loadCollectionDetail(list[curIdx + 1].id);
+        }
+      };
 
-        window.toggleChannelPopover = function () {
-          const menu = document.getElementById('channel-popover-menu');
-          if (menu) menu.classList.toggle('hidden');
-        };
+      window.toggleChannelPopover = function () {
+        const menu = document.getElementById('channel-popover-menu');
+        if (menu) menu.classList.toggle('hidden');
+      };
 
-        window.updateChannelPublications = function (checked) {
-          if (!window.collectionState.activeCollection) return;
-          window.collectionState.activeCollection.publicationsCount = checked ? 2 : 1;
-          const label = document.getElementById('col-channel-label');
-          if (label) label.textContent = `${window.collectionState.activeCollection.publicationsCount} channels`;
-          window.markCollectionDirty();
-        };
+      window.updateChannelPublications = function (checked) {
+        if (!window.collectionState.activeCollection) return;
+        window.collectionState.activeCollection.publicationsCount = checked ? 2 : 1;
+        const label = document.getElementById('col-channel-label');
+        if (label) label.textContent = `${window.collectionState.activeCollection.publicationsCount} channels`;
+        window.markCollectionDirty();
+      };
 
-        // Bounded-Height Searchable Category Dropdown (never exceeds modal/popup window height)
-        window.refreshBoundedCategoryDropdown = function (selectId) {
-          const sel = document.getElementById(selectId);
-          const label = document.querySelector(`[data-cat-label-for="${selectId}"]`);
-          const menu = document.querySelector(`[data-cat-menu-for="${selectId}"]`);
-          if (!sel || !label) return;
-          const activeOpt = sel.options[sel.selectedIndex];
-          label.textContent = (activeOpt && activeOpt.textContent) || sel.value || 'Select Category';
-          if (menu) {
-            menu.querySelectorAll('[data-cat-value]').forEach((btn) => {
-              const isSel = btn.getAttribute('data-cat-value') === sel.value;
-              btn.classList.toggle('bg-emerald-500/15', isSel);
-              btn.classList.toggle('text-emerald-600', isSel);
-              btn.classList.toggle('dark:text-emerald-400', isSel);
-              btn.classList.toggle('font-bold', isSel);
-            });
-          }
-        };
+      // Bounded-Height Searchable Category Dropdown (never exceeds modal/popup window height)
+      window.refreshBoundedCategoryDropdown = function (selectId) {
+        const sel = document.getElementById(selectId);
+        const label = document.querySelector(`[data-cat-label-for="${selectId}"]`);
+        const menu = document.querySelector(`[data-cat-menu-for="${selectId}"]`);
+        if (!sel || !label) return;
+        const activeOpt = sel.options[sel.selectedIndex];
+        label.textContent = (activeOpt && activeOpt.textContent) || sel.value || 'Select Category';
+        if (menu) {
+          menu.querySelectorAll('[data-cat-value]').forEach((btn) => {
+            const isSel = btn.getAttribute('data-cat-value') === sel.value;
+            btn.classList.toggle('bg-emerald-500/15', isSel);
+            btn.classList.toggle('text-emerald-600', isSel);
+            btn.classList.toggle('dark:text-emerald-400', isSel);
+            btn.classList.toggle('font-bold', isSel);
+          });
+        }
+      };
 
-        window.attachBoundedCategoryDropdown = function (selectId) {
-          const sel = document.getElementById(selectId);
-          if (!sel) return;
-          const parent = sel.parentNode;
-          if (!parent) return;
+      window.attachBoundedCategoryDropdown = function (selectId) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const parent = sel.parentNode;
+        if (!parent) return;
 
-          // Clean any prior wrapper instance when options regenerate (e.g. URL scraper)
-          const existingWrap = parent.querySelector(`[data-cat-picker-for="${selectId}"]`);
-          if (existingWrap) {
-            existingWrap.remove();
-          }
+        // Clean any prior wrapper instance when options regenerate (e.g. URL scraper)
+        const existingWrap = parent.querySelector(`[data-cat-picker-for="${selectId}"]`);
+        if (existingWrap) {
+          existingWrap.remove();
+        }
 
-          sel.classList.add('sr-only');
-          sel.setAttribute('tabindex', '-1');
+        sel.classList.add('sr-only');
+        sel.setAttribute('tabindex', '-1');
 
-          const wrap = document.createElement('div');
-          wrap.setAttribute('data-cat-picker-for', selectId);
-          wrap.className = 'relative w-full';
+        const wrap = document.createElement('div');
+        wrap.setAttribute('data-cat-picker-for', selectId);
+        wrap.className = 'relative w-full';
 
-          const trigger = document.createElement('button');
-          trigger.type = 'button';
-          trigger.setAttribute('data-cat-trigger-for', selectId);
-          trigger.setAttribute('aria-haspopup', 'listbox');
-          trigger.setAttribute('aria-expanded', 'false');
-          trigger.className = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#121722] hover:bg-slate-100 dark:hover:bg-[#182030] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-xs font-semibold flex items-center justify-between gap-2 focus:outline-none focus:border-emerald-500 cursor-pointer';
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.setAttribute('data-cat-trigger-for', selectId);
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.className = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#121722] hover:bg-slate-100 dark:hover:bg-[#182030] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-xs font-semibold flex items-center justify-between gap-2 focus:outline-none focus:border-emerald-500 cursor-pointer';
 
-          const labelSpan = document.createElement('span');
-          labelSpan.setAttribute('data-cat-label-for', selectId);
-          labelSpan.className = 'truncate text-left';
-          const activeOpt = sel.options[sel.selectedIndex];
-          labelSpan.textContent = (activeOpt && activeOpt.textContent) || sel.value || 'Select Category';
+        const labelSpan = document.createElement('span');
+        labelSpan.setAttribute('data-cat-label-for', selectId);
+        labelSpan.className = 'truncate text-left';
+        const activeOpt = sel.options[sel.selectedIndex];
+        labelSpan.textContent = (activeOpt && activeOpt.textContent) || sel.value || 'Select Category';
 
-          const iconSpan = document.createElement('span');
-          iconSpan.className = 'material-symbols-outlined text-sm text-slate-400 shrink-0 notranslate';
-          iconSpan.setAttribute('translate', 'no');
-          iconSpan.textContent = 'expand_more';
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'material-symbols-outlined text-sm text-slate-400 shrink-0 notranslate';
+        iconSpan.setAttribute('translate', 'no');
+        iconSpan.textContent = 'expand_more';
 
-          trigger.appendChild(labelSpan);
-          trigger.appendChild(iconSpan);
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(iconSpan);
 
-          const menu = document.createElement('div');
-          menu.setAttribute('data-cat-menu-for', selectId);
-          menu.setAttribute('role', 'listbox');
-          menu.className = 'hidden absolute left-0 right-0 mt-1 rounded-xl bg-white dark:bg-[#0c101e] border border-slate-300 dark:border-white/15 shadow-2xl z-[120] overflow-hidden flex flex-col';
+        const menu = document.createElement('div');
+        menu.setAttribute('data-cat-menu-for', selectId);
+        menu.setAttribute('role', 'listbox');
+        menu.className = 'hidden absolute left-0 right-0 mt-1 rounded-xl bg-white dark:bg-[#0c101e] border border-slate-300 dark:border-white/15 shadow-2xl z-[120] overflow-hidden flex flex-col';
 
-          const searchWrap = document.createElement('div');
-          searchWrap.className = 'p-1.5 border-b border-slate-200 dark:border-white/10 shrink-0 bg-slate-50 dark:bg-[#121722]';
-          const searchInput = document.createElement('input');
-          searchInput.type = 'text';
-          searchInput.placeholder = 'Search categories...';
-          searchInput.className = 'w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0c101e] border border-slate-300 dark:border-white/15 text-[11px] text-slate-900 dark:text-white outline-none focus:border-emerald-500';
-          searchWrap.appendChild(searchInput);
+        const searchWrap = document.createElement('div');
+        searchWrap.className = 'p-1.5 border-b border-slate-200 dark:border-white/10 shrink-0 bg-slate-50 dark:bg-[#121722]';
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = 'Search categories...';
+        searchInput.className = 'w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0c101e] border border-slate-300 dark:border-white/15 text-[11px] text-slate-900 dark:text-white outline-none focus:border-emerald-500';
+        searchWrap.appendChild(searchInput);
 
-          const listBox = document.createElement('div');
-          listBox.setAttribute('data-cat-list-for', selectId);
-          listBox.className = 'overflow-y-auto custom-scroll p-1 space-y-0.5';
-          listBox.style.maxHeight = '200px';
+        const listBox = document.createElement('div');
+        listBox.setAttribute('data-cat-list-for', selectId);
+        listBox.className = 'overflow-y-auto custom-scroll p-1 space-y-0.5';
+        listBox.style.maxHeight = '200px';
 
-          const renderOptions = (filterText = '') => {
-            const q = filterText.trim().toLowerCase();
-            listBox.innerHTML = '';
-            const children = Array.from(sel.children);
-            let count = 0;
+        const renderOptions = (filterText = '') => {
+          const q = filterText.trim().toLowerCase();
+          listBox.innerHTML = '';
+          const children = Array.from(sel.children);
+          let count = 0;
 
-            const addOptionButton = (opt) => {
-              const text = opt.textContent || opt.value;
-              if (q && !text.toLowerCase().includes(q) && !opt.value.toLowerCase().includes(q)) return;
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.setAttribute('data-cat-value', opt.value);
-              const isSel = opt.value === sel.value;
-              btn.className = `w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${isSel ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'}`;
-              const txt = document.createElement('span');
-              txt.className = 'truncate';
-              txt.textContent = text;
-              btn.appendChild(txt);
-              if (isSel) {
-                const chk = document.createElement('span');
-                chk.className = 'material-symbols-outlined text-xs shrink-0 notranslate';
-                chk.setAttribute('translate', 'no');
-                chk.textContent = 'check';
-                btn.appendChild(chk);
-              }
-              btn.onclick = function () {
-                sel.value = opt.value;
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-                window.refreshBoundedCategoryDropdown(selectId);
-                menu.classList.add('hidden');
-                trigger.setAttribute('aria-expanded', 'false');
-              };
-              listBox.appendChild(btn);
-              count++;
-            };
-
-            children.forEach((child) => {
-              if (child.tagName === 'OPTGROUP') {
-                const opts = Array.from(child.children).filter((o) => {
-                  const text = o.textContent || o.value;
-                  return !q || text.toLowerCase().includes(q) || o.value.toLowerCase().includes(q);
-                });
-                if (opts.length > 0) {
-                  const hdr = document.createElement('div');
-                  hdr.className = 'px-2 pt-1.5 pb-0.5 text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400';
-                  hdr.textContent = child.getAttribute('label') || '';
-                  listBox.appendChild(hdr);
-                  opts.forEach(addOptionButton);
-                }
-              } else if (child.tagName === 'OPTION') {
-                addOptionButton(child);
-              }
-            });
-
-            if (count === 0) {
-              const empty = document.createElement('div');
-              empty.className = 'py-3 text-center text-[11px] text-slate-400';
-              empty.textContent = 'No matching category';
-              listBox.appendChild(empty);
+          const addOptionButton = (opt) => {
+            const text = opt.textContent || opt.value;
+            if (q && !text.toLowerCase().includes(q) && !opt.value.toLowerCase().includes(q)) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-cat-value', opt.value);
+            const isSel = opt.value === sel.value;
+            btn.className = `w-full px-2.5 py-1.5 rounded-lg text-left text-[11px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${isSel ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'}`;
+            const txt = document.createElement('span');
+            txt.className = 'truncate';
+            txt.textContent = text;
+            btn.appendChild(txt);
+            if (isSel) {
+              const chk = document.createElement('span');
+              chk.className = 'material-symbols-outlined text-xs shrink-0 notranslate';
+              chk.setAttribute('translate', 'no');
+              chk.textContent = 'check';
+              btn.appendChild(chk);
             }
-          };
-
-          renderOptions('');
-          searchInput.addEventListener('input', () => renderOptions(searchInput.value));
-          searchInput.addEventListener('click', (ev) => ev.stopPropagation());
-
-          const positionMenuStrictlyWithinPopup = () => {
-            const trigRect = trigger.getBoundingClientRect();
-            const modalBox = wrap.closest('#add-product-modal > div, #edit-product-modal > div, #url-import-modal > div');
-            const bounds = modalBox
-              ? modalBox.getBoundingClientRect()
-              : { top: 8, bottom: window.innerHeight - 8 };
-            const spaceBelow = Math.max(0, bounds.bottom - trigRect.bottom - 14);
-            const spaceAbove = Math.max(0, trigRect.top - bounds.top - 14);
-            const openUp = spaceBelow < 150 && spaceAbove > spaceBelow;
-
-            menu.style.top = openUp ? 'auto' : '100%';
-            menu.style.bottom = openUp ? '100%' : 'auto';
-            menu.style.marginTop = openUp ? '0' : '4px';
-            menu.style.marginBottom = openUp ? '4px' : '0';
-
-            const availablePx = openUp ? spaceAbove : spaceBelow;
-            // Reserve ~44px for search input + padding so total popup stays strictly inside bounds
-            const listMax = Math.max(96, Math.min(200, availablePx - 46));
-            listBox.style.maxHeight = listMax + 'px';
-          };
-
-          trigger.onclick = function (ev) {
-            ev.stopPropagation();
-            const willOpen = menu.classList.contains('hidden');
-            document.querySelectorAll('[data-cat-menu-for]').forEach((m) => {
-              if (m !== menu) m.classList.add('hidden');
-            });
-            if (willOpen) {
-              searchInput.value = '';
-              renderOptions('');
-              positionMenuStrictlyWithinPopup();
-              menu.classList.remove('hidden');
-              trigger.setAttribute('aria-expanded', 'true');
-              setTimeout(() => searchInput.focus(), 10);
-            } else {
+            btn.onclick = function () {
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              window.refreshBoundedCategoryDropdown(selectId);
               menu.classList.add('hidden');
               trigger.setAttribute('aria-expanded', 'false');
-            }
+            };
+            listBox.appendChild(btn);
+            count++;
           };
 
-          menu.appendChild(searchWrap);
-          menu.appendChild(listBox);
-          wrap.appendChild(trigger);
-          wrap.appendChild(menu);
-          sel.insertAdjacentElement('afterend', wrap);
-
-          if (!window.__boundedCatDocBound) {
-            window.__boundedCatDocBound = true;
-            document.addEventListener('click', (ev) => {
-              document.querySelectorAll('[data-cat-picker-for]').forEach((picker) => {
-                if (!picker.contains(ev.target)) {
-                  const m = picker.querySelector('[data-cat-menu-for]');
-                  const t = picker.querySelector('[data-cat-trigger-for]');
-                  if (m) m.classList.add('hidden');
-                  if (t) t.setAttribute('aria-expanded', 'false');
-                }
+          children.forEach((child) => {
+            if (child.tagName === 'OPTGROUP') {
+              const opts = Array.from(child.children).filter((o) => {
+                const text = o.textContent || o.value;
+                return !q || text.toLowerCase().includes(q) || o.value.toLowerCase().includes(q);
               });
-            });
+              if (opts.length > 0) {
+                const hdr = document.createElement('div');
+                hdr.className = 'px-2 pt-1.5 pb-0.5 text-[9px] font-mono font-bold uppercase tracking-wider text-slate-400';
+                hdr.textContent = child.getAttribute('label') || '';
+                listBox.appendChild(hdr);
+                opts.forEach(addOptionButton);
+              }
+            } else if (child.tagName === 'OPTION') {
+              addOptionButton(child);
+            }
+          });
+
+          if (count === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'py-3 text-center text-[11px] text-slate-400';
+            empty.textContent = 'No matching category';
+            listBox.appendChild(empty);
           }
         };
 
-        // Initialize on DOM Ready
-        document.addEventListener('DOMContentLoaded', async () => {
-          if (window.syncActiveStoreContext) await window.syncActiveStoreContext();
-          if (window.renderSpecRows) window.renderSpecRows('add-specs-container', 'add-specs-count', { Brand: '', Material: '' });
-          if (window.renderAddImagesStrip) window.renderAddImagesStrip();
-          window.fetchCatalogSilently(false);
-          startSyncCountdown();
+        renderOptions('');
+        searchInput.addEventListener('input', () => renderOptions(searchInput.value));
+        searchInput.addEventListener('click', (ev) => ev.stopPropagation());
 
-          // Real-time cross-tab / cross-view silent sync listener (Inventory <-> Catalog <-> Collections <-> Builder)
-          try {
-            if ('BroadcastChannel' in window) {
-              const syncCh = new BroadcastChannel('sovereign_builder_sync');
-              syncCh.onmessage = (event) => {
-                const t = event?.data?.type;
-                if (t === 'CATALOG_PRODUCTS_UPDATED' || t === 'MEDIA_LIBRARY_UPDATED') {
-                  window.fetchCatalogSilently(false);
-                  if (window.refreshCollectionsSilently) window.refreshCollectionsSilently();
-                }
-              };
-            }
-            window.addEventListener('storage', (ev) => {
-              if (ev.key === 'sovereign_catalog_sync_ts') {
+        const positionMenuStrictlyWithinPopup = () => {
+          const trigRect = trigger.getBoundingClientRect();
+          const modalBox = wrap.closest('#add-product-modal > div, #edit-product-modal > div, #url-import-modal > div');
+          const bounds = modalBox
+            ? modalBox.getBoundingClientRect()
+            : { top: 8, bottom: window.innerHeight - 8 };
+          const spaceBelow = Math.max(0, bounds.bottom - trigRect.bottom - 14);
+          const spaceAbove = Math.max(0, trigRect.top - bounds.top - 14);
+          const openUp = spaceBelow < 150 && spaceAbove > spaceBelow;
+
+          menu.style.top = openUp ? 'auto' : '100%';
+          menu.style.bottom = openUp ? '100%' : 'auto';
+          menu.style.marginTop = openUp ? '0' : '4px';
+          menu.style.marginBottom = openUp ? '4px' : '0';
+
+          const availablePx = openUp ? spaceAbove : spaceBelow;
+          // Reserve ~44px for search input + padding so total popup stays strictly inside bounds
+          const listMax = Math.max(96, Math.min(200, availablePx - 46));
+          listBox.style.maxHeight = listMax + 'px';
+        };
+
+        trigger.onclick = function (ev) {
+          ev.stopPropagation();
+          const willOpen = menu.classList.contains('hidden');
+          document.querySelectorAll('[data-cat-menu-for]').forEach((m) => {
+            if (m !== menu) m.classList.add('hidden');
+          });
+          if (willOpen) {
+            searchInput.value = '';
+            renderOptions('');
+            positionMenuStrictlyWithinPopup();
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+            setTimeout(() => searchInput.focus(), 10);
+          } else {
+            menu.classList.add('hidden');
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+        };
+
+        menu.appendChild(searchWrap);
+        menu.appendChild(listBox);
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+        sel.insertAdjacentElement('afterend', wrap);
+
+        if (!window.__boundedCatDocBound) {
+          window.__boundedCatDocBound = true;
+          document.addEventListener('click', (ev) => {
+            document.querySelectorAll('[data-cat-picker-for]').forEach((picker) => {
+              if (!picker.contains(ev.target)) {
+                const m = picker.querySelector('[data-cat-menu-for]');
+                const t = picker.querySelector('[data-cat-trigger-for]');
+                if (m) m.classList.add('hidden');
+                if (t) t.setAttribute('aria-expanded', 'false');
+              }
+            });
+          });
+        }
+      };
+
+      // Initialize on DOM Ready
+      document.addEventListener('DOMContentLoaded', async () => {
+        if (window.syncActiveStoreContext) await window.syncActiveStoreContext();
+        if (window.renderSpecRows) window.renderSpecRows('add-specs-container', 'add-specs-count', { Brand: '', Material: '' });
+        if (window.renderAddImagesStrip) window.renderAddImagesStrip();
+        window.fetchCatalogSilently(false);
+        startSyncCountdown();
+
+        // Real-time cross-tab / cross-view silent sync listener (Inventory <-> Catalog <-> Collections <-> Builder)
+        try {
+          if ('BroadcastChannel' in window) {
+            const syncCh = new BroadcastChannel('sovereign_builder_sync');
+            syncCh.onmessage = (event) => {
+              const t = event?.data?.type;
+              if (t === 'CATALOG_PRODUCTS_UPDATED' || t === 'MEDIA_LIBRARY_UPDATED') {
                 window.fetchCatalogSilently(false);
                 if (window.refreshCollectionsSilently) window.refreshCollectionsSilently();
               }
-            });
-          } catch { }
-          window.attachBoundedCategoryDropdown('filter-category-select');
-          window.attachBoundedCategoryDropdown('add-category');
-          window.attachBoundedCategoryDropdown('edit-category');
-
-          // Check URL path (/seller/collections or /seller/collections/[id]), hash, or query param for initial view
-          const pathMatch = window.location.pathname.match(/\/seller\/collections(?:\/([^/?#]+))?/);
-          if (pathMatch) {
-            await window.switchCatalogView('collections');
-            if (pathMatch[1]) {
-              await window.loadCollectionDetail(pathMatch[1]);
-            }
-          } else if (window.location.hash === '#collections' || window.location.search.includes('tab=collections')) {
-            window.switchCatalogView('collections');
+            };
           }
-
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') window.fetchCatalogSilently(false);
-          });
-          window.addEventListener('focus', () => window.fetchCatalogSilently(false));
-
-          // Command Palette Ctrl+K handler
-          document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-              e.preventDefault();
-              window.openCommandPalette();
-            } else if (e.key === 'Escape') {
-              window.closeCommandPalette();
-              window.closeCatalogAiDrawer();
-              window.closeProductDetailModal();
-              window.closeCreateCollectionModal();
+          window.addEventListener('storage', (ev) => {
+            if (ev.key === 'sovereign_catalog_sync_ts') {
+              window.fetchCatalogSilently(false);
+              if (window.refreshCollectionsSilently) window.refreshCollectionsSilently();
             }
           });
+        } catch { }
+        window.attachBoundedCategoryDropdown('filter-category-select');
+        window.attachBoundedCategoryDropdown('add-category');
+        window.attachBoundedCategoryDropdown('edit-category');
 
-          // Close custom sort menu on outside click
-          document.addEventListener('click', (e) => {
-            const sortMenu = document.getElementById('catalog-sort-menu');
-            const sortContainer = document.getElementById('catalog-sort-dropdown-container');
-            if (sortMenu && !sortMenu.classList.contains('hidden') && sortContainer && !sortContainer.contains(e.target)) {
-              sortMenu.classList.remove('opacity-100', 'scale-100');
-              sortMenu.classList.add('opacity-0', 'scale-95');
-              setTimeout(() => sortMenu.classList.add('hidden'), 150);
-              const chevron = document.getElementById('catalog-sort-chevron-icon');
-              if (chevron) chevron.classList.remove('rotate-180');
-              const trigger = document.getElementById('catalog-sort-trigger-btn');
-              if (trigger) trigger.setAttribute('aria-expanded', 'false');
-            }
-          });
+        // Check URL path (/seller/collections or /seller/collections/[id]), hash, or query param for initial view
+        const pathMatch = window.location.pathname.match(/\/seller\/collections(?:\/([^/?#]+))?/);
+        if (pathMatch) {
+          await window.switchCatalogView('collections');
+          if (pathMatch[1]) {
+            await window.loadCollectionDetail(pathMatch[1]);
+          }
+        } else if (window.location.hash === '#collections' || window.location.search.includes('tab=collections')) {
+          window.switchCatalogView('collections');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') window.fetchCatalogSilently(false);
+        });
+        window.addEventListener('focus', () => window.fetchCatalogSilently(false));
+
+        // Command Palette Ctrl+K handler
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            window.openCommandPalette();
+          } else if (e.key === 'Escape') {
+            window.closeCommandPalette();
+            window.closeCatalogAiDrawer();
+            window.closeProductDetailModal();
+            window.closeCreateCollectionModal();
+          }
         });
 
-      }) ();
+        // Close custom sort menu on outside click
+        document.addEventListener('click', (e) => {
+          const sortMenu = document.getElementById('catalog-sort-menu');
+          const sortContainer = document.getElementById('catalog-sort-dropdown-container');
+          if (sortMenu && !sortMenu.classList.contains('hidden') && sortContainer && !sortContainer.contains(e.target)) {
+            sortMenu.classList.remove('opacity-100', 'scale-100');
+            sortMenu.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => sortMenu.classList.add('hidden'), 150);
+            const chevron = document.getElementById('catalog-sort-chevron-icon');
+            if (chevron) chevron.classList.remove('rotate-180');
+            const trigger = document.getElementById('catalog-sort-trigger-btn');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+    })();
   </script>
 
   <script>
-      // Section-page copies of dashboard popup handlers (buttons exist in this
-      // page's markup; definitions live in seller_dashboard.html). Presentation
-      // behaviour mirrors the dashboard originals; password uses the same endpoint.
-      if (typeof window.switchSeasonalFestivalTab !== 'function') {
-        window.switchSeasonalFestivalTab = function (tab) {
-          var btnSeasonal = document.getElementById('fest-tab-btn-seasonal');
-          var btnFestival = document.getElementById('fest-tab-btn-festival');
-          var contentSeasonal = document.getElementById('fest-tab-content-seasonal');
-          var contentFestival = document.getElementById('fest-tab-content-festival');
-          if (!btnSeasonal || !btnFestival || !contentSeasonal || !contentFestival) return;
-          if (tab === 'festival') {
-            btnFestival.className = 'pb-2.5 border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
-            btnSeasonal.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
-            contentFestival.classList.remove('hidden');
-            contentSeasonal.classList.add('hidden');
-          } else {
-            btnSeasonal.className = 'pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
-            btnFestival.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
-            contentSeasonal.classList.remove('hidden');
-            contentFestival.classList.add('hidden');
-          }
-        };
-      }
-      if (typeof window.toggleSeasonalBannerPreference !== 'function') {
-        window.toggleSeasonalBannerPreference = function () {
-          var card = document.getElementById('seasonal-festival-alert-card');
-          if (!card) return;
-          var isHidden = card.style.display === 'none' || card.style.opacity === '0' || card.classList.contains('opacity-0');
-          if (isHidden) {
-            if (typeof window.showFestiveAlert === 'function') window.showFestiveAlert(8);
-            else { card.style.display = ''; card.style.opacity = '1'; card.classList.remove('opacity-0'); }
-            if (window.sellerShowToast) window.sellerShowToast('Top Seasonal & Festival Banner expanded', 'visibility');
-          } else if (typeof window.minimizeFestiveAlert === 'function') {
-            window.minimizeFestiveAlert(true);
-          } else {
-            card.style.display = 'none';
-          }
-        };
-      }
-      if (typeof window.updateMerchantPassword !== 'function') {
-        window.updateMerchantPassword = async function () {
-          var newPass = document.getElementById('profile-new-password')?.value;
-          var confirmPass = document.getElementById('profile-confirm-password')?.value;
-          if (!newPass || newPass.length < 6) {
-            if (window.sellerShowToast) window.sellerShowToast('Password must be at least 6 characters', 'error');
-            return;
-          }
-          if (newPass !== confirmPass) {
-            if (window.sellerShowToast) window.sellerShowToast('Passwords do not match', 'error');
-            return;
-          }
-          try {
-            var storeId = (typeof currentStoreId !== 'undefined' && currentStoreId) || 'artisancrafts';
-            await fetch('/api/seller/' + storeId + '/profile/password', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ newPassword: newPass, confirmPassword: confirmPass })
-            });
-            if (window.sellerShowToast) window.sellerShowToast('Master merchant password updated successfully', 'lock_reset');
-          } catch (e) { }
-        };
-      }
-  </script>
-
-  <script>
-      // Collections filter/pagination handlers (controls exist; handlers were missing).
-      // Local pagination over the already-rendered collection cards; no API change.
-      window.__colApplyPage = function () {
-        var st = window.collectionState || (window.collectionState = {});
-        var container = document.getElementById('col-products-container');
-        var info = document.getElementById('col-pagination-info');
-        var prev = document.getElementById('btn-col-page-prev');
-        var next = document.getElementById('btn-col-page-next');
-        if (!container) return;
-        var size = Number((document.getElementById('pageSizeInput') || {}).value) || st.pageSize || 60;
-        var total = Array.isArray(st.collectionProducts) ? st.collectionProducts.length : container.children.length;
-        var pages = Math.max(1, Math.ceil(total / size));
-        st.currentPage = Math.min(Math.max(1, st.currentPage || 1), pages);
-        st.pageSize = size;
-        var start = (st.currentPage - 1) * size;
-        var end = Math.min(total, start + size);
-        Array.prototype.forEach.call(container.children, function (ch, i) {
-          ch.style.display = total && i >= start && i < end ? '' : 'none';
-        });
-        if (info) info.textContent = total ? ('Showing ' + (start + 1) + '-' + end + ' of ' + total) : 'Showing 0 of 0';
-        if (prev) prev.disabled = st.currentPage <= 1;
-        if (next) next.disabled = st.currentPage >= pages;
+    // Section-page copies of dashboard popup handlers (buttons exist in this
+    // page's markup; definitions live in seller_dashboard.html). Presentation
+    // behaviour mirrors the dashboard originals; password uses the same endpoint.
+    if (typeof window.switchSeasonalFestivalTab !== 'function') {
+      window.switchSeasonalFestivalTab = function (tab) {
+        var btnSeasonal = document.getElementById('fest-tab-btn-seasonal');
+        var btnFestival = document.getElementById('fest-tab-btn-festival');
+        var contentSeasonal = document.getElementById('fest-tab-content-seasonal');
+        var contentFestival = document.getElementById('fest-tab-content-festival');
+        if (!btnSeasonal || !btnFestival || !contentSeasonal || !contentFestival) return;
+        if (tab === 'festival') {
+          btnFestival.className = 'pb-2.5 border-b-2 border-amber-500 text-amber-600 dark:text-amber-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+          btnSeasonal.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+          contentFestival.classList.remove('hidden');
+          contentSeasonal.classList.add('hidden');
+        } else {
+          btnSeasonal.className = 'pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+          btnFestival.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+          contentSeasonal.classList.remove('hidden');
+          contentFestival.classList.add('hidden');
+        }
       };
-      window.prevCollectionPage = function () {
-        var st = window.collectionState || (window.collectionState = {});
-        st.currentPage = Math.max(1, (st.currentPage || 1) - 1);
-        window.__colApplyPage();
+    }
+    if (typeof window.toggleSeasonalBannerPreference !== 'function') {
+      window.toggleSeasonalBannerPreference = function () {
+        var card = document.getElementById('seasonal-festival-alert-card');
+        if (!card) return;
+        var isHidden = card.style.display === 'none' || card.style.opacity === '0' || card.classList.contains('opacity-0');
+        if (isHidden) {
+          if (typeof window.showFestiveAlert === 'function') window.showFestiveAlert(8);
+          else { card.style.display = ''; card.style.opacity = '1'; card.classList.remove('opacity-0'); }
+          if (window.sellerShowToast) window.sellerShowToast('Top Seasonal & Festival Banner expanded', 'visibility');
+        } else if (typeof window.minimizeFestiveAlert === 'function') {
+          window.minimizeFestiveAlert(true);
+        } else {
+          card.style.display = 'none';
+        }
       };
-      window.setCollectionPageSize = function (val) {
-        var st = window.collectionState || (window.collectionState = {});
-        var clamped = Math.min(250, Math.max(10, Number(val) || 60));
-        var inp = document.getElementById('pageSizeInput');
-        if (inp) inp.value = String(clamped);
-        st.pageSize = clamped;
-        st.currentPage = 1;
-        window.__colApplyPage();
-      };
-      window.nextCollectionPage = function () {
-        var st = window.collectionState || (window.collectionState = {});
-        st.currentPage = (st.currentPage || 1) + 1;
-        window.__colApplyPage();
-      };
-      window.clearStatusFilter = function () {
-        var pill = document.getElementById('col-filter-pill-status');
-        if (pill) pill.style.display = 'none';
-        if (window.sellerShowToast) window.sellerShowToast('Status filter cleared', 'filter_alt_off');
-      };
-      window.clearAllCollectionFilters = function () {
-        var pill = document.getElementById('col-filter-pill-status');
-        if (pill) pill.style.display = 'none';
-        var sortSel = document.getElementById('col-sort-order-select');
-        if (sortSel) sortSel.value = 'BEST_SELLING';
-        var st = window.collectionState || (window.collectionState = {});
-        st.currentPage = 1;
-        if (typeof window.renderCollectionProducts === 'function') window.renderCollectionProducts();
-        if (typeof window.setCollectionSortOrder === 'function' && sortSel) window.setCollectionSortOrder(sortSel.value);
-        window.__colApplyPage();
-        if (window.sellerShowToast) window.sellerShowToast('All collection filters cleared', 'filter_alt_off');
-      };
-      setTimeout(function () { if (typeof window.__colApplyPage === 'function') window.__colApplyPage(); }, 2500);
-  </script>
-
-  <script>
-      // Seller UX layer (presentation/observability only; all flows unchanged):
-      // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
-      // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
-      //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
-      (function () {
-        function closeSellerModal(m) {
-          var btn = m.querySelector('button[onclick*="close" i]');
-          if (btn) btn.click();
-          else { m.classList.add('hidden'); m.style.display = 'none'; }
+    }
+    if (typeof window.updateMerchantPassword !== 'function') {
+      window.updateMerchantPassword = async function () {
+        var newPass = document.getElementById('profile-new-password')?.value;
+        var confirmPass = document.getElementById('profile-confirm-password')?.value;
+        if (!newPass || newPass.length < 6) {
+          if (window.sellerShowToast) window.sellerShowToast('Password must be at least 6 characters', 'error');
+          return;
         }
-        function visibleModals() {
-          return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
-            var cs = getComputedStyle(m);
-            return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
-          });
+        if (newPass !== confirmPass) {
+          if (window.sellerShowToast) window.sellerShowToast('Passwords do not match', 'error');
+          return;
         }
-        document.addEventListener('keydown', function (e) {
-          if (e.key !== 'Escape') return;
-          var open = visibleModals();
-          if (open.length) closeSellerModal(open[open.length - 1]);
-        });
-        document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
-          m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
-        });
-
-        function stampFreshness() {
-          var el = document.getElementById('seller-data-updated');
-          if (!el) {
-            var h = document.querySelector('h1');
-            if (!h) return;
-            el = document.createElement('span');
-            el.id = 'seller-data-updated';
-            el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
-            h.appendChild(el);
-          }
-          try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) { }
-        }
-        var origFetch = window.fetch;
-        var lastErrToast = 0;
-        window.fetch = function () {
-          var url = '';
-          try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) { }
-          var isSeller = url.indexOf('/api/seller/') >= 0;
-          var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
-          return origFetch.apply(this, arguments).then(function (res) {
-            if (isSeller && isList && res && res.ok) stampFreshness();
-            return res;
-          }).catch(function (err) {
-            if (isSeller && Date.now() - lastErrToast > 15000) {
-              lastErrToast = Date.now();
-              if (typeof window.sellerShowToast === 'function') {
-                try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) { }
-              }
-            }
-            throw err;
-          });
-        };
-      })();
-  </script>
-
-  <script>
-      // Catalog realtime layer (additive; existing 20s polling/focus refresh unchanged):
-      // SSE push from /api/seller/catalog/events refreshes via the page's own silent
-      // loader — but never while the seller is editing (modal open or form focused).
-      (function () {
-        function resolveStore() {
-          try {
-            var q = new URLSearchParams(location.search);
-            var fromUrl = q.get('storeId') || q.get('store');
-            if (fromUrl) return fromUrl;
-          } catch (e) { }
-          try {
-            var raw = localStorage.getItem('sellerhub_current_store');
-            if (raw) {
-              var parsed = JSON.parse(raw);
-              var v = parsed && (parsed.slug || parsed.id);
-              if (v) return v;
-            }
-          } catch (e) { }
-          try {
-            var saved = localStorage.getItem('sellerhub_active_store_id');
-            if (saved) return saved;
-          } catch (e) { }
-          return 'store_artisan_01';
-        }
-
-        var badge = document.createElement('div');
-        badge.id = 'catalog-live-badge';
-        badge.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:9999;padding:5px 10px;border-radius:999px;font:700 11px ui-monospace,monospace;background:rgba(245,158,11,.15);color:#d97706;border:1px solid rgba(245,158,11,.4)';
-        badge.textContent = '● connecting…';
-        document.body.appendChild(badge);
-
-        function setBadge(mode) {
-          if (mode === 'live') {
-            badge.style.background = 'rgba(16,185,129,.15)';
-            badge.style.color = '#059669';
-            badge.style.borderColor = 'rgba(16,185,129,.4)';
-            badge.textContent = '● live';
-          } else {
-            badge.style.background = 'rgba(14,165,233,.15)';
-            badge.style.color = '#0284c7';
-            badge.style.borderColor = 'rgba(14,165,233,.4)';
-            badge.textContent = '● auto-refresh';
-          }
-        }
-
-        var pendingRefresh = false;
-        function isEditing() {
-          try {
-            var modals = document.querySelectorAll('[id$="-modal"], .modal.open, [role="dialog"]');
-            for (var i = 0; i < modals.length; i++) {
-              var m = modals[i];
-              var cs = getComputedStyle(m);
-              if (cs.display !== 'none' && cs.visibility !== 'hidden' && m.offsetParent !== null) return true;
-            }
-          } catch (e) { }
-          var a = document.activeElement;
-          return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
-        }
-
-        function refreshCatalog() {
-          try {
-            if (typeof window.fetchCatalogSilently === 'function') {
-              var r = window.fetchCatalogSilently(false);
-              if (r && r.catch) r.catch(function () { });
-            }
-          } catch (e) { }
-        }
-
-        document.addEventListener('visibilitychange', function () {
-          if (!document.hidden && pendingRefresh && !isEditing()) {
-            pendingRefresh = false;
-            refreshCatalog();
-          }
-        });
-
         try {
-          if (typeof EventSource === 'undefined') throw new Error('no EventSource');
-          var es = new EventSource('/api/seller/catalog/events?storeId=' + encodeURIComponent(resolveStore()));
-          es.addEventListener('hub', function () {
-            setBadge('live');
-            if (isEditing()) {
-              pendingRefresh = true;
-              return;
-            }
-            refreshCatalog();
+          var storeId = (typeof currentStoreId !== 'undefined' && currentStoreId) || 'artisancrafts';
+          await fetch('/api/seller/' + storeId + '/profile/password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword: newPass, confirmPassword: confirmPass })
           });
-          es.addEventListener('heartbeat', function () { setBadge('live'); });
-          es.onerror = function () {
-            try { es.close(); } catch (e) { }
-            setBadge('polling');
-          };
-        } catch (e) {
-          setBadge('polling');
-        }
-      })();
-      // Safe error extractor + automatic CSRF token interceptor for all /api/seller/* mutations
-      // (1-Click URL Import, Save, Edit, Delete, Bulk Upload, Stock Adjust, Media Upload, Mirror)
-      window.catSafeError = function (val, fallback) {
-        fallback = fallback || 'Request failed. Please try again.';
-        if (!val) return fallback;
-        if (typeof val === 'string') return val === '[object Object]' ? fallback : val;
-        if (typeof val === 'object') {
-          if (typeof val.error === 'string' && val.error && val.error !== '[object Object]') return val.error;
-          if (val.error && typeof val.error.message === 'string' && val.error.message) return val.error.message;
-          if (typeof val.message === 'string' && val.message) return val.message;
-        }
-        return fallback;
+          if (window.sellerShowToast) window.sellerShowToast('Master merchant password updated successfully', 'lock_reset');
+        } catch (e) { }
       };
-      (function () {
-        if (window.__sellerCatalogCsrfInstalled) return;
-        window.__sellerCatalogCsrfInstalled = true;
-        var origFetch = window.fetch.bind(window);
-        var cachedToken = '';
-        async function getCsrf(force) {
-          if (!force && cachedToken) return cachedToken;
-          try {
-            var csrfUrl = force ? '/api/csrf-token?refresh=1' : '/api/csrf-token';
-            var r = await origFetch(csrfUrl, { cache: 'no-store', credentials: 'same-origin' });
-            var j = await r.json().catch(function () { return null; });
-            if (j && j.token) { cachedToken = j.token; return cachedToken; }
-          } catch (_) {}
-          return '';
+    }
+  </script>
+
+  <script>
+    // Collections filter/pagination handlers (controls exist; handlers were missing).
+    // Local pagination over the already-rendered collection cards; no API change.
+    window.__colApplyPage = function () {
+      var st = window.collectionState || (window.collectionState = {});
+      var container = document.getElementById('col-products-container');
+      var info = document.getElementById('col-pagination-info');
+      var prev = document.getElementById('btn-col-page-prev');
+      var next = document.getElementById('btn-col-page-next');
+      if (!container) return;
+      var size = Number((document.getElementById('pageSizeInput') || {}).value) || st.pageSize || 60;
+      var total = Array.isArray(st.collectionProducts) ? st.collectionProducts.length : container.children.length;
+      var pages = Math.max(1, Math.ceil(total / size));
+      st.currentPage = Math.min(Math.max(1, st.currentPage || 1), pages);
+      st.pageSize = size;
+      var start = (st.currentPage - 1) * size;
+      var end = Math.min(total, start + size);
+      Array.prototype.forEach.call(container.children, function (ch, i) {
+        ch.style.display = total && i >= start && i < end ? '' : 'none';
+      });
+      if (info) info.textContent = total ? ('Showing ' + (start + 1) + '-' + end + ' of ' + total) : 'Showing 0 of 0';
+      if (prev) prev.disabled = st.currentPage <= 1;
+      if (next) next.disabled = st.currentPage >= pages;
+    };
+    window.prevCollectionPage = function () {
+      var st = window.collectionState || (window.collectionState = {});
+      st.currentPage = Math.max(1, (st.currentPage || 1) - 1);
+      window.__colApplyPage();
+    };
+    window.setCollectionPageSize = function (val) {
+      var st = window.collectionState || (window.collectionState = {});
+      var clamped = Math.min(250, Math.max(10, Number(val) || 60));
+      var inp = document.getElementById('pageSizeInput');
+      if (inp) inp.value = String(clamped);
+      st.pageSize = clamped;
+      st.currentPage = 1;
+      window.__colApplyPage();
+    };
+    window.nextCollectionPage = function () {
+      var st = window.collectionState || (window.collectionState = {});
+      st.currentPage = (st.currentPage || 1) + 1;
+      window.__colApplyPage();
+    };
+    window.clearStatusFilter = function () {
+      var pill = document.getElementById('col-filter-pill-status');
+      if (pill) pill.style.display = 'none';
+      if (window.sellerShowToast) window.sellerShowToast('Status filter cleared', 'filter_alt_off');
+    };
+    window.clearAllCollectionFilters = function () {
+      var pill = document.getElementById('col-filter-pill-status');
+      if (pill) pill.style.display = 'none';
+      var sortSel = document.getElementById('col-sort-order-select');
+      if (sortSel) sortSel.value = 'BEST_SELLING';
+      var st = window.collectionState || (window.collectionState = {});
+      st.currentPage = 1;
+      if (typeof window.renderCollectionProducts === 'function') window.renderCollectionProducts();
+      if (typeof window.setCollectionSortOrder === 'function' && sortSel) window.setCollectionSortOrder(sortSel.value);
+      window.__colApplyPage();
+      if (window.sellerShowToast) window.sellerShowToast('All collection filters cleared', 'filter_alt_off');
+    };
+    setTimeout(function () { if (typeof window.__colApplyPage === 'function') window.__colApplyPage(); }, 2500);
+  </script>
+
+  <script>
+    // Seller UX layer (presentation/observability only; all flows unchanged):
+    // 1) Escape + backdrop dismissal for *-modal dialogs via their own close buttons.
+    // 2) Fetch observer: stamps "Updated HH:MM" on successful seller data loads and
+    //    surfaces ONE throttled toast when a seller API call fails (never blocks/alters requests).
+    (function () {
+      function closeSellerModal(m) {
+        var btn = m.querySelector('button[onclick*="close" i]');
+        if (btn) btn.click();
+        else { m.classList.add('hidden'); m.style.display = 'none'; }
+      }
+      function visibleModals() {
+        return Array.prototype.slice.call(document.querySelectorAll('[id$="-modal"]')).filter(function (m) {
+          var cs = getComputedStyle(m);
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && !m.classList.contains('hidden');
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var open = visibleModals();
+        if (open.length) closeSellerModal(open[open.length - 1]);
+      });
+      document.querySelectorAll('[id$="-modal"]').forEach(function (m) {
+        m.addEventListener('click', function (e) { if (e.target === m) closeSellerModal(m); });
+      });
+
+      function stampFreshness() {
+        var el = document.getElementById('seller-data-updated');
+        if (!el) {
+          var h = document.querySelector('h1');
+          if (!h) return;
+          el = document.createElement('span');
+          el.id = 'seller-data-updated';
+          el.className = 'text-[10px] font-mono text-slate-400 ml-2 whitespace-nowrap';
+          h.appendChild(el);
         }
-        function isMutatingSellerApi(input, init) {
-          try {
-            var url = typeof input === 'string' ? input : (input && input.url) || '';
-            var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-            if (!/^(POST|PUT|PATCH|DELETE)$/.test(method)) return false;
-            return url.indexOf('/api/seller/') !== -1 || url.indexOf('/api/store/') !== -1;
-          } catch (_) { return false; }
-        }
-        function withCsrfHeader(init, token) {
-          var next = Object.assign({ credentials: 'same-origin' }, init || {});
-          var hdrs = new Headers((init && init.headers) || {});
-          if (token) hdrs.set('X-CSRF-Token', token);
-          next.headers = hdrs;
-          return next;
-        }
-        window.fetch = async function (input, init) {
-          if (!isMutatingSellerApi(input, init)) return origFetch(input, init);
-          var token = await getCsrf(false);
-          var res = await origFetch(input, withCsrfHeader(init, token));
-          if (res.status === 403) {
-            try {
-              var clone = await res.clone().json();
-              if (clone && ((clone.error && clone.error.code === 'CSRF_INVALID') || clone.code === 'CSRF_INVALID')) {
-                var fresh = await getCsrf(true);
-                if (fresh) res = await origFetch(input, withCsrfHeader(init, fresh));
-              }
-            } catch (_) {}
-          }
+        try { el.textContent = '• Updated ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) { }
+      }
+      var origFetch = window.fetch;
+      var lastErrToast = 0;
+      window.fetch = function () {
+        var url = '';
+        try { url = String((arguments[0] && arguments[0].url) || arguments[0] || ''); } catch (e) { }
+        var isSeller = url.indexOf('/api/seller/') >= 0;
+        var isList = /\/(orders|products|customers|wallet|context|promotions|feedback|support|leads|kyc)(\?|$)/.test(url) || url.indexOf('/orders?') >= 0;
+        return origFetch.apply(this, arguments).then(function (res) {
+          if (isSeller && isList && res && res.ok) stampFreshness();
           return res;
-        };
-      })();
-      window.toggleMobileSidebar = window.toggleMobileSidebar || function (forceState) {
-        var sidebar = document.querySelector('body > aside:first-of-type');
-        if (!sidebar || !document.body) return;
-        var nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
-        sidebar.classList.toggle('open', nextOpen);
-        document.body.classList.toggle('sidebar-open', nextOpen);
-        document.body.style.overflow = nextOpen ? 'hidden' : '';
-        var backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
-        if (nextOpen) {
-          if (!backdrop) {
-            backdrop = document.createElement('div');
-            backdrop.id = 'seller-mobile-sidebar-backdrop';
-            backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
-            backdrop.addEventListener('click', function () { window.toggleMobileSidebar(false); });
-            document.body.appendChild(backdrop);
+        }).catch(function (err) {
+          if (isSeller && Date.now() - lastErrToast > 15000) {
+            lastErrToast = Date.now();
+            if (typeof window.sellerShowToast === 'function') {
+              try { window.sellerShowToast('Live data could not be refreshed — check your connection and try again.', false); } catch (e) { }
+            }
           }
-          backdrop.style.display = 'block';
-        } else if (backdrop) {
-          backdrop.style.display = 'none';
-        }
+          throw err;
+        });
       };
+    })();
+  </script>
+
+  <script>
+    // Catalog realtime layer (additive; existing 20s polling/focus refresh unchanged):
+    // SSE push from /api/seller/catalog/events refreshes via the page's own silent
+    // loader — but never while the seller is editing (modal open or form focused).
+    (function () {
+      function resolveStore() {
+        try {
+          var q = new URLSearchParams(location.search);
+          var fromUrl = q.get('storeId') || q.get('store');
+          if (fromUrl) return fromUrl;
+        } catch (e) { }
+        try {
+          var raw = localStorage.getItem('sellerhub_current_store');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var v = parsed && (parsed.slug || parsed.id);
+            if (v) return v;
+          }
+        } catch (e) { }
+        try {
+          var saved = localStorage.getItem('sellerhub_active_store_id');
+          if (saved) return saved;
+        } catch (e) { }
+        return 'store_artisan_01';
+      }
+
+      var badge = document.createElement('div');
+      badge.id = 'catalog-live-badge';
+      badge.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:9999;padding:5px 10px;border-radius:999px;font:700 11px ui-monospace,monospace;background:rgba(245,158,11,.15);color:#d97706;border:1px solid rgba(245,158,11,.4)';
+      badge.textContent = '● connecting…';
+      document.body.appendChild(badge);
+
+      function setBadge(mode) {
+        if (mode === 'live') {
+          badge.style.background = 'rgba(16,185,129,.15)';
+          badge.style.color = '#059669';
+          badge.style.borderColor = 'rgba(16,185,129,.4)';
+          badge.textContent = '● live';
+        } else {
+          badge.style.background = 'rgba(14,165,233,.15)';
+          badge.style.color = '#0284c7';
+          badge.style.borderColor = 'rgba(14,165,233,.4)';
+          badge.textContent = '● auto-refresh';
+        }
+      }
+
+      var pendingRefresh = false;
+      function isEditing() {
+        try {
+          var modals = document.querySelectorAll('[id$="-modal"], .modal.open, [role="dialog"]');
+          for (var i = 0; i < modals.length; i++) {
+            var m = modals[i];
+            var cs = getComputedStyle(m);
+            if (cs.display !== 'none' && cs.visibility !== 'hidden' && m.offsetParent !== null) return true;
+          }
+        } catch (e) { }
+        var a = document.activeElement;
+        return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
+      }
+
+      function refreshCatalog() {
+        try {
+          if (typeof window.fetchCatalogSilently === 'function') {
+            var r = window.fetchCatalogSilently(false);
+            if (r && r.catch) r.catch(function () { });
+          }
+        } catch (e) { }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && pendingRefresh && !isEditing()) {
+          pendingRefresh = false;
+          refreshCatalog();
+        }
+      });
+
+      try {
+        if (typeof EventSource === 'undefined') throw new Error('no EventSource');
+        var es = new EventSource('/api/seller/catalog/events?storeId=' + encodeURIComponent(resolveStore()));
+        es.addEventListener('hub', function () {
+          setBadge('live');
+          if (isEditing()) {
+            pendingRefresh = true;
+            return;
+          }
+          refreshCatalog();
+        });
+        es.addEventListener('heartbeat', function () { setBadge('live'); });
+        es.onerror = function () {
+          try { es.close(); } catch (e) { }
+          setBadge('polling');
+        };
+      } catch (e) {
+        setBadge('polling');
+      }
+    })();
+    // Safe error extractor + automatic CSRF token interceptor for all /api/seller/* mutations
+    // (1-Click URL Import, Save, Edit, Delete, Bulk Upload, Stock Adjust, Media Upload, Mirror)
+    window.catSafeError = function (val, fallback) {
+      fallback = fallback || 'Request failed. Please try again.';
+      if (!val) return fallback;
+      if (typeof val === 'string') return val === '[object Object]' ? fallback : val;
+      if (typeof val === 'object') {
+        if (typeof val.error === 'string' && val.error && val.error !== '[object Object]') return val.error;
+        if (val.error && typeof val.error.message === 'string' && val.error.message) return val.error.message;
+        if (typeof val.message === 'string' && val.message) return val.message;
+      }
+      return fallback;
+    };
+    (function () {
+      if (window.__sellerCatalogCsrfInstalled) return;
+      window.__sellerCatalogCsrfInstalled = true;
+      var origFetch = window.fetch.bind(window);
+      var cachedToken = '';
+      async function getCsrf(force) {
+        if (!force && cachedToken) return cachedToken;
+        try {
+          var csrfUrl = force ? '/api/csrf-token?refresh=1' : '/api/csrf-token';
+          var r = await origFetch(csrfUrl, { cache: 'no-store', credentials: 'same-origin' });
+          var j = await r.json().catch(function () { return null; });
+          if (j && j.token) { cachedToken = j.token; return cachedToken; }
+        } catch (_) { }
+        return '';
+      }
+      function isMutatingSellerApi(input, init) {
+        try {
+          var url = typeof input === 'string' ? input : (input && input.url) || '';
+          var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+          if (!/^(POST|PUT|PATCH|DELETE)$/.test(method)) return false;
+          return url.indexOf('/api/seller/') !== -1 || url.indexOf('/api/store/') !== -1;
+        } catch (_) { return false; }
+      }
+      function withCsrfHeader(init, token) {
+        var next = Object.assign({ credentials: 'same-origin' }, init || {});
+        var hdrs = new Headers((init && init.headers) || {});
+        if (token) hdrs.set('X-CSRF-Token', token);
+        next.headers = hdrs;
+        return next;
+      }
+      window.fetch = async function (input, init) {
+        if (!isMutatingSellerApi(input, init)) return origFetch(input, init);
+        var token = await getCsrf(false);
+        var res = await origFetch(input, withCsrfHeader(init, token));
+        if (res.status === 403) {
+          try {
+            var clone = await res.clone().json();
+            if (clone && ((clone.error && clone.error.code === 'CSRF_INVALID') || clone.code === 'CSRF_INVALID')) {
+              var fresh = await getCsrf(true);
+              if (fresh) res = await origFetch(input, withCsrfHeader(init, fresh));
+            }
+          } catch (_) { }
+        }
+        return res;
+      };
+    })();
+    window.toggleMobileSidebar = window.toggleMobileSidebar || function (forceState) {
+      var sidebar = document.querySelector('body > aside:first-of-type');
+      if (!sidebar || !document.body) return;
+      var nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', nextOpen);
+      document.body.classList.toggle('sidebar-open', nextOpen);
+      document.body.style.overflow = nextOpen ? 'hidden' : '';
+      var backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
+      if (nextOpen) {
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.id = 'seller-mobile-sidebar-backdrop';
+          backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
+          backdrop.addEventListener('click', function () { window.toggleMobileSidebar(false); });
+          document.body.appendChild(backdrop);
+        }
+        backdrop.style.display = 'block';
+      } else if (backdrop) {
+        backdrop.style.display = 'none';
+      }
+    };
   </script>
 
 </body>
