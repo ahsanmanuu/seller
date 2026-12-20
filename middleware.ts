@@ -15,9 +15,17 @@ const CSRF_EXEMPT_PATHS = new Set([
   '/api/webhooks/payments/cashfree',
   '/api/webhooks/',
   '/api/seller/social-media/webhook',
-  // Seller auth endpoints must be exempt - they CREATE the session/token
+  // Seller auth & onboarding endpoints must be exempt - they CREATE or finalize the session/store
   '/api/seller/auth/login',
   '/api/seller/auth/register',
+  '/api/seller/onboarding/update',
+  '/api/seller/onboarding/discard',
+  '/api/onboarding/store',
+  // Buyer auth endpoints must be exempt - they CREATE the buyer session/token
+  '/api/buyer/auth/login',
+  '/api/buyer/auth/register',
+  '/api/auth/buyer/login',
+  '/api/auth/buyer/register',
   // Seller store save/publish endpoints - authenticated via seller session cookie
   '/api/store/save',
   '/api/store/publish',
@@ -114,7 +122,11 @@ function isCsrfExempt(pathname: string): boolean {
 
 function createCsrfErrorResponse(): NextResponse {
   const response = NextResponse.json(
-    { success: false, error: { code: 'CSRF_INVALID', message: 'Invalid CSRF token' } },
+    {
+      success: false,
+      message: 'Invalid CSRF token',
+      error: { code: 'CSRF_INVALID', message: 'Invalid CSRF token' },
+    },
     { status: 403 }
   );
   return response;

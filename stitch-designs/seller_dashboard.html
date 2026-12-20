@@ -5530,7 +5530,19 @@
   window.fetchSilentTelemetry = fetchSilentTelemetry;
 
   // Toast utility fallback (Ultra High-Contrast, Top-Z-Index Guarantee)
+  window.safeErrorMessage = window.safeErrorMessage || function(val, fallback = 'Something went wrong. Please try again.') {
+    if (!val) return fallback;
+    if (typeof val === 'string') return val === '[object Object]' ? fallback : val;
+    if (typeof val === 'object') {
+      if (typeof val.message === 'string' && val.message) return val.message;
+      if (typeof val.error === 'string' && val.error && val.error !== '[object Object]') return val.error;
+      if (val.error && typeof val.error.message === 'string' && val.error.message) return val.error.message;
+      try { const s = JSON.stringify(val); if (s && s !== '{}') return s; } catch (_) {}
+    }
+    return fallback;
+  };
   window.sellerShowToast = function(msg, icon = 'check_circle') {
+    const safeMsg = window.safeErrorMessage(msg, 'Notice');
     let t = document.getElementById('seller-live-toast');
     if (!t) {
       t = document.createElement('div');
@@ -5540,7 +5552,7 @@
     const iconName = typeof icon === 'string' ? icon : (icon ? 'check_circle' : 'info');
     t.className = 'fixed bottom-6 right-6 z-[2000000] flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-0 opacity-100 pointer-events-auto notranslate';
     t.style.cssText = 'position: fixed !important; bottom: 24px !important; right: 24px !important; z-index: 2000000 !important; background-color: #0f172a !important; color: #ffffff !important; border: 2px solid #10b981 !important; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6), 0 0 20px rgba(16, 185, 129, 0.4) !important;';
-    t.innerHTML = `<span class="material-symbols-outlined text-emerald-400 text-xl font-bold notranslate shrink-0" style="color: #34d399 !important;" translate="no">${iconName}</span> <span class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${msg}</span>`;
+    t.innerHTML = `<span class="material-symbols-outlined text-emerald-400 text-xl font-bold notranslate shrink-0" style="color: #34d399 !important;" translate="no">${iconName}</span> <span class="text-white font-bold text-sm tracking-wide" style="color: #ffffff !important; font-weight: 700 !important;">${safeMsg}</span>`;
     clearTimeout(window.__sellerToastTimer);
     window.__sellerToastTimer = setTimeout(() => {
       t.style.transform = 'translateY(16px)';
@@ -7323,7 +7335,7 @@
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to save onboarding configuration.');
+        throw new Error(window.safeErrorMessage(data, 'Failed to save onboarding configuration.'));
       }
 
       const updatedStore = data.store || {
@@ -7392,7 +7404,7 @@
       window.__completingOnboarding = false;
     } catch(e) {
       window.__completingOnboarding = false;
-      const errMsg = e?.message || 'Unable to complete onboarding.';
+      const errMsg = window.safeErrorMessage(e, 'Unable to complete onboarding.');
       if (errBox) {
         errBox.innerText = errMsg;
         errBox.classList.remove('hidden');
