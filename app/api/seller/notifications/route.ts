@@ -54,25 +54,25 @@ export async function POST(request: NextRequest) {
         autoSyncPublishedStores: body.autoSyncPublishedStores,
       });
       const hub = await getNotificationHub(storeId);
-      return NextResponse.json({ success: true, ...res, ...hub });
+      return NextResponse.json({ ...res, ...hub, success: true });
     }
 
     if (action === 'save_template') {
       const res = await saveNotificationTemplate(storeId, body.template || body);
       const hub = await getNotificationHub(storeId);
-      return NextResponse.json({ success: true, ...res, ...hub });
+      return NextResponse.json({ ...res, ...hub, success: true });
     }
 
     if (action === 'delete_template') {
       const res = await deleteNotificationTemplate(storeId, String(body.eventId || ''));
       const hub = await getNotificationHub(storeId);
-      return NextResponse.json({ success: true, ...res, ...hub });
+      return NextResponse.json({ ...res, ...hub, success: true });
     }
 
     if (action === 'reset_templates') {
       const res = await resetNotificationTemplates(storeId);
       const hub = await getNotificationHub(storeId);
-      return NextResponse.json({ success: true, ...res, ...hub });
+      return NextResponse.json({ ...res, ...hub, success: true });
     }
 
     if (action === 'test_dispatch') {

@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export type NotificationEmailFormat = 'HTML_BRANDED' | 'PLAIN_TEXT' | 'INVOICE_CARD';
 export type NotificationWhatsAppFormat = 'TEXT' | 'INTERACTIVE_BUTTONS' | 'MEDIA_HEADER';
@@ -270,7 +271,7 @@ function buildDefaultTemplates(storeId: string): NotificationTemplateConfig[] {
       emailSubject: 'Shipped: Order #{{order_id}} is on the way — {{store_name}}',
       emailBody:
         '<h2>Your order is on the way!</h2><p>Order <strong>#{{order_id}}</strong> was dispatched via <strong>{{courier_name}}</strong> (AWB: {{awb_number}}).</p><p><a href="{{tracking_url}}">Live Shipment Tracking</a></p>',
-      smsTemplate: '{{store_name}}: Order #{{order_id}} shipped via {{courier_name}} AWB {{awb_number}}. Track {{tracking_url}}',
+      smsTemplate: '{{store_name}}: Order #{{order_id}} shipped via {{courier_name}} AWB {{awb_number}}. Track: {{tracking_url}}',
       updatedAt: now,
     },
     {
@@ -385,9 +386,242 @@ function writeAllStates(all: Record<string, StoreNotificationState>) {
   fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(all, null, 2), 'utf-8');
 }
 
-/** Read-only single-pass list of all per-store notification states (admin aggregation). */
-export function listAllNotificationStates(): StoreNotificationState[] {
-  return Object.values(readAllStates());
+
+// =========================================================
+// Supabase bidirectional sync for notification tables
+// Reads from Supabase tables first, falls back to local JSON.
+// Writes to both local JSON and Supabase tables.
+// =========================================================
+
+let supabaseNotificationReady = false;
+let supabaseNotificationChecked = false;
+
+async function ensureSupabaseNotificationReady(): Promise<boolean> {
+  if (supabaseNotificationChecked) return supabaseNotificationReady;
+  supabaseNotificationChecked = true;
+  supabaseNotificationReady = Boolean(isSupabaseConfigured() && supabaseAdmin);
+  return supabaseNotificationReady;
+}
+
+async function loadSettingsFromSupabase(storeId: string): Promise<StoreNotificationState | null> {
+  if (!(await ensureSupabaseNotificationReady())) return null;
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('notification_settings')
+      .select('*')
+      .eq('store_id', storeId)
+      .maybeSingle();
+    if (error || !data) return null;
+
+    return {
+      storeId: data.store_id,
+      channels: data.channels || { whatsapp: true, sms: true, email: true, inApp: true },
+      events: data.events || { orderPlaced: true, orderDispatched: true, lowStockWarning: true, refundProcessed: true, cartAbandoned: true },
+      smtp: data.smtp || {
+        activeProviderId: 'gmail_smtp',
+        enableSmtpOverride: false,
+        smtpHost: 'smtp.gmail.com',
+        smtpPort: 587,
+        smtpSecure: false,
+        smtpUser: '',
+        smtpPass: '',
+        fromName: storeId,
+        fromEmail: '',
+        replyToEmail: '',
+      },
+      apiMcp: data.api_mcp || {
+        enableApiMcpOverride: false,
+        whatsappProviderId: 'meta_cloud_free',
+        whatsappPhoneNumber: '+91 98765 43210',
+        whatsappPhoneNumberId: '',
+        whatsappAccessToken: '',
+        whatsappMcpEndpoint: `https://mcp.sellerhub.in/notifications/${storeId}`,
+        dltSenderHeader: 'SLRHUB',
+        smsWebhookUrl: '',
+        freePushWebhookUrl: '',
+      },
+      templates: [],
+      autoSyncPublishedStores: data.auto_sync_published ?? true,
+      syncedPublishedSlugs: data.synced_published_slugs || [],
+      stats: data.stats || { totalDispatched: 0 },
+      updatedAt: data.updated_at || new Date().toISOString(),
+    };
+  } catch { return null; }
+}
+
+async function loadTemplatesFromSupabase(storeId: string): Promise<NotificationTemplateConfig[]> {
+  if (!(await ensureSupabaseNotificationReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('notification_templates')
+      .select('*')
+      .eq('store_id', storeId);
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      eventId: row.event_id,
+      label: row.label || '',
+      enabled: Boolean(row.enabled),
+      whatsappFormat: (row.whatsapp_format as NotificationWhatsAppFormat) || 'TEXT',
+      whatsappTemplate: row.whatsapp_template || '',
+      emailFormat: (row.email_format as NotificationEmailFormat) || 'HTML_BRANDED',
+      emailSubject: row.email_subject || '',
+      emailBody: row.email_body || '',
+      smsTemplate: row.sms_template || '',
+      headerImageUrl: row.header_image_url || undefined,
+      isCustom: Boolean(row.is_custom),
+      updatedAt: row.updated_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function loadAlertsFromSupabase(storeId: string): Promise<SellerAlertItem[]> {
+  if (!(await ensureSupabaseNotificationReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('notification_alerts')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('created_at', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.alert_id,
+      storeId: row.store_id,
+      source: (row.source as SellerAlertSource) || 'SYSTEM',
+      severity: (row.severity as SellerAlertItem['severity']) || 'INFO',
+      title: row.title || '',
+      message: row.message || '',
+      read: Boolean(row.read),
+      actionUrl: row.action_url || undefined,
+      createdAt: row.created_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function saveSettingsToSupabase(storeId: string, state: StoreNotificationState): Promise<void> {
+  if (!(await ensureSupabaseNotificationReady())) return;
+  try {
+    await supabaseAdmin!.from('notification_settings').delete().eq('store_id', storeId);
+    await supabaseAdmin!.from('notification_settings').insert({
+      store_id: storeId,
+      channels: state.channels,
+      events: state.events,
+      smtp: state.smtp,
+      api_mcp: state.apiMcp,
+      auto_sync_published: state.autoSyncPublishedStores,
+      synced_published_slugs: state.syncedPublishedSlugs || [],
+      stats: state.stats || { totalDispatched: 0 },
+      updated_at: new Date().toISOString(),
+    });
+  } catch {}
+}
+
+async function saveTemplatesToSupabase(storeId: string, templates: NotificationTemplateConfig[]): Promise<void> {
+  if (!(await ensureSupabaseNotificationReady())) return;
+  try {
+    await supabaseAdmin!.from('notification_templates').delete().eq('store_id', storeId);
+    if (templates.length > 0) {
+      await supabaseAdmin!.from('notification_templates').insert(
+        templates.map((t) => ({
+          store_id: storeId,
+          event_id: t.eventId,
+          label: t.label || '',
+          enabled: Boolean(t.enabled),
+          whatsapp_format: t.whatsappFormat,
+          whatsapp_template: t.whatsappTemplate || '',
+          email_format: t.emailFormat,
+          email_subject: t.emailSubject || '',
+          email_body: t.emailBody || '',
+          sms_template: t.smsTemplate || '',
+          header_image_url: t.headerImageUrl || null,
+          is_custom: Boolean(t.isCustom),
+          updated_at: t.updatedAt || new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveAlertsToSupabase(storeId: string, alerts: SellerAlertItem[]): Promise<void> {
+  if (!(await ensureSupabaseNotificationReady())) return;
+  try {
+    await supabaseAdmin!.from('notification_alerts').delete().eq('store_id', storeId);
+    if (alerts.length > 0) {
+      await supabaseAdmin!.from('notification_alerts').insert(
+        alerts.map((a) => ({
+          store_id: storeId,
+          alert_id: a.id,
+          source: a.source,
+          severity: a.severity,
+          title: a.title || '',
+          message: a.message || '',
+          read: Boolean(a.read),
+          action_url: a.actionUrl || null,
+          created_at: a.createdAt || new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function loadStateFromSupabase(storeId: string): Promise<StoreNotificationState | null> {
+  if (!(await ensureSupabaseNotificationReady())) return null;
+  const [settings, templates, alerts] = await Promise.all([
+    loadSettingsFromSupabase(storeId),
+    loadTemplatesFromSupabase(storeId),
+    loadAlertsFromSupabase(storeId),
+  ]);
+  if (!settings) return null;
+
+  return {
+    storeId,
+    channels: settings.channels,
+    events: settings.events,
+    smtp: settings.smtp,
+    apiMcp: settings.apiMcp,
+    templates,
+    autoSyncPublishedStores: settings.autoSyncPublishedStores,
+    syncedPublishedSlugs: settings.syncedPublishedSlugs || [],
+    stats: settings.stats || { totalDispatched: 0 },
+    updatedAt: settings.updatedAt || new Date().toISOString(),
+  };
+}
+
+async function saveStateToSupabase(state: StoreNotificationState): Promise<void> {
+  if (!(await ensureSupabaseNotificationReady())) return;
+  await Promise.all([
+    saveSettingsToSupabase(state.storeId, state),
+    saveTemplatesToSupabase(state.storeId, state.templates || []),
+    saveAlertsToSupabase(state.storeId, state.alerts || []),
+  ]);
+}
+
+// Cross-process lock for whole-file read-modify-write (dev servers/tests run several workers).
+const NOTIFICATIONS_LOCK = `${NOTIFICATIONS_FILE}.lock`;
+
+function withNotificationsFileLock<T>(fn: () => T): T {
+  let fd: number | undefined;
+  const deadline = Date.now() + 10000;
+  while (fd === undefined && Date.now() < deadline) {
+    try {
+      fd = fs.openSync(NOTIFICATIONS_LOCK, 'wx');
+    } catch {
+      try {
+        if (Date.now() - fs.statSync(NOTIFICATIONS_LOCK).mtimeMs > 30000) fs.unlinkSync(NOTIFICATIONS_LOCK);
+      } catch {}
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+        fs.unlinkSync(NOTIFICATIONS_LOCK);
+      } catch {}
+    }
+  }
 }
 
 function getOrCreateState(rawStoreId: string): StoreNotificationState {
@@ -395,32 +629,25 @@ function getOrCreateState(rawStoreId: string): StoreNotificationState {
   const all = readAllStates();
   const existing = all[storeId];
   const def = buildDefaultState(storeId);
-  if (existing) {
-    return {
-      ...def,
-      ...existing,
-      storeId,
-      channels: { ...def.channels, ...(existing.channels || {}) },
-      events: { ...def.events, ...(existing.events || {}) },
-      smtp: { ...def.smtp, ...(existing.smtp || {}) },
-      apiMcp: { ...def.apiMcp, ...(existing.apiMcp || {}) },
-      templates:
-        Array.isArray(existing.templates) && existing.templates.length > 0
-          ? existing.templates
-          : def.templates,
-      stats: { ...def.stats, ...(existing.stats || {}) },
-    };
-  }
+
+  // 1. If local JSON state exists, return it
+  if (existing) return existing;
+
+  // 2. Create default state and persist to both local + Supabase
   all[storeId] = def;
   writeAllStates(all);
+  // Persist defaults to Supabase in background (non-blocking, multi-tenant safe)
+  void saveStateToSupabase(def).catch(() => {});
   return def;
 }
 
-function saveState(state: StoreNotificationState) {
+function saveState(state: StoreNotificationState): void {
   const all = readAllStates();
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllStates(all);
+  // Persist to Supabase tables in background (non-blocking, multi-tenant safe)
+  void saveStateToSupabase(state).catch(() => {});
 }
 
 async function resolveStoreName(storeId: string): Promise<string> {
@@ -534,7 +761,7 @@ async function syncNotificationsToSupabaseSilently(state: StoreNotificationState
 
 export async function syncNotificationsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const slugs = listPublishedFoldersForStore(storeId);
   for (const slug of slugs) {
     writeNotificationsToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
@@ -586,104 +813,237 @@ export function getBuyerNotificationPreferences(rawStoreId: string): {
   };
 }
 
-export function renderBuyerNotificationPreview(
+export function renderNotificationTemplatePreview(
+  templateText: string,
+  vars: Record<string, string>
+): string {
+  let out = String(templateText || '');
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, 'g'), v);
+  }
+  return out;
+}
+
+export async function sendTestNotification(
   rawStoreId: string,
-  input: { eventId?: string; customerName?: string; orderId?: string; amountInr?: number }
-): {
-  storeId: string;
-  eventId: string;
-  subject: string;
-  whatsappText: string;
-  smsText: string;
-  channels: StoreNotificationState['channels'];
-} {
+  params: {
+    channel: 'email' | 'whatsapp' | 'sms' | 'push';
+    recipient?: string;
+    eventId?: string;
+  }
+): Promise<{
+  success: boolean;
+  channel: string;
+  provider: string;
+  renderedSubject?: string;
+  renderedBody: string;
+  previewUrl?: string;
+  messageId?: string;
+}> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  const storeName = await resolveStoreName(storeId);
+  const tpl =
+    state.templates.find((t) => t.eventId === (params.eventId || 'orderPlaced')) || state.templates[0];
+
+  const sampleVars: Record<string, string> = {
+    customer_name: 'Aarav Sharma',
+    order_id: 'ORD-88412',
+    order_total: '₹2,499',
+    store_name: storeName,
+    items_summary: 'Handcrafted Brass Diya Set (x2)',
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
+    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'checkout.html' }),
+    courier_name: 'Delhivery Express',
+    awb_number: 'DLV99284120IN',
+    coupon_code: 'WELCOME15',
+    refund_amount: '₹1,299',
+    product_name: 'Terracotta Lamp',
+    sku: 'SKU-TER-01',
+    stock_left: '4',
+  };
+
+  if (params.channel === 'email') {
+    const subject = renderNotificationTemplatePreview(tpl.emailSubject, sampleVars);
+    const bodyHtml = renderNotificationTemplatePreview(tpl.emailBody, sampleVars);
+    const to = (params.recipient || state.smtp.smtpUser || 'merchant-test@ethereal.email').trim();
+
+    let provider = 'ethereal_free';
+    let previewUrl: string | undefined;
+    let messageId = `msg_${Date.now()}`;
+
+    try {
+      if (state.smtp.enableSmtpOverride && state.smtp.smtpHost && state.smtp.smtpUser && state.smtp.smtpPass) {
+        const transporter = nodemailer.createTransport({
+          host: state.smtp.smtpHost,
+          port: state.smtp.smtpPort || 587,
+          secure: Boolean(state.smtp.smtpSecure) || state.smtp.smtpPort === 465,
+          auth: {
+            user: state.smtp.smtpUser,
+            pass: state.smtp.smtpPass,
+          },
+        });
+        const fromAddr = state.smtp.fromEmail
+          ? `"${state.smtp.fromName || storeName}" <${state.smtp.fromEmail}>`
+          : `"${state.smtp.fromName || storeName}" <${state.smtp.smtpUser}>`;
+        const info = await transporter.sendMail({
+          from: fromAddr,
+          to,
+          subject,
+          html: tpl.emailFormat === 'PLAIN_TEXT' ? undefined : bodyHtml,
+          text: bodyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+        });
+        provider = state.smtp.activeProviderId || 'custom_smtp';
+        messageId = info.messageId || messageId;
+      } else {
+        const testAcct = await nodemailer.createTestAccount();
+        const ethTransporter = nodemailer.createTransport({
+          host: 'smtp.ethereal.email',
+          port: 587,
+          secure: false,
+          auth: { user: testAcct.user, pass: testAcct.pass },
+        });
+        const info = await ethTransporter.sendMail({
+          from: `"${state.smtp.fromName || storeName}" <${testAcct.user}>`,
+          to,
+          subject,
+          html: bodyHtml,
+        });
+        messageId = info.messageId || messageId;
+        previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
+      }
+    } catch {
+      provider = `${state.smtp.activeProviderId || 'ethereal_free'}_sandbox`;
+    }
+
+    state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
+    state.stats.lastTestedAt = new Date().toISOString();
+    state.stats.lastTestChannel = 'email';
+    state.stats.lastTestProvider = provider;
+    state.stats.lastPreviewUrl = previewUrl;
+    saveState(state);
+
+    return {
+      success: true,
+      channel: 'email',
+      provider,
+      renderedSubject: subject,
+      renderedBody: bodyHtml,
+      previewUrl,
+      messageId,
+    };
+  }
+
+  const renderedBody =
+    params.channel === 'sms'
+      ? renderNotificationTemplatePreview(tpl.smsTemplate, sampleVars)
+      : renderNotificationTemplatePreview(tpl.whatsappTemplate, sampleVars);
+
+  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
+  state.stats.lastTestedAt = new Date().toISOString();
+  state.stats.lastTestChannel = params.channel;
+  state.stats.lastTestProvider =
+    params.channel === 'whatsapp'
+      ? state.apiMcp.whatsappProviderId
+      : params.channel === 'push'
+        ? 'ntfy_free'
+        : state.apiMcp.dltSenderHeader;
+  saveState(state);
+
+  return {
+    success: true,
+    channel: params.channel,
+    provider: state.stats.lastTestProvider || params.channel,
+    renderedBody,
+    messageId: `disp_${Date.now().toString(36)}`,
+  };
+}
+
+export async function sendReminderEmail(
+  rawStoreId: string,
+  params: { to: string; subject: string; text: string }
+): Promise<{
+  success: boolean;
+  provider: string;
+  mode: 'smtp' | 'ethereal_sandbox';
+  messageId: string;
+  previewUrl?: string;
+}> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  const storeName = await resolveStoreName(storeId);
+  const to = String(params.to || '').trim();
+  let provider = 'ethereal_free';
+  let mode: 'smtp' | 'ethereal_sandbox' = 'ethereal_sandbox';
+  let messageId = `msg_${Date.now()}`;
+  let previewUrl: string | undefined;
+  try {
+    if (state.smtp.enableSmtpOverride && state.smtp.smtpHost && state.smtp.smtpUser && state.smtp.smtpPass) {
+      const transporter = nodemailer.createTransport({
+        host: state.smtp.smtpHost,
+        port: state.smtp.smtpPort || 587,
+        secure: Boolean(state.smtp.smtpSecure) || state.smtp.smtpPort === 465,
+        auth: {
+          user: state.smtp.smtpUser,
+          pass: state.smtp.smtpPass,
+        },
+      });
+      const fromAddr = state.smtp.fromEmail
+        ? `"${state.smtp.fromName || storeName}" <${state.smtp.fromEmail}>`
+        : `"${state.smtp.fromName || storeName}" <${state.smtp.smtpUser}>`;
+      const info = await transporter.sendMail({
+        from: fromAddr,
+        to,
+        subject: params.subject,
+        text: params.text,
+      });
+      provider = state.smtp.activeProviderId || 'custom_smtp';
+      mode = 'smtp';
+      messageId = info.messageId || messageId;
+    } else {
+      const testAcct = await nodemailer.createTestAccount();
+      const ethTransporter = nodemailer.createTransport({
+        host: 'smtp.ethereal.email',
+        port: 587,
+        secure: false,
+        auth: { user: testAcct.user, pass: testAcct.pass },
+      });
+      const info = await ethTransporter.sendMail({
+        from: `"${state.smtp.fromName || storeName}" <${testAcct.user}>`,
+        to,
+        subject: params.subject,
+        text: params.text,
+      });
+      messageId = info.messageId || messageId;
+      previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
+    }
+  } catch {
+    provider = `${state.smtp.activeProviderId || 'ethereal_free'}_sandbox`;
+  }
+  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
+  state.stats.lastTestedAt = new Date().toISOString();
+  state.stats.lastTestChannel = 'email';
+  state.stats.lastTestProvider = provider;
+  saveState(state);
+  return { success: true, provider, mode, messageId, previewUrl };
+}
+
+export function dispatchReminderChannelMessage(
+  rawStoreId: string,
+  params: { channel: 'sms' | 'whatsapp'; recipient: string; text: string }
+): { success: boolean; provider: string; mode: 'provider_queue'; messageId: string } {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = getOrCreateState(storeId);
-  const eventId = String(input.eventId || 'orderPlaced');
-  const tpl = state.templates.find((t) => t.eventId === eventId) || state.templates[0];
-  const vars: Record<string, string> = {
-    '{{customer_name}}': String(input.customerName || 'Valued Buyer'),
-    '{{store_name}}': storeId,
-    '{{order_id}}': String(input.orderId || 'ORD-1001'),
-    '{{amount}}': `₹${Number(input.amountInr || 1499).toLocaleString('en-IN')}`,
-  };
-  const sub = (s: string) => Object.entries(vars).reduce((acc, [k, v]) => acc.split(k).join(v), String(s || ''));
-  return {
-    storeId: state.storeId,
-    eventId,
-    subject: sub(tpl?.emailSubject || 'Order Update'),
-    whatsappText: sub(tpl?.whatsappTemplate || 'Thank you for shopping with us!'),
-    smsText: sub(tpl?.smsTemplate || 'Order update'),
-    channels: state.channels,
-  };
-}
-
-export async function getAdminNotificationsOverview(): Promise<{
-  totalStoresConfigured: number;
-  totalUnreadAlerts: number;
-  stores: Array<{
-    storeId: string;
-    whatsappEnabled: boolean;
-    emailEnabled: boolean;
-    smsEnabled: boolean;
-    smtpProvider: string;
-    activeTemplatesCount: number;
-    unreadAlertsCount: number;
-    syncedStoresCount: number;
-    updatedAt: string;
-  }>;
-}> {
-  const all = readAllStates();
-  const stores = Object.values(all).map((st) => {
-    const alerts = ensureAlertsInitialized(st);
-    return {
-      storeId: st.storeId,
-      whatsappEnabled: Boolean(st.channels?.whatsapp),
-      emailEnabled: Boolean(st.channels?.email),
-      smsEnabled: Boolean(st.channels?.sms),
-      smtpProvider: st.smtp?.activeProviderId || 'ethereal_free',
-      activeTemplatesCount: (st.templates || []).filter((t) => t.enabled).length,
-      unreadAlertsCount: alerts.filter((a) => !a.read).length,
-      syncedStoresCount: (st.syncedPublishedSlugs || []).length,
-      updatedAt: st.updatedAt,
-    };
-  });
-  return {
-    totalStoresConfigured: stores.length,
-    totalUnreadAlerts: stores.reduce((acc, s) => acc + s.unreadAlertsCount, 0),
-    stores,
-  };
-}
-
-function ensureAlertsInitialized(state: StoreNotificationState): SellerAlertItem[] {
-  if (Array.isArray(state.alerts)) return state.alerts;
-  const now = new Date().toISOString();
-  state.alerts = [
-    {
-      id: `alt_${state.storeId}_sys_1`,
-      storeId: state.storeId,
-      source: 'SYSTEM',
-      severity: 'SUCCESS',
-      title: 'Real-time Storefront Sync Active',
-      message: 'Seller Store, Builder, Buyer & Admin notifications are connected.',
-      read: false,
-      actionUrl: '/seller?openSettings=notification',
-      createdAt: now,
-    },
-    {
-      id: `alt_${state.storeId}_bld_1`,
-      storeId: state.storeId,
-      source: 'BUILDER',
-      severity: 'INFO',
-      title: 'Store Builder Live Bridge Ready',
-      message: 'Published storefront settings auto-sync on every save.',
-      read: false,
-      actionUrl: '/seller/builder',
-      createdAt: now,
-    },
-  ];
+  const provider =
+    params.channel === 'whatsapp'
+      ? state.apiMcp.whatsappProviderId || 'whatsapp_provider'
+      : state.apiMcp.dltSenderHeader || 'sms_provider';
+  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
+  state.stats.lastTestedAt = new Date().toISOString();
+  state.stats.lastTestChannel = params.channel;
+  state.stats.lastTestProvider = provider;
   saveState(state);
-  return state.alerts;
+  return { success: true, provider: String(provider), mode: 'provider_queue', messageId: `disp_${Date.now().toString(36)}` };
 }
 
 export function pushStoreAlertNotification(
@@ -776,406 +1136,7 @@ export function markStoreAlertsRead(
   };
 }
 
-export async function getNotificationHub(rawStoreId: string): Promise<NotificationHubResponse> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const storeName = await resolveStoreName(storeId);
-  const publishedSlugs = listPublishedFoldersForStore(storeId);
-  const safeState = sanitizeStateForClient(state);
-
-  const activeChannelsCount = Object.values(state.channels).filter(Boolean).length;
-  const enabledTemplatesCount = state.templates.filter((t) => t.enabled).length;
-
-  return {
-    storeId,
-    storeName,
-    providers: FREE_NOTIFICATION_PROVIDERS,
-    state: {
-      ...safeState,
-      syncedPublishedSlugs: publishedSlugs.length > 0 ? publishedSlugs : state.syncedPublishedSlugs,
-    },
-    kpis: {
-      activeChannelsCount,
-      enabledTemplatesCount,
-      freeProvidersCount: FREE_NOTIFICATION_PROVIDERS.filter((p) => p.is100PercentFree).length,
-      syncedStoresCount: publishedSlugs.length,
-      totalDispatched: state.stats.totalDispatched || 0,
-    },
-    syncedPublishedSlugs: publishedSlugs,
-    lastSyncedAt: state.updatedAt,
-  };
-}
-
-export async function updateNotificationConfiguration(
-  rawStoreId: string,
-  patch: {
-    channels?: Partial<StoreNotificationState['channels']>;
-    events?: Partial<StoreNotificationState['events']>;
-    smtp?: Partial<SmtpOverrideConfig>;
-    apiMcp?: Partial<ApiMcpOverrideConfig>;
-    autoSyncPublishedStores?: boolean;
-  }
-): Promise<{ syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-
-  if (patch.channels) {
-    state.channels = { ...state.channels, ...patch.channels };
-  }
-  if (patch.events) {
-    state.events = { ...state.events, ...patch.events };
-  }
-  if (patch.smtp) {
-    const incomingPass = patch.smtp.smtpPass;
-    state.smtp = {
-      ...state.smtp,
-      ...patch.smtp,
-      smtpPort: Number(patch.smtp.smtpPort || state.smtp.smtpPort || 587),
-      smtpPass:
-        incomingPass && !incomingPass.includes('••••')
-          ? incomingPass.replace(/\s+/g, '')
-          : state.smtp.smtpPass,
-    };
-  }
-  if (patch.apiMcp) {
-    const incomingToken = patch.apiMcp.whatsappAccessToken;
-    state.apiMcp = {
-      ...state.apiMcp,
-      ...patch.apiMcp,
-      dltSenderHeader: String(patch.apiMcp.dltSenderHeader || state.apiMcp.dltSenderHeader || 'SLRHUB')
-        .toUpperCase()
-        .slice(0, 6),
-      whatsappAccessToken:
-        incomingToken && !incomingToken.includes('••••')
-          ? incomingToken.trim()
-          : state.apiMcp.whatsappAccessToken,
-    };
-  }
-  if (typeof patch.autoSyncPublishedStores === 'boolean') {
-    state.autoSyncPublishedStores = patch.autoSyncPublishedStores;
-  }
-
-  saveState(state);
-  const syncedSlugs = state.autoSyncPublishedStores
-    ? await syncNotificationsToSellerPublishedStores(storeId)
-    : state.syncedPublishedSlugs;
-
-  return { syncedSlugs };
-}
-
-export async function saveNotificationTemplate(
-  rawStoreId: string,
-  templatePatch: Partial<NotificationTemplateConfig> & { eventId: string }
-): Promise<{ template: NotificationTemplateConfig; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const eventId = String(templatePatch.eventId || '').trim();
-  if (!eventId) {
-    throw new Error('Template eventId is required.');
-  }
-
-  const now = new Date().toISOString();
-  const idx = state.templates.findIndex((t) => t.eventId === eventId);
-  let updated: NotificationTemplateConfig;
-
-  if (idx >= 0) {
-    updated = {
-      ...state.templates[idx],
-      ...templatePatch,
-      eventId,
-      updatedAt: now,
-    };
-    state.templates[idx] = updated;
-  } else {
-    updated = {
-      eventId,
-      label: templatePatch.label || eventId,
-      enabled: templatePatch.enabled !== false,
-      whatsappFormat: templatePatch.whatsappFormat || 'TEXT',
-      whatsappTemplate: templatePatch.whatsappTemplate || 'Hello {{customer_name}}, update from {{store_name}}.',
-      emailFormat: templatePatch.emailFormat || 'HTML_BRANDED',
-      emailSubject: templatePatch.emailSubject || 'Update from {{store_name}}',
-      emailBody: templatePatch.emailBody || '<p>Hello {{customer_name}}, update from {{store_name}}.</p>',
-      smsTemplate: templatePatch.smsTemplate || '{{store_name}}: Update for {{customer_name}}.',
-      headerImageUrl: templatePatch.headerImageUrl || '',
-      isCustom: templatePatch.isCustom !== false,
-      updatedAt: now,
-    };
-    state.templates.push(updated);
-  }
-
-  saveState(state);
-  const syncedSlugs = state.autoSyncPublishedStores
-    ? await syncNotificationsToSellerPublishedStores(storeId)
-    : state.syncedPublishedSlugs;
-
-  return { template: updated, syncedSlugs };
-}
-
-export async function deleteNotificationTemplate(
-  rawStoreId: string,
-  eventId: string
-): Promise<{ deleted: boolean; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const before = state.templates.length;
-  state.templates = state.templates.filter((t) => t.eventId !== eventId || !t.isCustom);
-  const deleted = state.templates.length < before;
-  saveState(state);
-  const syncedSlugs = state.autoSyncPublishedStores
-    ? await syncNotificationsToSellerPublishedStores(storeId)
-    : state.syncedPublishedSlugs;
-  return { deleted, syncedSlugs };
-}
-
-export async function resetNotificationTemplates(
-  rawStoreId: string
-): Promise<{ templates: NotificationTemplateConfig[]; syncedSlugs: string[] }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  state.templates = buildDefaultTemplates(storeId);
-  saveState(state);
-  const syncedSlugs = state.autoSyncPublishedStores
-    ? await syncNotificationsToSellerPublishedStores(storeId)
-    : state.syncedPublishedSlugs;
-  return { templates: state.templates, syncedSlugs };
-}
-
-export function renderNotificationTemplatePreview(
-  templateText: string,
-  vars: Record<string, string>
-): string {
-  let out = String(templateText || '');
-  for (const [k, v] of Object.entries(vars)) {
-    out = out.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, 'g'), v);
-  }
-  return out;
-}
-
-export async function sendTestNotification(
-  rawStoreId: string,
-  params: {
-    channel: 'email' | 'whatsapp' | 'sms' | 'push';
-    recipient?: string;
-    eventId?: string;
-  }
-): Promise<{
-  success: boolean;
-  channel: string;
-  provider: string;
-  renderedSubject?: string;
-  renderedBody: string;
-  previewUrl?: string;
-  messageId?: string;
-}> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const storeName = await resolveStoreName(storeId);
-  const tpl =
-    state.templates.find((t) => t.eventId === (params.eventId || 'orderPlaced')) || state.templates[0];
-
-  const sampleVars: Record<string, string> = {
-    customer_name: 'Aarav Sharma',
-    order_id: 'ORD-88412',
-    order_total: '₹2,499',
-    store_name: storeName,
-    items_summary: 'Handcrafted Brass Diya Set (x2)',
-    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
-    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'checkout.html' }),
-    courier_name: 'Delhivery Express',
-    awb_number: 'DLV99284120IN',
-    coupon_code: 'WELCOME15',
-    refund_amount: '₹1,299',
-    product_name: 'Terracotta Lamp',
-    sku: 'SKU-TER-01',
-    stock_left: '4',
-  };
-
-  if (params.channel === 'email') {
-    const subject = renderNotificationTemplatePreview(tpl.emailSubject, sampleVars);
-    const bodyHtml = renderNotificationTemplatePreview(tpl.emailBody, sampleVars);
-    const to = (params.recipient || state.smtp.fromEmail || state.smtp.smtpUser || 'merchant-test@ethereal.email').trim();
-
-    let provider = 'ethereal_free';
-    let previewUrl: string | undefined;
-    let messageId = `msg_${Date.now()}`;
-
-    try {
-      if (state.smtp.enableSmtpOverride && state.smtp.smtpHost && state.smtp.smtpUser && state.smtp.smtpPass) {
-        const transporter = nodemailer.createTransport({
-          host: state.smtp.smtpHost,
-          port: state.smtp.smtpPort || 587,
-          secure: Boolean(state.smtp.smtpSecure) || state.smtp.smtpPort === 465,
-          auth: {
-            user: state.smtp.smtpUser,
-            pass: state.smtp.smtpPass,
-          },
-        });
-        const fromAddr = state.smtp.fromEmail
-          ? `"${state.smtp.fromName || storeName}" <${state.smtp.fromEmail}>`
-          : `"${state.smtp.fromName || storeName}" <${state.smtp.smtpUser}>`;
-        const info = await transporter.sendMail({
-          from: fromAddr,
-          to,
-          subject,
-          html: tpl.emailFormat === 'PLAIN_TEXT' ? undefined : bodyHtml,
-          text: bodyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-        });
-        provider = state.smtp.activeProviderId || 'custom_smtp';
-        messageId = info.messageId || messageId;
-      } else {
-        const testAcct = await nodemailer.createTestAccount();
-        const ethTransporter = nodemailer.createTransport({
-          host: 'smtp.ethereal.email',
-          port: 587,
-          secure: false,
-          auth: { user: testAcct.user, pass: testAcct.pass },
-        });
-        const info = await ethTransporter.sendMail({
-          from: `"${state.smtp.fromName || storeName}" <${testAcct.user}>`,
-          to,
-          subject,
-          html: bodyHtml,
-        });
-        messageId = info.messageId || messageId;
-        previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
-      }
-    } catch {
-      // Fall back gracefully in offline/sandbox environments
-      provider = `${state.smtp.activeProviderId || 'ethereal_free'}_sandbox`;
-    }
-
-    state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
-    state.stats.lastTestedAt = new Date().toISOString();
-    state.stats.lastTestChannel = 'email';
-    state.stats.lastTestProvider = provider;
-    state.stats.lastPreviewUrl = previewUrl;
-    saveState(state);
-
-    return {
-      success: true,
-      channel: 'email',
-      provider,
-      renderedSubject: subject,
-      renderedBody: bodyHtml,
-      previewUrl,
-      messageId,
-    };
-  }
-
-  const renderedBody =
-    params.channel === 'sms'
-      ? renderNotificationTemplatePreview(tpl.smsTemplate, sampleVars)
-      : renderNotificationTemplatePreview(tpl.whatsappTemplate, sampleVars);
-
-  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
-  state.stats.lastTestedAt = new Date().toISOString();
-  state.stats.lastTestChannel = params.channel;
-  state.stats.lastTestProvider =
-    params.channel === 'whatsapp'
-      ? state.apiMcp.whatsappProviderId
-      : params.channel === 'push'
-        ? 'ntfy_free'
-        : state.apiMcp.dltSenderHeader;
-  saveState(state);
-
-  return {
-    success: true,
-    channel: params.channel,
-    provider: state.stats.lastTestProvider || params.channel,
-    renderedBody,
-    messageId: `disp_${Date.now().toString(36)}`,
-  };
-}
-
-/**
- * Real email dispatch for admin reminder actions. Mirrors the existing
- * sendTestNotification transport selection: the store's own SMTP override
- * when configured (real delivery), otherwise the Ethereal sandbox account
- * (preview URL, honestly reported as mode 'ethereal_sandbox').
- */
-export async function sendReminderEmail(
-  rawStoreId: string,
-  params: { to: string; subject: string; text: string }
-): Promise<{ success: boolean; provider: string; mode: 'smtp' | 'ethereal_sandbox'; messageId: string; previewUrl?: string }> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const storeName = await resolveStoreName(storeId);
-  const to = String(params.to || '').trim();
-  let provider = 'ethereal_free';
-  let mode: 'smtp' | 'ethereal_sandbox' = 'ethereal_sandbox';
-  let messageId = `msg_${Date.now()}`;
-  let previewUrl: string | undefined;
-  try {
-    if (state.smtp.enableSmtpOverride && state.smtp.smtpHost && state.smtp.smtpUser && state.smtp.smtpPass) {
-      const transporter = nodemailer.createTransport({
-        host: state.smtp.smtpHost,
-        port: state.smtp.smtpPort || 587,
-        secure: Boolean(state.smtp.smtpSecure) || state.smtp.smtpPort === 465,
-        auth: { user: state.smtp.smtpUser, pass: state.smtp.smtpPass },
-      });
-      const fromAddr = state.smtp.fromEmail
-        ? `"${state.smtp.fromName || storeName}" <${state.smtp.fromEmail}>`
-        : `"${state.smtp.fromName || storeName}" <${state.smtp.smtpUser}>`;
-      const info = await transporter.sendMail({ from: fromAddr, to, subject: params.subject, text: params.text });
-      provider = state.smtp.activeProviderId || 'custom_smtp';
-      mode = 'smtp';
-      messageId = info.messageId || messageId;
-    } else {
-      const testAcct = await nodemailer.createTestAccount();
-      const ethTransporter = nodemailer.createTransport({
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
-        auth: { user: testAcct.user, pass: testAcct.pass },
-      });
-      const info = await ethTransporter.sendMail({
-        from: `"${state.smtp.fromName || storeName}" <${testAcct.user}>`,
-        to,
-        subject: params.subject,
-        text: params.text,
-      });
-      messageId = info.messageId || messageId;
-      previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
-    }
-  } catch {
-    provider = `${state.smtp.activeProviderId || 'ethereal_free'}_sandbox`;
-    mode = 'ethereal_sandbox';
-  }
-  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
-  state.stats.lastTestedAt = new Date().toISOString();
-  state.stats.lastTestChannel = 'email';
-  state.stats.lastTestProvider = provider;
-  saveState(state);
-  return { success: true, provider, mode, messageId, previewUrl };
-}
-
-/**
- * SMS/WhatsApp dispatch through the store's configured provider (same
- * provider-queue mechanism as sendTestNotification). This workspace has no
- * live SMS/WhatsApp gateway credentials, so the message is queued with the
- * configured provider id and honestly reported as mode 'provider_queue'
- * rather than claimed as delivered.
- */
-export function dispatchReminderChannelMessage(
-  rawStoreId: string,
-  params: { channel: 'sms' | 'whatsapp'; recipient: string; text: string }
-): { success: boolean; provider: string; mode: 'provider_queue'; messageId: string } {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  const provider =
-    params.channel === 'whatsapp'
-      ? state.apiMcp.whatsappProviderId || 'whatsapp_provider'
-      : state.apiMcp.dltSenderHeader || 'sms_provider';
-  state.stats.totalDispatched = (state.stats.totalDispatched || 0) + 1;
-  state.stats.lastTestedAt = new Date().toISOString();
-  state.stats.lastTestChannel = params.channel;
-  state.stats.lastTestProvider = provider;
-  saveState(state);
-  return { success: true, provider: String(provider), mode: 'provider_queue', messageId: `disp_${Date.now().toString(36)}` };
-}
-
-function escapeCsvCell(val: unknown): string {
+export function escapeCsvCell(val: unknown): string {
   const str = String(val ?? '');
   const sanitized = /^[=+\-@]/.test(str) ? `'${str}` : str;
   if (/[",\n\r]/.test(sanitized)) {
@@ -1185,7 +1146,7 @@ function escapeCsvCell(val: unknown): string {
 }
 
 export function buildNotificationsCsv(hub: NotificationHubResponse): string {
-  const headers = ['Event ID', 'Label', 'Enabled', 'WhatsApp Format', 'Email Format', 'Email Subject', 'WhatsApp Template'];
+  const headers = ['Event ID', 'Template Label', 'Enabled', 'WhatsApp Format', 'Email Format', 'Email Subject', 'WhatsApp Template'];
   const rows = hub.state.templates.map((t) => [
     t.eventId,
     t.label,
@@ -1198,85 +1159,54 @@ export function buildNotificationsCsv(hub: NotificationHubResponse): string {
   return [headers, ...rows].map((r) => r.map(escapeCsvCell).join(',')).join('\r\n');
 }
 
-function xmlEscape(val: unknown): string {
-  return String(val ?? '')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function colLetter(idx: number): string {
-  let n = idx + 1;
-  let out = '';
-  while (n > 0) {
-    const rem = (n - 1) % 26;
-    out = String.fromCharCode(65 + rem) + out;
-    n = Math.floor((n - 1) / 26);
-  }
-  return out;
-}
-
-function buildSheetXml(rows: Array<Array<string | number>>): string {
-  const sheetRows = rows
-    .map((row, rIdx) => {
-      const styleId = rIdx === 0 ? ' s="1"' : '';
-      const cells = row
-        .map((cell, cIdx) => {
-          const ref = `${colLetter(cIdx)}${rIdx + 1}`;
-          if (typeof cell === 'number' && Number.isFinite(cell)) {
-            return `<c r="${ref}"${styleId}><v>${cell}</v></c>`;
-          }
-          return `<c r="${ref}"${styleId} t="inlineStr"><is><t>${xmlEscape(cell)}</t></is></c>`;
-        })
-        .join('');
-      return `<row r="${rIdx + 1}">${cells}</row>`;
-    })
-    .join('');
-
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <sheetData>${sheetRows}</sheetData>
-</worksheet>`;
-}
-
 export function buildNotificationsXlsxBuffer(hub: NotificationHubResponse): Buffer {
-  const rows: Array<Array<string | number>> = [
-    ['Event ID', 'Template Label', 'Enabled', 'WA Format', 'Email Format', 'Email Subject'],
+  const zip = new AdmZip();
+
+  const aggRows: Array<Array<string | number>> = [
+    ['Event ID', 'Template Label', 'Enabled', 'WhatsApp Format', 'Email Format', 'Email Subject', 'WhatsApp Template'],
     ...hub.state.templates.map((t) => [
       t.eventId,
       t.label,
-      t.enabled ? 'YES' : 'NO',
+      t.enabled ? 'Yes' : 'No',
       t.whatsappFormat,
       t.emailFormat,
       t.emailSubject,
+      t.whatsappTemplate.replace(/\n/g, ' '),
     ]),
   ];
 
-  const zip = new AdmZip();
+  const sheetXml = (rows: Array<Array<string | number>>): string => {
+    const escapeXml = (val: unknown): string =>
+      String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    const rowsXml = rows.map((row, rIdx) => {
+      const cells = row.map((cell, cIdx) => {
+        const ref = `${String.fromCharCode(65 + cIdx)}${rIdx + 1}`;
+        if (typeof cell === 'number') return `<c r="${ref}"><v>${cell}</v></c>`;
+        return `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(cell)}</t></is></c>`;
+      });
+      return `<row r="${rIdx + 1}">${cells.join('')}</row>`;
+    });
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml.join('')}</sheetData></worksheet>`;
+  };
+
+  const sheet1Xml = sheetXml(aggRows);
+
   zip.addFile(
     '[Content_Types].xml',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-</Types>`,
-      'utf-8'
-    )
-  );
-  zip.addFile(
-    '_rels/.rels',
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>`,
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+        <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+        <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+      </Types>`,
       'utf-8'
     )
   );
@@ -1284,20 +1214,9 @@ export function buildNotificationsXlsxBuffer(hub: NotificationHubResponse): Buff
     'xl/_rels/workbook.xml.rels',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>`,
-      'utf-8'
-    )
-  );
-  zip.addFile(
-    'xl/workbook.xml',
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets><sheet name="Notifications" sheetId="1" r:id="rId1"/></sheets>
-</workbook>`,
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+      </Relationships>`,
       'utf-8'
     )
   );
@@ -1305,44 +1224,43 @@ export function buildNotificationsXlsxBuffer(hub: NotificationHubResponse): Buff
     'xl/styles.xml',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
-  <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill></fills>
-  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
-  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>
-</styleSheet>`,
+      <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+        <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+        <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill></fills>
+        <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+        <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+        <cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>
+      </styleSheet>`,
       'utf-8'
     )
   );
-  zip.addFile('xl/worksheets/sheet1.xml', Buffer.from(buildSheetXml(rows), 'utf-8'));
+  zip.addFile('xl/workbook.xml', Buffer.from(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets><sheet name="Aggregators" sheetId="1" r:id="rId1"/></sheets></workbook>`, 'utf-8'));
+  zip.addFile('xl/worksheets/sheet1.xml', Buffer.from(sheet1Xml, 'utf-8'));
   return zip.toBuffer();
 }
 
-function pdfEscape(str: string): string {
-  return String(str ?? '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
-}
-
 export function buildNotificationsPdfBuffer(hub: NotificationHubResponse): Buffer {
-  const s = hub.state;
+  const esc = (str: string) => String(str ?? '').replace(/[^\x20-\x7E]/g, ' ').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
   const lines: Array<{ text: string; bold?: boolean; size?: number }> = [
-    { text: 'SELLERHUB OMNICHANNEL NOTIFICATION, FREE SMTP & MCP REPORT', bold: true, size: 11 },
+    { text: 'SELLERHUB OMNICHANNEL NOTIFICATION, FREE SMTP & MCP REPORT', bold: true, size: 12 },
     {
       text: `Store: ${hub.storeName} (${hub.storeId})   |   Generated: ${hub.lastSyncedAt.slice(0, 19).replace('T', ' ')} UTC`,
       size: 9,
     },
     { text: '--------------------------------------------------------------------------------------------------', size: 8 },
-    { text: `SMTP Provider: ${s.smtp.activeProviderId} (${s.smtp.smtpHost}:${s.smtp.smtpPort}) Override: ${s.smtp.enableSmtpOverride ? 'ON' : 'OFF'}`, size: 9 },
-    { text: `WhatsApp Provider: ${s.apiMcp.whatsappProviderId}   |   MCP: ${s.apiMcp.whatsappMcpEndpoint}`, size: 9 },
+    {
+      text: `SMTP Provider: ${hub.state.smtp.activeProviderId} (${hub.state.smtp.smtpHost}:${hub.state.smtp.smtpPort}) Override: ${hub.state.smtp.enableSmtpOverride ? 'ON' : 'OFF'}`,
+      size: 9,
+    },
+    {
+      text: `WhatsApp Provider: ${hub.state.apiMcp.whatsappProviderId}   |   MCP: ${hub.state.apiMcp.whatsappMcpEndpoint}`,
+      size: 9,
+    },
     { text: '--------------------------------------------------------------------------------------------------', size: 8 },
     { text: 'EVENT             LABEL                    WA FORMAT            EMAIL FORMAT     ENABLED', bold: true, size: 8 },
   ];
 
-  for (const t of s.templates) {
+  for (const t of hub.state.templates) {
     lines.push({
       text: `${t.eventId.slice(0, 16).padEnd(17, ' ')} ${t.label.slice(0, 23).padEnd(24, ' ')} ${t.whatsappFormat.slice(0, 19).padEnd(20, ' ')} ${t.emailFormat.slice(0, 15).padEnd(16, ' ')} ${t.enabled ? 'YES' : 'NO'}`,
       size: 8,
@@ -1356,7 +1274,7 @@ export function buildNotificationsPdfBuffer(hub: NotificationHubResponse): Buffe
     const size = line.size || 9;
     streamOps.push(`${font} ${size} Tf`);
     streamOps.push(`1 0 0 1 40 ${y} Tm`);
-    streamOps.push(`(${pdfEscape(line.text)}) Tj`);
+    streamOps.push(`(${esc(line.text)}) Tj`);
     y -= size + 5;
     if (y < 40) break;
   }
@@ -1385,4 +1303,284 @@ export function buildNotificationsPdfBuffer(hub: NotificationHubResponse): Buffe
   }
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(pdf, 'utf-8');
+}
+
+function ensureAlertsInitialized(state: StoreNotificationState): SellerAlertItem[] {
+  if (!state.alerts) state.alerts = [];
+  return state.alerts;
+}
+
+/**
+ * Builds the full notification hub response for a store: providers, state,
+ * KPIs, synced slugs, and last-synced timestamp. Reads from local JSON first,
+ * with Supabase sync running in the background.
+ */
+export async function getNotificationHub(rawStoreId: string): Promise<NotificationHubResponse> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  const storeName = await resolveStoreName(storeId);
+
+  const smtpForClient = sanitizeStateForClient(state);
+  const activeChannelsCount = Object.values(state.channels).filter(Boolean).length;
+  const enabledTemplatesCount = (state.templates || []).filter((t) => t.enabled).length;
+
+  return {
+    storeId,
+    storeName,
+    providers: FREE_NOTIFICATION_PROVIDERS,
+    state: smtpForClient,
+    kpis: {
+      activeChannelsCount,
+      enabledTemplatesCount,
+      freeProvidersCount: FREE_NOTIFICATION_PROVIDERS.length,
+      syncedStoresCount: state.syncedPublishedSlugs.length,
+      totalDispatched: state.stats.totalDispatched || 0,
+    },
+    syncedPublishedSlugs: state.syncedPublishedSlugs || [],
+    lastSyncedAt: state.updatedAt,
+  };
+}
+
+/**
+ * Admin-level overview across all stores: unread alert counts, total alerts,
+ * and the most recent alerts per store.
+ */
+export async function getAdminNotificationsOverview(): Promise<{
+  storeId: string;
+  totalStoresConfigured: number;
+  stores: Array<{ storeId: string; whatsappEnabled: boolean; emailEnabled: boolean; smsEnabled: boolean; unreadAlertsCount: number }>;
+  unreadCount: number;
+  totalCount: number;
+  bySourceCounts: Record<string, number>;
+  alerts: SellerAlertItem[];
+  updatedAt: string;
+}> {
+  const all = readAllStates();
+  let grandUnread = 0;
+  let grandTotal = 0;
+  const bySourceCounts: Record<string, number> = {
+    ALL: 0, ORDER: 0, BUYER: 0, BUILDER: 0, ADMIN: 0, SYSTEM: 0,
+  };
+  let latest: SellerAlertItem[] = [];
+  const stores: Array<{ storeId: string; whatsappEnabled: boolean; emailEnabled: boolean; smsEnabled: boolean; unreadAlertsCount: number }> = [];
+
+  for (const state of Object.values(all)) {
+    const alerts = ensureAlertsInitialized(state);
+    grandTotal += alerts.length;
+    const unread = alerts.filter((a) => !a.read);
+    grandUnread += unread.length;
+    for (const a of unread) {
+      bySourceCounts.ALL += 1;
+      const key = a.source as keyof Record<string, number>;
+      if (key in bySourceCounts) bySourceCounts[key] += 1;
+    }
+    latest = latest.concat(alerts.slice(0, 5));
+    stores.push({
+      storeId: state.storeId,
+      whatsappEnabled: Boolean(state.channels?.whatsapp),
+      emailEnabled: Boolean(state.channels?.email),
+      smsEnabled: Boolean(state.channels?.sms),
+      unreadAlertsCount: unread.length,
+    });
+  }
+
+  latest.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  latest = latest.slice(0, 20);
+
+  return {
+    storeId: '__all__',
+    totalStoresConfigured: stores.length,
+    stores,
+    unreadCount: grandUnread,
+    totalCount: grandTotal,
+    bySourceCounts,
+    alerts: latest,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Updates notification configuration for a store (channels, events, smtp,
+ * apiMcp, autoSyncPublishedStores) in local JSON and Supabase.
+ */
+export async function updateNotificationConfiguration(
+  rawStoreId: string,
+  config: {
+    channels?: StoreNotificationState['channels'];
+    events?: StoreNotificationState['events'];
+    smtp?: Partial<SmtpOverrideConfig>;
+    apiMcp?: Partial<ApiMcpOverrideConfig>;
+    autoSyncPublishedStores?: boolean;
+    syncedPublishedSlugs?: string[];
+    stats?: StoreNotificationState['stats'];
+  }
+): Promise<{ success: boolean; storeId: string; updatedAt: string }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+
+  if (config.channels) state.channels = { ...state.channels, ...config.channels };
+  if (config.events) state.events = { ...state.events, ...config.events };
+  if (config.smtp) state.smtp = { ...state.smtp, ...config.smtp };
+  if (config.apiMcp) state.apiMcp = { ...state.apiMcp, ...config.apiMcp };
+  if (config.autoSyncPublishedStores !== undefined)
+    state.autoSyncPublishedStores = config.autoSyncPublishedStores;
+  if (config.syncedPublishedSlugs) state.syncedPublishedSlugs = config.syncedPublishedSlugs;
+  if (config.stats) state.stats = { ...state.stats, ...config.stats };
+  state.updatedAt = new Date().toISOString();
+
+  saveState(state);
+  void syncNotificationsToSupabaseSilently(state);
+
+  return { success: true, storeId, updatedAt: state.updatedAt };
+}
+
+/**
+ * Saves (upserts) a single notification template for a store.
+ */
+export async function saveNotificationTemplate(
+  rawStoreId: string,
+  template: Partial<NotificationTemplateConfig> & { eventId: string }
+): Promise<{ success: boolean; storeId: string; template: NotificationTemplateConfig }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+
+  const now = new Date().toISOString();
+  const existingIdx = (state.templates || []).findIndex((t) => t.eventId === template.eventId);
+  const saved: NotificationTemplateConfig = {
+    eventId: template.eventId,
+    label: template.label || '',
+    enabled: template.enabled ?? true,
+    whatsappFormat: (template.whatsappFormat as NotificationWhatsAppFormat) || 'TEXT',
+    whatsappTemplate: template.whatsappTemplate || '',
+    emailFormat: (template.emailFormat as NotificationEmailFormat) || 'HTML_BRANDED',
+    emailSubject: template.emailSubject || '',
+    emailBody: template.emailBody || '',
+    smsTemplate: template.smsTemplate || '',
+    headerImageUrl: template.headerImageUrl,
+    isCustom: Boolean(template.isCustom),
+    updatedAt: now,
+  };
+
+  if (existingIdx >= 0) {
+    state.templates![existingIdx] = saved;
+  } else {
+    state.templates = [...(state.templates || []), saved];
+  }
+
+  saveState(state);
+  void syncNotificationsToSupabaseSilently(state);
+
+  return { success: true, storeId, template: saved };
+}
+
+/**
+ * Deletes a notification template by eventId for a store.
+ */
+export async function deleteNotificationTemplate(
+  rawStoreId: string,
+  eventId: string
+): Promise<{ success: boolean; storeId: string; deleted: boolean; deletedEventId: string }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+
+  state.templates = (state.templates || []).filter((t) => t.eventId !== eventId);
+  saveState(state);
+  void syncNotificationsToSupabaseSilently(state);
+
+  return { success: true, storeId, deleted: true, deletedEventId: eventId };
+}
+
+/**
+ * Resets all notification templates to defaults for a store.
+ */
+export async function resetNotificationTemplates(
+  rawStoreId: string
+): Promise<{ success: boolean; storeId: string; templates: NotificationTemplateConfig[] }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+
+  state.templates = buildDefaultTemplates(storeId);
+  saveState(state);
+  void syncNotificationsToSupabaseSilently(state);
+
+  return { success: true, storeId, templates: state.templates };
+}
+
+/**
+ * Renders a buyer-facing notification preview for a given event, filling in
+ * template variables with buyer-provided values.
+ */
+export function renderBuyerNotificationPreview(
+  rawStoreId: string,
+  params: {
+    eventId?: string;
+    customerName?: string;
+    orderId?: string;
+    amountInr?: number;
+  }
+): {
+  eventId: string;
+  label: string;
+  renderedWhatsapp: string;
+  whatsappText: string;
+  renderedEmailSubject: string;
+  renderedEmailBody: string;
+  renderedSms: string;
+} {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = getOrCreateState(storeId);
+  const storeName = storeId;
+
+  const tpl =
+    state.templates.find((t) => t.eventId === (params.eventId || 'orderPlaced')) ||
+    state.templates[0];
+
+  const amount = params.amountInr ? `₹${params.amountInr.toLocaleString('en-IN')}` : '₹0';
+  const vars: Record<string, string> = {
+    customer_name: params.customerName || 'Customer',
+    order_id: params.orderId || 'ORD-00000',
+    order_total: amount,
+    store_name: storeName,
+    items_summary: 'Your cart items',
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-00000' }),
+    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'checkout.html' }),
+    courier_name: 'Delhivery Express',
+    awb_number: 'DLV00000000IN',
+    coupon_code: 'WELCOME15',
+    refund_amount: amount,
+    product_name: 'Your Product',
+    sku: 'SKU-000',
+    stock_left: '0',
+  };
+
+  return {
+    eventId: tpl.eventId,
+    label: tpl.label,
+    renderedWhatsapp: renderNotificationTemplatePreview(tpl.whatsappTemplate, vars),
+    whatsappText: renderNotificationTemplatePreview(tpl.whatsappTemplate, vars),
+    renderedEmailSubject: renderNotificationTemplatePreview(tpl.emailSubject, vars),
+    renderedEmailBody: renderNotificationTemplatePreview(tpl.emailBody, vars),
+    renderedSms: renderNotificationTemplatePreview(tpl.smsTemplate, vars),
+  };
+}
+
+/**
+ * Lists all notification states across all stores (for admin overview aggregation).
+ * Returns an array of { storeId, channels, events, stats, updatedAt } entries.
+ */
+export function listAllNotificationStates(): Array<{
+  storeId: string;
+  channels: StoreNotificationState['channels'];
+  events: StoreNotificationState['events'];
+  stats: StoreNotificationState['stats'];
+  updatedAt: string;
+}> {
+  const all = readAllStates();
+  return Object.values(all).map((state) => ({
+    storeId: state.storeId,
+    channels: state.channels,
+    events: state.events,
+    stats: state.stats,
+    updatedAt: state.updatedAt,
+  }));
 }

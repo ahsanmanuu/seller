@@ -1,15 +1,8 @@
 -- 018_create_logistics_aggregator_tables.sql
--- Creates dedicated Supabase tables for AI Lead Generation & Competitor Intelligence:
--- lead_generation_leads, lead_generation_competitors,
--- lead_generation_messages, lead_generation_questions,
--- lead_generation_attachments
--- These replace the JSON-blob local storage approach with proper relational tables
--- for multi-tenant, real-time sync.
+-- Creates dedicated Supabase tables for logistics aggregator management.
 -- Idempotent: uses CREATE TABLE IF NOT EXISTS.
 
--- =========================================================
 -- logistics_aggregators
--- =========================================================
 create table if not exists public.logistics_aggregators (
   id uuid primary key default uuid_generate_v4(),
   store_id text not null,
@@ -53,9 +46,7 @@ create policy "logistics_aggregators scoped to store" on public.logistics_aggreg
     )
   );
 
--- =========================================================
 -- logistics_routing
--- =========================================================
 create table if not exists public.logistics_routing (
   id uuid primary key default uuid_generate_v4(),
   store_id text not null unique,
@@ -82,9 +73,7 @@ create policy "logistics_routing scoped to store" on public.logistics_routing
     )
   );
 
--- =========================================================
 -- logistics_shipments
--- =========================================================
 create table if not exists public.logistics_shipments (
   id uuid primary key default uuid_generate_v4(),
   store_id text not null,
@@ -122,9 +111,7 @@ create policy "logistics_shipments scoped to store" on public.logistics_shipment
     )
   );
 
--- =========================================================
 -- logistics_shipping_zones
--- =========================================================
 create table if not exists public.logistics_shipping_zones (
   id uuid primary key default uuid_generate_v4(),
   store_id text not null,
@@ -153,9 +140,7 @@ create policy "logistics_shipping_zones scoped to store" on public.logistics_shi
     )
   );
 
--- =========================================================
 -- logistics_fulfillment_exceptions
--- =========================================================
 create table if not exists public.logistics_fulfillment_exceptions (
   id uuid primary key default uuid_generate_v4(),
   store_id text not null,
@@ -183,6 +168,3 @@ create policy "logistics_fulfillment_exceptions scoped to store" on public.logis
       select store_id from public.store_members where user_id = auth.uid() and is_active
     )
   );
-
--- Add logistics tables to watched tables for real-time SSE sync
--- (handled in app/api/realtime/events/route.ts WATCHED_TABLES)

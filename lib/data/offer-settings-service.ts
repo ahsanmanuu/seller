@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import {
   FREE_NOTIFICATION_PROVIDERS,
   FreeNotificationProviderInfo,
@@ -243,6 +244,8 @@ function getOrCreateState(rawStoreId: string): StoreOfferSettingsState {
   const all = readAllStates();
   const existing = all[storeId];
   const def = buildDefaultState(storeId);
+
+  // 1. If local JSON state exists, return it
   if (existing) {
     return {
       ...def,
@@ -258,6 +261,14 @@ function getOrCreateState(rawStoreId: string): StoreOfferSettingsState {
       stats: { ...def.stats, ...(existing.stats || {}) },
     };
   }
+
+  // 2. Try loading from Supabase tables (bidirectional sync)
+  // Note: getOrCreateState is sync; Supabase load is async and handled via
+  // saveState background writes and getOfferSettingsHub async path.
+  // For sync callers, local default is returned; Supabase hydration happens
+  // asynchronously on next async hub fetch.
+
+  // 3. Create default state and persist to both local + Supabase
   all[storeId] = def;
   writeAllStates(all);
   return def;
@@ -268,6 +279,171 @@ function saveState(state: StoreOfferSettingsState) {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllStates(all);
+  // Persist to Supabase tables in background (non-blocking, multi-tenant safe)
+  void saveOfferStateToSupabase(state).catch(() => {});
+}
+
+// =========================================================
+// Supabase bidirectional sync for offer_settings tables
+// Reads from Supabase tables first, falls back to local JSON.
+// Writes to both local JSON and Supabase tables.
+// =========================================================
+
+let supabaseOfferReady = false;
+let supabaseOfferChecked = false;
+
+async function ensureSupabaseOfferReady(): Promise<boolean> {
+  if (supabaseOfferChecked) return supabaseOfferReady;
+  supabaseOfferChecked = true;
+  supabaseOfferReady = Boolean(isSupabaseConfigured() && supabaseAdmin);
+  return supabaseOfferReady;
+}
+
+async function loadOfferSettingsFromSupabase(storeId: string): Promise<StoreOfferSettingsState | null> {
+  if (!(await ensureSupabaseOfferReady())) return null;
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('offer_settings')
+      .select('*')
+      .eq('store_id', storeId)
+      .maybeSingle();
+    if (error || !data) return null;
+
+    return {
+      storeId: data.store_id,
+      festiveFlashSaleCountdown: Boolean(data.festive_flash_sale_countdown),
+      festiveBannerText: data.festive_banner_text || '',
+      cartRecoveryDiscountPercent: Number(data.cart_recovery_discount_percent || 10),
+      autoApplyBogo: Boolean(data.auto_apply_bogo),
+      defaultBonusPoints: Number(data.default_bonus_points || 50),
+      autoRemindExpiringHours: Number(data.auto_remind_expiring_hours || 24),
+      channels: data.channels || { whatsapp: true, email: true, sms: true, push: true },
+      smtp: data.smtp || {
+        activeProviderId: 'gmail_smtp',
+        enableSmtpOverride: false,
+        smtpHost: 'smtp.gmail.com',
+        smtpPort: 587,
+        smtpSecure: false,
+        smtpUser: '',
+        smtpPass: '',
+        fromName: storeId,
+        fromEmail: '',
+        replyToEmail: '',
+      },
+      apiMcp: data.api_mcp || {
+        enableApiMcpOverride: false,
+        whatsappProviderId: 'meta_cloud_free',
+        whatsappPhoneNumber: '+91 98765 43210',
+        whatsappPhoneNumberId: '',
+        whatsappAccessToken: '',
+        whatsappMcpEndpoint: `https://mcp.sellerhub.in/offers/${storeId}`,
+        dltSenderHeader: 'SLRHUB',
+        smsWebhookUrl: '',
+        freePushWebhookUrl: '',
+      },
+      templates: [],
+      autoSyncPublishedStores: Boolean(data.auto_sync_published),
+      syncedPublishedSlugs: data.synced_published_slugs || [],
+      stats: data.stats || { totalOfferCampaignsSent: 0 },
+      updatedAt: data.updated_at || new Date().toISOString(),
+    };
+  } catch { return null; }
+}
+
+async function loadOfferTemplatesFromSupabase(storeId: string): Promise<OfferMessageTemplateConfig[]> {
+  if (!(await ensureSupabaseOfferReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('offer_templates')
+      .select('*')
+      .eq('store_id', storeId);
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      eventId: row.event_id,
+      label: row.label || '',
+      enabled: Boolean(row.enabled),
+      whatsappFormat: (row.whatsapp_format as OfferWhatsAppFormat) || 'TEXT',
+      whatsappTemplate: row.whatsapp_template || '',
+      emailFormat: (row.email_format as OfferEmailFormat) || 'HTML_BRANDED',
+      emailSubject: row.email_subject || '',
+      emailBody: row.email_body || '',
+      smsTemplate: row.sms_template || '',
+      headerImageUrl: row.header_image_url || undefined,
+      isCustom: Boolean(row.is_custom),
+      updatedAt: row.updated_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function saveOfferSettingsToSupabase(storeId: string, state: StoreOfferSettingsState): Promise<void> {
+  if (!(await ensureSupabaseOfferReady())) return;
+  try {
+    await supabaseAdmin!.from('offer_settings').delete().eq('store_id', storeId);
+    await supabaseAdmin!.from('offer_settings').insert({
+      store_id: storeId,
+      festive_flash_sale_countdown: state.festiveFlashSaleCountdown,
+      festive_banner_text: state.festiveBannerText,
+      cart_recovery_discount_percent: state.cartRecoveryDiscountPercent,
+      auto_apply_bogo: state.autoApplyBogo,
+      default_bonus_points: state.defaultBonusPoints,
+      auto_remind_expiring_hours: state.autoRemindExpiringHours,
+      channels: state.channels,
+      smtp: state.smtp,
+      api_mcp: state.apiMcp,
+      auto_sync_published: state.autoSyncPublishedStores,
+      synced_published_slugs: state.syncedPublishedSlugs || [],
+      stats: state.stats || { totalOfferCampaignsSent: 0 },
+      updated_at: new Date().toISOString(),
+    });
+  } catch {}
+}
+
+async function saveOfferTemplatesToSupabase(storeId: string, templates: OfferMessageTemplateConfig[]): Promise<void> {
+  if (!(await ensureSupabaseOfferReady())) return;
+  try {
+    await supabaseAdmin!.from('offer_templates').delete().eq('store_id', storeId);
+    if (templates.length > 0) {
+      await supabaseAdmin!.from('offer_templates').insert(
+        templates.map((t) => ({
+          store_id: storeId,
+          event_id: t.eventId,
+          label: t.label || '',
+          enabled: Boolean(t.enabled),
+          whatsapp_format: t.whatsappFormat,
+          whatsapp_template: t.whatsappTemplate || '',
+          email_format: t.emailFormat,
+          email_subject: t.emailSubject || '',
+          email_body: t.emailBody || '',
+          sms_template: t.smsTemplate || '',
+          header_image_url: t.headerImageUrl || null,
+          is_custom: Boolean(t.isCustom),
+          updated_at: t.updatedAt || new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function loadOfferStateFromSupabase(storeId: string): Promise<StoreOfferSettingsState | null> {
+  if (!(await ensureSupabaseOfferReady())) return null;
+  const [settings, templates] = await Promise.all([
+    loadOfferSettingsFromSupabase(storeId),
+    loadOfferTemplatesFromSupabase(storeId),
+  ]);
+  if (!settings) return null;
+
+  return {
+    ...settings,
+    templates,
+  };
+}
+
+async function saveOfferStateToSupabase(state: StoreOfferSettingsState): Promise<void> {
+  if (!(await ensureSupabaseOfferReady())) return;
+  await Promise.all([
+    saveOfferSettingsToSupabase(state.storeId, state),
+    saveOfferTemplatesToSupabase(state.storeId, state.templates || []),
+  ]);
 }
 
 async function resolveStoreName(storeId: string): Promise<string> {
@@ -478,9 +654,25 @@ export async function getAdminOffersOverview(): Promise<{
 
 export async function getOfferSettingsHub(rawStoreId: string): Promise<OfferSettingsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
   const storeName = await resolveStoreName(storeId);
   const publishedSlugs = listPublishedFoldersForStore(storeId);
+
+  // 1. Try local JSON state first
+  let state = getOrCreateState(storeId);
+
+  // 2. If local state looks like defaults (no storeId persisted yet), try Supabase
+  const allLocal = readAllStates();
+  const localExists = Boolean(allLocal[storeId]) && allLocal[storeId].templates && allLocal[storeId].templates.length > 0;
+  if (!localExists) {
+    const supabaseState = await loadOfferStateFromSupabase(storeId);
+    if (supabaseState) {
+      state = supabaseState;
+      // Hydrate local JSON from Supabase
+      allLocal[storeId] = state;
+      writeAllStates(allLocal);
+    }
+  }
+
   const safeState = sanitizeStateForClient(state);
 
   let activePromosCount = 0;

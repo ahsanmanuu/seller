@@ -43,6 +43,11 @@ const WATCHED_TABLES = [
   'logistics_shipments',
   'logistics_shipping_zones',
   'logistics_fulfillment_exceptions',
+  'notification_settings',
+  'notification_templates',
+  'notification_alerts',
+  'offer_settings',
+  'offer_templates',
 ];
 
 /**
