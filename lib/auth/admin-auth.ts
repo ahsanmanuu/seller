@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
 
 export const ADMIN_SESSION_COOKIE = 'sellerhub_admin_session';
 export const CSRF_COOKIE = 'sellerhub_csrf_token';
@@ -92,6 +93,76 @@ export function ensureAdminCredentialsInitialized(): void {
 // Auto-initialize default credentials if missing (for production deployments)
 ensureAdminCredentialsInitialized();
 
+function syncAdminAuditToSupabase(entry: {
+  id: string;
+  event: string;
+  email: string;
+  ip?: string;
+  details?: string;
+  timestamp: string;
+}): void {
+  const sb = supabaseAdmin;
+  if (process.env.VITEST || !isSupabaseConfigured() || !sb) return;
+  void (async () => {
+    try {
+      await sb.from('admin_auth_audit').insert({
+        id: entry.id,
+        event: entry.event,
+        email: entry.email,
+        ip: entry.ip || null,
+        details: entry.details || null,
+        created_at: entry.timestamp,
+      });
+    } catch {}
+  })();
+}
+
+function syncAdminAccountToSupabase(creds: StoredAdminCredentials): void {
+  const sb = supabaseAdmin;
+  if (process.env.VITEST || !isSupabaseConfigured() || !sb) return;
+  void (async () => {
+    try {
+      await sb.from('admin_accounts').upsert(
+        {
+          email: creds.email.trim().toLowerCase(),
+          role: 'SUPERADMIN',
+          password_hash: creds.passwordHash,
+          password_salt: creds.salt,
+          is_active: true,
+          updated_at: creds.updatedAt,
+        },
+        { onConflict: 'email' }
+      );
+    } catch {}
+  })();
+}
+
+async function readSupabaseAdminAccount(email: string): Promise<StoredAdminCredentials | null> {
+  const sb = supabaseAdmin;
+  if (process.env.VITEST || !isSupabaseConfigured() || !sb) return null;
+  try {
+    const query = sb
+      .from('admin_accounts')
+      .select('email,password_hash,password_salt,is_active,updated_at')
+      .ilike('email', email)
+      .limit(1);
+    const res = await Promise.race([
+      query,
+      new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 2500)),
+    ]);
+    const row = Array.isArray((res as any)?.data) ? (res as any).data[0] : null;
+    if (!row || row.is_active === false || !row.password_hash || !row.password_salt) return null;
+    return {
+      email: String(row.email).trim().toLowerCase(),
+      passwordHash: String(row.password_hash),
+      salt: String(row.password_salt),
+      updatedAt: String(row.updated_at || new Date().toISOString()),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function appendAdminAuthAudit(entry: {
   event: 'LOGIN_SUCCESS' | 'LOGIN_FAILED' | 'LOGOUT' | 'PASSWORD_ROTATED' | '2FA_VERIFIED' | '2FA_FAILED';
   email: string;
@@ -106,12 +177,14 @@ export function appendAdminAuthAudit(entry: {
       list = JSON.parse(fs.readFileSync(ADMIN_AUDIT_FILE, 'utf-8'));
       if (!Array.isArray(list)) list = [];
     }
-    list.unshift({
+    const record = {
       id: `adm_aud_${Date.now()}`,
       ...entry,
       timestamp: new Date().toISOString(),
-    });
+    };
+    list.unshift(record);
     fs.writeFileSync(ADMIN_AUDIT_FILE, JSON.stringify(list.slice(0, 200), null, 2), 'utf-8');
+    syncAdminAuditToSupabase(record);
   } catch {}
 }
 
@@ -188,7 +261,9 @@ export async function verifyAdminCredentials(rawEmail: string, rawPassword: stri
   if (!email || !password) return { valid: false, email };
 
   const stored = readStoredCredentials();
+  const sbAccount = await readSupabaseAdminAccount(email);
   const allowedEmails = getConfiguredAdminEmails(stored?.email);
+  if (sbAccount?.email) allowedEmails.add(sbAccount.email);
   if (!allowedEmails.has(email)) return { valid: false, email };
 
   // Always honor explicit environment passkeys first so Render/host env updates take effect immediately
@@ -199,12 +274,17 @@ export async function verifyAdminCredentials(rawEmail: string, rawPassword: stri
     }
   }
 
+  // Honor rotated passkeys persisted in Supabase (shared across localhost & Render)
+  if (sbAccount && verifyPasswordHash(password, sbAccount.passwordHash, sbAccount.salt)) {
+    return { valid: true, email };
+  }
+
   // Also honor rotated passkeys stored in admin-credentials.json
   if (stored && verifyPasswordHash(password, stored.passwordHash, stored.salt)) {
     return { valid: true, email };
   }
 
-  const hasExplicitCredentials = envPasswords.length > 0 || Boolean(stored);
+  const hasExplicitCredentials = envPasswords.length > 0 || Boolean(stored) || Boolean(sbAccount);
 
   // In local development, also allow the UI's "Load Demo Credentials" passkey
   if (process.env.NODE_ENV !== 'production') {
@@ -236,12 +316,14 @@ export function resetAdminPasswordWithToken(
     return { success: false, error: 'New passkey must be at least 8 characters.' };
   }
   const { hash, salt } = hashPassword(cleanPassword);
-  writeStoredCredentials({
+  const creds: StoredAdminCredentials = {
     email: cleanEmail,
     passwordHash: hash,
     salt,
     updatedAt: new Date().toISOString(),
-  });
+  };
+  writeStoredCredentials(creds);
+  syncAdminAccountToSupabase(creds);
   appendAdminAuthAudit({ event: 'PASSWORD_ROTATED', email: cleanEmail, details: 'Reset via verified recovery token' });
   return { success: true };
 }
@@ -257,12 +339,14 @@ export async function rotateAdminPassword(
     return { success: false, error: 'New passkey must be at least 8 characters.' };
   }
   const { hash, salt } = hashPassword(String(newPassword).trim());
-  writeStoredCredentials({
+  const creds: StoredAdminCredentials = {
     email: check.email,
     passwordHash: hash,
     salt,
     updatedAt: new Date().toISOString(),
-  });
+  };
+  writeStoredCredentials(creds);
+  syncAdminAccountToSupabase(creds);
   appendAdminAuthAudit({ event: 'PASSWORD_ROTATED', email: check.email });
   return { success: true };
 }

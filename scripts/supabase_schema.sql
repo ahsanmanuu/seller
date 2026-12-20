@@ -3517,3 +3517,39 @@ CREATE POLICY "Service manages order manifests" ON public.order_manifests
 
 DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.order_manifests; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
+-- ============================================================================
+-- SECTION 15: MULTI-TENANT SUPERADMIN ACCOUNTS & AUTH AUDIT (SYNCED ACROSS
+-- LOCALHOST + RENDER). STRICT SERVICE-ROLE RLS (NO PUBLIC/ANON ACCESS).
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.admin_accounts (
+  email TEXT PRIMARY KEY,
+  role TEXT NOT NULL DEFAULT 'SUPERADMIN',
+  password_hash TEXT NOT NULL,
+  password_salt TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+ALTER TABLE public.admin_accounts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service manages admin accounts" ON public.admin_accounts;
+CREATE POLICY "Service manages admin accounts" ON public.admin_accounts
+  FOR ALL USING (auth.role() = 'service_role')
+  WITH CHECK (auth.role() = 'service_role');
+
+CREATE TABLE IF NOT EXISTS public.admin_auth_audit (
+  id TEXT PRIMARY KEY,
+  event TEXT NOT NULL,
+  email TEXT NOT NULL,
+  ip TEXT,
+  details TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+CREATE INDEX IF NOT EXISTS idx_admin_auth_audit_created_at ON public.admin_auth_audit(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_admin_auth_audit_email ON public.admin_auth_audit(email);
+ALTER TABLE public.admin_auth_audit ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service manages admin auth audit" ON public.admin_auth_audit;
+CREATE POLICY "Service manages admin auth audit" ON public.admin_auth_audit
+  FOR ALL USING (auth.role() = 'service_role')
+  WITH CHECK (auth.role() = 'service_role');
+
+
