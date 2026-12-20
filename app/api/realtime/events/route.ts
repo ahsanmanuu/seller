@@ -38,6 +38,11 @@ const WATCHED_TABLES = [
   'lead_generation_messages',
   'lead_generation_questions',
   'lead_generation_attachments',
+  'logistics_aggregators',
+  'logistics_routing',
+  'logistics_shipments',
+  'logistics_shipping_zones',
+  'logistics_fulfillment_exceptions',
 ];
 
 /**

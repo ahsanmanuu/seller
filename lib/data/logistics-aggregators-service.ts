@@ -3,6 +3,7 @@ import path from 'path';
 import AdmZip from 'adm-zip';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export type AggregatorCategory = 'AGGREGATOR' | 'COURIER' | 'HYPERLOCAL' | 'INTERNATIONAL';
 export type AggregatorProtocol = 'HYBRID_MCP_API' | 'REST_API' | 'MCP_SERVER';
@@ -67,277 +68,207 @@ export interface LogisticsHubResponse {
 
 const AGGREGATORS_FILE = path.resolve(process.cwd(), 'data', 'seller-logistics-aggregators.json');
 
+export const AGGREGATORS: LogisticsAggregatorConfig[] = [
+  {
+    id: 'shiprocket',
+    name: 'Shiprocket Express',
+    shortCode: 'SR',
+    category: 'AGGREGATOR',
+    protocol: 'HYBRID_MCP_API',
+    enabled: true,
+    priorityRank: 1,
+    avgSlaDays: 1.9,
+    rtoRatePercent: 6.2,
+    baseRateInr: 49,
+    serviceablePincodesLabel: '29,000+ PINs',
+    apiBaseUrl: 'https://apiv2.shiprocket.in/v1/external',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.shiprocket.in/',
+    signupUrl: 'https://app.shiprocket.in/register',
+    connectionStatus: 'SANDBOX',
+  },
+  {
+    id: 'delhivery',
+    name: 'Delhivery One',
+    shortCode: 'DEL',
+    category: 'COURIER',
+    protocol: 'HYBRID_MCP_API',
+    enabled: true,
+    priorityRank: 2,
+    avgSlaDays: 2.1,
+    rtoRatePercent: 6.8,
+    baseRateInr: 52,
+    serviceablePincodesLabel: '18,700+ PINs',
+    apiBaseUrl: 'https://track.delhivery.com/api',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.delhivery.com/',
+    signupUrl: 'https://one.delhivery.com/',
+    connectionStatus: 'SANDBOX',
+  },
+  {
+    id: 'bluedart',
+    name: 'BlueDart Apex Air',
+    shortCode: 'BD',
+    category: 'COURIER',
+    protocol: 'HYBRID_MCP_API',
+    enabled: true,
+    priorityRank: 7,
+    avgSlaDays: 1.6,
+    rtoRatePercent: 5.1,
+    baseRateInr: 85,
+    serviceablePincodesLabel: '14,500+ PINs',
+    apiBaseUrl: 'https://apigateway.bluedart.com/in/transportation',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.bluedart.com/',
+    signupUrl: 'https://www.bluedart.com/business-enquiry',
+    connectionStatus: 'SANDBOX',
+  },
+  {
+    id: 'dtdc',
+    name: 'DTDC Metro Express',
+    shortCode: 'DTDC',
+    category: 'COURIER',
+    protocol: 'REST_API',
+    enabled: true,
+    priorityRank: 8,
+    avgSlaDays: 2.5,
+    rtoRatePercent: 7.4,
+    baseRateInr: 55,
+    serviceablePincodesLabel: '14,000+ PINs',
+    apiBaseUrl: 'https://blkboxapi.dtdc.com/dtdc-api',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.dtdc.in/',
+    signupUrl: 'https://www.dtdc.in/business-inquiry.asp',
+    connectionStatus: 'SANDBOX',
+  },
+  {
+    id: 'xpressbees',
+    name: 'Xpressbees',
+    shortCode: 'XB',
+    category: 'COURIER',
+    protocol: 'REST_API',
+    enabled: false,
+    priorityRank: 9,
+    avgSlaDays: 2.2,
+    rtoRatePercent: 7.1,
+    baseRateInr: 47,
+    serviceablePincodesLabel: '20,000+ PINs',
+    apiBaseUrl: 'https://shipment.xpressbees.com/api',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.xpressbees.com/',
+    signupUrl: 'https://www.xpressbees.com/ship-with-us',
+    connectionStatus: 'DISCONNECTED',
+  },
+  {
+    id: 'ecomexpress',
+    name: 'Ecom Express',
+    shortCode: 'ECOM',
+    category: 'COURIER',
+    protocol: 'REST_API',
+    enabled: false,
+    priorityRank: 10,
+    avgSlaDays: 2.4,
+    rtoRatePercent: 7.8,
+    baseRateInr: 49,
+    serviceablePincodesLabel: '27,000+ PINs',
+    apiBaseUrl: 'https://api.ecomexpress.in/apiv2',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://ecomexpress.in/',
+    signupUrl: 'https://ecomexpress.in/contact-us/',
+    connectionStatus: 'DISCONNECTED',
+  },
+  {
+    id: 'shadowfax',
+    name: 'Shadowfax',
+    shortCode: 'SFX',
+    category: 'HYPERLOCAL',
+    protocol: 'HYBRID_MCP_API',
+    enabled: false,
+    priorityRank: 11,
+    avgSlaDays: 1.5,
+    rtoRatePercent: 6.4,
+    baseRateInr: 58,
+    serviceablePincodesLabel: '15,000+ PINs',
+    apiBaseUrl: 'https://dale.shadowfax.in/api/v3',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.shadowfax.in/',
+    signupUrl: 'https://www.shadowfax.in/contact',
+    connectionStatus: 'DISCONNECTED',
+  },
+  {
+    id: 'porter',
+    name: 'Porter Same-Day',
+    shortCode: 'PRT',
+    category: 'HYPERLOCAL',
+    protocol: 'MCP_SERVER',
+    enabled: false,
+    priorityRank: 12,
+    avgSlaDays: 0.4,
+    rtoRatePercent: 3.2,
+    baseRateInr: 79,
+    serviceablePincodesLabel: '22+ Metro Cities',
+    apiBaseUrl: 'https://pfe-apigw.porter.in/v1',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://porter.in/',
+    signupUrl: 'https://porter.in/enterprise',
+    connectionStatus: 'DISCONNECTED',
+  },
+  {
+    id: 'dhl',
+    name: 'DHL Express Global',
+    shortCode: 'DHL',
+    category: 'INTERNATIONAL',
+    protocol: 'HYBRID_MCP_API',
+    enabled: false,
+    priorityRank: 13,
+    avgSlaDays: 3.5,
+    rtoRatePercent: 2.1,
+    baseRateInr: 890,
+    serviceablePincodesLabel: '220+ Countries',
+    apiBaseUrl: 'https://express.api.dhl.com/mydhlapi',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.dhl.com/in-en/home.html',
+    signupUrl: 'https://www.dhl.com/in-en/home/get-a-quote/open-an-account.html',
+    connectionStatus: 'DISCONNECTED',
+  },
+  {
+    id: 'fedex',
+    name: 'FedEx International',
+    shortCode: 'FDX',
+    category: 'INTERNATIONAL',
+    protocol: 'REST_API',
+    enabled: false,
+    priorityRank: 14,
+    avgSlaDays: 3.8,
+    rtoRatePercent: 2.4,
+    baseRateInr: 920,
+    serviceablePincodesLabel: '220+ Countries',
+    apiBaseUrl: 'https://apis.fedex.com/ship/v1',
+    mcpEndpoint: '',
+    webhookUrl: '',
+    homeUrl: 'https://www.fedex.com/en-in/home.html',
+    signupUrl: 'https://www.fedex.com/en-in/open-account.html',
+    connectionStatus: 'DISCONNECTED',
+  },
+];
+
 function buildDefaultAggregators(storeId: string): LogisticsAggregatorConfig[] {
   const webhookBase = `https://api.sellerhub.in/webhooks/logistics/${storeId}`;
   const mcpBase = `https://mcp.sellerhub.in/logistics/${storeId}`;
-  return [
-    {
-      id: 'shiprocket',
-      name: 'Shiprocket Express',
-      shortCode: 'SR',
-      category: 'AGGREGATOR',
-      protocol: 'HYBRID_MCP_API',
-      enabled: true,
-      priorityRank: 1,
-      avgSlaDays: 1.9,
-      rtoRatePercent: 6.2,
-      baseRateInr: 49,
-      serviceablePincodesLabel: '29,000+ PINs',
-      apiBaseUrl: 'https://apiv2.shiprocket.in/v1/external',
-      mcpEndpoint: `${mcpBase}/shiprocket`,
-      webhookUrl: `${webhookBase}/shiprocket`,
-      homeUrl: 'https://www.shiprocket.in/',
-      signupUrl: 'https://app.shiprocket.in/register',
-      connectionStatus: 'SANDBOX',
-    },
-    {
-      id: 'delhivery',
-      name: 'Delhivery One',
-      shortCode: 'DEL',
-      category: 'COURIER',
-      protocol: 'HYBRID_MCP_API',
-      enabled: true,
-      priorityRank: 2,
-      avgSlaDays: 2.1,
-      rtoRatePercent: 6.8,
-      baseRateInr: 52,
-      serviceablePincodesLabel: '18,700+ PINs',
-      apiBaseUrl: 'https://track.delhivery.com/api',
-      mcpEndpoint: `${mcpBase}/delhivery`,
-      webhookUrl: `${webhookBase}/delhivery`,
-      homeUrl: 'https://www.delhivery.com/',
-      signupUrl: 'https://one.delhivery.com/',
-      connectionStatus: 'SANDBOX',
-    },
-    {
-      id: 'pickrr',
-      name: 'Pickrr AI Aggregator',
-      shortCode: 'PKR',
-      category: 'AGGREGATOR',
-      protocol: 'HYBRID_MCP_API',
-      enabled: false,
-      priorityRank: 3,
-      avgSlaDays: 2.0,
-      rtoRatePercent: 6.5,
-      baseRateInr: 48,
-      serviceablePincodesLabel: '27,000+ PINs',
-      apiBaseUrl: 'https://api.pickrr.com/api/v2',
-      mcpEndpoint: `${mcpBase}/pickrr`,
-      webhookUrl: `${webhookBase}/pickrr`,
-      homeUrl: 'https://www.pickrr.com/',
-      signupUrl: 'https://www.pickrr.com/signup/',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'nimbuspost',
-      name: 'NimbusPost',
-      shortCode: 'NMB',
-      category: 'AGGREGATOR',
-      protocol: 'HYBRID_MCP_API',
-      enabled: false,
-      priorityRank: 4,
-      avgSlaDays: 2.1,
-      rtoRatePercent: 7.0,
-      baseRateInr: 46,
-      serviceablePincodesLabel: '29,000+ PINs',
-      apiBaseUrl: 'https://api.nimbuspost.com/v1',
-      mcpEndpoint: `${mcpBase}/nimbuspost`,
-      webhookUrl: `${webhookBase}/nimbuspost`,
-      homeUrl: 'https://nimbuspost.com/',
-      signupUrl: 'https://ship.nimbuspost.com/users/register',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'ithink',
-      name: 'iThink Logistics',
-      shortCode: 'ITL',
-      category: 'AGGREGATOR',
-      protocol: 'HYBRID_MCP_API',
-      enabled: false,
-      priorityRank: 5,
-      avgSlaDays: 2.2,
-      rtoRatePercent: 5.9,
-      baseRateInr: 50,
-      serviceablePincodesLabel: '26,000+ PINs',
-      apiBaseUrl: 'https://api.ithinklogistics.com/api_v3',
-      mcpEndpoint: `${mcpBase}/ithink`,
-      webhookUrl: `${webhookBase}/ithink`,
-      homeUrl: 'https://www.ithinklogistics.com/',
-      signupUrl: 'https://my.ithinklogistics.com/register',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'shipway',
-      name: 'Shipway',
-      shortCode: 'SHW',
-      category: 'AGGREGATOR',
-      protocol: 'REST_API',
-      enabled: false,
-      priorityRank: 6,
-      avgSlaDays: 2.2,
-      rtoRatePercent: 6.9,
-      baseRateInr: 51,
-      serviceablePincodesLabel: '25,000+ PINs',
-      apiBaseUrl: 'https://app.shipway.com/api',
-      mcpEndpoint: `${mcpBase}/shipway`,
-      webhookUrl: `${webhookBase}/shipway`,
-      homeUrl: 'https://www.shipway.com/',
-      signupUrl: 'https://app.shipway.com/register',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'bluedart',
-      name: 'BlueDart Apex Air',
-      shortCode: 'BD',
-      category: 'COURIER',
-      protocol: 'HYBRID_MCP_API',
-      enabled: true,
-      priorityRank: 7,
-      avgSlaDays: 1.6,
-      rtoRatePercent: 5.1,
-      baseRateInr: 85,
-      serviceablePincodesLabel: '14,500+ PINs',
-      apiBaseUrl: 'https://apigateway.bluedart.com/in/transportation',
-      mcpEndpoint: `${mcpBase}/bluedart`,
-      webhookUrl: `${webhookBase}/bluedart`,
-      homeUrl: 'https://www.bluedart.com/',
-      signupUrl: 'https://www.bluedart.com/business-enquiry',
-      connectionStatus: 'SANDBOX',
-    },
-    {
-      id: 'dtdc',
-      name: 'DTDC Metro Express',
-      shortCode: 'DTDC',
-      category: 'COURIER',
-      protocol: 'REST_API',
-      enabled: true,
-      priorityRank: 8,
-      avgSlaDays: 2.5,
-      rtoRatePercent: 7.4,
-      baseRateInr: 55,
-      serviceablePincodesLabel: '14,000+ PINs',
-      apiBaseUrl: 'https://blkboxapi.dtdc.com/dtdc-api',
-      mcpEndpoint: `${mcpBase}/dtdc`,
-      webhookUrl: `${webhookBase}/dtdc`,
-      homeUrl: 'https://www.dtdc.in/',
-      signupUrl: 'https://www.dtdc.in/business-inquiry.asp',
-      connectionStatus: 'SANDBOX',
-    },
-    {
-      id: 'xpressbees',
-      name: 'Xpressbees',
-      shortCode: 'XB',
-      category: 'COURIER',
-      protocol: 'REST_API',
-      enabled: false,
-      priorityRank: 9,
-      avgSlaDays: 2.2,
-      rtoRatePercent: 7.1,
-      baseRateInr: 47,
-      serviceablePincodesLabel: '20,000+ PINs',
-      apiBaseUrl: 'https://shipment.xpressbees.com/api',
-      mcpEndpoint: `${mcpBase}/xpressbees`,
-      webhookUrl: `${webhookBase}/xpressbees`,
-      homeUrl: 'https://www.xpressbees.com/',
-      signupUrl: 'https://www.xpressbees.com/ship-with-us',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'ecomexpress',
-      name: 'Ecom Express',
-      shortCode: 'ECOM',
-      category: 'COURIER',
-      protocol: 'REST_API',
-      enabled: false,
-      priorityRank: 10,
-      avgSlaDays: 2.4,
-      rtoRatePercent: 7.8,
-      baseRateInr: 49,
-      serviceablePincodesLabel: '27,000+ PINs',
-      apiBaseUrl: 'https://api.ecomexpress.in/apiv2',
-      mcpEndpoint: `${mcpBase}/ecomexpress`,
-      webhookUrl: `${webhookBase}/ecomexpress`,
-      homeUrl: 'https://ecomexpress.in/',
-      signupUrl: 'https://ecomexpress.in/contact-us/',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'shadowfax',
-      name: 'Shadowfax',
-      shortCode: 'SFX',
-      category: 'HYPERLOCAL',
-      protocol: 'HYBRID_MCP_API',
-      enabled: false,
-      priorityRank: 11,
-      avgSlaDays: 1.5,
-      rtoRatePercent: 6.4,
-      baseRateInr: 58,
-      serviceablePincodesLabel: '15,000+ PINs',
-      apiBaseUrl: 'https://dale.shadowfax.in/api/v3',
-      mcpEndpoint: `${mcpBase}/shadowfax`,
-      webhookUrl: `${webhookBase}/shadowfax`,
-      homeUrl: 'https://www.shadowfax.in/',
-      signupUrl: 'https://www.shadowfax.in/contact',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'porter',
-      name: 'Porter Same-Day',
-      shortCode: 'PRT',
-      category: 'HYPERLOCAL',
-      protocol: 'MCP_SERVER',
-      enabled: false,
-      priorityRank: 12,
-      avgSlaDays: 0.4,
-      rtoRatePercent: 3.2,
-      baseRateInr: 79,
-      serviceablePincodesLabel: '22+ Metro Cities',
-      apiBaseUrl: 'https://pfe-apigw.porter.in/v1',
-      mcpEndpoint: `${mcpBase}/porter`,
-      webhookUrl: `${webhookBase}/porter`,
-      homeUrl: 'https://porter.in/',
-      signupUrl: 'https://porter.in/enterprise',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'dhl',
-      name: 'DHL Express Global',
-      shortCode: 'DHL',
-      category: 'INTERNATIONAL',
-      protocol: 'HYBRID_MCP_API',
-      enabled: false,
-      priorityRank: 13,
-      avgSlaDays: 3.5,
-      rtoRatePercent: 2.1,
-      baseRateInr: 890,
-      serviceablePincodesLabel: '220+ Countries',
-      apiBaseUrl: 'https://express.api.dhl.com/mydhlapi',
-      mcpEndpoint: `${mcpBase}/dhl`,
-      webhookUrl: `${webhookBase}/dhl`,
-      homeUrl: 'https://www.dhl.com/in-en/home.html',
-      signupUrl: 'https://www.dhl.com/in-en/home/get-a-quote/open-an-account.html',
-      connectionStatus: 'DISCONNECTED',
-    },
-    {
-      id: 'fedex',
-      name: 'FedEx International',
-      shortCode: 'FDX',
-      category: 'INTERNATIONAL',
-      protocol: 'REST_API',
-      enabled: false,
-      priorityRank: 14,
-      avgSlaDays: 3.8,
-      rtoRatePercent: 2.4,
-      baseRateInr: 920,
-      serviceablePincodesLabel: '220+ Countries',
-      apiBaseUrl: 'https://apis.fedex.com/ship/v1',
-      mcpEndpoint: `${mcpBase}/fedex`,
-      webhookUrl: `${webhookBase}/fedex`,
-      homeUrl: 'https://www.fedex.com/en-in/home.html',
-      signupUrl: 'https://www.fedex.com/en-in/open-account.html',
-      connectionStatus: 'DISCONNECTED',
-    },
-  ];
+  return AGGREGATORS.map((a) => ({
+    ...a,
+    mcpEndpoint: a.mcpEndpoint || `${mcpBase}/${a.id}`,
+    webhookUrl: a.webhookUrl || `${webhookBase}/${a.id}`,
+  }));
 }
 
 function readAllStates(): Record<string, StoreLogisticsAggregatorState> {
@@ -364,25 +295,177 @@ function maskSecret(val?: string): string | undefined {
   return `${clean.slice(0, 3)}${'•'.repeat(Math.min(10, clean.length - 6))}${clean.slice(-3)}`;
 }
 
-function getOrCreateState(rawStoreId: string): StoreLogisticsAggregatorState {
+let supabaseLogisticsReady = false;
+let supabaseLogisticsChecked = false;
+
+async function ensureSupabaseLogisticsReady(): Promise<boolean> {
+  if (supabaseLogisticsChecked) return supabaseLogisticsReady;
+  supabaseLogisticsChecked = true;
+  supabaseLogisticsReady = Boolean(isSupabaseConfigured() && supabaseAdmin);
+  return supabaseLogisticsReady;
+}
+
+async function loadAggregatorsFromSupabase(storeId: string): Promise<LogisticsAggregatorConfig[]> {
+  if (!(await ensureSupabaseLogisticsReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('logistics_aggregators')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('priority_rank', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.aggregator_id,
+      name: row.name || '',
+      shortCode: row.short_code || '',
+      category: (row.category as AggregatorCategory) || 'AGGREGATOR',
+      protocol: (row.protocol as AggregatorProtocol) || 'HYBRID_MCP_API',
+      enabled: Boolean(row.enabled),
+      priorityRank: row.priority_rank || 0,
+      avgSlaDays: row.avg_sla_days || 0,
+      rtoRatePercent: row.rto_rate_percent || 0,
+      baseRateInr: row.base_rate_inr || 0,
+      serviceablePincodesLabel: row.serviceable_pincodes_label || '',
+      apiBaseUrl: row.api_base_url || '',
+      mcpEndpoint: row.mcp_endpoint || '',
+      webhookUrl: row.webhook_url || '',
+      homeUrl: row.home_url || '',
+      signupUrl: row.signup_url || '',
+      accountEmail: row.account_email || undefined,
+      apiKeyMasked: row.api_key_masked || undefined,
+      apiSecretMasked: row.api_secret_masked || undefined,
+      connectionStatus: (row.connection_status as AggregatorConnectionStatus) || 'DISCONNECTED',
+      lastTestedAt: row.last_tested_at || undefined,
+    }));
+  } catch { return []; }
+}
+
+async function loadRoutingFromSupabase(storeId: string): Promise<LogisticsRoutingConfig | null> {
+  if (!(await ensureSupabaseLogisticsReady())) return null;
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('logistics_routing')
+      .select('*')
+      .eq('store_id', storeId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      slaAllocation: data.sla_allocation || 'auto_least_cost',
+      requireCodOtp: Boolean(data.require_cod_otp),
+      blockHighRtoPincodes: Boolean(data.block_high_rto_pincodes),
+      autoPreShipmentVerify: Boolean(data.auto_pre_shipment_verify),
+      freeShippingThreshold: data.free_shipping_threshold ?? 999,
+      defaultShippingFee: data.default_shipping_fee ?? 70,
+      mcpAutoDispatchEnabled: Boolean(data.mcp_auto_dispatch_enabled),
+    };
+  } catch { return null; }
+}
+
+async function loadStateFromSupabase(storeId: string): Promise<StoreLogisticsAggregatorState | null> {
+  if (!(await ensureSupabaseLogisticsReady())) return null;
+  const [aggregators, routing] = await Promise.all([
+    loadAggregatorsFromSupabase(storeId),
+    loadRoutingFromSupabase(storeId),
+  ]);
+  return {
+    storeId,
+    aggregators,
+    routing: routing || {
+      slaAllocation: 'auto_least_cost',
+      requireCodOtp: true,
+      blockHighRtoPincodes: true,
+      autoPreShipmentVerify: true,
+      freeShippingThreshold: 999,
+      defaultShippingFee: 70,
+      mcpAutoDispatchEnabled: true,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+async function saveAggregatorsToSupabase(storeId: string, aggregators: LogisticsAggregatorConfig[]): Promise<void> {
+  if (!(await ensureSupabaseLogisticsReady())) return;
+  try {
+    await supabaseAdmin!.from('logistics_aggregators').delete().eq('store_id', storeId);
+    if (aggregators.length > 0) {
+      await supabaseAdmin!.from('logistics_aggregators').insert(
+        aggregators.map((a) => ({
+          store_id: storeId,
+          aggregator_id: a.id,
+          name: a.name,
+          short_code: a.shortCode,
+          category: a.category,
+          protocol: a.protocol,
+          enabled: a.enabled,
+          priority_rank: a.priorityRank,
+          avg_sla_days: a.avgSlaDays,
+          rto_rate_percent: a.rtoRatePercent,
+          base_rate_inr: a.baseRateInr,
+          serviceable_pincodes_label: a.serviceablePincodesLabel,
+          api_base_url: a.apiBaseUrl,
+          mcp_endpoint: a.mcpEndpoint,
+          webhook_url: a.webhookUrl,
+          home_url: a.homeUrl,
+          signup_url: a.signupUrl,
+          account_email: a.accountEmail || null,
+          api_key_masked: a.apiKeyMasked || null,
+          api_secret_masked: a.apiSecretMasked || null,
+          connection_status: a.connectionStatus,
+          last_tested_at: a.lastTestedAt || null,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveRoutingToSupabase(storeId: string, routing: LogisticsRoutingConfig): Promise<void> {
+  if (!(await ensureSupabaseLogisticsReady())) return;
+  try {
+    await supabaseAdmin!.from('logistics_routing').delete().eq('store_id', storeId);
+    await supabaseAdmin!.from('logistics_routing').insert({
+      store_id: storeId,
+      sla_allocation: routing.slaAllocation,
+      require_cod_otp: routing.requireCodOtp,
+      block_high_rto_pincodes: routing.blockHighRtoPincodes,
+      auto_pre_shipment_verify: routing.autoPreShipmentVerify,
+      free_shipping_threshold: routing.freeShippingThreshold,
+      default_shipping_fee: routing.defaultShippingFee,
+      mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
+      updated_at: new Date().toISOString(),
+    });
+  } catch {}
+}
+
+async function saveStateToSupabase(state: StoreLogisticsAggregatorState): Promise<void> {
+  if (!(await ensureSupabaseLogisticsReady())) return;
+  await Promise.all([
+    saveAggregatorsToSupabase(state.storeId, state.aggregators),
+    saveRoutingToSupabase(state.storeId, state.routing),
+  ]);
+}
+
+async function getOrCreateState(rawStoreId: string): Promise<StoreLogisticsAggregatorState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const all = readAllStates();
-  if (all[storeId]) {
-    // Backfill homeUrl / signupUrl on previously persisted aggregators
-    const defaults = new Map(buildDefaultAggregators(storeId).map((d) => [d.id, d]));
-    all[storeId].aggregators = all[storeId].aggregators.map((a) => {
-      const def = defaults.get(a.id);
-      return {
-        ...a,
-        homeUrl: a.homeUrl || def?.homeUrl || '',
-        signupUrl: a.signupUrl || def?.signupUrl || '',
-      };
-    });
-    return all[storeId];
+  const existing = all[storeId];
+  const def = buildDefaultAggregators(storeId);
+
+  // 1. If local JSON state exists, return it
+  if (existing) return existing;
+
+  // 2. Try loading from Supabase tables (bidirectional sync)
+  const supabaseState = await loadStateFromSupabase(storeId);
+  if (supabaseState) {
+    all[storeId] = supabaseState;
+    writeAllStates(all);
+    return supabaseState;
   }
-  const initial: StoreLogisticsAggregatorState = {
+
+  // 3. Create default state and persist to both local + Supabase
+  const defaultState: StoreLogisticsAggregatorState = {
     storeId,
-    aggregators: buildDefaultAggregators(storeId),
+    aggregators: def,
     routing: {
       slaAllocation: 'auto_least_cost',
       requireCodOtp: true,
@@ -394,9 +477,11 @@ function getOrCreateState(rawStoreId: string): StoreLogisticsAggregatorState {
     },
     updatedAt: new Date().toISOString(),
   };
-  all[storeId] = initial;
+  all[storeId] = defaultState;
   writeAllStates(all);
-  return initial;
+  // Persist defaults to Supabase in background (non-blocking)
+  void saveStateToSupabase(defaultState).catch(() => {});
+  return defaultState;
 }
 
 function saveState(state: StoreLogisticsAggregatorState): void {
@@ -404,11 +489,13 @@ function saveState(state: StoreLogisticsAggregatorState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllStates(all);
+  // Persist to Supabase tables in background (non-blocking, multi-tenant safe)
+  void saveStateToSupabase(state).catch(() => {});
 }
 
 export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<LogisticsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const settings = await settingsService.get(undefined, storeId).catch(() => null);
   const storeName =
     settings?.storeName ||
@@ -442,7 +529,7 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
   };
 }
 
-export function configureLogisticsAggregator(
+export async function configureLogisticsAggregator(
   rawStoreId: string,
   input: {
     aggregatorId: string;
@@ -456,9 +543,9 @@ export function configureLogisticsAggregator(
     apiKey?: string;
     apiSecret?: string;
   }
-): LogisticsAggregatorConfig {
+): Promise<LogisticsAggregatorConfig> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const agg = state.aggregators.find((a) => a.id === input.aggregatorId);
   if (!agg) throw new Error(`Logistics aggregator '${input.aggregatorId}' not found.`);
 
@@ -481,17 +568,17 @@ export function configureLogisticsAggregator(
   }
 
   saveState(state);
-  void syncLogisticsToSupabaseSilently(state);
-  void syncLogisticsToSellerPublishedStores(storeId);
+  void saveStateToSupabase(state).catch(() => {});
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
   return agg;
 }
 
-export function testAggregatorConnection(
+export async function testAggregatorConnection(
   rawStoreId: string,
   aggregatorId: string
-): LogisticsAggregatorConfig {
+): Promise<LogisticsAggregatorConfig> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const agg = state.aggregators.find((a) => a.id === aggregatorId);
   if (!agg) throw new Error(`Logistics aggregator '${aggregatorId}' not found.`);
 
@@ -499,17 +586,17 @@ export function testAggregatorConnection(
   agg.connectionStatus = agg.apiKeyMasked || agg.mcpEndpoint ? 'CONNECTED' : 'SANDBOX';
   agg.lastTestedAt = new Date().toISOString();
   saveState(state);
-  void syncLogisticsToSupabaseSilently(state);
-  void syncLogisticsToSellerPublishedStores(storeId);
+  void saveStateToSupabase(state).catch(() => {});
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
   return agg;
 }
 
-export function updateLogisticsRouting(
+export async function updateLogisticsRouting(
   rawStoreId: string,
   patch: Partial<LogisticsRoutingConfig>
-): LogisticsRoutingConfig {
+): Promise<LogisticsRoutingConfig> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   state.routing = {
     ...state.routing,
     ...(patch.slaAllocation ? { slaAllocation: patch.slaAllocation } : {}),
@@ -521,113 +608,15 @@ export function updateLogisticsRouting(
     ...(typeof patch.mcpAutoDispatchEnabled === 'boolean' ? { mcpAutoDispatchEnabled: patch.mcpAutoDispatchEnabled } : {}),
   };
   saveState(state);
-  void syncLogisticsToSupabaseSilently(state);
-  void syncLogisticsToSellerPublishedStores(storeId);
+  void saveStateToSupabase(state).catch(() => {});
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
   return state.routing;
 }
 
-const PUBLISHED_DIR = path.resolve(process.cwd(), 'published');
-const BLUEPRINTS_DIR = path.resolve(process.cwd(), 'data', 'blueprints');
-
-function listPublishedFoldersForStore(storeId: string): string[] {
-  const matches: string[] = [];
-  try {
-    if (!fs.existsSync(PUBLISHED_DIR)) return matches;
-    for (const ent of fs.readdirSync(PUBLISHED_DIR, { withFileTypes: true })) {
-      if (!ent.isDirectory()) continue;
-      const slug = ent.name;
-      if (slug === storeId || slug.startsWith(`${storeId}-`)) {
-        matches.push(slug);
-        continue;
-      }
-      const sp = path.join(PUBLISHED_DIR, slug, 'data', 'settings.json');
-      if (fs.existsSync(sp)) {
-        try {
-          const parsed = JSON.parse(fs.readFileSync(sp, 'utf-8'));
-          if (parsed?.storeId === storeId || parsed?.storeSlug === storeId) matches.push(slug);
-        } catch {}
-      }
-    }
-  } catch {}
-  return Array.from(new Set(matches));
-}
-
-export function writeLogisticsConfigToPublishedDir(storeId: string, outputDir: string): void {
-  const state = getOrCreateState(storeId);
-  const dataDir = path.join(outputDir, 'data');
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-
-  const publicPayload = {
-    storeId: state.storeId,
-    routing: state.routing,
-    activeCarriers: state.aggregators
-      .filter((a) => a.enabled)
-      .map((a) => ({
-        id: a.id,
-        name: a.name,
-        shortCode: a.shortCode,
-        category: a.category,
-        avgSlaDays: a.avgSlaDays,
-        baseRateInr: a.baseRateInr,
-        serviceablePincodesLabel: a.serviceablePincodesLabel,
-      })),
-    updatedAt: state.updatedAt,
-  };
-
-  fs.writeFileSync(path.join(dataDir, 'logistics-config.json'), JSON.stringify(publicPayload, null, 2), 'utf-8');
-
-  const settingsPath = path.join(dataDir, 'settings.json');
-  if (fs.existsSync(settingsPath)) {
-    try {
-      const settingsJson = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-      settingsJson.logistics = publicPayload;
-      fs.writeFileSync(settingsPath, JSON.stringify(settingsJson, null, 2), 'utf-8');
-    } catch {}
-  }
-}
-
-async function syncLogisticsToSupabaseSilently(state: StoreLogisticsAggregatorState): Promise<void> {
-  try {
-    const { syncStoreDomainSettingToSupabase } = await import('../storage/supabase-settings-sync');
-    await syncStoreDomainSettingToSupabase(state.storeId, 'logistics', {
-      routing: state.routing,
-      enabledAggregators: state.aggregators.filter((a) => a.enabled).map((a) => a.id),
-    });
-  } catch {}
-}
-
-function syncLogisticsToBuilderBlueprintSilently(state: StoreLogisticsAggregatorState): void {
-  try {
-    const bpPath = path.join(BLUEPRINTS_DIR, `${state.storeId}.json`);
-    if (!fs.existsSync(bpPath)) return;
-    const bp = JSON.parse(fs.readFileSync(bpPath, 'utf-8'));
-    bp.logistics = {
-      freeShippingThreshold: state.routing.freeShippingThreshold,
-      defaultShippingFee: state.routing.defaultShippingFee,
-      requireCodOtp: state.routing.requireCodOtp,
-      slaAllocation: state.routing.slaAllocation,
-      activeCarriers: state.aggregators.filter((a) => a.enabled).map((a) => a.name),
-      updatedAt: state.updatedAt,
-    };
-    fs.writeFileSync(bpPath, JSON.stringify(bp, null, 2), 'utf-8');
-  } catch {}
-}
-
-export async function syncLogisticsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
-  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
-  syncLogisticsToBuilderBlueprintSilently(state);
-  const slugs = listPublishedFoldersForStore(storeId);
-  for (const slug of slugs) {
-    writeLogisticsConfigToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
-  }
-  return slugs;
-}
-
-export function getBuyerLogisticsCheckoutQuote(
+export async function getBuyerLogisticsCheckoutQuote(
   rawStoreId: string,
   input: { subtotalInr?: number; destPincode?: string; weightGrams?: number; cod?: boolean }
-): {
+): Promise<{
   storeId: string;
   shippingFeeInr: number;
   freeShippingApplied: boolean;
@@ -637,9 +626,9 @@ export function getBuyerLogisticsCheckoutQuote(
   estimatedEtaDays: number;
   recommendedCarrier: string;
   activeCarriers: Array<{ id: string; name: string; etaDays: number; rateInr: number }>;
-} {
+}> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const subtotal = Math.max(0, Number(input.subtotalInr || 0));
   const freeThreshold = Number(state.routing.freeShippingThreshold ?? 999);
   const freeShippingApplied = subtotal >= freeThreshold && freeThreshold > 0;
@@ -647,7 +636,7 @@ export function getBuyerLogisticsCheckoutQuote(
   const highRtoPrefix = /^(19|79|85)/.test(pin);
   const codAllowed = !(state.routing.blockHighRtoPincodes && highRtoPrefix);
 
-  const quotes = calculateLiveShippingQuotes(storeId, {
+  const quotes = await calculateLiveShippingQuotes(storeId, {
     originPincode: '302001',
     destPincode: pin || '400001',
     weightGrams: input.weightGrams || 500,
@@ -704,10 +693,10 @@ export async function getAdminLogisticsOverview(): Promise<{
   return { totalStoresConfigured: stores.length, stores };
 }
 
-export function calculateLiveShippingQuotes(
+export async function calculateLiveShippingQuotes(
   rawStoreId: string,
   input: { originPincode: string; destPincode: string; weightGrams: number; cod?: boolean }
-): Array<{
+): Promise<Array<{
   aggregatorId: string;
   name: string;
   protocol: AggregatorProtocol;
@@ -715,9 +704,9 @@ export function calculateLiveShippingQuotes(
   etaDays: number;
   rtoRiskPercent: number;
   recommended: boolean;
-}> {
+}>> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const weightKg = Math.max(0.5, Math.ceil(Number(input.weightGrams || 500) / 500) * 0.5);
   const codSurcharge = input.cod ? 25 : 0;
   const sameZone =
@@ -755,6 +744,10 @@ function escapeCsvCell(val: unknown): string {
   return sanitized;
 }
 
+function pdfEscape(str: string): string {
+  return String(str ?? '').replace(/[\(\)\\]/g, '');
+}
+
 export function buildLogisticsCsv(hub: LogisticsHubResponse): string {
   const headers = [
     'ID',
@@ -789,47 +782,6 @@ export function buildLogisticsCsv(hub: LogisticsHubResponse): string {
   return [headers, ...rows].map((r) => r.map(escapeCsvCell).join(',')).join('\r\n');
 }
 
-function xmlEscape(val: unknown): string {
-  return String(val ?? '')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function colLetter(idx: number): string {
-  let n = idx + 1;
-  let out = '';
-  while (n > 0) {
-    const rem = (n - 1) % 26;
-    out = String.fromCharCode(65 + rem) + out;
-    n = Math.floor((n - 1) / 26);
-  }
-  return out;
-}
-
-function buildSheetXml(rows: Array<Array<string | number>>): string {
-  const sheetRows = rows
-    .map((row, rIdx) => {
-      const styleId = rIdx === 0 ? ' s="1"' : '';
-      const cells = row
-        .map((cell, cIdx) => {
-          const ref = `${colLetter(cIdx)}${rIdx + 1}`;
-          if (typeof cell === 'number' && Number.isFinite(cell)) {
-            return `<c r="${ref}"${styleId}><v>${cell}</v></c>`;
-          }
-          return `<c r="${ref}" t="inlineStr"${styleId}><is><t>${xmlEscape(cell)}</t></is></c>`;
-        })
-        .join('');
-      return `<row r="${rIdx + 1}">${cells}</row>`;
-    })
-    .join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`;
-}
-
 export function buildLogisticsExcelBuffer(hub: LogisticsHubResponse): Buffer {
   const zip = new AdmZip();
 
@@ -861,41 +813,33 @@ export function buildLogisticsExcelBuffer(hub: LogisticsHubResponse): Buffer {
     ['Default Shipping Fee (INR)', hub.routing.defaultShippingFee],
   ];
 
+  const sheetXml = (rows: Array<Array<string | number>>): string => {
+    const rowsXml = rows.map((row, rIdx) => {
+      const cells = row.map((cell, cIdx) => {
+        const ref = `${String.fromCharCode(65 + cIdx)}${rIdx + 1}`;
+        if (typeof cell === 'number') return `<c r="${ref}"><v>${cell}</v></c>`;
+        return `<c r="${ref}" t="inlineStr"><is><t>${pdfEscape(cell)}</t></is></c>`;
+      });
+      return `<row r="${rIdx + 1}">${cells.join('')}</row>`;
+    });
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml.join('')}</sheetData></worksheet>`;
+  };
+
+  const sheet1Xml = sheetXml(aggRows);
+  const sheet2Xml = sheetXml(routingRows);
+
   zip.addFile(
     '[Content_Types].xml',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-</Types>`,
-      'utf-8'
-    )
-  );
-  zip.addFile(
-    '_rels/.rels',
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>`,
-      'utf-8'
-    )
-  );
-  zip.addFile(
-    'xl/workbook.xml',
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets>
-    <sheet name="Logistics Aggregators" sheetId="1" r:id="rId1"/>
-    <sheet name="Routing &amp; RTO Rules" sheetId="2" r:id="rId2"/>
-  </sheets>
-</workbook>`,
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+        <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+        <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+        <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+      </Types>`,
       'utf-8'
     )
   );
@@ -903,11 +847,11 @@ export function buildLogisticsExcelBuffer(hub: LogisticsHubResponse): Buffer {
     'xl/_rels/workbook.xml.rels',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
-  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>`,
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+        <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+        <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+      </Relationships>`,
       'utf-8'
     )
   );
@@ -915,32 +859,26 @@ export function buildLogisticsExcelBuffer(hub: LogisticsHubResponse): Buffer {
     'xl/styles.xml',
     Buffer.from(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
-  <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill></fills>
-  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
-  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>
-</styleSheet>`,
+      <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+        <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+        <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill></fills>
+        <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+        <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+        <cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>
+      </styleSheet>`,
       'utf-8'
     )
   );
-  zip.addFile('xl/worksheets/sheet1.xml', Buffer.from(buildSheetXml(aggRows), 'utf-8'));
-  zip.addFile('xl/worksheets/sheet2.xml', Buffer.from(buildSheetXml(routingRows), 'utf-8'));
+  zip.addFile('xl/workbook.xml', Buffer.from(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheets><sheet name="Aggregators" sheetId="1" r:id="rId1"/><sheet name="Routing &amp; RTO Rules" sheetId="2" r:id="rId2"/></sheets></workbook>`, 'utf-8'));
+  zip.addFile('xl/worksheets/sheet1.xml', Buffer.from(sheet1Xml, 'utf-8'));
+  zip.addFile('xl/worksheets/sheet2.xml', Buffer.from(sheet2Xml, 'utf-8'));
   return zip.toBuffer();
 }
 
-function pdfEscape(str: string): string {
-  return String(str ?? '')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
-}
-
 export function buildLogisticsPdfBuffer(hub: LogisticsHubResponse): Buffer {
+  const esc = (str: string) => String(str ?? '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
   const lines: Array<{ text: string; bold?: boolean; size?: number }> = [
-    { text: 'SELLERHUB LOGISTICS AGGREGATORS, MCP & API CONFIGURATION REPORT', bold: true, size: 12 },
+    { text: 'SELLERHUB LOGISTICS AGGREGATORS, MCP &amp; API CONFIGURATION REPORT', bold: true, size: 12 },
     {
       text: `Store: ${hub.storeName} (${hub.storeId})   |   Generated: ${hub.lastSyncedAt.slice(0, 19).replace('T', ' ')} UTC`,
       size: 9,
@@ -973,7 +911,7 @@ export function buildLogisticsPdfBuffer(hub: LogisticsHubResponse): Buffer {
     const size = line.size || 9;
     streamOps.push(`${font} ${size} Tf`);
     streamOps.push(`1 0 0 1 40 ${y} Tm`);
-    streamOps.push(`(${pdfEscape(line.text)}) Tj`);
+    streamOps.push(`(${esc(line.text)}) Tj`);
     y -= size + 5;
     if (y < 40) break;
   }
@@ -1002,4 +940,74 @@ export function buildLogisticsPdfBuffer(hub: LogisticsHubResponse): Buffer {
   }
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(pdf, 'utf-8');
+}
+
+const PUBLISHED_DIR = path.resolve(process.cwd(), 'published');
+const BLUEPRINTS_DIR = path.resolve(process.cwd(), 'data', 'blueprints');
+
+function listPublishedFoldersForStore(storeId: string): string[] {
+  const matches: string[] = [];
+  try {
+    if (!fs.existsSync(PUBLISHED_DIR)) return matches;
+    for (const ent of fs.readdirSync(PUBLISHED_DIR, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      const slug = ent.name;
+      if (slug === storeId || slug.startsWith(`${storeId}-`)) {
+        matches.push(slug);
+        continue;
+      }
+      const sp = path.join(PUBLISHED_DIR, slug, 'data', 'settings.json');
+      if (fs.existsSync(sp)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(sp, 'utf-8'));
+          if (parsed?.storeId === storeId || parsed?.storeSlug === storeId) matches.push(slug);
+        } catch {}
+      }
+    }
+  } catch {}
+  return Array.from(new Set(matches));
+}
+
+export async function writeLogisticsConfigToPublishedDir(storeId: string, outputDir: string): Promise<void> {
+  const state = await getOrCreateState(storeId);
+  const dataDir = path.join(outputDir, 'data');
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+
+  const publicPayload = {
+    storeId: state.storeId,
+    routing: state.routing,
+    activeCarriers: state.aggregators
+      .filter((a) => a.enabled)
+      .map((a) => ({
+        id: a.id,
+        name: a.name,
+        shortCode: a.shortCode,
+        category: a.category,
+        avgSlaDays: a.avgSlaDays,
+        baseRateInr: a.baseRateInr,
+        serviceablePincodesLabel: a.serviceablePincodesLabel,
+      })),
+    updatedAt: state.updatedAt,
+  };
+
+  fs.writeFileSync(path.join(dataDir, 'logistics-config.json'), JSON.stringify(publicPayload, null, 2), 'utf-8');
+
+  const settingsPath = path.join(dataDir, 'settings.json');
+  if (fs.existsSync(settingsPath)) {
+    try {
+      const settingsJson = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+      settingsJson.logistics = publicPayload;
+      fs.writeFileSync(settingsPath, JSON.stringify(settingsJson, null, 2), 'utf-8');
+    } catch {}
+  }
+}
+
+export async function syncLogisticsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  const slugs = listPublishedFoldersForStore(storeId);
+  for (const slug of slugs) {
+    await writeLogisticsConfigToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
+  }
+  return slugs;
 }

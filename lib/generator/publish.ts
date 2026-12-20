@@ -294,7 +294,7 @@ export async function publishStorefront(params: {
     writeInvoiceSettingsToPublishedDir(storeId, outputDir);
     writeAiAgentsSettingsToPublishedDir(storeId, outputDir);
     await writeLeadSettingsToPublishedDir(storeId, outputDir);
-    writeLogisticsConfigToPublishedDir(storeId, outputDir);
+    await writeLogisticsConfigToPublishedDir(storeId, outputDir);
     writeSecuritySettingsToPublishedDir(storeId, outputDir);
     writeKycToPublishedDir(storeId, outputDir);
 

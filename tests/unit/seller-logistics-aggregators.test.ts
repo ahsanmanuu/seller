@@ -45,7 +45,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
       ])
     );
 
-    const updated = configureLogisticsAggregator(storeA, {
+    const updated = await configureLogisticsAggregator(storeA, {
       aggregatorId: 'nimbuspost',
       enabled: true,
       protocol: 'HYBRID_MCP_API',
@@ -58,7 +58,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
     expect(updated.apiKeyMasked).toContain('•••');
     expect(updated.apiKeyMasked).not.toContain('secret_token');
 
-    const tested = testAggregatorConnection(storeA, 'shiprocket');
+    const tested = await testAggregatorConnection(storeA, 'shiprocket');
     expect(tested.lastTestedAt).toBeTruthy();
 
     const hubB = await getLogisticsAggregatorHub(storeB);
@@ -69,7 +69,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
 
   it('computes ranked freight & ETA quotes across active aggregators', async () => {
     const storeId = `log_quote_${Date.now()}`;
-    const quotes = calculateLiveShippingQuotes(storeId, {
+    const quotes = await calculateLiveShippingQuotes(storeId, {
       originPincode: '110001',
       destPincode: '400001',
       weightGrams: 1000,
@@ -130,13 +130,13 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
       blockHighRtoPincodes: true,
     });
 
-    const paidQuote = getBuyerLogisticsCheckoutQuote(storeId, { subtotalInr: 1000, destPincode: '400001', cod: true });
+    const paidQuote = await getBuyerLogisticsCheckoutQuote(storeId, { subtotalInr: 1000, destPincode: '400001', cod: true });
     expect(paidQuote.shippingFeeInr).toBe(89);
     expect(paidQuote.freeShippingApplied).toBe(false);
     expect(paidQuote.requireCodOtp).toBe(true);
     expect(paidQuote.codAllowed).toBe(true);
 
-    const freeQuote = getBuyerLogisticsCheckoutQuote(storeId, { subtotalInr: 2000, destPincode: '190001', cod: true });
+    const freeQuote = await getBuyerLogisticsCheckoutQuote(storeId, { subtotalInr: 2000, destPincode: '190001', cod: true });
     expect(freeQuote.shippingFeeInr).toBe(0);
     expect(freeQuote.freeShippingApplied).toBe(true);
     expect(freeQuote.codAllowed).toBe(false);

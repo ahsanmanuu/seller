@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const subtotalInr = Number(searchParams.get('subtotalInr') || 0);
     const destPincode = searchParams.get('pincode') || searchParams.get('destPincode') || '';
     const cod = searchParams.get('cod') === 'true';
-    const buyerQuote = getBuyerLogisticsCheckoutQuote(storeId || 'artisancrafts', {
+    const buyerQuote = await getBuyerLogisticsCheckoutQuote(storeId || 'artisancrafts', {
       subtotalInr,
       destPincode,
       cod,

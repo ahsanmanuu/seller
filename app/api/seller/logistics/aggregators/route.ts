@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const action = String(body.action || '').trim();
 
     if (action === 'configure') {
-      const aggregator = configureLogisticsAggregator(storeId, {
+      const aggregator = await configureLogisticsAggregator(storeId, {
         aggregatorId: String(body.aggregatorId || ''),
         enabled: body.enabled,
         protocol: body.protocol,
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'toggle') {
-      const aggregator = configureLogisticsAggregator(storeId, {
+      const aggregator = await configureLogisticsAggregator(storeId, {
         aggregatorId: String(body.aggregatorId || ''),
         enabled: Boolean(body.enabled),
       });
@@ -70,19 +70,19 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'test_connection') {
-      const aggregator = testAggregatorConnection(storeId, String(body.aggregatorId || ''));
+      const aggregator = await testAggregatorConnection(storeId, String(body.aggregatorId || ''));
       const hub = await getLogisticsAggregatorHub(storeId);
       return NextResponse.json({ success: true, aggregator, ...hub });
     }
 
     if (action === 'update_routing') {
-      updateLogisticsRouting(storeId, body.routing || body);
+      await updateLogisticsRouting(storeId, body.routing || body);
       const hub = await getLogisticsAggregatorHub(storeId);
       return NextResponse.json({ success: true, ...hub });
     }
 
     if (action === 'rate_quote') {
-      const quotes = calculateLiveShippingQuotes(storeId, {
+      const quotes = await calculateLiveShippingQuotes(storeId, {
         originPincode: String(body.originPincode || '110001'),
         destPincode: String(body.destPincode || '400001'),
         weightGrams: Number(body.weightGrams || 500),
