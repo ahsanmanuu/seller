@@ -21,11 +21,13 @@ const CSRF_EXEMPT_PATHS = new Set([
   '/api/seller/onboarding/update',
   '/api/seller/onboarding/discard',
   '/api/onboarding/store',
-  // Buyer auth endpoints must be exempt - they CREATE the buyer session/token
+  // Buyer auth & checkout endpoints - called by public/static storefronts where HttpOnly CSRF cookie cannot be read
   '/api/buyer/auth/login',
   '/api/buyer/auth/register',
   '/api/auth/buyer/login',
   '/api/auth/buyer/register',
+  '/api/orders',
+  '/api/stores/checkout/purchase',
   // Seller store save/publish endpoints - authenticated via seller session cookie
   '/api/store/save',
   '/api/store/publish',

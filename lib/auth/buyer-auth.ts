@@ -345,18 +345,66 @@ export async function registerBuyer(params: {
     return { success: false, error: 'Email, name, and password are required.' };
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const buyers = loadBuyersFromDisk();
+  // Ensure local disk cache is hydrated from Supabase after Render sleep/restart
+  try { await ensureHydratedFromSupabase(false); } catch { }
 
-  // Check if exists for the same store
+  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedPhoneDigits = String(phone || '').replace(/\D/g, '');
+  const phoneLast10 = normalizedPhoneDigits.length >= 10 ? normalizedPhoneDigits.slice(-10) : '';
+  const buyers = loadBuyersFromDisk();
   const normalizedStoreId = (storeId || 'artisancrafts').trim();
-  const existing = buyers.find(
-    (b) =>
-      b.email === normalizedEmail &&
-      (!b.storeId || b.storeId.toLowerCase() === normalizedStoreId.toLowerCase())
-  );
-  if (existing) {
-    return { success: false, error: 'An account with this email already exists.' };
+
+  // 1. Check local disk cache (case-insensitive email & 10-digit mobile match)
+  const existingLocal = buyers.find((b) => {
+    const bEmail = String(b.email || '').trim().toLowerCase();
+    const bPhoneDigits = String(b.phone || '').replace(/\D/g, '');
+    const bLast10 = bPhoneDigits.length >= 10 ? bPhoneDigits.slice(-10) : '';
+    const sameStore = !b.storeId || b.storeId.toLowerCase() === normalizedStoreId.toLowerCase();
+    if (bEmail && bEmail === normalizedEmail) return true;
+    if (phoneLast10 && bLast10 && bLast10 === phoneLast10 && sameStore) return true;
+    return false;
+  });
+  if (existingLocal) {
+    const isPhoneMatch =
+      String(existingLocal.email || '').trim().toLowerCase() !== normalizedEmail && Boolean(phoneLast10);
+    return {
+      success: false,
+      error: isPhoneMatch
+        ? 'An account with this mobile number already exists. Please sign in instead.'
+        : 'An account with this email already exists. Please sign in instead.',
+    };
+  }
+
+  // 2. Check Prisma BuyerAccount table so duplicates are blocked even if buyers.json was empty
+  try {
+    const existingPrismaBuyer = await prisma.buyerAccount.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, email: true },
+    });
+    if (existingPrismaBuyer) {
+      return {
+        success: false,
+        error: 'An account with this email already exists. Please sign in instead.',
+      };
+    }
+  } catch { }
+
+  // 3. Check Supabase buyers table directly (production multi-instance safety)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    try {
+      const { data: sbBuyer } = await supabaseAdmin
+        .from('buyers')
+        .select('id,email')
+        .ilike('email', normalizedEmail)
+        .limit(1)
+        .maybeSingle();
+      if (sbBuyer?.id) {
+        return {
+          success: false,
+          error: 'An account with this email already exists. Please sign in instead.',
+        };
+      }
+    } catch { }
   }
 
   const salt = crypto.randomBytes(16).toString('hex');

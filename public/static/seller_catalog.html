@@ -8603,6 +8603,17 @@
           container.innerHTML = '<div class="col-span-full animate-pulse space-y-2" aria-hidden="true"><div class="h-3.5 w-2/3 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-1/2 rounded bg-slate-200 dark:bg-slate-700/60"></div><div class="h-3.5 w-3/5 rounded bg-slate-200 dark:bg-slate-700/60"></div></div>';
         }
         try {
+          const storeParam = encodeURIComponent(window.catalogState?.storeId || 'artisancrafts');
+          let products = [];
+          try {
+            const res = await fetch(`/api/seller/collections/${encodeURIComponent(collectionId)}/products?storeId=${storeParam}`, { cache: 'no-store' });
+            if (res.ok) {
+              const payload = await res.json().catch(() => null);
+              products = Array.isArray(payload?.products) ? payload.products : (Array.isArray(payload?.data) ? payload.data : []);
+            }
+          } catch (_) {
+            products = Array.isArray(window.catalogState?.products) ? window.catalogState.products : [];
+          }
           const totalBadge = document.getElementById('collection-items-total-badge');
           if (totalBadge) totalBadge.textContent = products.length;
           const paginationInfo = document.getElementById('col-pagination-info');
@@ -8672,7 +8683,15 @@
               </div>
             </div>`;
           }).join('');
-        };
+        } catch (err) {
+          console.error('[fetchCollectionProducts]', err);
+          if (container) {
+            container.innerHTML = `<div class="col-span-full p-6 text-center text-rose-500 text-xs">Failed to load collection products: ${(window.catSafeError ? window.catSafeError(err) : (err?.message || 'Unknown error'))}</div>`;
+          }
+        } finally {
+          if (container) container.removeAttribute('aria-busy');
+        }
+      };
 
         window.markCollectionDirty = function () {
           window.collectionState.hasDirtyChanges = true;

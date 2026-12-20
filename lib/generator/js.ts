@@ -7270,11 +7270,20 @@ export function generateStoreJs(blueprint?: any): string {
       let rejectionMsg = '';
       try {
         const authToken = typeof Auth !== 'undefined' ? Auth.getToken() : '';
+        let csrfTok = '';
+        if (!authToken) {
+          try {
+            const cRes = await fetch('/api/csrf-token', { cache: 'no-store' });
+            const cData = await cRes.json().catch(() => null);
+            if (cData && cData.token) csrfTok = cData.token;
+          } catch (_) {}
+        }
         const orderRes = await fetch('/api/orders', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(authToken ? { 'Authorization': 'Bearer ' + authToken } : {}),
+            ...(csrfTok ? { 'X-CSRF-Token': csrfTok } : {}),
           },
           body: JSON.stringify(orderRecord),
         });
@@ -7282,7 +7291,11 @@ export function generateStoreJs(blueprint?: any): string {
         try { resData = await orderRes.json(); } catch (_) {}
         if (!orderRes.ok || (resData && resData.success === false)) {
           orderRejected = true;
-          rejectionMsg = (resData && resData.error) || 'Please enter a valid complete delivery address before confirming your order.';
+          rejectionMsg =
+            (resData && typeof resData.error === 'string' && resData.error !== '[object Object]' ? resData.error : '') ||
+            (resData && resData.error && typeof resData.error.message === 'string' ? resData.error.message : '') ||
+            (resData && typeof resData.message === 'string' ? resData.message : '') ||
+            'Please enter a valid complete delivery address before confirming your order.';
         } else if (resData && resData.data) {
           orderApiResult = resData;
           if (resData.data.id) orderRecord.id = resData.data.id;
