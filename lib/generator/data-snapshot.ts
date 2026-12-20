@@ -240,9 +240,20 @@ export async function createDataSnapshot(
       const allListed = await productsService.list({ storeId });
       if (allListed.length > 0) {
         const mappedDbProducts = allListed.map((p) => {
+          const parseImgList = (val: any): string[] => {
+            if (Array.isArray(val)) return val;
+            if (typeof val === 'string') {
+              try {
+                const parsed = JSON.parse(val);
+                if (Array.isArray(parsed)) return parsed;
+              } catch {}
+              return [val];
+            }
+            return [];
+          };
           const normalizedMedia = normalizeProductImages(
             [
-              ...(Array.isArray(p.images) ? p.images : typeof p.images === 'string' ? [p.images] : []),
+              ...parseImgList(p.images),
               ...(Array.isArray(p.imageDetails) ? p.imageDetails.map((d: any) => d.url) : []),
             ],
             p.coverImageUrl || (Array.isArray(p.imageDetails) ? p.imageDetails.find((d: any) => d.isCover)?.url : ''),

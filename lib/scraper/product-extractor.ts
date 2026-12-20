@@ -463,6 +463,94 @@ function extractMetaTags(html: string): Record<string, string> {
   return meta;
 }
 
+function extractAllMetaImages(html: string, baseUrl: string): string[] {
+  const imgs: string[] = [];
+  const metaKeys = '(?:og:image|og:image:url|og:image:secure_url|twitter:image|twitter:image:src|product:image)';
+  const re1 = new RegExp(`<meta\\s+[^>]*?(?:name|property)=["']${metaKeys}["'][^>]*?content=["']([^"']+)["'][^>]*?>`, 'gi');
+  const re2 = new RegExp(`<meta\\s+[^>]*?content=["']([^"']+)["'][^>]*?(?:name|property)=["']${metaKeys}["'][^>]*?>`, 'gi');
+  let m;
+  while ((m = re1.exec(html)) !== null) {
+    const clean = cleanHighResImageUrl(m[1].replace(/&amp;/g, '&'), baseUrl);
+    if (clean && !imgs.includes(clean)) imgs.push(clean);
+  }
+  while ((m = re2.exec(html)) !== null) {
+    const clean = cleanHighResImageUrl(m[1].replace(/&amp;/g, '&'), baseUrl);
+    if (clean && !imgs.includes(clean)) imgs.push(clean);
+  }
+  return imgs;
+}
+
+/**
+ * Extracts images and specs from embedded JSON payloads (Amazon colorImages, __NEXT_DATA__, __INITIAL_STATE__, __myx)
+ */
+function extractEmbeddedJsonAssets(html: string, baseUrl: string): {
+  images: string[];
+  specs: Record<string, string>;
+  brand?: string;
+  description?: string;
+} {
+  const images: string[] = [];
+  const specs: Record<string, string> = {};
+  let brand: string | undefined;
+  let description: string | undefined;
+
+  const pushImg = (raw: any) => {
+    if (typeof raw !== 'string') return;
+    const unesc = raw.replace(/\\\//g, '/').replace(/\\u002F/gi, '/').replace(/&amp;/g, '&').trim();
+    if (!unesc || !/^https?:\/\//i.test(unesc)) return;
+    if (/\.(svg|ico)(\?|$)/i.test(unesc)) return;
+    if (/(sprite|pixel|spacer|placeholder|loading|spinner|favicon|1x1|grey-pixel|transparent|play-icon)/i.test(unesc)) return;
+    const clean = cleanHighResImageUrl(unesc, baseUrl);
+    if (clean && !images.includes(clean)) images.push(clean);
+  };
+
+  // Amazon colorImages / hiRes / large gallery URLs
+  const hiResRe = /"(?:hiRes|large|mainUrl|zoomUrl|superSize)"\s*:\s*"(https?:[^"]+)"/gi;
+  let m;
+  while ((m = hiResRe.exec(html)) !== null && images.length < 18) {
+    pushImg(m[1]);
+  }
+
+  // __NEXT_DATA__ script parsing
+  const nextDataMatch = /<script[^>]*id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
+  if (nextDataMatch) {
+    try {
+      const nextJson = JSON.parse(nextDataMatch[1]);
+      const visit = (node: any, depth: number) => {
+        if (!node || typeof node !== 'object' || depth > 7) return;
+        if (Array.isArray(node)) {
+          for (const item of node.slice(0, 30)) visit(item, depth + 1);
+          return;
+        }
+        if (!brand && typeof node.brand === 'string' && node.brand.length < 80) brand = node.brand;
+        if (!description && typeof node.description === 'string' && node.description.length > 40) description = cleanHtmlText(node.description);
+        for (const [k, v] of Object.entries(node)) {
+          const kl = k.toLowerCase();
+          if ((kl === 'images' || kl === 'gallery' || kl === 'media' || kl === 'productimages') && Array.isArray(v)) {
+            for (const entry of v.slice(0, 14)) {
+              if (typeof entry === 'string') pushImg(entry);
+              else if (entry && typeof entry === 'object') {
+                pushImg((entry as any).url || (entry as any).src || (entry as any).imageUrl || (entry as any).secureUrl);
+              }
+            }
+          } else if ((kl === 'specifications' || kl === 'attributes' || kl === 'specs') && v && typeof v === 'object' && !Array.isArray(v)) {
+            for (const [sk, sv] of Object.entries(v as Record<string, any>)) {
+              if (sk && typeof sv === 'string' && sv.trim() && sv.length < 250 && !specs[sk]) {
+                specs[sk.trim()] = sv.trim();
+              }
+            }
+          } else if (v && typeof v === 'object') {
+            visit(v, depth + 1);
+          }
+        }
+      };
+      visit(nextJson?.props?.pageProps || nextJson, 0);
+    } catch {}
+  }
+
+  return { images, specs, brand, description };
+}
+
 /**
  * Extracts specifications from HTML tables and definition lists
  */
@@ -507,6 +595,30 @@ function extractHtmlSpecifications(html: string): Record<string, string> {
     }
   }
 
+  // 4. Myntra specification rows (index-rowKey / index-rowValue)
+  const myntraRegex = /class=["'][^"']*index-rowKey[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>[\s\S]{0,120}?class=["'][^"']*index-rowValue[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>/gi;
+  while ((match = myntraRegex.exec(html)) !== null) {
+    const key = cleanHtmlText(match[1]).replace(/[:\-_]+$/, '').trim();
+    const val = cleanHtmlText(match[2]).trim();
+    if (key && val && key.length < 50 && val.length < 300 && !specs[key]) specs[key] = val;
+  }
+
+  // 5. Flipkart specification rows (col-3-12 + col-9-12)
+  const fkRegex = /class=["'][^"']*col-3-12[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>[\s\S]{0,160}?class=["'][^"']*col-9-12[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>/gi;
+  while ((match = fkRegex.exec(html)) !== null) {
+    const key = cleanHtmlText(match[1]).replace(/[:\-_]+$/, '').trim();
+    const val = cleanHtmlText(match[2]).trim();
+    if (key && val && key.length < 50 && val.length < 300 && !specs[key]) specs[key] = val;
+  }
+
+  // 6. Generic spec-label / spec-value pairs
+  const genericSpecRegex = /class=["'][^"']*(?:spec[-_]?label|spec[-_]?key|attr[-_]?name|feature[-_]?name)[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>[\s\S]{0,120}?class=["'][^"']*(?:spec[-_]?val|attr[-_]?val|feature[-_]?val)[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>/gi;
+  while ((match = genericSpecRegex.exec(html)) !== null) {
+    const key = cleanHtmlText(match[1]).replace(/[:\-_]+$/, '').trim();
+    const val = cleanHtmlText(match[2]).trim();
+    if (key && val && key.length < 50 && val.length < 300 && !specs[key]) specs[key] = val;
+  }
+
   return specs;
 }
 
@@ -516,37 +628,68 @@ function extractHtmlSpecifications(html: string): Record<string, string> {
 function extractDomImages(html: string, baseUrl: string): string[] {
   const foundImages: string[] = [];
 
+  const isJunkImage = (raw: string): boolean => {
+    const lower = raw.toLowerCase();
+    return (
+      !raw ||
+      lower.includes('data:image') ||
+      lower.includes('spacer') ||
+      lower.includes('pixel') ||
+      lower.includes('.svg') ||
+      lower.includes('.ico') ||
+      lower.includes('badge') ||
+      lower.includes('sprite') ||
+      lower.includes('icon') ||
+      lower.includes('logo') ||
+      lower.includes('favicon') ||
+      lower.includes('placeholder') ||
+      lower.includes('loading') ||
+      lower.includes('spinner') ||
+      lower.includes('avatar') ||
+      lower.includes('blank.gif') ||
+      lower.includes('1x1')
+    );
+  };
+
   // Look for Amazon dynamic image data
   const dynamicImageMatch = /data-a-dynamic-image=["'](\{[\s\S]*?\})["']/i.exec(html);
   if (dynamicImageMatch) {
     try {
-      const decoded = dynamicImageMatch[1].replace(/&quot;/g, '"');
+      const decoded = dynamicImageMatch[1]
+        .replace(/&quot;/g, '"')
+        .replace(/&#34;/g, '"')
+        .replace(/&amp;/g, '&');
       const parsed = JSON.parse(decoded);
       Object.keys(parsed).forEach((imgUrl) => {
-        foundImages.push(cleanHighResImageUrl(imgUrl, baseUrl));
+        if (!isJunkImage(imgUrl)) {
+          const clean = cleanHighResImageUrl(imgUrl, baseUrl);
+          if (clean && !foundImages.includes(clean)) foundImages.push(clean);
+        }
       });
     } catch { }
   }
 
-  // Look for <img> tags with product-relevant attributes
-  const imgRegex = /<img\s+[^>]*?(?:src|data-src|data-zoom-image|data-old-hires|data-large_image)=["']([^"']+)["'][^>]*?>/gi;
+  // Look for <img> / <source> tags with product-relevant attributes
+  const imgRegex = /<(?:img|source)\s+[^>]*?(?:src|data-src|data-lazy|data-original|data-image|data-zoom-image|data-old-hires|data-large_image)=["']([^"']+)["'][^>]*?>/gi;
   let match;
   while ((match = imgRegex.exec(html)) !== null) {
     const rawSrc = match[1];
-    if (
-      !rawSrc ||
-      rawSrc.includes('data:image') ||
-      rawSrc.includes('spacer') ||
-      rawSrc.includes('pixel') ||
-      rawSrc.includes('.svg') ||
-      rawSrc.includes('badge') ||
-      rawSrc.includes('sprite') ||
-      rawSrc.includes('icon')
-    ) {
-      continue;
-    }
+    if (isJunkImage(rawSrc)) continue;
 
-    const clean = cleanHighResImageUrl(rawSrc, baseUrl);
+    const clean = cleanHighResImageUrl(rawSrc.replace(/&amp;/g, '&'), baseUrl);
+    if (clean && !foundImages.includes(clean)) {
+      foundImages.push(clean);
+    }
+  }
+
+  // Parse srcset / data-srcset picking the highest-resolution candidate
+  const srcsetRegex = /(?:data-)?srcset=["']([^"']+)["']/gi;
+  while ((match = srcsetRegex.exec(html)) !== null && foundImages.length < 24) {
+    const parts = match[1].split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length === 0) continue;
+    const last = parts[parts.length - 1].split(/\s+/)[0];
+    if (!last || isJunkImage(last)) continue;
+    const clean = cleanHighResImageUrl(last.replace(/&amp;/g, '&'), baseUrl);
     if (clean && !foundImages.includes(clean)) {
       foundImages.push(clean);
     }
@@ -816,6 +959,12 @@ export async function extractProductFromUrl(
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9,hi;q=0.8',
           'sec-ch-ua': '"Chromium";v="128", "Not;A=Brand";v="24", "Google Chrome";v="128"',
+          'sec-ch-ua-mobile': '?0',
+          'sec-ch-ua-platform': '"Windows"',
+          'Sec-Fetch-Dest': 'document',
+          'Sec-Fetch-Mode': 'navigate',
+          'Sec-Fetch-Site': 'none',
+          'Upgrade-Insecure-Requests': '1',
         },
         signal: controller.signal,
       });
@@ -829,11 +978,13 @@ export async function extractProductFromUrl(
     }
   }
 
-  // Extract metadata and JSON-LD
+  // Extract metadata, JSON-LD, embedded JSON payloads, and DOM specs/images
   const meta = extractMetaTags(html);
+  const metaImages = extractAllMetaImages(html, productUrl);
   const jsonLdProducts = extractJsonLdProducts(html);
   const primaryJsonLd = jsonLdProducts[0] || null;
-  const domSpecs = extractHtmlSpecifications(html);
+  const embedded = extractEmbeddedJsonAssets(html, productUrl);
+  const domSpecs = { ...embedded.specs, ...extractHtmlSpecifications(html) };
   const domImages = extractDomImages(html, productUrl);
 
   // 3. Extract Title
@@ -886,6 +1037,8 @@ export async function extractProductFromUrl(
     description = cleanHtmlText(meta['og:description']);
   } else if (meta['twitter:description']) {
     description = cleanHtmlText(meta['twitter:description']);
+  } else if (embedded.description) {
+    description = embedded.description;
   } else {
     // Look for Amazon feature bullets
     const bulletsMatch = /<div\s+id=["']feature-bullets["'][^>]*>([\s\S]*?)<\/div>/i.exec(html);
@@ -975,6 +1128,10 @@ export async function extractProductFromUrl(
     }
   }
 
+  if (!specs['Brand'] && embedded.brand) {
+    specs['Brand'] = embedded.brand;
+  }
+
   // Preserve only extracted specifications without injecting fabricated dimensions or artisan boilerplate on general items
   const classificationPreview = classifyProduct(title, description, specs);
   if (isHeritageArtisanCategory(classificationPreview.category, title)) {
@@ -1001,15 +1158,14 @@ export async function extractProductFromUrl(
     }
   }
 
-  // From OpenGraph
-  if (meta['og:image']) {
-    rawImages.push(cleanHighResImageUrl(meta['og:image'], productUrl));
+  // From OpenGraph / Twitter meta (all tags, not just last)
+  for (const mImg of metaImages) {
+    if (!rawImages.includes(mImg)) rawImages.push(mImg);
   }
-  if (meta['og:image:secure_url']) {
-    rawImages.push(cleanHighResImageUrl(meta['og:image:secure_url'], productUrl));
-  }
-  if (meta['twitter:image']) {
-    rawImages.push(cleanHighResImageUrl(meta['twitter:image'], productUrl));
+
+  // From embedded JSON payloads (Amazon colorImages, __NEXT_DATA__)
+  for (const eImg of embedded.images) {
+    if (!rawImages.includes(eImg)) rawImages.push(eImg);
   }
 
   // From DOM gallery
@@ -1019,8 +1175,8 @@ export async function extractProductFromUrl(
     }
   }
 
-  // Deduplicate and filter empty
-  const distinctImages = Array.from(new Set(rawImages.filter(Boolean))).slice(0, 8);
+  // Deduplicate and filter empty (keep up to 12 gallery images)
+  const distinctImages = Array.from(new Set(rawImages.filter(Boolean))).slice(0, 12);
 
   // If no images could be fetched (e.g. anti-bot block on image CDN), provide curated high-res heritage visuals
   if (distinctImages.length === 0) {
