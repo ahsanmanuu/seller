@@ -10241,7 +10241,8 @@
         async function getCsrf(force) {
           if (!force && cachedToken) return cachedToken;
           try {
-            var r = await origFetch('/api/csrf-token', { cache: 'no-store' });
+            var csrfUrl = force ? '/api/csrf-token?refresh=1' : '/api/csrf-token';
+            var r = await origFetch(csrfUrl, { cache: 'no-store', credentials: 'same-origin' });
             var j = await r.json().catch(function () { return null; });
             if (j && j.token) { cachedToken = j.token; return cachedToken; }
           } catch (_) {}
@@ -10256,7 +10257,7 @@
           } catch (_) { return false; }
         }
         function withCsrfHeader(init, token) {
-          var next = Object.assign({}, init || {});
+          var next = Object.assign({ credentials: 'same-origin' }, init || {});
           var hdrs = new Headers((init && init.headers) || {});
           if (token) hdrs.set('X-CSRF-Token', token);
           next.headers = hdrs;

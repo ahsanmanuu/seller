@@ -197,10 +197,12 @@ export async function middleware(request: NextRequest) {
 
   // CSRF protection for API routes
   if (pathname.startsWith('/api/')) {
-    // Handle CSRF token generation endpoint (legacy - redirects to admin CSRF endpoint)
+    // Handle CSRF token generation endpoint
     if (pathname === '/api/csrf-token' && method === 'GET') {
       const existingToken = request.cookies.get(CSRF_COOKIE_NAME)?.value;
-      const csrfToken = existingToken || await generateCsrfToken();
+      const forceRefresh = request.nextUrl.searchParams.get('refresh') === '1';
+      const isExistingValid = !forceRefresh && existingToken ? await verifyCsrfToken(existingToken) : false;
+      const csrfToken = isExistingValid && existingToken ? existingToken : await generateCsrfToken();
       const response = NextResponse.json({ success: true, token: csrfToken });
       response.cookies.set(CSRF_COOKIE_NAME, csrfToken, {
         httpOnly: true,
