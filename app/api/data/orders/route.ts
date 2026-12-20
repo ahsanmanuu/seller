@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ordersService } from '@/lib/data/orders';
+import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { extractStoreIdFromRequest } from '@/lib/security/tenant';
 import { mapFulfillmentToMilestone, recordMilestone, updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
@@ -25,6 +26,23 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
+    // Require an authenticated buyer session before placing any order
+    const authHeader = request.headers.get('Authorization') || '';
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+    const verifiedBuyer = verifyBuyerToken(bearerToken || cookieToken);
+    if (!verifiedBuyer) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'AUTH_REQUIRED',
+          error: 'Please sign in or register an account before placing an order.',
+        },
+        { status: 401 }
+      );
+    }
+
     const storeId = extractStoreIdFromRequest(request, body, 'artisancrafts');
     const {
       customerName,
