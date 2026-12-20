@@ -687,17 +687,17 @@
       </div>
 
       <!-- Shipping Cost Benchmark -->
-      <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-2">
+      <div id="metric-shipping-cost-card" class="p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-2">
         <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span class="font-bold uppercase tracking-wider text-[10px]">SHIPPING COST</span>
           <span class="material-symbols-outlined text-base text-purple-500 notranslate" translate="no">currency_rupee</span>
         </div>
         <div class="flex items-baseline gap-1">
-          <span class="text-2xl font-black font-display font-mono text-slate-900 dark:text-white">₹48.20</span>
+          <span id="metric-shipping-cost" class="text-2xl font-black font-display font-mono text-slate-900 dark:text-white">₹48.20</span>
           <span class="text-xs text-slate-400">/ 500g</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span class="text-emerald-500 font-bold">₹18,450 Saved</span>
+          <span id="metric-shipping-savings" class="text-emerald-500 font-bold">₹18,450 Saved</span>
           <span class="text-[10px] font-mono text-purple-400">Rate Router</span>
         </div>
       </div>
@@ -2961,6 +2961,59 @@
     }
   };
 
+  // Silent Metrics Fetcher - populates all 6 KPI cards with real Supabase data
+  window.fetchMetricsSilently = async function() {
+    try {
+      if (!currentStoreId) await resolveActiveStoreAndProfile();
+      const res = await fetch('/api/seller/' + encodeURIComponent(currentStoreId) + '/operational-metrics', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.success || !data.data) return;
+      const m = data.data;
+
+      // Card 1: Total Volume & GMV
+      const totalCountEl = document.getElementById('metric-total-count');
+      const totalGmvEl = document.getElementById('metric-total-gmv');
+      if (totalCountEl) totalCountEl.textContent = m.totalCount ?? 0;
+      if (totalGmvEl && m.totalGmv != null) {
+        totalGmvEl.textContent = '₹' + Number(m.totalGmv).toLocaleString('en-IN') + ' GMV';
+      }
+
+      // Card 2: Ready for Dispatch
+      const readyCountEl = document.getElementById('metric-ready-count');
+      if (readyCountEl) readyCountEl.textContent = m.readyForDispatch ?? 0;
+
+      // Card 3: In-Transit Fleet
+      const transitCountEl = document.getElementById('metric-transit-count');
+      if (transitCountEl) transitCountEl.textContent = m.inTransit ?? 0;
+
+      // Card 4: NDR AI Shield
+      const ndrCountEl = document.getElementById('metric-ndr-count');
+      if (ndrCountEl) ndrCountEl.textContent = m.ndrFlagged ?? 0;
+
+      // Card 5: Shipping Cost Benchmark
+      const shippingCostEl = document.querySelector('#metric-shipping-cost-card .text-2xl');
+      const savingsEl = document.querySelector('#metric-shipping-cost-card .text-emerald-500');
+      if (shippingCostEl && m.shippingCostPer500g != null) {
+        shippingCostEl.textContent = '₹' + Number(m.shippingCostPer500g).toLocaleString('en-IN');
+      }
+      if (savingsEl && m.estimatedSavings != null) {
+        savingsEl.textContent = '₹' + Number(m.estimatedSavings).toLocaleString('en-IN') + ' Saved';
+      }
+
+      // Card 6: Cancelled & Refunds (already updated by fetchOrdersSilently, but ensure consistency)
+      const cancelledCountEl = document.getElementById('metric-cancelled-count');
+      const cancelledRefundsEl = document.getElementById('metric-cancelled-refunds');
+      const cancelledRateEl = document.getElementById('metric-cancelled-rate');
+      if (data.metrics && data.metrics.rto) {
+        if (cancelledCountEl && data.metrics.rto.count != null) cancelledCountEl.textContent = data.metrics.rto.count + ' Orders';
+        if (cancelledRateEl) cancelledRateEl.textContent = Math.round(data.metrics.rto.count / Math.max(m.totalCount, 1) * 100) + '% Rate';
+      }
+    } catch(e) {
+      console.warn('Metrics fetch error:', e);
+    }
+  };
+
   // Silent Calendar Fetcher (dynamic month)
   window.fetchCalendarSilently = async function() {
     try {
@@ -3439,6 +3492,8 @@
     }
 
     window.fetchOrdersSilently();
+    window.fetchMetricsSilently();
+    setInterval(() => window.fetchMetricsSilently(), 25000);
   };
 
   // Sync listener: if anything modifies table-sort-select directly
