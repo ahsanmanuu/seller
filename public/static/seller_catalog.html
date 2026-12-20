@@ -7732,7 +7732,7 @@
 
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data || !data.success || !data.product) {
-            throw new Error(data.error || `Failed to extract specifications (HTTP ${res.status})`);
+            throw new Error(window.catSafeError(data, `Failed to extract specifications (HTTP ${res.status})`));
           }
 
           const prod = data.product;
@@ -7928,7 +7928,7 @@
             await window.fetchCatalogSilently(true);
             if (window.refreshCollectionsSilently) await window.refreshCollectionsSilently();
           } else {
-            throw new Error(data.error || 'Failed to save product');
+            throw new Error(window.catSafeError(data, 'Failed to save product'));
           }
         } catch (err) {
           console.error('[saveScrapedProduct Error]:', err);
@@ -10200,6 +10200,64 @@
         } catch (e) {
           setBadge('polling');
         }
+      })();
+      // Safe error extractor + automatic CSRF token interceptor for all /api/seller/* mutations
+      // (1-Click URL Import, Save, Edit, Delete, Bulk Upload, Stock Adjust, Media Upload, Mirror)
+      window.catSafeError = function (val, fallback) {
+        fallback = fallback || 'Request failed. Please try again.';
+        if (!val) return fallback;
+        if (typeof val === 'string') return val === '[object Object]' ? fallback : val;
+        if (typeof val === 'object') {
+          if (typeof val.error === 'string' && val.error && val.error !== '[object Object]') return val.error;
+          if (val.error && typeof val.error.message === 'string' && val.error.message) return val.error.message;
+          if (typeof val.message === 'string' && val.message) return val.message;
+        }
+        return fallback;
+      };
+      (function () {
+        if (window.__sellerCatalogCsrfInstalled) return;
+        window.__sellerCatalogCsrfInstalled = true;
+        var origFetch = window.fetch.bind(window);
+        var cachedToken = '';
+        async function getCsrf(force) {
+          if (!force && cachedToken) return cachedToken;
+          try {
+            var r = await origFetch('/api/csrf-token', { cache: 'no-store' });
+            var j = await r.json().catch(function () { return null; });
+            if (j && j.token) { cachedToken = j.token; return cachedToken; }
+          } catch (_) {}
+          return '';
+        }
+        function isMutatingSellerApi(input, init) {
+          try {
+            var url = typeof input === 'string' ? input : (input && input.url) || '';
+            var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+            if (!/^(POST|PUT|PATCH|DELETE)$/.test(method)) return false;
+            return url.indexOf('/api/seller/') !== -1 || url.indexOf('/api/store/') !== -1;
+          } catch (_) { return false; }
+        }
+        function withCsrfHeader(init, token) {
+          var next = Object.assign({}, init || {});
+          var hdrs = new Headers((init && init.headers) || {});
+          if (token) hdrs.set('X-CSRF-Token', token);
+          next.headers = hdrs;
+          return next;
+        }
+        window.fetch = async function (input, init) {
+          if (!isMutatingSellerApi(input, init)) return origFetch(input, init);
+          var token = await getCsrf(false);
+          var res = await origFetch(input, withCsrfHeader(init, token));
+          if (res.status === 403) {
+            try {
+              var clone = await res.clone().json();
+              if (clone && ((clone.error && clone.error.code === 'CSRF_INVALID') || clone.code === 'CSRF_INVALID')) {
+                var fresh = await getCsrf(true);
+                if (fresh) res = await origFetch(input, withCsrfHeader(init, fresh));
+              }
+            } catch (_) {}
+          }
+          return res;
+        };
       })();
       window.toggleMobileSidebar = window.toggleMobileSidebar || function (forceState) {
         var sidebar = document.querySelector('body > aside:first-of-type');
