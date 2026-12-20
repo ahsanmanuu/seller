@@ -1089,41 +1089,20 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </a>
     </div>
 
-    <!-- Center: Admin Navigation (Features, Themes & Registered Store gated by Admin Login) -->
-    <nav role="tablist" aria-label="Admin sections" class="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-white/[0.04] p-1 rounded-xl border border-slate-200/80 dark:border-white/10 flex-wrap min-[1480px]:flex-nowrap shrink-0">
+    <!-- Center: Admin Quick Navigation (Full module list lives in the left sidebar) -->
+    <nav role="tablist" aria-label="Admin quick sections" class="hidden xl:flex items-center gap-1 bg-slate-100/80 dark:bg-white/[0.04] p-1 rounded-xl border border-slate-200/80 dark:border-white/10 flex-nowrap shrink-0">
       <button type="button" role="tab" aria-selected="true" id="hdr-tab-overview" aria-label="Overview" onclick="switchAdminTab('overview')" class="px-2.5 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 rounded-lg shadow-sm transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">dashboard</span>
         <span>Overview</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-features" aria-label="Features" onclick="window.openAdminGuardedSection('features')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-cyan-400 hover:bg-cyan-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="material-symbols-outlined text-sm text-cyan-400 notranslate" translate="no">verified</span>
-        <span>Features</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-themes" aria-label="Themes" onclick="window.openAdminGuardedSection('themes')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-fuchsia-400 hover:bg-fuchsia-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="material-symbols-outlined text-sm text-fuchsia-400 notranslate" translate="no">palette</span>
-        <span>Themes</span>
-        
       </button>
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-stores" aria-label="Registered stores" onclick="window.openAdminGuardedSection('stores')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">storefront</span>
         <span>Stores</span>
         <span id="hdr-stores-live-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 notranslate" translate="no">…</span>
       </button>
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-ranking" aria-label="Store ranking" onclick="window.openAdminGuardedSection('ranking')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="material-symbols-outlined text-sm text-amber-400 notranslate" translate="no">leaderboard</span>
-        <span>Ranking</span>
-      </button>
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-wallet" aria-label="Transactions and wallet" onclick="window.openAdminGuardedSection('wallet')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">account_balance_wallet</span>
         <span>Wallet</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-promos-plans" aria-label="Promos and membership plans" onclick="window.openAdminGuardedSection('promos-plans')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="material-symbols-outlined text-sm text-amber-400 notranslate" translate="no">loyalty</span>
-        <span>Plans &amp; Promos</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="hdr-tab-operations" aria-label="Operations and support" onclick="window.openAdminGuardedSection('operations')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-sky-400 hover:bg-sky-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-        <span class="material-symbols-outlined text-sm text-sky-400 notranslate" translate="no">hub</span>
-        <span>Ops</span>
       </button>
       <button type="button" role="tab" aria-selected="false" id="hdr-tab-security" aria-label="Security" onclick="window.openAdminGuardedSection('security')" class="px-2.5 py-1.5 text-xs font-semibold theme-body hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
         <span class="material-symbols-outlined text-sm text-emerald-400 notranslate" translate="no">shield_lock</span>
@@ -1202,7 +1181,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div class="min-w-0 flex-1">
 <span class="font-mono text-[11px] font-bold text-amber-400 uppercase tracking-wider">Active Merchant Stores</span>
 <div class="flex flex-wrap items-baseline gap-2 mt-1.5">
-<span id="kpi-active-stores-val" class="text-data-metric font-data-metric text-on-surface admin-live-sk">00</span>
+<span id="kpi-active-stores-val" class="text-data-metric font-data-metric text-on-surface admin-live-sk">—</span>
 <span id="kpi-pending-kyc-badge" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[11px] font-bold border border-amber-500/30">
                   Syncing KYC…
                 </span>
@@ -4218,7 +4197,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 
         <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant">
           <span class="text-[10px] font-bold text-outline uppercase tracking-wider block">Value Rating</span>
-          <div id="admin-modal-value" class="text-lg font-black font-display text-emerald-400 mt-0.5">4.94 ★</div>
+          <div id="admin-modal-value" class="text-lg font-black font-display text-emerald-400 mt-0.5">—</div>
           <span class="text-[10px] font-mono text-outline block">—</span>
         </div>
 
