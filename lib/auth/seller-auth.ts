@@ -1197,26 +1197,50 @@ export async function loginSeller(body: Record<string, any>) {
     }
   } catch {}
 
-  // 3. Check Supabase sellers / store_settings / stores fallback (after Render sleep)
+  // 3. Check Supabase sellers / stores / store_settings fallback (after Render sleep or across instances)
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
       const sbSeller = await Promise.race([
         supabaseAdmin
           .from('sellers')
-          .select('store_id, store_name, email, phone')
-          .eq('email', email)
+          .select('store_id, store_name, email, phone, password_hash, password_salt')
+          .ilike('email', email)
           .limit(1)
           .maybeSingle(),
         new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
       ]);
       const sellerRow = (sbSeller as any)?.data;
 
-      // 3b. Check Supabase stores (owner_email -> preferences._sellerAuth / settings._sellerAuth)
+      // 3a. Direct password verification against public.sellers when hash/salt exist
+      if (sellerRow?.password_hash && sellerRow?.password_salt) {
+        if (!requestedStoreId || isTenantMatch(requestedStoreId, sellerRow.store_id || '')) {
+          if (verifySellerPassword(password, sellerRow.password_hash, sellerRow.password_salt)) {
+            const storeObj = {
+              id: sellerRow.store_id || requestedStoreId || 'artisancrafts',
+              slug: sellerRow.store_id || requestedStoreId || 'artisancrafts',
+              name: sellerRow.store_name || sellerRow.store_id || 'Seller Store',
+              category: 'general',
+              owner_email: email,
+              phone: sellerRow.phone || '',
+            };
+            const token = signSellerToken({ email, storeId: storeObj.slug });
+            return {
+              status: 200,
+              success: true,
+              token,
+              user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
+              store: storeObj,
+            };
+          }
+        }
+      }
+
+      // 3b. Check Supabase stores (owner_email -> preferences._sellerAuth / settings._sellerAuth, case-insensitive)
       const sbStoresRes = await Promise.race([
         supabaseAdmin
           .from('stores')
           .select('id, slug, name, category, owner_email, phone, preferences, settings')
-          .eq('owner_email', email)
+          .ilike('owner_email', email)
           .limit(5),
         new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
       ]);
