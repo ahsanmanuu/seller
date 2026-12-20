@@ -149,6 +149,36 @@ export function verifyAdminToken(token?: string | null): AdminTokenPayload | nul
   }
 }
 
+function getConfiguredAdminEmails(extraEmail?: string): Set<string> {
+  const emails = new Set<string>(['superadmin@sellerhub.in', 'admin@sellerhub.in']);
+  const rawSources = [
+    process.env.ADMIN_EMAIL,
+    process.env.ADMIN_EMAILS,
+    process.env.SUPERADMIN_EMAIL,
+    extraEmail,
+  ];
+  for (const raw of rawSources) {
+    if (!raw) continue;
+    for (const part of String(raw).split(/[,;\s]+/)) {
+      const cleaned = part.trim().toLowerCase();
+      if (cleaned && cleaned.includes('@')) emails.add(cleaned);
+    }
+  }
+  return emails;
+}
+
+function getConfiguredEnvAdminPasswords(): string[] {
+  const candidates = [
+    process.env.ADMIN_PASSWORD,
+    process.env.SUPERADMIN_PASSWORD,
+    process.env.ADMIN_MASTER_PASSWORD,
+    process.env.ADMIN_API_TOKEN,
+  ];
+  return candidates
+    .map((v) => String(v || '').trim())
+    .filter((v) => v.length > 0);
+}
+
 export async function verifyAdminCredentials(rawEmail: string, rawPassword: string): Promise<{
   valid: boolean;
   email: string;
@@ -158,49 +188,27 @@ export async function verifyAdminCredentials(rawEmail: string, rawPassword: stri
   if (!email || !password) return { valid: false, email };
 
   const stored = readStoredCredentials();
-  if (stored) {
-    const allowedEmails = new Set([stored.email.toLowerCase(), 'superadmin@sellerhub.in', 'admin@sellerhub.in']);
-    if (!allowedEmails.has(email)) return { valid: false, email };
-    return {
-      valid: verifyPasswordHash(password, stored.passwordHash, stored.salt),
-      email,
-    };
-  }
-
-  const configuredEmail = String(process.env.ADMIN_EMAIL || 'superadmin@sellerhub.in').trim().toLowerCase();
-  const allowedEmails = new Set([configuredEmail, 'superadmin@sellerhub.in', 'admin@sellerhub.in']);
+  const allowedEmails = getConfiguredAdminEmails(stored?.email);
   if (!allowedEmails.has(email)) return { valid: false, email };
 
-  const configuredPassword = String(
-    process.env.ADMIN_PASSWORD ||
-      process.env.ADMIN_API_TOKEN ||
-      (process.env.NODE_ENV === 'production' ? '' : 'sellerhub-master-key-2026')
-  ).trim();
+  // Always honor explicit environment passkeys first so Render/host env updates take effect immediately
+  const envPasswords = getConfiguredEnvAdminPasswords();
+  for (const envPass of envPasswords) {
+    if (safeEqual(envPass, password)) {
+      return { valid: true, email };
+    }
+  }
 
-  if (configuredPassword && safeEqual(configuredPassword, password)) {
+  // Also honor rotated passkeys stored in admin-credentials.json
+  if (stored && verifyPasswordHash(password, stored.passwordHash, stored.salt)) {
     return { valid: true, email };
   }
 
-  // Check if ANY credentials are explicitly configured
-  let hasExplicitCredentials = !!(
-    process.env.ADMIN_PASSWORD ||
-    process.env.ADMIN_API_TOKEN
-  );
-  if (!hasExplicitCredentials) {
-    try {
-      const fs = await import('fs');
-      await fs.promises.access(path.resolve(process.cwd(), 'data', 'admin-credentials.json'));
-      hasExplicitCredentials = true;
-    } catch {}
-  }
+  const hasExplicitCredentials = envPasswords.length > 0 || Boolean(stored);
 
   // In local development, also allow the UI's "Load Demo Credentials" passkey
   if (process.env.NODE_ENV !== 'production') {
     if (safeEqual('sellerhub-master-key-2026', password)) {
-      return { valid: true, email };
-    }
-    const apiTok = String(process.env.ADMIN_API_TOKEN || '').trim();
-    if (apiTok && safeEqual(apiTok, password)) {
       return { valid: true, email };
     }
   } else if (!hasExplicitCredentials || process.env.ALLOW_DEFAULT_ADMIN_PASSWORD === 'true') {
@@ -219,8 +227,7 @@ export function resetAdminPasswordWithToken(
   newPassword: string
 ): { success: boolean; error?: string } {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const configuredEmail = String(process.env.ADMIN_EMAIL || 'superadmin@sellerhub.in').trim().toLowerCase();
-  const allowedEmails = new Set([configuredEmail, 'superadmin@sellerhub.in', 'admin@sellerhub.in']);
+  const allowedEmails = getConfiguredAdminEmails();
   if (!allowedEmails.has(cleanEmail)) {
     return { success: false, error: 'Unauthorized admin email.' };
   }
