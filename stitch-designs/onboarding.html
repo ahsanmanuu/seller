@@ -1015,7 +1015,12 @@
 
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.error || 'Failed to create store.');
+          const errMsg =
+            (typeof data?.error === 'string' && data.error !== '[object Object]' ? data.error : '') ||
+            data?.error?.message ||
+            data?.message ||
+            'Failed to create store.';
+          throw new Error(errMsg);
         }
 
         // Save to localStorage for instant platform synchronization

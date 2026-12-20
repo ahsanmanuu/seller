@@ -126,12 +126,19 @@ export function error(
   fieldErrors?: Record<string, string[]>
 ): NextResponse<ApiResponse<never>> {
   const requestId = randomUUID();
+  const safeMessage =
+    typeof message === 'string'
+      ? message
+      : (message && typeof (message as any).message === 'string'
+          ? (message as any).message
+          : String(message || 'An unexpected error occurred'));
   return NextResponse.json(
     {
       success: false,
+      message: safeMessage,
       error: {
         code,
-        message,
+        message: safeMessage,
         details,
         fieldErrors,
       },

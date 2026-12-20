@@ -1781,22 +1781,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   <!-- WORKSPACE SUB-NAVIGATION BAR -->
   <div id="tw-subnav" class="tw-surface-panel px-3.5 py-2.5 rounded-2xl border border-outline-variant shadow-sm flex flex-wrap items-center justify-between gap-2.5">
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Finance sections">
-      <button type="button" role="tab" aria-selected="true" id="tw-subtab-all" onclick="window.twSwitchWalletSubtab('all')" class="tw-subtab-btn is-active">
-        <span class="material-symbols-outlined text-sm notranslate" translate="no">view_agenda</span>
-        <span>All Finance</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn">
+      <button type="button" role="tab" aria-selected="true" id="tw-subtab-ledger" onclick="window.twSwitchWalletSubtab('ledger')" class="tw-subtab-btn is-active">
         <span class="material-symbols-outlined text-sm notranslate" translate="no">receipt_long</span>
         <span>Ledger &amp; Invoices</span>
-      </button>
-      <button type="button" role="tab" aria-selected="false" id="tw-subtab-gateways" onclick="window.twSwitchWalletSubtab('gateways')" class="tw-subtab-btn">
-        <span class="material-symbols-outlined text-sm notranslate" translate="no">payments</span>
-        <span>Payment Gateways</span>
       </button>
     </div>
     <div class="text-[11px] font-mono theme-muted hidden sm:flex items-center gap-2">
       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-      <span>Isolated Pipelines: Platform → Seller &amp; Store → Buyer</span>
+      <span>Cross-Store Money Ledger · Real-time Synced</span>
     </div>
   </div>
 
@@ -1908,8 +1900,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 
-  <!-- D. PAYMENT GATEWAY CONFIGURATION (Platform Subscription & Seller-to-Buyer) -->
-  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-6 shadow-sm space-y-4">
+  <!-- D. PAYMENT GATEWAY CONFIGURATION (Dedicated #gateways page only; hidden on #wallet) -->
+  <div id="tw-gateways-panel" class="tw-surface-panel rounded-2xl border border-outline-variant p-4 sm:p-6 shadow-sm space-y-4 hidden">
     <!-- Band 1: Title, Description & Pipeline KPI Strip -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
       <div class="flex items-start gap-3 flex-1 min-w-0">
@@ -2156,7 +2148,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
   function twRenderKpis() {
     var el = $('tw-kpis'); if (!el) return;
-    el.innerHTML = twKpis().map(function (k) {
+    var html = twKpis();
+    if (!html || html.length === 0) {
+      el.innerHTML = '<div class="pro-loading-state"><div class="pro-spinner"></div><p class="text-center text-on-surface-variant mt-2">Loading KPIs…</p></div>';
+      return;
+    }
+    el.innerHTML = html.map(function (k) {
       var neg = k.val < 0;
       return '<div class="admin-kpi-card tw-kpi-card tw-kpi-' + esc(k.color) + ' p-4 flex flex-col justify-between relative overflow-hidden">' +
         '<div class="tw-kpi-bar"></div>' +
@@ -2186,6 +2183,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var data = twChartSeries();
     var growthEl = $('tw-growth');
     if (!data.length) { el.innerHTML = '<p class="text-xs theme-muted py-8 text-center">No trend data for this range yet.</p>'; if (growthEl) growthEl.textContent = '—'; return; }
+    if (st.loadingChart) { el.innerHTML = '<div class="pro-loading-state"><div class="pro-spinner"></div><p class="text-center text-on-surface-variant mt-2">Loading chart data…</p></div>'; return; }
     var keys = [['credit', '#34d399'], ['debit', '#fb7185'], ['profit', '#818cf8'], ['loss', '#fbbf24']];
     var max = 1; data.forEach(function (d) { keys.forEach(function (k) { max = Math.max(max, Math.abs(d[k[0]])); }); });
     var W = 900, H = 190, PL = 56, PR = 12, PT = 12, PB = 26;
@@ -2216,6 +2214,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   function twRenderTable() {
     var tb = $('tw-tbody'); if (!tb) return;
     var rows = twFiltered();
+    if (st.loadingTable) { tb.innerHTML = '<div class="pro-loading-state"><div class="pro-spinner"></div><p class="text-center text-on-surface-variant mt-2">Loading table data…</p></div>'; return; }
     $('tw-empty') && $('tw-empty').classList.toggle('hidden', rows.length > 0);
     var chip = {
       CREDIT: 'tw-badge-emerald',
@@ -2358,29 +2357,29 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   st.gwSearch = '';
   st.gwEditMode = false;
   st.gwExistingId = '';
-  st.walletSubtab = 'all';
+  st.walletSubtab = 'ledger';
 
   window.twSwitchWalletSubtab = function (mode) {
-    var next = (mode === 'ledger' || mode === 'gateways') ? mode : 'all';
+    var next = mode === 'gateways' ? 'gateways' : 'ledger';
     st.walletSubtab = next;
+    var subnav = $('tw-subnav');
     var hero = $('tw-hero-card');
     var trend = $('tw-section-trend');
     var ledger = $('tw-section-ledger');
     var gwPanel = $('tw-gateways-panel');
-    var showLedger = (next === 'all' || next === 'ledger');
-    var showGateways = (next === 'all' || next === 'gateways');
+    var showLedger = (next !== 'gateways');
+    var showGateways = (next === 'gateways');
+    if (subnav) subnav.classList.toggle('hidden', showGateways);
     if (hero) hero.classList.toggle('hidden', !showLedger);
     if (trend) trend.classList.toggle('hidden', !showLedger);
     if (ledger) ledger.classList.toggle('hidden', !showLedger);
     if (gwPanel) gwPanel.classList.toggle('hidden', !showGateways);
 
-    ['all', 'ledger', 'gateways'].forEach(function (k) {
-      var b = $('tw-subtab-' + k);
-      if (!b) return;
-      var active = (k === next);
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-selected', String(active));
-    });
+    var ledgerBtn = $('tw-subtab-ledger');
+    if (ledgerBtn) {
+      ledgerBtn.classList.toggle('is-active', showLedger);
+      ledgerBtn.setAttribute('aria-selected', String(showLedger));
+    }
 
     var navWallet = $('nav-tab-wallet');
     var navGw = $('nav-tab-gateways');
@@ -4979,12 +4978,15 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         setTimeout(() => document.getElementById('dash-sec-audit-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }
     } else if (tabName === 'wallet') {
-      var wSub = (section === 'gateways' || section === 'ledger') ? section : 'all';
+      var wSub = section === 'gateways' ? 'gateways' : 'ledger';
       window.location.hash = wSub === 'gateways' ? '#gateways' : '#wallet';
       if (window.twSwitchWalletSubtab) window.twSwitchWalletSubtab(wSub);
-      if (window.loadAdminWalletView) window.loadAdminWalletView();
-      if (window.loadAdminWalletGateways) window.loadAdminWalletGateways();
-      if (window.loadAdminWalletPlansStrip) window.loadAdminWalletPlansStrip();
+      if (wSub === 'gateways') {
+        if (window.loadAdminWalletGateways) window.loadAdminWalletGateways();
+      } else {
+        if (window.loadAdminWalletView) window.loadAdminWalletView();
+        if (window.loadAdminWalletPlansStrip) window.loadAdminWalletPlansStrip();
+      }
     } else if (tabName === 'promos-plans') {
       window.location.hash = '#promos-plans';
       if (window.loadAdminPromosPlansView) window.loadAdminPromosPlansView();

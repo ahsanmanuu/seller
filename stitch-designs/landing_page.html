@@ -4076,7 +4076,7 @@
 
           const buyerObj = data.buyer || data.user;
           if (!res.ok || !data.success || !buyerObj) {
-            throw new Error(data.error || "Invalid email or password.");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid email or password.");
           }
 
           localStorage.setItem("sellerhub_buyer_session", JSON.stringify(buyerObj));
@@ -4161,7 +4161,7 @@
 
           const buyerObj = data.buyer || data.user;
           if (!res.ok || !data.success || !buyerObj) {
-            throw new Error(data.error || "Failed to create account.");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Failed to create account.");
           }
 
           localStorage.setItem("sellerhub_buyer_session", JSON.stringify(buyerObj));
@@ -4890,7 +4890,7 @@
           }
 
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Registration failed. Please try again.");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Registration failed. Please try again.");
           }
 
           // Save auth and session (enrich with full registration context so Onboarding NEVER re-asks it)
@@ -5133,7 +5133,7 @@
           const data = await res.json();
 
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Failed to dispatch recovery email");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Failed to dispatch recovery email");
           }
 
           window.sellerShowToast("Security recovery passkey dispatched!", "send");
@@ -5265,7 +5265,7 @@
           const data = await res.json();
 
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Password reset failed");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Password reset failed");
           }
 
           // Save auth session and redirect
@@ -5338,7 +5338,7 @@
 
           const data = await res.json();
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Failed to resend passkey");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Failed to resend passkey");
           }
 
           if (passkeyInput) {
@@ -5427,7 +5427,7 @@
                 window.location.href = "/admin/login?next=/admin";
                 return;
               }
-              throw new Error(data?.error || "Invalid SuperAdmin credentials.");
+              throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid SuperAdmin credentials.");
             }
             window.sellerShowToast("SuperAdmin authenticated! Redirecting to Console...", "verified_user");
             setTimeout(() => window.location.href = "/admin", 500);
@@ -5460,7 +5460,7 @@
           });
           const data = await res.json();
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Invalid email or password.");
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid email or password.");
           }
           if (data.token) localStorage.setItem("sellerhub_auth_token", data.token);
           if (data.user) localStorage.setItem("sellerhub_auth_user", JSON.stringify(data.user));
@@ -5803,7 +5803,7 @@
               window.transitionToCheckoutDetails(result.buyer);
             }, 400);
           } else {
-            throw new Error(result.error || "Authentication failed");
+            throw new Error((typeof result?.error === "string" && result.error !== "[object Object]" ? result.error : "") || result?.error?.message || result?.message || "Authentication failed");
           }
         } catch (err) {
           if (msgEl) {
@@ -5866,7 +5866,7 @@
               window.transitionToCheckoutDetails(result.buyer);
             }, 400);
           } else {
-            throw new Error(result.error || "Registration failed");
+            throw new Error((typeof result?.error === "string" && result.error !== "[object Object]" ? result.error : "") || result?.error?.message || result?.message || "Registration failed");
           }
         } catch (err) {
           if (msgEl) {
@@ -6663,7 +6663,7 @@
               pincode: finalPincode
             });
           } else {
-            throw new Error(result.error || "Failed to process checkout transaction");
+            throw new Error((typeof result?.error === "string" && result.error !== "[object Object]" ? result.error : "") || result?.error?.message || result?.message || "Failed to process checkout transaction");
           }
         } catch (err) {
           console.error("Checkout error:", err);

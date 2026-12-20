@@ -1166,7 +1166,7 @@ export function generateStoreJs(blueprint?: any): string {
           if (!res.ok || !data.success) {
             if (loginError) {
               loginError.classList.remove('hidden');
-              loginError.textContent = data.error || 'Authentication failed. Please check credentials.';
+              loginError.textContent = (typeof data?.error === 'string' && data.error !== '[object Object]' ? data.error : '') || data?.error?.message || data?.message || 'Authentication failed. Please check credentials.';
             }
             return;
           }
@@ -1239,7 +1239,7 @@ export function generateStoreJs(blueprint?: any): string {
           if (!res.ok || !data.success) {
             if (regError) {
               regError.classList.remove('hidden');
-              regError.textContent = data.error || 'Registration failed. Please check your information.';
+              regError.textContent = (typeof data?.error === 'string' && data.error !== '[object Object]' ? data.error : '') || data?.error?.message || data?.message || 'Registration failed. Please check your information.';
             }
             return;
           }
@@ -3042,7 +3042,7 @@ export function generateStoreJs(blueprint?: any): string {
           const data = await res.json();
           if (!res.ok || !data.success) {
             if (errAlert && errText) {
-              errText.textContent = data.error || 'Authentication failed. Please check credentials.';
+              errText.textContent = (typeof data?.error === 'string' && data.error !== '[object Object]' ? data.error : '') || data?.error?.message || data?.message || 'Authentication failed. Please check credentials.';
               errAlert.classList.remove('hidden');
             }
             return;
@@ -3157,7 +3157,7 @@ export function generateStoreJs(blueprint?: any): string {
           const data = await res.json();
           if (!res.ok || !data.success) {
             if (errAlert && errText) {
-              errText.textContent = data.error || 'Registration failed. Please check information.';
+              errText.textContent = (typeof data?.error === 'string' && data.error !== '[object Object]' ? data.error : '') || data?.error?.message || data?.message || 'Registration failed. Please check information.';
               errAlert.classList.remove('hidden');
             }
             return;
