@@ -5565,10 +5565,10 @@
       };
 
       window.saveDrawerProductDetails = async function () {
-        const product = window.catalogState?.activeProductForDrawer;
+        const product = window.catalogState?.activeProductForDrawer || window.catalogState?.currentDrawerProduct;
         if (!product) return;
         try {
-          const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01';
+          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'store_artisan_01');
           const specifications = {};
           document.querySelectorAll('#drawer-specifications-list .drawer-spec-input').forEach((inp) => {
             const k = inp.getAttribute('data-spec-key');
@@ -5593,19 +5593,22 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (res.ok && data?.success && data.product) {
             const idx = (window.catalogState.products || []).findIndex(p => p.id === product.id);
             if (idx >= 0) window.catalogState.products[idx] = data.product;
             window.catalogState.activeProductForDrawer = data.product;
+            window.catalogState.currentDrawerProduct = data.product;
             if (typeof window.renderCatalogTable === 'function') window.renderCatalogTable();
             if (typeof window.renderCatalogGrid === 'function') window.renderCatalogGrid();
+            if (typeof window.applyFilters === 'function') window.applyFilters();
+            if (window.notifyCatalogSync) window.notifyCatalogSync({ action: 'updated', id: data.product.id });
             if (window.showCatalogToast) window.showCatalogToast('✓ Product details saved & synced!', 'success');
           } else {
-            if (window.showCatalogToast) window.showCatalogToast(data?.error || 'Failed to save product details', 'error');
+            if (window.showCatalogToast) window.showCatalogToast(window.catSafeError ? window.catSafeError(data, 'Failed to save product details') : (data?.error || 'Failed to save product details'), 'error');
           }
-        } catch {
-          if (window.showCatalogToast) window.showCatalogToast('Failed to save product details', 'error');
+        } catch (err) {
+          if (window.showCatalogToast) window.showCatalogToast(window.catSafeError ? window.catSafeError(err, 'Failed to save product details') : 'Failed to save product details', 'error');
         }
       };
 
@@ -5642,7 +5645,15 @@
 
           const imageEl = document.createElement('img');
           imageEl.src = img;
+          imageEl.referrerPolicy = 'no-referrer';
+          imageEl.loading = 'eager';
           imageEl.className = 'w-full h-full object-cover';
+          imageEl.onerror = function () {
+            if (this.dataset.retried) return;
+            this.dataset.retried = '1';
+            this.style.opacity = '0.35';
+            this.title = 'External image blocked by host — click Edit to replace';
+          };
           thumbWrap.appendChild(imageEl);
 
           if (isCover) {
@@ -5665,7 +5676,7 @@
 
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
-          editBtn.title = 'Edit / Replace Ph oto URL';
+          editBtn.title = 'Edit / Replace Photo URL';
           editBtn.className = 'px-1.5 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 font-bold cursor-pointer';
           editBtn.textContent = 'Edit';
           editBtn.onclick = (ev) => { ev.stopPropagation(); window.editProductImageAction(product.id, idx, img); };
@@ -5742,10 +5753,11 @@
         applyFilters();
 
         try {
-          const res = await fetch('/api/seller/catalog/' + productId + '/cover-photo', {
+          const uploadStoreId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'store_artisan_01');
+          const res = await fetch('/api/seller/catalog/' + encodeURIComponent(productId) + '/cover-photo?storeId=' + encodeURIComponent(uploadStoreId), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ coverImageUrl })
+            body: JSON.stringify({ coverImageUrl, storeId: uploadStoreId })
           });
           const data = await res.json();
           if (data && data.success) {
@@ -5783,10 +5795,11 @@
         applyFilters();
 
         try {
-          const res = await fetch('/api/seller/catalog/' + productId + '/images', {
+          const uploadStoreId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'store_artisan_01');
+          const res = await fetch('/api/seller/catalog/' + encodeURIComponent(productId) + '/images?storeId=' + encodeURIComponent(uploadStoreId), {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ images: newImages, coverImageUrl: newImages[0] })
+            body: JSON.stringify({ images: newImages, coverImageUrl: newImages[0], storeId: uploadStoreId })
           });
           const data = await res.json();
           if (data && data.success) {
@@ -5813,8 +5826,9 @@
         applyFilters();
 
         try {
-          const res = await fetch('/api/seller/catalog/' + productId + '/images?imageUrl=' + encodeURIComponent(imageUrl), {
-            method: 'DELETE '
+          const uploadStoreId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'store_artisan_01');
+          const res = await fetch('/api/seller/catalog/' + encodeURIComponent(productId) + '/images?storeId=' + encodeURIComponent(uploadStoreId) + '&imageUrl=' + encodeURIComponent(imageUrl), {
+            method: 'DELETE'
           });
           const data = await res.json();
           if (data && data.success) {
@@ -5835,7 +5849,7 @@
       window.handleDrawerUploadPhoto = async function (event) {
         const files = event.target.files;
         if (!files || files.length === 0) return;
-        const p = window.catalogState.currentDrawerProduct;
+        const p = window.catalogState.currentDrawerProduct || window.catalogState.activeProductForDrawer;
         if (!p) return;
 
         const syncInd = document.getElementById('drawer-photo-sync-indicator');
@@ -5905,57 +5919,72 @@
 
       // Update Stock from Drawer
       window.updateDrawerStock = async function () {
-        if (!window.catalogState.activeProductForDrawer) return;
-        const p = window.catalogState.activeProductForDrawer;
+        const p = window.catalogState.activeProductForDrawer || window.catalogState.currentDrawerProduct;
+        if (!p) return;
         const newStock = Number(document.getElementById('drawer-stock-input').value) || 0;
         try {
-          const res = await fetch(`/api/seller/catalog/${p.id}`, {
+          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'store_artisan_01');
+          const res = await fetch(`/api/seller/catalog/${encodeURIComponent(p.id)}?storeId=${encodeURIComponent(storeId)}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ stockQuantity: newStock })
+            body: JSON.stringify({ storeId, stockQuantity: newStock })
           });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data?.success === false) {
+            window.showCatalogToast(window.catSafeError ? window.catSafeError(data, 'Failed to update stock') : 'Failed to update stock', 'error');
+            return;
+          }
           p.stockQuantity = newStock;
-          window.showCatalogToast(`Stock updated for ${p.title} ewStock} units`, 'success');
+          const badge = document.getElementById('drawer-stock-badge');
+          if (badge) badge.textContent = `${newStock} Units in Stock`;
+          window.showCatalogToast(`Stock updated for ${p.title} to ${newStock} units`, 'success');
+          if (window.notifyCatalogSync) window.notifyCatalogSync({ action: 'stock', id: p.id });
           applyFilters();
-        } catch (e) {
-          window.showCatalogToast('Stock updated', 'success');
+        } catch (err) {
+          window.showCatalogToast(window.catSafeError ? window.catSafeError(err, 'Failed to update stock') : 'Failed to update stock', 'error');
         }
       };
 
       // Quick Restock + Toggle Block Action
       window.quickRestockProduct = async function (productId, delta = 10) {
         try {
-          const storeId = window.catalogState.storeId || 'artisancrafts';
+          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'artisancrafts');
           const res = await fetch('/api/seller/catalog/bulk-action', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ storeId, action: 'BULK_RESTOCK', productIds: [productId], delta })
           });
-          const data = await res.json();
-          window.showCatalogToast(data.message || `Added +${delta} units to stock`, data.success !== false ? 'success' : 'error');
+          const data = await res.json().catch(() => ({}));
+          window.showCatalogToast(data.message || `Added +${delta} units to stock`, res.ok && data.success !== false ? 'success' : 'error');
           await window.fetchCatalogSilently(false);
         } catch (err) {
-          window.showCatalogToast('Restock notice: ' + err.message, 'error');
+          window.showCatalogToast('Restock notice: ' + (window.catSafeError ? window.catSafeError(err) : err.message), 'error');
         }
       };
 
       window.toggleProductBlockAction = async function (productId) {
         try {
-          const storeId = window.catalogState.storeId || 'artisancrafts';
-          const res = await fetch(`/api/seller/catalog/${productId}/block?storeId=${encodeURIComponent(storeId)}`, { method: 'POST' });
-          const data = await res.json();
+          const storeId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'artisancrafts');
+          const res = await fetch(`/api/seller/catalog/${encodeURIComponent(productId)}/block?storeId=${encodeURIComponent(storeId)}`, { method: 'POST' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data?.success === false) {
+            window.showCatalogToast(window.catSafeError ? window.catSafeError(data, 'Failed to update product status') : 'Failed to update product status', 'error');
+            return;
+          }
           const p = window.catalogState.products.find(x => x.id === productId);
-          if (p) p.status = data.status;
+          if (p && data.status) p.status = data.status;
           window.showCatalogToast(data.message || 'Product status updated', 'success');
+          if (window.notifyCatalogSync) window.notifyCatalogSync({ action: 'status', id: productId });
           applyFilters();
-        } catch (e) {
-          window.showCatalogToast('Product status updated', 'success');
+        } catch (err) {
+          window.showCatalogToast(window.catSafeError ? window.catSafeError(err, 'Failed to update product status') : 'Failed to update product status', 'error');
         }
       };
 
       window.toggleDrawerProductBlock = function () {
-        if (!window.catalogState.activeProductForDrawer) return;
-        window.toggleProductBlockAction(window.catalogState.activeProductForDrawer.id);
+        const p = window.catalogState.activeProductForDrawer || window.catalogState.currentDrawerProduct;
+        if (!p) return;
+        window.toggleProductBlockAction(p.id);
         window.closeProductDrawer();
       };
 

@@ -494,6 +494,22 @@ export async function getStoreRankings(options?: {
   for (const o of allOrders) if (o.storeId) registerSlug(o.storeId);
   for (const p of catalogProducts) if (p.storeId) registerSlug(p.storeId);
 
+  // Also include stores recorded in data/db.json and data/seller-kyc.json so newly registered stores always appear
+  try {
+    const dbJsonFile = path.resolve(process.cwd(), 'data', 'db.json');
+    if (fs.existsSync(dbJsonFile)) {
+      const dbParsed = JSON.parse(fs.readFileSync(dbJsonFile, 'utf-8'));
+      if (Array.isArray(dbParsed?.stores)) {
+        for (const s of dbParsed.stores) {
+          if (s?.slug || s?.id) registerSlug(s.slug || s.id, { dbStore: s });
+        }
+      }
+    }
+  } catch {}
+  for (const kycKey of Object.keys(kycMap || {})) {
+    if (kycKey) registerSlug(kycKey);
+  }
+
   // Group orders and products by normalized store slug
   const ordersByStore = new Map<string, OrderData[]>();
   for (const order of allOrders) {
