@@ -71,6 +71,8 @@ export interface ExtractedProduct {
   sourceUrl: string;
   sourceDomain: string;
   extractionMethod: 'shopify_json' | 'json_ld' | 'opengraph' | 'html_dom' | 'heuristic';
+  blocked?: boolean;
+  warning?: string;
 }
 
 /**
@@ -386,6 +388,10 @@ export function cleanHighResImageUrl(rawUrl: string, baseUrl?: string): string {
   // Remove Etsy thumbnail parameters
   url = url.replace(/\/il_\d+x[a-zA-Z0-9]+\./, '/il_1588xN.');
 
+  // Upgrade Flipkart rukminim CDN image templates & small thumbnails to high-res
+  url = url.replace(/\{@width\}/g, '1280').replace(/\{@height\}/g, '1280').replace(/\{@quality\}/g, '90');
+  url = url.replace(/\/image\/\d{2,3}\/\d{2,3}\//, '/image/1280/1280/');
+
   return url;
 }
 
@@ -509,6 +515,12 @@ function extractEmbeddedJsonAssets(html: string, baseUrl: string): {
   let m;
   while ((m = hiResRe.exec(html)) !== null && images.length < 18) {
     pushImg(m[1]);
+  }
+
+  // Flipkart rukminim CDN image URLs (with {@width}/{@height} templates)
+  const fkImgRe = /(https?:\\?\/\\?\/rukminim\d*\.flixcart\.com[^"'\s<>)]+)/gi;
+  while ((m = fkImgRe.exec(html)) !== null && images.length < 18) {
+    pushImg(m[1].replace(/\{@width\}/g, '1280').replace(/\{@height\}/g, '1280').replace(/\{@quality\}/g, '90'));
   }
 
   // __NEXT_DATA__ script parsing
@@ -1003,6 +1015,8 @@ export async function extractProductFromUrl(
 
   // 2. Fetch HTML content
   let html = options?.htmlOverride || '';
+  let fetchStatus = 0;
+  let fetchFailedReason = '';
   if (!html) {
     try {
       const controller = new AbortController();
@@ -1024,11 +1038,15 @@ export async function extractProductFromUrl(
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
+      fetchStatus = res.status;
 
       if (res.ok) {
         html = await res.text();
+      } else {
+        fetchFailedReason = `HTTP ${res.status}`;
       }
     } catch (fetchErr: any) {
+      fetchFailedReason = fetchErr?.message || 'network timeout';
       console.warn(`[extractProductFromUrl] Direct HTML fetch notice:`, fetchErr?.message);
     }
   }
@@ -1076,8 +1094,9 @@ export async function extractProductFromUrl(
       const words = slugSeg
         .replace(/\.html?$/i, '')
         .split(/[-_]+/)
-        .filter((w) => w && !/^\d+$/.test(w))
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+        // Keep meaningful product numbers (e.g. 241, 3, 30, 4); only skip long numeric tracking IDs
+        .filter((w) => w && !/^\d{8,}$/.test(w))
+        .map((w) => (/^\d+$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()));
       title = words.length > 0 ? words.join(' ') : `Imported Product from ${domain}`;
     } catch {
       title = `Imported Product from ${domain}`;
@@ -1391,6 +1410,12 @@ export async function extractProductFromUrl(
     tags: [...new Set(['Imported', domain.split('.')[0], ...classification.tags])],
     sourceUrl: productUrl,
     sourceDomain: domain,
-    extractionMethod: primaryJsonLd ? 'json_ld' : meta['og:title'] ? 'opengraph' : 'html_dom',
+    extractionMethod: primaryJsonLd ? 'json_ld' : meta['og:title'] ? 'opengraph' : html.length > 500 && !isBlockedTitle ? 'html_dom' : 'heuristic',
+    ...(isBlockedTitle || !html || html.length < 500
+      ? {
+          blocked: true,
+          warning: `${domain} blocked automated fetching${fetchFailedReason ? ` (${fetchFailedReason})` : fetchStatus && fetchStatus !== 200 ? ` (HTTP ${fetchStatus})` : ''}. Open the product page in your browser, press Ctrl+U → Ctrl+A → Ctrl+C, and paste the HTML into "Paste Page HTML" above to extract all real photos, specs, and pricing.`,
+        }
+      : {}),
   };
 }

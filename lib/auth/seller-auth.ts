@@ -12,12 +12,12 @@ import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from
 import { sanitizeCollectionPropsForStore } from '../security/tenant-placeholders';
 import { supabaseAdmin, isSupabaseConfigured } from '../storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+import { persistSellerLocationEverywhere, resolveCompleteSellerLocation, safeSupabaseUpsert } from '../geo/persist-location';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
 import { recordPlanSubscriptionTransaction } from '../data/wallet-service';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
-import { persistSellerLocationEverywhere, resolveCompleteSellerLocation } from '../geo/persist-location';
 
 export const SELLER_SESSION_COOKIE = 'sellerhub_seller_session';
 const SELLER_AUTH_SECRET = process.env.SELLER_AUTH_SECRET || process.env.BUYER_AUTH_SECRET || 'sovereign_seller_auth_secret_key_2026';
@@ -871,7 +871,27 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   db.stores = [storeObj, ...db.stores.filter((s: any) => s.id !== storeId && s.slug !== slug)];
   writeDbJsonSafe(db);
 
-  // 5. Bounded Supabase sync (sequential stores -> auth.users -> sellers -> store_members -> store_settings)
+  // Resolve seller registration location BEFORE Supabase sync so stores, sellers & store_settings get it in one atomic flow
+  const preResolvedLoc = await resolveCompleteSellerLocation(body).catch(() => null);
+  const locFormattedAddress = preResolvedLoc
+    ? preResolvedLoc.address ||
+      [preResolvedLoc.street, preResolvedLoc.city, preResolvedLoc.state, preResolvedLoc.pincode, preResolvedLoc.country]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+  const locFields = preResolvedLoc
+    ? {
+        address: locFormattedAddress || null,
+        city: preResolvedLoc.city || null,
+        state: preResolvedLoc.state || null,
+        pincode: preResolvedLoc.pincode || null,
+        country: preResolvedLoc.country || 'India',
+        latitude: preResolvedLoc.latitude,
+        longitude: preResolvedLoc.longitude,
+      }
+    : {};
+
+  // 5. Bounded Supabase sync (sequential stores -> sellers -> store_members & store_settings)
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     const sbAdmin = supabaseAdmin;
     try {
@@ -884,6 +904,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           gstin,
           msmeUdyam,
           membership: defaultStarterMembership,
+          ...(preResolvedLoc ? { location: { ...locFields, updatedAt: nowIso } } : {}),
         };
         const mergedSettings = {
           storeName: userStoreName,
@@ -895,53 +916,59 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
           _sellerAuth: { email: userEmail, passwordHash: hash, salt },
           membership: defaultStarterMembership,
+          ...(preResolvedLoc ? locFields : {}),
           updatedAt: nowIso,
         };
 
-        // Step A: Provision or update auth.users first to obtain user_id
+        // Step A: Create auth user directly first (avoid slow full listUsers scan on every signup)
         let authUserId: string | null = null;
         try {
-          const { data: listData } = await sbAdmin.auth.admin.listUsers();
-          const existingAuth = (listData?.users || []).find(
-            (u: any) => String(u.email || '').toLowerCase() === userEmail
-          );
-          if (existingAuth) {
-            authUserId = existingAuth.id;
-            await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
-              password: pwd,
-              user_metadata: {
-                ...(existingAuth.user_metadata || {}),
-                full_name: userStoreName,
-                phone: rawMobile,
-                store_id: storeId,
-                store_name: userStoreName,
-                role: 'SELLER',
-              },
-            });
-          } else {
-            const { data: createdAuth, error: authErr } = await sbAdmin.auth.admin.createUser({
-              email: userEmail,
-              password: pwd,
-              email_confirm: true,
-              user_metadata: {
-                full_name: userStoreName,
-                phone: rawMobile,
-                store_id: storeId,
-                store_name: userStoreName,
-                agreement_accepted: true,
-                agreement_accepted_at: acceptedAt,
-                role: 'SELLER',
-              },
-            });
-            if (authErr) console.warn('[SellerAuth] auth.admin.createUser notice:', authErr.message);
-            else authUserId = createdAuth?.user?.id || null;
+          const { data: createdAuth, error: authErr } = await sbAdmin.auth.admin.createUser({
+            email: userEmail,
+            password: pwd,
+            email_confirm: true,
+            user_metadata: {
+              full_name: userStoreName,
+              phone: rawMobile,
+              store_id: storeId,
+              store_name: userStoreName,
+              agreement_accepted: true,
+              agreement_accepted_at: acceptedAt,
+              role: 'SELLER',
+              ...(preResolvedLoc ? { city: preResolvedLoc.city, state: preResolvedLoc.state, pincode: preResolvedLoc.pincode } : {}),
+            },
+          });
+          if (!authErr && createdAuth?.user?.id) {
+            authUserId = createdAuth.user.id;
+          } else if (authErr && /already|exists|registered/i.test(authErr.message || '')) {
+            const { data: listData } = await sbAdmin.auth.admin.listUsers();
+            const existingAuth = (listData?.users || []).find(
+              (u: any) => String(u.email || '').toLowerCase() === userEmail
+            );
+            if (existingAuth) {
+              authUserId = existingAuth.id;
+              await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
+                password: pwd,
+                user_metadata: {
+                  ...(existingAuth.user_metadata || {}),
+                  full_name: userStoreName,
+                  phone: rawMobile,
+                  store_id: storeId,
+                  store_name: userStoreName,
+                  role: 'SELLER',
+                },
+              });
+            }
+          } else if (authErr) {
+            console.warn('[SellerAuth] auth.admin.createUser notice:', authErr.message);
           }
         } catch (authEx: any) {
           console.warn('[SellerAuth] Auth provisioning notice:', authEx?.message || authEx);
         }
 
-        // Step B: Upsert public.stores FIRST (exact live columns) so FK stores(id) exists before sellers/store_members
-        const { error: storeErr } = await sbAdmin.from('stores').upsert(
+        // Step B: Resiliently upsert public.stores FIRST so FK stores(id) exists before sellers/store_members/store_settings
+        await safeSupabaseUpsert(
+          'stores',
           {
             id: storeId,
             name: userStoreName,
@@ -954,13 +981,15 @@ export async function registerSellerAndStore(body: Record<string, any>) {
             theme_config: blueprint.theme || {},
             preferences: sellerPreferences,
             settings: mergedSettings,
+            ...locFields,
+            updated_at: nowIso,
           },
-          { onConflict: 'id' }
+          'id'
         );
-        if (storeErr) console.warn('[SellerAuth] Supabase stores upsert error:', storeErr.message);
 
-        // Step C: Upsert public.sellers (exact live columns — no nonexistent password_hash/password_salt)
-        const { error: sellerErr } = await sbAdmin.from('sellers').upsert(
+        // Step C: Resiliently upsert public.sellers (including location + password hash/salt when columns exist)
+        await safeSupabaseUpsert(
+          'sellers',
           {
             ...(authUserId ? { user_id: authUserId } : {}),
             store_id: storeId,
@@ -975,45 +1004,40 @@ export async function registerSellerAndStore(body: Record<string, any>) {
             onboarding_step: 1,
             theme_id: themeId,
             gstin: gstin || null,
+            password_hash: hash,
+            password_salt: salt,
+            ...locFields,
             updated_at: nowIso,
           },
-          { onConflict: 'email' }
+          'email'
         );
-        if (sellerErr) console.warn('[SellerAuth] Supabase sellers upsert error:', sellerErr.message);
 
-        // Step D: Upsert public.store_members & public.store_settings (exact live columns)
+        // Step D: Resiliently upsert public.store_members & public.store_settings
         const ops: Array<PromiseLike<any>> = [
-          sbAdmin
-            .from('store_settings')
-            .upsert(
-              {
-                store_id: storeId,
-                settings: mergedSettings,
-                updated_at: nowIso,
-              },
-              { onConflict: 'store_id' }
-            )
-            .then((r) => {
-              if (r.error) console.warn('[SellerAuth] store_settings upsert error:', r.error.message);
-            }),
+          safeSupabaseUpsert(
+            'store_settings',
+            {
+              store_id: storeId,
+              settings: mergedSettings,
+              ...(preResolvedLoc ? { ...locFields, address: locFormattedAddress || '' } : {}),
+              updated_at: nowIso,
+            },
+            'store_id'
+          ),
         ];
         if (authUserId) {
           ops.push(
-            sbAdmin
-              .from('store_members')
-              .upsert(
-                {
-                  store_id: storeId,
-                  user_id: authUserId,
-                  role: 'owner',
-                  is_active: true,
-                  updated_at: nowIso,
-                },
-                { onConflict: 'store_id,user_id' }
-              )
-              .then((r) => {
-                if (r.error) console.warn('[SellerAuth] store_members upsert notice:', r.error.message);
-              })
+            safeSupabaseUpsert(
+              'store_members',
+              {
+                store_id: storeId,
+                user_id: authUserId,
+                role: 'owner',
+                is_active: true,
+                updated_at: nowIso,
+              },
+              'store_id,user_id'
+            )
           );
         }
         await Promise.allSettled(ops);
@@ -1021,7 +1045,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
 
       await Promise.race([
         syncSellerRegistration(),
-        new Promise((resolve) => setTimeout(resolve, 4500)),
+        new Promise((resolve) => setTimeout(resolve, 9000)),
       ]);
     } catch (syncEx: any) {
       console.warn('[SellerAuth] Supabase sync error:', syncEx?.message || syncEx);
@@ -1033,7 +1057,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   // Persist seller registration location (GPS + city/state/pincode/country/address) across Prisma, db.json, Blueprint & Supabase
   let savedLocation: any = null;
   try {
-    const resolvedLoc = await resolveCompleteSellerLocation(body);
+    const resolvedLoc = preResolvedLoc || (await resolveCompleteSellerLocation(body));
     if (resolvedLoc) {
       savedLocation = await persistSellerLocationEverywhere(storeId, resolvedLoc, {
         email: userEmail,

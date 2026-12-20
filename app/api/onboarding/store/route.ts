@@ -6,7 +6,7 @@ import { settingsService } from '@/lib/data/settings';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { isLegacyArtisanStore } from '@/lib/branding/store-branding';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
-import { persistSellerLocationEverywhere, resolveCompleteSellerLocation } from '@/lib/geo/persist-location';
+import { persistSellerLocationEverywhere, resolveCompleteSellerLocation, safeSupabaseUpsert } from '@/lib/geo/persist-location';
 
 export const dynamic = 'force-dynamic';
 
@@ -308,8 +308,27 @@ export async function POST(request: NextRequest) {
           blueprint: finalBlueprint,
           updatedAt: nowIso,
         };
+        const preResolvedLoc = await resolveCompleteSellerLocation(body).catch(() => null);
+        const locFormattedAddress = preResolvedLoc
+          ? preResolvedLoc.address ||
+            [preResolvedLoc.street, preResolvedLoc.city, preResolvedLoc.state, preResolvedLoc.pincode, preResolvedLoc.country]
+              .filter(Boolean)
+              .join(', ')
+          : '';
+        const locFields = preResolvedLoc
+          ? {
+              address: locFormattedAddress || null,
+              city: preResolvedLoc.city || null,
+              state: preResolvedLoc.state || null,
+              pincode: preResolvedLoc.pincode || null,
+              country: preResolvedLoc.country || 'India',
+              latitude: preResolvedLoc.latitude,
+              longitude: preResolvedLoc.longitude,
+            }
+          : {};
         try {
-          const { error: storeErr } = await supabaseAdmin.from('stores').upsert(
+          await safeSupabaseUpsert(
+            'stores',
             {
               id: storeId,
               name: name.trim(),
@@ -327,15 +346,18 @@ export async function POST(request: NextRequest) {
                 gstin: cleanGstin,
                 msmeUdyam: cleanMsme,
                 onboarding_status: 'COMPLETED',
+                ...(preResolvedLoc ? { location: { ...locFields, updatedAt: nowIso } } : {}),
               },
-              settings: settingsJson,
+              settings: { ...settingsJson, ...locFields },
+              ...locFields,
+              updated_at: nowIso,
             },
-            { onConflict: 'id' }
+            'id'
           );
-          if (storeErr) console.warn('[api/onboarding/store] stores upsert error:', storeErr.message);
 
           if (ownerEmailClean && ownerEmailClean !== 'merchant@sellerhub.in') {
-            const { error: sellerErr } = await supabaseAdmin.from('sellers').upsert(
+            await safeSupabaseUpsert(
+              'sellers',
               {
                 store_id: storeId,
                 email: ownerEmailClean,
@@ -348,21 +370,23 @@ export async function POST(request: NextRequest) {
                 theme_id: finalBlueprint.theme.preset || 'heritage-gold',
                 upi_id: upiId || '',
                 gstin: cleanGstin || null,
+                ...locFields,
                 updated_at: nowIso,
               },
-              { onConflict: 'email' }
+              'email'
             );
-            if (sellerErr) console.warn('[api/onboarding/store] sellers upsert error:', sellerErr.message);
           }
 
           await Promise.allSettled([
-            supabaseAdmin.from('store_settings').upsert(
+            safeSupabaseUpsert(
+              'store_settings',
               {
                 store_id: storeId,
-                settings: settingsJson,
+                settings: { ...settingsJson, ...locFields },
+                ...(preResolvedLoc ? { ...locFields, address: locFormattedAddress || '' } : {}),
                 updated_at: nowIso,
               },
-              { onConflict: 'store_id' }
+              'store_id'
             ),
             supabaseAdmin.from('store_themes').upsert(
               {

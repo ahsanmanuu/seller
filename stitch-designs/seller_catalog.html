@@ -2548,10 +2548,21 @@
               </span>
             </label>
           </div>
+
+          <!-- Optional Paste Page HTML fallback for sites that block automated cloud fetch -->
+          <details class="pt-1 text-[11px]">
+            <summary class="cursor-pointer text-slate-500 dark:text-slate-400 hover:text-purple-500 font-semibold select-none">
+              Site blocked auto-fetch? Paste Page HTML (Ctrl+U → Ctrl+A → Ctrl+C)
+            </summary>
+            <textarea id="import-html-override" rows="3" placeholder="Optional: paste raw product page HTML here to extract all real photos, specifications, and pricing from Flipkart, Amazon, Myntra, or Meesho..."
+              class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#121722] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white text-[11px] font-mono focus:outline-none focus:border-purple-500"></textarea>
+          </details>
         </div>
 
         <!-- EXTRACTED WORKBENCH & SPECIFICATION MAPPING AREA (Hidden initially) -->
         <div id="url-scrape-preview" class="hidden space-y-4 pt-3 border-t border-slate-200 dark:border-white/10">
+          <!-- Blocked / Fallback Warning Banner -->
+          <div id="scrape-blocked-warning" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-medium leading-relaxed"></div>
           <!-- Status Banner -->
           <div
             class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-900 dark:text-purple-200 text-xs">
@@ -7724,6 +7735,7 @@
 
         const autoMirror = document.getElementById('scrape-mirror-storage-chk')?.checked !== false;
         const targetStoreId = window.resolveUploadStoreId ? window.resolveUploadStoreId() : (window.catalogState?.storeId || 'dtech-cart');
+        const htmlOverride = document.getElementById('import-html-override')?.value?.trim() || '';
 
         try {
           const res = await fetch('/api/seller/catalog/import-url', {
@@ -7732,7 +7744,8 @@
             body: JSON.stringify({
               url,
               storeId: targetStoreId,
-              autoMirrorImages: autoMirror
+              autoMirrorImages: autoMirror,
+              ...(htmlOverride ? { htmlOverride } : {})
             })
           });
 
@@ -7826,11 +7839,28 @@
           document.getElementById('scrape-photos-count').textContent = (prod.images?.length || 0) + ' Photos Mapped';
           document.getElementById('scrape-specs-count').textContent = Object.keys(prod.specifications || {}).length + ' Specs Mapped';
 
+          // Show honest warning if marketplace blocked automated server-side fetch
+          const warnEl = document.getElementById('scrape-blocked-warning');
+          if (warnEl) {
+            if (prod.blocked && prod.warning) {
+              warnEl.textContent = '⚠ ' + prod.warning;
+              warnEl.classList.remove('hidden');
+            } else {
+              warnEl.textContent = '';
+              warnEl.classList.add('hidden');
+            }
+          }
+
           // Reveal Workbench & Save Button
           document.getElementById('url-scrape-preview').classList.remove('hidden');
           document.getElementById('btn-save-scraped').classList.remove('hidden');
 
-          window.showCatalogToast('Product extracted! Edit photos, specs, or pricing before saving.', 'success');
+          window.showCatalogToast(
+            prod.blocked
+              ? 'Site blocked auto-fetch — paste Page HTML or upload photos/specs before saving.'
+              : 'Product extracted! Edit photos, specs, or pricing before saving.',
+            prod.blocked ? 'info' : 'success'
+          );
         } catch (err) {
           console.error('[triggerUrlScrape Error]:', err);
           window.showCatalogToast('Scraper error: ' + (window.catSafeError ? window.catSafeError(err, 'Failed to extract product') : err.message), 'error');
