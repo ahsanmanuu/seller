@@ -386,13 +386,13 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Return to Seller Dashboard"
         >
           <span className="material-symbols-outlined text-base notranslate" translate="no">arrow_back</span>
-          <span className="hidden 2xl:inline">Dashboard</span>
+          <span className="hidden min-[1680px]:inline">Dashboard</span>
         </Link>
-        <span className="text-slate-300 dark:text-slate-600 hidden 2xl:inline">|</span>
+        <span className="text-slate-300 dark:text-slate-600 hidden min-[1680px]:inline">|</span>
 
         {/* Page Switcher Dropdown */}
         <div className="flex items-center gap-1 min-w-0 shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider hidden 2xl:inline">
+          <span className="text-slate-500 dark:text-slate-400 font-semibold text-[10px] uppercase tracking-wider hidden min-[1680px]:inline">
             Page:
           </span>
           <select
@@ -542,7 +542,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">undo</span>
-            <span className="hidden 2xl:inline">Undo</span>
+            <span className="hidden min-[1680px]:inline">Undo</span>
           </button>
           <button
             onClick={() => redo()}
@@ -551,20 +551,9 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             className="px-1.5 py-1 rounded text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white disabled:opacity-30 disabled:hover:text-slate-400 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm notranslate" translate="no">redo</span>
-            <span className="hidden 2xl:inline">Redo</span>
+            <span className="hidden min-[1680px]:inline">Redo</span>
           </button>
         </div>
-
-        {/* Responsive viewport sizes */}
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
-          1280px
-        </span>
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
-          768px
-        </span>
-        <span className="hidden 2xl:inline text-[10px] text-slate-500 dark:text-slate-400 font-mono ml-1">
-          390px
-        </span>
       </div>
 
       {/* Right: Store Preview, Concierge & Enquiries Dropdown Menu, Theme Toggle, Save & Publish */}
@@ -580,7 +569,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">open_in_new</span>
           <span className="hidden sm:inline">Preview</span>
-          <span className="hidden 2xl:inline">Tab</span>
+          <span className="hidden min-[1680px]:inline">Tab</span>
         </a>
 
         {/* Quick Icon & Badge Gallery Trigger */}
@@ -597,7 +586,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open Icon & Badge Gallery"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">category</span>
-          <span className="hidden 2xl:inline">Icons</span>
+          <span className="hidden min-[1680px]:inline">Icons</span>
         </button>
 
         {/* AI Chat Button */}
@@ -614,7 +603,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           title="Open AI Chat"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
-          <span className="hidden 2xl:inline">AI Chat</span>
+          <span className="hidden min-[1680px]:inline">AI Chat</span>
         </button>
 
         {/* Concierge, Enquiries & Tools Dropdown Menu */}
@@ -627,7 +616,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
             aria-expanded={isMoreMenuOpen}
           >
             <span className="material-symbols-outlined text-base text-emerald-500 shrink-0 notranslate" translate="no">support_agent</span>
-            <span className="font-semibold text-xs whitespace-nowrap hidden md:inline">Concierge<span className="hidden 2xl:inline"> &amp; Enquiries</span></span>
+            <span className="font-semibold text-xs whitespace-nowrap hidden md:inline">Concierge<span className="hidden min-[1680px]:inline"> &amp; Enquiries</span></span>
             {inquiryCount > 0 ? (
               <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold animate-pulse shrink-0">
                 {inquiryCount}
@@ -949,8 +938,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           className="flex items-center gap-1 px-2 py-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer shrink-0 font-semibold text-xs shadow-xs"
         >
           <span className="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
-          <span className="hidden 2xl:inline">Themes ({THEME_PRESETS_CATALOG.length})</span>
-          <span className="hidden md:inline 2xl:hidden">Themes</span>
+          <span className="hidden min-[1680px]:inline">Themes ({THEME_PRESETS_CATALOG.length})</span>
+          <span className="hidden md:inline min-[1680px]:hidden">Themes</span>
         </button>
 
         {/* Dark & Light Theme Mode Switcher */}

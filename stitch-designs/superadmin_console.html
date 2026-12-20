@@ -2703,16 +2703,63 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     }).join('');
   }
   function twGwStoreId(g) { return (g && g.storeId) || st.gwScope || '__platform_admin__'; }
-  window.twToggleGateway = async function (i) { var g = (st.gateways || [])[i]; if (!g) return; try { var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'configure', gatewayId: g.id || g.gatewayId, enabled: g.enabled === false }) }); var d = await res.json(); if (d && d.success) { toast('Gateway updated', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Update failed', (d && d.error) || '', 'error'); } catch (e) { toast('Update failed', e.message, 'error'); } };
+  function twErrMsg(d, fallback) {
+    if (window.safeErrorMessage) return window.safeErrorMessage(d, fallback || 'Request failed');
+    if (!d) return fallback || 'Request failed';
+    if (typeof d === 'string') return d === '[object Object]' ? (fallback || 'Request failed') : d;
+    if (typeof d.error === 'string' && d.error && d.error !== '[object Object]') return d.error;
+    if (d.error && typeof d.error.message === 'string' && d.error.message) return d.error.message;
+    if (typeof d.message === 'string' && d.message) return d.message;
+    return fallback || 'Request failed';
+  }
+  async function twGetAdminCsrfToken(forceRefresh) {
+    if (!forceRefresh && st.csrfToken) return st.csrfToken;
+    try {
+      var r = await fetch('/api/admin/csrf', { cache: 'no-store' });
+      var j = await r.json().catch(function () { return null; });
+      if (j && j.token) { st.csrfToken = j.token; return st.csrfToken; }
+    } catch (_) {}
+    return '';
+  }
+  async function twGwFetchJson(method, body) {
+    var token = await twGetAdminCsrfToken(false);
+    var res = await fetch('/api/admin/payment-gateways', {
+      method: method,
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-CSRF-Token': token } : {}),
+      body: JSON.stringify(body),
+    });
+    var d = await res.json().catch(function () { return null; });
+    if (res.status === 403 && d && (d.error && d.error.code === 'CSRF_INVALID' || d.code === 'CSRF_INVALID')) {
+      token = await twGetAdminCsrfToken(true);
+      if (token) {
+        res = await fetch('/api/admin/payment-gateways', {
+          method: method,
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+          body: JSON.stringify(body),
+        });
+        d = await res.json().catch(function () { return null; });
+      }
+    }
+    return { res: res, data: d };
+  }
+  window.twToggleGateway = async function (i) {
+    var g = (st.gateways || [])[i]; if (!g) return;
+    try {
+      var out = await twGwFetchJson('POST', { storeId: twGwStoreId(g), action: 'configure', gatewayId: g.id || g.gatewayId, enabled: g.enabled === false });
+      var d = out.data;
+      if (d && d.success) { toast('Gateway updated', g.name, 'success'); window.loadAdminWalletGateways(); }
+      else toast('Update failed', twErrMsg(d, 'Could not update gateway'), 'error');
+    } catch (e) { toast('Update failed', twErrMsg(e, 'Network error'), 'error'); }
+  };
   window.twTestGateway = async function (i) {
     var g = (st.gateways || [])[i]; if (!g) return;
     var btn = $('tw-gw-test-btn-' + i);
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">progress_activity</span><span>Testing…</span>'; }
     try {
-      var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId }) });
-      var d = await res.json();
+      var out = await twGwFetchJson('POST', { storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId });
+      var d = out.data;
       var tr = d && d.testResult;
-      var msg = (tr && tr.message) || (d && d.error) || (g.name || 'Completed');
+      var msg = (tr && tr.message) || twErrMsg(d, g.name || 'Completed');
       var ok = tr ? tr.ok !== false : Boolean(d && d.success);
       var ack = (tr && tr.serverAck) ? ('[' + tr.serverAck + '] ') : '';
       var banner = $('tw-gw-test-ack-banner');
@@ -2724,7 +2771,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       toast(ok ? (g.name + ' Server Connected ✓') : (g.name + ' Verification Alert'), ack + msg, ok ? 'success' : 'warning');
       await window.loadAdminWalletGateways();
     } catch (e) {
-      toast('Test failed', e.message, 'error');
+      toast('Test failed', twErrMsg(e, 'Network error'), 'error');
       if (btn) { btn.disabled = false; btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">network_check</span><span>Test</span>'; }
     }
   };
@@ -2738,8 +2785,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       for (var i = 0; i < list.length; i++) {
         var g = list[i];
         try {
-          var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId }) });
-          var d = await res.json();
+          var out = await twGwFetchJson('POST', { storeId: twGwStoreId(g), action: 'test_connection', gatewayId: g.id || g.gatewayId });
+          var d = out.data;
           if (d && d.testResult && d.testResult.ok) pass++; else fail++;
         } catch (_err) { fail++; }
       }
@@ -2755,13 +2802,13 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var box = $('gw-modal-test-result');
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">progress_activity</span><span>Testing…</span>'; }
     try {
-      var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: st.gwScope || '__platform_admin__', action: 'test_connection', gatewayId: st.gwExistingId }) });
-      var d = await res.json();
+      var out = await twGwFetchJson('POST', { storeId: st.gwScope || '__platform_admin__', action: 'test_connection', gatewayId: st.gwExistingId });
+      var d = out.data;
       var tr = d && d.testResult;
       var ok = tr ? Boolean(tr.ok) : Boolean(d && d.success);
       if (box) {
         box.className = 'p-2.5 rounded-xl border text-[11px] font-mono ' + (ok ? 'tw-badge-emerald' : 'tw-badge-rose');
-        box.textContent = (ok ? '✓ ' : '✕ ') + ((tr && tr.message) || (d && d.error) || 'Test complete') + (tr && tr.latencyMs != null ? ' (' + tr.latencyMs + 'ms)' : '');
+        box.textContent = (ok ? '✓ ' : '✕ ') + ((tr && tr.message) || twErrMsg(d, 'Test complete')) + (tr && tr.latencyMs != null ? ' (' + tr.latencyMs + 'ms)' : '');
         box.classList.remove('hidden');
       }
       window.loadAdminWalletGateways();
@@ -2888,8 +2935,9 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     };
     if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
     try {
-      var res = await fetch('/api/admin/payment-gateways', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      var d = await res.json();
+      var out = await twGwFetchJson('POST', payload);
+      var res = out.res;
+      var d = out.data;
       if (d && d.success) {
         toast(st.gwEditMode ? 'Gateway saved' : 'Gateway added', (payload.name || gid) + ' synced to Supabase', 'success');
         window.closeTwGatewayModal();
@@ -2898,7 +2946,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         var dupAlert = $('gw-dup-alert');
         var dupMsg = $('gw-dup-msg');
         var dupBtn = $('gw-dup-edit-btn');
-        if (dupMsg) dupMsg.textContent = d.error || 'Gateway is already added in this scope.';
+        if (dupMsg) dupMsg.textContent = twErrMsg(d, 'Gateway is already added in this scope.');
         if (dupAlert) dupAlert.classList.remove('hidden');
         if (dupBtn) {
           dupBtn.onclick = function () {
@@ -2907,10 +2955,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           };
         }
       } else {
-        toast('Save failed', (d && d.error) || 'Please check fields', 'error');
+        toast('Save failed', twErrMsg(d, 'Please check fields'), 'error');
       }
     } catch (e) {
-      toast('Save failed', e.message, 'error');
+      toast('Save failed', twErrMsg(e, 'Network error'), 'error');
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = '<span class="material-symbols-outlined text-sm notranslate" translate="no">save</span>Save Gateway'; }
     }
@@ -2919,10 +2967,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     var g = (st.gateways || [])[i]; if (!g) return;
     if (!confirm('Delete gateway "' + esc(g.name || g.id) + '"? This removes it from Supabase and synced stores.')) return;
     try {
-      var res = await fetch('/api/admin/payment-gateways', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ storeId: twGwStoreId(g), gatewayId: g.id || g.gatewayId }) });
-      var d = await res.json();
-      if (d && d.success) { toast('Gateway deleted', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Delete failed', (d && d.error) || '', 'error');
-    } catch (e) { toast('Delete failed', e.message, 'error'); }
+      var out = await twGwFetchJson('DELETE', { storeId: twGwStoreId(g), gatewayId: g.id || g.gatewayId });
+      var d = out.data;
+      if (d && d.success) { toast('Gateway deleted', g.name, 'success'); window.loadAdminWalletGateways(); } else toast('Delete failed', twErrMsg(d, 'Could not delete gateway'), 'error');
+    } catch (e) { toast('Delete failed', twErrMsg(e, 'Network error'), 'error'); }
   };
 
   /* ---- lifecycle: silent 30s refresh while the wallet view is on screen ---- */

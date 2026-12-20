@@ -553,7 +553,7 @@ export const LeftSidebar: React.FC = () => {
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">account_tree</span>
-            <span>Structure Tree</span>
+            <span className="whitespace-nowrap">Tree</span>
           </button>
           <button
             type="button"
@@ -565,7 +565,7 @@ export const LeftSidebar: React.FC = () => {
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">add</span>
-            <span>Sections</span>
+            <span className="whitespace-nowrap">Sections</span>
           </button>
           <button
             type="button"
@@ -577,7 +577,7 @@ export const LeftSidebar: React.FC = () => {
             }`}
           >
             <span className="material-symbols-outlined text-xs notranslate" translate="no">code_blocks</span>
-            <span>HTML ({BOOTSTRAP_CATALOG.length + customElements.length})</span>
+            <span className="whitespace-nowrap">HTML</span>
           </button>
         </div>
         <button
