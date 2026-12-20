@@ -90,7 +90,7 @@ describe('Seller Store Settings -> Social Media, Google Business Profile & Bulk 
     try {
       fs.mkdirSync(path.join(tmpDir, 'data'), { recursive: true });
       fs.writeFileSync(path.join(tmpDir, 'data', 'settings.json'), JSON.stringify({ storeId }, null, 2), 'utf-8');
-      writeSocialMediaToPublishedDir(storeId, tmpDir);
+      await writeSocialMediaToPublishedDir(storeId, tmpDir);
 
       const socJson = JSON.parse(fs.readFileSync(path.join(tmpDir, 'data', 'social-media.json'), 'utf-8'));
       const settingsJson = JSON.parse(fs.readFileSync(path.join(tmpDir, 'data', 'settings.json'), 'utf-8'));
@@ -158,7 +158,7 @@ describe('Seller Store Settings -> Social Media, Google Business Profile & Bulk 
       if (fs.existsSync(bpPath)) fs.unlinkSync(bpPath);
     }
 
-    const buyerCfg = getBuyerStorefrontSocialConfig(storeId);
+    const buyerCfg = await getBuyerStorefrontSocialConfig(storeId);
     expect(buyerCfg.storeId).toBe(storeId);
     expect(buyerCfg.connectedAccounts.some((a) => a.platform === 'instagram')).toBe(true);
     expect(JSON.stringify(buyerCfg)).not.toContain('ig_secret_token_xyz');

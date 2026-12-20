@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const storeId = normalizeTenantStoreId(extractStoreIdFromRequest(request) || 'artisancrafts');
-    const config = getBuyerStorefrontSocialConfig(storeId);
+    const config = await getBuyerStorefrontSocialConfig(storeId);
     return NextResponse.json({ success: true, ...config });
   } catch (err: any) {
     return NextResponse.json(

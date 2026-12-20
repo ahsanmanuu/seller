@@ -290,7 +290,7 @@ export async function publishStorefront(params: {
     writeSupportSettingsToPublishedDir(storeId, outputDir);
     writeInventorySettingsToPublishedDir(storeId, outputDir);
     writeFinanceSettingsToPublishedDir(storeId, outputDir);
-    writeSocialMediaToPublishedDir(storeId, outputDir);
+    await writeSocialMediaToPublishedDir(storeId, outputDir);
     writeInvoiceSettingsToPublishedDir(storeId, outputDir);
     writeAiAgentsSettingsToPublishedDir(storeId, outputDir);
     writeLeadSettingsToPublishedDir(storeId, outputDir);

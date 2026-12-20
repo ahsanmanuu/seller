@@ -28,6 +28,11 @@ const WATCHED_TABLES = [
   'wallet_transactions',
   'wishlist_items',
   'customer_reviews',
+  'social_media_accounts',
+  'social_media_posts',
+  'social_media_messages',
+  'social_media_assets',
+  'social_media_post_comments',
 ];
 
 /**

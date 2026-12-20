@@ -3,6 +3,7 @@ import path from 'path';
 import AdmZip from 'adm-zip';
 import { prisma } from '../prisma';
 import { normalizeTenantStoreId } from '../security/tenant';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export type SocialPlatformId = 'whatsapp' | 'facebook' | 'instagram' | 'youtube' | 'google_business';
 export type SocialConnectMode = 'INDIVIDUAL' | 'API_MCP';
@@ -425,6 +426,349 @@ function buildDefaultState(storeId: string): StoreSocialMediaState {
   };
 }
 
+// =========================================================
+// Supabase bidirectional sync for social media tables
+// Reads from Supabase tables first, falls back to local JSON.
+// Writes to both local JSON and Supabase tables.
+// =========================================================
+
+let supabaseSocialReady = false;
+let supabaseSocialChecked = false;
+
+async function ensureSupabaseSocialReady(): Promise<boolean> {
+  if (supabaseSocialChecked) return supabaseSocialReady;
+  supabaseSocialChecked = true;
+  supabaseSocialReady = Boolean(isSupabaseConfigured() && supabaseAdmin);
+  return supabaseSocialReady;
+}
+
+async function loadAccountsFromSupabase(storeId: string): Promise<SocialAccountConfig[]> {
+  if (!(await ensureSupabaseSocialReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('social_media_accounts')
+      .select('*')
+      .eq('store_id', storeId);
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      platform: row.platform as SocialPlatformId,
+      name: row.name || '',
+      mode: (row.mode as SocialConnectMode) || 'INDIVIDUAL',
+      connected: Boolean(row.connected),
+      handleOrUrl: row.handle_or_url || '',
+      accountId: row.account_id || '',
+      accessTokenMasked: row.access_token_masked,
+      hasToken: Boolean(row.has_token),
+      mcpEndpoint: row.mcp_endpoint || '',
+      followerCount: Number(row.follower_count || 0),
+      homeUrl: row.home_url || '',
+      signupUrl: row.signup_url || '',
+      docsUrl: row.docs_url || '',
+      lastSyncedAt: row.last_synced_at,
+    }));
+  } catch { return []; }
+}
+
+async function loadPostsFromSupabase(storeId: string): Promise<SocialPostItem[]> {
+  if (!(await ensureSupabaseSocialReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('social_media_posts')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('published_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.post_id,
+      platform: row.platform as SocialPlatformId,
+      mediaType: (row.media_type as SocialPostItem['mediaType']) || undefined,
+      title: row.title || '',
+      caption: row.caption || '',
+      mediaUrl: row.media_url || undefined,
+      scheduledFor: row.scheduled_for || undefined,
+      productId: row.product_id || undefined,
+      productTitle: row.product_title || undefined,
+      productPriceInr: row.product_price_inr || undefined,
+      purchaseLink: row.purchase_link || undefined,
+      demandScore: row.demand_score || 0,
+      conversionsCount: row.conversions_count || 0,
+      revenueInr: row.revenue_inr || 0,
+      aiGenerated: Boolean(row.ai_generated),
+      status: (row.status as SocialPostItem['status']) || 'PUBLISHED',
+      publishedAt: row.published_at || new Date().toISOString(),
+      likes: row.likes || 0,
+      dislikes: row.dislikes || 0,
+      commentsCount: row.comments_count || 0,
+      shares: row.shares || 0,
+      reach: row.reach || 0,
+      clicks: row.clicks || 0,
+      engagementRatePercent: row.engagement_rate_percent || 0,
+      trendDirection: (row.trend_direction as SocialTrendDirection) || 'STEADY',
+      viralProbabilityScore: row.viral_probability_score || 0,
+      conversionProbabilityScore: row.conversion_probability_score || 0,
+      comments: [],
+    }));
+  } catch { return []; }
+}
+
+async function loadMessagesFromSupabase(storeId: string): Promise<SocialInboxMessage[]> {
+  if (!(await ensureSupabaseSocialReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('social_media_messages')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('received_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.message_id,
+      platform: row.platform as SocialPlatformId,
+      senderName: row.sender_name || '',
+      senderHandle: row.sender_handle || '',
+      text: row.text || '',
+      replyText: row.reply_text || undefined,
+      status: (row.status as SocialInboxMessage['status']) || 'UNREAD',
+      receivedAt: row.received_at || new Date().toISOString(),
+      readAt: row.read_at || undefined,
+      repliedAt: row.replied_at || undefined,
+    }));
+  } catch { return []; }
+}
+
+async function loadAssetsFromSupabase(storeId: string): Promise<SocialMediaAsset[]> {
+  if (!(await ensureSupabaseSocialReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('social_media_assets')
+      .select('*')
+      .eq('store_id', storeId);
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.asset_id,
+      url: row.url || '',
+      kind: (row.kind as SocialMediaAsset['kind']) || 'OTHER',
+      fileName: row.file_name || undefined,
+      mimeType: row.mime_type || undefined,
+      uploadedAt: row.uploaded_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function loadCommentsFromSupabase(storeId: string, postId: string): Promise<SocialPostComment[]> {
+  if (!(await ensureSupabaseSocialReady())) return [];
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('social_media_post_comments')
+      .select('*')
+      .eq('store_id', storeId)
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true });
+    if (error || !data) return [];
+    return data.map((row: any) => ({
+      id: row.comment_id,
+      author: row.author || '',
+      text: row.text || '',
+      sentiment: (row.sentiment as SocialPostComment['sentiment']) || 'NEUTRAL',
+      replyText: row.reply_text || undefined,
+      repliedAt: row.replied_at || undefined,
+      createdAt: row.created_at || new Date().toISOString(),
+    }));
+  } catch { return []; }
+}
+
+async function saveAccountsToSupabase(storeId: string, accounts: SocialAccountConfig[]): Promise<void> {
+  if (!(await ensureSupabaseSocialReady())) return;
+  try {
+    // Delete existing and re-insert (simple upsert strategy)
+    await supabaseAdmin!.from('social_media_accounts').delete().eq('store_id', storeId);
+    if (accounts.length > 0) {
+      await supabaseAdmin!.from('social_media_accounts').insert(
+        accounts.map((a) => ({
+          store_id: storeId,
+          platform: a.platform,
+          name: a.name,
+          mode: a.mode,
+          connected: a.connected,
+          handle_or_url: a.handleOrUrl,
+          account_id: a.accountId,
+          access_token_masked: a.accessTokenMasked,
+          has_token: a.hasToken,
+          mcp_endpoint: a.mcpEndpoint,
+          follower_count: a.followerCount,
+          home_url: a.homeUrl,
+          signup_url: a.signupUrl,
+          docs_url: a.docsUrl,
+          last_synced_at: a.lastSyncedAt,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function savePostsToSupabase(storeId: string, posts: SocialPostItem[]): Promise<void> {
+  if (!(await ensureSupabaseSocialReady())) return;
+  try {
+    await supabaseAdmin!.from('social_media_posts').delete().eq('store_id', storeId);
+    if (posts.length > 0) {
+      await supabaseAdmin!.from('social_media_posts').insert(
+        posts.map((p) => ({
+          store_id: storeId,
+          post_id: p.id,
+          platform: p.platform,
+          media_type: p.mediaType,
+          title: p.title,
+          caption: p.caption,
+          media_url: p.mediaUrl,
+          scheduled_for: p.scheduledFor,
+          product_id: p.productId,
+          product_title: p.productTitle,
+          product_price_inr: p.productPriceInr,
+          purchase_link: p.purchaseLink,
+          demand_score: p.demandScore,
+          conversions_count: p.conversionsCount,
+          revenue_inr: p.revenueInr,
+          ai_generated: p.aiGenerated,
+          status: p.status,
+          published_at: p.publishedAt,
+          likes: p.likes,
+          dislikes: p.dislikes,
+          comments_count: p.commentsCount,
+          shares: p.shares,
+          reach: p.reach,
+          clicks: p.clicks,
+          engagement_rate_percent: p.engagementRatePercent,
+          trend_direction: p.trendDirection,
+          viral_probability_score: p.viralProbabilityScore,
+          conversion_probability_score: p.conversionProbabilityScore,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+      // Save comments
+      for (const p of posts) {
+        if (p.comments && p.comments.length > 0) {
+          await supabaseAdmin!.from('social_media_post_comments').delete().eq('store_id', storeId).eq('post_id', p.id);
+          await supabaseAdmin!.from('social_media_post_comments').insert(
+            p.comments.map((c) => ({
+              store_id: storeId,
+              post_id: p.id,
+              comment_id: c.id,
+              author: c.author,
+              text: c.text,
+              sentiment: c.sentiment,
+              reply_text: c.replyText,
+              replied_at: c.repliedAt,
+              created_at: c.createdAt,
+            }))
+          );
+        }
+      }
+    }
+  } catch {}
+}
+
+async function saveMessagesToSupabase(storeId: string, messages: SocialInboxMessage[]): Promise<void> {
+  if (!(await ensureSupabaseSocialReady())) return;
+  try {
+    await supabaseAdmin!.from('social_media_messages').delete().eq('store_id', storeId);
+    if (messages.length > 0) {
+      await supabaseAdmin!.from('social_media_messages').insert(
+        messages.map((m) => ({
+          store_id: storeId,
+          message_id: m.id,
+          platform: m.platform,
+          sender_name: m.senderName,
+          sender_handle: m.senderHandle,
+          text: m.text,
+          reply_text: m.replyText,
+          status: m.status,
+          received_at: m.receivedAt,
+          read_at: m.readAt,
+          replied_at: m.repliedAt,
+          updated_at: new Date().toISOString(),
+        }))
+      );
+    }
+  } catch {}
+}
+
+async function saveAssetsToSupabase(storeId: string, assets: SocialMediaAsset[]): Promise<void> {
+  if (!(await ensureSupabaseSocialReady())) return;
+  try {
+    await supabaseAdmin!.from('social_media_assets').delete().eq('store_id', storeId);
+    if (assets.length > 0) {
+      await supabaseAdmin!.from('social_media_assets').insert(
+        assets.map((a) => ({
+          store_id: storeId,
+          asset_id: a.id,
+          url: a.url,
+          kind: a.kind,
+          file_name: a.fileName,
+          mime_type: a.mimeType,
+          uploaded_at: a.uploadedAt,
+        }))
+      );
+    }
+  } catch {}
+}
+
+/**
+ * Load full social media state from Supabase tables.
+ * Returns null if Supabase not ready or no data found.
+ */
+async function loadStateFromSupabase(storeId: string): Promise<StoreSocialMediaState | null> {
+  if (!(await ensureSupabaseSocialReady())) return null;
+  const [accounts, posts, messages, assets] = await Promise.all([
+    loadAccountsFromSupabase(storeId),
+    loadPostsFromSupabase(storeId),
+    loadMessagesFromSupabase(storeId),
+    loadAssetsFromSupabase(storeId),
+  ]);
+
+  // Load comments for each post
+  for (const p of posts) {
+    p.comments = await loadCommentsFromSupabase(storeId, p.id);
+    p.commentsCount = p.comments.length;
+  }
+
+  const totalLikes = posts.reduce((acc, p) => acc + p.likes, 0);
+  const totalDislikes = posts.reduce((acc, p) => acc + p.dislikes, 0);
+  const totalComments = posts.reduce((acc, p) => acc + p.commentsCount, 0);
+  const unreadMessagesCount = messages.filter((m) => m.status === 'UNREAD').length;
+  const avgViralProbability = posts.length > 0
+    ? Math.round(posts.reduce((acc, p) => acc + p.viralProbabilityScore, 0) / posts.length)
+    : 0;
+
+  return {
+    storeId,
+    metaPixelId: '',
+    googleAnalyticsId: '',
+    autoSyncCatalog: true,
+    showStorefrontWidget: true,
+    autoSyncPublishedStores: true,
+    accounts,
+    posts,
+    messages,
+    mediaAssets: assets,
+    syncedPublishedSlugs: [],
+    revision: 0,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Save full social media state to Supabase tables.
+ */
+async function saveStateToSupabase(state: StoreSocialMediaState): Promise<void> {
+  if (!(await ensureSupabaseSocialReady())) return;
+  await Promise.all([
+    saveAccountsToSupabase(state.storeId, state.accounts),
+    savePostsToSupabase(state.storeId, state.posts),
+    saveMessagesToSupabase(state.storeId, state.messages),
+    saveAssetsToSupabase(state.storeId, state.mediaAssets),
+  ]);
+}
+
 // Cross-process lock for whole-file read-modify-write (dev servers/tests run several workers).
 const SOCIAL_MEDIA_LOCK = `${SOCIAL_MEDIA_FILE}.lock`;
 
@@ -507,17 +851,33 @@ export function listAllSocialMediaStates(): StoreSocialMediaState[] {
   return Object.values(readAllStates());
 }
 
-function getOrCreateState(rawStoreId: string): StoreSocialMediaState {
+async function getOrCreateState(rawStoreId: string): Promise<StoreSocialMediaState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const all = readAllStates();
   const existing = all[storeId];
   const def = buildDefaultState(storeId);
+
+  // 1. If local JSON state exists, normalize and return it
   if (existing) return normalizeState(existing, def);
-  return withSocialFileLock(() => {
+
+  // 2. Try loading from Supabase tables (bidirectional sync)
+  return withSocialFileLock(async () => {
     const fresh = readAllStates();
     if (fresh[storeId]) return normalizeState(fresh[storeId], def);
+
+    // 3. Try Supabase as source of truth for new stores
+    const supabaseState = await loadStateFromSupabase(storeId);
+    if (supabaseState) {
+      fresh[storeId] = supabaseState;
+      writeAllStates(fresh);
+      return supabaseState;
+    }
+
+    // 4. Create default state and persist to both local + Supabase
     fresh[storeId] = def;
     writeAllStates(fresh);
+    // Persist defaults to Supabase in background (non-blocking)
+    void saveStateToSupabase(def).catch(() => {});
     return def;
   });
 }
@@ -530,6 +890,8 @@ function saveState(state: StoreSocialMediaState) {
     all[state.storeId] = state;
     writeAllStates(all);
   });
+  // Persist to Supabase tables in background (non-blocking, multi-tenant safe)
+  void saveStateToSupabase(state).catch(() => {});
   notifySocialSubscribers(state.storeId);
 }
 
@@ -559,7 +921,7 @@ function seedPublishedMetrics(post: SocialPostItem) {
 
 export async function processDueScheduledSocialPosts(rawStoreId: string): Promise<number> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const now = Date.now();
   let flipped = 0;
   for (const post of state.posts) {
@@ -627,8 +989,8 @@ function sanitizeStateForClient(state: StoreSocialMediaState): SocialMediaHubRes
   };
 }
 
-export function writeSocialMediaToPublishedDir(storeId: string, outputDir: string): void {
-  const state = getOrCreateState(storeId);
+export async function writeSocialMediaToPublishedDir(storeId: string, outputDir: string): Promise<void> {
+  const state = await getOrCreateState(storeId);
   const dataDir = path.join(outputDir, 'data');
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
@@ -695,9 +1057,9 @@ function syncSocialMediaToBuilderBlueprintSilently(state: StoreSocialMediaState)
   }
 }
 
-export function getBuyerStorefrontSocialConfig(rawStoreId: string) {
+export async function getBuyerStorefrontSocialConfig(rawStoreId: string) {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   return {
     storeId: state.storeId,
     metaPixelId: state.metaPixelId,
@@ -736,11 +1098,11 @@ export function getBuyerStorefrontSocialConfig(rawStoreId: string) {
 
 export async function syncSocialMediaToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const slugs = listPublishedFoldersForStore(storeId);
-  for (const slug of slugs) {
-    writeSocialMediaToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
-  }
+  await Promise.all(slugs.map((slug) =>
+    writeSocialMediaToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug))
+  ));
   state.syncedPublishedSlugs = slugs;
   saveState(state);
   syncSocialMediaToBuilderBlueprintSilently(state);
@@ -754,7 +1116,7 @@ export async function getSocialMediaHub(
 ): Promise<SocialMediaHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   await processDueScheduledSocialPosts(storeId).catch(() => 0);
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const storeName = await resolveStoreName(storeId);
   const publishedSlugs = listPublishedFoldersForStore(storeId);
 
@@ -830,7 +1192,7 @@ export async function saveSocialAccountConfig(
 ): Promise<{ account: Omit<SocialAccountConfig, 'accessToken'> & { accessTokenMasked: string; hasToken: boolean }; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const platform = assertPlatform(patch.platform);
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const acc = state.accounts.find((a) => a.platform === platform);
   if (!acc) throw new Error(`Unsupported social platform '${patch.platform}'.`);
 
@@ -865,7 +1227,7 @@ export async function updateSocialTrackingConfig(
   }
 ): Promise<{ syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
 
   if (patch.metaPixelId !== undefined) state.metaPixelId = String(patch.metaPixelId).trim();
   if (patch.googleAnalyticsId !== undefined) state.googleAnalyticsId = String(patch.googleAnalyticsId).trim();
@@ -900,7 +1262,7 @@ export async function bulkCreateSocialPosts(
   }>
 ): Promise<{ createdPosts: SocialPostItem[]; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const createdPosts: SocialPostItem[] = [];
   const now = new Date().toISOString();
 
@@ -980,7 +1342,7 @@ export async function trackSocialPurchaseClick(
   simulateConversion = false
 ): Promise<{ post: SocialPostItem }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const post = state.posts.find((p) => p.id === postId);
   if (!post) throw new Error('Post not found.');
 
@@ -1054,7 +1416,7 @@ export async function replyToSocialComment(
   replyText: string
 ): Promise<{ post: SocialPostItem }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const post = state.posts.find((p) => p.id === postId);
   if (!post) throw new Error('Post not found.');
   const comment = post.comments.find((c) => c.id === commentId);
@@ -1075,7 +1437,7 @@ export async function replyToSocialMessage(
   replyText: string
 ): Promise<{ message: SocialInboxMessage }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const msg = state.messages.find((m) => m.id === messageId);
   if (!msg) throw new Error('Message not found.');
 
@@ -1095,7 +1457,7 @@ export async function reactToSocialPost(
   reaction: 'like' | 'dislike'
 ): Promise<{ post: SocialPostItem }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const post = state.posts.find((p) => p.id === postId);
   if (!post) throw new Error('Post not found.');
 
@@ -1132,7 +1494,7 @@ export async function updateSocialPost(
   patch: UpdateSocialPostPatch
 ): Promise<{ post: SocialPostItem; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const post = state.posts.find((p) => p.id === postId);
   if (!post) throw new Error('Post not found.');
   const wasPublished = post.status === 'PUBLISHED';
@@ -1169,7 +1531,7 @@ export async function updateSocialPost(
 
 export async function deleteSocialPost(rawStoreId: string, postId: string): Promise<{ deletedPostId: string; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const idx = state.posts.findIndex((p) => p.id === postId);
   if (idx < 0) throw new Error('Post not found.');
   state.posts.splice(idx, 1);
@@ -1183,7 +1545,7 @@ export async function duplicateSocialPost(
   asStatus: SocialPostItem['status'] = 'DRAFT'
 ): Promise<{ post: SocialPostItem; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const source = state.posts.find((p) => p.id === postId);
   if (!source) throw new Error('Post not found.');
   const status = assertPostStatus(asStatus);
@@ -1210,7 +1572,7 @@ export async function markSocialMessageRead(
   messageId?: string
 ): Promise<{ updatedCount: number; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   let updatedCount = 0;
   for (const msg of state.messages) {
     if (msg.readAt) continue;
@@ -1232,7 +1594,7 @@ export async function registerSocialMediaAsset(
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const url = String(input?.url || '').trim();
   if (!url) throw new Error('Media URL is required.');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const asset = upsertMediaAsset(state, url, input)!;
   const syncedSlugs = await persistAndSync(state);
   return { asset, syncedSlugs };
@@ -1240,7 +1602,7 @@ export async function registerSocialMediaAsset(
 
 export async function deleteSocialMediaAsset(rawStoreId: string, assetId: string): Promise<{ deletedAssetId: string; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   const idx = state.mediaAssets.findIndex((a) => a.id === assetId);
   if (idx < 0) throw new Error('Media asset not found.');
   state.mediaAssets.splice(idx, 1);
@@ -1261,7 +1623,7 @@ export async function ingestSocialWebhookEvent(
 ): Promise<{ eventType: string; post?: SocialPostItem; message?: SocialInboxMessage; syncedSlugs: string[] }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   if (!event?.type) throw new Error('Webhook event type is required.');
-  const state = getOrCreateState(storeId);
+  const state = await getOrCreateState(storeId);
   state.lastWebhookAt = new Date().toISOString();
   let post: SocialPostItem | undefined;
   let message: SocialInboxMessage | undefined;
