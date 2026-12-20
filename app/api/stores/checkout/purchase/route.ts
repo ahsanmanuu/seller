@@ -12,6 +12,7 @@ import {
   validatePlatformPromo,
 } from '@/lib/data/platform-plans-promos-service';
 import { checkoutRateLimit } from '@/lib/api/rate-limit-middleware';
+import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,22 @@ export const dynamic = 'force-dynamic';
 // order through the existing orders service, and returns the same shape.
 const handler = async (request: NextRequest) => {
   try {
+    // Require an authenticated buyer session before placing any order
+    const authHeader = request.headers.get('authorization') || '';
+    const bearerToken = /^Bearer\s+(.+)$/i.exec(authHeader)?.[1]?.trim() || '';
+    const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+    const sessionUser = verifyBuyerToken(bearerToken || cookieToken);
+    if (!sessionUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'AUTH_REQUIRED',
+          error: 'Please sign in or register an account before completing your purchase.',
+        },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const { storeId, productId, quantity = 1, promoCode, customer, payment } = body || {};
 

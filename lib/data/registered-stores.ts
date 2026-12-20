@@ -95,7 +95,12 @@ export async function listRegisteredStores(options?: {
         },
       })
       .catch(() => [] as any[]),
-    fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
+    Promise.race([
+      fetchSupabaseStoresAndSettings().catch(() => ({ stores: [], settingsRows: [], storeByKey: new Map() })),
+      new Promise<{ stores: any[]; settingsRows: any[]; storeByKey: Map<string, any> }>((resolve) =>
+        setTimeout(() => resolve({ stores: [], settingsRows: [], storeByKey: new Map() }), 2500)
+      ),
+    ]),
     prisma.publishedDeployment.findMany({ select: { storeId: true } }).catch(() => [] as Array<{ storeId: string }>),
   ]);
 
@@ -205,6 +210,31 @@ export async function listRegisteredStores(options?: {
           image: pubSettings?.logoUrl || null,
           preferences: { isPublished: true },
         });
+      }
+    }
+  } catch {}
+  try {
+    const kycPath = path.resolve(process.cwd(), 'data', 'seller-kyc.json');
+    if (fs.existsSync(kycPath)) {
+      const kycMap = JSON.parse(fs.readFileSync(kycPath, 'utf-8'));
+      if (kycMap && typeof kycMap === 'object') {
+        for (const [kKey, rec] of Object.entries(kycMap as Record<string, any>)) {
+          const id = String(rec?.storeId || kKey || '').trim();
+          const key = id.toLowerCase();
+          if (!id || seenSlugs.has(key) || isEphemeralTestStore(key)) continue;
+          seenSlugs.add(key);
+          rows.push({
+            id,
+            name: String(rec?.storeName || id.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())),
+            slug: id,
+            category: rec?.category || 'heritage',
+            description: `${rec?.storeName || id} — Registered D2C Storefront`,
+            themeId: null,
+            image: rec?.owner?.profilePhotoUrl || null,
+            preferences: {},
+            createdAt: rec?.updatedAt || new Date(),
+          });
+        }
       }
     }
   } catch {}

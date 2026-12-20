@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ordersService } from '@/lib/data/orders';
+import { getCatalogProducts } from '@/lib/data/catalog-service';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -15,10 +16,29 @@ export async function GET(request: NextRequest) {
     const wanted = storeParam ? normalizeTenantStoreId(storeParam, '') : '';
     const limit = Math.min(20, Math.max(1, Number(searchParams.get('limit') || 6) || 6));
 
-    const [allOrders, dbStores] = await Promise.all([
+    const [allOrders, dbStores, catalogRes] = await Promise.all([
       ordersService.list().catch(() => [] as any[]),
       prisma.store.findMany({ select: { id: true, slug: true, name: true } }).catch(() => [] as any[]),
+      Promise.resolve().then(() => {
+        try {
+          return getCatalogProducts({ storeId: wanted || 'ALL', limit: 200 });
+        } catch {
+          return { products: [] as any[] };
+        }
+      }),
     ]);
+
+    const productImageById = new Map<string, string>();
+    const productImageByName = new Map<string, string>();
+    for (const p of (catalogRes?.products || []) as any[]) {
+      const firstImg =
+        (typeof p?.coverImageUrl === 'string' && p.coverImageUrl) ||
+        (Array.isArray(p?.images) && typeof p.images[0] === 'string' && p.images[0]) ||
+        '';
+      if (!firstImg) continue;
+      if (p.id) productImageById.set(String(p.id).toLowerCase(), firstImg);
+      if (p.title || p.name) productImageByName.set(String(p.title || p.name).trim().toLowerCase(), firstImg);
+    }
 
     const storeByKey = new Map<string, { name: string; slug: string }>();
     for (const s of dbStores as any[]) {
@@ -42,12 +62,24 @@ export async function GET(request: NextRequest) {
           storeByKey.get(String(o.storeId || '')) ||
           storeByKey.get(normalizeTenantStoreId(String(o.storeId || ''), '')) ||
           null;
+        const prodName = firstItem?.product?.name || firstItem?.name || 'Handcrafted product';
+        const prodId = String(firstItem?.productId || firstItem?.product?.id || '').toLowerCase();
+        const itemImg =
+          (Array.isArray(firstItem?.product?.images) && firstItem.product.images[0]) ||
+          firstItem?.product?.coverImageUrl ||
+          firstItem?.image ||
+          firstItem?.imageUrl ||
+          firstItem?.coverImageUrl ||
+          (prodId ? productImageById.get(prodId) : '') ||
+          productImageByName.get(String(prodName).trim().toLowerCase()) ||
+          '';
         return {
           id: o.id,
           orderNumber: o.orderNumber || o.id,
           buyerFirstName: String(o.customerName || 'A shopper').trim().split(/\s+/)[0] || 'A shopper',
           city: o.shippingAddress?.city || '',
-          productName: firstItem?.product?.name || firstItem?.name || 'Handcrafted product',
+          productName: prodName,
+          productImage: itemImg || '',
           storeName: storeInfo?.name || String(o.storeId || 'SellerHub Store'),
           storeSlug: storeInfo?.slug || normalizeTenantStoreId(String(o.storeId || ''), ''),
           total: Number(o.total || 0),

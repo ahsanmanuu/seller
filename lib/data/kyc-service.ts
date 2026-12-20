@@ -91,6 +91,19 @@ export type CanonicalPlanType =
   | 'PRO_MERCHANT'
   | 'ENTERPRISE_SWARM';
 
+export interface QueuedMembershipPlan {
+  id: string;
+  planType: CanonicalPlanType;
+  planLabel: string;
+  billingCycle: 'MONTHLY' | 'ANNUAL' | 'LIFETIME';
+  durationMonths: number;
+  startsAt: string;
+  expiresAt: string;
+  paidAmountInr?: number;
+  paymentMethod?: string;
+  queuedAt: string;
+}
+
 export interface MembershipInfo {
   planType: CanonicalPlanType;
   planLabel: string;
@@ -102,6 +115,7 @@ export interface MembershipInfo {
   autoRenew: boolean;
   commissionRate: number;
   status: 'ACTIVE' | 'EXPIRING_SOON' | 'EXPIRED';
+  queuedPlans?: QueuedMembershipPlan[];
 }
 
 export interface StoreKycRecord {
@@ -367,14 +381,73 @@ export function computePlanBillingPricing(
   };
 }
 
+function isPaidPlanType(planType?: string): boolean {
+  const k = String(planType || '').toLowerCase();
+  if (!k) return false;
+  return k !== 'starter' && k !== 'sovereign_free_0_comm';
+}
+
+function promoteQueuedPlansIfDue(record: StoreKycRecord): StoreKycRecord {
+  const m = record.membership;
+  if (!m || !Array.isArray(m.queuedPlans) || m.queuedPlans.length === 0) return record;
+  const nowMs = Date.now();
+  const queue = [...m.queuedPlans];
+  let current = { ...m };
+  let promotedAny = false;
+  let lastPromotedLabel = '';
+
+  while (queue.length > 0) {
+    const expMs = new Date(current.expiresAt).getTime();
+    if (!Number.isNaN(expMs) && expMs > nowMs) break;
+    const next = queue.shift()!;
+    const rules = getEffectiveMembershipPlanRules();
+    const rule = rules[next.planType] || rules.PRO_MERCHANT || MEMBERSHIP_PLAN_RULES.PRO_MERCHANT;
+    const nextStartMs = !Number.isNaN(expMs) && expMs > 0 ? expMs : nowMs;
+    const nextStart = new Date(nextStartMs);
+    const nextExp = new Date(nextStart);
+    nextExp.setMonth(nextExp.getMonth() + Math.max(1, next.durationMonths || 1));
+    current = {
+      planType: next.planType,
+      planLabel: next.planLabel || rule.label || PLAN_LABELS[next.planType] || next.planType,
+      billingCycle: next.billingCycle,
+      durationMonths: next.durationMonths,
+      startedAt: nextStart.toISOString(),
+      expiresAt: nextExp.toISOString(),
+      daysRemaining: computeDaysRemaining(nextExp.toISOString()),
+      autoRenew: current.autoRenew,
+      commissionRate: Number(rule.platformFeePercent ?? 0),
+      status: 'ACTIVE',
+      queuedPlans: queue,
+    };
+    promotedAny = true;
+    lastPromotedLabel = current.planLabel;
+  }
+
+  if (!promotedAny) return record;
+  record.membership = { ...current, queuedPlans: queue };
+  const persisted = persistRecord(record);
+  try {
+    pushStoreAlertNotification(record.storeId, {
+      source: 'SYSTEM',
+      severity: 'SUCCESS',
+      title: 'Queued Plan Auto-Activated',
+      message: `${lastPromotedLabel} is now active automatically after your previous plan ended.`,
+      actionUrl: '/seller/kyc',
+    });
+  } catch {}
+  return persisted;
+}
+
 export async function getDashboardMembershipSummary(rawStoreId: string) {
-  const record = await getStoreKyc(rawStoreId);
+  const loaded = await getStoreKyc(rawStoreId);
+  const record = promoteQueuedPlansIfDue(loaded);
   const m = record.membership;
   const rules = getEffectiveMembershipPlanRules();
   const rule = rules[m.planType] || rules.sovereign_enterprise || MEMBERSHIP_PLAN_RULES.sovereign_enterprise;
   const remainingDays = computeDaysRemaining(m.expiresAt);
   const subDate = (m.startedAt || new Date().toISOString()).slice(0, 10);
   const expDate = (m.expiresAt || new Date(Date.now() + 365 * 86400000).toISOString()).slice(0, 10);
+  const queuedPlans = Array.isArray(m.queuedPlans) ? m.queuedPlans : [];
   return {
     storeId: record.storeId,
     planName: m.planLabel || rule.label,
@@ -384,6 +457,7 @@ export async function getDashboardMembershipSummary(rawStoreId: string) {
     expiryDate: expDate,
     remainingDays,
     currency: 'INR',
+    queuedPlans,
     membership: {
       planId: m.planType,
       planName: m.planLabel || rule.label,
@@ -399,6 +473,7 @@ export async function getDashboardMembershipSummary(rawStoreId: string) {
       durationMonths: m.durationMonths,
       autoRenew: m.autoRenew,
       skuLimit: rule.skuLimit,
+      queuedPlans,
     },
   };
 }
@@ -1145,7 +1220,8 @@ export async function updateStoreMembership(
     renewNow?: boolean;
   }
 ): Promise<StoreKycRecord> {
-  const record = await getStoreKyc(rawStoreId);
+  const loadedRecord = await getStoreKyc(rawStoreId);
+  const record = promoteQueuedPlansIfDue(loadedRecord);
   const rules = getEffectiveMembershipPlanRules();
   const planType =
     input.planType && rules[input.planType]
@@ -1165,6 +1241,73 @@ export async function updateStoreMembership(
   );
   const effectiveDurationMonths = Math.max(1, Math.min(planRule.maxDurationMonths, pricing.durationMonths));
   const resolvedCycle = pricing.billingCycle;
+
+  // If the seller already has an active PAID plan with time remaining and is purchasing another PAID plan,
+  // queue the new plan so it auto-activates seamlessly when the current/last queued plan expires.
+  const currentExpMs = new Date(record.membership.expiresAt || '').getTime();
+  const hasActivePaidPlan =
+    isPaidPlanType(record.membership.planType) &&
+    record.membership.status !== 'EXPIRED' &&
+    !Number.isNaN(currentExpMs) &&
+    currentExpMs > Date.now();
+  const queueRequested = (input as any).queueIfActive !== false && Boolean(input.renewNow);
+
+  if (hasActivePaidPlan && isPaidPlanType(planType) && queueRequested) {
+    const existingQueue = Array.isArray(record.membership.queuedPlans) ? [...record.membership.queuedPlans] : [];
+    const lastQueuedExpMs =
+      existingQueue.length > 0 ? new Date(existingQueue[existingQueue.length - 1].expiresAt).getTime() : NaN;
+    const anchorMs = !Number.isNaN(lastQueuedExpMs) && lastQueuedExpMs > currentExpMs ? lastQueuedExpMs : currentExpMs;
+    const qStart = new Date(anchorMs);
+    const qEnd = new Date(qStart);
+    qEnd.setMonth(qEnd.getMonth() + effectiveDurationMonths);
+
+    const queuedEntry: QueuedMembershipPlan = {
+      id: `qplan_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      planType,
+      planLabel: planRule.label || PLAN_LABELS[planType] || planType,
+      billingCycle: resolvedCycle,
+      durationMonths: effectiveDurationMonths,
+      startsAt: qStart.toISOString(),
+      expiresAt: qEnd.toISOString(),
+      paidAmountInr:
+        typeof (input as any).paidAmountInr === 'number'
+          ? Number((input as any).paidAmountInr)
+          : pricing.amountInr,
+      paymentMethod: (input as any).paymentMethod,
+      queuedAt: new Date().toISOString(),
+    };
+    existingQueue.push(queuedEntry);
+    record.membership = {
+      ...record.membership,
+      queuedPlans: existingQueue,
+    };
+    const persistedQueued = persistRecord(record);
+    try {
+      recordPlanSubscriptionTransaction(record.storeId, {
+        planType: queuedEntry.planType,
+        planLabel: queuedEntry.planLabel,
+        billingCycle: queuedEntry.billingCycle,
+        durationMonths: queuedEntry.durationMonths,
+        amountInr: queuedEntry.paidAmountInr || 0,
+        actionLabel: 'Plan Queued (Auto-Activates on Expiry)',
+        ownerEmail: persistedQueued.owner?.email,
+        storeName: persistedQueued.storeName,
+        paymentMethod: queuedEntry.paymentMethod,
+      });
+      invalidateAdminTransactionsCache();
+      invalidateAdminEscrowCache();
+    } catch {}
+    try {
+      pushStoreAlertNotification(record.storeId, {
+        source: 'SYSTEM',
+        severity: 'INFO',
+        title: 'Plan Queued for Auto-Activation',
+        message: `${queuedEntry.planLabel} (${queuedEntry.durationMonths} mo) is queued and will auto-activate on ${queuedEntry.startsAt.slice(0, 10)}.`,
+        actionUrl: '/seller/kyc',
+      });
+    } catch {}
+    return persistedQueued;
+  }
 
   let startedAt = record.membership.startedAt;
   let expiresAt = record.membership.expiresAt;

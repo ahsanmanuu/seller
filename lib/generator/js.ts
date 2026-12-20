@@ -9347,11 +9347,23 @@ export function generateStoreJs(blueprint?: any): string {
     }
     function render(it) {
       var av = document.getElementById('srp-avatar');
+      var thumb = document.getElementById('srp-thumb');
+      var imgUrl = it.productImage || '';
       if (av) av.textContent = (it.buyerFirstName || 'S').charAt(0).toUpperCase();
+      if (thumb && imgUrl) {
+        thumb.onerror = function () { thumb.style.display = 'none'; if (av) av.style.display = 'flex'; };
+        thumb.src = imgUrl;
+        thumb.alt = it.productName || 'Purchased product';
+        thumb.style.display = 'block';
+        if (av) av.style.display = 'none';
+      } else {
+        if (thumb) thumb.style.display = 'none';
+        if (av) av.style.display = 'flex';
+      }
       var main = document.getElementById('srp-main');
-      if (main) main.textContent = (it.buyerFirstName || 'A shopper') + ' from ' + (it.city || 'India') + ' purchased';
+      if (main) main.textContent = (it.buyerFirstName || 'A shopper') + (it.city ? ' from ' + it.city : '') + ' bought';
       var sub = document.getElementById('srp-sub');
-      if (sub) sub.textContent = it.productName + ' \u2022 ' + timeAgo(it.createdAt);
+      if (sub) sub.textContent = (it.productName || 'Handcrafted product') + ' \u2022 ' + timeAgo(it.createdAt);
     }
     function cycle() {
       if (closed || !items.length) return;

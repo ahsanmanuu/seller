@@ -2403,7 +2403,7 @@ export function wrapHtmlDocument(params: {
 
   <!-- Native Popover Toast & ARIA Live Announcer -->
   <div id="sovereign-toast-popover" popover="manual" role="status" aria-live="polite" class="sovereign-toast-popover"></div>
-  <div id="sovereign-recent-purchase" class="sovereign-recent-purchase" aria-live="polite"><span class="srp-avatar" id="srp-avatar">S</span><div class="srp-text"><div id="srp-main"></div><div id="srp-sub"></div></div><button type="button" id="srp-close" aria-label="Dismiss">&times;</button></div>
+  <div id="sovereign-recent-purchase" class="sovereign-recent-purchase" aria-live="polite"><div class="srp-media"><img id="srp-thumb" class="srp-thumb" alt="Purchased product" referrerpolicy="no-referrer" style="display:none" /><span class="srp-avatar" id="srp-avatar">S</span><span class="srp-verified-dot" aria-hidden="true"></span></div><div class="srp-text"><div class="srp-kicker">&#10003; Verified Purchase</div><div id="srp-main"></div><div id="srp-sub"></div></div><button type="button" id="srp-close" aria-label="Dismiss">&times;</button></div>
   <div id="sovereign-aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Reusable Native HTML Templates -->

@@ -6282,7 +6282,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        const errMsg = data.error || 'Failed to initiate subscription checkout.';
+        const errMsg = window.safeErrorMessage ? window.safeErrorMessage(data, 'Failed to initiate subscription checkout.') : (typeof data.error === 'string' ? data.error : 'Failed to initiate subscription checkout.');
         window.showUpgradeModalError(errMsg);
         if (pipeModal) {
           window.setSellerPipelineStep(2, 2);
@@ -8912,6 +8912,51 @@
       backdrop.style.display = 'none';
     }
   };
+  (function () {
+    if (window.__sellerDashCsrfInstalled) return;
+    window.__sellerDashCsrfInstalled = true;
+    var origFetch = window.fetch.bind(window);
+    var cachedToken = '';
+    async function getCsrf(force) {
+      if (!force && cachedToken) return cachedToken;
+      try {
+        var r = await origFetch(force ? '/api/csrf-token?refresh=1' : '/api/csrf-token', { cache: 'no-store', credentials: 'same-origin' });
+        var j = await r.json().catch(function () { return null; });
+        if (j && j.token) { cachedToken = j.token; return cachedToken; }
+      } catch (_) {}
+      return '';
+    }
+    function isMutatingSellerApi(input, init) {
+      try {
+        var url = typeof input === 'string' ? input : (input && input.url) || '';
+        var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        if (!/^(POST|PUT|PATCH|DELETE)$/.test(method)) return false;
+        return url.indexOf('/api/seller/') !== -1 || url.indexOf('/api/store/') !== -1;
+      } catch (_) { return false; }
+    }
+    function withCsrfHeader(init, token) {
+      var next = Object.assign({ credentials: 'same-origin' }, init || {});
+      var hdrs = new Headers((init && init.headers) || {});
+      if (token) hdrs.set('X-CSRF-Token', token);
+      next.headers = hdrs;
+      return next;
+    }
+    window.fetch = async function (input, init) {
+      if (!isMutatingSellerApi(input, init)) return origFetch(input, init);
+      var token = await getCsrf(false);
+      var res = await origFetch(input, withCsrfHeader(init, token));
+      if (res.status === 403) {
+        try {
+          var clone = await res.clone().json();
+          if (clone && ((clone.error && clone.error.code === 'CSRF_INVALID') || clone.code === 'CSRF_INVALID')) {
+            var fresh = await getCsrf(true);
+            if (fresh) res = await origFetch(input, withCsrfHeader(init, fresh));
+          }
+        } catch (_) {}
+      }
+      return res;
+    };
+  })();
   (function () {
     var rtTimer = null;
     window.addEventListener('sellerhub:realtime', function () {

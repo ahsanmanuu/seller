@@ -201,6 +201,66 @@ export async function POST(request: NextRequest) {
 
     // Note: Keep product_grid limit intact even in clean_blank mode so newly added seller products appear immediately in preview.
 
+    // Seed 10 real sample products when seller selects the Sample Products Pack during onboarding (idempotent)
+    if (catalogMode !== 'clean_blank') {
+      try {
+        const [{ getCatalogProducts, saveCatalogProduct }, fallbackMod] = await Promise.all([
+          import('@/lib/data/catalog-service'),
+          import('@/lib/data/fallback/products.json'),
+        ]);
+        const existingCat = getCatalogProducts({ storeId, limit: 1 });
+        if (!existingCat?.products?.length) {
+          const sampleList: any[] = Array.isArray((fallbackMod as any).default)
+            ? (fallbackMod as any).default
+            : Array.isArray(fallbackMod)
+              ? (fallbackMod as any)
+              : [];
+          const tenSamples = sampleList.slice(0, 10);
+          for (let i = 0; i < tenSamples.length; i++) {
+            const sp = tenSamples[i];
+            const rawImgs = Array.isArray(sp.images)
+              ? sp.images
+              : typeof sp.images === 'string'
+                ? (() => { try { return JSON.parse(sp.images); } catch { return [sp.images]; } })()
+                : [];
+            const rupees =
+              typeof sp.basePrice === 'number' && sp.basePrice > 0
+                ? sp.basePrice
+                : typeof sp.price === 'number' && sp.price >= 10000
+                  ? Math.round(sp.price / 100)
+                  : Number(sp.price) || 1499;
+            const mrpRupees =
+              typeof sp.baseMrp === 'number' && sp.baseMrp > rupees
+                ? sp.baseMrp
+                : typeof sp.comparePrice === 'number' && sp.comparePrice >= 10000
+                  ? Math.round(sp.comparePrice / 100)
+                  : Math.round(rupees * 1.35);
+            await saveCatalogProduct(
+              {
+                id: `prod_sample_${storeId}_${i + 1}`,
+                storeId,
+                title: sp.title || sp.name || `Sample Product ${i + 1}`,
+                description: sp.description || `${sp.title || sp.name || 'Sample product'} from ${name.trim()}.`,
+                category: sp.category || category || 'Heritage Crafts & Decor',
+                basePrice: rupees,
+                baseMrp: mrpRupees,
+                images: rawImgs,
+                coverImageUrl: rawImgs[0] || undefined,
+                stockQuantity: sp.stockQuantity ?? 25,
+                sku: `SMP-${storeId.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)}-${String(i + 1).padStart(2, '0')}`,
+                tags: Array.isArray(sp.tags) ? sp.tags : ['Sample', 'Featured', 'frontpage'],
+                status: 'ACTIVE',
+                importedFrom: 'ONBOARDING_SAMPLE_PACK',
+              },
+              storeId
+            ).catch(() => null);
+          }
+        }
+      } catch (seedErr: any) {
+        console.warn('[api/onboarding/store] sample 10 products seed warning:', seedErr?.message);
+      }
+    }
+
     // Persist via blueprintStorage
     const saveResult = await blueprintStorage.save({
       storeId,

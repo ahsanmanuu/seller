@@ -248,33 +248,65 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
     }
   } catch { }
 
-  // Check Supabase public.buyer_accounts only when not yet present locally
-  if (!buyer && isSupabaseConfigured() && supabaseAdmin) {
+  // Check Supabase public.buyer_accounts (and legacy public.buyers) when missing locally or missing passwordHash
+  if ((!buyer || !buyer.passwordHash) && isSupabaseConfigured() && supabaseAdmin) {
     try {
-      const timeoutMs = 8000;
-      const queryPromise = supabaseAdmin
+      const timeoutMs = 6000;
+      const queryAccounts = supabaseAdmin
         .from('buyer_accounts')
         .select('*')
-        .eq('email', normalizedEmail)
+        .ilike('email', normalizedEmail)
+        .limit(1)
         .maybeSingle();
       const res = await Promise.race([
-        queryPromise,
+        queryAccounts,
         new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
       ]);
       const data = res && typeof res === 'object' && 'data' in res ? (res as any).data : null;
       if (data && data.password_hash) {
         const decoded = decodePasswordRecord(data.password_hash);
+        const saltVal = data.salt || data.password_salt || decoded.salt;
+        const hashVal = decoded.salt ? decoded.hash : data.password_hash;
         buyer = {
           id: data.id,
-          email: data.email,
-          name: data.full_name || 'Valued User',
+          email: String(data.email || normalizedEmail).trim().toLowerCase(),
+          name: data.full_name || data.name || 'Valued User',
           phone: data.phone || '',
           avatar: data.avatar_url || '',
-          storeId: storeId || 'artisancrafts',
-          passwordHash: decoded.hash,
-          salt: decoded.salt,
+          storeId: data.store_id || storeId || 'artisancrafts',
+          passwordHash: hashVal,
+          salt: saltVal,
           createdAt: data.created_at || new Date().toISOString(),
         };
+      } else {
+        const queryBuyers = supabaseAdmin
+          .from('buyers')
+          .select('*')
+          .ilike('email', normalizedEmail)
+          .limit(1)
+          .maybeSingle();
+        const bRes = await Promise.race([
+          queryBuyers,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+        ]);
+        const bData = bRes && typeof bRes === 'object' && 'data' in bRes ? (bRes as any).data : null;
+        if (bData && (bData.password_hash || bData.passwordHash)) {
+          const rawHash = bData.password_hash || bData.passwordHash;
+          const decoded = decodePasswordRecord(rawHash);
+          const saltVal = bData.salt || bData.password_salt || decoded.salt;
+          const hashVal = decoded.salt ? decoded.hash : rawHash;
+          buyer = {
+            id: bData.id,
+            email: String(bData.email || normalizedEmail).trim().toLowerCase(),
+            name: bData.full_name || bData.name || 'Valued User',
+            phone: bData.phone || '',
+            avatar: bData.avatar_url || bData.avatar || '',
+            storeId: bData.store_id || bData.storeId || storeId || 'artisancrafts',
+            passwordHash: hashVal,
+            salt: saltVal,
+            createdAt: bData.created_at || new Date().toISOString(),
+          };
+        }
       }
     } catch { }
   }

@@ -6836,28 +6836,57 @@ dialog.sovereign-dialog[open]::backdrop {
   z-index: 10050;
   display: none;
   align-items: center;
-  gap: 10px;
-  max-width: min(320px, calc(100vw - 40px));
+  gap: 12px;
+  max-width: min(350px, calc(100vw - 32px));
   padding: 10px 12px;
-  border-radius: var(--radius, 12px);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  background: rgba(15, 23, 42, 0.96);
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+.sovereign-recent-purchase:hover { transform: translateY(-2px); box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.28); }
+.dark .sovereign-recent-purchase, [data-theme="dark"] .sovereign-recent-purchase {
+  background: rgba(24, 34, 53, 0.96);
+  border-color: rgba(148, 163, 184, 0.24);
   color: #f8fafc;
-  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
 }
-.sovereign-recent-purchase.show { display: flex; animation: srp-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.sovereign-recent-purchase .srp-avatar {
-  width: 32px; height: 32px; border-radius: 9999px; flex-shrink: 0;
+.sovereign-recent-purchase.show { display: flex; animation: srp-in 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+.sovereign-recent-purchase .srp-media {
+  position: relative; width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; overflow: hidden;
+  background: linear-gradient(135deg, #ecfdf5, #e0e7ff);
+  border: 1px solid rgba(16, 185, 129, 0.25);
   display: flex; align-items: center; justify-content: center;
-  background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(99, 102, 241, 0.45);
-  color: #c7d2fe; font-weight: 800; font-size: 13px;
 }
-.sovereign-recent-purchase .srp-text { min-width: 0; flex: 1; }
-.sovereign-recent-purchase #srp-main { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sovereign-recent-purchase #srp-sub { font-size: 11px; font-weight: 500; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sovereign-recent-purchase #srp-close { background: none; border: none; color: #94a3b8; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 4px; flex-shrink: 0; }
-@keyframes srp-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.sovereign-recent-purchase .srp-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sovereign-recent-purchase .srp-avatar {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  color: #ffffff; font-weight: 800; font-size: 18px;
+}
+.sovereign-recent-purchase .srp-verified-dot {
+  position: absolute; right: 3px; bottom: 3px; width: 11px; height: 11px; border-radius: 9999px;
+  background: #10b981; border: 2px solid #ffffff; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+.sovereign-recent-purchase .srp-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sovereign-recent-purchase .srp-kicker {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #059669;
+}
+.dark .sovereign-recent-purchase .srp-kicker, [data-theme="dark"] .sovereign-recent-purchase .srp-kicker { color: #34d399; }
+.sovereign-recent-purchase #srp-main { font-size: 12px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sovereign-recent-purchase #srp-sub { font-size: 11px; font-weight: 500; color: #475569; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dark .sovereign-recent-purchase #srp-sub, [data-theme="dark"] .sovereign-recent-purchase #srp-sub { color: #cbd5e1; }
+.sovereign-recent-purchase #srp-close {
+  background: rgba(100, 116, 139, 0.1); border: none; color: #64748b; width: 22px; height: 22px; border-radius: 9999px;
+  font-size: 14px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.sovereign-recent-purchase #srp-close:hover { background: rgba(244, 63, 94, 0.15); color: #e11d48; }
+@keyframes srp-in { from { opacity: 0; transform: translateY(14px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 [popover].sovereign-toast-popover:popover-open {
   display: inline-flex;
   align-items: center;
