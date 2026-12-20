@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
 import { emitRealtimeEvent } from '@/lib/realtime/event-bus';
+import { normalizeOrderTotalPaise } from '@/lib/data/admin-overview-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,8 +22,11 @@ function normalizeStatus(order: any): NormalizedOrderStatus {
   return 'IN_PROCESS';
 }
 
-function toRupees(raw: any): number {
-  const n = Number(raw || 0);
+function toRupees(orderOrRaw: any): number {
+  if (orderOrRaw && typeof orderOrRaw === 'object') {
+    return Math.round(normalizeOrderTotalPaise(orderOrRaw) / 100);
+  }
+  const n = Number(orderOrRaw || 0);
   if (!Number.isFinite(n) || n <= 0) return 0;
   return n >= 100000 && n % 100 === 0 ? Math.round(n / 100) : Math.round(n * 100) / 100;
 }
@@ -139,7 +143,7 @@ export async function GET(request: NextRequest) {
           location: location || 'India',
           mobile: String(o.phone || addr.phone || ''),
           email: String(o.email || o.customerEmail || ''),
-          orderValueInr: toRupees(o.total),
+          orderValueInr: toRupees(o),
           paymentStatus: String(o.paymentStatus || 'pending'),
           paymentMethod: String(o.paymentMethod || 'Prepaid'),
           courier: String(o.courier || ''),

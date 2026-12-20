@@ -16,6 +16,54 @@ import {
 } from '../storage/supabase-settings-sync';
 import { registerRealtimeCacheInvalidator } from '../realtime/event-bus';
 
+/**
+ * Normalizes mixed historical order.total units into canonical paise.
+ * - Real checkout orders (e.g. SOV-*) store order.total in RUPEES while item.price is in PAISE.
+ * - Legacy seeded orders (ord_101..ord_120) store both order.total and item.price in RUPEES.
+ * - Automated test orders (ord_test_*, wallet_pay_*, wallet_iso_*, ORD-PAY-*, ORD-WA-*) store PAISE.
+ */
+export function normalizeOrderTotalPaise(order: any): number {
+  const raw = Number(order?.total ?? order?.total_amount ?? 0);
+  if (!Number.isFinite(raw) || raw <= 0) return 0;
+  const items = Array.isArray(order?.items) ? order.items : [];
+  const itemSum = items.reduce(
+    (s: number, it: any) =>
+      s + Number(it?.price ?? it?.unitPrice ?? it?.product?.price ?? 0) * Math.max(1, Number(it?.quantity || 1)),
+    0
+  );
+  if (itemSum > 0 && Math.abs(raw * 100 - itemSum) <= Math.max(500, itemSum * 0.25)) {
+    return Math.round(raw * 100);
+  }
+  const idHint = `${order?.storeId || ''} ${order?.id || ''} ${order?.orderNumber || ''}`;
+  if (/(ord_test_|wallet_pay_|wallet_iso_|ORD-PAY-|ORD-WA-)/i.test(idHint)) {
+    return Math.round(raw);
+  }
+  if (itemSum > 0 && Math.abs(raw - itemSum) <= Math.max(500, itemSum * 0.25)) {
+    return Math.round(raw * 100);
+  }
+  return raw >= 100000 && raw % 100 === 0 ? Math.round(raw) : Math.round(raw * 100);
+}
+
+function normalizeOrderItemUnitPaise(item: any, order: any): number {
+  const price = Number(item?.price ?? item?.unitPrice ?? item?.product?.price ?? 0);
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  const rawTotal = Number(order?.total ?? order?.total_amount ?? 0);
+  const items = Array.isArray(order?.items) ? order.items : [];
+  const itemSum = items.reduce(
+    (s: number, it: any) =>
+      s + Number(it?.price ?? it?.unitPrice ?? it?.product?.price ?? 0) * Math.max(1, Number(it?.quantity || 1)),
+    0
+  );
+  if (rawTotal > 0 && itemSum > 0 && Math.abs(rawTotal * 100 - itemSum) <= Math.max(500, itemSum * 0.25)) {
+    return Math.round(price);
+  }
+  const idHint = `${order?.storeId || ''} ${order?.id || ''} ${order?.orderNumber || ''}`;
+  if (/(ord_test_|wallet_pay_|wallet_iso_|ORD-PAY-|ORD-WA-)/i.test(idHint)) {
+    return Math.round(price);
+  }
+  return price >= 100000 && price % 100 === 0 ? Math.round(price) : Math.round(price * 100);
+}
+
 async function loadMergedAdminStores(): Promise<{
   rankings: any[];
   storeNames: Map<string, string>;
@@ -318,13 +366,13 @@ export function buildAdminOverview(input: AdminOverviewInput) {
   const liveChat = tickets.filter((t) => t.channel === 'LIVE_CHAT');
   const lastTicketAt = tickets.reduce((acc, t) => (String(t.updatedAt) > acc ? String(t.updatedAt) : acc), '');
 
-  // --- Growth (orders + GMV; Order.total is paise per Prisma schema) ---
+  // --- Growth (orders + GMV; normalized to canonical paise) ---
   const ts = (o: { createdAt?: string }) => new Date(o.createdAt || '').getTime();
   const inRange = (o: { createdAt?: string }, fromMs: number, toMs = nowMs) => { const t = ts(o); return Number.isFinite(t) && t >= fromMs && t <= toMs; };
   const orders30d = orders.filter((o) => inRange(o, nowMs - 30 * DAY));
   const ordersPrev30d = orders.filter((o) => inRange(o, nowMs - 60 * DAY, nowMs - 30 * DAY));
-  const gmvPaise30d = orders30d.reduce((s, o) => s + Number(o.total || 0), 0);
-  const gmvPaisePrev30d = ordersPrev30d.reduce((s, o) => s + Number(o.total || 0), 0);
+  const gmvPaise30d = orders30d.reduce((s, o) => s + normalizeOrderTotalPaise(o), 0);
+  const gmvPaisePrev30d = ordersPrev30d.reduce((s, o) => s + normalizeOrderTotalPaise(o), 0);
 
   // --- Warranties mapped seller <-> buyer ---
   const storeNameById = new Map<string, string>();
@@ -737,7 +785,7 @@ export function buildGmvDetails(input: {
   let prevEarningsPaise = 0;
   for (const o of orders) {
     const t = new Date(o.createdAt || '').getTime();
-    if (Number.isFinite(t) && t >= prevFromMs && t < fromMs) prevEarningsPaise += Number(o.total || 0);
+    if (Number.isFinite(t) && t >= prevFromMs && t < fromMs) prevEarningsPaise += normalizeOrderTotalPaise(o);
   }
   for (const o of orders) {
     const t = new Date(o.createdAt || '').getTime();
@@ -748,7 +796,7 @@ export function buildGmvDetails(input: {
       accountStatus: 'ACTIVE', kycStatus: 'UNKNOWN', membershipType: '', membershipLabel: '', membershipExpiry: null, membershipStatus: '',
       earningsPaise: 0, ordersCount: 0, ...zeroCounts(), daily: zeroDaily(),
     }));
-    const amt = Number(o.total || 0);
+    const amt = normalizeOrderTotalPaise(o);
     row.earningsPaise += amt;
     row.ordersCount += 1;
     row.daily[bucketOf(t)] += amt;
@@ -818,7 +866,7 @@ export function buildAdminActivity(input: {
     if (e.at && Number.isFinite(new Date(e.at).getTime())) events.push(e);
   };
 
-  const productMap = new Map<string, { productId: string; title: string; units: number; revenuePaise: number; orderIds: Set<string> }>();
+  const productMap = new Map<string, { productId: string; title: string; image: string; units: number; revenuePaise: number; orderIds: Set<string> }>();
   for (const o of input.orders) {
     const storeId = String(o.storeId || '');
     const storeName = nameOf(storeId);
@@ -826,22 +874,25 @@ export function buildAdminActivity(input: {
     const buyerDetail = String(o.email || o.phone || '');
     const orderLabel = String(o.orderNumber || o.id || 'Order');
     const items = Array.isArray(o.items) ? o.items : [];
+    const amtPaise = normalizeOrderTotalPaise(o);
     push({
       id: `order-${o.id}`, type: 'order', title: `New order ${orderLabel}`,
       subtitle: `${buyerName} • ${items.length} item(s)`, storeId, storeName,
-      actorName: buyerName, actorDetail: buyerDetail, amountPaise: Number(o.total || 0) || null, at: String(o.createdAt || ''),
+      actorName: buyerName, actorDetail: buyerDetail, amountPaise: amtPaise || null, at: String(o.createdAt || ''),
     });
     const cls = classifyOrder(o);
-    if (cls === 'delivered') push({ id: `delivered-${o.id}`, type: 'delivered', title: `Order delivered ${orderLabel}`, subtitle: buyerName, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: Number(o.total || 0) || null, at: String(o.updatedAt || o.createdAt || '') });
-    if (cls === 'cancelled') push({ id: `cancelled-${o.id}`, type: 'cancelled', title: `Order cancelled ${orderLabel}`, subtitle: buyerName, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: Number(o.total || 0) || null, at: String(o.updatedAt || o.createdAt || '') });
-    if (String(o.paymentStatus || '').toLowerCase() === 'failed') push({ id: `payfail-${o.id}`, type: 'payment_failed', title: 'Payment failed', subtitle: `${orderLabel} • ${buyerName}`, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: Number(o.total || 0) || null, at: String(o.updatedAt || o.createdAt || '') });
-    if (String(o.paymentStatus || '').toLowerCase() === 'refunded') push({ id: `refund-${o.id}`, type: 'payment_refunded', title: 'Payment refunded', subtitle: `${orderLabel} • ${buyerName}`, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: Number(o.total || 0) || null, at: String(o.updatedAt || o.createdAt || '') });
+    if (cls === 'delivered') push({ id: `delivered-${o.id}`, type: 'delivered', title: `Order delivered ${orderLabel}`, subtitle: buyerName, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: amtPaise || null, at: String(o.updatedAt || o.createdAt || '') });
+    if (cls === 'cancelled') push({ id: `cancelled-${o.id}`, type: 'cancelled', title: `Order cancelled ${orderLabel}`, subtitle: buyerName, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: amtPaise || null, at: String(o.updatedAt || o.createdAt || '') });
+    if (String(o.paymentStatus || '').toLowerCase() === 'failed') push({ id: `payfail-${o.id}`, type: 'payment_failed', title: 'Payment failed', subtitle: `${orderLabel} • ${buyerName}`, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: amtPaise || null, at: String(o.updatedAt || o.createdAt || '') });
+    if (String(o.paymentStatus || '').toLowerCase() === 'refunded') push({ id: `refund-${o.id}`, type: 'payment_refunded', title: 'Payment refunded', subtitle: `${orderLabel} • ${buyerName}`, storeId, storeName, actorName: buyerName, actorDetail: buyerDetail, amountPaise: amtPaise || null, at: String(o.updatedAt || o.createdAt || '') });
     for (const it of items) {
       const pid = String(it.productId || it.product?.id || it.title || it.name || 'product');
       const title = String(it.product?.name || it.name || it.title || pid);
+      const img = String(it.product?.images?.[0] || it.image || it.coverImageUrl || '');
       const qty = Math.max(1, Number(it.quantity || 1));
-      const price = Number(it.price || 0);
-      const cur = productMap.get(pid) || { productId: pid, title, units: 0, revenuePaise: 0, orderIds: new Set<string>() };
+      const price = normalizeOrderItemUnitPaise(it, o);
+      const cur = productMap.get(pid) || { productId: pid, title, image: img, units: 0, revenuePaise: 0, orderIds: new Set<string>() };
+      if (!cur.image && img) cur.image = img;
       cur.units += qty;
       cur.revenuePaise += price * qty;
       cur.orderIds.add(String(o.id || orderLabel));
@@ -884,7 +935,7 @@ export function buildAdminActivity(input: {
 
   events.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
   const trending = [...productMap.values()]
-    .map((p) => ({ productId: p.productId, title: p.title, units: p.units, revenuePaise: p.revenuePaise, orders: p.orderIds.size }))
+    .map((p) => ({ productId: p.productId, title: p.title, image: p.image || '', units: p.units, revenuePaise: p.revenuePaise, orders: p.orderIds.size }))
     .sort((a, b) => b.revenuePaise - a.revenuePaise || b.units - a.units)
     .slice(0, 5);
   const cutoff30 = nowMs - 30 * ACTIVITY_DAY;
@@ -899,7 +950,7 @@ export function buildAdminActivity(input: {
     },
     transactions: {
       orders30d: in30.length,
-      amount30dPaise: in30.reduce((s, o) => s + Number(o.total || 0), 0),
+      amount30dPaise: in30.reduce((s, o) => s + normalizeOrderTotalPaise(o), 0),
       ordersToday: input.orders.filter((o) => { const t = new Date(o.createdAt || '').getTime(); return Number.isFinite(t) && t >= nowMs - ACTIVITY_DAY; }).length,
       ordersTotal: input.orders.length,
     },
@@ -930,6 +981,50 @@ export async function getAdminActivity() {
   const storeNames = new Map<string, string>(mergedStores.storeNames);
   for (const k of kycs) storeNames.set(String(k.storeId).toLowerCase(), k.storeName);
   const data = buildAdminActivity({ orders, tickets, reviews, kycs, buyers, storeNames });
+  try {
+    const missingIds = data.trending.filter((p) => !p.image && p.productId).map((p) => p.productId);
+    if (missingIds.length) {
+      const imgByKey = new Map<string, string>();
+      const pickImg = (p: any): string => {
+        if (!p) return '';
+        let imgs = p.images;
+        if (typeof imgs === 'string') { try { imgs = JSON.parse(imgs); } catch { imgs = [imgs]; } }
+        if (Array.isArray(imgs) && imgs[0]) return String(imgs[0]);
+        return String(p.coverImageUrl || p.image || p.imageUrl || '');
+      };
+      try {
+        const dbProds = await prisma.product.findMany({
+          where: { id: { in: missingIds } },
+          select: { id: true, name: true, images: true },
+        });
+        for (const p of dbProds || []) {
+          const url = pickImg(p);
+          if (url) {
+            imgByKey.set(String(p.id), url);
+            if (p.name) imgByKey.set(String(p.name).toLowerCase(), url);
+          }
+        }
+      } catch {}
+      try {
+        const dbFile = path.resolve(process.cwd(), 'data', 'db.json');
+        if (fs.existsSync(dbFile)) {
+          const raw = JSON.parse(fs.readFileSync(dbFile, 'utf-8'));
+          for (const p of raw?.products || []) {
+            const url = pickImg(p);
+            if (!url) continue;
+            if (p.id && !imgByKey.has(String(p.id))) imgByKey.set(String(p.id), url);
+            const nm = String(p.name || p.title || '').toLowerCase();
+            if (nm && !imgByKey.has(nm)) imgByKey.set(nm, url);
+          }
+        }
+      } catch {}
+      for (const item of data.trending) {
+        if (!item.image) {
+          item.image = imgByKey.get(item.productId) || imgByKey.get(String(item.title || '').toLowerCase()) || '';
+        }
+      }
+    }
+  } catch {}
   activityCache = { at: Date.now(), data };
   return data;
 }
@@ -1016,7 +1111,7 @@ export function buildTrendingStores(input: {
     const t = new Date(o.createdAt || '').getTime();
     if (!Number.isFinite(t) || t < fromMs || t > toMs) continue;
     const acc = resolveRow(String(o.storeId || 'unknown'));
-    const amt = Number(o.total || 0);
+    const amt = normalizeOrderTotalPaise(o);
     acc.revenuePaise += amt;
     acc.ordersCount += 1;
     for (const it of Array.isArray(o.items) ? o.items : []) {
@@ -1024,7 +1119,7 @@ export function buildTrendingStores(input: {
       const cur = acc.products.get(pid) || { title: String(it.product?.name || it.name || it.title || pid), units: 0, revenuePaise: 0, orderIds: new Set<string>() };
       const qty = Math.max(1, Number(it.quantity || 1));
       cur.units += qty;
-      cur.revenuePaise += Number(it.price || 0) * qty;
+      cur.revenuePaise += normalizeOrderItemUnitPaise(it, o) * qty;
       cur.orderIds.add(String(o.id || o.orderNumber || ''));
       acc.products.set(pid, cur);
     }
@@ -1054,7 +1149,7 @@ export function buildTrendingStores(input: {
           ? {
               number: String(o.orderNumber || o.id || 'Order'),
               at: String(o.createdAt || ''),
-              amountPaise: Number(o.total || 0),
+              amountPaise: normalizeOrderTotalPaise(o),
               statusLabel: cls === 'delivered' ? 'Delivered' : cls === 'cancelled' ? 'Cancelled' : cls === 'rto' ? 'RTO' : (() => { const s = String(o.fulfillmentStatus || o.status || 'Processing'); return s.charAt(0).toUpperCase() + s.slice(1); })(),
               tone: (cls === 'delivered' ? 'emerald' : cls === 'cancelled' ? 'rose' : cls === 'rto' ? 'amber' : 'slate') as TrendingStoreRow['mostRecentOrder'] extends { tone: infer T } | null ? T : 'slate',
               itemCount: Array.isArray(o.items) ? o.items.length : 0,
@@ -1213,14 +1308,14 @@ export function buildLeadsOverview(input: {
     if (!Number.isFinite(t) || t < fromMs || t > toMs) continue;
     const acc = resolve(String(o.storeId || 'unknown'));
     acc.ordersTotal += 1;
-    acc.revenuePaise += Number(o.total || 0);
+    acc.revenuePaise += normalizeOrderTotalPaise(o);
     const cls = classifyOrder(o);
     if (cls === 'delivered') acc.delivered += 1;
     else if (cls === 'rto') acc.rto += 1;
     else if (cls === 'cancelled') acc.cancelled += 1;
     if (String(o.status || '').toLowerCase() === 'pending' && String(o.paymentStatus || '').toLowerCase() === 'pending') {
       acc.abandonedCount += 1;
-      acc.abandonedValue += Number(o.total || 0);
+      acc.abandonedValue += normalizeOrderTotalPaise(o);
       if (t > acc.abandonedAt) {
         acc.abandonedAt = t;
         const addr = o.shippingAddress && typeof o.shippingAddress === 'object' ? o.shippingAddress : null;
@@ -1279,7 +1374,7 @@ export function buildLeadsOverview(input: {
         ? {
             number: String(o.orderNumber || o.id || 'Order'),
             at: String(o.createdAt || ''),
-            amountPaise: Number(o.total || 0),
+            amountPaise: normalizeOrderTotalPaise(o),
             statusLabel: cls === 'delivered' ? 'Delivered' : cls === 'cancelled' ? 'Cancelled' : cls === 'rto' ? 'RTO' : (() => { const s = String(o.fulfillmentStatus || o.status || 'Processing'); return s.charAt(0).toUpperCase() + s.slice(1); })(),
             tone: (cls === 'delivered' ? 'emerald' : cls === 'cancelled' ? 'rose' : cls === 'rto' ? 'amber' : 'slate') as 'emerald' | 'rose' | 'amber' | 'slate',
           }
@@ -2014,7 +2109,7 @@ export function buildRegisteredStores(input: {
     if (!row) continue;
     const agg = salesByRow.get(row) || { units: 0, orders: 0, earningsPaise: 0 };
     agg.orders += 1;
-    agg.earningsPaise += Number(o.total || 0);
+    agg.earningsPaise += normalizeOrderTotalPaise(o);
     for (const it of Array.isArray(o.items) ? o.items : []) agg.units += Math.max(1, Number(it.quantity || 1));
     salesByRow.set(row, agg);
   }
@@ -3029,7 +3124,7 @@ export function buildUsersRegistry(input: {
     const itemsPurchased = myOrders.filter((o: any) => !isCancelled(o)).reduce((s: number, o: any) => s + itemsOf(o), 0);
     const cancelledItems = cancelledOrdersList.reduce((s: number, o: any) => s + itemsOf(o), 0);
     const undeliveredItems = undeliveredList.reduce((s: number, o: any) => s + itemsOf(o), 0);
-    const totalSpentPaise = myOrders.filter((o: any) => !isCancelled(o)).reduce((s: number, o: any) => s + Number(o.total || 0), 0);
+    const totalSpentPaise = myOrders.filter((o: any) => !isCancelled(o)).reduce((s: number, o: any) => s + normalizeOrderTotalPaise(o), 0);
     const abandonedList = myOrders.filter(
       (o: any) => String(o.status || '').toLowerCase() === 'pending' && String(o.paymentStatus || '').toLowerCase() === 'pending'
     );
@@ -3085,7 +3180,7 @@ export function buildUsersRegistry(input: {
       totalSpentPaise,
       purchaseScore,
       abandonedCarts: abandonedList.length,
-      abandonedValuePaise: abandonedList.reduce((s: number, o: any) => s + Number(o.total || 0), 0),
+      abandonedValuePaise: abandonedList.reduce((s: number, o: any) => s + normalizeOrderTotalPaise(o), 0),
       wishlistCount: wishByEmail.get(email) || 0,
       paymentModes,
       storesVisited: visitedIds.length,
@@ -3094,7 +3189,7 @@ export function buildUsersRegistry(input: {
         ? {
             number: String(recent.orderNumber || recent.id || 'Order'),
             at: String(recent.createdAt || ''),
-            amountPaise: Number(recent.total || 0),
+            amountPaise: normalizeOrderTotalPaise(recent),
             statusLabel: isDelivered(recent) ? 'Delivered' : isCancelled(recent) ? 'Cancelled' : (() => { const s = String(recent.fulfillmentStatus || recent.status || 'Processing'); return s.charAt(0).toUpperCase() + s.slice(1); })(),
           }
         : null,
