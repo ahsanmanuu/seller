@@ -219,6 +219,15 @@ export async function middleware(request: NextRequest) {
       const secFetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
       const originHeader = request.headers.get('origin');
       const expectedOrigin = request.nextUrl.origin;
+      const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+      const effectiveHost = forwardedHost || host;
+      const proxyOrigin = effectiveHost ? `${isHttps ? 'https' : 'http'}://${effectiveHost}` : '';
+      const isAllowedOrigin =
+        !originHeader ||
+        originHeader === expectedOrigin ||
+        (Boolean(proxyOrigin) && originHeader === proxyOrigin) ||
+        originHeader === `http://${effectiveHost}` ||
+        originHeader === `https://${effectiveHost}`;
 
       // Hard block cross-site browser mutations unless explicitly Bearer-authenticated
       const authHeader = request.headers.get('authorization') || '';
@@ -227,7 +236,7 @@ export async function middleware(request: NextRequest) {
       if (secFetchSite === 'cross-site' && !hasBearerAuth) {
         return createCsrfErrorResponse();
       }
-      if (originHeader && originHeader !== expectedOrigin && !hasBearerAuth) {
+      if (!isAllowedOrigin && !hasBearerAuth) {
         return createCsrfErrorResponse();
       }
 
@@ -254,9 +263,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Ensure every page visit receives a readable double-submit csrf_token cookie on GET
+  // Ensure every page visit receives a valid double-submit csrf_token cookie on GET
   const ensureCsrfCookie = async (res: NextResponse): Promise<NextResponse> => {
-    if (method === 'GET' && !request.cookies.get(CSRF_COOKIE_NAME)?.value) {
+    const existingCsrf = method === 'GET' ? request.cookies.get(CSRF_COOKIE_NAME)?.value : undefined;
+    const isCsrfValid = existingCsrf ? await verifyCsrfToken(existingCsrf) : false;
+    if (method === 'GET' && !isCsrfValid) {
       res.cookies.set(CSRF_COOKIE_NAME, await generateCsrfToken(), {
         httpOnly: true,
         secure: isHttps,

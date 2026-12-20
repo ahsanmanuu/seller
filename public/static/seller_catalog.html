@@ -6203,7 +6203,7 @@
       window.buildGalleryStripCard = function ({ url, idx, total, isCover, altText, onSetCover, onEdit, onDelete }) {
         const card = document.createElement('div');
         card.style.cssText = 'display:flex; flex-direction:column; width:112px; flex-shrink:0; border-radius:12px; overflow:hidden;';
-        card.className = `relative border-2 transition-all bg-white dark:bg-[#0f1422] ${isCover ? 'border-emerald-500 ring-2 ring-emerald-500/35 shadow' : 'bor der-slate-300 dark:border-white/15 hover:border-emerald-400'
+        card.className = `relative border-2 transition-all bg-white dark:bg-[#0f1422] ${isCover ? 'border-emerald-500 ring-2 ring-emerald-500/35 shadow' : 'border-slate-300 dark:border-white/15 hover:border-emerald-400'
           }`;
 
         // Top clean image preview container (ZERO edit/delete controls layered on top of image)
@@ -6227,7 +6227,7 @@
 
         // Dedicated non-overlapping control footer BELOW the image
         const actionsBar = document.createElement('div');
-        actionsBar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:4px; padding:5px 4px; background:#0f172a; border- top:1px solid rgba(255,255,255,0.12);';
+        actionsBar.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:4px; padding:5px 4px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.12);';
 
         const coverBtn = document.createElement('button');
         coverBtn.type = 'button';
@@ -6240,7 +6240,7 @@
         editBtn.type = 'button';
         editBtn.title = 'Edit / Replace Image';
         editBtn.setAttribute('data-img-edit-idx', String(idx));
-        editBtn.style.cssText = 'display:inline-flex; align-items:center; gap:2px; padding:2px 5px; border-radius:5px; font-size:10px; font-weight:700; curso r:pointer; background:rgba(59,130,246,0.22); color:#93c5fd; border:1px solid rgba(59,130,246,0.4); line-height:1.2;';
+        editBtn.style.cssText = 'display:inline-flex; align-items:center; gap:2px; padding:2px 5px; border-radius:5px; font-size:10px; font-weight:700; cursor:pointer; background:rgba(59,130,246,0.22); color:#93c5fd; border:1px solid rgba(59,130,246,0.4); line-height:1.2;';
         editBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span>';
         editBtn.onclick = (ev) => { ev.stopPropagation(); onEdit(idx); };
 
@@ -7817,7 +7817,7 @@
           window.showCatalogToast('Product extracted! Edit photos, specs, or pricing before saving.', 'success');
         } catch (err) {
           console.error('[triggerUrlScrape Error]:', err);
-          window.showCatalogToast('Scraper error: ' + err.message, 'error');
+          window.showCatalogToast('Scraper error: ' + (window.catSafeError ? window.catSafeError(err, 'Failed to extract product') : err.message), 'error');
         } finally {
           if (btn) btn.disabled = false;
           if (btnLabel) btnLabel.textContent = 'Parse & Extract Data';
