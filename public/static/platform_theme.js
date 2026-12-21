@@ -406,6 +406,18 @@
   let _activeAuthRole = 'user';
   window.toggleAuthModal = function (tab) {
     let modal = document.getElementById('auth-modal');
+    // When the full landing-page auth modal markup is present (identical across
+    // /, /themes, /features, /registered-stores, ...), open THAT modal so the
+    // "Create Store" / "Sign In" popup is the same on every page. Delegate to
+    // the full controller when available; otherwise just reveal the full modal.
+    if (modal && document.getElementById('auth-wrapper-seller')) {
+      if (typeof window.openFullAuthModal === 'function') {
+        return window.openFullAuthModal(tab || 'seller');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      return;
+    }
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'auth-modal';

@@ -1506,6 +1506,78 @@
                 return;
               }
               throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid SuperAdmin credentials.");
+            }
+            window.sellerShowToast("SuperAdmin authenticated! Redirecting to Console...", "verified_user");
+            setTimeout(() => window.location.href = "/admin", 500);
+          } catch (err) {
+            if (feedback) {
+              feedback.className = "p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold";
+              feedback.innerText = err?.message || "SuperAdmin authentication failed.";
+              feedback.classList.remove("hidden");
+            }
+          }
+          return;
+        }
+
+        const email = document.getElementById("auth-email")?.value.trim();
+        const rawPass = document.getElementById("auth-password")?.value || "";
+        const password = rawPass === "••••••••••••••••" ? "sellerhub-secure-passkey" : rawPass;
+        const feedback = document.getElementById("auth-login-feedback");
+        const submitBtn = document.getElementById("auth-submit-btn");
+        const submitBtnText = document.getElementById("auth-submit-btn-text");
+
+        if (feedback) feedback.classList.add("hidden");
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitBtnText) submitBtnText.innerText = "Authenticating...";
+
+        try {
+          const res = await fetch("/api/seller/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid email or password.");
+          }
+          if (data.token) localStorage.setItem("sellerhub_auth_token", data.token);
+          if (data.user) localStorage.setItem("sellerhub_auth_user", JSON.stringify(data.user));
+          const pinnedThemeAfterLogin = window.__PINNED_GALLERY_THEME_ID__ || new URLSearchParams(window.location.search).get("selectedTheme");
+          const postNextAfterLogin = window.__POST_ONBOARD_NEXT__ || new URLSearchParams(window.location.search).get("next");
+          if (data.store) {
+            const storePayload = pinnedThemeAfterLogin ? { ...data.store, themeId: pinnedThemeAfterLogin } : data.store;
+            localStorage.setItem("sellerhub_current_store", JSON.stringify(storePayload));
+            localStorage.setItem("sellerhub_active_store_id", storePayload.id);
+            localStorage.removeItem("sellerhub_merchant_profile");
+          }
+          localStorage.removeItem("sellerhub_festive_minimized");
+          sessionStorage.setItem("sellerhub_seller_login_event", "true");
+
+          if (pinnedThemeAfterLogin && (postNextAfterLogin === "builder" || data.store?.onboardingCompleted)) {
+            window.sellerShowToast("Opening Visual Builder with your chosen theme...", "auto_fix_high");
+            const slugTarget = data.store?.slug || data.store?.id || "artisancrafts";
+            setTimeout(() => {
+              window.location.href = `/builder?store=${encodeURIComponent(slugTarget)}&applyTheme=${encodeURIComponent(pinnedThemeAfterLogin)}`;
+            }, 500);
+            return;
+          }
+
+          window.sellerShowToast("Credentials verified! Opening Seller Cockpit...", "storefront");
+          const nextStore = data.store?.id ? `&storeId=${encodeURIComponent(data.store.id)}` : "";
+          setTimeout(() => window.location.href = `/seller?login=true${nextStore}`, 500);
+        } catch (err) {
+          if (feedback) {
+            feedback.className = "p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold";
+            feedback.innerText = err.message || "Authentication failed.";
+            feedback.classList.remove("hidden");
+          }
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = "Enter Seller Dashboard";
+        }
+      };
+
+      // 10. TOAST NOTIFICATIONS
+
       window.sellerShowToast = function (message, icon) {
         const toast = document.getElementById("seller-toast");
         const text = document.getElementById("toast-text");
@@ -1523,3 +1595,6 @@
           toast.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
         }, 2600);
       };
+
+// Alias used by platform_theme.js to delegate to this full controller.
+window.openFullAuthModal = window.toggleAuthModal;
