@@ -153,6 +153,13 @@ export async function createDataSnapshot(
     themePreset: blueprint.theme.preset,
     generatedAt: new Date().toISOString(),
     version: blueprint.version || 1,
+    ...(blueprint.store.address ? { address: blueprint.store.address } : {}),
+    ...(blueprint.store.city ? { city: blueprint.store.city } : {}),
+    ...(blueprint.store.state ? { state: blueprint.store.state } : {}),
+    ...(blueprint.store.pincode ? { pincode: blueprint.store.pincode } : {}),
+    ...(blueprint.store.country ? { country: blueprint.store.country } : {}),
+    ...(blueprint.store.latitude !== null ? { latitude: blueprint.store.latitude } : {}),
+    ...(blueprint.store.longitude !== null ? { longitude: blueprint.store.longitude } : {}),
   };
 
   // 2. Products Data
@@ -519,6 +526,13 @@ export async function createDataSnapshot(
     storeName: blueprint.store.name || settingsData.storeName || 'SellerHub Store',
     logoUrl: effectiveSettingsLogo,
     faviconUrl: effectiveSettingsFavicon,
+    ...(blueprint.store.address ? { address: blueprint.store.address } : {}),
+    ...(blueprint.store.city ? { city: blueprint.store.city } : {}),
+    ...(blueprint.store.state ? { state: blueprint.store.state } : {}),
+    ...(blueprint.store.pincode ? { pincode: blueprint.store.pincode } : {}),
+    ...(blueprint.store.country ? { country: blueprint.store.country } : {}),
+    ...(blueprint.store.latitude !== null ? { latitude: blueprint.store.latitude } : {}),
+    ...(blueprint.store.longitude !== null ? { longitude: blueprint.store.longitude } : {}),
     socialLinks: {
       ...(settingsData.socialLinks || {}),
       ...(blueprint.store.socialLinks || {}),

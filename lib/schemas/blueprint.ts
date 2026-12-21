@@ -377,6 +377,13 @@ export interface StoreProfile {
   contactEmail?: string;
   contactPhone?: string;
   socialLinks?: Record<string, string>;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export const StoreProfileSchema: z.ZodType<StoreProfile> = z.object({
@@ -394,6 +401,13 @@ export const StoreProfileSchema: z.ZodType<StoreProfile> = z.object({
   contactEmail: z.string().optional(),
   contactPhone: z.string().optional(),
   socialLinks: z.record(z.string(), z.string()).optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  pincode: z.string().optional(),
+  country: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
 }).passthrough();
 
 // ==============================================================================

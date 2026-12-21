@@ -1396,9 +1396,9 @@ function createFallbackPageModel(spec: PageGenerationSpec, storeName: string, lo
             submitLabel: 'Send Inquiry',
             showMap: true,
             mapTitle: `${storeName} Studio & Support Hub`,
-            mapLocation: 'New Delhi, India',
-            mapLat: '28.6139',
-            mapLng: '77.2090',
+            mapLocation: '',
+            mapLat: '',
+            mapLng: '',
             mapZoom: 14,
             mapHeight: 260,
           },
@@ -2714,12 +2714,13 @@ export async function generateAllHtmlPages(
     if (spec.fileName === 'contact.html') {
       const contactForm = sanitizedPage.sections.find((s) => s.type === 'contact-form');
       if (contactForm) {
+        const storeLoc = blueprint.store || {};
         contactForm.props = {
           showMap: true,
-          mapTitle: `${blueprint.store.name} Studio & Workshop`,
-          mapLocation: `${blueprint.store.name} Flagship Atelier`,
-          mapLat: '26.9239',
-          mapLng: '75.8267',
+          mapTitle: `${blueprint.store.name} Studio & Support Hub`,
+          mapLocation: storeLoc.address || storeLoc.city || '',
+          mapLat: storeLoc.latitude ?? '',
+          mapLng: storeLoc.longitude ?? '',
           mapZoom: 15,
           mapHeight: 260,
           ...contactForm.props,

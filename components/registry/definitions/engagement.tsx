@@ -754,9 +754,9 @@ export const contactFormDefinition: ComponentDefinition = {
     showPhone: true,
     showMap: true,
     mapTitle: 'Atelier Workshop & Heritage Flagship',
-    mapLocation: 'No. 42, Heritage Weavers Colony, Varanasi, UP, 221001, India',
-    mapLat: 25.3176,
-    mapLng: 82.9739,
+    mapLocation: '',
+    mapLat: undefined,
+    mapLng: undefined,
     mapZoom: 14,
     mapHeight: 260,
   },
@@ -795,15 +795,17 @@ export const contactFormDefinition: ComponentDefinition = {
     const showPhone = node.props.showPhone !== false;
     const showMap = node.props.showMap !== false;
     const mapTitle = node.props.mapTitle || 'Atelier Flagship';
-    const mapAddress = node.props.mapLocation || dataContext?.settings?.address || 'Varanasi, UP, India';
-    const mapLat = parseFloat(node.props.mapLat) || 25.3176;
-    const mapLng = parseFloat(node.props.mapLng) || 82.9739;
+    const mapAddress = dataContext?.settings?.address || node.props.mapLocation || '';
+    const mapLat = parseFloat(node.props.mapLat) || undefined;
+    const mapLng = parseFloat(node.props.mapLng) || undefined;
     const mapZoom = Math.min(18, Math.max(1, parseInt(node.props.mapZoom, 10) || 14));
     const mapHeight = parseInt(node.props.mapHeight, 10) || 260;
 
+    const safeLat = mapLat ?? 0;
+    const safeLng = mapLng ?? 0;
     const bboxDelta = Math.max(0.002, Math.min(0.4, 180 / Math.pow(2, mapZoom)));
-    const bbox = `${mapLng - bboxDelta}%2C${mapLat - bboxDelta}%2C${mapLng + bboxDelta}%2C${mapLat + bboxDelta}`;
-    const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${mapLat}%2C${mapLng}`;
+    const bbox = `${safeLng - bboxDelta}%2C${safeLat - bboxDelta}%2C${safeLng + bboxDelta}%2C${safeLat + bboxDelta}`;
+    const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeLat}%2C${safeLng}`;
 
     // Ensure container is wide enough for 2-column layout and doesn't get restricted by legacy 720px width
     const sanitizedStyles = { ...node.styles };
@@ -976,7 +978,7 @@ export const contactFormDefinition: ComponentDefinition = {
                 </div>
                 <p className="text-[11px] text-slate-400 leading-snug">{mapAddress}</p>
                 <div className="text-[10px] font-mono text-slate-500">
-                  Coords: {mapLat.toFixed(4)}, {mapLng.toFixed(4)} | Zoom: {mapZoom}x
+                  Coords: {(mapLat ?? 0).toFixed(4)}, {(mapLng ?? 0).toFixed(4)} | Zoom: {mapZoom}x
                 </div>
               </div>
 
@@ -1004,15 +1006,18 @@ export const contactFormDefinition: ComponentDefinition = {
   },
   exportTemplate: (node) => {
     const showMap = node.props.showMap !== false;
-    const mapLat = parseFloat(node.props.mapLat) || 25.3176;
-    const mapLng = parseFloat(node.props.mapLng) || 82.9739;
+    const mapLat = parseFloat(node.props.mapLat) || undefined;
+    const mapLng = parseFloat(node.props.mapLng) || undefined;
     const mapZoom = parseInt(node.props.mapZoom, 10) || 14;
-    const mapAddress = node.props.mapLocation || 'Store Support Desk';
+    const mapAddress = node.props.mapLocation || '';
     const mapTitle = node.props.mapTitle || 'Our Location';
     const submitLabel = node.props.submitButtonText || 'Send Inquiry';
 
     const bboxDelta = 0.012;
-    const bbox = `${mapLng - bboxDelta}%2C${mapLat - bboxDelta}%2C${mapLng + bboxDelta}%2C${mapLat + bboxDelta}`;
+    const safeMapLat = mapLat ?? 0;
+    const safeMapLng = mapLng ?? 0;
+    const bbox = `${safeMapLng - bboxDelta}%2C${safeMapLat - bboxDelta}%2C${safeMapLng + bboxDelta}%2C${safeMapLat + bboxDelta}`;
+    const mapUrl = "https://www.openstreetmap.org/?mlat=" + safeMapLat + "&mlon=" + safeMapLng + "#map=" + mapZoom + "/" + safeMapLat + "/" + safeMapLng;
 
     const formHtml = `
       <form id="contact-form-${node.id}" class="sovereign-contact-form rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
@@ -1040,10 +1045,10 @@ export const contactFormDefinition: ComponentDefinition = {
         <div class="mt-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60 p-4 space-y-3">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-white">📍 ${mapTitle}</span>
-            <a href="https://www.openstreetmap.org/?mlat=${mapLat}&mlon=${mapLng}#map=${mapZoom}/${mapLat}/${mapLng}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 text-xs">Open Map ↗</a>
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" class="text-emerald-400 text-xs">Open Map ↗</a>
           </div>
           <p class="text-xs text-slate-400">${mapAddress}</p>
-          <iframe title="${mapTitle}" width="100%" height="260" style="border:0;border-radius:12px;" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${mapLat}%2C${mapLng}"></iframe>
+          <iframe title="${mapTitle}" width="100%" height="260" style="border:0;border-radius:12px;" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeMapLat}%2C${safeMapLng}"></iframe>
         </div>
       `
       : '';
@@ -1234,15 +1239,15 @@ export const storeMapDefinition: ComponentDefinition = {
   label: 'Flagship Atelier & Map',
   category: 'engagement',
   defaultProps: {
-    title: 'Visit Our Heritage Atelier & Foundry',
-    subtitle: 'Witness master metalsmiths and textile artists in person at our flagship guildhouse in the Pink City.',
-    atelierName: 'Jaipur Flagship Atelier & Guildhouse',
-    address: '42 Hawa Mahal Road, Badi Chaupar, Jaipur, Rajasthan 302002',
-    phone: '+91 98765 43210',
-    email: 'concierge@artisancrafts.in',
-    hours: 'Monday – Saturday: 10:00 AM – 8:00 PM IST',
-    directionsUrl: 'https://maps.google.com/?q=Hawa+Mahal+Jaipur',
-    coordinates: '26.9239° N, 75.8267° E',
+    title: 'Visit Our Atelier',
+    subtitle: 'Visit us at our studio.',
+    atelierName: '',
+    address: '',
+    phone: '',
+    email: '',
+    hours: '',
+    directionsUrl: '',
+    coordinates: '',
   },
   defaultStyles: {
     backgroundColor: 'var(--color-background, #090D16)',
@@ -1282,18 +1287,13 @@ export const storeMapDefinition: ComponentDefinition = {
     const subtitle =
       node.props.subtitle ||
       'Witness master metalsmiths and textile artists in person at our flagship guildhouse.';
-    const atelierName = node.props.atelierName || 'Jaipur Flagship Atelier & Guildhouse';
+    const atelierName = node.props.atelierName || '';
     const address =
-      node.props.address ||
-      dataContext?.settings?.address ||
-      '42 Hawa Mahal Road, Badi Chaupar, Jaipur, Rajasthan 302002';
-    const phone =
-      node.props.phone || dataContext?.settings?.phone || '+91 98765 43210';
-    const email =
-      node.props.email || dataContext?.settings?.email || 'concierge@artisancrafts.in';
-    const hours = node.props.hours || 'Monday – Saturday: 10:00 AM – 8:00 PM IST';
-    const directionsUrl =
-      node.props.directionsUrl || 'https://maps.google.com/?q=Hawa+Mahal+Jaipur';
+      dataContext?.settings?.address || node.props.address || '';
+    const phone = node.props.phone || dataContext?.settings?.phone || '';
+    const email = node.props.email || dataContext?.settings?.email || '';
+    const hours = node.props.hours || '';
+    const directionsUrl = node.props.directionsUrl || '';
     const coordinates = node.props.coordinates || '26.9239° N, 75.8267° E';
 
     const customStyles = stripOuterLayoutStyles(

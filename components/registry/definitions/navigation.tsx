@@ -3299,14 +3299,14 @@ export const footerDefinition: ComponentDefinition = {
         : dataContext?.settings?.email ||
           dataContext?.store?.contactEmail ||
           bound.email ||
-          'concierge@store.com';
+          '';
     const contactPhone =
       node.props.contactPhone !== undefined
         ? node.props.contactPhone
         : dataContext?.settings?.phone ||
           dataContext?.store?.contactPhone ||
           bound.phone ||
-          '+91 98765 43210';
+          '';
     const tagline =
       node.props.tagline !== undefined
         ? node.props.tagline

@@ -55,7 +55,57 @@
             window.switchAuthModalTab("signin");
             window.switchAuthRole("seller");
           }
+          // Auto-capture the seller's location on modal open (silent, IP-based).
+          // The manual "Detect My Location" GPS button remains unchanged.
+          if (window.autoCaptureSellerLocationHint) window.autoCaptureSellerLocationHint();
         }
+      };
+
+      // Silent IP-based location hint captured automatically when the seller
+      // portal opens. Fills the read-only detected spans and the same
+      // localStorage key the registration submit handler reads, so location is
+      // sent to the API even if the seller never presses the GPS button.
+      window.autoCaptureSellerLocationHint = async function (force) {
+        try {
+          const KEY = "sellerhub_seller_gps";
+          const MAX_AGE_MS = 12 * 60 * 60 * 1000; // reuse a fresh hint within 12h
+          let cached = null;
+          try { cached = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+          if (!force && cached && cached.city && cached.state && cached.ts && (Date.now() - cached.ts) < MAX_AGE_MS) return cached;
+
+          const res = await fetch("/api/geo/detect", { cache: "no-store" });
+          if (!res.ok) return cached;
+          const d = await res.json();
+          if (!d || (!d.city && !d.state)) return cached;
+
+          const city = d.city || d.district || "";
+          const state = d.state || "";
+          const pincode = d.pincode || d.postalCode || "";
+          const countryCode = (d.countryCode || "IN").toUpperCase();
+          const hint = {
+            city,
+            state,
+            pincode,
+            country: d.country || "India",
+            countryCode,
+            latitude: d.latitude ?? d.lat ?? null,
+            longitude: d.longitude ?? d.lng ?? null,
+            lat: d.latitude ?? d.lat ?? null,
+            lng: d.longitude ?? d.lng ?? null,
+            address: d.formattedAddress || [city, state, pincode].filter(Boolean).join(", "),
+            ts: Date.now(),
+          };
+          try { localStorage.setItem(KEY, JSON.stringify(hint)); } catch {}
+
+          const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val || "—"; };
+          setText("reg-detected-city", city);
+          setText("reg-detected-state", state);
+          setText("reg-detected-pincode", pincode);
+          setText("reg-detected-country", countryCode);
+          const display = document.getElementById("reg-detected-location-display");
+          if (display && city) display.classList.remove("hidden");
+          return hint;
+        } catch { return null; }
       };
 
       window.switchUserAuthTab = function (tab) {
