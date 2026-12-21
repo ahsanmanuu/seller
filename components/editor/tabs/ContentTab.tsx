@@ -390,8 +390,12 @@ export const ContentTab: React.FC<ContentTabProps> = ({
 
     if (key === 'title' && ('headline' in liveProps || node.type === 'hero' || node.type === 'image-with-text')) {
       nextProps.headline = value;
+    } else if (key === 'headline' && ('title' in liveProps || node.type === 'hero' || node.type === 'image-with-text')) {
+      nextProps.title = value;
     } else if (key === 'subtitle' && ('subheadline' in liveProps || node.type === 'hero')) {
       nextProps.subheadline = value;
+    } else if (key === 'subheadline' && ('subtitle' in liveProps || node.type === 'hero')) {
+      nextProps.subtitle = value;
     } else if (key === 'col1Heading' && node.type === 'footer') {
       nextProps.brandName = value;
     } else if (key === 'brandName' && node.type === 'footer') {
@@ -406,8 +410,13 @@ export const ContentTab: React.FC<ContentTabProps> = ({
       nextProps.links = value;
     } else if (key === 'ctaText' && ('primaryCtaText' in liveProps || node.type === 'hero')) {
       nextProps.primaryCtaText = value;
+    } else if (key === 'primaryCtaText' && ('ctaText' in liveProps || node.type === 'hero')) {
+      nextProps.ctaText = value;
     } else if (key === 'ctaLink' && ('primaryCtaUrl' in liveProps || node.type === 'hero' || node.type === 'image-with-text')) {
       nextProps.primaryCtaUrl = value;
+      nextProps.ctaUrl = value;
+    } else if (key === 'primaryCtaUrl' && ('ctaLink' in liveProps || node.type === 'hero' || node.type === 'image-with-text')) {
+      nextProps.ctaLink = value;
       nextProps.ctaUrl = value;
     } else if (key === 'rawHtml' || key === 'htmlMarkup') {
       nextProps.rawHtml = value;
@@ -422,6 +431,9 @@ export const ContentTab: React.FC<ContentTabProps> = ({
         updatedList[0] = typeof first === 'string' ? value : { ...first, url: value };
         nextProps.bannerImages = updatedList;
       }
+    } else if (key === 'backgroundUrl' && ('imageUrl' in liveProps || node.type === 'hero' || node.type === 'image-with-text')) {
+      nextProps.imageUrl = value;
+      nextProps.bannerUrl = value;
     }
     onUpdateProps(nextProps);
   };
@@ -1006,7 +1018,7 @@ export const ContentTab: React.FC<ContentTabProps> = ({
           const val =
             ctrl.name === 'imageUrl'
               ? (props.imageUrl || props.backgroundUrl || props.bannerUrl || ctrl.defaultValue || '')
-              : props[ctrl.name] !== undefined
+              : props[ctrl.name] !== undefined && !(props[ctrl.name] === '' && aliasVal)
                 ? props[ctrl.name]
                 : aliasVal !== undefined
                   ? aliasVal

@@ -14,6 +14,7 @@ import { generateUniqueId, cloneNodeWithUniqueIds } from '../lib/schemas/id-gene
 import { normalizeStoreBlueprint } from '../lib/schemas/blueprint-normalizer';
 import { syncHtmlOverrideWithProps } from '../lib/schemas/html-prop-sync';
 import { useEditorStore } from './editor-store';
+import { fetchWithCsrf } from '@/lib/editor/builder-csrf';
 import { getComponentDefinition } from '../components/registry';
 import { validateNesting, MAX_NESTING_DEPTH } from '../lib/schemas/nesting-rules';
 import { isTenantMatch, normalizeTenantStoreId } from '../lib/security/tenant';
@@ -767,7 +768,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
 
     if (typeof window !== 'undefined' && (props.logoUrl !== undefined || props.logoText !== undefined)) {
       try {
-        fetch(`/api/data/settings?storeId=${encodeURIComponent(targetSlug)}`, {
+        fetchWithCsrf(`/api/data/settings?storeId=${encodeURIComponent(targetSlug)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1122,7 +1123,7 @@ export const useBuilderStore = create<BuilderStoreState>((set, get) => ({
         }
       } catch {}
 
-      fetch(`/api/data/settings?storeId=${encodeURIComponent(targetSlug)}`, {
+      fetchWithCsrf(`/api/data/settings?storeId=${encodeURIComponent(targetSlug)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -35,7 +35,8 @@ export const RightSidePanel: React.FC = () => {
   const moveComponentUp = useBuilderStore((s) => s.moveComponentUp);
   const moveComponentDown = useBuilderStore((s) => s.moveComponentDown);
 
-  const storeSidePanelTab = useEditorStore.getState().sidePanelTab;
+  const hookSidePanelTab = useEditorStore((s) => s.sidePanelTab);
+  const storeSidePanelTab = isSSR ? useEditorStore.getState().sidePanelTab : hookSidePanelTab;
   const setSidePanelTab = useEditorStore((s) => s.setSidePanelTab);
   const hookRightSidePanelCollapsed = useEditorStore((s) => s.isRightSidePanelCollapsed);
   const isRightSidePanelCollapsed = isSSR ? useEditorStore.getState().isRightSidePanelCollapsed : hookRightSidePanelCollapsed;

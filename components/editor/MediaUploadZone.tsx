@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { fetchWithCsrf } from '@/lib/editor/builder-csrf';
 import { StoreAssetType, StoreMediaItem } from '@/lib/storage/supabase-storage';
 
 interface MediaUploadZoneProps {
@@ -42,7 +43,7 @@ export const MediaUploadZone: React.FC<MediaUploadZoneProps> = ({
       formData.append('storeId', storeId);
       formData.append('assetType', assetType);
 
-      const res = await fetch('/api/upload', {
+      const res = await fetchWithCsrf('/api/upload', {
         method: 'POST',
         body: formData,
       });

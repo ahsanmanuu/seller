@@ -8,6 +8,7 @@ import { useBuilderStore } from '@/stores/builder-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { generateUniqueId } from '@/lib/schemas/id-generator';
 import { AccordionGroup, useExclusiveAccordion } from '../AccordionGroup';
+import { fetchWithCsrf } from '@/lib/editor/builder-csrf';
 
 interface HtmlCodeTabProps {
   node: ComponentNode;
@@ -320,7 +321,7 @@ export const HtmlCodeTab: React.FC<HtmlCodeTabProps> = ({
         useBuilderStore.getState().blueprint?.store?.slug ||
         (useBuilderStore.getState().blueprint?.store as any)?.id ||
         'artisancrafts';
-      const res = await fetch('/api/builder/elements', {
+      const res = await fetchWithCsrf('/api/builder/elements', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
