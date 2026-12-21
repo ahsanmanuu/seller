@@ -828,97 +828,159 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 #stores-overview-modal td:last-child{min-width:158px}
 </style>
 <style id="admin-hero-bg-style">
-  .admin-hero-bg {
-    background-image:
-      linear-gradient(135deg, rgba(2, 6, 23, 0.55), rgba(15, 23, 42, 0.45)),
-      url('https://images.pexels.com/photos/1181307/pexels-photo-1181307.jpeg?auto=compress&cs=tinysrgb&w=1920&fit=crop');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+  /* ========================================================================= */
+  /* SUPERADMIN CONSOLE — PREMIUM HERO BACKGROUND                               */
+  /* Image pulled from Pexels (person's hands on MacBook Air, photo 1181307)    */
+  /* and stored locally at /static/admin-hero.jpg for reliable loading.         */
+  /* ========================================================================= */
+  body.admin-hero-bg {
+    background-image: url('/static/admin-hero.jpg') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
   }
-  html.dark .admin-hero-bg {
-    background-image:
-      linear-gradient(135deg, rgba(2, 6, 23, 0.75), rgba(15, 23, 42, 0.65)),
-      url('https://images.pexels.com/photos/1181307/pexels-photo-1181307.jpeg?auto=compress&cs=tinysrgb&w=1920&fit=crop');
-  }
-  .admin-hero-bg::before {
+  /* Dark, cinematic wash so foreground UI stays legible over the photo */
+  body.admin-hero-bg::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 38%),
-      radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.14), transparent 34%),
-      radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.10), transparent 42%);
     pointer-events: none;
+    background:
+      linear-gradient(135deg, rgba(2, 6, 23, 0.72), rgba(15, 23, 42, 0.6) 55%, rgba(2, 6, 23, 0.78)),
+      radial-gradient(circle at 15% 8%, rgba(99, 102, 241, 0.18), transparent 38%),
+      radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.14), transparent 34%),
+      radial-gradient(circle at 50% 96%, rgba(236, 72, 153, 0.1), transparent 42%);
   }
+  /* Keep main content above the overlay without altering fixed auth gate / sidebar */
+  body.admin-hero-bg > div.flex-1 { position: relative; z-index: 1; }
+
+  /* Translucent panels so the photo shows through */
+  body.admin-hero-bg .admin-mesh-bg {
+    background: rgba(248, 250, 252, 0.55) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  }
+  html.dark body.admin-hero-bg .admin-mesh-bg {
+    background: rgba(10, 15, 28, 0.62) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  }
+  /* The header sits directly above the main panel — give it a seamless glass */
+  body.admin-hero-bg header.bg-transparent { background: transparent !important; }
+
+  /* ========================================================================= */
+  /* PREMIUM HEADER CAPSULE                                                     */
+  /* ========================================================================= */
   .master-header-capsule {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.35)) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.55) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
-    box-shadow:
-      0 4px 20px -4px rgba(2, 6, 23, 0.12),
-      0 1px 1px rgba(255, 255, 255, 0.6) inset !important;
-    min-height: 4.25rem !important;
-  }
-  html.dark .master-header-capsule {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.55)) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow:
-      0 4px 24px -6px rgba(2, 6, 23, 0.45),
-      0 1px 1px rgba(255, 255, 255, 0.06) inset !important;
-  }
-  .master-header-capsule > * {
     position: relative;
-    z-index: 10;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.75)) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 1.15rem !important;
+    box-shadow:
+      0 12px 34px -12px rgba(2, 6, 23, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(24px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+    min-height: 4.35rem !important;
+    overflow: hidden;
   }
+  html:not(.dark) .master-header-capsule {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(241, 245, 249, 0.65)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    box-shadow:
+      0 12px 34px -12px rgba(15, 23, 42, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  }
+  /* Gradient accent hairline along the top edge */
+  .master-header-capsule::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #6366f1, #a855f7, #10b981, #06b6d4);
+    opacity: 0.9;
+  }
+  .master-header-capsule > * { position: relative; z-index: 2; }
+
+  /* Brand logo badge — luminous + interactive */
   .master-header-capsule .w-9.h-9.rounded-xl {
-    box-shadow: 0 0 20px rgba(79, 70, 229, 0.35);
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+    box-shadow: 0 0 22px rgba(99, 102, 241, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.32s ease;
   }
   .master-header-capsule .w-9.h-9.rounded-xl:hover {
-    transform: scale(1.08) rotate(-2deg);
-    box-shadow: 0 0 30px rgba(79, 70, 229, 0.55);
+    transform: scale(1.1) rotate(-4deg);
+    box-shadow: 0 0 34px rgba(139, 92, 246, 0.65);
   }
+  .master-header-capsule .font-display { letter-spacing: -0.02em; }
+
+  /* Nav tab buttons — pill hover sheen */
+  .master-header-capsule nav[role="tablist"] > button {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .master-header-capsule nav[role="tablist"] > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -6px rgba(99, 102, 241, 0.45);
+  }
+  .master-header-capsule nav[role="tablist"] > button[aria-selected="true"] {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+    box-shadow: 0 6px 18px -6px rgba(99, 102, 241, 0.6) !important;
+  }
+
+  /* Header action buttons — soft lift */
+  .header-action-cluster button {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+  }
+  .header-action-cluster button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -6px rgba(2, 6, 23, 0.4);
+    border-color: rgba(129, 140, 248, 0.5) !important;
+  }
+  #admin-logout-btn { transition: transform 0.18s ease, box-shadow 0.18s ease !important; }
+  #admin-logout-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(244, 63, 94, 0.5); }
+
+  /* ========================================================================= */
+  /* PREMIUM SIDEBAR + KPI CARDS                                                */
+  /* ========================================================================= */
   #admin-sidebar .adm-nav-item.is-active {
-    box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.32);
+    box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.38);
   }
   #admin-sidebar .adm-nav-item:hover {
-    box-shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.22);
+    box-shadow: 0 5px 14px -4px rgba(99, 102, 241, 0.28);
   }
   .admin-kpi-card {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.65)) !important;
-    backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.6)) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    transition: transform 0.22s ease, box-shadow 0.22s ease !important;
   }
   html.dark .admin-kpi-card {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.6)) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.62)) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
   }
   .admin-kpi-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 40px -12px rgba(99, 102, 241, 0.28), 0 8px 24px -8px rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 22px 44px -14px rgba(99, 102, 241, 0.35), 0 8px 20px -8px rgba(0, 0, 0, 0.14) !important;
   }
-  .flex-1.md\\:ml-64.flex.flex-col.min-w-0.bg-surface.admin-mesh-bg {
-    background: rgba(255, 255, 255, 0.45) !important;
-    backdrop-filter: blur(16px) saturate(150%) !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.5) !important;
-  }
-  html.dark .flex-1.md\\:ml-64.flex.flex-col.min-w-0.bg-surface.admin-mesh-bg {
-    background: rgba(15, 23, 42, 0.75) !important;
-    backdrop-filter: blur(16px) saturate(130%) !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
+
+  /* Smooth entrance for main sections */
   @keyframes adminSectionFadeIn {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: none; }
   }
-  main > section {
-    animation: adminSectionFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  main > section { animation: adminSectionFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .master-header-capsule .w-9.h-9.rounded-xl,
+    .master-header-capsule nav[role="tablist"] > button,
+    .header-action-cluster button,
+    #admin-logout-btn,
+    .admin-kpi-card { transition: none !important; transform: none !important; }
+    main > section { animation: none !important; }
   }
 </style>
 </head>
