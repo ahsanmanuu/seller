@@ -109,26 +109,26 @@ function round2(n: number): number {
 function buildDefaultState(storeId: string): StoreInvoiceSettingsState {
   return {
     storeId,
-    legalBusinessName: `${storeId} Enterprises Pvt Ltd`,
+    legalBusinessName: '',
     storeDisplayName: storeId,
     logoUrl: '',
     signatureImageUrl: '',
     authorizedSignatory: 'Authorized Signatory',
-    gstin: '08AABCU9603R1ZM',
-    pan: 'AABCU9603R',
-    defaultHsnCode: '6204',
-    invoicePrefix: 'INV-2026-',
-    registeredAddress: '104, Craft Studio Lane, Jaipur, Rajasthan - 302001',
-    warehouseDispatchAddress: 'Plot 22, RIICO Logistics Park, Sitapura, Jaipur - 302022',
-    supportPhone: '+91 98765 43210',
-    supportEmail: `billing@${storeId}.in`,
+    gstin: '',
+    pan: '',
+    defaultHsnCode: '',
+    invoicePrefix: 'INV-',
+    registeredAddress: '',
+    warehouseDispatchAddress: '',
+    supportPhone: '',
+    supportEmail: '',
     invoiceTheme: 'CLASSIC_GST',
     accentColor: '#4f46e5',
     showLogoOnInvoice: true,
     showHsnColumn: true,
     showTaxBreakdown: true,
     dynamicUpiQr: true,
-    upiVpa: `${storeId.replace(/[^a-z0-9]/gi, '').toLowerCase()}@okhdfcbank`,
+    upiVpa: '',
     footerNotes: 'Thank you for supporting independent Indian commerce!',
     termsAndConditions: 'Goods once sold will only be exchanged within 7 days with original tags.',
     labelSize: '4x6_THERMAL',
@@ -486,8 +486,8 @@ async function mergeLiveOrdersIntoRecords(state: StoreInvoiceSettingsState): Pro
       taxableAmountInr: taxableInr,
       gstAmountInr: gstInr,
       totalAmountInr: totalInr,
-      courierName: state.autoDispatchCourier || 'delhivery',
-      awbNumber: isDispatched ? `AWB${String(100000 + i)}` : undefined,
+      courierName: String(ord.carrier || ord.deliveryMeta?.courier || state.autoDispatchCourier || ''),
+      awbNumber: ord.awbNumber || ord.awb || undefined,
       dispatchStatus: stUpper === 'DELIVERED' ? 'DELIVERED' : isDispatched ? 'DISPATCHED' : 'PENDING_DISPATCH',
       paymentMode: String(ord.paymentMethod || '').toUpperCase().includes('COD') ? 'COD' : 'PREPAID',
       createdAt: ord.createdAt || new Date().toISOString(),
@@ -505,7 +505,18 @@ export async function getInvoiceSettingsHub(
   filters?: { status?: string; search?: string }
 ): Promise<InvoiceSettingsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  let state = getOrCreateState(storeId);
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    try {
+      const { fetchSupabaseDomainStates } = await import('../storage/supabase-settings-sync');
+      const rows = await fetchSupabaseDomainStates<Partial<StoreInvoiceSettingsState>>('invoice');
+      const remote = rows.find((r) => normalizeTenantStoreId(r.storeId, '') === storeId);
+      if (remote && (!state.updatedAt || String(remote.updatedAt || '') >= String(state.updatedAt))) {
+        state = { ...state, ...remote, storeId, records: Array.isArray(state.records) ? state.records : [] };
+        saveState(state);
+      }
+    } catch {}
+  }
   const storeName = await resolveStoreName(storeId);
   const publishedSlugs = listPublishedFoldersForStore(storeId);
   const allRecords = await mergeLiveOrdersIntoRecords(state);

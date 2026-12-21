@@ -4,6 +4,7 @@ import { ordersService } from '@/lib/data/orders';
 import { prisma } from '@/lib/prisma';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
+import { isEphemeralAdminTestRecord } from '@/lib/data/admin-overview-service';
 import { emitRealtimeEvent } from '@/lib/realtime/event-bus';
 import { normalizeOrderTotalPaise } from '@/lib/data/admin-overview-service';
 
@@ -155,6 +156,7 @@ export async function GET(request: NextRequest) {
           updatedAt: String(o.updatedAt || o.createdAt || new Date().toISOString()),
         };
       })
+      .filter((o) => !isEphemeralAdminTestRecord(o.storeId) && !isEphemeralAdminTestRecord(o.id) && !isEphemeralAdminTestRecord(o.orderNumber) && !isEphemeralAdminTestRecord(o.email))
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 
     const summary = {

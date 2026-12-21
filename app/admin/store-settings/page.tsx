@@ -25,23 +25,23 @@ interface StoreSettingsState {
 }
 
 const DEFAULT_SETTINGS: StoreSettingsState = {
-  storeName: 'ArtisanCrafts by Priya',
+  storeName: '',
   logoUrl: '',
   faviconUrl: '',
   currency: 'INR',
   locale: 'en-IN',
-  email: 'concierge@artisancrafts.in',
-  phone: '+91 98765 43210',
-  address: 'No. 42, Heritage Weavers Colony, Varanasi, UP, 221001',
-  instagram: 'https://instagram.com/artisancrafts',
-  twitter: 'https://x.com/artisancrafts',
-  whatsapp: 'https://wa.me/919876543210',
-  facebook: 'https://facebook.com/artisancrafts',
+  email: '',
+  phone: '',
+  address: '',
+  instagram: '',
+  twitter: '',
+  whatsapp: '',
+  facebook: '',
   paymentMethods: ['upi', 'cards', 'netbanking', 'cod'],
-  shippingPolicy: 'Insured transit across India via BlueDart & Delhivery within 2-4 business days.',
-  returnPolicy: '7-day hassle-free doorstep reverse exchange on all unused artifacts.',
-  privacyPolicy: 'We respect your sovereign data privacy. No third-party ad tracking.',
-  termsPolicy: 'All handcrafted artisan products comply with fair-trade artisan guild standards.',
+  shippingPolicy: '',
+  returnPolicy: '',
+  privacyPolicy: '',
+  termsPolicy: '',
 };
 
 const LOGO_PRESETS = [

@@ -1151,10 +1151,10 @@
             </div>
             <span class="text-emerald-900 dark:text-emerald-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Sales &amp; GMV</span>
           </div>
-          <span class="text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">+18.4%</span>
+          <span id="kpi-sales-growth" class="text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">0%</span>
         </div>
         <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
-          <div id="kpi-today-sales-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate"><span class="currency-symbol">₹</span>—</div>
+          <div id="kpi-today-sales-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate"><span class="currency-symbol">₹</span>0</div>
           <div class="hidden sm:block w-20 h-9 text-emerald-600 dark:text-emerald-400 shrink-0">
             <svg class="w-full h-full stroke-current fill-none stroke-[2.5]" width="80" height="36" viewBox="0 0 64 32">
               <path d="M0 26 L12 20 L24 24 L36 12 L48 16 L64 4" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -1162,8 +1162,8 @@
           </div>
         </div>
         <div class="mt-2 pt-2 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
-          <span class="truncate">142 orders today</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold shrink-0">₹593 avg</span>
+          <span id="kpi-today-orders" class="truncate">0 orders today</span>
+          <span id="kpi-avg-order-val" class="text-emerald-700 dark:text-emerald-400 font-bold shrink-0">₹0 avg</span>
         </div>
       </div>
 
@@ -1177,15 +1177,15 @@
             </div>
             <span class="text-indigo-900 dark:text-indigo-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Active Orders</span>
           </div>
-          <span class="text-indigo-800 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">12 Ready</span>
+          <span id="kpi-ready-badge" class="text-indigo-800 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-indigo-300 dark:border-indigo-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">0 Ready</span>
         </div>
         <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
-          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">orders</span></div>
+          <div id="kpi-active-orders-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">0 <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">orders</span></div>
           <span class="hidden sm:inline material-symbols-outlined text-2xl text-indigo-600 dark:text-indigo-400 notranslate" translate="no">inventory_2</span>
         </div>
         <div class="mt-2 pt-2 border-t border-indigo-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono text-slate-700 dark:text-slate-300 font-semibold">
-          <span class="truncate">8 Delhivery | 4 Air</span>
-          <span class="text-indigo-700 dark:text-indigo-400 font-bold shrink-0">AWB ✓</span>
+          <span id="kpi-active-carriers" class="truncate">No active shipments</span>
+          <span class="text-indigo-700 dark:text-indigo-400 font-bold shrink-0">Live</span>
         </div>
       </div>
 
@@ -1199,16 +1199,16 @@
             </div>
             <span class="text-amber-900 dark:text-amber-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">Leads</span>
           </div>
-          <span class="text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-amber-300 dark:border-amber-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">24.2%</span>
+          <span id="kpi-leads-rate" class="text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-amber-300 dark:border-amber-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">0%</span>
         </div>
         <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
-          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">leads</span></div>
+          <div id="kpi-leads-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">0 <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">leads</span></div>
           <span class="hidden sm:inline material-symbols-outlined text-2xl text-amber-500 notranslate" translate="no">forum</span>
         </div>
         <div class="mt-2 pt-2 border-t border-amber-500/20 flex flex-wrap items-center gap-1 text-[10px] sm:text-xs font-mono">
-          <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-transparent">WA:72</span>
-          <span class="px-1.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-400 font-bold border border-purple-300 dark:border-transparent">IG:38</span>
-          <span class="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-400 font-bold border border-sky-300 dark:border-transparent">FB:18</span>
+          <span id="kpi-leads-wa" class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 font-bold border border-emerald-300 dark:border-transparent">WA:0</span>
+          <span id="kpi-leads-ig" class="px-1.5 py-0.5 rounded-md bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-400 font-bold border border-purple-300 dark:border-transparent">IG:0</span>
+          <span id="kpi-leads-fb" class="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-400 font-bold border border-sky-300 dark:border-transparent">FB:0</span>
         </div>
       </div>
 
@@ -1222,17 +1222,17 @@
             </div>
             <span class="text-purple-900 dark:text-purple-300 font-bold uppercase tracking-wider text-[10px] sm:text-xs font-mono truncate">AI Swarm</span>
           </div>
-          <span class="text-purple-800 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-purple-300 dark:border-purple-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">94%</span>
+          <span id="kpi-ai-rate" class="text-purple-800 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/15 px-1.5 sm:px-2.5 py-0.5 rounded-full border border-purple-300 dark:border-purple-500/30 text-[10px] sm:text-xs font-mono font-bold shrink-0">Live</span>
         </div>
         <div class="mt-2.5 sm:mt-3.5 flex items-baseline justify-between gap-1">
-          <div class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">active</span></div>
+          <div id="kpi-ai-val" class="text-xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight truncate">— <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">active</span></div>
           <span class="hidden sm:inline material-symbols-outlined text-2xl text-purple-600 dark:text-purple-400 notranslate" translate="no">auto_awesome</span>
         </div>
         <div class="mt-2 pt-2 border-t border-purple-500/20 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-mono">
           <span id="kpi-savings-val" class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-0.5 truncate">
-            <span class="currency-symbol">₹</span>18.4k saved
+            <span class="currency-symbol">₹</span>0 saved
           </span>
-          <span class="text-purple-700 dark:text-purple-400 font-semibold shrink-0">14ms</span>
+          <span id="kpi-ai-latency" class="text-purple-700 dark:text-purple-400 font-semibold shrink-0">—</span>
         </div>
       </div>
 
@@ -1256,12 +1256,12 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h3 id="membership-plan-name" class="font-display font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">SellerHub Enterprise</h3>
-                <span id="membership-plan-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">Tier 1 SellerHub</span>
+                <h3 id="membership-plan-name" class="font-display font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">Loading Plan…</h3>
+                <span id="membership-plan-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">—</span>
               </div>
               <div class="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <span>Store ID:</span>
-                <code id="membership-store-id" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-200">store_artisan_01</code>
+                <code id="membership-store-id" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-200">—</code>
                 <button type="button" onclick="window.copyStoreId()" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors p-0.5" title="Copy Store ID">
                   <span class="material-symbols-outlined text-xs notranslate" translate="no">content_copy</span>
                 </button>
@@ -1426,7 +1426,7 @@
             <span id="google-merchant-status">Merchant Center: not connected</span>
           </div>
           <div class="flex items-center gap-2">
-            <a id="google-maps-link" href="https://maps.google.com/?q=ArtisanCrafts+by+Priya+Jaipur" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-white/10 hover:bg-blue-50 dark:hover:bg-blue-500/20 text-slate-800 dark:text-white border border-slate-300 dark:border-white/10 hover:border-blue-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <a id="google-maps-link" href="https://maps.google.com" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-white/10 hover:bg-blue-50 dark:hover:bg-blue-500/20 text-slate-800 dark:text-white border border-slate-300 dark:border-white/10 hover:border-blue-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs">
               <span class="material-symbols-outlined text-sm text-blue-600 dark:text-blue-400 notranslate" translate="no">map</span>
               <span>Open Maps</span>
             </a>
@@ -1552,7 +1552,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         
         <!-- Delivered Orders Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-emerald-500/30 hover:border-emerald-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Fulfillment: 139 orders delivered successfully with digital POD verified', 'verified')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-emerald-500/30 hover:border-emerald-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/orders'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
@@ -1560,23 +1560,23 @@
               </div>
               <div>
                 <span class="font-bold text-xs uppercase tracking-wider text-slate-400 font-mono block">Delivered Orders</span>
-                <span class="text-[11px] text-emerald-400 font-bold font-mono">97.9% Success Rate</span>
+                <span id="op-delivered-rate" class="text-[11px] text-emerald-400 font-bold font-mono">0% Success Rate</span>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/30">&lt; 2.1 Days SLA</span>
+            <span id="op-delivered-sla" class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/30">Live</span>
           </div>
           <div class="flex items-baseline justify-between pt-1">
-            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-delivered-count">139 <span class="text-xs font-normal text-slate-400 font-mono">/ 142 Orders</span></div>
+            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-delivered-count">0 <span class="text-xs font-normal text-slate-400 font-mono">/ 0 Orders</span></div>
             <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">POD Synced</span>
           </div>
           <div class="pt-2.5 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>94 Delhivery • 45 BlueDart</span>
-            <span class="text-emerald-400 font-bold">100% Transit Safe</span>
+            <span id="op-delivered-carriers">No deliveries yet</span>
+            <span class="text-emerald-400 font-bold">Verified</span>
           </div>
         </div>
 
         <!-- Warranty Registered Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-indigo-500/30 hover:border-indigo-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Warranty Vault: 412 handcrafted items protected under 1-Year SellerHub Guarantee', 'verified_user')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-indigo-500/30 hover:border-indigo-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Warranty Vault synced from delivered warranty-eligible orders', 'verified_user')">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
@@ -1584,23 +1584,23 @@
               </div>
               <div>
                 <span class="font-bold text-xs uppercase tracking-wider text-slate-400 font-mono block">Warranty Registered</span>
-                <span class="text-[11px] text-indigo-400 font-bold font-mono">1-Year Guarantee</span>
+                <span class="text-[11px] text-indigo-400 font-bold font-mono">Store Guarantee</span>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-500/30">100% Genuine</span>
+            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-500/30">Live</span>
           </div>
           <div class="flex items-baseline justify-between pt-1">
-            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-warranty-count">412 <span class="text-xs font-normal text-slate-400 font-mono">Active Units</span></div>
-            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">0 Claims</span>
+            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-warranty-count">0 <span class="text-xs font-normal text-slate-400 font-mono">Active Units</span></div>
+            <span id="op-warranty-claims" class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">0 Claims</span>
           </div>
           <div class="pt-2.5 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>GI Tagged Authenticated</span>
-            <span class="text-indigo-400 font-bold">0.4% Low Defect</span>
+            <span>Auto-registered on delivery</span>
+            <span class="text-indigo-400 font-bold">Synced</span>
           </div>
         </div>
 
         <!-- Service Request Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-purple-500/30 hover:border-purple-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Service Requests: 2 active care inquiries being handled by Artisan concierge', 'handyman')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-purple-500/30 hover:border-purple-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/support'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
@@ -1611,15 +1611,15 @@
                 <span class="text-[11px] text-purple-400 font-bold font-mono">After-Sales Care</span>
               </div>
             </div>
-            <span class="text-xs font-mono font-bold text-purple-400 bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-500/30">&lt; 2h Response</span>
+            <span class="text-xs font-mono font-bold text-purple-400 bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-500/30">Live</span>
           </div>
           <div class="flex items-baseline justify-between pt-1">
-            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-service-requests-count">2 <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">Open Requests</span></div>
-            <span class="text-xs font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">18 Resolved</span>
+            <div class="text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-service-requests-count">0 <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">Open Requests</span></div>
+            <span id="op-service-resolved" class="text-xs font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md border border-purple-500/20">0 Resolved</span>
           </div>
           <div class="pt-2.5 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>1 Polishing • 1 Sizing</span>
-            <span class="text-purple-400 font-bold">VIP Concierge</span>
+            <span id="op-service-sub">No active inquiries</span>
+            <span class="text-purple-400 font-bold">Support Desk</span>
           </div>
         </div>
 
@@ -1773,7 +1773,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         
         <!-- RTO Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-amber-500/30 hover:border-amber-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('RTO Shield active: 99.1% COD verification with Shiprocket', 'verified')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-amber-500/30 hover:border-amber-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/orders'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center font-bold">
@@ -1781,23 +1781,23 @@
               </div>
               <div>
                 <span class="text-slate-400 font-bold uppercase tracking-wider text-xs font-mono block">RTO Shield</span>
-                <span class="text-[10px] text-slate-500 font-mono">142 Dispatch Batch</span>
+                <span id="op-rto-batch" class="text-[10px] text-slate-500 font-mono">0 Dispatch Batch</span>
               </div>
             </div>
-            <span class="text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 text-xs font-mono font-bold">1.8% RTO</span>
+            <span id="op-rto-rate" class="text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 text-xs font-mono font-bold">0% RTO</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
-            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-rto-count">3 <span class="text-xs font-normal text-slate-400 font-mono">Orders Returned</span></div>
-            <span class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">Low Risk ✓</span>
+            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-rto-count">0 <span class="text-xs font-normal text-slate-400 font-mono">Orders Returned</span></div>
+            <span id="op-rto-risk" class="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">Low Risk ✓</span>
           </div>
           <div class="mt-2 pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>2 Delhivery • 1 BlueDart</span>
-            <span class="text-emerald-400 font-bold">₹540 Protected</span>
+            <span id="op-rto-carriers">No RTO orders</span>
+            <span id="op-rto-value" class="text-emerald-400 font-bold">₹0</span>
           </div>
         </div>
 
         <!-- Support Tickets Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-indigo-500/30 hover:border-indigo-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Support Desk: Average response time is 15 seconds via AI Concierge', 'support_agent')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-indigo-500/30 hover:border-indigo-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/support'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
@@ -1808,20 +1808,20 @@
                 <span class="text-[10px] text-slate-500 font-mono">Omnichannel Queue</span>
               </div>
             </div>
-            <span class="text-indigo-400 bg-indigo-500/15 px-2 py-0.5 rounded-full border border-indigo-500/30 text-xs font-mono font-bold">98.6% SLA</span>
+            <span class="text-indigo-400 bg-indigo-500/15 px-2 py-0.5 rounded-full border border-indigo-500/30 text-xs font-mono font-bold">Live</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
-            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-tickets-count">4 <span class="text-xs font-normal text-slate-400 font-mono">Open Tickets</span></div>
-            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">&lt; 4.2m Avg</span>
+            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-tickets-count">0 <span class="text-xs font-normal text-slate-400 font-mono">Open Tickets</span></div>
+            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">Real-time</span>
           </div>
           <div class="mt-2 pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>2 Urgent • 2 Normal</span>
-            <span class="text-indigo-400 font-bold">86% AI Handled</span>
+            <span id="op-tickets-split">0 Urgent • 0 Normal</span>
+            <span class="text-indigo-400 font-bold">Support Desk</span>
           </div>
         </div>
 
         <!-- Complaints Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-rose-500/30 hover:border-rose-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Customer Complaints: 1 active escalation triaged and under resolution', 'report_problem')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-rose-500/30 hover:border-rose-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/support'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">
@@ -1832,20 +1832,20 @@
                 <span class="text-[10px] text-slate-500 font-mono">Escalation Center</span>
               </div>
             </div>
-            <span class="text-rose-400 bg-rose-500/15 px-2 py-0.5 rounded-full border border-rose-500/30 text-xs font-mono font-bold">1 Escalation</span>
+            <span id="op-complaints-esc" class="text-rose-400 bg-rose-500/15 px-2 py-0.5 rounded-full border border-rose-500/30 text-xs font-mono font-bold">0 Urgent</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
-            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-complaints-count">99.2% <span class="text-xs font-normal text-slate-400 font-mono">Resolved</span></div>
+            <div class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight" id="op-complaints-count">100% <span class="text-xs font-normal text-slate-400 font-mono">Resolved</span></div>
             <span class="text-xs font-mono font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20">In SLA ✓</span>
           </div>
           <div class="mt-2 pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span>124 Total Resolved</span>
-            <span class="text-rose-400 font-bold">NLP Guarded</span>
+            <span id="op-complaints-resolved">0 Total Resolved</span>
+            <span class="text-rose-400 font-bold">Synced</span>
           </div>
         </div>
 
         <!-- Product Velocity Card -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-teal-500/30 hover:border-teal-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.sellerShowToast('Product Velocity: Royal Brass Diya leading with 78 units sold today', 'trending_up')">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#121722] border-2 border-teal-500/30 hover:border-teal-500 transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer text-slate-900 dark:text-white" onclick="window.location.href='/seller/catalog'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold">
@@ -1856,15 +1856,15 @@
                 <span class="text-[10px] text-slate-500 font-mono">Top SKU Sales</span>
               </div>
             </div>
-            <span class="text-teal-400 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-500/30 text-xs font-mono font-bold">78 Sold Today</span>
+            <span id="op-top-sold-badge" class="text-teal-400 bg-teal-500/15 px-2 py-0.5 rounded-full border border-teal-500/30 text-xs font-mono font-bold">0 Sold</span>
           </div>
           <div class="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-            <div class="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white tracking-tight break-words" id="op-product-sales-gmv"><span class="currency-symbol">₹</span>—</div>
-            <span class="text-xs font-mono font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-md border border-teal-500/20 shrink-0">96.4% In Stock</span>
+            <div class="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white tracking-tight break-words" id="op-product-sales-gmv"><span class="currency-symbol">₹</span>0</div>
+            <span id="op-instock-pct" class="text-xs font-mono font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-md border border-teal-500/20 shrink-0">— In Stock</span>
           </div>
           <div class="mt-2 pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-            <span class="truncate max-w-[170px]" title="Royal Peacock Brass Diya">Royal Brass Diya</span>
-            <span class="text-emerald-400 font-bold">+38% vs Yest</span>
+            <span id="op-top-product-title" class="truncate max-w-[170px]">No sales yet</span>
+            <span class="text-emerald-400 font-bold">Catalog</span>
           </div>
         </div>
 
@@ -1891,7 +1891,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4">
         
         <!-- WhatsApp -->
-        <div class="p-5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/60 dark:bg-[#25D366]/[0.05] dark:hover:bg-[#25D366]/[0.09] border-2 border-emerald-400 dark:border-[#25D366]/30 hover:border-emerald-500 dark:hover:border-[#25D366] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.sellerShowToast('WhatsApp Business API: 148 messages synced with Cloud Commerce', 'send')">
+        <div class="p-5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-100/60 dark:bg-[#25D366]/[0.05] dark:hover:bg-[#25D366]/[0.09] border-2 border-emerald-400 dark:border-[#25D366]/30 hover:border-emerald-500 dark:hover:border-[#25D366] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.location.href='/seller/leads'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-9 h-9 rounded-xl bg-[#25D366]/20 text-[#25D366] flex items-center justify-center font-bold text-lg shadow-sm">📱</div>
@@ -1906,15 +1906,15 @@
           <div class="grid grid-cols-3 gap-2 py-1 text-center bg-white/80 dark:bg-white/[0.04] rounded-xl p-2.5 border border-slate-200 dark:border-white/5 shadow-inner">
             <div>
               <div class="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 uppercase font-mono tracking-tight font-bold truncate">Chats</div>
-              <div id="wa-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">148</div>
+              <div id="wa-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Leads</div>
-              <div id="wa-leads-count" class="text-lg font-black text-emerald-400 font-mono mt-0.5">42</div>
+              <div id="wa-leads-count" class="text-lg font-black text-emerald-400 font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Enquiry</div>
-              <div id="wa-enquiries-count" class="text-lg font-black text-teal-400 font-mono mt-0.5">68</div>
+              <div id="wa-enquiries-count" class="text-lg font-black text-teal-400 font-mono mt-0.5">0</div>
             </div>
           </div>
 
@@ -1928,7 +1928,7 @@
         </div>
 
         <!-- Telegram -->
-        <div class="p-5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/60 dark:bg-[#0088cc]/[0.05] dark:hover:bg-[#0088cc]/[0.09] border-2 border-sky-400 dark:border-[#0088cc]/30 hover:border-sky-500 dark:hover:border-[#0088cc] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.sellerShowToast('Telegram Commerce: 84 broadcast messages and VIP community active', 'forum')">
+        <div class="p-5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/60 dark:bg-[#0088cc]/[0.05] dark:hover:bg-[#0088cc]/[0.09] border-2 border-sky-400 dark:border-[#0088cc]/30 hover:border-sky-500 dark:hover:border-[#0088cc] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.location.href='/seller/leads'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-9 h-9 rounded-xl bg-[#0088cc]/20 text-[#0088cc] flex items-center justify-center font-bold text-lg shadow-sm">✈️</div>
@@ -1943,15 +1943,15 @@
           <div class="grid grid-cols-3 gap-2 py-1 text-center bg-white/80 dark:bg-white/[0.04] rounded-xl p-2.5 border border-slate-200 dark:border-white/5 shadow-inner">
             <div>
               <div class="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 uppercase font-mono tracking-tight font-bold truncate">Chats</div>
-              <div id="tg-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">84</div>
+              <div id="tg-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Leads</div>
-              <div id="tg-leads-count" class="text-lg font-black text-sky-400 font-mono mt-0.5">26</div>
+              <div id="tg-leads-count" class="text-lg font-black text-sky-400 font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Enquiry</div>
-              <div id="tg-enquiries-count" class="text-lg font-black text-cyan-400 font-mono mt-0.5">31</div>
+              <div id="tg-enquiries-count" class="text-lg font-black text-cyan-400 font-mono mt-0.5">0</div>
             </div>
           </div>
 
@@ -1965,13 +1965,13 @@
         </div>
 
         <!-- Facebook -->
-        <div class="p-5 rounded-2xl bg-blue-50/70 hover:bg-blue-100/60 dark:bg-[#1877F2]/[0.05] dark:hover:bg-[#1877F2]/[0.09] border-2 border-blue-400 dark:border-[#1877F2]/30 hover:border-blue-500 dark:hover:border-[#1877F2] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.sellerShowToast('Facebook Meta Ads: 18 high intent leads from Festival campaign', 'campaign')">
+        <div class="p-5 rounded-2xl bg-blue-50/70 hover:bg-blue-100/60 dark:bg-[#1877F2]/[0.05] dark:hover:bg-[#1877F2]/[0.09] border-2 border-blue-400 dark:border-[#1877F2]/30 hover:border-blue-500 dark:hover:border-[#1877F2] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.location.href='/seller/social-media'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-9 h-9 rounded-xl bg-[#1877F2]/20 text-[#1877F2] flex items-center justify-center font-bold text-lg shadow-sm">👥</div>
               <div>
                 <span class="font-bold text-sm text-slate-900 dark:text-white block leading-tight">Facebook</span>
-                <span class="text-[10px] text-blue-400 font-mono font-bold">● Pixel 100%</span>
+                <span class="text-[10px] text-blue-400 font-mono font-bold">● Synced</span>
               </div>
             </div>
             <span class="text-[10px] font-mono font-bold text-[#1877F2] bg-[#1877F2]/15 px-2 py-0.5 rounded-full border border-[#1877F2]/30">Meta Suite</span>
@@ -1980,20 +1980,20 @@
           <div class="grid grid-cols-3 gap-2 py-1 text-center bg-white/80 dark:bg-white/[0.04] rounded-xl p-2.5 border border-slate-200 dark:border-white/5 shadow-inner">
             <div>
               <div class="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 uppercase font-mono tracking-tight font-bold truncate">Chats</div>
-              <div id="fb-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">62</div>
+              <div id="fb-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Leads</div>
-              <div id="fb-leads-count" class="text-lg font-black text-blue-400 font-mono mt-0.5">18</div>
+              <div id="fb-leads-count" class="text-lg font-black text-blue-400 font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Enquiry</div>
-              <div id="fb-enquiries-count" class="text-lg font-black text-indigo-400 font-mono mt-0.5">29</div>
+              <div id="fb-enquiries-count" class="text-lg font-black text-indigo-400 font-mono mt-0.5">0</div>
             </div>
           </div>
 
           <div class="flex items-center justify-between pt-1 border-t border-[#1877F2]/20 text-xs">
-            <span class="text-[10px] font-mono text-slate-400">ROAS 4.8x</span>
+            <span class="text-[10px] font-mono text-slate-400">Meta API</span>
             <button class="px-2.5 py-1 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-[11px] flex items-center gap-1 transition-all">
               <span>Meta Inbox</span>
               <span class="material-symbols-outlined text-xs notranslate" translate="no">arrow_forward</span>
@@ -2002,7 +2002,7 @@
         </div>
 
         <!-- Instagram -->
-        <div class="p-5 rounded-2xl bg-pink-50/70 hover:bg-pink-100/60 dark:bg-[#E1306C]/[0.05] dark:hover:bg-[#E1306C]/[0.09] border-2 border-pink-400 dark:border-[#E1306C]/30 hover:border-pink-500 dark:hover:border-[#E1306C] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.sellerShowToast('Instagram Direct: 112 DMs & story inquiries live', 'photo_camera')">
+        <div class="p-5 rounded-2xl bg-pink-50/70 hover:bg-pink-100/60 dark:bg-[#E1306C]/[0.05] dark:hover:bg-[#E1306C]/[0.09] border-2 border-pink-400 dark:border-[#E1306C]/30 hover:border-pink-500 dark:hover:border-[#E1306C] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.location.href='/seller/social-media'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-9 h-9 rounded-xl bg-[#E1306C]/20 text-[#E1306C] flex items-center justify-center font-bold text-lg shadow-sm">📸</div>
@@ -2017,15 +2017,15 @@
           <div class="grid grid-cols-3 gap-2 py-1 text-center bg-white/80 dark:bg-white/[0.04] rounded-xl p-2.5 border border-slate-200 dark:border-white/5 shadow-inner">
             <div>
               <div class="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 uppercase font-mono tracking-tight font-bold truncate">Chats</div>
-              <div id="ig-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">112</div>
+              <div id="ig-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Leads</div>
-              <div id="ig-leads-count" class="text-lg font-black text-pink-400 font-mono mt-0.5">38</div>
+              <div id="ig-leads-count" class="text-lg font-black text-pink-400 font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Enquiry</div>
-              <div id="ig-enquiries-count" class="text-lg font-black text-rose-400 font-mono mt-0.5">54</div>
+              <div id="ig-enquiries-count" class="text-lg font-black text-rose-400 font-mono mt-0.5">0</div>
             </div>
           </div>
 
@@ -2039,13 +2039,13 @@
         </div>
 
         <!-- Google -->
-        <div class="p-5 rounded-2xl bg-amber-50/70 hover:bg-amber-100/60 dark:bg-[#4285F4]/[0.05] dark:hover:bg-[#4285F4]/[0.09] border-2 border-amber-400 dark:border-[#4285F4]/30 hover:border-amber-500 dark:hover:border-[#4285F4] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.sellerShowToast('Google Business Profile: 4.9★ rating with 320 reviews verified', 'star')">
+        <div class="p-5 rounded-2xl bg-amber-50/70 hover:bg-amber-100/60 dark:bg-[#4285F4]/[0.05] dark:hover:bg-[#4285F4]/[0.09] border-2 border-amber-400 dark:border-[#4285F4]/30 hover:border-amber-500 dark:hover:border-[#4285F4] transition-all shadow-sm dark:shadow-md group flex flex-col justify-between space-y-3 cursor-pointer" onclick="window.location.href='/seller/social-media'">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-9 h-9 rounded-xl bg-[#4285F4]/20 text-[#4285F4] flex items-center justify-center font-bold text-lg shadow-sm">🔍</div>
               <div>
                 <span class="font-bold text-sm text-slate-900 dark:text-white block leading-tight">Google</span>
-                <span class="text-[10px] text-amber-400 font-mono font-bold">● 4.9★ (320)</span>
+                <span class="text-[10px] text-amber-400 font-mono font-bold">● Synced</span>
               </div>
             </div>
             <span class="text-[10px] font-mono font-bold text-[#4285F4] bg-[#4285F4]/15 px-2 py-0.5 rounded-full border border-[#4285F4]/30">Merchant</span>
@@ -2054,20 +2054,20 @@
           <div class="grid grid-cols-3 gap-2 py-1 text-center bg-white/80 dark:bg-white/[0.04] rounded-xl p-2.5 border border-slate-200 dark:border-white/5 shadow-inner">
             <div>
               <div class="text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-400 uppercase font-mono tracking-tight font-bold truncate">Chats</div>
-              <div id="google-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">45</div>
+              <div id="google-messages-count" class="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Leads</div>
-              <div id="google-leads-count" class="text-lg font-black text-amber-400 font-mono mt-0.5">34</div>
+              <div id="google-leads-count" class="text-lg font-black text-amber-400 font-mono mt-0.5">0</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-400 uppercase font-mono">Enquiry</div>
-              <div id="google-enquiries-count" class="text-lg font-black text-emerald-400 font-mono mt-0.5">52</div>
+              <div id="google-enquiries-count" class="text-lg font-black text-emerald-400 font-mono mt-0.5">0</div>
             </div>
           </div>
 
           <div class="flex items-center justify-between pt-1 border-t border-[#4285F4]/20 text-xs">
-            <span class="text-[10px] font-mono text-slate-400">Top 3 Maps</span>
+            <span class="text-[10px] font-mono text-slate-400">Business</span>
             <button class="px-2.5 py-1 rounded-lg bg-[#4285F4] hover:bg-[#3367d6] text-white font-bold text-[11px] flex items-center gap-1 transition-all">
               <span>G-Merchant</span>
               <span class="material-symbols-outlined text-xs notranslate" translate="no">arrow_forward</span>
@@ -2086,7 +2086,7 @@
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-emerald-400 notranslate" translate="no">order_approve</span>
           <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">Recent High-Velocity Orders</h2>
-          <span id="orders-showing-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-white/10">Showing 5 of 142</span>
+          <span id="orders-showing-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-white/10">Showing 0 orders</span>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           
@@ -4381,12 +4381,13 @@
     });
 
     const badge = document.getElementById('orders-showing-badge');
+    const totalRows = rows.length;
     if (badge) {
-      badge.textContent = state === 'ALL' ? 'Showing 5 of 142' : `Showing ${visibleCount} of 142 (${state})`;
+      badge.textContent = state === 'ALL' ? `Showing ${totalRows} orders` : `Showing ${visibleCount} of ${totalRows} (${state})`;
     }
 
     if (window.sellerShowToast) {
-      const msg = state === 'ALL' ? 'Showing all 142 nation-wide orders' : `Filtered by state: ${state} (${visibleCount} orders)`;
+      const msg = state === 'ALL' ? `Showing all ${totalRows} orders` : `Filtered by state: ${state} (${visibleCount} orders)`;
       window.sellerShowToast(msg, 'filter_list');
     }
   };
@@ -5511,17 +5512,77 @@
 
       if (opRes && opRes.ok) {
         const opData = await opRes.json();
-        if (opData.metrics) {
-          const m = opData.metrics;
-          if (m.rto && document.getElementById('op-rto-count')) {
-            document.getElementById('op-rto-count').innerHTML = `${m.rto.count} <span class="text-xs font-normal text-slate-400 font-mono">Orders Returned</span>`;
-          }
-          if (m.tickets && document.getElementById('op-tickets-count')) {
-            document.getElementById('op-tickets-count').innerHTML = `${m.tickets.openCount} <span class="text-xs font-normal text-slate-400 font-mono">Open Tickets</span>`;
-          }
-          if (m.complaints && document.getElementById('op-complaints-count')) {
-            document.getElementById('op-complaints-count').innerHTML = `${m.complaints.resolutionPercent}% <span class="text-xs font-normal text-slate-400 font-mono">Resolved</span>`;
-          }
+        const d = opData.data || {};
+        const m = opData.metrics || {};
+        const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+        const fmtCarrierMap = (map, emptyLabel) => {
+          const entries = Object.entries(map || {}).filter(([, c]) => Number(c) > 0);
+          if (!entries.length) return emptyLabel;
+          return entries.slice(0, 2).map(([k, v]) => `${v} ${k}`).join(' • ');
+        };
+        const sym = (document.querySelector('.currency-symbol')?.textContent || '₹');
+
+        // Top 4 KPI Cards (live Supabase telemetry)
+        if (d.totalGmv !== undefined) setHtml('kpi-today-sales-val', `<span class="currency-symbol">${sym}</span>${Number(d.totalGmv || 0).toLocaleString('en-IN')}`);
+        setText('kpi-today-orders', `${Number(d.todayOrders || 0)} orders today`);
+        setText('kpi-avg-order-val', `${sym}${Number(d.avgOrderValue || 0).toLocaleString('en-IN')} avg`);
+        setText('kpi-sales-growth', `${Number(d.totalCount || 0)} total`);
+
+        setHtml('kpi-active-orders-val', `${Number(d.activeOrders || 0)} <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">orders</span>`);
+        setText('kpi-ready-badge', `${Number(d.readyForDispatch || 0)} Ready`);
+        setText('kpi-active-carriers', fmtCarrierMap(d.activeCarriers, 'No active shipments'));
+
+        setHtml('kpi-leads-val', `${Number(d.leadsTotal || 0)} <span class="text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400">leads</span>`);
+        setText('kpi-leads-rate', `${Number(d.leadConversionPct || 0)}%`);
+        if (d.leadsByChannel) {
+          setText('kpi-leads-wa', `WA:${Number(d.leadsByChannel.whatsapp || 0)}`);
+          setText('kpi-leads-ig', `IG:${Number(d.leadsByChannel.instagram || 0)}`);
+          setText('kpi-leads-fb', `FB:${Number(d.leadsByChannel.facebook || 0)}`);
+        }
+
+        setHtml('kpi-savings-val', `<span class="currency-symbol">${sym}</span>${Number(d.estimatedSavings || 0).toLocaleString('en-IN')} saved`);
+
+        // Post-Purchase Fulfillment & Warranty Vault
+        const deliveredCnt = Number(d.deliveredCount || 0);
+        const totalCnt = Number(d.totalCount || 0);
+        setHtml('op-delivered-count', `${deliveredCnt} <span class="text-xs font-normal text-slate-400 font-mono">/ ${totalCnt} Orders</span>`);
+        setText('op-delivered-rate', `${Number(d.fulfillmentRate || 0)}% Success Rate`);
+        setText('op-delivered-carriers', fmtCarrierMap(d.deliveredCarriers, 'No deliveries yet'));
+
+        setHtml('op-warranty-count', `${Number(d.warrantyCount || 0)} <span class="text-xs font-normal text-slate-400 font-mono">Active Units</span>`);
+        setText('op-warranty-claims', `${Number(d.warrantyClaims || 0)} Claims`);
+
+        setHtml('op-service-requests-count', `${Number(d.serviceRequests || 0)} <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">Open Requests</span>`);
+        setText('op-service-resolved', `${Number(d.resolvedTickets || 0)} Resolved`);
+        setText('op-service-sub', Number(d.serviceRequests || 0) > 0 ? `${Number(d.serviceRequests)} awaiting reply` : 'No active inquiries');
+
+        // RTO / Tickets / Complaints / Product Velocity
+        setText('op-rto-batch', `${totalCnt} Dispatch Batch`);
+        setText('op-rto-rate', `${Number(d.rtoRatePct || 0)}% RTO`);
+        if (m.rto) setHtml('op-rto-count', `${Number(m.rto.count || 0)} <span class="text-xs font-normal text-slate-400 font-mono">Orders Returned</span>`);
+        setText('op-rto-carriers', fmtCarrierMap(d.rtoCarriers, 'No RTO orders'));
+        setText('op-rto-value', `${sym}${Number(d.rtoProtectedValue || 0).toLocaleString('en-IN')}`);
+
+        if (m.tickets) {
+          setHtml('op-tickets-count', `${Number(m.tickets.openCount || 0)} <span class="text-xs font-normal text-slate-400 font-mono">Open Tickets</span>`);
+          setText('op-tickets-split', `${Number(m.tickets.urgentCount || 0)} Urgent • ${Number(m.tickets.normalCount || 0)} Normal`);
+        }
+        if (m.complaints) {
+          setHtml('op-complaints-count', `${Number(m.complaints.resolutionPercent ?? 100)}% <span class="text-xs font-normal text-slate-400 font-mono">Resolved</span>`);
+          setText('op-complaints-resolved', `${Number(m.complaints.totalResolved || 0)} Total Resolved`);
+          setText('op-complaints-esc', `${Number(m.tickets?.urgentCount || 0)} Urgent`);
+        }
+        setText('op-instock-pct', `${Number(d.inStockPct || 0)}% In Stock`);
+        if (d.topProduct) {
+          setText('op-top-sold-badge', `${Number(d.topProduct.unitsSold || 0)} Sold`);
+          setHtml('op-product-sales-gmv', `<span class="currency-symbol">${sym}</span>${Number(d.topProduct.revenue || 0).toLocaleString('en-IN')}`);
+          const tpEl = document.getElementById('op-top-product-title');
+          if (tpEl) { tpEl.textContent = d.topProduct.title || 'Top Product'; tpEl.title = d.topProduct.title || ''; }
+        } else {
+          setText('op-top-sold-badge', '0 Sold');
+          setHtml('op-product-sales-gmv', `<span class="currency-symbol">${sym}</span>0`);
+          setText('op-top-product-title', 'No sales yet');
         }
       }
       // 10. Silent telemetry finished
@@ -6102,8 +6163,8 @@
             document.getElementById('spp-failure-reason').textContent = msg;
             document.getElementById('spp-failure-hint').textContent =
               (activePendingSubscriptionOrder && activePendingSubscriptionOrder.checkoutActionUrl)
-                ? 'Cashfree LIVE blocks embedded checkout on localhost. Click "Open Hosted Cashfree Page ↗" above to pay on Cashfree’s whitelisted page, or switch to Direct UPI below.'
-                : 'Cashfree LIVE never allows http://localhost. Test LIVE checkout on your whitelisted HTTPS Render URL, switch Cashfree to SANDBOX in SuperAdmin, or choose Direct UPI below.';
+                ? 'Cashfree has not yet approved embedded checkout for ' + window.location.origin + '. Click "Open Hosted Cashfree Page ↗" above to complete payment on Cashfree’s hosted page now, or whitelist this domain under merchant.cashfree.com > Developers > Whitelisting (or switch to Direct UPI below).'
+                : 'Cashfree has not yet approved embedded checkout for ' + window.location.origin + '. Whitelist this domain under merchant.cashfree.com > Developers > Whitelisting, switch Cashfree to SANDBOX in SuperAdmin, or choose Direct UPI below.';
             failBox.classList.remove('hidden');
           }
           return;

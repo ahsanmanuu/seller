@@ -16,6 +16,36 @@ import {
 } from '../storage/supabase-settings-sync';
 import { registerRealtimeCacheInvalidator } from '../realtime/event-bus';
 
+const EPHEMERAL_ADMIN_TEST_ID_RE =
+  /(?:^|[-_])(kyc_iso|kyc_guard|kyc_full|kyc_exp|upi_flow|support_iso|support_flow|support_exp|sup_a|sup_b|sup_exp|ord_test|wallet_pay|wallet_iso|fb_exp|fb_iso|fb_rem|sub_guard|cf_flow|cf_live|soc_sched|soc_a|soc_b|soc_crud|soc_pub|soc_exp|crm_test|int_test|polstore|polver|antigravity_e2e|audit|smoke|test)[-_]|^ld_\d|_\d{12,}(?:_|$)|^ORD-(?:PAY|WA)-/i;
+const EPHEMERAL_ADMIN_TEST_EMAIL_RE =
+  /(?:^user_\d{10,}@|^acct\.test\.|@example\.com$|@test\.in$|@buyer\.in$|^=cmd\(|^support@sellerhub\.in$)/i;
+
+export function isEphemeralAdminTestRecord(raw: unknown): boolean {
+  if (process.env.VITEST || process.env.SHOW_TEST_RECORDS_IN_ADMIN === '1') return false;
+  const s = String(raw || '').trim();
+  if (!s) return false;
+  return EPHEMERAL_ADMIN_TEST_ID_RE.test(s) || EPHEMERAL_ADMIN_TEST_EMAIL_RE.test(s);
+}
+
+async function listFilteredAdminKycs(): Promise<StoreKycRecord[]> {
+  const all = await listAllKycRecords();
+  return all.filter(
+    (k) => !isEphemeralAdminTestRecord(k?.storeId) && !isEphemeralAdminTestRecord(k?.owner?.email)
+  );
+}
+
+async function listFilteredAdminOrders(): Promise<any[]> {
+  const all = await ordersService.list();
+  return all.filter(
+    (o: any) =>
+      !isEphemeralAdminTestRecord(o?.storeId) &&
+      !isEphemeralAdminTestRecord(o?.id) &&
+      !isEphemeralAdminTestRecord(o?.orderNumber) &&
+      !isEphemeralAdminTestRecord(o?.email)
+  );
+}
+
 /**
  * Normalizes mixed historical order.total units into canonical paise.
  * - Real checkout orders (e.g. SOV-*) store order.total in RUPEES while item.price is in PAISE.
@@ -164,6 +194,7 @@ async function loadMergedAdminStores(): Promise<{
     const id = String(raw.id || raw.slug || '').trim();
     const slug = String(raw.slug || raw.id || '').trim();
     if (!id && !slug) return;
+    if (isEphemeralAdminTestRecord(id) || isEphemeralAdminTestRecord(slug) || isEphemeralAdminTestRecord(raw.ownerEmail)) return;
     const keys = [id.toLowerCase(), slug.toLowerCase()].filter(Boolean);
     if (keys.some((k) => byKey.has(k))) return;
     const st = settingsByKey.get(id.toLowerCase()) || settingsByKey.get(slug.toLowerCase());
@@ -263,7 +294,13 @@ async function loadMergedSupportTickets(): Promise<SupportConversation[]> {
   const byId = new Map<string, SupportConversation>();
   for (const t of localList) if (t?.id) byId.set(String(t.id), t);
   for (const t of cloudList) if (t?.id && !byId.has(String(t.id))) byId.set(String(t.id), t);
-  return Array.from(byId.values()).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return Array.from(byId.values())
+    .filter((t) => {
+      if (isEphemeralAdminTestRecord(t?.storeId) || isEphemeralAdminTestRecord(t?.customerEmail) || isEphemeralAdminTestRecord(t?.customerName)) return false;
+      if (!process.env.VITEST && /^conv_.*_welcome$/i.test(String(t?.id || ''))) return false;
+      return true;
+    })
+    .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 }
 
 async function loadMergedWarranties(): Promise<WarrantyRecord[]> {
@@ -274,7 +311,9 @@ async function loadMergedWarranties(): Promise<WarrantyRecord[]> {
   const byId = new Map<string, WarrantyRecord>();
   for (const w of localList) if (w?.id) byId.set(String(w.id), w);
   for (const w of cloudList) if (w?.id && !byId.has(String(w.id))) byId.set(String(w.id), withStatus(w));
-  return Array.from(byId.values()).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  return Array.from(byId.values())
+    .filter((w) => !isEphemeralAdminTestRecord(w?.storeId) && !isEphemeralAdminTestRecord(w?.customerEmail))
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
 }
 
 async function loadMergedBuyers(): Promise<any[]> {
@@ -289,6 +328,7 @@ async function loadMergedBuyers(): Promise<any[]> {
   const pushBuyer = (b: any) => {
     const em = String(b?.email || '').trim().toLowerCase();
     if (!em || seen.has(em)) return;
+    if (isEphemeralAdminTestRecord(em) || isEphemeralAdminTestRecord(b?.name)) return;
     seen.add(em);
     merged.push(b);
   };
@@ -606,7 +646,7 @@ export async function getAdminStoresOverview() {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [kycs] = await Promise.all([safe(() => listAllKycRecords(), [] as StoreKycRecord[])]);
+  const [kycs] = await Promise.all([safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[])]);
   let rankings: any[] = [];
   try {
     const { getStoreRankings } = await import('./store-ranking-service');
@@ -967,16 +1007,18 @@ export async function getAdminActivity() {
     try { return await fn(); } catch { return fallback; }
   };
   const [orders, tickets, kycs, buyers, mergedStores] = await Promise.all([
-    safe(() => ordersService.list(), [] as any[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
     safe(() => loadMergedSupportTickets(), [] as SupportConversation[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedBuyers(), [] as any[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
   let reviews: any[] = [];
   try {
     const { listAllFeedbackReviews } = await import('./feedback-service');
-    reviews = listAllFeedbackReviews();
+    reviews = listAllFeedbackReviews().filter(
+      (r: any) => !isEphemeralAdminTestRecord(r?.storeId) && !isEphemeralAdminTestRecord(r?.authorName) && !isEphemeralAdminTestRecord(r?.reviewerEmail)
+    );
   } catch {}
   const storeNames = new Map<string, string>(mergedStores.storeNames);
   for (const k of kycs) storeNames.set(String(k.storeId).toLowerCase(), k.storeName);
@@ -1188,8 +1230,8 @@ export async function getTrendingStores(from: Date, to: Date) {
     try { return await fn(); } catch { return fallback; }
   };
   const [orders, kycs] = await Promise.all([
-    safe(() => ordersService.list(), [] as any[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
   ]);
   let rankings: any[] = [];
   try {
@@ -1433,8 +1475,8 @@ export async function getLeadsOverview(from: Date, to: Date) {
     try { return await fn(); } catch { return fallback; }
   };
   const [orders, kycs, mergedStores, cloudLeads] = await Promise.all([
-    safe(() => ordersService.list(), [] as any[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
     safe(() => fetchSupabaseDomainStates<any>('leads'), [] as any[]),
   ]);
@@ -1443,12 +1485,13 @@ export async function getLeadsOverview(from: Date, to: Date) {
   try {
     const { listAllLeadChannelCounts } = await import('./lead-generation-service');
     for (const s of listAllLeadChannelCounts()) {
+      if (isEphemeralAdminTestRecord(s?.storeId)) continue;
       leadsByStore.set(String(s.storeId), { channels: s.channels || {}, total: Number(s.total || 0), latestLead: s.latestLead || null });
     }
   } catch {}
   for (const cs of cloudLeads) {
     const sid = String(cs.storeId || '');
-    if (!sid) continue;
+    if (!sid || isEphemeralAdminTestRecord(sid)) continue;
     const aliases = getTenantStoreAliases(sid).map((a) => a.toLowerCase());
     if (Array.from(leadsByStore.keys()).some((k) => aliases.includes(k.toLowerCase()))) continue;
     const leadsList = Array.isArray(cs.leads) ? cs.leads : [];
@@ -1731,7 +1774,7 @@ export async function getAgentLoadOverview() {
     try { return await fn(); } catch { return fallback; }
   };
   const [kycs, mergedStores, cloudAiStates] = await Promise.all([
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
     safe(() => fetchSupabaseDomainStates<any>('aiAgents'), [] as any[]),
   ]);
@@ -1741,7 +1784,9 @@ export async function getAgentLoadOverview() {
     const { listAllAiAgentStates } = await import('./ai-agents-service');
     localAiStates = listAllAiAgentStates() as any[];
   } catch {}
-  const aiStates = mergeDomainStatesByStore(localAiStates, cloudAiStates);
+  const aiStates = mergeDomainStatesByStore(localAiStates, cloudAiStates).filter(
+    (st: any) => !isEphemeralAdminTestRecord(st?.storeId)
+  );
   const data = buildAgentLoadOverview({ aiStates, rankings, kycs });
   agentLoadCache = { at: Date.now(), data };
   return data;
@@ -2024,7 +2069,7 @@ export async function getStoreApiStatus(from: Date, to: Date) {
     try { return await fn(); } catch { return fallback; }
   };
   const [kycs, mergedStores, cloudNotif, cloudSocial, cloudPay, cloudAi] = await Promise.all([
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
     safe(() => fetchSupabaseDomainStates<any>('notifications'), [] as any[]),
     safe(() => fetchSupabaseDomainStates<any>('socialMedia'), [] as any[]),
@@ -2229,8 +2274,8 @@ export async function getRegisteredStores(from: Date, to: Date, forceRefresh = f
   };
   const [overview, kycs, orders] = await Promise.all([
     safe(() => getAdminStoresOverview(), { rows: [] } as any),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
-    safe(() => ordersService.list(), [] as any[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
   ]);
   const data = buildRegisteredStores({ overviewRows: overview.rows || [], kycs, orders, from, to });
   registeredCache = { at: Date.now(), key: cacheKey, data };
@@ -2348,7 +2393,7 @@ export async function getKycRegistry() {
   };
   const [overview, kycs] = await Promise.all([
     safe(() => getAdminStoresOverview(), { rows: [] } as any),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
   ]);
   const data = buildKycRegistry({ overviewRows: overview.rows || [], kycs });
   kycRegistryCache = { at: Date.now(), data };
@@ -2414,7 +2459,7 @@ export async function getBankingRegistry() {
   };
   const [overview, kycs] = await Promise.all([
     safe(() => getAdminStoresOverview(), { rows: [] } as any),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
   ]);
   let paymentStates: any[] = [];
   try {
@@ -2581,7 +2626,7 @@ export async function getComplaintsRegistry() {
   };
   const [tickets, kycs, mergedStores] = await Promise.all([
     safe(() => loadMergedSupportTickets(), [] as any[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
   const rankings: any[] = mergedStores.rankings;
@@ -2706,7 +2751,7 @@ export async function getPremiumMembership(forceRefresh = false) {
   };
   const [registered, kycs] = await Promise.all([
     safe(() => getRegisteredStores(new Date(0), new Date(), forceRefresh), { rows: [] } as any),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
   ]);
   const data = buildPremiumMembership({ registeredRows: registered.rows || [], kycs });
   premiumCache = { at: Date.now(), data };
@@ -2853,7 +2898,7 @@ export async function getLiveChatRegistry() {
   };
   const [tickets, kycs, mergedStores] = await Promise.all([
     safe(() => loadMergedSupportTickets(), [] as any[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
   const rankings: any[] = mergedStores.rankings;
@@ -3017,8 +3062,8 @@ export async function getWarrantyRegistry() {
   };
   const [warranties, orders, kycs, mergedStores] = await Promise.all([
     safe(() => loadMergedWarranties(), [] as any[]),
-    safe(() => ordersService.list(), [] as any[]),
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
   ]);
   const rankings: any[] = mergedStores.rankings;
@@ -3248,7 +3293,7 @@ export async function getUsersRegistry() {
     try { return await fn(); } catch { return fallback; }
   };
   const [orders, wishlistItems, buyers, mergedStores] = await Promise.all([
-    safe(() => ordersService.list(), [] as any[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
     safe(async () => (await prisma.wishlistItem.findMany()) as any[], [] as any[]),
     safe(() => loadMergedBuyers(), [] as any[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
@@ -3278,8 +3323,8 @@ export async function getAdminGmvDetails(from: Date, to: Date) {
     try { return await fn(); } catch { return fallback; }
   };
   const [kycs, orders] = await Promise.all([
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
-    safe(() => ordersService.list(), [] as any[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
   ]);
   let rankings: any[] = [];
   try {
@@ -3308,10 +3353,10 @@ async function refreshAdminOverview() {
     try { return await fn(); } catch { return fallback; }
   };
   const [kycs, tickets, warranties, orders, mergedStores, cloudLeads] = await Promise.all([
-    safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
+    safe(() => listFilteredAdminKycs(), [] as StoreKycRecord[]),
     safe(() => loadMergedSupportTickets(), [] as SupportConversation[]),
     safe(() => loadMergedWarranties(), [] as WarrantyRecord[]),
-    safe(() => ordersService.list(), [] as any[]),
+    safe(() => listFilteredAdminOrders(), [] as any[]),
     safe(() => loadMergedAdminStores(), { rankings: [], storeNames: new Map<string, string>(), registeredStoreIds: [] }),
     safe(() => fetchSupabaseDomainStates<any>('leads'), [] as any[]),
   ]);
@@ -3322,7 +3367,7 @@ async function refreshAdminOverview() {
     registeredStoreIds = Array.from(
       new Set([
         ...registeredStoreIds,
-        ...(r.rankings || []).flatMap((s: any) => [s.id, s.slug]).filter(Boolean),
+        ...(r.rankings || []).filter((s: any) => !isEphemeralAdminTestRecord(s?.id) && !isEphemeralAdminTestRecord(s?.slug)).flatMap((s: any) => [s.id, s.slug]).filter(Boolean),
       ])
     );
   } catch { /* union with KYC ids still yields a truthful total */ }
@@ -3330,7 +3375,7 @@ async function refreshAdminOverview() {
   const countedLeadStoreAliases = new Set<string>();
   try {
     const { listAllLeadOverviews, getLeadGenerationHub } = await import('./lead-generation-service');
-    const overviews = listAllLeadOverviews();
+    const overviews = listAllLeadOverviews().filter((s: any) => !isEphemeralAdminTestRecord(s?.storeId));
     leads = overviews.reduce((acc: typeof leads, s: any) => ({
       total: acc.total + (s.totalLeads || 0), hot: acc.hot + (s.hotLeadsCount || 0),
       converted: acc.converted + (s.convertedCount || 0), newCount: acc.newCount + (s.newCount || 0),
@@ -3348,6 +3393,7 @@ async function refreshAdminOverview() {
     }));
   } catch {}
   for (const cs of cloudLeads) {
+    if (isEphemeralAdminTestRecord(cs?.storeId)) continue;
     const aliases = getTenantStoreAliases(String(cs.storeId || '')).map((a) => a.toLowerCase());
     if (aliases.some((a) => countedLeadStoreAliases.has(a))) continue;
     for (const a of aliases) countedLeadStoreAliases.add(a);

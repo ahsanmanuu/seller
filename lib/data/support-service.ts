@@ -221,6 +221,9 @@ export async function getStoreSupportDashboard(
   const allConvs = [...state.conversations].sort(
     (a, b) => (new Date(b.updatedAt).getTime() || 0) - (new Date(a.updatedAt).getTime() || 0)
   );
+  const kpiConvs = allConvs.filter(
+    (c) => c.id !== `conv_${storeId}_welcome` && c.customerEmail !== 'support@sellerhub.in'
+  );
 
   let openCount = 0;
   let inProgressCount = 0;
@@ -232,7 +235,7 @@ export async function getStoreSupportDashboard(
   let csatCount = 0;
   let slaMet = 0;
 
-  for (const c of allConvs) {
+  for (const c of kpiConvs) {
     if (c.status === 'OPEN') openCount += 1;
     else if (c.status === 'IN_PROGRESS' || c.status === 'WAITING_CUSTOMER') inProgressCount += 1;
     else if (c.status === 'RESOLVED' || c.status === 'CLOSED') resolvedCount += 1;
@@ -251,10 +254,10 @@ export async function getStoreSupportDashboard(
     }
   }
 
-  const avgFirstResponseSec = responseCount > 0 ? Math.round(responseSum / responseCount) : 24;
+  const avgFirstResponseSec = responseCount > 0 ? Math.round(responseSum / responseCount) : 0;
   const slaCompliancePercent =
     responseCount > 0 ? Math.round((slaMet / responseCount) * 1000) / 10 : 100;
-  const avgCsat = csatCount > 0 ? Math.round((csatSum / csatCount) * 100) / 100 : 5.0;
+  const avgCsat = csatCount > 0 ? Math.round((csatSum / csatCount) * 100) / 100 : 0;
 
   let filtered = allConvs;
   if (filters?.status && filters.status !== 'ALL') {

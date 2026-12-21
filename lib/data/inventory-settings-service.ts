@@ -234,12 +234,12 @@ function buildDefaultState(storeId: string): StoreInventorySettingsState {
     lowStockThreshold: 5,
     criticalStockThreshold: 2,
     stockLockDurationMinutes: 15,
-    skuPrefix: 'ART-2026-',
+    skuPrefix: `${storeId.replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase() || 'SKU'}-`,
     barcodeFormat: 'CODE128',
     allowBackorders: false,
     autoHideOutOfStock: false,
     enableBackInStockNotify: true,
-    warehouseLocation: 'Jaipur Central Fulfillment Hub',
+    warehouseLocation: '',
     syncProviderId: 'sellerhub_native',
     syncWebhookOrSheetUrl: '',
     channels: {
@@ -263,11 +263,11 @@ function buildDefaultState(storeId: string): StoreInventorySettingsState {
     apiMcp: {
       enableApiMcpOverride: false,
       whatsappProviderId: 'meta_cloud_free',
-      whatsappPhoneNumber: '+91 98765 43210',
+      whatsappPhoneNumber: '',
       whatsappPhoneNumberId: '',
       whatsappAccessToken: '',
-      whatsappMcpEndpoint: `https://mcp.sellerhub.in/inventory/${storeId}`,
-      dltSenderHeader: 'SLRHUB',
+      whatsappMcpEndpoint: '',
+      dltSenderHeader: '',
       smsWebhookUrl: '',
       freePushWebhookUrl: '',
     },
@@ -514,7 +514,7 @@ export function getBuyerInventoryPolicy(
     enableBackInStockNotify: Boolean(state.enableBackInStockNotify),
     stockLockDurationMinutes: Number(state.stockLockDurationMinutes || 15),
     lowStockThreshold: Number(state.lowStockThreshold || 10),
-    warehouseLocation: state.warehouseLocation || 'Jaipur',
+    warehouseLocation: state.warehouseLocation || '',
     canPurchase,
     stockLabel,
   };
@@ -540,7 +540,7 @@ export async function getAdminInventoryOverview(): Promise<{
     allowBackorders: Boolean(st.allowBackorders),
     autoHideOutOfStock: Boolean(st.autoHideOutOfStock),
     syncProviderId: st.syncProviderId || 'sellerhub_native',
-    warehouseLocation: st.warehouseLocation || 'Jaipur',
+    warehouseLocation: st.warehouseLocation || '',
     syncedStoresCount: (st.syncedPublishedSlugs || []).length,
     updatedAt: st.updatedAt,
   }));
@@ -549,7 +549,18 @@ export async function getAdminInventoryOverview(): Promise<{
 
 export async function getInventorySettingsHub(rawStoreId: string): Promise<InventorySettingsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  let state = getOrCreateState(storeId);
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    try {
+      const { fetchSupabaseDomainStates } = await import('../storage/supabase-settings-sync');
+      const rows = await fetchSupabaseDomainStates<Partial<StoreInventorySettingsState>>('inventory');
+      const remote = rows.find((r) => normalizeTenantStoreId(r.storeId, '') === storeId);
+      if (remote && (!state.updatedAt || String(remote.updatedAt || '') >= String(state.updatedAt))) {
+        state = { ...state, ...remote, storeId, smtp: { ...state.smtp, ...(remote.smtp || {}) }, apiMcp: { ...state.apiMcp, ...(remote.apiMcp || {}) } };
+        saveState(state);
+      }
+    } catch {}
+  }
   const storeName = await resolveStoreName(storeId);
   const publishedSlugs = listPublishedFoldersForStore(storeId);
   const safeState = sanitizeStateForClient(state);
@@ -664,7 +675,7 @@ export async function updateInventorySettingsConfiguration(
     state.apiMcp = {
       ...state.apiMcp,
       ...patch.apiMcp,
-      dltSenderHeader: String(patch.apiMcp.dltSenderHeader || state.apiMcp.dltSenderHeader || 'SLRHUB')
+      dltSenderHeader: String(patch.apiMcp.dltSenderHeader ?? state.apiMcp.dltSenderHeader ?? '')
         .toUpperCase()
         .slice(0, 6),
       whatsappAccessToken:
@@ -778,17 +789,17 @@ export async function sendTestInventoryDispatch(
   const tpl = state.templates.find((t) => t.eventId === (params.eventId || 'lowStockAlert')) || state.templates[0];
 
   const sampleVars: Record<string, string> = {
-    customer_name: 'Ananya Patel',
-    product_name: 'Handcrafted Brass Diya Set',
-    sku: `${state.skuPrefix}042`,
-    stock_left: '3',
+    customer_name: 'Verified Customer (Preview)',
+    product_name: 'Sample Catalog Product',
+    sku: `${state.skuPrefix || 'SKU-'}001`,
+    stock_left: String(Math.max(1, state.lowStockThreshold || 3)),
     threshold: String(state.lowStockThreshold || 5),
     reorder_qty: '50',
-    warehouse_location: state.warehouseLocation || 'Main Hub',
+    warehouse_location: state.warehouseLocation || storeName,
     auto_hide_status: state.autoHideOutOfStock ? 'ON' : 'OFF',
-    total_skus: '48',
-    low_stock_count: '2',
-    out_of_stock_count: '1',
+    total_skus: '0',
+    low_stock_count: '0',
+    out_of_stock_count: '0',
     store_name: storeName,
     catalog_url: `/seller/catalog`,
     product_url: resolvePublishedStoreUrl(storeId, { page: 'shop.html' }),

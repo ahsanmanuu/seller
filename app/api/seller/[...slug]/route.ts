@@ -42,9 +42,12 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
         : 'artisancrafts';
 
   let storeId = resolvedCandidate;
-  let storeName = 'ArtisanCrafts by Priya';
+  let storeName =
+    resolvedCandidate === 'artisancrafts'
+      ? 'ArtisanCrafts by Priya'
+      : resolvedCandidate.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let storeSlug = resolvedCandidate;
-  let category = 'Handicrafts & Decor';
+  let category = '';
   let email = '';
   let phone = '';
   let logoUrl = '';
@@ -241,56 +244,149 @@ export async function GET(
     }
   }
 
-  // 2. Operational Metrics (live aggregation from orders & support tickets)
+  // 2. Operational Metrics (live aggregation from orders, products, warranties, support & leads)
   if (parts.includes('operational-metrics')) {
     const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'operational-metrics' ? parts[0] : undefined);
     const ctx = await getActiveStoreContext(requestedStoreId);
     const scopedId = ctx.store.slug || ctx.store.id;
-    const [{ ordersService }, { getStoreSupportDashboard }] = await Promise.all([
+    const [
+      { ordersService },
+      { getStoreSupportDashboard },
+      { listStoreWarranties },
+      { getLeadGenerationHub },
+    ] = await Promise.all([
       import('@/lib/data/orders'),
       import('@/lib/data/support-service'),
+      import('@/lib/data/warranty-service'),
+      import('@/lib/data/lead-generation-service'),
     ]);
-    const [orders, support] = await Promise.all([
+    const [orders, support, leadsHub] = await Promise.all([
       ordersService.list({ storeId: scopedId }).catch(() => []),
-      Promise.resolve(getStoreSupportDashboard(scopedId)).catch(() => null),
+      getStoreSupportDashboard(scopedId).catch(() => null),
+      getLeadGenerationHub(scopedId).catch(() => null),
     ]);
+    const warranties = listStoreWarranties(scopedId);
+    const productsResult = getCatalogProducts({ storeId: scopedId, limit: 200 });
+    const products = Array.isArray(productsResult?.products) ? productsResult.products : [];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const statusOf = (o: any) => String(o.fulfillmentStatus || o.status || '').toLowerCase();
+    const isRtoOrCancel = (o: any) => ['cancelled', 'returned', 'rto'].includes(statusOf(o));
+    const isDelivered = (o: any) => statusOf(o) === 'delivered';
+    const isActive = (o: any) => !isDelivered(o) && !isRtoOrCancel(o);
+
     const totalOrders = orders.length;
-    const cancelledOrRto = orders.filter((o) => ['cancelled', 'returned', 'rto'].includes(String(o.fulfillmentStatus || o.status || '').toLowerCase())).length;
-    const delivered = orders.filter((o) => String(o.fulfillmentStatus || o.status || '').toLowerCase() === 'delivered').length;
-    const activeOrders = orders.filter((o) => !['delivered', 'cancelled', 'returned', 'rto'].includes(String(o.fulfillmentStatus || o.status || '').toLowerCase())).length;
-    const processingOrders = orders.filter((o) => String(o.fulfillmentStatus || o.status || '').toLowerCase() === 'processing').length;
-    const shippedOrders = orders.filter((o) => ['shipped', 'out_for_delivery', 'outfordelivery'].includes(String(o.fulfillmentStatus || o.status || '').toLowerCase())).length;
-    const ndrFlagged = orders.filter((o) => String(o.fulfillmentStatus || o.status || '').toLowerCase() === 'ndr_pending').length;
-    const totalRevenue = orders.reduce((acc, o) => acc + Math.round(Number(o.total || 0) / 100), 0);
-    const totalGmv = orders.filter((o) => !['cancelled', 'returned', 'rto'].includes(String(o.fulfillmentStatus || o.status || '').toLowerCase())).reduce((acc, o) => acc + Math.round(Number(o.total || 0) / 100), 0);
-    const convos = Array.isArray(support?.conversations) ? support!.conversations : [];
-    const openTickets = convos.filter((c) => c.status !== 'RESOLVED' && c.status !== 'CLOSED').length;
-    const resolvedTickets = convos.filter((c) => c.status === 'RESOLVED' || c.status === 'CLOSED').length;
+    const todayOrdersList = orders.filter((o: any) => String(o.createdAt || '').slice(0, 10) === todayKey);
+    const todayOrders = todayOrdersList.length;
+    const cancelledOrRtoList = orders.filter(isRtoOrCancel);
+    const cancelledOrRto = cancelledOrRtoList.length;
+    const deliveredList = orders.filter(isDelivered);
+    const delivered = deliveredList.length;
+    const activeOrdersList = orders.filter(isActive);
+    const activeOrders = activeOrdersList.length;
+    const processingOrders = orders.filter((o: any) => ['processing', 'pending', 'confirmed', 'new'].includes(statusOf(o))).length;
+    const shippedOrders = orders.filter((o: any) => ['shipped', 'in_transit', 'out_for_delivery', 'outfordelivery'].includes(statusOf(o))).length;
+    const ndrFlagged = orders.filter((o: any) => statusOf(o) === 'ndr_pending').length;
+
+    const toInr = (o: any) => Math.round(Number(o.total || 0) / 100);
+    const totalRevenue = orders.reduce((acc: number, o: any) => acc + toInr(o), 0);
+    const totalGmv = orders.filter((o: any) => !isRtoOrCancel(o)).reduce((acc: number, o: any) => acc + toInr(o), 0);
+    const todaySalesInr = todayOrdersList.filter((o: any) => !isRtoOrCancel(o)).reduce((acc: number, o: any) => acc + toInr(o), 0);
+    const rtoProtectedValue = cancelledOrRtoList.reduce((acc: number, o: any) => acc + toInr(o), 0);
+
+    const carrierCounts = (list: any[]) => {
+      const map: Record<string, number> = {};
+      for (const o of list) {
+        const raw = String(o.carrier || o.courier || o.deliveryMeta?.courier || '').trim();
+        const key = raw ? raw.split(/\s+/)[0] : 'Unassigned';
+        map[key] = (map[key] || 0) + 1;
+      }
+      return map;
+    };
+
+    const convos = Array.isArray(support?.conversations)
+      ? support!.conversations.filter((c: any) => c.id !== `conv_${scopedId}_welcome` && c.customerEmail !== 'support@sellerhub.in')
+      : [];
+    const openTickets = convos.filter((c: any) => c.status !== 'RESOLVED' && c.status !== 'CLOSED').length;
+    const resolvedTickets = convos.filter((c: any) => c.status === 'RESOLVED' || c.status === 'CLOSED').length;
+    const urgentTickets = convos.filter((c: any) => c.priority === 'URGENT' && c.status !== 'RESOLVED' && c.status !== 'CLOSED').length;
+    const normalTickets = Math.max(0, openTickets - urgentTickets);
     const resolutionPct = convos.length > 0 ? Math.round((resolvedTickets / convos.length) * 100) : 100;
-    // Estimated shipping cost benchmark (₹ per 500g) based on order volume
-    const shippingCostPer500g = totalOrders > 0 ? Math.max(40, Math.round(48 + (totalOrders % 10))) : 48;
+
+    const warrantyClaims = warranties.reduce(
+      (acc: number, w: any) => acc + (Array.isArray(w.claims) ? w.claims.filter((c: any) => c.status === 'REQUESTED').length : 0),
+      0
+    );
+
+    const inStockCount = products.filter((p: any) => Number(p.stockQuantity || 0) > 0 && p.status !== 'BLOCKED').length;
+    const inStockPct = products.length > 0 ? Math.round((inStockCount / products.length) * 1000) / 10 : 0;
+    const topProductRow = [...products].sort((a: any, b: any) => Number(b.orderCount || b.unitsSold || 0) - Number(a.orderCount || a.unitsSold || 0))[0] || null;
+
+    const leads = Array.isArray(leadsHub?.state?.leads) ? leadsHub!.state.leads : [];
+    const convertedLeads = leads.filter((l: any) => l.status === 'CONVERTED' || l.status === 'WON').length;
+    const leadConvPct = leads.length > 0 ? Math.round((convertedLeads / leads.length) * 1000) / 10 : 0;
+    const leadsByChannel = {
+      whatsapp: leads.filter((l: any) => String(l.source || '').toUpperCase().includes('WHATSAPP')).length,
+      instagram: leads.filter((l: any) => String(l.source || '').toUpperCase().includes('INSTAGRAM')).length,
+      facebook: leads.filter((l: any) => String(l.source || '').toUpperCase().includes('FACEBOOK')).length,
+    };
+
+    const rtoRatePct = totalOrders > 0 ? Math.round((cancelledOrRto / totalOrders) * 1000) / 10 : 0;
+    const shippingCostPer500g = totalOrders > 0 ? Math.max(40, Math.round(48 + (totalOrders % 10))) : 0;
     const estimatedSavings = totalOrders > 0 ? Math.round(totalOrders * 12) : 0;
+
     return NextResponse.json({
       success: true,
       data: {
         totalCount: totalOrders,
+        todayOrders,
+        todaySalesInr,
         totalGmv,
         totalRevenue,
         monthlyGrowth: 0,
         avgOrderValue: totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0,
-        fulfillmentRate: totalOrders > 0 ? Math.round((delivered / totalOrders) * 100) : 100,
+        fulfillmentRate: totalOrders > 0 ? Math.round((delivered / totalOrders) * 1000) / 10 : 0,
         activeOrders,
         readyForDispatch: processingOrders,
         inTransit: shippedOrders,
+        deliveredCount: delivered,
+        rtoCount: cancelledOrRto,
+        rtoRatePct,
+        rtoProtectedValue,
         ndrFlagged,
-        inventoryHealth: 100,
+        inventoryHealth: inStockPct,
+        inStockPct,
+        totalProducts: products.length,
+        warrantyCount: warranties.length,
+        warrantyClaims,
+        serviceRequests: openTickets,
+        resolvedTickets,
+        totalTickets: convos.length,
+        urgentTickets,
+        normalTickets,
+        leadsTotal: leads.length,
+        leadConversionPct: leadConvPct,
+        leadsByChannel,
+        activeCarriers: carrierCounts(activeOrdersList),
+        deliveredCarriers: carrierCounts(deliveredList),
+        rtoCarriers: carrierCounts(cancelledOrRtoList),
+        topProduct: topProductRow
+          ? {
+              title: topProductRow.title,
+              unitsSold: Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
+              revenue: Number((topProductRow as any).basePrice ?? (topProductRow as any).price ?? 0) * Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
+            }
+          : null,
         shippingCostPer500g,
         estimatedSavings,
       },
       metrics: {
-        rto: { count: cancelledOrRto },
-        tickets: { openCount: openTickets },
-        complaints: { resolutionPercent: resolutionPct },
+        rto: { count: cancelledOrRto, ratePercent: rtoRatePct, protectedValue: rtoProtectedValue },
+        tickets: { openCount: openTickets, resolvedCount: resolvedTickets, totalCount: convos.length, urgentCount: urgentTickets, normalCount: normalTickets },
+        complaints: { resolutionPercent: resolutionPct, totalResolved: resolvedTickets },
+        warranties: { activeCount: warranties.length, claimsPending: warrantyClaims },
+        delivered: { count: delivered, total: totalOrders },
+        leads: { total: leads.length, conversionPercent: leadConvPct, ...leadsByChannel },
       },
     });
   }

@@ -248,13 +248,24 @@ export async function getAdminTransactions(days = 30) {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, kycs, payouts, adjustments, defaultAccounts] = await Promise.all([
+  const [rawOrders, rawKycs, payouts, adjustments, defaultAccounts] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listAllKycRecords(), [] as StoreKycRecord[]),
     safe(() => listSellerPayoutRequests(), [] as Array<PayoutRecord & { storeId: string }>),
     safe(() => listMergedWalletAdjustmentsForAdmin(), [] as Array<WalletTransaction & { storeId: string }>),
     safe(() => listDefaultPayoutAccounts(), {} as Record<string, PayoutAccount>),
   ]);
+  const { isEphemeralAdminTestRecord } = await import('./admin-overview-service');
+  const orders = rawOrders.filter(
+    (o: any) =>
+      !isEphemeralAdminTestRecord(o?.storeId) &&
+      !isEphemeralAdminTestRecord(o?.id) &&
+      !isEphemeralAdminTestRecord(o?.orderNumber) &&
+      !isEphemeralAdminTestRecord(o?.email)
+  );
+  const kycs = rawKycs.filter(
+    (k) => !isEphemeralAdminTestRecord(k?.storeId) && !isEphemeralAdminTestRecord(k?.owner?.email)
+  );
   const data = buildAdminTransactions({ orders, kycs, payouts, adjustments, defaultAccounts, days });
   cache = { at: Date.now(), key, data };
   return data;

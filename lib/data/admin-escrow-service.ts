@@ -193,11 +193,19 @@ export async function getEscrowLedger(days = 30) {
   const safe = async <T,>(fn: () => Promise<T> | T, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }
   };
-  const [orders, payouts, adjustments] = await Promise.all([
+  const [rawOrders, payouts, adjustments] = await Promise.all([
     safe(() => ordersService.list(), [] as any[]),
     safe(() => listSellerPayoutRequests(), [] as Array<PayoutRecord & { storeId: string }>),
     safe(() => listMergedWalletAdjustmentsForAdmin(), [] as Array<WalletTransaction & { storeId: string }>),
   ]);
+  const { isEphemeralAdminTestRecord } = await import('./admin-overview-service');
+  const orders = rawOrders.filter(
+    (o: any) =>
+      !isEphemeralAdminTestRecord(o?.storeId) &&
+      !isEphemeralAdminTestRecord(o?.id) &&
+      !isEphemeralAdminTestRecord(o?.orderNumber) &&
+      !isEphemeralAdminTestRecord(o?.email)
+  );
   const subscriptions = adjustments.filter(isPlanSubscriptionWalletTxn);
   const data = buildEscrowLedger({ orders, payouts, subscriptions, config: cfg, days });
   cache = { at: Date.now(), key, data };

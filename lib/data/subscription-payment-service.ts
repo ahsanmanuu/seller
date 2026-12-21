@@ -446,10 +446,11 @@ export async function createSubscriptionPaymentOrder(input: {
     order.pspOrderId = String(cfData.cf_order_id || orderId);
     order.paymentSessionId = String(cfData.payment_session_id);
 
-    // When Cashfree is in LIVE mode and checkout was initiated from http://localhost,
-    // Cashfree JS SDK v3 rejects localhost domain whitelisting. Create a Hosted Payment
-    // Link on Cashfree's own whitelisted payments.cashfree.com domain as an automatic bypass.
-    if (gw.mode === 'LIVE' && isLocalOrigin) {
+    // Always create a Hosted Payment Link on Cashfree's own approved payments.cashfree.com
+    // domain in LIVE mode so checkout still works cleanly if the current origin (localhost OR
+    // a Render domain like https://seller-j37x.onrender.com/) is still awaiting whitelisting
+    // approval inside merchant.cashfree.com > Developers > Whitelisting.
+    if (gw.mode === 'LIVE') {
       try {
         const linkRes = await fetch(`${cfBase}/links`, {
           method: 'POST',

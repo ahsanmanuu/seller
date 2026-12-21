@@ -38,8 +38,8 @@ export default function AdminAiChatPage() {
     ],
     enableVoice: true,
     enableMediaUpload: true,
-    handoverWhatsapp: '+91 91234 56789',
-    handoverEmail: 'concierge@artisancrafts.in',
+    handoverWhatsapp: '',
+    handoverEmail: '',
     announcePromos: true,
   });
 
@@ -448,7 +448,7 @@ export default function AdminAiChatPage() {
                 type="email"
                 value={config.handoverEmail}
                 onChange={(e) => setConfig({ ...config, handoverEmail: e.target.value })}
-                placeholder="concierge@artisancrafts.in"
+                placeholder="concierge@yourstore.in"
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>

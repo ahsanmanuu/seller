@@ -629,12 +629,12 @@
           <span class="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">shopping_bag</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="metric-total-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">18</span>
+          <span id="metric-total-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">0</span>
           <span class="text-xs text-slate-400">Orders</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span id="metric-total-gmv" class="font-mono font-bold text-emerald-500">₹1,47,999 GMV</span>
-          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">+18.4% WoW</span>
+          <span id="metric-total-gmv" class="font-mono font-bold text-emerald-500">₹0 GMV</span>
+          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">Live</span>
         </div>
       </div>
 
@@ -645,12 +645,12 @@
           <span class="material-symbols-outlined text-base text-amber-500 notranslate" translate="no">inventory_2</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="metric-ready-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">3</span>
-          <span class="text-xs text-amber-500 font-bold">Urgent (&lt;2h)</span>
+          <span id="metric-ready-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">0</span>
+          <span class="text-xs text-amber-500 font-bold">Queue</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span class="text-slate-600 dark:text-slate-300">3 Courier Pickups Slotted</span>
-          <span class="text-[10px] font-mono text-emerald-400">99.8% SLA</span>
+          <span class="text-slate-600 dark:text-slate-300">Auto-slotted Pickups</span>
+          <span class="text-[10px] font-mono text-emerald-400">Live SLA</span>
         </div>
       </div>
 
@@ -661,12 +661,12 @@
           <span class="material-symbols-outlined text-base text-cyan-500 notranslate" translate="no">local_shipping</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="metric-transit-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">5</span>
+          <span id="metric-transit-count" class="text-2xl font-black font-display text-slate-900 dark:text-white">0</span>
           <span class="text-xs text-cyan-400">On Road / Air</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span class="text-slate-600 dark:text-slate-300">1.8 Days Avg Pan-India</span>
-          <span class="text-[10px] font-mono text-cyan-400">11 Air • 7 Surface</span>
+          <span class="text-slate-600 dark:text-slate-300">Live Pan-India Transit</span>
+          <span class="text-[10px] font-mono text-cyan-400">Synced</span>
         </div>
       </div>
 
@@ -677,27 +677,27 @@
           <span class="material-symbols-outlined text-base text-rose-500 notranslate" translate="no">shield</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="metric-ndr-count" class="text-2xl font-black font-display text-rose-500">2</span>
+          <span id="metric-ndr-count" class="text-2xl font-black font-display text-rose-500">0</span>
           <span class="text-xs text-slate-400">Flagged</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span class="text-slate-600 dark:text-slate-300 font-bold">94.2% AI Recovery</span>
+          <span class="text-slate-600 dark:text-slate-300 font-bold">Auto Recovery</span>
           <span class="text-[10px] font-mono text-rose-400">WhatsApp Active</span>
         </div>
       </div>
 
       <!-- Shipping Cost Benchmark -->
-      <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-2">
+      <div id="metric-shipping-cost-card" class="p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-2">
         <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span class="font-bold uppercase tracking-wider text-[10px]">SHIPPING COST</span>
           <span class="material-symbols-outlined text-base text-purple-500 notranslate" translate="no">currency_rupee</span>
         </div>
         <div class="flex items-baseline gap-1">
-          <span class="text-2xl font-black font-display font-mono text-slate-900 dark:text-white">₹48.20</span>
+          <span id="metric-shipping-cost" class="text-2xl font-black font-display font-mono text-slate-900 dark:text-white">₹0</span>
           <span class="text-xs text-slate-400">/ 500g</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span class="text-emerald-500 font-bold">₹18,450 Saved</span>
+          <span id="metric-shipping-savings" class="text-emerald-500 font-bold">₹0 Saved</span>
           <span class="text-[10px] font-mono text-purple-400">Rate Router</span>
         </div>
       </div>
@@ -709,12 +709,12 @@
           <span class="material-symbols-outlined text-base text-rose-500 group-hover:scale-110 transition-transform notranslate" translate="no">cancel</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="metric-cancelled-count" class="text-2xl font-black font-display text-rose-500">2</span>
+          <span id="metric-cancelled-count" class="text-2xl font-black font-display text-rose-500">0</span>
           <span class="text-xs text-slate-400">Orders</span>
         </div>
         <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-white/5">
-          <span id="metric-cancelled-refunds" class="font-mono font-bold text-rose-500">₹20,999 Refunded</span>
-          <span id="metric-cancelled-rate" class="text-[10px] font-mono text-slate-400 bg-rose-500/10 px-1.5 py-0.2 rounded">10.0% Rate</span>
+          <span id="metric-cancelled-refunds" class="font-mono font-bold text-rose-500">₹0 Refunded</span>
+          <span id="metric-cancelled-rate" class="text-[10px] font-mono text-slate-400 bg-rose-500/10 px-1.5 py-0.2 rounded">0% Rate</span>
         </div>
       </div>
 
@@ -1191,11 +1191,11 @@
           <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-1">Courier Carrier</label>
           <select id="filter-courier-select" onchange="window.handleFilterChange('filter-courier', this.value)" class="w-full py-1.5 px-3 rounded-xl bg-white dark:bg-[#121722] border-2 border-slate-300 dark:border-white/10 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer shadow-xs">
             <option value="ALL" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">All Couriers (Fleet)</option>
-            <option value="BLUEDART" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">BlueDart Air (8)</option>
-            <option value="DELHIVERY" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Delhivery Express (5)</option>
-            <option value="XPRESSBEES" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Xpressbees Surface (3)</option>
-            <option value="SHADOWFAX" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Shadowfax Hyperlocal (2)</option>
-            <option value="DTDC" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">DTDC Express (1)</option>
+            <option value="BLUEDART" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">BlueDart Air</option>
+            <option value="DELHIVERY" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Delhivery Express</option>
+            <option value="XPRESSBEES" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Xpressbees Surface</option>
+            <option value="SHADOWFAX" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">Shadowfax Hyperlocal</option>
+            <option value="DTDC" class="bg-white text-slate-900 dark:bg-slate-900 dark:text-white font-medium">DTDC Express</option>
           </select>
         </div>
 
@@ -1624,20 +1624,20 @@
       <div class="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-3">
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider">Customer &amp; Destination</span>
-          <span id="drawer-customer-region" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">WEST REGION</span>
+          <span id="drawer-customer-region" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">—</span>
         </div>
         <div class="grid grid-cols-2 gap-3 pt-1">
           <div>
             <div class="text-[10px] text-slate-400">Full Name</div>
-            <div id="drawer-customer-name" class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">Aarav Deshmukh</div>
+            <div id="drawer-customer-name" class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">—</div>
           </div>
           <div>
             <div class="text-[10px] text-slate-400">Contact Number</div>
-            <div id="drawer-customer-phone" class="font-mono text-slate-800 dark:text-slate-200 mt-0.5">+91 98220 11223</div>
+            <div id="drawer-customer-phone" class="font-mono text-slate-800 dark:text-slate-200 mt-0.5">—</div>
           </div>
           <div class="col-span-2">
             <div class="text-[10px] text-slate-400">Delivery Address</div>
-            <div id="drawer-customer-address" class="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">Flat 402, Lotus Towers, Andheri West, Mumbai, Maharashtra - 400053</div>
+            <div id="drawer-customer-address" class="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">—</div>
           </div>
         </div>
       </div>
@@ -1646,16 +1646,16 @@
       <div class="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-3">
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider">Logistics &amp; SLA Fulfillment</span>
-          <span id="drawer-sla-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">ON TIME (99.8%)</span>
+          <span id="drawer-sla-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">LIVE</span>
         </div>
         <div class="grid grid-cols-2 gap-3 pt-1">
           <div>
             <div class="text-[10px] text-slate-400">Allocated Courier</div>
-            <div id="drawer-courier-name" class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">BlueDart Air</div>
+            <div id="drawer-courier-name" class="font-bold text-slate-800 dark:text-slate-200 mt-0.5">—</div>
           </div>
           <div>
             <div class="text-[10px] text-slate-400">AWB Tracking #</div>
-            <div id="drawer-awb-number" class="font-mono text-cyan-400 font-bold mt-0.5">BD992817462</div>
+            <div id="drawer-awb-number" class="font-mono text-cyan-400 font-bold mt-0.5">—</div>
           </div>
         </div>
       </div>
@@ -1743,7 +1743,7 @@
         </div>
         <div>
           <h3 class="text-base font-bold text-slate-900 dark:text-white font-display">Live Courier GPS Telemetry</h3>
-          <p id="track-modal-subtitle" class="text-xs text-slate-400 font-mono">AWB: BD992817462 • BlueDart Air</p>
+          <p id="track-modal-subtitle" class="text-xs text-slate-400 font-mono">AWB: —</p>
         </div>
       </div>
       <button onclick="window.closeTrackingModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors cursor-pointer">✕</button>
@@ -2961,6 +2961,59 @@
     }
   };
 
+  // Silent Metrics Fetcher - populates all 6 KPI cards with real Supabase data
+  window.fetchMetricsSilently = async function() {
+    try {
+      if (!currentStoreId) await resolveActiveStoreAndProfile();
+      const res = await fetch('/api/seller/' + encodeURIComponent(currentStoreId) + '/operational-metrics', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.success || !data.data) return;
+      const m = data.data;
+
+      // Card 1: Total Volume & GMV
+      const totalCountEl = document.getElementById('metric-total-count');
+      const totalGmvEl = document.getElementById('metric-total-gmv');
+      if (totalCountEl) totalCountEl.textContent = m.totalCount ?? 0;
+      if (totalGmvEl && m.totalGmv != null) {
+        totalGmvEl.textContent = '₹' + Number(m.totalGmv).toLocaleString('en-IN') + ' GMV';
+      }
+
+      // Card 2: Ready for Dispatch
+      const readyCountEl = document.getElementById('metric-ready-count');
+      if (readyCountEl) readyCountEl.textContent = m.readyForDispatch ?? 0;
+
+      // Card 3: In-Transit Fleet
+      const transitCountEl = document.getElementById('metric-transit-count');
+      if (transitCountEl) transitCountEl.textContent = m.inTransit ?? 0;
+
+      // Card 4: NDR AI Shield
+      const ndrCountEl = document.getElementById('metric-ndr-count');
+      if (ndrCountEl) ndrCountEl.textContent = m.ndrFlagged ?? 0;
+
+      // Card 5: Shipping Cost Benchmark
+      const shippingCostEl = document.querySelector('#metric-shipping-cost-card .text-2xl');
+      const savingsEl = document.querySelector('#metric-shipping-cost-card .text-emerald-500');
+      if (shippingCostEl && m.shippingCostPer500g != null) {
+        shippingCostEl.textContent = '₹' + Number(m.shippingCostPer500g).toLocaleString('en-IN');
+      }
+      if (savingsEl && m.estimatedSavings != null) {
+        savingsEl.textContent = '₹' + Number(m.estimatedSavings).toLocaleString('en-IN') + ' Saved';
+      }
+
+      // Card 6: Cancelled & Refunds (already updated by fetchOrdersSilently, but ensure consistency)
+      const cancelledCountEl = document.getElementById('metric-cancelled-count');
+      const cancelledRefundsEl = document.getElementById('metric-cancelled-refunds');
+      const cancelledRateEl = document.getElementById('metric-cancelled-rate');
+      if (data.metrics && data.metrics.rto) {
+        if (cancelledCountEl && data.metrics.rto.count != null) cancelledCountEl.textContent = data.metrics.rto.count + ' Orders';
+        if (cancelledRateEl) cancelledRateEl.textContent = Math.round(data.metrics.rto.count / Math.max(m.totalCount, 1) * 100) + '% Rate';
+      }
+    } catch(e) {
+      console.warn('Metrics fetch error:', e);
+    }
+  };
+
   // Silent Calendar Fetcher (dynamic month)
   window.fetchCalendarSilently = async function() {
     try {
@@ -3439,6 +3492,8 @@
     }
 
     window.fetchOrdersSilently();
+    window.fetchMetricsSilently();
+    setInterval(() => window.fetchMetricsSilently(), 25000);
   };
 
   // Sync listener: if anything modifies table-sort-select directly

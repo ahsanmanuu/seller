@@ -214,8 +214,8 @@ function buildDefaultSupportTemplates(): SupportTemplateConfig[] {
 function buildDefaultState(storeId: string): StoreSupportSettingsState {
   return {
     storeId,
-    whatsappNumber: '+91 98765 43210',
-    supportEmail: `support@${storeId}.in`,
+    whatsappNumber: '',
+    supportEmail: '',
     workingHours: '9:00 AM - 10:00 PM IST',
     autoTicketCreation: true,
     aiBotAutonomy: 'autonomous_24_7',
@@ -243,11 +243,11 @@ function buildDefaultState(storeId: string): StoreSupportSettingsState {
     apiMcp: {
       enableApiMcpOverride: false,
       whatsappProviderId: 'meta_cloud_free',
-      whatsappPhoneNumber: '+91 98765 43210',
+      whatsappPhoneNumber: '',
       whatsappPhoneNumberId: '',
       whatsappAccessToken: '',
-      whatsappMcpEndpoint: `https://mcp.sellerhub.in/support/${storeId}`,
-      dltSenderHeader: 'SLRHUB',
+      whatsappMcpEndpoint: '',
+      dltSenderHeader: '',
       smsWebhookUrl: '',
       freePushWebhookUrl: '',
     },
@@ -520,21 +520,32 @@ export async function getAdminSupportOverview(): Promise<{
 
 export async function getSupportSettingsHub(rawStoreId: string): Promise<SupportSettingsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = getOrCreateState(storeId);
+  let state = getOrCreateState(storeId);
+  if (!process.env.VITEST || process.env.FORCE_SUPABASE_TEST_SYNC === '1') {
+    try {
+      const { fetchSupabaseDomainStates } = await import('../storage/supabase-settings-sync');
+      const rows = await fetchSupabaseDomainStates<Partial<StoreSupportSettingsState>>('support');
+      const remote = rows.find((r) => normalizeTenantStoreId(r.storeId, '') === storeId);
+      if (remote && (!state.updatedAt || String(remote.updatedAt || '') >= String(state.updatedAt))) {
+        state = { ...state, ...remote, storeId, smtp: { ...state.smtp, ...(remote.smtp || {}) }, apiMcp: { ...state.apiMcp, ...(remote.apiMcp || {}) } };
+        saveState(state);
+      }
+    } catch {}
+  }
   const storeName = await resolveStoreName(storeId);
   const publishedSlugs = listPublishedFoldersForStore(storeId);
   const safeState = sanitizeStateForClient(state);
 
   let openTickets = 0;
-  let avgFirstResponseSec = 120;
-  let slaCompliancePercent = 99.4;
-  let avgCsat = 4.9;
+  let avgFirstResponseSec = 0;
+  let slaCompliancePercent = 100;
+  let avgCsat = 0;
   try {
     const dash = await getStoreSupportDashboard(storeId);
     openTickets = dash.kpis.openCount + dash.kpis.inProgressCount;
-    avgFirstResponseSec = dash.kpis.avgFirstResponseSec || 120;
-    slaCompliancePercent = dash.kpis.slaCompliancePercent || 99.4;
-    avgCsat = dash.kpis.avgCsat || 4.9;
+    avgFirstResponseSec = dash.kpis.avgFirstResponseSec || 0;
+    slaCompliancePercent = dash.kpis.slaCompliancePercent ?? 100;
+    avgCsat = dash.kpis.avgCsat || 0;
   } catch {
     // ignore
   }
@@ -614,7 +625,7 @@ export async function updateSupportSettingsConfiguration(
     state.apiMcp = {
       ...state.apiMcp,
       ...patch.apiMcp,
-      dltSenderHeader: String(patch.apiMcp.dltSenderHeader || state.apiMcp.dltSenderHeader || 'SLRHUB')
+      dltSenderHeader: String(patch.apiMcp.dltSenderHeader ?? state.apiMcp.dltSenderHeader ?? '')
         .toUpperCase()
         .slice(0, 6),
       whatsappAccessToken:
@@ -733,11 +744,11 @@ export async function sendTestSupportDispatch(
     subject: 'Order Delivery Inquiry',
     agent_name: 'Support Concierge',
     sla_hours: String(state.slaEscalationHours || 2),
-    order_id: 'ORD-88412',
-    courier_name: 'Delhivery Express',
-    awb_number: 'DLV99284120IN',
+    order_id: 'ORD-0001',
+    courier_name: 'Courier Partner',
+    awb_number: 'AWB-PREVIEW',
     store_name: storeName,
-    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html' }),
     support_url: resolvePublishedStoreUrl(storeId, { page: 'contact.html' }),
     csat_url: resolvePublishedStoreUrl(storeId, { page: 'contact.html?rate=TKT-4092' }),
   };

@@ -832,12 +832,12 @@
             whatsappPhoneNumberId: getVal('set-notif-wa-phone-id') || '',
             whatsappAccessToken: getVal('set-notif-wa-token') || '',
             whatsappMcpEndpoint: getVal('set-notif-wa-mcp') || '',
-            dltSenderHeader: getVal('set-notif-dlt-header') || 'SLRHUB',
+            dltSenderHeader: getVal('set-notif-dlt-header') || '',
             freePushWebhookUrl: getVal('set-notif-push-webhook') || ''
           },
           autoSyncPublishedStores: getChecked('set-notif-autosync'),
           whatsappPhoneNumber: getVal('set-notif-wa-phone') || '',
-          dltSenderHeader: getVal('set-notif-dlt-header') || 'SLRHUB'
+          dltSenderHeader: getVal('set-notif-dlt-header') || ''
         };
 
       case 'offer':
@@ -872,7 +872,7 @@
             whatsappPhoneNumberId: getVal('set-offer-wa-phone-id') || '',
             whatsappAccessToken: getVal('set-offer-wa-token') || '',
             whatsappMcpEndpoint: getVal('set-offer-wa-mcp') || '',
-            dltSenderHeader: getVal('set-offer-dlt-header') || 'SLRHUB',
+            dltSenderHeader: getVal('set-offer-dlt-header') || '',
             freePushWebhookUrl: getVal('set-offer-push-webhook') || ''
           },
           autoSyncPublishedStores: getChecked('set-offer-autosync')
@@ -912,7 +912,7 @@
             whatsappPhoneNumberId: getVal('set-sup-wa-phone-id') || '',
             whatsappAccessToken: getVal('set-sup-wa-token') || '',
             whatsappMcpEndpoint: getVal('set-sup-wa-mcp') || '',
-            dltSenderHeader: getVal('set-sup-dlt-header') || 'SLRHUB',
+            dltSenderHeader: getVal('set-sup-dlt-header') || '',
             freePushWebhookUrl: getVal('set-sup-push-webhook') || ''
           },
           autoSyncPublishedStores: getChecked('set-sup-autosync')
@@ -923,7 +923,7 @@
           lowStockThreshold: Number(getVal('set-inv-thresh') || 5),
           criticalStockThreshold: Number(getVal('set-inv-critical') || 2),
           stockLockDurationMinutes: Number(getVal('set-inv-locktime') || 15),
-          skuPrefix: getVal('set-inv-skuprefix') || 'ART-2026-',
+          skuPrefix: getVal('set-inv-skuprefix') || '',
           barcodeFormat: getVal('set-inv-barcode') || 'CODE128',
           warehouseLocation: getVal('set-inv-warehouse') || '',
           syncProviderId: getVal('set-inv-sync-provider') || 'sellerhub_native',
@@ -955,7 +955,7 @@
             whatsappPhoneNumberId: getVal('set-inv-wa-phone-id') || '',
             whatsappAccessToken: getVal('set-inv-wa-token') || '',
             whatsappMcpEndpoint: getVal('set-inv-wa-mcp') || '',
-            dltSenderHeader: getVal('set-inv-dlt-header') || 'SLRHUB',
+            dltSenderHeader: getVal('set-inv-dlt-header') || '',
             freePushWebhookUrl: getVal('set-inv-push-webhook') || ''
           },
           autoSyncPublishedStores: getChecked('set-inv-autosync')
@@ -3483,7 +3483,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">WhatsApp Business Number</label>
-              <input type="tel" id="set-notif-wa-phone" value="${apiMcp.whatsappPhoneNumber || n.whatsappPhoneNumber || '+91 98765 43210'}" oninput="window.handleSettingInputChanged('notification')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="tel" id="set-notif-wa-phone" value="${apiMcp.whatsappPhoneNumber || n.whatsappPhoneNumber || ''}" placeholder="+91 ..." oninput="window.handleSettingInputChanged('notification')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Meta Phone Number ID</label>
@@ -3499,7 +3499,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">DLT Approved SMS Header (6 Alpha)</label>
-              <input type="text" id="set-notif-dlt-header" value="${apiMcp.dltSenderHeader || n.dltSenderHeader || 'SLRHUB'}" maxlength="6" oninput="window.handleSettingInputChanged('notification')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="text" id="set-notif-dlt-header" value="${apiMcp.dltSenderHeader || n.dltSenderHeader || ''}" placeholder="6-char DLT ID" maxlength="6" oninput="window.handleSettingInputChanged('notification')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">ntfy.sh / Free Push Webhook</label>
@@ -3844,7 +3844,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">WhatsApp Business Number</label>
-              <input type="tel" id="set-offer-wa-phone" value="${apiMcp.whatsappPhoneNumber || '+91 98765 43210'}" oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="tel" id="set-offer-wa-phone" value="${apiMcp.whatsappPhoneNumber || ''}" placeholder="+91 ..." oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Meta Phone Number ID</label>
@@ -3860,7 +3860,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">DLT SMS Header</label>
-              <input type="text" id="set-offer-dlt-header" value="${apiMcp.dltSenderHeader || 'SLRHUB'}" maxlength="6" oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="text" id="set-offer-dlt-header" value="${apiMcp.dltSenderHeader || ''}" placeholder="6-char DLT ID" maxlength="6" oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">ntfy.sh / Free Push Webhook</label>
@@ -4057,11 +4057,11 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Customer Support WhatsApp Number</label>
-            <input type="tel" id="set-sup-wa" value="${st.whatsappNumber || sp.whatsappNumber || '+91 98765 43210'}" oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="tel" id="set-sup-wa" value="${st.whatsappNumber || sp.whatsappNumber || ''}" placeholder="+91 ..." oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Support Desk Email</label>
-            <input type="email" id="set-sup-email" value="${st.supportEmail || sp.supportEmail || 'support@artisancrafts.in'}" oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="email" id="set-sup-email" value="${st.supportEmail || sp.supportEmail || ''}" placeholder="support@yourstore.in" oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Support Working Hours</label>
@@ -4214,7 +4214,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">DLT SMS Header</label>
-              <input type="text" id="set-sup-dlt-header" value="${apiMcp.dltSenderHeader || 'SLRHUB'}" maxlength="6" oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="text" id="set-sup-dlt-header" value="${apiMcp.dltSenderHeader || ''}" placeholder="6-char DLT ID" maxlength="6" oninput="window.handleSettingInputChanged('support')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">ntfy.sh / Ticket Alert Webhook</label>
@@ -4434,11 +4434,11 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Automated SKU Prefix</label>
-            <input type="text" id="set-inv-skuprefix" value="${st.skuPrefix || inv.skuPrefix || 'ART-2026-'}" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="text" id="set-inv-skuprefix" value="${st.skuPrefix || inv.skuPrefix || ''}" placeholder="e.g. SKU-" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Primary Warehouse / Hub</label>
-            <input type="text" id="set-inv-warehouse" value="${st.warehouseLocation || 'Jaipur Central Fulfillment Hub'}" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="text" id="set-inv-warehouse" value="${st.warehouseLocation || ''}" placeholder="City / Fulfillment Hub" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">External Stock Sync Provider</label>
@@ -4564,7 +4564,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Alert WhatsApp Number</label>
-              <input type="tel" id="set-inv-wa-phone" value="${apiMcp.whatsappPhoneNumber || '+91 98765 43210'}" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="tel" id="set-inv-wa-phone" value="${apiMcp.whatsappPhoneNumber || ''}" placeholder="+91 ..." oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Meta Phone Number ID</label>
@@ -4580,7 +4580,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">DLT SMS Header</label>
-              <input type="text" id="set-inv-dlt-header" value="${apiMcp.dltSenderHeader || 'SLRHUB'}" maxlength="6" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+              <input type="text" id="set-inv-dlt-header" value="${apiMcp.dltSenderHeader || ''}" placeholder="6-char DLT ID" maxlength="6" oninput="window.handleSettingInputChanged('inventory')" class="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">ntfy.sh / Low-Stock Push Webhook</label>
@@ -6200,7 +6200,7 @@
         <div class="pt-2">
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Real-time Order Webhook URL (HTTPS Post — Optional)</label>
           <div class="flex flex-wrap gap-2">
-            <input type="url" id="set-sec-webhook" value="${s.webhookUrl || 'https://api.artisancrafts.in/webhooks/orders'}" oninput="window.handleSettingInputChanged('security')" placeholder="https://api.yourdomain.com/webhooks" class="flex-1 min-w-[220px] px-3 py-2 text-xs font-mono rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="url" id="set-sec-webhook" value="${s.webhookUrl || ''}" oninput="window.handleSettingInputChanged('security')" placeholder="https://api.yourdomain.com/webhooks" class="flex-1 min-w-[220px] px-3 py-2 text-xs font-mono rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             <button type="button" onclick="window.rotateSecurityWebhookSecretHub()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer" style="background-color:#4f46e5;color:#ffffff;">Rotate Signing Secret</button>
           </div>
           <div id="sec-webhook-secret-mask" class="mt-2 px-3.5 py-2.5 rounded-xl text-[11px] font-mono font-semibold flex flex-wrap items-center justify-between gap-2" style="background-color:#eef2ff;color:#1e1b4b;border:1px solid #c7d2fe;">
@@ -6652,39 +6652,39 @@
 
   function substituteTemplatePreviewVars(text, storeName, liveVars) {
     const vars = Object.assign({
-      customer_name: 'Aarav Sharma',
-      order_id: 'ORD-88412',
-      order_total: '₹2,499',
-      ticket_number: 'TKT-4092',
-      subject: 'Order Delivery ETA',
-      agent_name: 'Aria (AI Concierge)',
+      customer_name: 'Customer',
+      order_id: 'ORD-0001',
+      order_total: '₹0',
+      ticket_number: 'TKT-0001',
+      subject: 'Order Inquiry',
+      agent_name: 'Support Concierge',
       sla_hours: '2',
       threshold: '5',
       reorder_qty: '50',
-      warehouse_location: 'Jaipur Central Hub',
+      warehouse_location: storeName || 'Store Hub',
       auto_hide_status: 'OFF',
-      total_skus: '48',
-      low_stock_count: '2',
-      out_of_stock_count: '1',
-      catalog_url: 'https://sellerhub.in/seller/catalog',
-      product_url: 'https://shop.sellerhub.in/brass-diya',
+      total_skus: '0',
+      low_stock_count: '0',
+      out_of_stock_count: '0',
+      catalog_url: '/seller/catalog',
+      product_url: '',
       store_name: storeName || 'Your Store',
-      items_summary: 'Handcrafted Brass Diya Set (x2)',
-      tracking_url: 'https://track.sellerhub.in/ORD-88412',
-      checkout_url: 'https://shop.sellerhub.in/checkout',
-      support_url: 'https://shop.sellerhub.in/contact',
-      csat_url: 'https://shop.sellerhub.in/rate/TKT-4092',
-      courier_name: 'Delhivery Express',
-      awb_number: 'DLV99284120IN',
-      coupon_code: 'FESTIVE15',
-      promo_code: 'FESTIVE15',
-      discount_label: '15% OFF',
-      bonus_points: '50',
-      expires_at: 'Tonight 11:59 PM',
-      refund_amount: '₹1,299',
-      product_name: 'Terracotta Lamp',
-      sku: 'SKU-TER-01',
-      stock_left: '4',
+      items_summary: 'Order Items',
+      tracking_url: '',
+      checkout_url: '',
+      support_url: '',
+      csat_url: '',
+      courier_name: 'Courier Partner',
+      awb_number: 'AWB-PENDING',
+      coupon_code: 'CODE',
+      promo_code: 'CODE',
+      discount_label: 'Discount',
+      bonus_points: '0',
+      expires_at: 'Expiry Date',
+      refund_amount: '₹0',
+      product_name: 'Store Product',
+      sku: 'SKU-001',
+      stock_left: '0',
     }, liveVars || {});
     let out = String(text || '');
     for (const [k, v] of Object.entries(vars)) {
@@ -7410,7 +7410,7 @@
       setVal('set-sup-wa-provider', st.apiMcp.whatsappProviderId || 'meta_cloud_free');
       setVal('set-sup-wa-phone-id', st.apiMcp.whatsappPhoneNumberId || '');
       setVal('set-sup-wa-mcp', st.apiMcp.whatsappMcpEndpoint || '');
-      setVal('set-sup-dlt-header', st.apiMcp.dltSenderHeader || 'SLRHUB');
+      setVal('set-sup-dlt-header', st.apiMcp.dltSenderHeader || '');
       setVal('set-sup-push-webhook', st.apiMcp.freePushWebhookUrl || '');
     }
 
@@ -7687,7 +7687,7 @@
       setVal('set-inv-wa-phone', st.apiMcp.whatsappPhoneNumber || '');
       setVal('set-inv-wa-phone-id', st.apiMcp.whatsappPhoneNumberId || '');
       setVal('set-inv-wa-mcp', st.apiMcp.whatsappMcpEndpoint || '');
-      setVal('set-inv-dlt-header', st.apiMcp.dltSenderHeader || 'SLRHUB');
+      setVal('set-inv-dlt-header', st.apiMcp.dltSenderHeader || '');
       setVal('set-inv-push-webhook', st.apiMcp.freePushWebhookUrl || '');
     }
 
@@ -8495,10 +8495,10 @@
     const displayName = document.getElementById('set-inv-display-name')?.value || legalName;
     const logoUrl = document.getElementById('set-inv-logo-url')?.value?.trim() || '';
     const sigUrl = document.getElementById('set-inv-sig-url')?.value?.trim() || '';
-    const gstin = document.getElementById('set-inv-gstin')?.value || '08AABCU9603R1ZM';
-    const prefix = document.getElementById('set-inv-prefix')?.value || 'INV-2026-';
-    const hsn = document.getElementById('set-inv-hsn')?.value || '6204';
-    const regAddr = document.getElementById('set-inv-address')?.value || 'Jaipur, Rajasthan';
+    const gstin = document.getElementById('set-inv-gstin')?.value || '';
+    const prefix = document.getElementById('set-inv-prefix')?.value || 'INV-';
+    const hsn = document.getElementById('set-inv-hsn')?.value || '';
+    const regAddr = document.getElementById('set-inv-address')?.value || '';
     const dispAddr = document.getElementById('set-inv-dispatch-addr')?.value || regAddr;
     const accent = document.getElementById('set-inv-accent')?.value || '#4f46e5';
     const signatory = document.getElementById('set-inv-signatory')?.value || 'Authorized Signatory';

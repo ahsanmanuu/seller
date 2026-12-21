@@ -686,8 +686,7 @@
                       </span>
                       <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">2m ago</span>
                     </div>
-                    <p class="text-xs text-slate-700 dark:text-slate-300">Aarav Deshmukh confirmed ₹1,299 Brass Diya
-                      order via WhatsApp OTP.</p>
+                    <p class="text-xs text-slate-700 dark:text-slate-300">No new notifications yet. Live order updates appear here automatically.</p>
                   </div>
                 </div>
                 <div
@@ -915,20 +914,20 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Catalog SKUs</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-total-skus"
-                    class="text-2xl font-extrabold text-slate-900 dark:text-white font-display">18</span>
-                  <span
-                    class="text-[10px] font-mono text-emerald-500 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 font-bold">16
+                    class="text-2xl font-extrabold text-slate-900 dark:text-white font-display">0</span>
+                  <span id="kpi-active-skus-badge"
+                    class="text-[10px] font-mono text-emerald-500 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 font-bold">0
                     Active</span>
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Valuation: <strong id="kpi-inventory-val" class="text-emerald-500 font-bold">₹5,48,200</strong>
+                  Valuation: <strong id="kpi-inventory-val" class="text-emerald-500 font-bold">₹0</strong>
                 </div>
               </div>
               <div
                 class="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 <span>Avg Margin: <strong id="kpi-avg-margin"
-                    class="text-slate-800 dark:text-slate-200">54.2%</strong></span>
-                <span class="text-emerald-400">Fleet Store</span>
+                    class="text-slate-800 dark:text-slate-200">0%</strong></span>
+                <span class="text-emerald-400">Live Catalog</span>
               </div>
             </div>
 
@@ -939,17 +938,17 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Hot Selling Champions</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-hot-selling"
-                    class="text-2xl font-extrabold text-amber-500 dark:text-amber-400 font-display">4</span>
+                    class="text-2xl font-extrabold text-amber-500 dark:text-amber-400 font-display">0</span>
                   <span
                     class="text-[10px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.2 rounded border border-amber-500/20 font-bold">Velocity</span>
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Generated: <strong class="text-slate-800 dark:text-slate-200 font-bold">₹5,27,838 GMV</strong>
+                  Generated: <strong id="kpi-hot-gmv" class="text-slate-800 dark:text-slate-200 font-bold">₹0 GMV</strong>
                 </div>
               </div>
               <div
                 class="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                <span>Avg Turnover: <strong>12 Days</strong></span>
+                <span>Avg Turnover: <strong id="kpi-avg-turnover">—</strong></span>
                 <span class="text-amber-500 font-bold">Top Tier</span>
               </div>
             </div>
@@ -961,20 +960,19 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Popular Products</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-popular"
-                    class="text-2xl font-extrabold text-cyan-500 dark:text-cyan-400 font-display">4</span>
+                    class="text-2xl font-extrabold text-cyan-500 dark:text-cyan-400 font-display">0</span>
                   <span
-                    class="text-[10px] font-mono text-cyan-500 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20 font-bold">&gt;20k
-                    Views</span>
+                    class="text-[10px] font-mono text-cyan-500 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20 font-bold">Views</span>
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
                   Total Views: <strong id="kpi-total-views"
-                    class="text-slate-800 dark:text-slate-200 font-bold">2,82,900</strong>
+                    class="text-slate-800 dark:text-slate-200 font-bold">0</strong>
                 </div>
               </div>
               <div
                 class="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                <span>Click CTR: <strong>18.4%</strong></span>
-                <span class="text-cyan-400 font-bold">Diwali Rush</span>
+                <span>Click CTR: <strong id="kpi-ctr">0%</strong></span>
+                <span class="text-cyan-400 font-bold">Live</span>
               </div>
             </div>
 
@@ -985,13 +983,13 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Max RTO Products</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-max-rto"
-                    class="text-2xl font-extrabold text-rose-500 dark:text-rose-400 font-display">3</span>
+                    class="text-2xl font-extrabold text-rose-500 dark:text-rose-400 font-display">0</span>
                   <span
                     class="text-[10px] font-mono text-rose-500 bg-rose-500/10 px-1.5 py-0.2 rounded border border-rose-500/20 font-bold">&gt;15%
                     RTO</span>
                 </div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Jaipur Blue Pottery (28.6% RTO)
+                <div id="kpi-top-rto-label" class="text-[11px] text-slate-500 dark:text-slate-400">
+                  No high-RTO items
                 </div>
               </div>
               <div
@@ -1000,7 +998,7 @@
                   class="text-rose-500 hover:text-rose-600 font-bold cursor-pointer">
                   Review RTO Risk
                 </button>
-                <span class="text-slate-400">Fragile Ceramics</span>
+                <span class="text-slate-400">Live</span>
               </div>
             </div>
 
@@ -1011,13 +1009,13 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Cart Abandoned Products</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-abandoned"
-                    class="text-2xl font-extrabold text-yellow-500 dark:text-yellow-400 font-display">3</span>
-                  <span
-                    class="text-[10px] font-mono text-yellow-500 bg-yellow-500/10 px-1.5 py-0.2 rounded border border-yellow-500/20 font-bold">105
+                    class="text-2xl font-extrabold text-yellow-500 dark:text-yellow-400 font-display">0</span>
+                  <span id="kpi-abandoned-carts"
+                    class="text-[10px] font-mono text-yellow-500 bg-yellow-500/10 px-1.5 py-0.2 rounded border border-yellow-500/20 font-bold">0
                     Carts</span>
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Recoverable: <strong class="text-slate-800 dark:text-slate-200 font-bold">₹3,20,700 GMV</strong>
+                  Recoverable: <strong id="kpi-recoverable-gmv" class="text-slate-800 dark:text-slate-200 font-bold">₹0 GMV</strong>
                 </div>
               </div>
               <div
@@ -1026,7 +1024,7 @@
                   class="text-yellow-500 hover:text-yellow-600 font-bold cursor-pointer">
                   Trigger WhatsApp Bot
                 </button>
-                <span class="text-slate-400">5% Discount</span>
+                <span class="text-slate-400">Recovery</span>
               </div>
             </div>
 
@@ -1037,13 +1035,13 @@
                 <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Complained / Defect Risk</span>
                 <div class="flex items-baseline gap-2">
                   <span id="kpi-complained"
-                    class="text-2xl font-extrabold text-orange-500 dark:text-orange-400 font-display">3</span>
-                  <span
-                    class="text-[10px] font-mono text-orange-500 bg-orange-500/10 px-1.5 py-0.2 rounded border border-orange-500/20 font-bold">31
+                    class="text-2xl font-extrabold text-orange-500 dark:text-orange-400 font-display">0</span>
+                  <span id="kpi-complained-tickets"
+                    class="text-[10px] font-mono text-orange-500 bg-orange-500/10 px-1.5 py-0.2 rounded border border-orange-500/20 font-bold">0
                     Tickets</span>
                 </div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Temple Bell (3.2⭐, 14 tickets)
+                <div id="kpi-top-complained-label" class="text-[11px] text-slate-500 dark:text-slate-400">
+                  No defect alerts
                 </div>
               </div>
               <div
@@ -1052,7 +1050,7 @@
                   class="text-orange-500 hover:text-orange-600 font-bold cursor-pointer">
                   Quarantine / Audit
                 </button>
-                <span class="text-rose-500 font-bold">2 Blocked</span>
+                <span id="kpi-blocked-count" class="text-rose-500 font-bold">0 Blocked</span>
               </div>
             </div>
 
@@ -1178,7 +1176,7 @@
                     <span id="low-stock-alert-badge"
                       class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
                       <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                      <span id="low-stock-badge-count">3 SKUs Critical</span>
+                      <span id="low-stock-badge-count">0 SKUs Critical</span>
                     </span>
                   </div>
                   <p class="text-xs text-slate-500 dark:text-slate-400">Automated burn rate forecasting, stockout risk
@@ -1190,12 +1188,12 @@
               <div class="flex items-center gap-3 sm:gap-4 text-xs font-mono shrink-0">
                 <div class="text-right">
                   <div class="text-[10px] text-slate-400 uppercase tracking-wider">VALUE AT RISK</div>
-                  <div id="radar-value-at-risk" class="font-bold text-rose-500">₹42,600</div>
+                  <div id="radar-value-at-risk" class="font-bold text-rose-500">₹0</div>
                 </div>
                 <div class="h-6 w-px bg-slate-200 dark:border-white/10"></div>
                 <div class="text-right">
                   <div class="text-[10px] text-slate-400 uppercase tracking-wider">AVG DAYS LEFT</div>
-                  <div id="radar-avg-days-left" class="font-bold text-amber-500">2.4 Days</div>
+                  <div id="radar-avg-days-left" class="font-bold text-amber-500">—</div>
                 </div>
                 <div class="h-6 w-px bg-slate-200 dark:border-white/10"></div>
                 <button onclick="window.filterByTab('LOW_STOCK', document.querySelector('[data-tab=LOW_STOCK]'))"
@@ -5224,14 +5222,32 @@
 
         const list = productsList || window.catalogState.products || [];
         setTxt('kpi-total-skus', summary.totalProducts ?? list.length ?? 0);
+        setTxt('kpi-active-skus-badge', list.filter(p => p.status === 'ACTIVE').length + ' Active');
         setTxt('kpi-inventory-val', '₹' + (summary.totalInventoryValuationInr ?? 0).toLocaleString('en-IN'));
         setTxt('kpi-avg-margin', (summary.avgMarginPercent ?? 0) + '%');
-        setTxt('kpi-hot-selling', summary.hotSellingCount ?? list.filter(p => p.isHotSelling).length ?? 0);
+        const hotList = list.filter(p => p.isHotSelling);
+        setTxt('kpi-hot-selling', summary.hotSellingCount ?? hotList.length ?? 0);
+        const hotGmv = hotList.reduce((acc, p) => acc + (Number(p.price || 0) * Number(p.unitsSold || 0)), 0);
+        setTxt('kpi-hot-gmv', '₹' + Math.round(hotGmv).toLocaleString('en-IN') + ' GMV');
         setTxt('kpi-popular', summary.popularCount ?? list.filter(p => p.isPopular || (p.viewCount || 0) > 20000).length ?? 0);
         setTxt('kpi-total-views', (summary.totalViews ?? 0).toLocaleString('en-IN'));
-        setTxt('kpi-max-rto', summary.highRtoCount ?? list.filter(p => (p.rtoRate || 0) >= 18).length ?? 0);
-        setTxt('kpi-abandoned', summary.cartAbandonedCount ?? list.filter(p => (p.cartAbandonmentCount || 0) >= 25).length ?? 0);
-        setTxt('kpi-complained', summary.complainedCount ?? list.filter(p => (p.complaintCount || 0) >= 6).length ?? 0);
+        const rtoList = list.filter(p => (p.rtoRate || 0) >= 18);
+        setTxt('kpi-max-rto', summary.highRtoCount ?? rtoList.length ?? 0);
+        const topRto = [...rtoList].sort((a, b) => (b.rtoRate || 0) - (a.rtoRate || 0))[0];
+        setTxt('kpi-top-rto-label', topRto ? `${String(topRto.title || '').slice(0, 26)} (${topRto.rtoRate}% RTO)` : 'No high-RTO items');
+        const abList = list.filter(p => (p.cartAbandonmentCount || 0) >= 25);
+        setTxt('kpi-abandoned', summary.cartAbandonedCount ?? abList.length ?? 0);
+        const totalAbCarts = list.reduce((acc, p) => acc + Number(p.cartAbandonmentCount || 0), 0);
+        const recGmv = list.reduce((acc, p) => acc + (Number(p.cartAbandonmentCount || 0) * Number(p.price || 0)), 0);
+        setTxt('kpi-abandoned-carts', `${totalAbCarts} Carts`);
+        setTxt('kpi-recoverable-gmv', '₹' + Math.round(recGmv).toLocaleString('en-IN') + ' GMV');
+        const compList = list.filter(p => (p.complaintCount || 0) >= 6);
+        setTxt('kpi-complained', summary.complainedCount ?? compList.length ?? 0);
+        const totalTickets = list.reduce((acc, p) => acc + Number(p.complaintCount || 0), 0);
+        setTxt('kpi-complained-tickets', `${totalTickets} Tickets`);
+        const topComp = [...compList].sort((a, b) => (b.complaintCount || 0) - (a.complaintCount || 0))[0];
+        setTxt('kpi-top-complained-label', topComp ? `${String(topComp.title || '').slice(0, 24)} (${topComp.complaintCount} tickets)` : 'No defect alerts');
+        setTxt('kpi-blocked-count', `${list.filter(p => p.status === 'BLOCKED').length} Blocked`);
 
         setTxt('tab-products-badge', summary.totalProducts ?? list.length ?? 0);
         setTxt('tab-count-all', list.length);

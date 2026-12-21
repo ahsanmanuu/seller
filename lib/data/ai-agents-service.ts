@@ -908,14 +908,14 @@ function applyAutoHealthTracking(state: StoreAiAgentsState): void {
       reasons.push(`${openIssues.length} issue(s) flagged`);
     }
 
-    if ((agent.avgLatencyMs || 320) > 1500) {
+    if ((agent.avgLatencyMs || 0) > 1500) {
       score -= 8;
       reasons.push('Elevated latency');
     }
 
     score = Math.max(20, Math.min(100, score));
     agent.healthScore = score;
-    agent.uptimePercent = agent.uptimePercent ?? (score >= 90 ? 99.9 : 98.4);
+    agent.uptimePercent = agent.uptimePercent ?? (provReady && !provError ? 100 : 0);
     agent.healthStatus = score >= 88 ? 'HEALTHY' : score >= 65 ? 'ATTENTION' : 'DEGRADED';
     agent.healthReason = reasons.length > 0 ? reasons.join(' • ') : `Optimal • ${prov?.name || 'Gemini'} Ready`;
   }
@@ -1389,12 +1389,12 @@ export async function runAiSwarmAnalysis(
   for (const agent of agentsToRun) {
     agent.lastRunAt = now;
     agent.actionsExecuted = (agent.actionsExecuted || 0) + 1;
-    const series = Array.isArray(agent.dailySeries) && agent.dailySeries.length === 7 ? [...agent.dailySeries] : [4, 6, 5, 8, 7, 9, 10];
+    const series = Array.isArray(agent.dailySeries) && agent.dailySeries.length === 7 ? [...agent.dailySeries] : [0, 0, 0, 0, 0, 0, 0];
     series[6] = (series[6] || 0) + 1;
     agent.dailySeries = series;
-    agent.avgLatencyMs = agent.avgLatencyMs || 310;
-    agent.successRatePercent = agent.successRatePercent || 98.8;
-    agent.estimatedImpactInr = (agent.estimatedImpactInr || 3500) + 450;
+    agent.avgLatencyMs = agent.avgLatencyMs || 0;
+    agent.successRatePercent = agent.successRatePercent || 0;
+    agent.estimatedImpactInr = agent.estimatedImpactInr || 0;
     agent.lastOutcomeSummary = `Scanned ${orders.length} live order(s) at ${now.slice(11, 19)} UTC • Confidence ${agent.confidenceThreshold}%+`;
 
     if (agent.category === 'order' || agent.category === 'logistics') {
