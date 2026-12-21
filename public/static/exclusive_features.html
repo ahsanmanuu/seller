@@ -110,14 +110,14 @@
   <!-- MASTER PARENT STICKY HEADER -->
   <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-5 py-2.5 transition-all duration-300">
     <div class="max-w-[1440px] mx-auto relative">
-      <div class="master-header-capsule relative flex items-center justify-between h-auto 2xl:h-16 px-3 sm:px-4 rounded-2xl backdrop-blur-2xl flex-nowrap gap-2 xl:gap-3">
+      <div class="master-header-capsule relative flex items-center justify-between h-auto 2xl:h-16 px-3 sm:px-4 rounded-2xl backdrop-blur-2xl flex-wrap 2xl:flex-nowrap gap-2 xl:gap-3">
         
         <!-- Left: Brand Logo -->
         <div class="flex items-center gap-2.5 shrink-0">
           <a href="/" class="flex items-center gap-2 group">
             <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
             <span class="inline-block font-display text-lg sm:text-xl font-bold theme-heading tracking-tight">SellerHub</span>
-            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
           </a>
         </div>
 
@@ -133,7 +133,7 @@
           <a href="/themes" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Themes Gallery (34 Free Production Themes)">
             <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">palette</span>
             <span>Themes Gallery</span>
-            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-500 dark:text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 notranslate" translate="no">34 Free</span>
           </a>
           <a href="/registered-stores" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Live Registered Merchant Stores">
             <span class="material-symbols-outlined text-sm text-emerald-500 notranslate" translate="no">storefront</span>
@@ -144,37 +144,37 @@
             <span>Fees</span>
           </a>
           <a href="/#pricing" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Transparent Pricing Plans">
-            <span class="material-symbols-outlined text-sm text-purple-500 dark:text-purple-400 notranslate" translate="no">payments</span>
+            <span class="material-symbols-outlined text-sm text-purple-400 notranslate" translate="no">payments</span>
             <span>Pricing</span>
           </a>
           <a href="/#faq" class="px-2 xl:px-3 py-1.5 text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap" title="Frequently Asked Questions & Guides">
             <span class="material-symbols-outlined text-sm text-amber-500 notranslate" translate="no">help</span>
             <span>FAQ</span>
           </a>
-          
         </nav>
 
-        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Start Trial -->
+        <!-- Right: Universal Language Selector, Region/Currency, Theme Settings, Sign In & Create Store -->
         <div class="header-action-cluster flex items-center gap-1.5 sm:gap-2 shrink-0 flex-nowrap ml-auto">
+          
           <!-- Language Selector -->
-          <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
-            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no">translate</span>
+          <button onclick="window.openLanguageModal()" id="lang-btn" aria-label="Translate Website" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-sm text-indigo-500 notranslate" translate="no" >translate</span>
             <span id="header-lang-label" class="hidden">English</span>
-            <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no">expand_more</span>
+            <span id="lang-expand-icon" class="hidden material-symbols-outlined text-xs theme-muted notranslate" translate="no" >expand_more</span>
           </button>
 
           <!-- Region & Currency Selector -->
-          <button onclick="window.openRegionModal()" id="region-btn" aria-label="Region and Currency" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
-            <span id="header-flag" class="notranslate" translate="no">🇮🇳</span>
-            <span id="header-currency-label" class="hidden whitespace-nowrap notranslate" translate="no">INR ₹</span>
+          <button onclick="window.openRegionModal()" id="region-btn" aria-label="Region and Currency" class="flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-mono font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0">
+            <span id="header-flag" class="notranslate" translate="no" >🇮🇳</span>
+            <span id="header-currency-label" class="hidden whitespace-nowrap notranslate" translate="no" >INR ₹</span>
           </button>
 
-          <!-- Theme Settings (Dark & Light Mode) -->
-          <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-8 h-8 rounded-xl text-xs font-semibold text-slate-900 dark:text-slate-100 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-base text-slate-900 dark:text-slate-100 notranslate" translate="no" id="mode-icon">dark_mode</span>
+          <!-- Theme Settings Toggle -->
+          <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-8 h-8 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
           </button>
 
-          <!-- Buyer Active Session Pill & Logout -->
+          <!-- Buyer Active Session Pill & Logout (Dynamically visible if buyer is logged in) -->
           <div id="header-buyer-pill" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs shrink-0">
             <a href="/user/dashboard" class="flex items-center gap-1.5 font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">account_circle</span>
@@ -185,15 +185,15 @@
             </button>
           </div>
 
-          <!-- Sign In Button -->
-          <button onclick="window.toggleAuthModal('user')" id="header-signin-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
+          <!-- Sign In Button (User / Buyer Login & Register) -->
+          <button onclick="window.toggleAuthModal('user')" id="header-signin-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold theme-body hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0">
             Sign In
           </button>
 
-          <!-- Create Store CTA -->
+          <!-- Create Store CTA (Seller Onboarding & 120-Day Starter Plan) -->
           <button onclick="window.toggleAuthModal('register')" id="header-cta-btn" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shrink-0 whitespace-nowrap">
             <span>Create Store</span>
-            <span class="material-symbols-outlined text-sm text-white notranslate" translate="no">arrow_forward</span>
+            <span class="material-symbols-outlined text-sm notranslate" translate="no" >arrow_forward</span>
           </button>
 
           <!-- Mobile Menu Toggle Button -->
@@ -212,7 +212,7 @@
         </div>
         <a href="/" class="flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-black/5 dark:hover:bg-white/5 font-semibold theme-heading transition-colors">
           <span class="flex items-center gap-2.5">
-            <span class="mobile-nav-icon-badge bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><span class="material-symbols-outlined text-base notranslate" translate="no">home</span></span>
+            <span class="mobile-nav-icon-badge bg-slate-500/15 text-slate-600 dark:text-slate-300"><span class="material-symbols-outlined text-base notranslate" translate="no">home</span></span>
             <span>Home</span>
           </span>
           <span class="material-symbols-outlined text-sm theme-muted notranslate" translate="no">chevron_right</span>
@@ -274,6 +274,7 @@
           <button onclick="window.toggleMobileNav(); window.toggleAuthModal('register')" class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 shadow-md cursor-pointer">Create Store</button>
         </div>
       </div>
+
     </div>
   </header>
 
