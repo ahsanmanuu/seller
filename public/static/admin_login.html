@@ -125,10 +125,69 @@
       border: 0;
     }
   </style>
-  <link rel="stylesheet" href="/static/platform_theme.css">
+      <link rel="stylesheet" href="/static/platform_theme.css">
   <script src="/static/platform_theme.js"></script>
+  <style id="admin-login-hero-style">
+    /* Premium hero background: Pexels photo 1181307 stored locally */
+    body.admin-login-hero {
+      background-image:
+        linear-gradient(135deg, rgba(2, 6, 23, 0.82), rgba(15, 23, 42, 0.64) 55%, rgba(2, 6, 23, 0.86)),
+        url('/static/admin-hero.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+      background-repeat: no-repeat !important;
+    }
+    html:not(.dark) body.admin-login-hero {
+      background-image:
+        linear-gradient(135deg, rgba(248, 250, 252, 0.78), rgba(241, 245, 249, 0.6) 55%, rgba(248, 250, 252, 0.82)),
+        url('/static/admin-hero.jpg') !important;
+    }
+    /* Decorative dot grid becomes subtle over the photo */
+    .grid-backdrop { opacity: 0.35 !important; }
+
+    /* Premium glass header */
+    header[role="banner"] {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 41, 59, 0.55)) !important;
+      border: 1px solid rgba(148, 163, 184, 0.24) !important;
+      border-radius: 1.1rem !important;
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+      box-shadow: 0 14px 36px -14px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      backdrop-filter: blur(20px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    html:not(.dark) header[role="banner"] {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(241, 245, 249, 0.62)) !important;
+      border: 1px solid rgba(255, 255, 255, 0.8) !important;
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    header[role="banner"] .w-10.h-10.rounded-2xl {
+      box-shadow: 0 0 22px rgba(99, 102, 241, 0.4);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    }
+    header[role="banner"] .w-10.h-10.rounded-2xl:hover { transform: scale(1.08) rotate(-4deg); }
+
+    /* Premium login card depth */
+    #admin-login-card {
+      box-shadow: 0 28px 64px -22px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.15) !important;
+    }
+    #adm-submit-btn {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
+    }
+    #adm-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -8px rgba(139, 92, 246, 0.6) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      header[role="banner"],
+      header[role="banner"] .w-10.h-10.rounded-2xl,
+      #adm-submit-btn { transition: none !important; transform: none !important; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-colors duration-300">
+<body class="bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden transition-colors duration-300 admin-login-hero">
   <!-- Security Status Indicators (replaces decorative aurora) -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10 grid-backdrop" aria-hidden="true">
     <div class="absolute top-4 left-4 flex items-center gap-2 text-[10px] font-mono text-slate-400 dark:text-slate-500">
