@@ -1,0 +1,768 @@
+  <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-5xl max-h-[92vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden relative grid grid-cols-1 md:grid-cols-12 my-auto">
+      
+      <!-- Close Button -->
+      <button onclick="window.closeAuthModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer shadow-sm border border-slate-200/80 dark:border-slate-700">
+        <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
+      </button>
+
+      <!-- LEFT PANE: BRANDED VISUAL & TRUST SHOWCASE (Desktop & Tablet) -->
+      <div class="md:col-span-5 flex flex-col justify-between p-6 sm:p-7 relative overflow-hidden text-white border-r border-slate-800" style="background: linear-gradient(165deg, #0c1229 0%, #111a3d 50%, #16204c 100%) !important;">
+        <!-- Ambient Glowing Orbs -->
+        <div class="absolute -top-16 -left-16 w-52 h-52 rounded-full bg-indigo-500/30 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -right-16 w-52 h-52 rounded-full bg-cyan-500/25 blur-3xl pointer-events-none"></div>
+
+        <!-- BUYER PORTAL LEFT SHOWCASE (Shown when in user/buyer auth mode) -->
+        <div id="auth-modal-left-user" class="relative z-10 flex flex-col justify-between h-full space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600/35 border border-indigo-400/50 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+                <span class="material-symbols-outlined text-lg text-indigo-400 notranslate" translate="no">account_circle</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-black text-lg text-white tracking-tight">Buyer Account</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-500/30 text-indigo-300 border border-indigo-400 uppercase tracking-wider shadow-sm">Verified</span>
+                </div>
+                <span class="text-[10px] text-cyan-300 font-mono font-bold">Fast SellerHub Checkout</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-100 font-medium leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
+              Experience ultra-fast 1-click checkout, saved multi-address shipping book, digital warranty vault, and wallet cashback rewards across all authentic stores.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/30 border border-emerald-400 text-emerald-300 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">bolt</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white tracking-wide">Direct UPI Auto-Routing</div>
+                <p class="text-[11px] text-slate-100 leading-tight">Pay instantly with GPay, PhonePe or Paytm with 0% gateway failure.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/30 border border-amber-400 text-amber-300 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">home_pin</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white tracking-wide">Smart Geolocation Address Book</div>
+                <p class="text-[11px] text-slate-100 leading-tight">Auto-populate addresses and pin codes with 100% free postal database.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+              <div class="w-8 h-8 rounded-lg bg-purple-500/30 border border-purple-400 text-purple-300 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base notranslate" translate="no">verified_user</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white tracking-wide">Warranty &amp; Order Vault</div>
+                <p class="text-[11px] text-slate-100 leading-tight">Track shipments in realtime and store cryptographic warranty certificates.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Trust Badge -->
+          <div class="pt-2.5 border-t border-slate-700/60">
+            <div class="p-2.5 rounded-xl bg-white/[0.08] border border-white/20 flex items-center justify-between text-xs backdrop-blur-md">
+              <div class="flex items-center gap-1.5 text-amber-300 font-bold">
+                <span>★★★★★</span>
+                <span class="text-white font-black text-xs">4.96 / 5.0</span>
+                <span class="text-slate-300 text-[10px] font-normal">(Verified Buyer Rating)</span>
+              </div>
+              <div class="flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>100% SellerHub</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SELLER / MERCHANT PORTAL LEFT SHOWCASE (Shown when in seller mode) -->
+        <div id="auth-modal-left-seller" class="relative z-10 hidden flex-col justify-between h-full space-y-4">
+          <!-- Top Header & Brand -->
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600/35 border border-indigo-400/50 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+                <img src="/static/sellerhub-logo.svg" alt="SellerHub" class="w-6 h-6 object-contain">
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-black text-lg text-white tracking-tight">SellerHub</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/30 text-emerald-300 border border-emerald-400 uppercase tracking-wider shadow-sm">0% Fee</span>
+                </div>
+                <span class="text-[10px] text-cyan-300 font-mono font-bold">SellerHub Direct-to-Consumer Core</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-100 font-medium leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
+              India's premiere sovereign direct-to-consumer commerce operating system with sub-400ms edge telemetry and instant UPI settlements.
+            </p>
+          </div>
+
+          <!-- Center Image Banner & Floating Glass Cards -->
+          <div class="my-3 space-y-3">
+            <!-- Pro E-Commerce Studio Visual Showcase Banner -->
+            <div class="relative rounded-2xl overflow-hidden border border-indigo-400/40 bg-[#0d1226] shadow-[0_18px_45px_rgba(6,182,212,0.18)] ring-1 ring-white/10 group">
+              <!-- Top Badges Overlay -->
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950/85 backdrop-blur-md border border-emerald-400/70 text-[10px] font-extrabold text-emerald-300 flex items-center gap-1.5 shadow-md">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  AI Quantum Cloud Active
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950/85 backdrop-blur-md border border-cyan-400/70 text-[10px] font-mono font-extrabold text-cyan-300 shadow-md">
+                  Sub-400ms
+                </span>
+              </div>
+              
+              <img src="/static/seller-portal-showcase.jpg" alt="SellerHub Modern 3D Storefront &amp; Real-Time Analytics Studio" class="w-full h-40 sm:h-44 object-cover object-center brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-500">
+              
+              <!-- Bottom Solid High-Contrast Bar (Fully Legible, Never Washed Out) -->
+              <div class="bg-slate-950/90 backdrop-blur-md border-t border-white/10 px-3 py-2 flex items-center justify-between">
+                <span class="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+                  100% Direct UPI Settlement
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300 border border-emerald-400/80 font-mono font-black text-[11px]">
+                  ₹0 Fee
+                </span>
+              </div>
+            </div>
+
+            <!-- 3 High-Contrast Elevated Metric Cards (Luminous Glass Cards in Dark Mode) -->
+            <div class="space-y-2">
+              <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/30 border border-amber-400 text-amber-300 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base notranslate" translate="no">bolt</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white tracking-wide">Sub-400ms Checkout Engine</div>
+                  <p class="text-[11px] text-slate-100 leading-tight" style="text-align: justify !important; text-justify: inter-word !important;">Instant multi-carrier routing &amp; sovereign edge caching.</p>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+                <div class="w-8 h-8 rounded-lg bg-purple-500/30 border border-purple-400 text-purple-300 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base notranslate" translate="no">smart_toy</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white tracking-wide">12 Autonomous AI Multi-Agents</div>
+                  <p class="text-[11px] text-slate-100 leading-tight" style="text-align: justify !important; text-justify: inter-word !important;">Cart recovery, logistics tracking &amp; 24/7 AI sales CRM.</p>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 transition-all flex items-center gap-3 shadow-lg backdrop-blur-md">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/30 border border-emerald-400 text-emerald-300 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base notranslate" translate="no">account_balance</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white tracking-wide">Direct SellerHub Banking</div>
+                  <p class="text-[11px] text-slate-100 leading-tight" style="text-align: justify !important; text-justify: inter-word !important;">Direct merchant bank payout with zero platform escrow.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Trust Badge -->
+          <div class="pt-2.5 border-t border-slate-700/60">
+            <div class="p-2.5 rounded-xl bg-white/[0.08] border border-white/20 flex items-center justify-between text-xs backdrop-blur-md">
+              <div class="flex items-center gap-1.5 text-amber-300 font-bold">
+                <span>★★★★★</span>
+                <span class="text-white font-black text-xs">4.96 / 5.0</span>
+                <span class="text-slate-300 text-[10px] font-normal">(Verified)</span>
+              </div>
+              <div class="flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>12,400+ Brands Live</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: CENTERED, HIGH-CONTRAST, MODERN INTERACTIVE PANEL -->
+      <div class="md:col-span-7 p-5 sm:p-7 flex flex-col justify-start items-center bg-slate-50/70 dark:bg-[#111827]/95 transition-colors duration-200 max-h-[92vh] overflow-y-auto">
+        <!-- 1. BUYER / USER ACCOUNT WRAPPER (Shown in user auth mode) -->
+        <div id="auth-wrapper-user" class="w-full max-w-md mx-auto my-auto space-y-4 flex flex-col justify-center">
+          <!-- Header & Nav Tabs (Centered) -->
+          <div class="space-y-3 text-center">
+            <div>
+              <h3 id="user-auth-main-title" class="font-display font-black text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">Customer Account</h3>
+              <p id="user-auth-main-subtitle" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed max-w-sm mx-auto" style="text-align: center !important;">Sign in to track orders, manage address book, and access wallet rewards.</p>
+            </div>
+
+            <!-- Main Mode Switcher: Sign In vs Register vs Forgot (Centered) -->
+            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-200/80 dark:bg-slate-800/90 rounded-xl text-xs font-bold border border-slate-300/80 dark:border-slate-700/80 w-full shadow-inner">
+              <button id="modal-user-tab-signin" onclick="window.switchUserAuthTab('signin')" class="py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1 font-bold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">login</span>
+                <span>Sign In</span>
+              </button>
+              <button id="modal-user-tab-register" onclick="window.switchUserAuthTab('register')" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">person_add</span>
+                <span>Register User</span>
+              </button>
+              <button id="modal-user-tab-forgot" onclick="window.switchUserAuthTab('forgot')" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">lock_reset</span>
+                <span>Forgot Pass</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: USER SIGN IN FORM -->
+          <div id="panel-user-signin" class="space-y-3">
+            <form onsubmit="window.handleUserAuthLogin(event)" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Registered Email Address</label>
+                <input id="user-auth-email" type="email" value="arjun.sharma@example.com" placeholder="name@example.com" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200">Password / PIN</label>
+                  <a href="javascript:void(0)" onclick="window.quickFillBuyerCredentials()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-bold">Quick-fill Demo</a>
+                </div>
+                <input id="user-auth-password" type="password" placeholder="Enter secure password" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300 select-none">
+                  <input type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 border-slate-300 dark:border-slate-600">
+                  <span class="text-[11px] font-medium">Remember session</span>
+                </label>
+                <button type="button" onclick="window.switchUserAuthTab('forgot')" class="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-[11px] font-bold">Forgot password?</button>
+              </div>
+
+              <div id="user-auth-feedback" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+
+              <button id="user-auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">login</span>
+                <span id="user-auth-submit-btn-text">Sign In to Customer Account</span>
+              </button>
+
+              <div class="text-center pt-1">
+                <span class="text-[11px] text-slate-600 dark:text-slate-400">New customer? </span>
+                <button type="button" onclick="window.switchUserAuthTab('register')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Register New User Account →</button>
+              </div>
+
+              <!-- Crisp Native HTML Trust Chips -->
+              <div class="pt-1 flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">verified</span>
+                  <span>Saved Address Book</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">bolt</span>
+                  <span>1-Click UPI Checkout</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">shield</span>
+                  <span>Order Vault</span>
+                </span>
+              </div>
+
+              <div class="text-center pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                Are you a merchant? <button type="button" onclick="window.toggleAuthModal('seller')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">Seller / Merchant Portal →</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 2: USER REGISTRATION FORM -->
+          <div id="panel-user-register" class="space-y-3 hidden">
+            <form onsubmit="window.handleUserAuthRegister(event)" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Full Name</label>
+                <input id="user-reg-name" type="text" placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Email Address</label>
+                  <input id="user-reg-email" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Mobile (WhatsApp Updates)</label>
+                  <div class="relative flex items-center">
+                    <span class="absolute left-3 text-xs font-mono font-bold text-slate-500 dark:text-slate-400 notranslate" translate="no">+91</span>
+                    <input id="user-reg-phone" type="tel" maxlength="10" placeholder="9876543210" oninput="this.value = this.value.replace(/\D/g, '')" class="w-full pl-11 pr-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Password</label>
+                  <input id="user-reg-password" type="password" minlength="6" placeholder="Min 6 characters" oninput="window.validateUserPasswordMatch()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Confirm Password</label>
+                  <input id="user-reg-confirm-password" type="password" minlength="6" placeholder="Re-type password" oninput="window.validateUserPasswordMatch()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+              </div>
+
+              <div id="user-reg-password-hint" class="text-[10px] hidden font-semibold text-center"></div>
+              <div id="user-reg-feedback" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+
+              <button id="user-reg-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">how_to_reg</span>
+                <span id="user-reg-submit-btn-text">Create User Account →</span>
+              </button>
+
+              <div class="text-center pt-1">
+                <span class="text-[11px] text-slate-600 dark:text-slate-400">Already have an account? </span>
+                <button type="button" onclick="window.switchUserAuthTab('signin')" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Sign In Instead →</button>
+              </div>
+
+              <div class="text-center pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                Are you a merchant? <button type="button" onclick="window.toggleAuthModal('seller')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">Seller / Merchant Portal →</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 3: USER FORGOT PASSWORD -->
+          <div id="panel-user-forgot" class="space-y-3 hidden">
+            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/25 text-xs text-slate-800 dark:text-slate-200 space-y-1 shadow-sm">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 text-xs">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">lock_reset</span>
+                <span>User Account Password Reset</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                Enter your registered email address below. You can also sign in directly using the demo account credentials.
+              </p>
+            </div>
+            <form onsubmit="window.handleUserForgotSubmit(event)" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Registered Email Address</label>
+                <input id="user-forgot-email" type="email" value="arjun.sharma@example.com" placeholder="name@example.com" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+              <div id="user-forgot-feedback" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">send</span>
+                <span>Send Recovery Instructions</span>
+              </button>
+            </form>
+            <div class="text-center pt-1">
+              <button type="button" onclick="window.switchUserAuthTab('signin')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                &larr; Return to Sign In
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. MERCHANT / SELLER PORTAL WRAPPER (Shown in seller/register mode from 'Create Store') -->
+        <div id="auth-wrapper-seller" class="hidden w-full max-w-lg mx-auto my-auto space-y-3.5 flex flex-col justify-center">
+          
+          <!-- Header & Nav Tabs (Centered) -->
+          <div class="space-y-3 text-center">
+            <div>
+              <h3 id="auth-main-title" class="font-display font-black text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">Merchant Portal</h3>
+              <p id="auth-main-subtitle" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed max-w-sm mx-auto" style="text-align: center !important;">Manage your storefront, telemetry, and live order fulfillment.</p>
+            </div>
+
+            <!-- Main Mode Switcher: Sign In vs Register vs Forgot (Centered) -->
+            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-200/80 dark:bg-slate-800/90 rounded-xl text-xs font-bold border border-slate-300/80 dark:border-slate-700/80 w-full shadow-inner">
+              <button id="modal-tab-signin" onclick="window.switchAuthModalTab('signin')" class="py-1.5 rounded-lg bg-indigo-600 text-white shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1 font-bold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">login</span>
+                <span>Sign In</span>
+              </button>
+              <button id="modal-tab-register" onclick="window.switchAuthModalTab('register')" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>
+                <span>Register Store</span>
+              </button>
+              <button id="modal-tab-forgot" onclick="window.switchAuthModalTab('forgot')" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">lock_reset</span>
+                <span>Forgot Pass</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 1: SIGN IN FORM (Centered, Sleek, High Contrast) -->
+          <div id="panel-signin" class="space-y-3">
+            <!-- Role Toggle: Seller vs Admin -->
+            <div class="flex items-center justify-between p-1 bg-slate-200/70 dark:bg-slate-800/80 rounded-xl border border-slate-300/80 dark:border-slate-700 text-xs font-semibold">
+              <button id="auth-tab-seller" onclick="window.switchAuthRole('seller')" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer text-center shadow-sm">Seller Cockpit</button>
+              <button id="auth-tab-admin" onclick="window.switchAuthRole('admin')" class="flex-1 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer text-center">Master Admin</button>
+            </div>
+
+            <form onsubmit="window.handleAuthSubmit(event)" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Email / Merchant ID</label>
+                <input id="auth-email" type="text" placeholder="name@store.com" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200">Passkey / Password</label>
+                  <a href="javascript:void(0)" onclick="window.quickFillCredentials()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-bold">Quick-fill Demo</a>
+                </div>
+                <input id="auth-password" type="password" placeholder="Enter secure password" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+              </div>
+
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <label class="flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300 select-none">
+                  <input type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 border-slate-300 dark:border-slate-600">
+                  <span class="text-[11px] font-medium">Remember session</span>
+                </label>
+                <button type="button" onclick="window.switchAuthModalTab('forgot')" class="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-[11px] font-bold">Forgot password?</button>
+              </div>
+
+              <div id="auth-login-feedback" class="hidden p-2.5 rounded-xl text-xs font-semibold text-center"></div>
+
+              <button id="auth-submit-btn" type="submit" class="w-full min-h-[42px] py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">rocket_launch</span>
+                <span id="auth-submit-btn-text">Enter Seller Dashboard</span>
+              </button>
+
+              <!-- SellerHub End-to-End Cryptography Trust Anchor (Centered) -->
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm text-indigo-500 dark:text-indigo-400 notranslate" translate="no">lock</span>
+                  <span class="font-medium">End-to-End Cryptography</span>
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
+                  Zero-Trust Active
+                </span>
+              </div>
+
+              <!-- Crisp Native HTML Trust Chips (Centered, High Legibility, No Clashing Images) -->
+              <div class="pt-1 flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">verified</span>
+                  <span>0% Fee Guaranteed</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">bolt</span>
+                  <span>Instant Direct UPI</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">shield</span>
+                  <span>Encrypted</span>
+                </span>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 2: SELLER REGISTRATION FORM (Production-Grade, Dynamic URL & Category Compliance) -->
+          <div id="panel-register" class="space-y-3 hidden">
+            <form id="seller-registration-form" onsubmit="window.handleSellerRegister(event)" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="reg-store-name" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Store / Brand Name</label>
+                  <input id="reg-store-name" type="text" placeholder="e.g. Varanasi Silk House" oninput="window.handleRegStoreNameInput(this.value)" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+                <div>
+                  <label for="reg-category" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Store Category</label>
+                  <select id="reg-category" onchange="window.updateRegCategoryCompliance(false)" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white dark:[color-scheme:dark] text-xs font-semibold focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                    <option value="heritage">Handloom, Heritage Art &amp; GI Crafts</option>
+                    <option value="electronics">Electronics, Computers &amp; Mobile Accessories</option>
+                    <option value="tech">Studio Acoustics, Audio &amp; Smart Gadgets</option>
+                    <option value="fashion">Fashion, Apparel &amp; Ethnic Wear</option>
+                    <option value="footwear">Performance Footwear &amp; Streetwear</option>
+                    <option value="jewelry">Jewelry, Silverware &amp; Gemstones</option>
+                    <option value="wellness">Health, Ayurveda &amp; Personal Wellness</option>
+                    <option value="beauty">Beauty, Cosmetics &amp; Skincare</option>
+                    <option value="gourmet">Grocery, Organic Foods, Coffee &amp; Spices</option>
+                    <option value="home">Home Decor, Furniture &amp; Living</option>
+                    <option value="books">Books, Stationery &amp; Educational Supplies</option>
+                    <option value="sports">Sports, Fitness &amp; Outdoor Gear</option>
+                    <option value="toys">Toys, Games &amp; Baby Care</option>
+                    <option value="automotive">Automotive Parts &amp; Accessories</option>
+                    <option value="b2b">B2B Wholesale, Packaging &amp; Industrial</option>
+                    <option value="general">General Retail &amp; Multi-Category Store</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- DYNAMIC LIVE STOREFRONT URL PREVIEW -->
+              <div class="p-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="reg-store-slug" class="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs text-indigo-500 notranslate" translate="no">link</span>
+                    <span>Dynamic Storefront Handle &amp; Live URL</span>
+                  </label>
+                  <button type="button" id="reg-slug-reset-btn" onclick="window.resetRegAutoSlug()" class="hidden text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                    Sync with Name
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="reg-url-prefix" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">store/</span>
+                  <input id="reg-store-slug" type="text" placeholder="my-store" oninput="window.handleRegSlugManualInput(this.value)" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-300 focus:outline-none focus:border-indigo-500">
+                  <button type="button" onclick="window.copyRegStoreUrl()" class="px-2 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[10px] font-bold shrink-0 cursor-pointer transition-colors">Copy</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                  <span class="truncate">Preview: <strong id="reg-preview-url" class="text-slate-700 dark:text-slate-200">http://localhost:3000/preview/index.html?store=my-store</strong></span>
+                </div>
+                <div id="reg-paired-theme-preview" class="mt-1 pt-2 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2 transition-all">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="reg-paired-theme-swatches" class="flex items-center -space-x-1 shrink-0">
+                      <span class="w-3 h-3 rounded-full ring-1 ring-white dark:ring-slate-900 bg-[#D4AF37]"></span>
+                      <span class="w-3 h-3 rounded-full ring-1 ring-white dark:ring-slate-900 bg-[#10B981]"></span>
+                      <span class="w-3 h-3 rounded-full ring-1 ring-white dark:ring-slate-900 bg-[#080B14]"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-slate-800 dark:text-slate-100 truncate">
+                        <span id="reg-paired-theme-prefix">Auto-Paired Theme:</span> <span id="reg-paired-theme-name" class="text-indigo-600 dark:text-indigo-400">SellerHub Obsidian &amp; Gold</span>
+                      </div>
+                      <div id="reg-paired-theme-effect" class="text-[9px] font-mono text-slate-500 dark:text-slate-400 truncate">Glass + Shimmer • Pre-filled straight into Onboarding</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="reg-clear-pinned-theme-btn" onclick="window.clearPinnedGalleryTheme()" class="hidden px-1.5 py-0.5 rounded-md text-[9px] font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/25 cursor-pointer">Change</button>
+                    <span id="reg-paired-theme-mode" class="px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase bg-slate-900 text-amber-300 border border-amber-500/30 shrink-0">DARK</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="reg-email" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Email Address</label>
+                  <input id="reg-email" type="email" placeholder="merchant@mybrand.in" oninput="window.handleSellerEmailChange(this.value)" onblur="window.handleSellerEmailBlur(this.value)" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+                <div>
+                  <label for="reg-mobile" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Mobile Number (WhatsApp)</label>
+                  <div class="relative flex items-center">
+                    <span class="absolute left-3 text-xs font-mono font-bold text-slate-500 dark:text-slate-400 notranslate" translate="no">+91</span>
+                    <input id="reg-mobile" type="tel" maxlength="10" placeholder="9876543210" oninput="this.value = this.value.replace(/\D/g, ''); window.handleSellerMobileChange(this.value)" onblur="window.handleSellerMobileBlur(this.value)" class="w-full min-h-[40px] pl-11 pr-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GPS LOCATION DETECTION FOR SELLER REGISTRATION -->
+              <div class="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-lg notranslate" translate="no">my_location</span>
+                  <span class="text-xs font-bold text-emerald-800 dark:text-emerald-200 uppercase tracking-wider">Auto-Detect Store Location</span>
+                </div>
+                <p class="text-[10px] text-slate-600 dark:text-slate-400">Use GPS to auto-fill city, state & pincode for accurate logistics & compliance mapping.</p>
+                <button type="button" onclick="window.detectSellerLocation()" id="reg-detect-location-btn" class="w-full px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                  <span class="material-symbols-outlined text-base notranslate" translate="no">gps_fixed</span>
+                  <span id="reg-detect-btn-text">Detect My Location</span>
+                  <span id="reg-detect-spinner" class="hidden material-symbols-outlined animate-spin text-sm notranslate" translate="no">sync</span>
+                </button>
+                <div id="reg-detected-location-display" class="hidden p-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/50 space-y-1 text-[10px]">
+                  <div class="flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-bold">
+                    <span class="material-symbols-outlined text-sm notranslate" translate="no">check_circle</span>
+                    Location detected successfully
+                  </div>
+                  <div class="grid grid-cols-2 gap-1 text-slate-700 dark:text-slate-300 font-mono">
+                    <span>City: <span id="reg-detected-city" class="font-bold">—</span></span>
+                    <span>State: <span id="reg-detected-state" class="font-bold">—</span></span>
+                    <span>Pincode: <span id="reg-detected-pincode" class="font-bold">—</span></span>
+                    <span>Country: <span id="reg-detected-country" class="font-bold">—</span></span>
+                  </div>
+                  <p class="text-[9px] text-slate-500 dark:text-slate-400">This location will be saved with your store registration and mapped in SellerHub Builder.</p>
+                </div>
+              </div>
+
+              <!-- CATEGORY-RELEVANT GST & MSME COMPLIANCE -->
+              <div id="reg-gst-compliance-box" class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div id="reg-gst-heading" class="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Handloom &amp; Handicraft Compliance (GST / Artisan)</div>
+                    <p id="reg-gst-guidance" class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">Handicrafts &amp; GI artisans under ₹40L inter-state exemption threshold can sell with MSME / Artisan ID or register GSTIN.</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                  <label class="flex items-start gap-1.5 p-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition-colors">
+                    <input type="radio" name="reg-gst-mode" value="exempt" checked onchange="window.selectRegGstMode('exempt')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                    <span id="reg-gst-exempt-label" class="text-[10px] font-semibold text-slate-800 dark:text-slate-200 leading-tight">Artisan / Handicraft Exempt (Under Threshold)</span>
+                  </label>
+                  <label class="flex items-start gap-1.5 p-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition-colors">
+                    <input type="radio" name="reg-gst-mode" value="msme_udyam" onchange="window.selectRegGstMode('msme_udyam')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                    <span id="reg-gst-msme-label" class="text-[10px] font-semibold text-slate-800 dark:text-slate-200 leading-tight">MSME / Udyam Artisan Registered</span>
+                  </label>
+                  <label class="flex items-start gap-1.5 p-2 rounded-lg bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition-colors">
+                    <input type="radio" name="reg-gst-mode" value="registered" onchange="window.selectRegGstMode('registered')" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                    <span id="reg-gst-registered-label" class="text-[10px] font-semibold text-slate-800 dark:text-slate-200 leading-tight">GSTIN Registered Entity</span>
+                  </label>
+                </div>
+                <div id="reg-msme-wrap" class="hidden pt-1">
+                  <input id="reg-msme-udyam" type="text" placeholder="Optional Udyam No. (e.g. UDYAM-UP-75-0012345)" oninput="this.value = this.value.toUpperCase()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div id="reg-gstin-wrap" class="hidden pt-1">
+                  <input id="reg-gstin" type="text" maxlength="15" placeholder="15-Char GSTIN (e.g. 09AABCU9603R1ZM) — optional during draft" oninput="this.value = this.value.toUpperCase()" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-[11px] font-mono text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="reg-password" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Password</label>
+                  <input id="reg-password" type="password" minlength="6" placeholder="Min 6 characters" oninput="window.validatePasswordMatch()" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+                <div>
+                  <label for="reg-confirm-password" class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Confirm Password</label>
+                  <input id="reg-confirm-password" type="password" minlength="6" placeholder="Re-type password" oninput="window.validatePasswordMatch()" class="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+              </div>
+              
+              <div id="reg-password-hint" class="text-[10px] hidden font-semibold text-center"></div>
+
+              <!-- AGREEMENT CHECK WITH POP-UP WINDOW TRIGGER -->
+              <div class="p-2.5 rounded-xl bg-indigo-50/90 dark:bg-slate-800/90 border border-indigo-200 dark:border-indigo-500/35 space-y-1.5 shadow-sm">
+                <div class="flex items-start gap-2">
+                  <input id="reg-agreement-checkbox" type="checkbox" onchange="window.handleAgreementCheckboxChange(event)" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5 cursor-pointer shrink-0">
+                  <div class="text-xs text-slate-800 dark:text-slate-200 leading-tight">
+                    <span class="text-[11px] font-medium">I agree to the </span>
+                    <button type="button" onclick="window.openMerchantAgreementModal()" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer text-[11px]">
+                      SellerHub Merchant Operating Agreement
+                    </button>
+                    <p class="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5" style="text-align: justify !important; text-justify: inter-word !important;">Statutory 0% fee guarantee, direct UPI settlement rules &amp; SLA compliance.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-1 border-t border-indigo-200/60 dark:border-white/10">
+                  <span id="reg-agreement-pill" class="inline-flex items-center gap-1 text-[9px] font-bold font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                    <span class="material-symbols-outlined text-[11px] notranslate" translate="no">priority_high</span>
+                    <span>Review Required in Pop-up</span>
+                  </span>
+                  <button type="button" onclick="window.openMerchantAgreementModal()" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer">
+                    <span>Read &amp; Accept Pop-up</span>
+                    <span class="material-symbols-outlined text-xs notranslate" translate="no">open_in_new</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- REGISTRATION FEEDBACK ALERT -->
+              <div id="reg-feedback-alert" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+
+              <!-- SUBMIT BUTTON (Disabled until agreement accepted) -->
+              <button id="reg-submit-btn" type="submit" disabled class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 font-bold text-xs sm:text-sm cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-sm">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+                <span id="reg-submit-btn-text">Accept Agreement to Register</span>
+              </button>
+
+              <!-- Crisp Native HTML Trust Chips (Centered, High Legibility, No Clashing Images) -->
+              <div class="pt-1 flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">verified</span>
+                  <span>Direct UPI &amp; Bank Payouts</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold">
+                  <span class="material-symbols-outlined text-xs animate-pulse notranslate" translate="no">bolt</span>
+                  <span>1-Click Store Launch</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">auto_awesome</span>
+                  <span>34+ Designer Store Themes</span>
+                </span>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 3: END-TO-END PASSKEY RECOVERY & RESET WIZARD (Centered, Sleek, High Contrast) -->
+          <div id="panel-forgot" class="space-y-3 hidden">
+            
+            <!-- STEP 1: REQUEST RECOVERY PASSKEY -->
+            <div id="forgot-step-1" class="space-y-3">
+              <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/25 text-xs text-slate-800 dark:text-slate-200 space-y-1 shadow-sm">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 text-xs">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">lock_reset</span>
+                  <span>Merchant Access &amp; Passkey Recovery</span>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
+                  Enter your registered merchant email address below. A single-use encrypted passkey and secure recovery link will be dispatched immediately via our sovereign email rail.
+                </p>
+              </div>
+
+              <form onsubmit="window.handleForgotPasswordSubmit(event)" class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Registered Merchant Email Address</label>
+                  <input id="forgot-email" type="email" placeholder="merchant@mybrand.in" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+
+                <div id="forgot-feedback-alert" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+
+                <button id="forgot-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">send</span>
+                  <span id="forgot-submit-btn-text">Send Recovery Passkey &amp; Reset Link</span>
+                </button>
+              </form>
+
+              <div class="text-center pt-1">
+                <button type="button" onclick="window.switchAuthModalTab('signin')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                  &larr; Return to Sign In
+                </button>
+              </div>
+
+              <!-- Crisp Native HTML Trust Chips (Centered, High Legibility, No Clashing Images) -->
+              <div class="pt-1 flex items-center justify-center gap-2 text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">verified</span>
+                  <span>Zero Escrow Risk</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold">
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">key</span>
+                  <span>Single-Use Passkey</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- STEP 2: VERIFY PASSKEY & SET NEW PASSWORD (Triggered immediately upon dispatch) -->
+            <div id="forgot-step-2" class="space-y-3 hidden">
+              <!-- Dispatched Alert Banner with Dev Preview Link -->
+              <div id="forgot-step-2-alert" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-600 dark:text-emerald-400 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm notranslate" translate="no">mark_email_read</span>
+                    <span id="forgot-step-2-status-title">Passkey Dispatched!</span>
+                  </span>
+                  <a id="forgot-dev-preview-link" href="#" target="_blank" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold text-[10px] hover:bg-indigo-500/30">
+                    <span>View Email ↗</span>
+                  </a>
+                </div>
+                <p id="forgot-step-2-text" class="text-[11px] text-slate-700 dark:text-slate-300 font-normal leading-relaxed" style="text-align: justify !important; text-justify: inter-word !important;">
+                  Enter the 6-digit passkey received in your email and set your new password below.
+                </p>
+                <div id="forgot-step-2-dev-hint" class="hidden mt-1 p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-[11px] text-slate-700 dark:text-indigo-200 flex items-center justify-between"></div>
+              </div>
+
+              <form onsubmit="window.handleResetPasswordSubmit(event)" class="space-y-2.5">
+                <input id="reset-token-hidden" type="hidden">
+                <input id="reset-email-hidden" type="hidden">
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1 text-center">6-Digit Security Passkey (OTP)</label>
+                  <input id="reset-passkey-code" type="text" maxlength="6" placeholder="• • • • • •" oninput="this.value = this.value.replace(/\D/g, '')" class="w-full text-center tracking-[8px] font-mono font-black text-lg py-2 px-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">New Password</label>
+                    <input id="reset-new-password" type="password" minlength="6" placeholder="Min 6 characters" oninput="window.validateResetPasswordMatch()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1">Confirm Password</label>
+                    <input id="reset-confirm-password" type="password" minlength="6" placeholder="Re-type password" oninput="window.validateResetPasswordMatch()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition-all" required>
+                  </div>
+                </div>
+
+                <div id="reset-password-hint" class="text-[10px] hidden font-semibold text-center"></div>
+
+                <div id="reset-feedback-alert" class="hidden p-2 rounded-xl text-xs font-semibold text-center"></div>
+
+                <button id="reset-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">verified</span>
+                  <span id="reset-submit-btn-text">Update Password &amp; Enter Dashboard &rarr;</span>
+                </button>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                  <button type="button" onclick="window.backToForgotStep1()" class="text-[11px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer font-medium">
+                    &larr; Re-enter Email
+                  </button>
+                  <button id="resend-passkey-btn" type="button" onclick="window.resendForgotPasskey()" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="resend-passkey-btn-text">Resend Passkey</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+
+          <!-- Switch to User / Buyer Login Link -->
+          <div class="text-center pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+            Looking for customer login? <button type="button" onclick="window.toggleAuthModal('user')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer">User / Buyer Sign In →</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>

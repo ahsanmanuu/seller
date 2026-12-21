@@ -3,6 +3,7 @@ import path from 'path';
 import { NextResponse } from 'next/server';
 
 const DESIGNS_DIR = path.join(process.cwd(), 'stitch-designs');
+const PARTIALS_DIR = path.join(DESIGNS_DIR, 'master_partials');
 
 export function renderStitchHtml(
   fileName: string,
@@ -126,6 +127,26 @@ export function renderStitchHtml(
       </a>
     </div>`;
     html = injectBeforeBodyEnd(floatingLauncher);
+  }
+
+  // Inject shared auth modal (#auth-modal), toast (#seller-toast) and their JS
+  // into any Stitch-rendered page that does not already define them. This keeps
+  // the "Create Store" / sign-in popup identical across /, /themes, /features,
+  // /registered-stores, /store-ranking, product detail, etc.
+  const needsToast = !html.includes('id="seller-toast"');
+  const needsModal = !html.includes('id="auth-modal"');
+  const needsJs = needsModal || !html.includes('toggleAuthModal');
+
+  if (needsToast) {
+    const toastHtml = fs.readFileSync(path.join(PARTIALS_DIR, 'toast.html'), 'utf8');
+    html = injectBeforeBodyEnd(toastHtml);
+  }
+  if (needsModal) {
+    const modalHtml = fs.readFileSync(path.join(PARTIALS_DIR, 'auth_modal.html'), 'utf8');
+    html = injectBeforeBodyEnd(modalHtml);
+  }
+  if (needsJs) {
+    html = injectBeforeBodyEnd('<script src="/static/auth-modal.js" defer></script>');
   }
 
   return new NextResponse(html, {
