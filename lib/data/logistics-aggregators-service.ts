@@ -60,6 +60,9 @@ export interface LogisticsHubResponse {
     avgSlaDays: number;
     avgRtoRatePercent: number;
     serviceablePincodes: string;
+    onTimePct?: number | null;
+    realShipmentsCount?: number;
+    courierChart?: Array<{ code: string; accuracyPct: number }>;
   };
   aggregators: LogisticsAggregatorConfig[];
   routing: LogisticsRoutingConfig;
@@ -362,14 +365,16 @@ async function loadRoutingFromSupabase(storeId: string): Promise<LogisticsRoutin
 }
 
 async function loadStateFromSupabase(storeId: string): Promise<StoreLogisticsAggregatorState | null> {
-  if (!(await ensureSupabaseLogisticsReady())) return null;
+  if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return null;
   const [aggregators, routing] = await Promise.all([
     loadAggregatorsFromSupabase(storeId),
     loadRoutingFromSupabase(storeId),
   ]);
+  // Do NOT treat an empty Supabase store as a valid state (prevents wiping default 14 carriers).
+  if (aggregators.length === 0 && !routing) return null;
   return {
     storeId,
-    aggregators,
+    aggregators: aggregators.length > 0 ? aggregators : buildDefaultAggregators(storeId),
     routing: routing || {
       slaAllocation: 'auto_least_cost',
       requireCodOtp: true,
@@ -384,11 +389,10 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreLogisticsAgg
 }
 
 async function saveAggregatorsToSupabase(storeId: string, aggregators: LogisticsAggregatorConfig[]): Promise<void> {
-  if (!(await ensureSupabaseLogisticsReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return;
   try {
-    await supabaseAdmin!.from('logistics_aggregators').delete().eq('store_id', storeId);
     if (aggregators.length > 0) {
-      await supabaseAdmin!.from('logistics_aggregators').insert(
+      await supabaseAdmin!.from('logistics_aggregators').upsert(
         aggregators.map((a) => ({
           store_id: storeId,
           aggregator_id: a.id,
@@ -413,27 +417,30 @@ async function saveAggregatorsToSupabase(storeId: string, aggregators: Logistics
           connection_status: a.connectionStatus,
           last_tested_at: a.lastTestedAt || null,
           updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,aggregator_id' }
       );
     }
   } catch {}
 }
 
 async function saveRoutingToSupabase(storeId: string, routing: LogisticsRoutingConfig): Promise<void> {
-  if (!(await ensureSupabaseLogisticsReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return;
   try {
-    await supabaseAdmin!.from('logistics_routing').delete().eq('store_id', storeId);
-    await supabaseAdmin!.from('logistics_routing').insert({
-      store_id: storeId,
-      sla_allocation: routing.slaAllocation,
-      require_cod_otp: routing.requireCodOtp,
-      block_high_rto_pincodes: routing.blockHighRtoPincodes,
-      auto_pre_shipment_verify: routing.autoPreShipmentVerify,
-      free_shipping_threshold: routing.freeShippingThreshold,
-      default_shipping_fee: routing.defaultShippingFee,
-      mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
-      updated_at: new Date().toISOString(),
-    });
+    await supabaseAdmin!.from('logistics_routing').upsert(
+      {
+        store_id: storeId,
+        sla_allocation: routing.slaAllocation,
+        require_cod_otp: routing.requireCodOtp,
+        block_high_rto_pincodes: routing.blockHighRtoPincodes,
+        auto_pre_shipment_verify: routing.autoPreShipmentVerify,
+        free_shipping_threshold: routing.freeShippingThreshold,
+        default_shipping_fee: routing.defaultShippingFee,
+        mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'store_id' }
+    );
   } catch {}
 }
 
@@ -448,24 +455,27 @@ async function saveStateToSupabase(state: StoreLogisticsAggregatorState): Promis
 async function getOrCreateState(rawStoreId: string): Promise<StoreLogisticsAggregatorState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const all = readAllStates();
-  const existing = all[storeId];
-  const def = buildDefaultAggregators(storeId);
 
-  // 1. If local JSON state exists, return it
-  if (existing) return existing;
-
-  // 2. Try loading from Supabase tables (bidirectional sync)
-  const supabaseState = await loadStateFromSupabase(storeId);
-  if (supabaseState) {
-    all[storeId] = supabaseState;
-    writeAllStates(all);
-    return supabaseState;
+  // 1. Prefer Supabase first when configured (multi-tenant parity across Render + localhost)
+  if (!process.env.VITEST) {
+    const supabaseState = await loadStateFromSupabase(storeId);
+    if (supabaseState && supabaseState.aggregators.length > 0) {
+      all[storeId] = supabaseState;
+      writeAllStates(all);
+      return supabaseState;
+    }
   }
 
-  // 3. Create default state and persist to both local + Supabase
+  // 2. Fallback to local JSON state if present and non-empty
+  const existing = all[storeId];
+  if (existing && Array.isArray(existing.aggregators) && existing.aggregators.length > 0) {
+    return existing;
+  }
+
+  // 3. Create default state for first-time tenant and persist cleanly
   const defaultState: StoreLogisticsAggregatorState = {
     storeId,
-    aggregators: def,
+    aggregators: buildDefaultAggregators(storeId),
     routing: {
       slaAllocation: 'auto_least_cost',
       requireCodOtp: true,
@@ -479,7 +489,6 @@ async function getOrCreateState(rawStoreId: string): Promise<StoreLogisticsAggre
   };
   all[storeId] = defaultState;
   writeAllStates(all);
-  // Persist defaults to Supabase in background (non-blocking)
   void saveStateToSupabase(defaultState).catch(() => {});
   return defaultState;
 }
@@ -503,14 +512,51 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
 
   const enabled = state.aggregators.filter((a) => a.enabled);
   const connectedCount = state.aggregators.filter((a) => a.connectionStatus === 'CONNECTED').length;
-  const avgSlaDays =
+
+  let avgSlaDays =
     enabled.length > 0
       ? Math.round((enabled.reduce((acc, a) => acc + a.avgSlaDays, 0) / enabled.length) * 10) / 10
-      : 2.4;
-  const avgRtoRatePercent =
+      : 0;
+  let avgRtoRatePercent =
     enabled.length > 0
       ? Math.round((enabled.reduce((acc, a) => acc + a.rtoRatePercent, 0) / enabled.length) * 10) / 10
-      : 6.5;
+      : 0;
+  let realShipmentsCount = 0;
+  let onTimePct: number | null =
+    enabled.length > 0 ? Math.max(0, Math.min(100, Math.round((100 - avgRtoRatePercent) * 10) / 10)) : null;
+
+  if (!process.env.VITEST && isSupabaseConfigured() && supabaseAdmin) {
+    try {
+      const { data: shipments } = await supabaseAdmin
+        .from('logistics_shipments')
+        .select('status,estimated_eta_days,carrier_short_code')
+        .eq('store_id', storeId)
+        .limit(200);
+      if (Array.isArray(shipments) && shipments.length > 0) {
+        realShipmentsCount = shipments.length;
+        const delivered = shipments.filter((s: any) => s.status === 'delivered').length;
+        const returned = shipments.filter((s: any) => s.status === 'returned').length;
+        const closed = delivered + returned;
+        if (closed > 0) {
+          avgRtoRatePercent = Math.round((returned / closed) * 1000) / 10;
+          onTimePct = Math.round((delivered / closed) * 1000) / 10;
+        }
+        const etaRows = shipments.map((s: any) => Number(s.estimated_eta_days || 0)).filter((n: number) => n > 0);
+        if (etaRows.length > 0) {
+          avgSlaDays = Math.round((etaRows.reduce((a: number, b: number) => a + b, 0) / etaRows.length) * 10) / 10;
+        }
+      }
+    } catch {}
+  }
+
+  const maxPinLabel =
+    enabled.map((a) => a.serviceablePincodesLabel).find((l) => /\d+,\d+/.test(l)) ||
+    enabled[0]?.serviceablePincodesLabel ||
+    '0 PINs';
+  const courierChart = enabled.slice(0, 4).map((a) => ({
+    code: a.shortCode || a.id.toUpperCase(),
+    accuracyPct: Math.max(0, Math.min(100, Math.round((100 - Number(a.rtoRatePercent || 0)) * 10) / 10)),
+  }));
 
   return {
     storeId,
@@ -521,7 +567,10 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
       connectedCount,
       avgSlaDays,
       avgRtoRatePercent,
-      serviceablePincodes: '29,000+',
+      serviceablePincodes: maxPinLabel,
+      onTimePct,
+      realShipmentsCount,
+      courierChart,
     },
     aggregators: state.aggregators,
     routing: state.routing,

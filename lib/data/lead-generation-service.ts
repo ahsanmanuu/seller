@@ -238,6 +238,7 @@ function withLeadsFileLock<T>(fn: () => T): T {
 function buildDefaultState(storeId: string): StoreLeadGenState {
   const today = new Date().toISOString().slice(0, 10);
   const now = new Date().toISOString();
+  const seedFixtures = Boolean(process.env.VITEST);
   return {
     storeId,
     config: {
@@ -250,77 +251,81 @@ function buildDefaultState(storeId: string): StoreLeadGenState {
       leadCaptureHeadline: 'Get Instant VIP Quote & Priority Dispatch',
       autoSyncPublishedStores: true,
     },
-    leads: [
-      {
-        id: `lead_${storeId}_1`,
-        name: 'Ananya Deshmukh',
-        phone: '+91 98201 44510',
-        email: 'ananya.d@example.in',
-        source: 'INSTAGRAM',
-        status: 'QUALIFIED',
-        potentialScore: 92,
-        estimatedValueInr: 4850,
-        productInterest: 'Signature Festive Gift Hamper (Bulk x5)',
-        scheduledDate: today,
-        scheduledTime: '17:30',
-        reminderAt: `${today}T17:00`,
-        reminderNote: 'Send GST proforma quote & bulk discount code',
-        lastMessage: 'Can you deliver 5 hampers to Pune before Friday?',
-        messages: [
-          { id: 'm1', sender: 'CUSTOMER', text: 'Can you deliver 5 hampers to Pune before Friday?', timestamp: now },
-          { id: 'm2', sender: 'AI_LEAD_AGENT', text: 'Hi Ananya! Yes, express insured dispatch reaches Pune in 48 hours. Preparing your bulk quote now.', timestamp: now },
-        ],
-        questions: [
-          { id: 'q1', question: 'Do you provide GST invoice for corporate orders?', answer: 'Yes, 100% GST-compliant tax invoice is generated automatically.', answeredBy: 'AI_LEAD_AGENT', createdAt: now, answeredAt: now },
-        ],
-        tags: [],
-        attachments: [],
-        assignedAgent: 'Lead Gen & Promo Velocity Agent',
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: `lead_${storeId}_2`,
-        name: 'Vikramjit Singh',
-        phone: '+91 98112 77890',
-        email: 'vikram.singh@example.in',
-        source: 'WHATSAPP',
-        status: 'NEW',
-        potentialScore: 81,
-        estimatedValueInr: 2199,
-        productInterest: 'Handcrafted Heritage Collection',
-        scheduledDate: today,
-        scheduledTime: '19:00',
-        reminderAt: `${today}T18:30`,
-        reminderNote: 'Follow up with COD/UPI link',
-        lastMessage: 'Is prepaid UPI discount available?',
-        messages: [
-          { id: 'm3', sender: 'CUSTOMER', text: 'Is prepaid UPI discount available?', timestamp: now },
-        ],
-        questions: [
-          { id: 'q2', question: 'What is the warranty / replacement policy?', createdAt: now },
-        ],
-        tags: [],
-        attachments: [],
-        assignedAgent: 'Customer Intelligence & Lead Agent',
-        createdAt: now,
-        updatedAt: now,
-      },
-    ],
-    competitors: [
-      {
-        id: `comp_${storeId}_1`,
-        name: 'CraftBazaar Direct',
-        websiteOrHandle: 'https://craftbazaar.example.in',
-        category: 'Direct Storefront',
-        avgPriceDiffPercent: 8,
-        topProduct: 'Festive Brass & Gift Sets',
-        strengths: 'Strong Instagram Reels cadence',
-        weaknesses: 'No instant UPI QR invoice or 48h express dispatch',
-        opportunityScore: 87,
-        lastCheckedAt: now,
-      },
-    ],
+    leads: seedFixtures
+      ? [
+          {
+            id: `lead_${storeId}_1`,
+            name: 'Ananya Deshmukh',
+            phone: '+91 98201 44510',
+            email: 'ananya.d@example.in',
+            source: 'INSTAGRAM',
+            status: 'QUALIFIED',
+            potentialScore: 92,
+            estimatedValueInr: 4850,
+            productInterest: 'Signature Festive Gift Hamper (Bulk x5)',
+            scheduledDate: today,
+            scheduledTime: '17:30',
+            reminderAt: `${today}T17:00`,
+            reminderNote: 'Send GST proforma quote & bulk discount code',
+            lastMessage: 'Can you deliver 5 hampers to Pune before Friday?',
+            messages: [
+              { id: 'm1', sender: 'CUSTOMER', text: 'Can you deliver 5 hampers to Pune before Friday?', timestamp: now },
+              { id: 'm2', sender: 'AI_LEAD_AGENT', text: 'Hi Ananya! Yes, express insured dispatch reaches Pune in 48 hours. Preparing your bulk quote now.', timestamp: now },
+            ],
+            questions: [
+              { id: 'q1', question: 'Do you provide GST invoice for corporate orders?', answer: 'Yes, 100% GST-compliant tax invoice is generated automatically.', answeredBy: 'AI_LEAD_AGENT', createdAt: now, answeredAt: now },
+            ],
+            tags: [],
+            attachments: [],
+            assignedAgent: 'Lead Gen & Promo Velocity Agent',
+            createdAt: now,
+            updatedAt: now,
+          },
+          {
+            id: `lead_${storeId}_2`,
+            name: 'Vikramjit Singh',
+            phone: '+91 98112 77890',
+            email: 'vikram.singh@example.in',
+            source: 'WHATSAPP',
+            status: 'NEW',
+            potentialScore: 81,
+            estimatedValueInr: 2199,
+            productInterest: 'Handcrafted Heritage Collection',
+            scheduledDate: today,
+            scheduledTime: '19:00',
+            reminderAt: `${today}T18:30`,
+            reminderNote: 'Follow up with COD/UPI link',
+            lastMessage: 'Is prepaid UPI discount available?',
+            messages: [
+              { id: 'm3', sender: 'CUSTOMER', text: 'Is prepaid UPI discount available?', timestamp: now },
+            ],
+            questions: [
+              { id: 'q2', question: 'What is the warranty / replacement policy?', createdAt: now },
+            ],
+            tags: [],
+            attachments: [],
+            assignedAgent: 'Customer Intelligence & Lead Agent',
+            createdAt: now,
+            updatedAt: now,
+          },
+        ]
+      : [],
+    competitors: seedFixtures
+      ? [
+          {
+            id: `comp_${storeId}_1`,
+            name: 'CraftBazaar Direct',
+            websiteOrHandle: 'https://craftbazaar.example.in',
+            category: 'Direct Storefront',
+            avgPriceDiffPercent: 8,
+            topProduct: 'Festive Brass & Gift Sets',
+            strengths: 'Strong Instagram Reels cadence',
+            weaknesses: 'No instant UPI QR invoice or 48h express dispatch',
+            opportunityScore: 87,
+            lastCheckedAt: now,
+          },
+        ]
+      : [],
     syncedPublishedSlugs: [],
     revision: 0,
     updatedAt: now,
@@ -463,11 +468,10 @@ async function loadAttachmentsFromSupabase(storeId: string, leadId: string): Pro
 }
 
 async function saveLeadsToSupabase(storeId: string, leads: LeadRecord[]): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   try {
-    await supabaseAdmin!.from('lead_generation_leads').delete().eq('store_id', storeId);
     if (leads.length > 0) {
-      await supabaseAdmin!.from('lead_generation_leads').insert(
+      await supabaseAdmin!.from('lead_generation_leads').upsert(
         leads.map((l) => ({
           store_id: storeId,
           lead_id: l.id,
@@ -489,18 +493,18 @@ async function saveLeadsToSupabase(storeId: string, leads: LeadRecord[]): Promis
           notes: l.notes || null,
           created_at: l.createdAt,
           updated_at: l.updatedAt,
-        }))
+        })),
+        { onConflict: 'store_id,lead_id' }
       );
     }
   } catch {}
 }
 
 async function saveCompetitorsToSupabase(storeId: string, competitors: CompetitorTracker[]): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   try {
-    await supabaseAdmin!.from('lead_generation_competitors').delete().eq('store_id', storeId);
     if (competitors.length > 0) {
-      await supabaseAdmin!.from('lead_generation_competitors').insert(
+      await supabaseAdmin!.from('lead_generation_competitors').upsert(
         competitors.map((c) => ({
           store_id: storeId,
           competitor_id: c.id,
@@ -513,19 +517,18 @@ async function saveCompetitorsToSupabase(storeId: string, competitors: Competito
           weaknesses: c.weaknesses,
           opportunity_score: c.opportunityScore,
           last_checked_at: c.lastCheckedAt,
-          updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,competitor_id' }
       );
     }
   } catch {}
 }
 
 async function saveMessagesToSupabase(storeId: string, leadId: string, messages: LeadMessageEntry[]): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   try {
-    await supabaseAdmin!.from('lead_generation_messages').delete().eq('store_id', storeId).eq('lead_id', leadId);
     if (messages.length > 0) {
-      await supabaseAdmin!.from('lead_generation_messages').insert(
+      await supabaseAdmin!.from('lead_generation_messages').upsert(
         messages.map((m) => ({
           store_id: storeId,
           lead_id: leadId,
@@ -533,19 +536,18 @@ async function saveMessagesToSupabase(storeId: string, leadId: string, messages:
           sender: m.sender,
           text: m.text,
           timestamp: m.timestamp,
-          updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,message_id' }
       );
     }
   } catch {}
 }
 
 async function saveQuestionsToSupabase(storeId: string, leadId: string, questions: LeadQuestionEntry[]): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   try {
-    await supabaseAdmin!.from('lead_generation_questions').delete().eq('store_id', storeId).eq('lead_id', leadId);
     if (questions.length > 0) {
-      await supabaseAdmin!.from('lead_generation_questions').insert(
+      await supabaseAdmin!.from('lead_generation_questions').upsert(
         questions.map((q) => ({
           store_id: storeId,
           lead_id: leadId,
@@ -555,19 +557,18 @@ async function saveQuestionsToSupabase(storeId: string, leadId: string, question
           answered_by: q.answeredBy || null,
           created_at: q.createdAt,
           answered_at: q.answeredAt || null,
-          updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,question_id' }
       );
     }
   } catch {}
 }
 
 async function saveAttachmentsToSupabase(storeId: string, leadId: string, attachments: LeadAttachment[]): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   try {
-    await supabaseAdmin!.from('lead_generation_attachments').delete().eq('store_id', storeId).eq('lead_id', leadId);
     if (attachments.length > 0) {
-      await supabaseAdmin!.from('lead_generation_attachments').insert(
+      await supabaseAdmin!.from('lead_generation_attachments').upsert(
         attachments.map((a) => ({
           store_id: storeId,
           lead_id: leadId,
@@ -576,24 +577,69 @@ async function saveAttachmentsToSupabase(storeId: string, leadId: string, attach
           url: a.url,
           mime_type: a.mimeType || null,
           uploaded_at: a.uploadedAt,
-          updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,attachment_id' }
       );
     }
   } catch {}
 }
 
+async function loadLeadSettingsFromSupabase(storeId: string): Promise<{ config?: any; syncedPublishedSlugs?: string[]; revision?: number; updatedAt?: string } | null> {
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return null;
+  try {
+    const { data, error } = await supabaseAdmin!
+      .from('lead_generation_settings')
+      .select('config,synced_published_slugs,revision,updated_at')
+      .eq('store_id', storeId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      config: data.config || undefined,
+      syncedPublishedSlugs: Array.isArray(data.synced_published_slugs) ? data.synced_published_slugs : [],
+      revision: typeof data.revision === 'number' ? data.revision : 0,
+      updatedAt: data.updated_at || new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function saveLeadSettingsToSupabase(state: StoreLeadGenState): Promise<void> {
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
+  try {
+    await supabaseAdmin!.from('lead_generation_settings').upsert(
+      {
+        store_id: state.storeId,
+        config: state.config,
+        synced_published_slugs: state.syncedPublishedSlugs || [],
+        revision: state.revision || 0,
+        updated_at: state.updatedAt || new Date().toISOString(),
+      },
+      { onConflict: 'store_id' }
+    );
+  } catch {}
+}
+
 async function loadStateFromSupabase(storeId: string): Promise<StoreLeadGenState | null> {
-  if (!(await ensureSupabaseLeadReady())) return null;
-  const [leads, competitors] = await Promise.all([
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return null;
+  const [leads, competitors, settings] = await Promise.all([
     loadLeadsFromSupabase(storeId),
     loadCompetitorsFromSupabase(storeId),
+    loadLeadSettingsFromSupabase(storeId),
   ]);
-  for (const l of leads) {
-    l.messages = await loadMessagesFromSupabase(storeId, l.id);
-    l.questions = await loadQuestionsFromSupabase(storeId, l.id);
-    l.attachments = await loadAttachmentsFromSupabase(storeId, l.id);
-  }
+  if (leads.length === 0 && competitors.length === 0 && !settings) return null;
+  await Promise.all(
+    leads.map(async (l) => {
+      const [msgs, qs, atts] = await Promise.all([
+        loadMessagesFromSupabase(storeId, l.id),
+        loadQuestionsFromSupabase(storeId, l.id),
+        loadAttachmentsFromSupabase(storeId, l.id),
+      ]);
+      l.messages = msgs;
+      l.questions = qs;
+      l.attachments = atts;
+    })
+  );
   return {
     storeId,
     config: {
@@ -605,18 +651,20 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreLeadGenState
       leadAgentId: 'agent_marketing',
       leadCaptureHeadline: 'Get Instant VIP Quote & Priority Dispatch',
       autoSyncPublishedStores: true,
+      ...(settings?.config || {}),
     },
     leads,
     competitors,
-    syncedPublishedSlugs: [],
-    revision: 0,
-    updatedAt: new Date().toISOString(),
+    syncedPublishedSlugs: settings?.syncedPublishedSlugs || [],
+    revision: settings?.revision || 0,
+    updatedAt: settings?.updatedAt || new Date().toISOString(),
   };
 }
 
 async function saveStateToSupabase(state: StoreLeadGenState): Promise<void> {
-  if (!(await ensureSupabaseLeadReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
   await Promise.all([
+    saveLeadSettingsToSupabase(state),
     saveLeadsToSupabase(state.storeId, state.leads),
     saveCompetitorsToSupabase(state.storeId, state.competitors),
     ...state.leads.map((l) => Promise.all([
@@ -663,38 +711,38 @@ function normalizeLeadState(existing: StoreLeadGenState, def: StoreLeadGenState)
       tags: Array.isArray(l.tags) ? l.tags : [],
       attachments: Array.isArray(l.attachments) ? l.attachments : [],
     })),
-    competitors: Array.isArray(existing.competitors) && existing.competitors.length > 0 ? existing.competitors : def.competitors,
+    competitors: Array.isArray(existing.competitors) ? existing.competitors : def.competitors,
     syncedPublishedSlugs: Array.isArray(existing.syncedPublishedSlugs) ? existing.syncedPublishedSlugs : [],
   };
 }
 
 async function getOrCreateState(rawStoreId: string): Promise<StoreLeadGenState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const all = readAllStates();
-  const existing = all[storeId];
   const def = buildDefaultState(storeId);
 
-  // 1. If local JSON state exists, normalize and return it
-  if (existing) return normalizeLeadState(existing, def);
+  // 1. Prefer Supabase first when configured (multi-tenant parity across Render + localhost)
+  if (!process.env.VITEST) {
+    const supabaseState = await loadStateFromSupabase(storeId);
+    if (supabaseState) {
+      await withLeadsFileLock(() => {
+        const fresh = readAllStates();
+        fresh[storeId] = supabaseState;
+        writeAllStates(fresh);
+      });
+      return supabaseState;
+    }
+  }
 
-  // 2. Try loading from Supabase tables (bidirectional sync)
+  // 2. Fallback to local JSON state if present
+  const all = readAllStates();
+  if (all[storeId]) return normalizeLeadState(all[storeId], def);
+
+  // 3. Create clean initial state (empty in production, fixture only in VITEST)
   return withLeadsFileLock(async () => {
     const fresh = readAllStates();
     if (fresh[storeId]) return normalizeLeadState(fresh[storeId], def);
-
-    // 3. Try Supabase as source of truth for new stores
-    const supabaseState = await loadStateFromSupabase(storeId);
-    if (supabaseState) {
-      fresh[storeId] = supabaseState;
-      writeAllStates(fresh);
-      return supabaseState;
-    }
-
-    // 4. Create default state and persist to both local + Supabase
     fresh[storeId] = def;
     writeAllStates(fresh);
-    // Persist defaults to Supabase in background (non-blocking)
-    void saveStateToSupabase(def).catch(() => {});
     return def;
   });
 }

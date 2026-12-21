@@ -2484,18 +2484,18 @@
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">Avg Delivery SLA</div>
-          <div id="log-kpi-sla-days" class="text-base font-bold text-indigo-500 mt-1">2.4 Days</div>
-          <div class="text-[10px] text-slate-400 mt-1">98.6% On-Time</div>
+          <div id="log-kpi-sla-days" class="text-base font-bold text-indigo-500 mt-1">—</div>
+          <div id="log-kpi-ontime-sub" class="text-[10px] text-slate-400 mt-1">Syncing live SLA…</div>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">Avg RTO Rate</div>
-          <div id="log-kpi-rto-rate" class="text-base font-bold text-emerald-500 mt-1">6.5% Est.</div>
-          <div class="text-[10px] text-emerald-500 mt-1">OTP Verified COD</div>
+          <div id="log-kpi-rto-rate" class="text-base font-bold text-emerald-500 mt-1">—</div>
+          <div id="log-kpi-rto-sub" class="text-[10px] text-emerald-500 mt-1">Live Telemetry</div>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">Serviceable PINs</div>
-          <div id="log-kpi-pins" class="text-base font-bold text-slate-900 dark:text-white mt-1">29,000+</div>
-          <div class="text-[10px] text-slate-400 mt-1">Tier 1, 2 &amp; 3</div>
+          <div id="log-kpi-pins" class="text-base font-bold text-slate-900 dark:text-white mt-1">—</div>
+          <div class="text-[10px] text-slate-400 mt-1">Active Carriers</div>
         </div>
       </div>
 
@@ -2551,28 +2551,13 @@
         <!-- SVG Courier SLA Performance Bar Graph -->
         <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs flex flex-col justify-between">
           <div class="text-xs font-bold text-slate-900 dark:text-white mb-2">Courier Delivery Accuracy (%)</div>
-          <svg class="w-full h-32" viewBox="0 0 200 100">
-            <!-- Grid Lines -->
+          <svg id="log-sla-chart-svg" class="w-full h-32" viewBox="0 0 200 100">
             <line x1="0" y1="20" x2="200" y2="20" stroke="currentColor" stroke-dasharray="2,2" class="text-slate-200 dark:text-white/5" />
             <line x1="0" y1="50" x2="200" y2="50" stroke="currentColor" stroke-dasharray="2,2" class="text-slate-200 dark:text-white/5" />
             <line x1="0" y1="80" x2="200" y2="80" stroke="currentColor" class="text-slate-300 dark:text-white/10" />
-            
-            <!-- Bars -->
-            <!-- Shiprocket: 98.6% -->
-            <rect x="20" y="22" width="25" height="58" rx="4" fill="#6366f1" />
-            <!-- Delhivery: 97.9% -->
-            <rect x="65" y="24" width="25" height="56" rx="4" fill="#3b82f6" />
-            <!-- BlueDart: 99.2% -->
-            <rect x="110" y="21" width="25" height="59" rx="4" fill="#10b981" />
-            <!-- DTDC: 96.4% -->
-            <rect x="155" y="27" width="25" height="53" rx="4" fill="#f59e0b" />
-
-            <text x="32" y="94" text-anchor="middle" class="text-[8px] font-mono fill-slate-400">SR</text>
-            <text x="77" y="94" text-anchor="middle" class="text-[8px] font-mono fill-slate-400">DEL</text>
-            <text x="122" y="94" text-anchor="middle" class="text-[8px] font-mono fill-slate-400">BD</text>
-            <text x="167" y="94" text-anchor="middle" class="text-[8px] font-mono fill-slate-400">DTDC</text>
+            <g id="log-sla-chart-bars"></g>
           </svg>
-          <div class="text-[10px] text-emerald-500 font-mono text-center mt-1">98.6% Overall SLA Compliance</div>
+          <div id="log-sla-compliance" class="text-[10px] text-emerald-500 font-mono text-center mt-1">Syncing SLA compliance…</div>
         </div>
       </div>
 
@@ -2782,11 +2767,45 @@
     const rtoEl = document.getElementById('log-kpi-rto-rate');
     const pinsEl = document.getElementById('log-kpi-pins');
 
-    if (activeEl) activeEl.textContent = `${k.enabledCount || 0} / ${k.totalAggregators || 14} Active`;
+    if (activeEl) activeEl.textContent = `${k.enabledCount || 0} / ${k.totalAggregators || 0} Active`;
     if (connEl) connEl.textContent = `${k.connectedCount || 0} API/MCP Connected`;
-    if (slaEl) slaEl.textContent = `${k.avgSlaDays || 2.4} Days`;
-    if (rtoEl) rtoEl.textContent = `${k.avgRtoRatePercent || 6.5}% Avg RTO`;
-    if (pinsEl) pinsEl.textContent = k.serviceablePincodes || '29,000+';
+    if (slaEl) slaEl.textContent = (k.enabledCount || 0) > 0 ? `${k.avgSlaDays} Days` : '—';
+    const onTimeEl = document.getElementById('log-kpi-ontime-sub');
+    if (onTimeEl) {
+      onTimeEl.textContent = k.onTimePct != null
+        ? `${k.onTimePct}% On-Time${k.realShipmentsCount ? ' (' + k.realShipmentsCount + ' live)' : ''}`
+        : ((k.enabledCount || 0) > 0 ? 'Carrier SLA avg' : 'No active carriers');
+    }
+    if (rtoEl) rtoEl.textContent = (k.enabledCount || 0) > 0 ? `${k.avgRtoRatePercent}% Avg RTO` : '—';
+    const rtoSubEl = document.getElementById('log-kpi-rto-sub');
+    if (rtoSubEl) rtoSubEl.textContent = r.requireCodOtp ? 'OTP Verified COD' : 'COD OTP Off';
+    if (pinsEl) pinsEl.textContent = k.serviceablePincodes || '—';
+
+    // Render live courier accuracy bars
+    const barsEl = document.getElementById('log-sla-chart-bars');
+    const compEl = document.getElementById('log-sla-compliance');
+    const palette = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b'];
+    const chartData = Array.isArray(k.courierChart) && k.courierChart.length > 0
+      ? k.courierChart.slice(0, 4)
+      : (LOGISTICS_HUB_DATA.aggregators || []).filter(a => a.enabled).slice(0, 4).map(a => ({
+          code: a.shortCode || a.id.toUpperCase(),
+          accuracyPct: Math.max(0, Math.min(100, Math.round((100 - Number(a.rtoRatePercent || 0)) * 10) / 10)),
+        }));
+    if (barsEl) {
+      barsEl.innerHTML = chartData.map((c, idx) => {
+        const x = 20 + idx * 45;
+        const pct = Math.max(5, Math.min(100, Number(c.accuracyPct || 0)));
+        const h = Math.round((pct / 100) * 60);
+        const y = 80 - h;
+        const lbl = String(c.code || '').replace(/[<>]/g, '');
+        return `<rect x="${x}" y="${y}" width="25" height="${h}" rx="4" fill="${palette[idx % palette.length]}" /><text x="${x + 12}" y="${Math.max(12, y - 3)}" text-anchor="middle" class="text-[7px] font-mono fill-slate-500">${pct}%</text><text x="${x + 12}" y="94" text-anchor="middle" class="text-[8px] font-mono fill-slate-400">${lbl}</text>`;
+      }).join('');
+    }
+    if (compEl) {
+      compEl.textContent = k.onTimePct != null
+        ? `${k.onTimePct}% Overall SLA Compliance${k.realShipmentsCount ? ' • ' + k.realShipmentsCount + ' shipments' : ''}`
+        : 'Enable a courier to track live SLA';
+    }
 
     // Hydrate routing & threshold inputs from real-time backend state
     const slaSel = document.getElementById('set-log-sla');
@@ -2826,7 +2845,7 @@
           }
         } catch {}
       }
-      const res = await fetch('/api/seller/logistics/aggregators?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+      const res = await fetch('/api/seller/logistics/aggregators?storeId=' + encodeURIComponent(storeId), { cache: 'no-store', credentials: 'same-origin' });
       const data = await res.json();
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
@@ -3630,7 +3649,7 @@
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">Active Promotions</div>
           <div id="offer-kpi-promos" class="text-base font-bold text-slate-900 dark:text-white mt-1">${kpis.activePromosCount ?? 0} Running</div>
-          <div id="offer-kpi-top-code" class="text-[10px] text-emerald-500 mt-1">${liveSummary.topPromoCode || 'WELCOME15'} • ${liveSummary.totalRedemptions ?? 0} Uses</div>
+          <div id="offer-kpi-top-code" class="text-[10px] text-emerald-500 mt-1">${liveSummary.topPromoCode || 'None'} • ${liveSummary.totalRedemptions ?? 0} Uses</div>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">100% Free Providers</div>
@@ -3696,7 +3715,7 @@
             </label>
             <span class="text-[10px] font-mono font-bold text-amber-600 bg-amber-500/20 px-2 py-0.5 rounded">4.8x Sales Velocity</span>
           </div>
-          <input type="text" id="set-offer-banner-text" value="${st.festiveBannerText || o.festiveBannerText || '🪔 Diwali & Chhath Mahotsav • Flat 15% OFF + Free Brass Diya on orders above ₹999!'}" oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-black/30 border border-amber-500/30 text-slate-900 dark:text-white" />
+          <input type="text" id="set-offer-banner-text" value="${(st.festiveBannerText || o.festiveBannerText || '').replace(/"/g, '&quot;')}" placeholder="Enter your live storefront festive banner message..." oninput="window.handleSettingInputChanged('offer')" class="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-black/30 border border-amber-500/30 text-slate-900 dark:text-white" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -6562,7 +6581,7 @@
       setVal('set-notif-wa-phone', st.apiMcp.whatsappPhoneNumber || '');
       setVal('set-notif-wa-phone-id', st.apiMcp.whatsappPhoneNumberId || '');
       setVal('set-notif-wa-mcp', st.apiMcp.whatsappMcpEndpoint || '');
-      setVal('set-notif-dlt-header', st.apiMcp.dltSenderHeader || 'SLRHUB');
+      setVal('set-notif-dlt-header', st.apiMcp.dltSenderHeader || '');
       setVal('set-notif-push-webhook', st.apiMcp.freePushWebhookUrl || '');
     }
 
@@ -6594,7 +6613,7 @@
   window.loadNotificationHub = async function () {
     try {
       const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
-      const res = await fetch('/api/seller/notifications?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+      const res = await fetch('/api/seller/notifications?storeId=' + encodeURIComponent(storeId), { cache: 'no-store', credentials: 'same-origin' });
       const data = await res.json();
       if (data && data.success) {
         NOTIFICATION_HUB_DATA = data;
@@ -6631,8 +6650,8 @@
 
   const TPL_PREVIEW_TABS = { notif: 'wa', offer: 'wa', sup: 'wa', inv: 'wa' };
 
-  function substituteTemplatePreviewVars(text, storeName) {
-    const vars = {
+  function substituteTemplatePreviewVars(text, storeName, liveVars) {
+    const vars = Object.assign({
       customer_name: 'Aarav Sharma',
       order_id: 'ORD-88412',
       order_total: '₹2,499',
@@ -6666,7 +6685,7 @@
       product_name: 'Terracotta Lamp',
       sku: 'SKU-TER-01',
       stock_left: '4',
-    };
+    }, liveVars || {});
     let out = String(text || '');
     for (const [k, v] of Object.entries(vars)) {
       out = out.replace(new RegExp('\\{\\{\\s*' + k + '\\s*\\}\\}', 'g'), v);
@@ -6682,12 +6701,32 @@
     const tab = TPL_PREVIEW_TABS[prefix] || 'wa';
     const imageUrl = document.getElementById(`${prefix}-tpl-image-url`)?.value?.trim() || '';
     const waFormat = document.getElementById(`${prefix}-tpl-wa-format`)?.value || 'TEXT';
-    const waBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-wa-body`)?.value || '', storeName);
+    const liveVars = prefix === 'offer' && data?.previewContext ? {
+      customer_name: data.previewContext.customerName || `${storeName} Customer`,
+      store_name: data.previewContext.storeName || storeName,
+      promo_code: data.previewContext.promoCode || 'OFFER',
+      coupon_code: data.previewContext.promoCode || 'OFFER',
+      discount_label: data.previewContext.discountLabel || '0% OFF',
+      bonus_points: String(data.previewContext.bonusPoints ?? 0),
+      expires_at: data.previewContext.expiresAt || 'Active Store Offer',
+      checkout_url: data.previewContext.checkoutUrl || window.location.origin,
+    } : prefix === 'notif' && data?.previewContext ? {
+      customer_name: data.previewContext.customerName || `${storeName} Customer`,
+      store_name: data.previewContext.storeName || storeName,
+      order_id: data.previewContext.orderId || 'ORD-NEW',
+      order_total: data.previewContext.orderTotal || '₹0',
+      tracking_url: data.previewContext.trackingUrl || window.location.origin,
+      checkout_url: data.previewContext.checkoutUrl || window.location.origin,
+      product_name: data.previewContext.productName || `${storeName} Product`,
+      sku: data.previewContext.sku || 'SKU',
+      stock_left: data.previewContext.stockLeft || '0',
+    } : null;
+    const waBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-wa-body`)?.value || '', storeName, liveVars);
     const emailFormat = document.getElementById(`${prefix}-tpl-email-format`)?.value || 'HTML_BRANDED';
-    const emailSubj = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-email-subject`)?.value || '', storeName);
-    const emailBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-email-body`)?.value || '', storeName);
-    const smsBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-sms-body`)?.value || '', storeName);
-    const dltHeader = (prefix === 'offer' ? data?.state?.apiMcp?.dltSenderHeader : data?.state?.apiMcp?.dltSenderHeader) || 'SLRHUB';
+    const emailSubj = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-email-subject`)?.value || '', storeName, liveVars);
+    const emailBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-email-body`)?.value || '', storeName, liveVars);
+    const smsBody = substituteTemplatePreviewVars(document.getElementById(`${prefix}-tpl-sms-body`)?.value || '', storeName, liveVars);
+    const dltHeader = data?.state?.apiMcp?.dltSenderHeader || '';
 
     if (tab === 'wa') {
       const imgHtml = imageUrl && waFormat === 'MEDIA_HEADER'
@@ -7033,7 +7072,7 @@
     const setChk = (id, chk) => { const el = document.getElementById(id); if (el) el.checked = Boolean(chk); };
 
     setTxt('offer-kpi-promos', `${kpis.activePromosCount ?? 0} Running`);
-    setTxt('offer-kpi-top-code', `${live.topPromoCode || 'WELCOME15'} • ${live.totalRedemptions ?? 0} Uses`);
+    setTxt('offer-kpi-top-code', `${live.topPromoCode || 'None'} • ${live.totalRedemptions ?? 0} Uses`);
     setTxt('offer-kpi-providers', `${kpis.freeProvidersCount ?? 7} Ready`);
     setTxt('offer-kpi-templates', `${kpis.enabledTemplatesCount ?? 5} Active`);
     setTxt('offer-kpi-sent', `${kpis.totalOfferCampaignsSent ?? 0}`);
@@ -7071,7 +7110,7 @@
       setVal('set-offer-wa-phone', st.apiMcp.whatsappPhoneNumber || '');
       setVal('set-offer-wa-phone-id', st.apiMcp.whatsappPhoneNumberId || '');
       setVal('set-offer-wa-mcp', st.apiMcp.whatsappMcpEndpoint || '');
-      setVal('set-offer-dlt-header', st.apiMcp.dltSenderHeader || 'SLRHUB');
+      setVal('set-offer-dlt-header', st.apiMcp.dltSenderHeader || '');
       setVal('set-offer-push-webhook', st.apiMcp.freePushWebhookUrl || '');
     }
 
@@ -7103,7 +7142,7 @@
   window.loadOfferSettingsHub = async function () {
     try {
       const storeId = window.currentStoreId || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
-      const res = await fetch('/api/seller/offer-settings?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+      const res = await fetch('/api/seller/offer-settings?storeId=' + encodeURIComponent(storeId), { cache: 'no-store', credentials: 'same-origin' });
       const data = await res.json();
       if (data && data.success) {
         OFFER_HUB_DATA = data;

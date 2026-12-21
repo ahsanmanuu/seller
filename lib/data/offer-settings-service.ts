@@ -84,6 +84,15 @@ export interface OfferSettingsHubResponse {
     totalOfferCampaignsSent: number;
   };
   syncedPublishedSlugs: string[];
+  previewContext?: {
+    customerName: string;
+    promoCode: string;
+    discountLabel: string;
+    bonusPoints: number;
+    expiresAt: string;
+    storeName: string;
+    checkoutUrl: string;
+  };
   lastSyncedAt: string;
 }
 
@@ -177,7 +186,7 @@ function buildDefaultState(storeId: string): StoreOfferSettingsState {
   return {
     storeId,
     festiveFlashSaleCountdown: true,
-    festiveBannerText: '🪔 Diwali & Chhath Mahotsav • Flat 15% OFF + Free Brass Diya on orders above ₹999!',
+    festiveBannerText: '',
     cartRecoveryDiscountPercent: 10,
     autoApplyBogo: false,
     defaultBonusPoints: 50,
@@ -203,11 +212,11 @@ function buildDefaultState(storeId: string): StoreOfferSettingsState {
     apiMcp: {
       enableApiMcpOverride: false,
       whatsappProviderId: 'meta_cloud_free',
-      whatsappPhoneNumber: '+91 98765 43210',
+      whatsappPhoneNumber: '',
       whatsappPhoneNumberId: '',
       whatsappAccessToken: '',
-      whatsappMcpEndpoint: `https://mcp.sellerhub.in/offers/${storeId}`,
-      dltSenderHeader: 'SLRHUB',
+      whatsappMcpEndpoint: '',
+      dltSenderHeader: '',
       smsWebhookUrl: '',
       freePushWebhookUrl: '',
     },
@@ -333,11 +342,11 @@ async function loadOfferSettingsFromSupabase(storeId: string): Promise<StoreOffe
       apiMcp: data.api_mcp || {
         enableApiMcpOverride: false,
         whatsappProviderId: 'meta_cloud_free',
-        whatsappPhoneNumber: '+91 98765 43210',
+        whatsappPhoneNumber: '',
         whatsappPhoneNumberId: '',
         whatsappAccessToken: '',
-        whatsappMcpEndpoint: `https://mcp.sellerhub.in/offers/${storeId}`,
-        dltSenderHeader: 'SLRHUB',
+        whatsappMcpEndpoint: '',
+        dltSenderHeader: '',
         smsWebhookUrl: '',
         freePushWebhookUrl: '',
       },
@@ -376,34 +385,35 @@ async function loadOfferTemplatesFromSupabase(storeId: string): Promise<OfferMes
 }
 
 async function saveOfferSettingsToSupabase(storeId: string, state: StoreOfferSettingsState): Promise<void> {
-  if (!(await ensureSupabaseOfferReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseOfferReady())) return;
   try {
-    await supabaseAdmin!.from('offer_settings').delete().eq('store_id', storeId);
-    await supabaseAdmin!.from('offer_settings').insert({
-      store_id: storeId,
-      festive_flash_sale_countdown: state.festiveFlashSaleCountdown,
-      festive_banner_text: state.festiveBannerText,
-      cart_recovery_discount_percent: state.cartRecoveryDiscountPercent,
-      auto_apply_bogo: state.autoApplyBogo,
-      default_bonus_points: state.defaultBonusPoints,
-      auto_remind_expiring_hours: state.autoRemindExpiringHours,
-      channels: state.channels,
-      smtp: state.smtp,
-      api_mcp: state.apiMcp,
-      auto_sync_published: state.autoSyncPublishedStores,
-      synced_published_slugs: state.syncedPublishedSlugs || [],
-      stats: state.stats || { totalOfferCampaignsSent: 0 },
-      updated_at: new Date().toISOString(),
-    });
+    await supabaseAdmin!.from('offer_settings').upsert(
+      {
+        store_id: storeId,
+        festive_flash_sale_countdown: state.festiveFlashSaleCountdown,
+        festive_banner_text: state.festiveBannerText,
+        cart_recovery_discount_percent: state.cartRecoveryDiscountPercent,
+        auto_apply_bogo: state.autoApplyBogo,
+        default_bonus_points: state.defaultBonusPoints,
+        auto_remind_expiring_hours: state.autoRemindExpiringHours,
+        channels: state.channels,
+        smtp: state.smtp,
+        api_mcp: state.apiMcp,
+        auto_sync_published: state.autoSyncPublishedStores,
+        synced_published_slugs: state.syncedPublishedSlugs || [],
+        stats: state.stats || { totalOfferCampaignsSent: 0 },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'store_id' }
+    );
   } catch {}
 }
 
 async function saveOfferTemplatesToSupabase(storeId: string, templates: OfferMessageTemplateConfig[]): Promise<void> {
-  if (!(await ensureSupabaseOfferReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseOfferReady())) return;
   try {
-    await supabaseAdmin!.from('offer_templates').delete().eq('store_id', storeId);
     if (templates.length > 0) {
-      await supabaseAdmin!.from('offer_templates').insert(
+      await supabaseAdmin!.from('offer_templates').upsert(
         templates.map((t) => ({
           store_id: storeId,
           event_id: t.eventId,
@@ -418,10 +428,110 @@ async function saveOfferTemplatesToSupabase(storeId: string, templates: OfferMes
           header_image_url: t.headerImageUrl || null,
           is_custom: Boolean(t.isCustom),
           updated_at: t.updatedAt || new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,event_id' }
       );
     }
   } catch {}
+}
+
+async function deleteOfferTemplateFromSupabase(storeId: string, eventId: string): Promise<void> {
+  if (process.env.VITEST || !(await ensureSupabaseOfferReady())) return;
+  try {
+    await supabaseAdmin!.from('offer_templates').delete().eq('store_id', storeId).eq('event_id', eventId);
+  } catch {}
+}
+
+async function resolveStoreMetaFromSupabase(storeId: string): Promise<{ name: string; phone: string; email: string }> {
+  const meta = { name: storeId, phone: '', email: '' };
+  if (!process.env.VITEST && isSupabaseConfigured() && supabaseAdmin) {
+    try {
+      const { data } = await supabaseAdmin
+        .from('stores')
+        .select('id,slug,name,owner_email,phone')
+        .or(`id.eq.${storeId},slug.eq.${storeId}`)
+        .limit(1);
+      const row = Array.isArray(data) ? data[0] : null;
+      if (row) {
+        meta.name = String(row.name || row.slug || storeId);
+        meta.phone = String(row.phone || '');
+        meta.email = String(row.owner_email || '');
+        return meta;
+      }
+    } catch {}
+  }
+  try {
+    const row = await prisma.store.findFirst({
+      where: { OR: [{ id: storeId }, { slug: storeId }] },
+      select: { name: true, phone: true, ownerEmail: true } as any,
+    });
+    if (row) {
+      meta.name = String((row as any).name || storeId);
+      meta.phone = String((row as any).phone || '');
+      meta.email = String((row as any).ownerEmail || '');
+    }
+  } catch {}
+  return meta;
+}
+
+async function resolveSupabaseOfferPreviewAndPromos(storeId: string, storeName: string): Promise<{
+  activePromosCount: number;
+  totalRedemptions: number;
+  topPromoCode: string;
+  topDiscountLabel: string;
+  topExpiresAt: string;
+  latestCustomerName: string;
+  cloudPublishedSlugs: string[];
+}> {
+  const result = {
+    activePromosCount: 0,
+    totalRedemptions: 0,
+    topPromoCode: '',
+    topDiscountLabel: '',
+    topExpiresAt: '',
+    latestCustomerName: '',
+    cloudPublishedSlugs: [] as string[],
+  };
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return result;
+  const sb = supabaseAdmin;
+  await Promise.allSettled([
+    (async () => {
+      const { data } = await sb.from('offer_promo_codes').select('code,discount_percent,usage_count,expires_at,is_active').eq('is_active', true).order('usage_count', { ascending: false }).limit(20);
+      if (Array.isArray(data) && data.length > 0) {
+        result.activePromosCount += data.length;
+        result.totalRedemptions += data.reduce((s: number, p: any) => s + Number(p.usage_count || 0), 0);
+        const top = data[0];
+        result.topPromoCode = String(top.code || '');
+        result.topDiscountLabel = Number(top.discount_percent || 0) > 0 ? `${top.discount_percent}% OFF` : '';
+        result.topExpiresAt = top.expires_at ? new Date(top.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      }
+    })(),
+    (async () => {
+      if (result.topPromoCode) return;
+      const { data } = await sb.from('platform_promo_codes').select('code,discount_type,discount_value,usage_count,expires_at,is_active').eq('is_active', true).limit(20);
+      if (Array.isArray(data) && data.length > 0 && !result.topPromoCode) {
+        const top = data[0];
+        result.activePromosCount = Math.max(result.activePromosCount, data.length);
+        result.topPromoCode = String(top.code || '');
+        result.topDiscountLabel = top.discount_type === 'percentage' ? `${top.discount_value}% OFF` : `₹${top.discount_value} OFF`;
+        result.topExpiresAt = top.expires_at ? new Date(top.expires_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      }
+    })(),
+    (async () => {
+      const { data } = await sb.from('orders').select('customer_name').eq('store_id', storeId).order('created_at', { ascending: false }).limit(1);
+      if (Array.isArray(data) && data[0]?.customer_name) {
+        result.latestCustomerName = String(data[0].customer_name);
+      }
+    })(),
+    (async () => {
+      const { data } = await sb.from('published_deployments').select('slug,store_id').eq('store_id', storeId).limit(20);
+      if (Array.isArray(data)) {
+        result.cloudPublishedSlugs = data.map((r: any) => String(r.slug || r.store_id || '')).filter(Boolean);
+      }
+    })(),
+  ]);
+  if (!result.latestCustomerName) result.latestCustomerName = `${storeName} Customer`;
+  return result;
 }
 
 async function loadOfferStateFromSupabase(storeId: string): Promise<StoreOfferSettingsState | null> {
@@ -654,40 +764,77 @@ export async function getAdminOffersOverview(): Promise<{
 
 export async function getOfferSettingsHub(rawStoreId: string): Promise<OfferSettingsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const storeName = await resolveStoreName(storeId);
-  const publishedSlugs = listPublishedFoldersForStore(storeId);
+  const [storeMeta, sbExtra] = await Promise.all([
+    resolveStoreMetaFromSupabase(storeId),
+    resolveSupabaseOfferPreviewAndPromos(storeId, storeId),
+  ]);
+  const storeName = storeMeta.name || storeId;
+  const localPublishedSlugs = listPublishedFoldersForStore(storeId);
+  const publishedSlugs = Array.from(new Set([...localPublishedSlugs, ...sbExtra.cloudPublishedSlugs]));
 
-  // 1. Try local JSON state first
+  // Always prefer Supabase first when configured (multi-tenant parity across Render + localhost)
   let state = getOrCreateState(storeId);
-
-  // 2. If local state looks like defaults (no storeId persisted yet), try Supabase
-  const allLocal = readAllStates();
-  const localExists = Boolean(allLocal[storeId]) && allLocal[storeId].templates && allLocal[storeId].templates.length > 0;
-  if (!localExists) {
+  if (!process.env.VITEST) {
     const supabaseState = await loadOfferStateFromSupabase(storeId);
     if (supabaseState) {
-      state = supabaseState;
-      // Hydrate local JSON from Supabase
+      const defTemplates = buildDefaultOfferTemplates();
+      state = {
+        ...state,
+        ...supabaseState,
+        templates:
+          Array.isArray(supabaseState.templates) && supabaseState.templates.length > 0
+            ? supabaseState.templates
+            : state.templates.length > 0
+              ? state.templates
+              : defTemplates,
+      };
+      const allLocal = readAllStates();
       allLocal[storeId] = state;
       writeAllStates(allLocal);
     }
   }
 
+  // Prefill empty seller identity fields from real store metadata (never fake phone/email)
+  if (!state.smtp.fromName || state.smtp.fromName === storeId) state.smtp.fromName = storeName;
+  if (!state.smtp.fromEmail && storeMeta.email) state.smtp.fromEmail = storeMeta.email;
+  if (!state.apiMcp.whatsappPhoneNumber && storeMeta.phone) state.apiMcp.whatsappPhoneNumber = storeMeta.phone;
+
   const safeState = sanitizeStateForClient(state);
 
-  let activePromosCount = 0;
-  let totalRedemptions = 0;
+  let activePromosCount = sbExtra.activePromosCount;
+  let totalRedemptions = sbExtra.totalRedemptions;
   let totalBonusPointsAwarded = 0;
-  let topPromoCode = 'WELCOME15';
+  let topPromoCode = sbExtra.topPromoCode;
+  let topDiscountLabel = sbExtra.topDiscountLabel;
+  let topExpiresAt = sbExtra.topExpiresAt;
   try {
     const promoHub = await getStorePromoDashboard(storeId);
-    activePromosCount = promoHub.kpis.activePromosCount;
-    totalRedemptions = promoHub.kpis.totalRedemptions;
+    if (promoHub.kpis.activePromosCount > activePromosCount) activePromosCount = promoHub.kpis.activePromosCount;
+    if (promoHub.kpis.totalRedemptions > totalRedemptions) totalRedemptions = promoHub.kpis.totalRedemptions;
     totalBonusPointsAwarded = promoHub.kpis.totalBonusPointsAwarded;
-    if (promoHub.promos[0]?.code) topPromoCode = promoHub.promos[0].code;
+    if (!topPromoCode && promoHub.promos[0]?.code) {
+      topPromoCode = promoHub.promos[0].code;
+      const p0: any = promoHub.promos[0];
+      topDiscountLabel = p0.discountType === 'percentage' ? `${p0.discountValue}% OFF` : p0.discountValue ? `₹${p0.discountValue} OFF` : '';
+      topExpiresAt = p0.expiresAt ? new Date(p0.expiresAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    }
   } catch {
     // ignore
   }
+
+  const checkoutSlug = publishedSlugs[0] || storeId;
+  const previewCode = topPromoCode || 'NO-ACTIVE-PROMO';
+  const previewContext = {
+    customerName: sbExtra.latestCustomerName || `${storeName} Customer`,
+    promoCode: previewCode,
+    discountLabel: topDiscountLabel || (state.cartRecoveryDiscountPercent > 0 ? `${state.cartRecoveryDiscountPercent}% OFF` : '0% OFF'),
+    bonusPoints: Number(state.defaultBonusPoints || 0),
+    expiresAt: topExpiresAt || 'Active Store Offer',
+    storeName,
+    checkoutUrl: resolvePublishedStoreUrl(checkoutSlug, {
+      page: topPromoCode ? `shop.html?promo=${encodeURIComponent(topPromoCode)}` : 'shop.html',
+    }),
+  };
 
   return {
     storeId,
@@ -701,7 +848,7 @@ export async function getOfferSettingsHub(rawStoreId: string): Promise<OfferSett
       activePromosCount,
       totalRedemptions,
       totalBonusPointsAwarded,
-      topPromoCode,
+      topPromoCode: topPromoCode || 'None',
     },
     kpis: {
       activePromosCount,
@@ -711,6 +858,7 @@ export async function getOfferSettingsHub(rawStoreId: string): Promise<OfferSett
       totalOfferCampaignsSent: state.stats.totalOfferCampaignsSent || 0,
     },
     syncedPublishedSlugs: publishedSlugs,
+    previewContext,
     lastSyncedAt: state.updatedAt,
   };
 }
@@ -785,6 +933,7 @@ export async function updateOfferSettingsConfiguration(
   }
 
   saveState(state);
+  await saveOfferStateToSupabase(state);
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncOfferSettingsToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -827,6 +976,7 @@ export async function saveOfferTemplate(
   }
 
   saveState(state);
+  await saveOfferStateToSupabase(state);
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncOfferSettingsToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -844,6 +994,8 @@ export async function deleteOfferTemplate(
   state.templates = state.templates.filter((t) => t.eventId !== eventId || !t.isCustom);
   const deleted = state.templates.length < before;
   saveState(state);
+  if (deleted) await deleteOfferTemplateFromSupabase(storeId, eventId);
+  await saveOfferStateToSupabase(state);
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncOfferSettingsToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -857,6 +1009,7 @@ export async function resetOfferTemplates(
   const state = getOrCreateState(storeId);
   state.templates = buildDefaultOfferTemplates();
   saveState(state);
+  await saveOfferStateToSupabase(state);
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncOfferSettingsToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -884,14 +1037,17 @@ export async function sendTestOfferDispatch(
   const storeName = await resolveStoreName(storeId);
   const tpl = state.templates.find((t) => t.eventId === (params.eventId || 'flashSale')) || state.templates[0];
 
+  const sbExtra = await resolveSupabaseOfferPreviewAndPromos(storeId, storeName);
   const sampleVars: Record<string, string> = {
-    customer_name: 'Priya Verma',
-    promo_code: 'FESTIVE15',
-    discount_label: '15% OFF',
-    bonus_points: String(state.defaultBonusPoints || 50),
-    expires_at: 'Tonight 11:59 PM',
+    customer_name: sbExtra.latestCustomerName || `${storeName} Customer`,
+    promo_code: sbExtra.topPromoCode || 'OFFER',
+    discount_label: sbExtra.topDiscountLabel || `${state.cartRecoveryDiscountPercent || 10}% OFF`,
+    bonus_points: String(state.defaultBonusPoints || 0),
+    expires_at: sbExtra.topExpiresAt || 'Active Store Offer',
     store_name: storeName,
-    checkout_url: resolvePublishedStoreUrl(storeId, { page: 'shop.html?promo=FESTIVE15' }),
+    checkout_url: resolvePublishedStoreUrl(storeId, {
+      page: sbExtra.topPromoCode ? `shop.html?promo=${encodeURIComponent(sbExtra.topPromoCode)}` : 'shop.html',
+    }),
   };
 
   if (params.channel === 'email') {

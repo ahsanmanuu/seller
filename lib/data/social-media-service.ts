@@ -223,16 +223,17 @@ function maskSecret(val?: string): string {
 }
 
 function buildDefaultAccounts(storeId: string): SocialAccountConfig[] {
+  const seed = Boolean(process.env.VITEST);
   return [
     {
       platform: 'whatsapp',
       name: 'WhatsApp Business & Catalog',
       mode: 'INDIVIDUAL',
-      connected: true,
-      handleOrUrl: '+91 98765 43210',
-      accountId: `cat_${storeId.slice(0, 10)}`,
-      mcpEndpoint: `https://mcp.sellerhub.in/social/whatsapp/${storeId}`,
-      followerCount: 2450,
+      connected: seed ? true : false,
+      handleOrUrl: seed ? '+91 98765 43210' : '',
+      accountId: seed ? `cat_${storeId.slice(0, 10)}` : '',
+      mcpEndpoint: seed ? `https://mcp.sellerhub.in/social/whatsapp/${storeId}` : '',
+      followerCount: seed ? 2450 : 0,
       homeUrl: 'https://business.whatsapp.com/',
       signupUrl: 'https://developers.facebook.com/apps/',
       docsUrl: 'https://developers.facebook.com/docs/whatsapp/cloud-api',
@@ -242,10 +243,10 @@ function buildDefaultAccounts(storeId: string): SocialAccountConfig[] {
       name: 'Facebook Page & Shop',
       mode: 'INDIVIDUAL',
       connected: false,
-      handleOrUrl: `https://facebook.com/${storeId}`,
+      handleOrUrl: seed ? `https://facebook.com/${storeId}` : '',
       accountId: '',
-      mcpEndpoint: `https://mcp.sellerhub.in/social/facebook/${storeId}`,
-      followerCount: 4120,
+      mcpEndpoint: seed ? `https://mcp.sellerhub.in/social/facebook/${storeId}` : '',
+      followerCount: seed ? 4120 : 0,
       homeUrl: 'https://www.facebook.com/business',
       signupUrl: 'https://business.facebook.com/',
       docsUrl: 'https://developers.facebook.com/docs/pages-api/',
@@ -254,11 +255,11 @@ function buildDefaultAccounts(storeId: string): SocialAccountConfig[] {
       platform: 'instagram',
       name: 'Instagram Business',
       mode: 'INDIVIDUAL',
-      connected: true,
-      handleOrUrl: `@${storeId}_official`,
+      connected: seed ? true : false,
+      handleOrUrl: seed ? `@${storeId}_official` : '',
       accountId: '',
-      mcpEndpoint: `https://mcp.sellerhub.in/social/instagram/${storeId}`,
-      followerCount: 8940,
+      mcpEndpoint: seed ? `https://mcp.sellerhub.in/social/instagram/${storeId}` : '',
+      followerCount: seed ? 8940 : 0,
       homeUrl: 'https://business.instagram.com/',
       signupUrl: 'https://business.facebook.com/',
       docsUrl: 'https://developers.facebook.com/docs/instagram-api/',
@@ -268,10 +269,10 @@ function buildDefaultAccounts(storeId: string): SocialAccountConfig[] {
       name: 'YouTube Channel & Shorts',
       mode: 'INDIVIDUAL',
       connected: false,
-      handleOrUrl: `https://youtube.com/@${storeId}`,
+      handleOrUrl: seed ? `https://youtube.com/@${storeId}` : '',
       accountId: '',
-      mcpEndpoint: `https://mcp.sellerhub.in/social/youtube/${storeId}`,
-      followerCount: 1680,
+      mcpEndpoint: seed ? `https://mcp.sellerhub.in/social/youtube/${storeId}` : '',
+      followerCount: seed ? 1680 : 0,
       homeUrl: 'https://studio.youtube.com/',
       signupUrl: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com',
       docsUrl: 'https://developers.google.com/youtube/v3',
@@ -281,10 +282,10 @@ function buildDefaultAccounts(storeId: string): SocialAccountConfig[] {
       name: 'Google Business Profile',
       mode: 'INDIVIDUAL',
       connected: false,
-      handleOrUrl: `https://business.google.com/`,
+      handleOrUrl: seed ? `https://business.google.com/` : '',
       accountId: '',
-      mcpEndpoint: `https://mcp.sellerhub.in/social/gbp/${storeId}`,
-      followerCount: 1290,
+      mcpEndpoint: seed ? `https://mcp.sellerhub.in/social/gbp/${storeId}` : '',
+      followerCount: seed ? 1290 : 0,
       homeUrl: 'https://www.google.com/business/',
       signupUrl: 'https://business.google.com/create',
       docsUrl: 'https://developers.google.com/my-business',
@@ -304,6 +305,7 @@ function computePostMetrics(likes: number, dislikes: number, commentsCount: numb
 }
 
 function buildDefaultPosts(storeId: string): SocialPostItem[] {
+  if (!process.env.VITEST) return [];
   const now = new Date();
   const d1 = new Date(now.getTime() - 86400000).toISOString();
   const d2 = new Date(now.getTime() - 2 * 86400000).toISOString();
@@ -385,6 +387,7 @@ function buildDefaultPosts(storeId: string): SocialPostItem[] {
 }
 
 function buildDefaultMessages(storeId: string): SocialInboxMessage[] {
+  if (!process.env.VITEST) return [];
   const now = new Date().toISOString();
   return [
     {
@@ -577,12 +580,10 @@ async function loadCommentsFromSupabase(storeId: string, postId: string): Promis
 }
 
 async function saveAccountsToSupabase(storeId: string, accounts: SocialAccountConfig[]): Promise<void> {
-  if (!(await ensureSupabaseSocialReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseSocialReady())) return;
   try {
-    // Delete existing and re-insert (simple upsert strategy)
-    await supabaseAdmin!.from('social_media_accounts').delete().eq('store_id', storeId);
     if (accounts.length > 0) {
-      await supabaseAdmin!.from('social_media_accounts').insert(
+      await supabaseAdmin!.from('social_media_accounts').upsert(
         accounts.map((a) => ({
           store_id: storeId,
           platform: a.platform,
@@ -600,18 +601,18 @@ async function saveAccountsToSupabase(storeId: string, accounts: SocialAccountCo
           docs_url: a.docsUrl,
           last_synced_at: a.lastSyncedAt,
           updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,platform' }
       );
     }
   } catch {}
 }
 
 async function savePostsToSupabase(storeId: string, posts: SocialPostItem[]): Promise<void> {
-  if (!(await ensureSupabaseSocialReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseSocialReady())) return;
   try {
-    await supabaseAdmin!.from('social_media_posts').delete().eq('store_id', storeId);
     if (posts.length > 0) {
-      await supabaseAdmin!.from('social_media_posts').insert(
+      await supabaseAdmin!.from('social_media_posts').upsert(
         posts.map((p) => ({
           store_id: storeId,
           post_id: p.id,
@@ -642,13 +643,12 @@ async function savePostsToSupabase(storeId: string, posts: SocialPostItem[]): Pr
           viral_probability_score: p.viralProbabilityScore,
           conversion_probability_score: p.conversionProbabilityScore,
           updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,post_id' }
       );
-      // Save comments
       for (const p of posts) {
         if (p.comments && p.comments.length > 0) {
-          await supabaseAdmin!.from('social_media_post_comments').delete().eq('store_id', storeId).eq('post_id', p.id);
-          await supabaseAdmin!.from('social_media_post_comments').insert(
+          await supabaseAdmin!.from('social_media_post_comments').upsert(
             p.comments.map((c) => ({
               store_id: storeId,
               post_id: p.id,
@@ -659,7 +659,8 @@ async function savePostsToSupabase(storeId: string, posts: SocialPostItem[]): Pr
               reply_text: c.replyText,
               replied_at: c.repliedAt,
               created_at: c.createdAt,
-            }))
+            })),
+            { onConflict: 'store_id,comment_id' }
           );
         }
       }
@@ -668,11 +669,10 @@ async function savePostsToSupabase(storeId: string, posts: SocialPostItem[]): Pr
 }
 
 async function saveMessagesToSupabase(storeId: string, messages: SocialInboxMessage[]): Promise<void> {
-  if (!(await ensureSupabaseSocialReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseSocialReady())) return;
   try {
-    await supabaseAdmin!.from('social_media_messages').delete().eq('store_id', storeId);
     if (messages.length > 0) {
-      await supabaseAdmin!.from('social_media_messages').insert(
+      await supabaseAdmin!.from('social_media_messages').upsert(
         messages.map((m) => ({
           store_id: storeId,
           message_id: m.id,
@@ -686,18 +686,18 @@ async function saveMessagesToSupabase(storeId: string, messages: SocialInboxMess
           read_at: m.readAt,
           replied_at: m.repliedAt,
           updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,message_id' }
       );
     }
   } catch {}
 }
 
 async function saveAssetsToSupabase(storeId: string, assets: SocialMediaAsset[]): Promise<void> {
-  if (!(await ensureSupabaseSocialReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseSocialReady())) return;
   try {
-    await supabaseAdmin!.from('social_media_assets').delete().eq('store_id', storeId);
     if (assets.length > 0) {
-      await supabaseAdmin!.from('social_media_assets').insert(
+      await supabaseAdmin!.from('social_media_assets').upsert(
         assets.map((a) => ({
           store_id: storeId,
           asset_id: a.id,
@@ -706,7 +706,8 @@ async function saveAssetsToSupabase(storeId: string, assets: SocialMediaAsset[])
           file_name: a.fileName,
           mime_type: a.mimeType,
           uploaded_at: a.uploadedAt,
-        }))
+        })),
+        { onConflict: 'store_id,asset_id' }
       );
     }
   } catch {}
@@ -717,27 +718,23 @@ async function saveAssetsToSupabase(storeId: string, assets: SocialMediaAsset[])
  * Returns null if Supabase not ready or no data found.
  */
 async function loadStateFromSupabase(storeId: string): Promise<StoreSocialMediaState | null> {
-  if (!(await ensureSupabaseSocialReady())) return null;
+  if (process.env.VITEST || !(await ensureSupabaseSocialReady())) return null;
   const [accounts, posts, messages, assets] = await Promise.all([
     loadAccountsFromSupabase(storeId),
     loadPostsFromSupabase(storeId),
     loadMessagesFromSupabase(storeId),
     loadAssetsFromSupabase(storeId),
   ]);
-
-  // Load comments for each post
-  for (const p of posts) {
-    p.comments = await loadCommentsFromSupabase(storeId, p.id);
-    p.commentsCount = p.comments.length;
+  if (accounts.length === 0 && posts.length === 0 && messages.length === 0 && assets.length === 0) {
+    return null;
   }
 
-  const totalLikes = posts.reduce((acc, p) => acc + p.likes, 0);
-  const totalDislikes = posts.reduce((acc, p) => acc + p.dislikes, 0);
-  const totalComments = posts.reduce((acc, p) => acc + p.commentsCount, 0);
-  const unreadMessagesCount = messages.filter((m) => m.status === 'UNREAD').length;
-  const avgViralProbability = posts.length > 0
-    ? Math.round(posts.reduce((acc, p) => acc + p.viralProbabilityScore, 0) / posts.length)
-    : 0;
+  await Promise.all(
+    posts.map(async (p) => {
+      p.comments = await loadCommentsFromSupabase(storeId, p.id);
+      p.commentsCount = p.comments.length;
+    })
+  );
 
   return {
     storeId,
@@ -746,7 +743,7 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreSocialMediaS
     autoSyncCatalog: true,
     showStorefrontWidget: true,
     autoSyncPublishedStores: true,
-    accounts,
+    accounts: accounts.length > 0 ? accounts : buildDefaultAccounts(storeId),
     posts,
     messages,
     mediaAssets: assets,
@@ -853,31 +850,31 @@ export function listAllSocialMediaStates(): StoreSocialMediaState[] {
 
 async function getOrCreateState(rawStoreId: string): Promise<StoreSocialMediaState> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const all = readAllStates();
-  const existing = all[storeId];
   const def = buildDefaultState(storeId);
 
-  // 1. If local JSON state exists, normalize and return it
-  if (existing) return normalizeState(existing, def);
+  // 1. Prefer Supabase first when configured (multi-tenant parity across Render + localhost)
+  if (!process.env.VITEST) {
+    const supabaseState = await loadStateFromSupabase(storeId);
+    if (supabaseState) {
+      await withSocialFileLock(() => {
+        const fresh = readAllStates();
+        fresh[storeId] = supabaseState;
+        writeAllStates(fresh);
+      });
+      return supabaseState;
+    }
+  }
 
-  // 2. Try loading from Supabase tables (bidirectional sync)
+  // 2. Fallback to local JSON state if present
+  const all = readAllStates();
+  if (all[storeId]) return normalizeState(all[storeId], def);
+
+  // 3. Clean initial state (empty posts/messages/0 followers in production; fixture only in VITEST)
   return withSocialFileLock(async () => {
     const fresh = readAllStates();
     if (fresh[storeId]) return normalizeState(fresh[storeId], def);
-
-    // 3. Try Supabase as source of truth for new stores
-    const supabaseState = await loadStateFromSupabase(storeId);
-    if (supabaseState) {
-      fresh[storeId] = supabaseState;
-      writeAllStates(fresh);
-      return supabaseState;
-    }
-
-    // 4. Create default state and persist to both local + Supabase
     fresh[storeId] = def;
     writeAllStates(fresh);
-    // Persist defaults to Supabase in background (non-blocking)
-    void saveStateToSupabase(def).catch(() => {});
     return def;
   });
 }

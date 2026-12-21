@@ -131,6 +131,17 @@ export interface NotificationHubResponse {
     totalDispatched: number;
   };
   syncedPublishedSlugs: string[];
+  previewContext?: {
+    customerName: string;
+    orderId: string;
+    orderTotal: string;
+    storeName: string;
+    trackingUrl: string;
+    checkoutUrl: string;
+    productName: string;
+    sku: string;
+    stockLeft: string;
+  };
   lastSyncedAt: string;
 }
 
@@ -350,11 +361,11 @@ function buildDefaultState(storeId: string): StoreNotificationState {
     apiMcp: {
       enableApiMcpOverride: false,
       whatsappProviderId: 'meta_cloud_free',
-      whatsappPhoneNumber: '+91 98765 43210',
+      whatsappPhoneNumber: '',
       whatsappPhoneNumberId: '',
       whatsappAccessToken: '',
-      whatsappMcpEndpoint: `https://mcp.sellerhub.in/notifications/${storeId}`,
-      dltSenderHeader: 'SLRHUB',
+      whatsappMcpEndpoint: '',
+      dltSenderHeader: '',
       smsWebhookUrl: '',
       freePushWebhookUrl: '',
     },
@@ -432,11 +443,11 @@ async function loadSettingsFromSupabase(storeId: string): Promise<StoreNotificat
       apiMcp: data.api_mcp || {
         enableApiMcpOverride: false,
         whatsappProviderId: 'meta_cloud_free',
-        whatsappPhoneNumber: '+91 98765 43210',
+        whatsappPhoneNumber: '',
         whatsappPhoneNumberId: '',
         whatsappAccessToken: '',
-        whatsappMcpEndpoint: `https://mcp.sellerhub.in/notifications/${storeId}`,
-        dltSenderHeader: 'SLRHUB',
+        whatsappMcpEndpoint: '',
+        dltSenderHeader: '',
         smsWebhookUrl: '',
         freePushWebhookUrl: '',
       },
@@ -498,29 +509,30 @@ async function loadAlertsFromSupabase(storeId: string): Promise<SellerAlertItem[
 }
 
 async function saveSettingsToSupabase(storeId: string, state: StoreNotificationState): Promise<void> {
-  if (!(await ensureSupabaseNotificationReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseNotificationReady())) return;
   try {
-    await supabaseAdmin!.from('notification_settings').delete().eq('store_id', storeId);
-    await supabaseAdmin!.from('notification_settings').insert({
-      store_id: storeId,
-      channels: state.channels,
-      events: state.events,
-      smtp: state.smtp,
-      api_mcp: state.apiMcp,
-      auto_sync_published: state.autoSyncPublishedStores,
-      synced_published_slugs: state.syncedPublishedSlugs || [],
-      stats: state.stats || { totalDispatched: 0 },
-      updated_at: new Date().toISOString(),
-    });
+    await supabaseAdmin!.from('notification_settings').upsert(
+      {
+        store_id: storeId,
+        channels: state.channels,
+        events: state.events,
+        smtp: state.smtp,
+        api_mcp: state.apiMcp,
+        auto_sync_published: state.autoSyncPublishedStores,
+        synced_published_slugs: state.syncedPublishedSlugs || [],
+        stats: state.stats || { totalDispatched: 0 },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'store_id' }
+    );
   } catch {}
 }
 
 async function saveTemplatesToSupabase(storeId: string, templates: NotificationTemplateConfig[]): Promise<void> {
-  if (!(await ensureSupabaseNotificationReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseNotificationReady())) return;
   try {
-    await supabaseAdmin!.from('notification_templates').delete().eq('store_id', storeId);
     if (templates.length > 0) {
-      await supabaseAdmin!.from('notification_templates').insert(
+      await supabaseAdmin!.from('notification_templates').upsert(
         templates.map((t) => ({
           store_id: storeId,
           event_id: t.eventId,
@@ -535,18 +547,18 @@ async function saveTemplatesToSupabase(storeId: string, templates: NotificationT
           header_image_url: t.headerImageUrl || null,
           is_custom: Boolean(t.isCustom),
           updated_at: t.updatedAt || new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,event_id' }
       );
     }
   } catch {}
 }
 
 async function saveAlertsToSupabase(storeId: string, alerts: SellerAlertItem[]): Promise<void> {
-  if (!(await ensureSupabaseNotificationReady())) return;
+  if (process.env.VITEST || !(await ensureSupabaseNotificationReady())) return;
   try {
-    await supabaseAdmin!.from('notification_alerts').delete().eq('store_id', storeId);
     if (alerts.length > 0) {
-      await supabaseAdmin!.from('notification_alerts').insert(
+      await supabaseAdmin!.from('notification_alerts').upsert(
         alerts.map((a) => ({
           store_id: storeId,
           alert_id: a.id,
@@ -557,11 +569,94 @@ async function saveAlertsToSupabase(storeId: string, alerts: SellerAlertItem[]):
           read: Boolean(a.read),
           action_url: a.actionUrl || null,
           created_at: a.createdAt || new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }))
+        })),
+        { onConflict: 'store_id,alert_id' }
       );
     }
   } catch {}
+}
+
+async function resolveNotificationStoreMeta(storeId: string): Promise<{ name: string; phone: string; email: string }> {
+  const meta = { name: storeId, phone: '', email: '' };
+  if (!process.env.VITEST && isSupabaseConfigured() && supabaseAdmin) {
+    try {
+      const { data } = await supabaseAdmin
+        .from('stores')
+        .select('id,slug,name,owner_email,phone')
+        .or(`id.eq.${storeId},slug.eq.${storeId}`)
+        .limit(1);
+      const row = Array.isArray(data) ? data[0] : null;
+      if (row) {
+        meta.name = String(row.name || row.slug || storeId);
+        meta.phone = String(row.phone || '');
+        meta.email = String(row.owner_email || '');
+        return meta;
+      }
+    } catch {}
+  }
+  try {
+    const row = await prisma.store.findFirst({
+      where: { OR: [{ id: storeId }, { slug: storeId }] },
+      select: { name: true, phone: true, ownerEmail: true } as any,
+    });
+    if (row) {
+      meta.name = String((row as any).name || storeId);
+      meta.phone = String((row as any).phone || '');
+      meta.email = String((row as any).ownerEmail || '');
+    }
+  } catch {}
+  return meta;
+}
+
+async function resolveSupabaseNotificationContext(storeId: string, storeName: string): Promise<{
+  cloudPublishedSlugs: string[];
+  customerName: string;
+  orderId: string;
+  orderTotal: string;
+  productName: string;
+  sku: string;
+  stockLeft: string;
+}> {
+  const ctx = {
+    cloudPublishedSlugs: [] as string[],
+    customerName: '',
+    orderId: '',
+    orderTotal: '',
+    productName: '',
+    sku: '',
+    stockLeft: '',
+  };
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return ctx;
+  const sb = supabaseAdmin;
+  await Promise.allSettled([
+    (async () => {
+      const { data } = await sb.from('published_deployments').select('slug,store_id').eq('store_id', storeId).limit(20);
+      if (Array.isArray(data)) {
+        ctx.cloudPublishedSlugs = data.map((r: any) => String(r.slug || r.store_id || '')).filter(Boolean);
+      }
+    })(),
+    (async () => {
+      const { data } = await sb.from('orders').select('order_number,id,customer_name,total_amount').eq('store_id', storeId).order('created_at', { ascending: false }).limit(1);
+      if (Array.isArray(data) && data[0]) {
+        const o = data[0];
+        ctx.customerName = String(o.customer_name || '');
+        ctx.orderId = String(o.order_number || o.id || '');
+        const amt = Number(o.total_amount || 0);
+        if (amt > 0) ctx.orderTotal = '₹' + amt.toLocaleString('en-IN');
+      }
+    })(),
+    (async () => {
+      const { data } = await sb.from('products').select('name,title,sku,stock').eq('store_id', storeId).order('updated_at', { ascending: false }).limit(1);
+      if (Array.isArray(data) && data[0]) {
+        const p = data[0];
+        ctx.productName = String(p.title || p.name || '');
+        ctx.sku = String(p.sku || '');
+        ctx.stockLeft = String(p.stock ?? '');
+      }
+    })(),
+  ]);
+  if (!ctx.customerName) ctx.customerName = `${storeName} Customer`;
+  return ctx;
 }
 
 async function loadStateFromSupabase(storeId: string): Promise<StoreNotificationState | null> {
@@ -842,25 +937,28 @@ export async function sendTestNotification(
 }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
-  const storeName = await resolveStoreName(storeId);
+  const [storeMeta, sbCtx] = await Promise.all([
+    resolveNotificationStoreMeta(storeId),
+    resolveSupabaseNotificationContext(storeId, storeId),
+  ]);
+  const storeName = storeMeta.name || storeId;
   const tpl =
     state.templates.find((t) => t.eventId === (params.eventId || 'orderPlaced')) || state.templates[0];
-
   const sampleVars: Record<string, string> = {
-    customer_name: 'Aarav Sharma',
-    order_id: 'ORD-88412',
-    order_total: '₹2,499',
+    customer_name: sbCtx.customerName || `${storeName} Customer`,
+    order_id: sbCtx.orderId || 'ORD-NEW',
+    order_total: sbCtx.orderTotal || '₹0',
     store_name: storeName,
-    items_summary: 'Handcrafted Brass Diya Set (x2)',
-    tracking_url: resolvePublishedStoreUrl(storeId, { page: 'track.html?order=ORD-88412' }),
+    items_summary: sbCtx.productName || `${storeName} Item`,
+    tracking_url: resolvePublishedStoreUrl(storeId, { page: sbCtx.orderId ? `track.html?order=${encodeURIComponent(sbCtx.orderId)}` : 'track.html' }),
     checkout_url: resolvePublishedStoreUrl(storeId, { page: 'checkout.html' }),
-    courier_name: 'Delhivery Express',
-    awb_number: 'DLV99284120IN',
-    coupon_code: 'WELCOME15',
-    refund_amount: '₹1,299',
-    product_name: 'Terracotta Lamp',
-    sku: 'SKU-TER-01',
-    stock_left: '4',
+    courier_name: 'Express Courier',
+    awb_number: sbCtx.orderId || 'PENDING',
+    coupon_code: 'STORE-OFFER',
+    refund_amount: sbCtx.orderTotal || '₹0',
+    product_name: sbCtx.productName || `${storeName} Product`,
+    sku: sbCtx.sku || 'SKU',
+    stock_left: sbCtx.stockLeft || '0',
   };
 
   if (params.channel === 'email') {
@@ -1317,8 +1415,39 @@ function ensureAlertsInitialized(state: StoreNotificationState): SellerAlertItem
  */
 export async function getNotificationHub(rawStoreId: string): Promise<NotificationHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const state = await getOrCreateState(storeId);
-  const storeName = await resolveStoreName(storeId);
+  const [storeMeta, sbCtx] = await Promise.all([
+    resolveNotificationStoreMeta(storeId),
+    resolveSupabaseNotificationContext(storeId, storeId),
+  ]);
+  const storeName = storeMeta.name || storeId;
+  let state = getOrCreateState(storeId);
+
+  // Always prefer Supabase first when configured (multi-tenant parity across Render + localhost)
+  if (!process.env.VITEST) {
+    const sbState = await loadStateFromSupabase(storeId);
+    if (sbState) {
+      state = {
+        ...state,
+        ...sbState,
+        templates:
+          Array.isArray(sbState.templates) && sbState.templates.length > 0
+            ? sbState.templates
+            : state.templates,
+      };
+      const all = readAllStates();
+      all[storeId] = state;
+      writeAllStates(all);
+    }
+  }
+
+  // Prefill empty seller identity fields from real store metadata (never fake phone/email)
+  if (!state.smtp.fromName || state.smtp.fromName === storeId) state.smtp.fromName = storeName;
+  if (!state.smtp.fromEmail && storeMeta.email) state.smtp.fromEmail = storeMeta.email;
+  if (!state.apiMcp.whatsappPhoneNumber && storeMeta.phone) state.apiMcp.whatsappPhoneNumber = storeMeta.phone;
+
+  const localPublished = listPublishedFoldersForStore(storeId);
+  const syncedPublishedSlugs = Array.from(new Set([...localPublished, ...sbCtx.cloudPublishedSlugs]));
+  const checkoutSlug = syncedPublishedSlugs[0] || storeId;
 
   const smtpForClient = sanitizeStateForClient(state);
   const activeChannelsCount = Object.values(state.channels).filter(Boolean).length;
@@ -1328,15 +1457,31 @@ export async function getNotificationHub(rawStoreId: string): Promise<Notificati
     storeId,
     storeName,
     providers: FREE_NOTIFICATION_PROVIDERS,
-    state: smtpForClient,
+    state: {
+      ...smtpForClient,
+      syncedPublishedSlugs: syncedPublishedSlugs.length > 0 ? syncedPublishedSlugs : smtpForClient.syncedPublishedSlugs,
+    },
     kpis: {
       activeChannelsCount,
       enabledTemplatesCount,
       freeProvidersCount: FREE_NOTIFICATION_PROVIDERS.length,
-      syncedStoresCount: state.syncedPublishedSlugs.length,
+      syncedStoresCount: syncedPublishedSlugs.length,
       totalDispatched: state.stats.totalDispatched || 0,
     },
-    syncedPublishedSlugs: state.syncedPublishedSlugs || [],
+    syncedPublishedSlugs,
+    previewContext: {
+      customerName: sbCtx.customerName || `${storeName} Customer`,
+      orderId: sbCtx.orderId || 'ORD-NEW',
+      orderTotal: sbCtx.orderTotal || '₹0',
+      storeName,
+      trackingUrl: resolvePublishedStoreUrl(checkoutSlug, {
+        page: sbCtx.orderId ? `track.html?order=${encodeURIComponent(sbCtx.orderId)}` : 'track.html',
+      }),
+      checkoutUrl: resolvePublishedStoreUrl(checkoutSlug, { page: 'checkout.html' }),
+      productName: sbCtx.productName || `${storeName} Product`,
+      sku: sbCtx.sku || 'SKU',
+      stockLeft: sbCtx.stockLeft || '0',
+    },
     lastSyncedAt: state.updatedAt,
   };
 }
