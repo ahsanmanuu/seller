@@ -125,6 +125,7 @@ function createClientFallbackPage(pageKey: string, storeName: string, logoUrl = 
       logoText: storeName,
       logoUrl,
       sticky: true,
+      showUserAccount: true,
       menuLinks: [
         { label: 'Home', href: 'index.html' },
         { label: 'Shop', href: 'shop.html' },
@@ -133,7 +134,13 @@ function createClientFallbackPage(pageKey: string, storeName: string, logoUrl = 
         { label: 'Contact', href: 'contact.html' },
       ],
     },
-    styles: {},
+    styles: {
+      backgroundColor: 'rgba(15, 23, 42, 0.95)',
+      borderWidth: '1px',
+      borderColor: '#1E293B',
+      borderStyle: 'solid' as const,
+      padding: '16px 24px',
+    },
     children: [],
   };
 

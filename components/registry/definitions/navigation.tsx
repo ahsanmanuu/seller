@@ -3406,7 +3406,7 @@ export const footerDefinition: ComponentDefinition = {
         >
           {/* Column 1: Brand Info & Logo */}
           {!col1Hidden && (
-            <div className="space-y-3">
+            <div className="h-full space-y-3">
               {logoUrl && (
                 <a href="index.html" className="inline-block">
                   <img src={logoUrl} alt={brandName} className="h-8 w-auto object-contain mb-1" />
@@ -3513,7 +3513,7 @@ export const footerDefinition: ComponentDefinition = {
 
           {/* Column 2: Explore Navigation */}
           {!col2Hidden && (
-            <div className="space-y-2">
+            <div className="h-full space-y-2">
               <h4
                 className="footer-heading font-semibold text-slate-200 uppercase tracking-wider text-[11px]"
                 style={fHeadingColor ? { color: fHeadingColor } : undefined}
@@ -3542,7 +3542,7 @@ export const footerDefinition: ComponentDefinition = {
 
           {/* Column 3: Atelier Concierge Contact */}
           {!col3Hidden && (
-            <div className="space-y-2">
+            <div className="h-full space-y-2">
               <h4
                 className="footer-heading font-semibold text-slate-200 uppercase tracking-wider text-[11px]"
                 style={fHeadingColor ? { color: fHeadingColor } : undefined}
@@ -3602,7 +3602,7 @@ export const footerDefinition: ComponentDefinition = {
 
           {/* Column 4: Newsletter & Club */}
           {!col4Hidden && !(footerLayout === '3-col' && !col1Hidden && !col2Hidden && !col3Hidden) && (
-            <div className="space-y-2.5">
+            <div className="h-full space-y-2.5">
               <h4
                 className="footer-heading font-semibold text-slate-200 uppercase tracking-wider text-[11px]"
                 style={fHeadingColor ? { color: fHeadingColor } : undefined}
@@ -3800,10 +3800,10 @@ export const footerDefinition: ComponentDefinition = {
       ? 'sm:w-auto shrink-0 px-4 py-2 rounded-xl font-bold text-xs shadow-xs transition-opacity hover:opacity-90 cursor-pointer'
       : 'w-full px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition-opacity hover:opacity-90 cursor-pointer';
 
-    const col1Html = !col1Hidden ? `<div class="space-y-3">${logoImg}<p class="sovereign-footer-brand-name font-bold text-base" style="color:${fHeading};">${col1Heading}</p><p class="text-xs leading-relaxed" style="color:${fText};">${tagline}</p>${socialLinksHtml}</div>` : '';
-    const col2Html = !col2Hidden ? `<div class="space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col2Heading}</h4>${col2Subheading ? `<p class="text-[11px]" style="color:${fText};">${col2Subheading}</p>` : ''}<ul class="space-y-1.5 text-xs">${col2LinksHtml}</ul></div>` : '';
-    const col3Html = !col3Hidden ? `<div class="space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col3Heading}</h4>${col3Subheading ? `<p class="text-[11px]" style="color:${fText};">${col3Subheading}</p>` : ''}${contactEmail ? `<p class="text-xs break-words"><a href="mailto:${contactEmail}" class="footer-link transition-colors" style="color:${fLink};">${contactEmail}</a></p>` : ''}${contactPhone ? `<p class="text-xs"><a href="tel:${String(contactPhone).replace(/[^0-9+]/g, '')}" class="footer-link transition-colors" style="color:${fLink};">${contactPhone}</a></p>` : ''}</div>` : '';
-    const col4Html = !col4Hidden ? `<div class="space-y-2.5"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col4Heading}</h4>${col4Subheading ? `<p class="text-[11px]" style="color:${fText};">${col4Subheading}</p>` : ''}${showNewsletter ? `<form class="${newsletterFormClass}" onsubmit="event.preventDefault();"><input type="email" required aria-label="Email address" placeholder="Enter email for VIP updates..." class="w-full min-w-0 flex-1 rounded-xl px-3 py-2 text-xs outline-none border transition-colors focus:border-emerald-500" style="background:rgba(15,23,42,0.08);border-color:${fBorder};color:${fHeading};" /><button type="submit" style="background-color:${fCtaBg};color:${fCtaFg};" class="${newsletterBtnClass}">Subscribe</button></form><p class="newsletter-success-msg text-[11px] text-emerald-400 font-semibold hidden pt-1">✓ Thank you for subscribing! Your updates are confirmed.</p>` : ''}</div>` : '';
+    const col1Html = !col1Hidden ? `<div class="h-full space-y-3">${logoImg}<p class="sovereign-footer-brand-name font-bold text-base" style="color:${fHeading};">${col1Heading}</p><p class="text-xs leading-relaxed" style="color:${fText};">${tagline}</p>${socialLinksHtml}</div>` : '';
+    const col2Html = !col2Hidden ? `<div class="h-full space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col2Heading}</h4>${col2Subheading ? `<p class="text-[11px]" style="color:${fText};">${col2Subheading}</p>` : ''}<ul class="space-y-1.5 text-xs">${col2LinksHtml}</ul></div>` : '';
+    const col3Html = !col3Hidden ? `<div class="h-full space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col3Heading}</h4>${col3Subheading ? `<p class="text-[11px]" style="color:${fText};">${col3Subheading}</p>` : ''}${contactEmail ? `<p class="text-xs break-words"><a href="mailto:${contactEmail}" class="footer-link transition-colors" style="color:${fLink};">${contactEmail}</a></p>` : ''}${contactPhone ? `<p class="text-xs"><a href="tel:${String(contactPhone).replace(/[^0-9+]/g, '')}" class="footer-link transition-colors" style="color:${fLink};">${contactPhone}</a></p>` : ''}</div>` : '';
+    const col4Html = !col4Hidden ? `<div class="h-full space-y-2.5"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col4Heading}</h4>${col4Subheading ? `<p class="text-[11px]" style="color:${fText};">${col4Subheading}</p>` : ''}${showNewsletter ? `<form class="${newsletterFormClass}" onsubmit="event.preventDefault();"><input type="email" required aria-label="Email address" placeholder="Enter email for VIP updates..." class="w-full min-w-0 flex-1 rounded-xl px-3 py-2 text-xs outline-none border transition-colors focus:border-emerald-500" style="background:rgba(15,23,42,0.08);border-color:${fBorder};color:${fHeading};" /><button type="submit" style="background-color:${fCtaBg};color:${fCtaFg};" class="${newsletterBtnClass}">Subscribe</button></form><p class="newsletter-success-msg text-[11px] text-emerald-400 font-semibold hidden pt-1">✓ Thank you for subscribing! Your updates are confirmed.</p>` : ''}</div>` : '';
 
     const paymentBadgesHtml = showPaymentBadges
       ? `<div class="sovereign-payment-badges flex flex-wrap items-center justify-center gap-1.5" aria-label="Accepted payment methods">${['UPI', 'VISA', 'Mastercard', 'RuPay', 'COD', 'SSL'].map((b) => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide border" style="border-color:${fBorder};color:${fText};background:rgba(148,163,184,0.08);">${b}</span>`).join('')}</div>`

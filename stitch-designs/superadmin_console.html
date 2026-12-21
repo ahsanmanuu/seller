@@ -827,8 +827,120 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 #gmv-details-modal td:last-child{min-width:208px}
 #stores-overview-modal td:last-child{min-width:158px}
 </style>
+<style id="admin-hero-bg-style">
+  /* ========================================================================= */
+  /* SUPERADMIN CONSOLE — HERO BACKGROUND (Pexels: person's hands on MacBook)   */
+  /* ========================================================================= */
+  .admin-hero-bg {
+    background-image:
+      linear-gradient(135deg, rgba(2, 6, 23, 0.55), rgba(15, 23, 42, 0.45)),
+      url('https://images.pexels.com/photos/1181307/pexels-photo-1181307.jpeg?auto=compress&cs=tinysrgb&w=1920&fit=crop');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  html.dark .admin-hero-bg {
+    background-image:
+      linear-gradient(135deg, rgba(2, 6, 23, 0.75), rgba(15, 23, 42, 0.65)),
+      url('https://images.pexels.com/photos/1181307/pexels-photo-1181307.jpeg?auto=compress&cs=tinysrgb&w=1920&fit=crop');
+  }
+  /* Subtle animated mesh glow on top of the photo */
+  .admin-hero-bg::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 38%),
+      radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.14), transparent 34%),
+      radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.10), transparent 42%);
+    pointer-events: none;
+  }
+
+  /* ========================================================================= */
+  /* SUPERADMIN CONSOLE — MODERN / PRO HEADER                                   */
+  /* ========================================================================= */
+  .master-header-capsule {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.35)) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow:
+      0 4px 20px -4px rgba(2, 6, 23, 0.12),
+      0 1px 1px rgba(255, 255, 255, 0.6) inset !important;
+    min-height: 4.25rem !important;
+  }
+  html.dark .master-header-capsule {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.55)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow:
+      0 4px 24px -6px rgba(2, 6, 23, 0.45),
+      0 1px 1px rgba(255, 255, 255, 0.06) inset !important;
+  }
+  .master-header-capsule > * {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Header left brand — glowing badge */
+  .master-header-capsule .w-9.h-9.rounded-xl {
+    box-shadow: 0 0 20px rgba(79, 70, 229, 0.35);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+  }
+  .master-header-capsule .w-9.h-9.rounded-xl:hover {
+    transform: scale(1.08) rotate(-2deg);
+    box-shadow: 0 0 30px rgba(79, 70, 229, 0.55);
+  }
+
+  /* Nav pill hover glow */
+  #admin-sidebar .adm-nav-item.is-active {
+    box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.32);
+  }
+  #admin-sidebar .adm-nav-item:hover {
+    box-shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.22);
+  }
+
+  /* KPI card enhanced depth */
+  .admin-kpi-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.65)) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  }
+  html.dark .admin-kpi-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.6)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .admin-kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -12px rgba(99, 102, 241, 0.28), 0 8px 24px -8px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  /* Main canvas glass surface */
+  .flex-1.md\\:ml-64.flex.flex-col.min-w-0.bg-surface.admin-mesh-bg {
+    background: rgba(255, 255, 255, 0.45) !important;
+    backdrop-filter: blur(16px) saturate(150%) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.5) !important;
+  }
+  html.dark .flex-1.md\\:ml-64.flex.flex-col.min-w-0.bg-surface.admin-mesh-bg {
+    background: rgba(15, 23, 42, 0.75) !important;
+    backdrop-filter: blur(16px) saturate(130%) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Animated entrance for main sections */
+  @keyframes adminSectionFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  main > section {
+    animation: adminSectionFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+</style>
 </head>
-<body class="bg-background text-on-surface antialiased font-body-md overflow-x-clip min-h-screen flex">
+<body class="bg-background text-on-surface antialiased font-body-md overflow-x-clip min-h-screen flex admin-hero-bg">
 <div id="admin-inline-auth-gate" class="fixed inset-0 z-[200000] bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto transition-colors duration-300" style="background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px); background-size: 24px 24px;">
   <!-- Top Bar matching Admin Login -->
   <div class="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
