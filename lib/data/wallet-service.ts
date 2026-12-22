@@ -159,7 +159,24 @@ function getOrCreateStoreWalletState(rawStoreId: string): StoreWalletPersistedSt
   };
   all[storeId] = initial;
   writeAllWallets(all);
+  void syncWalletStateToSupabase(initial);
   return initial;
+}
+
+// Durable mirror so payout accounts/payouts/settings survive Render restarts
+// (local seller-wallets.json is ephemeral). Fire-and-forget; warn-only on failure.
+async function syncWalletStateToSupabase(state: StoreWalletPersistedState): Promise<void> {
+  try {
+    if (!state?.storeId || process.env.VITEST) return;
+    const { supabaseAdmin, isSupabaseConfigured } = await import('../storage/supabase-storage');
+    if (!supabaseAdmin || !isSupabaseConfigured()) return;
+    const { error } = await supabaseAdmin
+      .from('seller_wallet_states')
+      .upsert({ store_id: state.storeId, state, updated_at: new Date().toISOString() }, { onConflict: 'store_id' });
+    if (error) console.warn('[WalletService] Supabase sync warning:', error.message);
+  } catch (e: any) {
+    console.warn('[WalletService] Supabase sync warning:', e?.message || e);
+  }
 }
 
 function saveStoreWalletState(state: StoreWalletPersistedState): void {
@@ -167,6 +184,7 @@ function saveStoreWalletState(state: StoreWalletPersistedState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllWallets(all);
+  void syncWalletStateToSupabase(state);
   emitRealtimeEvent({ table: 'customer_wallets', eventType: 'UPDATE', storeId: state.storeId, recordId: state.storeId });
 }
 

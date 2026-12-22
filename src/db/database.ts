@@ -179,6 +179,12 @@ export class Database {
     } catch (e) {
       console.error("[Database] Error saving state to disk:", e);
     }
+    // Never push local state to Supabase before cold-start hydration finishes:
+    // a stale/empty snapshot would overwrite newer cloud rows.
+    if ((this as any)._hydrationComplete !== true && isSupabaseConfigured() && !process.env.VITEST) {
+      console.warn('[Database] Hydration pending; skipping Supabase sync to avoid stale overwrite.');
+      return;
+    }
     this.syncToSupabase();
   }
 
@@ -612,6 +618,7 @@ export class Database {
         });
         this.syncCategoriesFromStores();
         if (updated) this.save();
+        (this as any)._hydrationComplete = true;
         return;
       } catch (e) {
         console.warn("[Database] Corrupt db.json found, reseeding defaults...");
@@ -631,7 +638,7 @@ export class Database {
   }
 
   public async hydrateFromSupabase(): Promise<void> {
-    if (!isSupabaseConfigured() || process.env.VITEST) return;
+    if (!isSupabaseConfigured() || process.env.VITEST) { (this as any)._hydrationComplete = true; return; }
     try {
       const [storesRes, productsRes, ordersRes, buyersRes] = await Promise.all([
         supabaseAdmin.from('stores').select('*'),
@@ -698,17 +705,27 @@ export class Database {
       const existingBuyerEmails = new Set((this.buyerAccounts as any[]).map((b) => String(b.email || '').toLowerCase()));
       for (const b of (buyersRes.data || []) as any[]) {
         const em = String(b?.email || '').toLowerCase();
-        if (em && !existingBuyerEmails.has(em)) {
+        if (!em) continue;
+        if (!existingBuyerEmails.has(em)) {
           (this.buyerAccounts as any[]).push({
             id: b.id,
             email: em,
             name: b.full_name || 'Buyer',
             phone: b.phone || '',
             avatar: b.avatar_url || '',
+            passwordHash: b.password_hash || '',
+            salt: b.password_salt || '',
             isActive: b.is_verified !== false,
             createdAt: b.created_at,
           });
           existingBuyerEmails.add(em);
+        } else {
+          // Repair credentials on existing local rows from cloud (cold-start login)
+          const local = (this.buyerAccounts as any[]).find((x) => String(x.email || '').toLowerCase() === em);
+          if (local && b.password_hash && !local.passwordHash) {
+            local.passwordHash = b.password_hash;
+            local.salt = b.password_salt || local.salt || '';
+          }
         }
       }
       // Merge into the existing db.json instead of replacing it: writing only
@@ -727,6 +744,7 @@ export class Database {
         customers: this.customers,
         collections: this.collections,
       }, null, 2), "utf8");
+      (this as any)._hydrationComplete = true;
     } catch (e) {
       console.warn('[Database.hydrateFromSupabase] warning:', e);
     }

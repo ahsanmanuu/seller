@@ -108,6 +108,36 @@ export const storeService = {
   },
 
   /**
+   * Best-effort Supabase write-back so stores survive Render restarts
+   * (local Prisma SQLite is ephemeral). Fire-and-forget; failures warn only.
+   */
+  async syncStoreRowToSupabase(row: any): Promise<void> {
+    try {
+      if (!row?.id || process.env.VITEST || !supabaseAdmin || !isSupabaseConfigured()) return;
+      const { error } = await supabaseAdmin.from('stores').upsert({
+        id: String(row.id),
+        name: row.name || String(row.id),
+        slug: row.slug || String(row.id),
+        owner_email: row.ownerEmail || row.owner_email || null,
+        phone: row.phone || null,
+        category: row.category || null,
+        description: row.description || null,
+        address: row.address || null,
+        city: row.city || null,
+        state: row.state || null,
+        pincode: row.pincode || null,
+        country: row.country || 'India',
+        latitude: row.latitude ?? null,
+        longitude: row.longitude ?? null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+      if (error) console.warn('[StoreService] Supabase sync warning:', error.message);
+    } catch (e: any) {
+      console.warn('[StoreService] Supabase sync warning:', e?.message || e);
+    }
+  },
+
+  /**
    * Create a store
    */
   async create(data: Omit<StoreData, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<StoreData> {
@@ -115,6 +145,7 @@ export const storeService = {
       const created = await prisma.store.create({
         data,
       });
+      void this.syncStoreRowToSupabase(created);
       return created as StoreData;
     } catch (err) {
       console.warn('[StoreService.create] Prisma error, returning in-memory mock:', err);
@@ -136,6 +167,7 @@ export const storeService = {
         where: { id },
         data,
       });
+      void this.syncStoreRowToSupabase(updated);
       return updated as StoreData;
     } catch (err) {
       console.warn('[StoreService.update] Prisma error:', err);
@@ -151,6 +183,11 @@ export const storeService = {
   async delete(id: string): Promise<boolean> {
     try {
       await prisma.store.delete({ where: { id } });
+      try {
+        if (supabaseAdmin && isSupabaseConfigured() && !process.env.VITEST) {
+          await supabaseAdmin.from('stores').delete().eq('id', id);
+        }
+      } catch (e: any) { console.warn('[StoreService.delete] Supabase delete warning:', e?.message || e); }
       return true;
     } catch (err) {
       console.warn('[StoreService.delete] Prisma error:', err);

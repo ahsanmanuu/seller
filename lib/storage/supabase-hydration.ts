@@ -243,6 +243,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         cloudTickets,
         cloudWarranties,
         cloudProducts,
+        cloudWalletStates,
       ] = await Promise.all([
         fetchAllIncremental('stores'),
         fetchAllIncremental('store_settings'),
@@ -256,6 +257,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         fetchAllIncremental('customer_tickets').then(rows => rows.slice(0, 500)),
         fetchAllIncremental('customer_warranties').then(rows => rows.slice(0, 500)),
         fetchAllIncremental('products').then(rows => rows.slice(0, 1000)),
+        fetchAllIncremental('seller_wallet_states'),
       ]);
 
       // 1. Hydrate Stores -> Prisma Store
@@ -499,8 +501,9 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         let ordersChanged = false;
         for (const o of cloudOrders) {
           if (!o?.id) continue;
-          if (!byOrderId.has(String(o.id))) {
+          {
             byOrderId.set(String(o.id), {
+              ...(byOrderId.get(String(o.id)) || {}),
               id: String(o.id),
               storeId: normalizeTenantStoreId(o.store_id),
               orderNumber: String(o.order_number || o.id),
@@ -543,8 +546,9 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         const tMap = new Map<string, any>(walletStore.walletTransactions.map((t) => [String(t.id), t]));
         let wChanged = false;
         for (const w of cloudWallets) {
-          if (w?.id && !wMap.has(String(w.id))) {
+          if (w?.id) {
             wMap.set(String(w.id), {
+              ...(wMap.get(String(w.id)) || {}),
               id: String(w.id),
               customerEmail: String(w.customer_email || '').toLowerCase(),
               storeId: normalizeTenantStoreId(w.store_id),
@@ -740,8 +744,9 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           if (!p?.id) continue;
           const pid = String(p.id);
           const sid = normalizeTenantStoreId(p.store_id);
-          if (!byProdId.has(pid)) {
+          {
             byProdId.set(pid, {
+              ...(byProdId.get(pid) || {}),
               id: pid,
               storeId: sid,
               title: String(p.title || 'Product'),
@@ -759,12 +764,22 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
             });
             prodChanged = true;
           }
-          if (!existingProductIds.has(pid)) {
+          {
             existingProductIds.add(pid);
             const slugVal = `${String(p.title || 'product').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${pid.slice(-6)}`;
             pendingProdCreates.push(() =>
-              prisma.product.create({
-                data: {
+              prisma.product.upsert({
+                where: { id: pid },
+                update: {
+                  name: String(p.title || 'Product'),
+                  price: Math.round(Number(p.base_price || 0) * 100),
+                  comparePrice: p.base_mrp ? Math.round(Number(p.base_mrp) * 100) : null,
+                  images: JSON.stringify(Array.isArray(p.images) ? p.images : []),
+                  category: String(p.category || 'General'),
+                  tags: JSON.stringify(Array.isArray(p.tags) ? p.tags : []),
+                  active: p.status !== 'BLOCKED',
+                },
+                create: {
                   id: pid,
                   storeId: sid,
                   name: String(p.title || 'Product'),
@@ -786,6 +801,17 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           dbJson.products = Array.from(byProdId.values());
           writeJsonSafe('db.json', dbJson);
         }
+      }
+
+      // 9b. Hydrate seller wallet states -> data/seller-wallets.json
+      if (cloudWalletStates.length > 0) {
+        const walletMap = readJsonSafe<Record<string, any>>('seller-wallets.json', {});
+        let walletChanged = false;
+        for (const row of cloudWalletStates) {
+          const sid = String(row?.store_id || '').trim();
+          if (sid && row?.state && typeof row.state === 'object') { walletMap[sid] = row.state; walletChanged = true; }
+        }
+        if (walletChanged) writeJsonSafe('seller-wallets.json', walletMap);
       }
 
       // Persist cursors only for tables fetched successfully, and only report
