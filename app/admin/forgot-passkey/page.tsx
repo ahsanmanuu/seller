@@ -129,7 +129,7 @@ export default function AdminForgotPasskeyPage() {
       <header className="w-full max-w-5xl mx-auto px-5 py-4 flex items-center justify-between" role="banner">
         <a href="/" className="flex items-center gap-2.5 group focus-visible-ring rounded-xl p-1.5" aria-label="SellerHub Home">
           <div className="w-10 h-10 rounded-2xl bg-white/90 dark:bg-white/10 border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-lg shadow-indigo-500/15 group-hover:scale-105 transition-transform p-1.5">
-            <img src="/static/sellerhub-logo.svg" alt="" className="w-full h-full object-contain" aria-hidden="true" />
+            <img src="/static/sellerz-logo.jpeg" alt="" className="w-full h-full object-contain" aria-hidden="true" />
           </div>
           <div className="flex items-center gap-2">
             <span className="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white">SellerHub</span>

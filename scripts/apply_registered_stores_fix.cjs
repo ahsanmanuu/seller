@@ -227,7 +227,7 @@ const newFooter = `<footer class="w-full bg-black/5 dark:bg-[#060910] theme-mute
         <div class="col-span-2 space-y-4">
           <div class="flex items-center gap-2.5">
             <a href="/" class="flex items-center gap-2.5 group">
-              <img alt="SellerHub Logo" class="h-8 w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
               <span class="font-display text-xl font-bold theme-heading tracking-tight">SellerHub</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
             </a>

@@ -331,7 +331,7 @@ export default function AdminKycPage() {
         <div className="flex items-start gap-5">
           <aside id="kyc-page-aside" className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-60 shrink-0 flex-col gap-1 overflow-y-auto rounded-2xl border border-white/10 bg-gradient-to-b from-[#0d1526] to-[#0a101d] p-3 text-slate-200 shadow-xl lg:flex" aria-label="SuperAdmin sections">
             <div className="flex items-center gap-2.5 px-1.5 pb-3 pt-1">
-              <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="h-9 w-9 shrink-0 rounded-xl border border-indigo-400/40 bg-white/10 object-contain p-1.5" />
+              <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" className="h-9 w-9 shrink-0 rounded-xl border border-indigo-400/40 bg-white/10 object-contain p-1.5" />
               <div className="min-w-0 leading-none">
                 <div className="truncate text-sm font-extrabold tracking-tight text-white">SellerHub Admin</div>
                 <div className="mt-1 text-[9px] font-bold uppercase tracking-widest text-indigo-300">SuperAdmin Console</div>
@@ -357,7 +357,7 @@ export default function AdminKycPage() {
           <div className="min-w-0 flex-1">
         <div id="kyc-page-header" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="flex flex-wrap items-center gap-3.5 min-w-0">
-            <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="h-11 w-11 shrink-0 rounded-2xl border border-indigo-500/30 bg-slate-200 dark:bg-white/10 object-contain p-2" />
+            <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" className="h-11 w-11 shrink-0 rounded-2xl border border-indigo-500/30 bg-slate-200 dark:bg-white/10 object-contain p-2" />
             <div className="min-w-0">
               <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <a href="/admin" className="transition hover:text-slate-900 dark:hover:text-white">Admin Console</a>

@@ -60,7 +60,7 @@ const proHeader = `<!-- MASTER PRO MERCHANT COCKPIT HEADER -->
         
         <!-- Brand Link -->
         <a href="/seller" onclick="window.handleDashboardNav(event)" class="flex items-center gap-2 group cursor-pointer" title="Go to Cockpit Dashboard">
-          <img alt="SellerHub Logo" class="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerhub-logo.svg">
+          <img alt="Sellerz Logo" class="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
           <div class="hidden sm:block">
             <span class="font-display text-sm sm:text-base font-bold theme-heading tracking-tight">SellerHub</span>
             <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-mono ml-1">Cockpit</span>

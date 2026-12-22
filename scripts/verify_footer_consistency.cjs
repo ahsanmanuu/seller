@@ -112,7 +112,7 @@ async function run() {
         const footer = document.querySelector('footer');
         if (!footer) return { exists: false, url: window.location.href, title: document.title };
         const cs = window.getComputedStyle(footer);
-        const logo = footer.querySelector('img[alt="SellerHub Logo"]');
+        const logo = footer.querySelector('img[alt="Sellerz Logo"]');
         const grid = footer.querySelector('.grid');
         const columns = grid ? grid.children.length : 0;
         const regionBtn = footer.querySelector('button[onclick*="openRegionModal"]');

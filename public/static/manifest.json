@@ -1,6 +1,6 @@
 {
-  "name": "SellerHub Sovereign Bharat OS",
-  "short_name": "SellerHub",
+  "name": "Sellerz Sovereign Bharat OS",
+  "short_name": "Sellerz",
   "description": "Multi-Tenant E-Commerce Platform & AI Storefront Builder",
   "start_url": "/seller",
   "display": "standalone",
@@ -9,16 +9,10 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/static/sellerhub-logo.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/static/sellerhub-logo.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/static/sellerz-logo.jpeg",
+      "sizes": "908x328",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

@@ -119,7 +119,7 @@ export default function AdminSecuritySectionPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-indigo-500/30 shrink-0" />
+            <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" className="w-10 h-10 object-contain rounded-xl bg-white/10 p-1.5 border border-indigo-500/30 shrink-0" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                 <Link href="/admin" className="hover:text-white transition">Admin Console</Link>

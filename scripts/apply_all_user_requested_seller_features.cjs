@@ -155,7 +155,7 @@ const newFooterHtml = `  <!-- ==================================================
         <!-- Column 1: Brand & Node Identity -->
         <div class="space-y-4">
           <div class="flex items-center gap-3">
-            <img alt="SellerHub Logo" class="h-8 w-8 object-contain" src="/static/sellerhub-logo.svg">
+            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.jpeg">
             <div>
               <div class="font-display font-black text-base tracking-tight text-slate-900 dark:text-white">SellerHub Cockpit</div>
               <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Sovereign Node BOM-01</div>

@@ -66,7 +66,7 @@
           <div class="p-4 space-y-3 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
             <div class="flex items-center justify-between px-1">
               <div class="flex items-center gap-2.5">
-                <img alt="SellerHub Logo" class="h-8 w-8 object-contain" src="/static/sellerhub-logo.svg">
+                <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.jpeg">
                 <div>
                   <span class="font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight">SellerHub</span>
                   <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Store Settings Hub</div>

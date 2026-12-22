@@ -23,8 +23,8 @@
   window.addEventListener('error', function (e) {
     if (e.target && e.target.tagName === 'IMG') {
       const img = e.target;
-      if (img.src && (img.src.includes('sellerhub-logo') || (img.alt && img.alt.includes('SellerHub Logo')))) {
-        img.src = '/static/sellerhub-logo.svg';
+      if (img.src && (img.src.includes('sellerz-logo') || (img.alt && img.alt.includes('SellerHub Logo')))) {
+        img.src = '/static/sellerz-logo.jpeg';
       } else if (img.classList.contains('rounded-full') || (img.alt && img.alt.toLowerCase().includes('avatar')) || (img.alt && img.alt.toLowerCase().includes('profile'))) {
         if (!img.dataset.fallbackApplied) {
           img.dataset.fallbackApplied = 'true';
@@ -664,7 +664,7 @@
           <!-- Header Badge & Title -->
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600/15 via-violet-500/15 to-amber-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/15 p-2">
-              <img src="/static/sellerhub-logo.svg" alt="SellerHub Logo" class="w-full h-full object-contain" />
+              <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" class="w-full h-full object-contain" />
             </div>
             <div>
               <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white tracking-tight">SellerHub SuperAdmin</h3>
