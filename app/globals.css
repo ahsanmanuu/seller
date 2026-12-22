@@ -603,7 +603,11 @@ html.dark [role="dialog"] textarea {
 [data-viewport="mobile"] .md\:grid-cols-4,
 [data-viewport="mobile"] .lg\:grid-cols-3,
 [data-viewport="mobile"] .lg\:grid-cols-4,
-[data-viewport="mobile"] .lg\:grid-cols-6 {
+[data-viewport="mobile"] .lg\:grid-cols-6,
+[data-viewport="mobile"] .grid-cols-3,
+[data-viewport="mobile"] .grid-cols-5,
+[data-viewport="mobile"] .grid-cols-6,
+[data-viewport="mobile"] .sm\:grid-cols-4 {
   grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
 }
 
@@ -648,7 +652,14 @@ html.dark [role="dialog"] textarea {
 }
 
 [data-viewport="tablet"] .grid-cols-4,
-[data-viewport="tablet"] .lg\:grid-cols-4 {
+[data-viewport="tablet"] .grid-cols-5,
+[data-viewport="tablet"] .grid-cols-6,
+[data-viewport="tablet"] .sm\:grid-cols-3,
+[data-viewport="tablet"] .sm\:grid-cols-4,
+[data-viewport="tablet"] .md\:grid-cols-3,
+[data-viewport="tablet"] .md\:grid-cols-4,
+[data-viewport="tablet"] .lg\:grid-cols-4,
+[data-viewport="tablet"] .lg\:grid-cols-6 {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
@@ -1632,4 +1643,22 @@ span:has(> img[src*="sellerz-logo"]) {
 }
 @media (max-width: 640px) {
   img[src*="sellerz-logo"] { height: 2.75rem !important; max-width: 185px !important; }
+}
+
+/* Responsive hardening (mobile/tablet) — layout only, no workflow changes */
+html, body { overflow-x: clip !important; }
+@media (max-width: 1023px) {
+  table[class*="min-w-"] { min-width: 0 !important; }
+  table[class*="min-w-"] th, table[class*="min-w-"] td { white-space: normal !important; overflow-wrap: anywhere; }
+  .sovereign-mobile-drawer .sovereign-desktop-nav-link,
+  .sovereign-nav-links .sovereign-desktop-nav-link { white-space: normal !important; word-break: break-word !important; }
+  .header-action-cluster { flex-wrap: wrap !important; }
+}
+@media (max-width: 767px) {
+  header button, header a, main button { min-height: 40px; }
+  #auth-modal > div { max-height: 100dvh !important; overflow-y: auto !important; display: block !important; }
+  #auth-modal .md\:col-span-5 { display: none !important; }
+  [class*="min-h-[480px]"] { min-height: 280px !important; }
+  [class*="min-h-[320px]"] { min-height: 0 !important; }
+  #seller-toast { max-width: calc(100vw - 2rem) !important; }
 }

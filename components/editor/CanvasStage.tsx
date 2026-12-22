@@ -76,7 +76,7 @@ export const CanvasStage: React.FC = () => {
     if (!stageContainerRef.current) return 1.0;
     const availableWidth = stageContainerRef.current.clientWidth - 48;
     if (availableWidth > 0 && targetWidth > availableWidth) {
-      return Math.min(1.0, Math.max(0.4, Number((availableWidth / targetWidth).toFixed(2))));
+      return Math.min(1.0, Math.max(0.2, Number((availableWidth / targetWidth).toFixed(2))));
     }
     return 1.0;
   };
@@ -103,6 +103,17 @@ export const CanvasStage: React.FC = () => {
   useEffect(() => {
     setZoomLevel(computeAutoZoom(canvasWidth));
   }, []);
+
+  // Re-fit when the window/stage is resized (rotate, split-screen, devtools dock)
+  useEffect(() => {
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setZoomLevel(computeAutoZoom(canvasWidth)));
+    };
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); cancelAnimationFrame(raf); };
+  }, [canvasWidth]);
 
   // Auto-scroll canvas to the selected section or HTML element when selected from panels/sidebar
   useEffect(() => {
@@ -228,7 +239,7 @@ export const CanvasStage: React.FC = () => {
           <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
             <button
               type="button"
-              onClick={() => setZoomLevel((z) => Math.max(0.4, Number((z - 0.1).toFixed(2))))}
+              onClick={() => setZoomLevel((z) => Math.max(0.2, Number((z - 0.1).toFixed(2))))}
               className="p-1.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
               title="Zoom Out (-)"
               aria-label="Zoom Out"
@@ -252,7 +263,7 @@ export const CanvasStage: React.FC = () => {
           </div>
 
           {/* Quick Zoom Presets */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => setZoomLevel(1.0)}

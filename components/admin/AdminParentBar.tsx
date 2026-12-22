@@ -83,6 +83,26 @@ export default function AdminParentBar() {
           ← Back to Console
         </a>
       </div>
+
+        <nav aria-label="Admin sections (mobile)" className="-mx-3 flex items-center gap-1 overflow-x-auto px-3 pb-2 lg:hidden">
+          {NAV_LINKS.map((link) => {
+            const active = link.match(pathname);
+            return (
+              <a
+                key={link.href + link.label}
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+        </nav>
     </header>
   );
 }

@@ -2752,3 +2752,20 @@ span:has(> img[src*="sellerz-logo"]) {
 @media (max-width: 640px) {
   img[src*="sellerz-logo"] { height: 2.75rem !important; max-width: 185px !important; }
 }
+
+/* Responsive hardening (mobile/tablet) — layout only, no workflow changes */
+html, body { overflow-x: clip !important; }
+@media (max-width: 1023px) {
+  table[class*="min-w-"] { min-width: 0 !important; }
+  table[class*="min-w-"] th, table[class*="min-w-"] td { white-space: normal !important; overflow-wrap: anywhere; }
+  .header-action-cluster { flex-wrap: wrap !important; }
+  .master-header-capsule { flex-wrap: wrap !important; }
+}
+@media (max-width: 767px) {
+  header button, header a, main button { min-height: 40px; }
+  #auth-modal > div { max-height: 100dvh !important; overflow-y: auto !important; display: block !important; }
+  #auth-modal .md\:col-span-5 { display: none !important; }
+  [class*="min-h-[480px]"] { min-height: 280px !important; }
+  [class*="min-h-[320px]"] { min-height: 0 !important; }
+  #seller-toast { max-width: calc(100vw - 2rem) !important; }
+}

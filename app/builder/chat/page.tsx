@@ -91,30 +91,30 @@ export default function AIChatPage() {
   return (
     <div className="flex flex-col h-screen bg-[#090D16] text-slate-100 font-sans overflow-hidden">
       {/* TOP HEADER */}
-      <header className="h-16 border-b border-[#1E293B] bg-[#0F172A]/90 backdrop-blur-md px-6 flex items-center justify-between z-20 shrink-0">
-        <div className="flex items-center gap-4">
+      <header className="min-h-16 border-b border-[#1E293B] bg-[#0F172A]/90 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 z-20 shrink-0">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <Link
             href="/builder"
-            className="flex items-center gap-2 text-sm text-slate-400 hover:text-emerald-400 transition-colors"
+            className="flex shrink-0 items-center gap-2 text-sm text-slate-400 hover:text-emerald-400 transition-colors"
           >
-            <span>←</span> Back to Studio
+            <span>←</span> <span className="hidden sm:inline">Back to Studio</span>
           </Link>
-          <div className="h-4 w-px bg-slate-800" />
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <h1 className="text-base font-semibold text-slate-100">
+          <div className="hidden h-4 w-px bg-slate-800 sm:block" />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-emerald-400 animate-pulse" />
+            <h1 className="truncate text-sm font-semibold text-slate-100 sm:text-base">
               SellerHub AI Storefront Architect
             </h1>
           </div>
         </div>
 
         {/* Progress Display */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-400">
+            <span className="whitespace-nowrap text-xs text-slate-400">
               {isCompleted ? 'Intake Complete (100%)' : `Step ${currentStep} of ${totalSteps} (${progressPercent}%)`}
             </span>
-            <div className="w-32 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div className="hidden h-2 w-20 overflow-hidden rounded-full border border-slate-700 bg-slate-800 sm:block sm:w-32">
               <div
                 className="h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-300"
                 style={{ width: `${isCompleted ? 100 : progressPercent}%` }}

@@ -398,7 +398,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({ onOpenShortcuts }) => {
           <select
             value={currentPageId}
             onChange={(e) => setCurrentPageId(e.target.value)}
-            className="max-w-[92px] sm:max-w-[120px] xl:max-w-[140px] bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-1 text-slate-800 dark:text-slate-100 font-medium outline-none focus:border-emerald-500 cursor-pointer truncate text-xs"
+            className="max-w-[150px] sm:max-w-[170px] xl:max-w-[190px] bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-1 text-slate-800 dark:text-slate-100 font-medium outline-none focus:border-emerald-500 cursor-pointer truncate text-xs"
             title="Switch Active Storefront Page"
           >
             {blueprint.pages.map((p) => (
