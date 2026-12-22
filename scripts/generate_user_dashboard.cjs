@@ -148,10 +148,10 @@ const dashboardHtml = `<!DOCTYPE html>
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2.5 group">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-            <img src="/static/sellerz-logo.jpeg" alt="Sellerz" class="h-7 w-auto max-w-[130px] object-contain">
+            <img src="/static/sellerz-logo.png" alt="Sellerz" class="h-7 w-auto max-w-[130px] object-contain">
           </div>
           <div>
-            <span class="font-display text-xl font-extrabold tracking-tight text-white">SellerHub</span>
+            
             <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Buyer Dashboard</span>
           </div>
         </a>

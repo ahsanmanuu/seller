@@ -9,9 +9,9 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/static/sellerz-logo.jpeg",
-      "sizes": "908x328",
-      "type": "image/jpeg",
+      "src": "/static/sellerz-logo.png",
+      "sizes": "900x319",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

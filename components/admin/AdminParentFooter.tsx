@@ -21,7 +21,7 @@ export default function AdminParentFooter() {
   return (
     <footer className="w-full border-t border-indigo-500/25 bg-gradient-to-r from-[#0d1526] via-[#111a30] to-[#0d1526] text-slate-400">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-3 py-3 text-[11px] sm:px-4">
-        <span>SellerHub Admin · SuperAdmin Console</span>
+        <span>SuperAdmin Console</span>
         <span className="flex items-center gap-4">
           <a href="/admin" className="transition hover:text-white">Console</a>
           <a href="/admin/kyc" className="transition hover:text-white">Vendor KYC</a>

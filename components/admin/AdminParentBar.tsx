@@ -48,10 +48,10 @@ export default function AdminParentBar() {
       <div className="mx-auto flex h-14 max-w-[1800px] items-center gap-3 px-3 sm:px-4">
         <a href="/admin" className="flex min-w-0 items-center gap-2.5" aria-label="SellerHub Admin — back to console">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-indigo-400/40 bg-white/10 p-1.5">
-            <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" className="h-full w-full object-contain" />
+            <img src="/static/sellerz-logo.png" alt="Sellerz Logo" className="h-full w-full object-contain" />
           </span>
           <span className="hidden min-w-0 flex-col leading-none sm:flex">
-            <span className="truncate text-sm font-extrabold tracking-tight text-white">SellerHub Admin</span>
+            
             <span className="mt-0.5 text-[10px] font-bold text-indigo-300">{section}</span>
           </span>
         </a>

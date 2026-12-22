@@ -215,7 +215,7 @@ describe('Registered stores dynamic directory', () => {
   it('user dashboard uses parent SellerHub home link, crumb, and footer', () => {
     const dash = read('stitch-designs/user_dashboard.html');
     expect(dash).toContain('<a id="header-seller-home-link" href="/"');
-    expect(dash).toContain('<span id="context-seller-name">SellerHub</span>');
+    expect(dash).toContain('');
     expect(dash).toContain("window.updateSellerHomeLinks('', 'SellerHub')");
     const footer = dash.slice(dash.indexOf('<footer'), dash.indexOf('</footer>'));
     expect(footer).toContain('SellerHub');

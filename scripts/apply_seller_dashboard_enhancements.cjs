@@ -112,10 +112,10 @@ const proSidebar = `<!-- PRO MODERN COCKPIT SIDEBAR -->
       <!-- Brand Logo Bar -->
       <div class="flex items-center justify-between px-2 py-1.5 border-b border-black/5 dark:border-white/5 pb-3">
         <a href="/" class="flex items-center gap-2.5 group">
-          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
+          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-display text-base font-bold theme-heading tracking-tight">SellerHub</span>
+              
               <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-mono">v2.5</span>
             </div>
             <div class="text-[10px] theme-muted font-medium">Merchant Cockpit</div>

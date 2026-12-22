@@ -25,8 +25,8 @@ code = code.replaceAll(
 );
 
 code = code.replaceAll(
-  '<span class="font-display text-base font-extrabold text-white tracking-tight">SellerHub</span>',
-  '<span class="font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight">SellerHub</span>'
+  '',
+  ''
 );
 
 code = code.replaceAll(

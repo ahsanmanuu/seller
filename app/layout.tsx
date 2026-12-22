@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   description: 'Autonomous multi-tenant commerce operating system and visual storefront studio',
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
   icons: {
-    icon: '/static/sellerz-logo.jpeg',
-    apple: '/static/sellerz-logo.jpeg',
+    icon: '/static/sellerz-logo.png',
+    apple: '/static/sellerz-logo.png',
   },
   openGraph: {
     type: 'website',

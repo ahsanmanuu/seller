@@ -990,10 +990,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   <div class="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
     <a href="/" class="flex items-center gap-2.5 group rounded-xl p-1">
       <div class="w-10 h-10 rounded-2xl bg-white/90 dark:bg-white/10 border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-lg shadow-indigo-500/15 p-1.5">
-        <img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" class="w-full h-full object-contain" />
+        <img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="w-full h-full object-contain" />
       </div>
       <div class="flex items-center gap-2">
-        <span class="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white">SellerHub</span>
+        
         <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">OS v2.5 • ADMIN</span>
       </div>
     </a>
@@ -1018,10 +1018,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600/15 via-violet-500/15 to-amber-500/15 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-indigo-500/15 shrink-0 p-2">
-            <img src="/static/sellerz-logo.jpeg" alt="Sellerz Brand" class="w-full h-full object-contain" />
+            <img src="/static/sellerz-logo.png" alt="Sellerz Brand" class="w-full h-full object-contain" />
           </div>
           <div>
-            <h2 class="font-display font-bold text-xl text-slate-900 dark:text-white tracking-tight">SellerHub SuperAdmin</h2>
+            <h2 class="font-display font-bold text-xl text-slate-900 dark:text-white tracking-tight">SuperAdmin</h2>
             <p id="admin-inline-auth-status" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Verify root authority to manage stores, KYC &amp; platform telemetry.</p>
           </div>
         </div>
@@ -1085,10 +1085,10 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <div class="adm-side-hdr h-16 px-4 flex items-center justify-between">
 <div class="flex items-center gap-2.5">
 <div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-400/40 flex items-center justify-center p-1.5 shadow-sm">
-<img src="/static/sellerz-logo.jpeg" alt="Sellerz Logo" class="w-full h-full object-contain"/>
+<img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="w-full h-full object-contain"/>
 </div>
 <div class="flex flex-col">
-<span class="adm-brand-title font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white">SellerHub</span>
+
 <span class="adm-brand-sub font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300">OS v2.5 • ADMIN</span>
 </div>
 </div>
@@ -1269,7 +1269,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       </button>
       <a href="/admin" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 via-violet-500/20 to-fuchsia-500/20 border border-indigo-400/30 p-1.5 flex items-center justify-center transition-transform group-hover:scale-105">
-          <img alt="Sellerz Logo" class="w-full h-full object-contain" src="/static/sellerz-logo.jpeg">
+          <img alt="Sellerz Logo" class="w-full h-full object-contain" src="/static/sellerz-logo.png">
         </div>
         <div id="admin-brand-text" class="hidden sm:flex flex-col leading-none">
           <span class="font-display text-base font-extrabold theme-heading tracking-tight">Master Admin</span>
@@ -2535,7 +2535,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   function twInvoiceHtml(inv) {
     var buyer = inv.buyer || {}; var addr = inv.address || {}; var items = inv.items || [];
     return '<div class="space-y-4">' +
-      '<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><img src="/static/sellerz-logo.jpeg" alt="Sellerz" class="w-9 h-9 object-contain"><div><div class="font-bold text-on-surface">SellerHub</div><div class="text-[10px] theme-muted">Tax Invoice / Receipt</div></div></div><div class="text-right"><div class="font-mono font-bold text-on-surface">' + esc(inv.invoiceNumber || '—') + '</div><div class="text-[10px] theme-muted">' + fmtDate(inv.invoiceGeneratedAt || inv.placedAt) + '</div></div></div>' +
+      '<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><img src="/static/sellerz-logo.png" alt="Sellerz" class="w-9 h-9 object-contain"><div><div class="text-[10px] theme-muted">Tax Invoice / Receipt</div></div></div><div class="text-right"><div class="font-mono font-bold text-on-surface">' + esc(inv.invoiceNumber || '—') + '</div><div class="text-[10px] theme-muted">' + fmtDate(inv.invoiceGeneratedAt || inv.placedAt) + '</div></div></div>' +
       '<div class="grid grid-cols-2 gap-3 text-[11px]"><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Billed To</div><div class="font-semibold text-on-surface">' + esc(buyer.name || '—') + '</div><div class="theme-muted">' + esc(buyer.email || '') + '</div><div class="theme-muted">' + esc(buyer.phone || '') + '</div></div><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Store / Seller</div><div class="font-semibold text-on-surface">' + esc(inv.storeName || '—') + '</div><div class="theme-muted">Order ' + esc(inv.orderNumber || inv.orderId || '') + '</div></div></div>' +
       (addr.lines || addr.city ? '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[11px]"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Delivery Address</div><div class="text-on-surface">' + esc([addr.recipientName,].concat(addr.lines || [], [addr.city, addr.state, addr.postalCode, addr.country]).filter(Boolean).join(', ')) + '</div></div>' : '') +
       '<table class="w-full text-[11px]"><thead><tr class="border-b border-outline-variant text-outline uppercase text-[9px]"><th class="py-2 text-left">Item</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Price</th><th class="py-2 text-right">Amount</th></tr></thead><tbody>' + (items.map(function (it) { return '<tr class="border-b border-outline-variant/50"><td class="py-2">' + esc(it.title) + '</td><td class="py-2 text-center">' + esc(it.quantity) + '</td><td class="py-2 text-right font-mono">' + inr(it.price) + '</td><td class="py-2 text-right font-mono">' + inr(it.amount) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="py-3 text-center theme-muted">No line items</td></tr>') + '</tbody></table>' +
@@ -4618,8 +4618,8 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         <div class="col-span-2 space-y-4">
           <div class="flex items-center gap-2.5">
             <a href="/" class="flex items-center gap-2.5 group">
-              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
-              <span class="font-display text-xl font-bold theme-heading tracking-tight">SellerHub</span>
+              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+              
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
             </a>
           </div>
@@ -6873,7 +6873,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     }
     var html = '<div style="font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:800px;margin:0 auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #4f46e5;padding-bottom:12px">'
-      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.jpeg" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:20px;font-weight:800;letter-spacing:-.01em">SellerHub</div><div style="font-size:11px;color:#64748b">Super Admin — Store Earnings Report</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Store Earnings Report</div></div></div>'
       + '<div style="text-align:right;font-size:11px;color:#64748b">Period<br><b style="color:#0f172a;font-size:12px">' + esc(state.from) + ' to ' + esc(state.to) + '</b><br>Generated ' + new Date().toLocaleString('en-IN') + '</div>'
       + '</div>'
       + '<div style="display:flex;gap:16px;align-items:center;margin:18px 0 6px">'
@@ -7399,7 +7399,7 @@ var pauseState = {};
     var storeLogo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl) ? '<img src="' + esc(r.logoUrl) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #fde68a">' : '<div style="width:64px;height:64px;border-radius:12px;background:#fffbeb;color:#d97706;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;border:1px solid #fde68a">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</div>';
     var html = '<div style="font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:800px;margin:0 auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #4f46e5;padding-bottom:12px">'
-      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.jpeg" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:20px;font-weight:800">SellerHub</div><div style="font-size:11px;color:#64748b">Super Admin — Merchant Store Report</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Merchant Store Report</div></div></div>'
       + '<div style="text-align:right;font-size:11px;color:#64748b">Generated<br><b style="color:#0f172a;font-size:12px">' + new Date().toLocaleString('en-IN') + '</b></div>'
       + '</div>'
       + '<div style="display:flex;gap:16px;align-items:center;margin:18px 0 6px">' + storeLogo

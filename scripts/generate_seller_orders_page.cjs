@@ -156,9 +156,9 @@ const ordersPage = `<!DOCTYPE html>
     <div class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <a href="/seller" class="flex items-center gap-2.5 group cursor-pointer">
-          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
+          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
           <div>
-            <span class="font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight">SellerHub</span>
+            
             <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Merchant Cockpit</div>
           </div>
         </a>
@@ -902,8 +902,8 @@ const ordersPage = `<!DOCTYPE html>
   <footer class="mt-auto border-t border-slate-200 dark:border-white/10 bg-white/50 dark:bg-[#070b13]/50 backdrop-blur-lg px-6 py-6 text-xs text-slate-500 dark:text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
-        <img alt="Sellerz" class="h-6 w-6 object-contain" src="/static/sellerz-logo.jpeg">
-        <span class="font-display font-bold text-slate-900 dark:text-white">SellerHub</span>
+        <img alt="Sellerz" class="h-6 w-6 object-contain" src="/static/sellerz-logo.png">
+        
         <span>— Sovereign Bharat E-Commerce &amp; Multi-Carrier Logistics Operations</span>
       </div>
       <div class="flex items-center gap-4 text-[11px]">

@@ -95,7 +95,7 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
 
     expect(loginHtml).toContain('/api/admin/auth');
     expect(loginHtml).toContain('/api/admin/csrf');
-    expect(loginHtml).toContain('/static/sellerz-logo.jpeg');
+    expect(loginHtml).toContain('/static/sellerz-logo.png');
     expect(loginHtml).toContain('SellerHub SuperAdmin');
     expect(loginHtml).toContain('toggleAdminPassVisibility');
     expect(loginHtml).toContain('authThemeToggle');
@@ -103,7 +103,7 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     expect(loginHtml).not.toContain('href="/admin/security"');
     expect(publicLoginHtml).toBe(loginHtml);
 
-    expect(consoleHtml).toContain('/static/sellerz-logo.jpeg');
+    expect(consoleHtml).toContain('/static/sellerz-logo.png');
     expect(consoleHtml).toContain('OS v2.5 • ADMIN');
     expect(consoleHtml).toContain('/api/admin/csrf');
     expect(consoleHtml).toContain('adm-inline-totp');
@@ -218,7 +218,7 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
 
     expect(themeJs).toContain('/api/admin/csrf');
     expect(themeJs).toContain('admin-login-totp');
-    expect(themeJs).toContain('/static/sellerz-logo.jpeg');
+    expect(themeJs).toContain('/static/sellerz-logo.png');
     expect(securitySectionPage).toContain('/api/admin/audit');
   });
 

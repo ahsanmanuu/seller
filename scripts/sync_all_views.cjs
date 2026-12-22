@@ -12,15 +12,15 @@ files.forEach(f => {
 
   // 1. Replace Old Logo
   if (html.includes(OLD_LOGO_URL)) {
-    html = html.split(OLD_LOGO_URL).join('/static/sellerz-logo.jpeg');
+    html = html.split(OLD_LOGO_URL).join('/static/sellerz-logo.png');
     changed = true;
   }
-  if (html.includes('class="h-8 w-auto object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg"')) {
-    html = html.replace('class="h-8 w-auto object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg"', 'class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg"');
+  if (html.includes('class="h-8 w-auto object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png"')) {
+    html = html.replace('class="h-8 w-auto object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png"', 'class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png"');
     changed = true;
   }
-  if (html.includes('class="h-8 w-auto object-contain" src="/static/sellerz-logo.jpeg"')) {
-    html = html.replace('class="h-8 w-auto object-contain" src="/static/sellerz-logo.jpeg"', 'class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.jpeg"');
+  if (html.includes('class="h-8 w-auto object-contain" src="/static/sellerz-logo.png"')) {
+    html = html.replace('class="h-8 w-auto object-contain" src="/static/sellerz-logo.png"', 'class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.png"');
     changed = true;
   }
 

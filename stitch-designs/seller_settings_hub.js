@@ -66,9 +66,9 @@
           <div class="p-4 space-y-3 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
             <div class="flex items-center justify-between px-1">
               <div class="flex items-center gap-2.5">
-                <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.jpeg">
+                <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.png">
                 <div>
-                  <span class="font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight">SellerHub</span>
+                  
                   <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Store Settings Hub</div>
                 </div>
               </div>
@@ -132,7 +132,7 @@
           <header class="px-6 lg:px-8 py-3.5 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-4 bg-white/90 dark:bg-[#0c101d]/90 backdrop-blur-2xl shrink-0">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono mb-0.5">
-                <span>SellerHub</span>
+                
                 <span class="material-symbols-outlined text-[10px]">chevron_right</span>
                 <span>Cockpit</span>
                 <span class="material-symbols-outlined text-[10px]">chevron_right</span>

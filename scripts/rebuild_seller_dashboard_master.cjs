@@ -185,9 +185,9 @@ const masterHtml = `<!DOCTYPE html>
     <div class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <a href="/seller" onclick="window.handleDashboardNav(event)" class="flex items-center gap-2.5 group cursor-pointer">
-          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.jpeg">
+          <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
           <div>
-            <span class="font-display text-base font-extrabold text-slate-900 dark:text-white tracking-tight">SellerHub</span>
+            
             <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Merchant Cockpit</div>
           </div>
         </a>
@@ -1598,9 +1598,9 @@ const masterHtml = `<!DOCTYPE html>
         <!-- Column 1: Brand & Node Identity -->
         <div class="space-y-4">
           <div class="flex items-center gap-3">
-            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.jpeg">
+            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.png">
             <div>
-              <div class="font-display font-black text-base tracking-tight text-slate-900 dark:text-white">SellerHub Cockpit</div>
+              
               <div class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">Sovereign Node BOM-01</div>
             </div>
           </div>

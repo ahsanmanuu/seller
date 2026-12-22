@@ -40,7 +40,7 @@ export default function SellerStoreLockGate() {
       aria-labelledby="seller-lock-title"
     >
       <div className="w-full max-w-md rounded-3xl border border-rose-500/30 bg-white p-8 text-center shadow-2xl dark:bg-slate-900">
-        <img src="/static/sellerz-logo.jpeg" alt="Sellerz" className="mx-auto h-12 w-12 object-contain" />
+        <img src="/static/sellerz-logo.png" alt="Sellerz" className="mx-auto h-12 w-12 object-contain" />
         <div className="mx-auto mt-5 flex h-16 w-16 items-center justify-center rounded-full bg-rose-500/15 text-rose-500">
           <span className="material-symbols-outlined text-3xl notranslate" translate="no">lock</span>
         </div>

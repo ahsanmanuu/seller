@@ -25,7 +25,7 @@ files.forEach(relPath => {
   // 1. Mobile responsive logo text & v2.5 badge
   html = html.replace(
     /<span class="font-display text-xl font-bold theme-heading tracking-tight">SellerHub<\/span>/g,
-    '<span class="hidden sm:inline-block font-display text-xl font-bold theme-heading tracking-tight">SellerHub</span>'
+    ''
   );
   html = html.replace(
     /<span class="px-2 py-0\.5 rounded-full text-\[10px\] font-bold bg-indigo-500\/15 text-indigo-500 border border-indigo-500\/30 uppercase tracking-wide notranslate" translate="no"\s*>v2\.5<\/span>/g,

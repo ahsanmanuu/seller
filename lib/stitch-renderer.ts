@@ -67,7 +67,7 @@ export function renderStitchHtml(
     const lockSnippet = `
 <div id="seller-lock-gate" role="alertdialog" aria-modal="true" aria-labelledby="seller-lock-title" style="display:none;position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.86);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif">
   <div style="width:100%;max-width:430px;background:#fff;border:1px solid #fecdd3;border-radius:24px;padding:32px 28px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.45)">
-    <img src="/static/sellerz-logo.jpeg" alt="Sellerz" style="width:52px;height:52px;object-fit:contain;margin:0 auto">
+    <img src="/static/sellerz-logo.png" alt="Sellerz" style="width:52px;height:52px;object-fit:contain;margin:0 auto">
     <div style="width:62px;height:62px;border-radius:50%;background:#fff1f2;color:#e11d48;display:flex;align-items:center;justify-content:center;margin:18px auto 0"><span class="material-symbols-outlined" translate="no" style="font-size:32px">lock</span></div>
     <h2 id="seller-lock-title" style="margin:14px 0 0;font-size:20px;font-weight:800;color:#0f172a">Your store has been locked</h2>
     <p id="seller-lock-msg" style="margin:8px 0 0;font-size:13px;line-height:1.55;color:#64748b">Your seller dashboard is frozen until the store is reactivated by SellerHub Super Admin.</p>

@@ -10,7 +10,7 @@ describe('Seller owner photo upload display + replace/remove', () => {
   const kycHtml = read('stitch-designs/seller_kyc.html');
 
   it('photo preview resets to the default logo when no photo is stored (no stale image after removal)', () => {
-    expect(kycHtml).toContain("hasOwnerPhoto ? k.owner.profilePhotoUrl : '/static/sellerz-logo.jpeg'");
+    expect(kycHtml).toContain("hasOwnerPhoto ? k.owner.profilePhotoUrl : '/static/sellerz-logo.png'");
     expect(kycHtml).toContain('Ready for lossless WebP compression');
   });
 

@@ -23,7 +23,7 @@ const STATIC_ASSETS = [
   '/static/ai_store_builder.js',
   '/static/offline_storage.js',
   '/static/sync_engine.js',
-  '/static/sellerz-logo.jpeg',
+  '/static/sellerz-logo.png',
   '/static/manifest.json'
 ];
 
