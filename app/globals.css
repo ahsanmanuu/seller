@@ -1608,3 +1608,28 @@ html.dark [role="dialog"] textarea {
 .sovereign-bootstrap-component .table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--bs-border-color); text-align: left; }
 .sovereign-bootstrap-component .blockquote-footer { margin-top: 0.5rem; font-size: 0.875rem; color: var(--bs-secondary-color); }
 .sovereign-bootstrap-component .blockquote-footer::before { content: "— "; }
+
+/* Sellerz logo: no boxed shape behind it; larger so the tagline reads */
+img[src*="sellerz-logo"] {
+  height: 3rem !important;
+  width: auto !important;
+  max-width: 220px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+div:has(> img[src*="sellerz-logo"]),
+span:has(> img[src*="sellerz-logo"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 640px) {
+  img[src*="sellerz-logo"] { height: 2.5rem !important; max-width: 170px !important; }
+}

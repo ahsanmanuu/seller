@@ -2727,3 +2727,28 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
     transition: none !important;
   }
 }
+
+/* Sellerz logo: no boxed shape behind it; larger so the tagline reads */
+img[src*="sellerz-logo"] {
+  height: 3rem !important;
+  width: auto !important;
+  max-width: 220px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+div:has(> img[src*="sellerz-logo"]),
+span:has(> img[src*="sellerz-logo"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+@media (max-width: 640px) {
+  img[src*="sellerz-logo"] { height: 2.5rem !important; max-width: 170px !important; }
+}
