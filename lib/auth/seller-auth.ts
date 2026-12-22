@@ -1045,7 +1045,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
 
       await Promise.race([
         syncSellerRegistration(),
-        new Promise((resolve) => setTimeout(resolve, 9000)),
+        new Promise((resolve) => setTimeout(resolve, 25000)),
       ]);
     } catch (syncEx: any) {
       console.warn('[SellerAuth] Supabase sync error:', syncEx?.message || syncEx);
@@ -1207,7 +1207,7 @@ export async function loginSeller(body: Record<string, any>) {
           .ilike('email', email)
           .limit(1)
           .maybeSingle(),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 20000)),
       ]);
       const sellerRow = (sbSeller as any)?.data;
 
@@ -1242,7 +1242,7 @@ export async function loginSeller(body: Record<string, any>) {
           .select('id, slug, name, category, owner_email, phone, preferences, settings')
           .ilike('owner_email', email)
           .limit(5),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 20000)),
       ]);
       const sbStores = Array.isArray((sbStoresRes as any)?.data) ? (sbStoresRes as any).data : [];
       for (const st of sbStores) {
@@ -1275,7 +1275,7 @@ export async function loginSeller(body: Record<string, any>) {
       const authClientRes = await Promise.race([
         supabaseAdmin.auth.signInWithPassword({ email, password }),
         new Promise<{ data: null; error: { message: string } }>((resolve) =>
-          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 8000)
+          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 20000)
         ),
       ]);
       const authUser = (authClientRes as any)?.data?.user;

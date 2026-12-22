@@ -11,6 +11,41 @@ function loadFallbackSettings(): StoreSettingsData | null {
   return fallbackSettingsData as unknown as StoreSettingsData;
 }
 
+// Best-effort write-back so settings survive Render restarts (Supabase is the
+// durable store; local Prisma SQLite is ephemeral). Fire-and-forget: callers and
+// return values are unchanged, failures only warn.
+async function syncStoreSettingsToSupabase(row: any): Promise<void> {
+  try {
+    if (!row?.storeId || process.env.VITEST) return;
+    const { supabaseAdmin, isSupabaseConfigured } = await import('../storage/supabase-storage');
+    if (!supabaseAdmin || !isSupabaseConfigured()) return;
+    const parse = (v: any, d: any) => { try { return typeof v === 'string' ? JSON.parse(v) : (v ?? d); } catch { return d; } };
+    const settings = {
+      storeName: row.storeName || '',
+      logoUrl: row.logoUrl || '',
+      faviconUrl: row.faviconUrl || '',
+      email: row.email || '',
+      phone: row.phone || '',
+      address: row.address || '',
+      city: row.city || null,
+      state: row.state || null,
+      pincode: row.pincode || null,
+      country: row.country || 'India',
+      latitude: row.latitude ?? null,
+      longitude: row.longitude ?? null,
+      socialLinks: parse(row.socialLinks, {}),
+      paymentMethods: parse(row.paymentMethods, []),
+      policies: parse(row.policies, {}),
+    };
+    const { error } = await supabaseAdmin
+      .from('store_settings')
+      .upsert({ store_id: row.storeId, settings, address: settings.address, city: settings.city, state: settings.state, pincode: settings.pincode, country: settings.country, latitude: settings.latitude, longitude: settings.longitude, updated_at: new Date().toISOString() }, { onConflict: 'store_id' });
+    if (error) console.warn('[SettingsService] Supabase sync warning:', error.message);
+  } catch (e: any) {
+    console.warn('[SettingsService] Supabase sync warning:', e?.message || e);
+  }
+}
+
 export const settingsService = {
   /**
    * List all settings records (optionally scoped by tenant storeId)
@@ -94,6 +129,7 @@ export const settingsService = {
         },
       });
       emitRealtimeEvent({ table: 'store_settings', eventType: 'INSERT', storeId: safeStoreId, recordId: created.id });
+      void syncStoreSettingsToSupabase(created);
       return created as StoreSettingsData;
     } catch (err) {
       console.warn('[SettingsService.create] Prisma error, returning in-memory mock:', err);
@@ -137,6 +173,7 @@ export const settingsService = {
         },
       });
       emitRealtimeEvent({ table: 'store_settings', eventType: 'UPDATE', storeId: updated.storeId, recordId: updated.id });
+      void syncStoreSettingsToSupabase(updated);
       return updated as StoreSettingsData;
     } catch (err: any) {
       // Handle P2025 (record not found) - version mismatch

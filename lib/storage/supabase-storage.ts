@@ -136,6 +136,12 @@ function createSafeSupabaseAdmin(): SupabaseClient | null {
 // Admin client for elevated operations
 export const supabaseAdmin: SupabaseClient | null = createSafeSupabaseAdmin();
 
+// Fail loud in production when Supabase is not configured: without it every
+// sync/hydration call silently no-ops and data dies with the container FS.
+if (process.env.NODE_ENV === 'production' && !supabaseAdmin) {
+  console.error('[Supabase] CRITICAL: Supabase is NOT configured (no client created). Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the Render dashboard environment and redeploy — until then login/data sync will not survive restarts.');
+}
+
 export interface UploadMediaResult {
   success: boolean;
   url?: string;

@@ -356,7 +356,14 @@ export function writeDbJsonProducts(products: CatalogProduct[]): void {
     let data: any = {};
     if (fs.existsSync(DB_JSON_PATH)) {
       const raw = fs.readFileSync(DB_JSON_PATH, 'utf8');
-      data = JSON.parse(raw);
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        // Never overwrite a corrupt/unparseable db.json with a products-only
+        // shell; leave the file untouched so other collections survive.
+        console.error('[writeDbJsonProducts] db.json is unparseable; refusing to overwrite it.');
+        return;
+      }
     }
     data.products = products;
     fs.writeFileSync(DB_JSON_PATH, JSON.stringify(data, null, 2), 'utf8');

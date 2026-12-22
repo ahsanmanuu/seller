@@ -711,7 +711,15 @@ export class Database {
           existingBuyerEmails.add(em);
         }
       }
-      fs.writeFileSync(path.join(DATA_DIR, "db.json"), JSON.stringify({
+      // Merge into the existing db.json instead of replacing it: writing only
+      // these 6 keys previously truncated every other collection on disk.
+      const dbPath = path.join(DATA_DIR, "db.json");
+      let existingDb: Record<string, any> = {};
+      try {
+        if (fs.existsSync(dbPath)) existingDb = JSON.parse(fs.readFileSync(dbPath, "utf8")) || {};
+      } catch { existingDb = {}; }
+      fs.writeFileSync(dbPath, JSON.stringify({
+        ...existingDb,
         stores: this.stores,
         products: this.products,
         orders: this.orders,

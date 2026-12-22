@@ -251,7 +251,7 @@ async function findBuyerRecord(email: string, storeId?: string): Promise<StoredB
   // Check Supabase public.buyer_accounts (and legacy public.buyers) when missing locally or missing passwordHash
   if ((!buyer || !buyer.passwordHash) && isSupabaseConfigured() && supabaseAdmin) {
     try {
-      const timeoutMs = 6000;
+      const timeoutMs = 15000;
       const queryAccounts = supabaseAdmin
         .from('buyer_accounts')
         .select('*')
@@ -536,7 +536,7 @@ export async function loginBuyer(params: {
           .ilike('email', normalizedEmail)
           .limit(1)
           .maybeSingle(),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000)),
       ]);
       const data = sbRes && typeof sbRes === 'object' && 'data' in sbRes ? (sbRes as any).data : null;
       if (data && data.password_hash) {

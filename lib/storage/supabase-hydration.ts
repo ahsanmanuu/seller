@@ -10,6 +10,10 @@ const FORCE_COOLDOWN_MS = 15_000;
 const CHUNK_SIZE = 1000;
 let lastHydratedAt = 0;
 let inFlightHydration: Promise<boolean> | null = null;
+// Cursors are only persisted to runtime-kv.json AFTER rows are applied locally.
+// Tables whose fetch failed keep their old cursor so the next attempt retries them.
+const hydrationFailedTables = new Set<string>();
+const pendingHydrationCursors = new Map<string, string>();
 
 export function markSupabaseHydratedNow(): void {
   lastHydratedAt = Date.now();
@@ -110,14 +114,15 @@ const TABLE_CURSOR_COLUMN: Record<string, string | null> = {
   products: 'updated_at',
 };
 
-async function fetchIncremental(table: string, select: string = '*'): Promise<any[]> {
+async function fetchIncremental(table: string, select: string = '*', afterTs?: string): Promise<any[]> {
   const cursorCol = TABLE_CURSOR_COLUMN[table] !== undefined ? TABLE_CURSOR_COLUMN[table] : 'updated_at';
   const cursor = cursorCol ? getCursor(table) : null;
   let query = supabaseAdmin!.from(table).select(select).limit(CHUNK_SIZE);
   if (cursorCol) {
     query = query.order(cursorCol, { ascending: true });
-    if (cursor?.lastSyncedAt) {
-      query = query.gt(cursorCol, cursor.lastSyncedAt);
+    const sinceTs = afterTs || cursor?.lastSyncedAt;
+    if (sinceTs) {
+      query = query.gt(cursorCol, sinceTs);
     }
   } else {
     query = query.order('id', { ascending: true });
@@ -140,11 +145,12 @@ async function fetchAllIncremental(table: string, select: string = '*'): Promise
   const allRows: any[] = [];
   let hasMore = Boolean(cursorCol);
   let iterations = 0;
+  let afterTs: string | undefined;
 
   try {
     do {
       iterations++;
-      const rows = await fetchIncremental(table, select);
+      const rows = await fetchIncremental(table, select, afterTs);
       if (rows.length === 0) break;
       allRows.push(...rows);
       if (!cursorCol || rows.length < CHUNK_SIZE || iterations >= 20) {
@@ -155,7 +161,8 @@ async function fetchAllIncremental(table: string, select: string = '*'): Promise
         if (!tsVal) {
           hasMore = false;
         } else {
-          updateCursor(table, String(tsVal), String(lastRow.id || ''));
+          // Page locally only; the durable cursor is advanced after rows are applied.
+          afterTs = String(tsVal);
         }
       }
     } while (hasMore);
@@ -163,11 +170,10 @@ async function fetchAllIncremental(table: string, select: string = '*'): Promise
     if (cursorCol && allRows.length > 0) {
       const lastRow = allRows[allRows.length - 1];
       const tsVal = lastRow?.[cursorCol];
-      if (tsVal) {
-        updateCursor(table, String(tsVal), String(lastRow.id || ''));
-      }
+      if (tsVal) pendingHydrationCursors.set(table, String(tsVal));
     }
   } catch (err: any) {
+    hydrationFailedTables.add(table);
     console.warn(`[SupabaseHydration] Incremental fetch warning for ${table}:`, err?.message || err);
   }
   return allRows;
@@ -202,6 +208,8 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
   if (inFlightHydration) return inFlightHydration;
 
   inFlightHydration = (async () => {
+    hydrationFailedTables.clear();
+    pendingHydrationCursors.clear();
     try {
       // Load existing IDs for tenant isolation & upsert logic
       const [
@@ -251,7 +259,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
       ]);
 
       // 1. Hydrate Stores -> Prisma Store
-      const missingStores = cloudStores.filter((s: any) => s?.id && s?.slug && !existingStoreIds.has(String(s.id)));
+      const missingStores = cloudStores.filter((s: any) => s?.id && s?.slug); // upsert all: refreshes stale local rows too
       await runChunked(missingStores, 12, (s: any) =>
         prisma.store.upsert({
           where: { id: String(s.id) },
@@ -332,27 +340,29 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           if (sid === '__platform_admin__') continue;
         }
 
-        // Queue missing Prisma StoreSettings creates for batched execution
-        if (!existingSettingsStoreIds.has(sid)) {
-          existingSettingsStoreIds.add(sid);
+        // Queue Prisma StoreSettings upserts for batched execution (always refresh
+        // cloud values incl. _sellerAuth so stale local hashes get repaired on wake)
+        existingSettingsStoreIds.add(sid);
+        {
           const matchedStore = cloudStores.find((st: any) => st.id === sid || st.slug === sid);
+          const settingsFields = {
+            storeName: String(sObj.storeName || matchedStore?.name || sid),
+            logoUrl: sObj.logoUrl || sObj.theme?.logoUrl || '',
+            faviconUrl: sObj.faviconUrl || '',
+            email: String(sObj.email || matchedStore?.owner_email || ''),
+            phone: String(sObj.phone || matchedStore?.phone || ''),
+            address: String(sObj.address || ''),
+            currency: String(sObj.currency || 'INR'),
+            locale: String(sObj.locale || 'en-IN'),
+            socialLinks: JSON.stringify(sObj.socialLinks || sObj._sellerAuth ? { ...(sObj.socialLinks || {}), ...(sObj._sellerAuth ? { _sellerAuth: sObj._sellerAuth } : {}) } : {}),
+            paymentMethods: JSON.stringify(sObj.paymentMethods || []),
+            policies: JSON.stringify(sObj.policies || {}),
+          };
           pendingSettingsCreates.push(() =>
-            prisma.storeSettings.create({
-              data: {
-                id: `settings_${sid}`,
-                storeId: sid,
-                storeName: String(sObj.storeName || matchedStore?.name || sid),
-                logoUrl: sObj.logoUrl || sObj.theme?.logoUrl || '',
-                faviconUrl: sObj.faviconUrl || '',
-                email: String(sObj.email || matchedStore?.owner_email || ''),
-                phone: String(sObj.phone || matchedStore?.phone || ''),
-                address: String(sObj.address || ''),
-                currency: String(sObj.currency || 'INR'),
-                locale: String(sObj.locale || 'en-IN'),
-                socialLinks: JSON.stringify(sObj.socialLinks || sObj._sellerAuth ? { ...(sObj.socialLinks || {}), ...(sObj._sellerAuth ? { _sellerAuth: sObj._sellerAuth } : {}) } : {}),
-                paymentMethods: JSON.stringify(sObj.paymentMethods || []),
-                policies: JSON.stringify(sObj.policies || {}),
-              },
+            prisma.storeSettings.upsert({
+              where: { id: `settings_${sid}` },
+              update: settingsFields,
+              create: { id: `settings_${sid}`, storeId: sid, ...settingsFields },
             }).catch(() => {})
           );
         }
@@ -416,21 +426,22 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           const parts = rawHash.startsWith('pbkdf2$') ? rawHash.split('$') : [];
           const salt = parts.length === 3 ? parts[1] : '';
           const hash = parts.length === 3 ? parts[2] : rawHash;
-          if (!byEmail.has(email)) {
-            byEmail.set(email, {
-              id: b.id,
-              email,
-              name: b.full_name || 'Buyer',
-              phone: b.phone || '',
-              avatar: b.avatar_url || '',
-              storeId: normalizeTenantStoreId(b.store_id || b.storeId),
-              passwordHash: hash,
-              salt,
-              createdAt: b.created_at || new Date().toISOString(),
-            });
-            buyersChanged = true;
-          }
-          if (!existingBuyerEmails.has(email)) {
+          // Always refresh from cloud (merge over any local copy) so stale
+          // password hashes from before a restart get repaired.
+          byEmail.set(email, {
+            ...(byEmail.get(email) || {}),
+            id: b.id,
+            email,
+            name: b.full_name || 'Buyer',
+            phone: b.phone || '',
+            avatar: b.avatar_url || '',
+            storeId: normalizeTenantStoreId(b.store_id || b.storeId),
+            passwordHash: hash,
+            salt,
+            createdAt: b.created_at || byEmail.get(email)?.createdAt || new Date().toISOString(),
+          });
+          buyersChanged = true;
+          {
             existingBuyerEmails.add(email);
             pendingBuyerCreates.push(() =>
               prisma.buyerAccount.upsert({
@@ -450,6 +461,8 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
                   name: String(b.full_name || 'Buyer'),
                   ...(b.avatar_url ? { avatar: b.avatar_url } : {}),
                   ...(b.phone ? { phone: b.phone } : {}),
+                  passwordHash: hash,
+                  salt,
                 },
               }).catch(() => {})
             );
@@ -775,6 +788,17 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         }
       }
 
+      // Persist cursors only for tables fetched successfully, and only report
+      // success when every table fetched cleanly. On any failure we do NOT set
+      // lastHydratedAt, so the next login/register forces a fresh hydration
+      // instead of trusting partially-empty local data for 120s.
+      for (const [table, ts] of pendingHydrationCursors) {
+        if (!hydrationFailedTables.has(table)) updateCursor(table, ts, '');
+      }
+      if (hydrationFailedTables.size > 0) {
+        console.error(`[SupabaseHydration] Incomplete hydration; failed tables: ${[...hydrationFailedTables].join(', ')}. Will retry on next auth/data call.`);
+        return false;
+      }
       lastHydratedAt = Date.now();
       return true;
     } catch (err) {
