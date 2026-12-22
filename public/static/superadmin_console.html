@@ -570,8 +570,8 @@ main section.rounded-2xl,main div.rounded-2xl{box-shadow:0 1px 3px rgba(15,23,42
 /* Architectural Dual-Theme Side Navigation Rail (Pro, Modern, Zero Black) */
 #admin-sidebar{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 60%,#f1f5f9 100%)!important;border-right:1px solid #e2e8f0!important;box-shadow:4px 0 28px -12px rgba(15,23,42,.08)!important}
 html.dark #admin-sidebar{background:linear-gradient(180deg,#1b253b 0%,#1e2942 60%,#22304d 100%)!important;border-right:1px solid rgba(148,163,184,.22)!important;box-shadow:8px 0 32px -12px rgba(15,23,42,.38)!important}
-#admin-sidebar .adm-side-hdr{background:linear-gradient(135deg,rgba(79,70,229,.07),rgba(139,92,246,.04),transparent);border-bottom:1px solid #e2e8f0}
-html.dark #admin-sidebar .adm-side-hdr{background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(139,92,246,.08),transparent);border-bottom:1px solid rgba(148,163,184,.18)}
+#admin-sidebar .adm-side-hdr{background:transparent;border-bottom:1px solid #e2e8f0}
+html.dark #admin-sidebar .adm-side-hdr{background:transparent;border-bottom:1px solid rgba(148,163,184,.18)}
 #admin-sidebar .adm-side-foot{background:#f8fafc;border-top:1px solid #e2e8f0}
 html.dark #admin-sidebar .adm-side-foot{background:#23314d;border-top:1px solid rgba(148,163,184,.22)}
 #admin-sidebar .adm-node-card{background:#ffffff;border:1px solid #e2e8f0}
@@ -1084,9 +1084,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- Sidebar Header -->
 <div class="adm-side-hdr h-16 px-4 flex items-center justify-between">
 <div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-400/40 flex items-center justify-center p-1.5 shadow-sm">
-<img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="w-full h-full object-contain"/>
-</div>
+<img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0"/>
 <div class="flex flex-col">
 
 <span class="adm-brand-sub font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300">OS v2.5 • ADMIN</span>
@@ -1268,9 +1266,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span class="material-symbols-outlined text-lg notranslate" translate="no">menu</span>
       </button>
       <a href="/admin" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 via-violet-500/20 to-fuchsia-500/20 border border-indigo-400/30 p-1.5 flex items-center justify-center transition-transform group-hover:scale-105">
-          <img alt="Sellerz Logo" class="w-full h-full object-contain" src="/static/sellerz-logo.png">
-        </div>
+        <img alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0 transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
         <div id="admin-brand-text" class="hidden sm:flex flex-col leading-none">
           <span class="font-display text-base font-extrabold theme-heading tracking-tight">Master Admin</span>
           <span class="text-[10px] font-mono font-bold text-indigo-400 mt-0.5">Root Authority • Zero-Trust</span>

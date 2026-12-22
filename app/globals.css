@@ -1611,9 +1611,9 @@ html.dark [role="dialog"] textarea {
 
 /* Sellerz logo: no boxed shape behind it; larger so the tagline reads */
 img[src*="sellerz-logo"] {
-  height: 3rem !important;
+  height: 3.25rem !important;
   width: auto !important;
-  max-width: 220px !important;
+  max-width: 230px !important;
   object-fit: contain !important;
   background: transparent !important;
   border: none !important;
@@ -1631,5 +1631,5 @@ span:has(> img[src*="sellerz-logo"]) {
   border-radius: 0 !important;
 }
 @media (max-width: 640px) {
-  img[src*="sellerz-logo"] { height: 2.5rem !important; max-width: 170px !important; }
+  img[src*="sellerz-logo"] { height: 2.75rem !important; max-width: 185px !important; }
 }
