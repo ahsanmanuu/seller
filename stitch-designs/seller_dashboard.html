@@ -896,6 +896,17 @@
             </div>
           </div>
 
+          <!-- Seasonal Weather & Festival Alert Docks (reopen the Seasonal & Festival Intelligence popup after the banner auto-minimizes) -->
+          <button onclick="window.handleHeaderSeasonalAlertClick()" type="button" id="seasonal-alert-header-btn" aria-label="Seasonal Weather & Logistics Alert" title="Seasonal Climate & Logistics Alert • Click to open" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-sm text-cyan-600 dark:text-cyan-400 notranslate" translate="no">routine</span>
+            <span id="seasonal-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-600 text-white shadow-xs max-w-[145px] truncate">...</span>
+          </button>
+          <button onclick="window.handleHeaderFestivalAlertClick()" type="button" id="festival-alert-header-btn" aria-label="Festival & Holiday Alert" title="Festival & Holiday Alert • Click to open" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+            <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
+            <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
+            <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">Checking</span>
+          </button>
+
           <!-- Dark & Light Mode Toggle -->
           <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no" id="mode-icon">light_mode</span>
@@ -1017,8 +1028,8 @@
       <!-- Left Festive Aura Border & Accent -->
       <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-indigo-400 via-sky-400 to-cyan-300"></div>
 
-      <!-- Content -->
-      <div class="flex items-start sm:items-center gap-3.5 pl-2 min-w-0">
+      <!-- Content (click opens Seasonal & Festival Intelligence popup) -->
+      <div class="flex items-start sm:items-center gap-3.5 pl-2 min-w-0 cursor-pointer" title="Open Seasonal & Festival Intelligence Console" onclick="window.openSeasonalFestivalModal('seasonal')">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border-2 border-amber-500/40 flex items-center justify-center text-amber-500 text-2xl shadow-md shrink-0 notranslate" translate="no">
           <span id="festival-card-icon">🗓️</span>
         </div>
