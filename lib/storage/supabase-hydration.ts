@@ -416,6 +416,26 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
 
       // 3. Hydrate Buyers -> data/buyers.json & Prisma BuyerAccount
       if (cloudBuyers.length > 0) {
+        // Older buyer_accounts rows were upserted without store_id; recover the
+        // tenant from the public.customers mirror (which always wrote store_id)
+        // instead of defaulting every such buyer to artisancrafts.
+        const mirrorStoreByEmail = new Map<string, string>();
+        try {
+          const missingStoreEmails = cloudBuyers
+            .filter((b: any) => b?.email && !(b.store_id || b.storeId))
+            .map((b: any) => String(b.email));
+          if (missingStoreEmails.length > 0 && supabaseAdmin) {
+            const { data: mirrorRows } = await supabaseAdmin
+              .from('customers')
+              .select('email,store_id')
+              .in('email', missingStoreEmails);
+            for (const r of mirrorRows || []) {
+              if (r?.email && r?.store_id) {
+                mirrorStoreByEmail.set(String(r.email).toLowerCase(), String(r.store_id));
+              }
+            }
+          }
+        } catch {}
         const diskBuyers = readJsonSafe<any[]>('buyers.json', []);
         const byEmail = new Map<string, any>();
         for (const b of diskBuyers) if (b?.email) byEmail.set(String(b.email).toLowerCase(), b);
@@ -430,6 +450,8 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           const hash = parts.length === 3 ? parts[2] : rawHash;
           // Always refresh from cloud (merge over any local copy) so stale
           // password hashes from before a restart get repaired.
+          const explicitStore = b.store_id || b.storeId || mirrorStoreByEmail.get(email);
+          const resolvedStoreId = normalizeTenantStoreId(explicitStore || byEmail.get(email)?.storeId);
           byEmail.set(email, {
             ...(byEmail.get(email) || {}),
             id: b.id,
@@ -437,7 +459,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
             name: b.full_name || 'Buyer',
             phone: b.phone || '',
             avatar: b.avatar_url || '',
-            storeId: normalizeTenantStoreId(b.store_id || b.storeId),
+            storeId: resolvedStoreId,
             passwordHash: hash,
             salt,
             createdAt: b.created_at || byEmail.get(email)?.createdAt || new Date().toISOString(),
@@ -454,12 +476,13 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
                   name: String(b.full_name || 'Buyer'),
                   phone: b.phone || null,
                   avatar: b.avatar_url || null,
-                  storeId: normalizeTenantStoreId(b.store_id || b.storeId),
+                  storeId: resolvedStoreId,
                   passwordHash: hash,
                   salt,
                   isVerified: Boolean(b.is_verified ?? true),
                 },
                 update: {
+                  ...(explicitStore ? { storeId: resolvedStoreId } : {}),
                   name: String(b.full_name || 'Buyer'),
                   ...(b.avatar_url ? { avatar: b.avatar_url } : {}),
                   ...(b.phone ? { phone: b.phone } : {}),

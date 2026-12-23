@@ -6,6 +6,7 @@ import { settingsService } from './settings';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import fallbackBuyersData from './fallback/buyers.json';
 import { createBuyerWalletTransaction, loadBuyerWalletStore } from './buyer-wallet-store';
+import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 
 export interface CustomerNote {
   id: string;
@@ -296,6 +297,29 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
         seenEmails.add(em);
       }
     }
+    // Read back the Supabase public.customers mirror (store_id always written
+    // there) so buyers whose buyer_accounts/Prisma row lost their tenant
+    // (store_id null -> hydrated as artisancrafts) still appear under the
+    // correct seller after a cold start.
+    if (isSupabaseConfigured() && supabaseAdmin) {
+      const { data: mirrorRows } = await supabaseAdmin
+        .from('customers')
+        .select('id,email,name,phone,store_id,created_at')
+        .in('store_id', aliases);
+      for (const r of mirrorRows || []) {
+        const em = String(r?.email || '').trim().toLowerCase();
+        if (!em || seenEmails.has(em)) continue;
+        buyerAccounts.push({
+          id: String(r.id || `cust_mirror_${em}`),
+          email: em,
+          name: String(r.name || 'Customer'),
+          phone: String(r.phone || ''),
+          storeId: String(r.store_id || storeId),
+          createdAt: r.created_at || new Date().toISOString(),
+        });
+        seenEmails.add(em);
+      }
+    }
   } catch {}
 
   // 2. Load Orders for this store (union across slug + DB-id keys)
@@ -383,14 +407,27 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
   }
 
   for (const ord of orders) {
-    const emailKey = String(ord.email || '').trim().toLowerCase();
-    if (!emailKey) continue;
+    const ordEmail = String(ord.email || '').trim().toLowerCase();
+    const ordPhoneDigits = String(ord.phone || '').replace(/\D/g, '');
+    const ship: any =
+      ord.shippingAddress && typeof ord.shippingAddress === 'object' ? ord.shippingAddress : {};
+    // Orders placed without an email (guest checkout / storefront orders that
+    // never copied the buyer email) still represent a real customer: key them
+    // by phone, else by order id, instead of silently dropping the purchase.
+    const emailKey = ordEmail || (ordPhoneDigits ? `phone:${ordPhoneDigits}` : `order:${ord.id}`);
+    // Attach email-less orders to a registered buyer with the same phone.
+    const phoneOwner = !ordEmail && ordPhoneDigits
+      ? Array.from(customerMap.values()).find(
+          (c) => c.phone && String(c.phone).replace(/\D/g, '').slice(-10) === ordPhoneDigits.slice(-10)
+        )
+      : undefined;
+    if (phoneOwner) continue;
     if (!customerMap.has(emailKey)) {
       customerMap.set(emailKey, {
         id: `cust_${Buffer.from(emailKey).toString('base64url').slice(0, 12)}`,
-        name: String(ord.customerName || 'Guest Buyer'),
-        email: emailKey,
-        phone: String(ord.phone || ''),
+        name: String(ord.customerName || ship.recipientName || (ordEmail ? 'Guest Buyer' : 'Walk-in Buyer')),
+        email: ordEmail,
+        phone: String(ord.phone || ship.phone || ''),
         createdAt: ord.createdAt ? new Date(ord.createdAt).toISOString() : new Date().toISOString(),
         source: 'checkout',
       });
@@ -405,7 +442,16 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
   let idx = 1;
 
   for (const [key, base] of customerMap.entries()) {
-    const custOrders = orders.filter((o) => String(o.email || '').trim().toLowerCase() === key);
+    const custOrders = orders.filter((o) => {
+      const oe = String(o.email || '').trim().toLowerCase();
+      if (key.startsWith('order:')) return `order:${o.id}` === key;
+      if (oe === key) return true;
+      const op = String(o.phone || '').replace(/\D/g, '');
+      if (!op) return false;
+      if (key.startsWith('phone:')) return op === key.slice(6);
+      // Email-less order belonging to a registered buyer by phone
+      return !oe && !!base.phone && op.slice(-10) === String(base.phone).replace(/\D/g, '').slice(-10);
+    });
     const totalOrders = custOrders.length;
     const totalSpent = custOrders
       .filter((o) => o.status !== 'cancelled')
