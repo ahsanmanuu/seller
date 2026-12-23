@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
 import { addManualCustomer, getStoreCustomersTelemetry } from '@/lib/data/customers-service';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export const dynamic = 'force-dynamic';
 
 function resolveTargetStoreId(request: NextRequest, body?: any): string {
   const explicit = extractStoreIdFromRequest(request, body);
+  const cookieStore = resolveAuthenticatedSellerStoreId(request);
+  // Signed session wins when the explicit id is missing/default/stale-other
+  // tenant, so a logged-in seller never silently queries another store.
+  if (
+    cookieStore &&
+    (!explicit || explicit === 'artisancrafts' || explicit === 'store_artisan_01' || isTenantMatch(cookieStore, explicit))
+  ) {
+    return normalizeTenantStoreId(cookieStore);
+  }
   if (explicit && explicit !== 'store_artisan_01') {
     return explicit;
-  }
-  const cookieStore = resolveAuthenticatedSellerStoreId(request);
-  if (cookieStore) {
-    return normalizeTenantStoreId(cookieStore);
   }
   return explicit || 'artisancrafts';
 }

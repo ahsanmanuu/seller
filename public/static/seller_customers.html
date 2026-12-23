@@ -773,7 +773,7 @@
                   <span id="kpi-repeat-rate"
                     class="text-2xl font-extrabold text-blue-500 dark:text-blue-400 font-display">0%</span>
                   <span
-                    class="text-[11px] font-mono text-blue-500 bg-blue-500/10 px-1.5 py-0.2 rounded border border-blue-500/20">High</span>
+                    class="text-[11px] font-mono text-blue-500 bg-blue-500/10 px-1.5 py-0.2 rounded border border-blue-500/20" id="kpi-repeat-badge">High</span>
                 </div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
                   30-Day Retention: <strong id="kpi-retention-rate"
@@ -787,7 +787,7 @@
             </div>
             <div
               class="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-              <span>Avg Repurchase: <strong>28 Days</strong></span>
+              <span>Avg Repurchase: <strong id="kpi-avg-repurchase">28 Days</strong></span>
               <span class="text-blue-500 font-bold" id="kpi-repeat-buyers">0 Champions</span>
             </div>
           </div>
@@ -819,7 +819,7 @@
             </div>
             <div
               class="mt-3 pt-2.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-              <span class="truncate">Viewing: Diya &amp; Dhokra Art</span>
+              <span id="kpi-live-viewing" class="truncate">Viewing: Diya &amp; Dhokra Art</span>
               <span class="text-cyan-500 font-bold">5G / Web</span>
             </div>
           </div>
@@ -1104,10 +1104,10 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>North Zone (Delhi NCR, Jaipur, Lucknow)</span>
                   </span>
-                  <span class="font-mono text-emerald-500 font-bold">0 Buyers (0%)</span>
+                  <span id="geo-north-count" class="font-mono text-emerald-500 font-bold">0 Buyers (0%)</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                  <div class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+                  <div id="geo-north-bar" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
 
@@ -1119,10 +1119,10 @@
                     <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                     <span>South Zone (Bangalore, Chennai, Kochi)</span>
                   </span>
-                  <span class="font-mono text-blue-500 font-bold">0 Buyers (0%)</span>
+                  <span id="geo-south-count" class="font-mono text-blue-500 font-bold">0 Buyers (0%)</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                  <div class="h-full bg-blue-500 rounded-full" style="width: 0%"></div>
+                  <div id="geo-south-bar" class="h-full bg-blue-500 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
 
@@ -1134,10 +1134,10 @@
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span>West Zone (Mumbai, Pune, Ahmedabad)</span>
                   </span>
-                  <span class="font-mono text-amber-500 font-bold">0 Buyers (0%)</span>
+                  <span id="geo-west-count" class="font-mono text-amber-500 font-bold">0 Buyers (0%)</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                  <div class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+                  <div id="geo-west-bar" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
 
@@ -1149,10 +1149,10 @@
                     <span class="w-2 h-2 rounded-full bg-purple-500"></span>
                     <span>East, Central &amp; NE (Kolkata, Bhopal, Guwahati)</span>
                   </span>
-                  <span class="font-mono text-purple-500 font-bold">0 Buyers (0%)</span>
+                  <span id="geo-east-count" class="font-mono text-purple-500 font-bold">0 Buyers (0%)</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                  <div class="h-full bg-purple-500 rounded-full" style="width: 0%"></div>
+                  <div id="geo-east-bar" class="h-full bg-purple-500 rounded-full" style="width: 0%"></div>
                 </div>
               </div>
 
@@ -1171,7 +1171,7 @@
                 Customers Currently Active (Right Now)</h3>
             </div>
             <span
-              class="text-xs font-mono text-cyan-500 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20 font-bold">0
+              class="text-xs font-mono text-cyan-500 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20 font-bold" id="live-shoppers-badge">0
               Shoppers Online</span>
           </div>
 
@@ -1208,7 +1208,7 @@
                   <span class="material-symbols-outlined text-xs notranslate" translate="no">mark_chat_unread</span>
                   <span>Dispatch AI WhatsApp Address Bot</span>
                 </button>
-                <button onclick="window.filterByIncompleteAddress()"
+                <button id="btn-view-flagged-address" onclick="window.filterByIncompleteAddress()"
                   class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/5 hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition-all cursor-pointer">
                   View Flagged
                 </button>
@@ -1224,7 +1224,7 @@
             </div>
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-slate-900 dark:text-white">AI Fraud &amp; RTO Defense: 3 High Risk
+                <h4 id="fraud-banner-title" class="text-xs font-bold text-slate-900 dark:text-white">AI Fraud &amp; RTO Defense: 3 High Risk
                   Shoppers</h4>
                 <span
                   class="text-[10px] font-mono text-rose-500 bg-rose-500/10 px-1.5 py-0.2 rounded border border-rose-500/20 font-bold">Fraud
@@ -1240,7 +1240,7 @@
                   <span class="material-symbols-outlined text-xs notranslate" translate="no">block</span>
                   <span>Enforce Prepaid Only (Block COD)</span>
                 </button>
-                <button onclick="window.filterBySuspicious()"
+                <button id="fraud-inspect-btn" onclick="window.filterBySuspicious()"
                   class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/5 hover:bg-slate-300 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition-all cursor-pointer">
                   Inspect 3 Accounts
                 </button>
@@ -3096,15 +3096,105 @@
           setTxt('kpi-vip-top-spend', '₹' + topSpend.toLocaleString('en-IN'));
           const topOrders = Math.max(...vipCustomers.map(c => c.totalOrders));
           setTxt('kpi-vip-top-orders', topOrders + ' Orders');
+        } else if (list.length > 0) {
+          const topOverall = [...list].sort((a, b) => (b.totalSpent || 0) - (a.totalSpent || 0))[0];
+          const tierLabel = { PLATINUM_ROYAL: 'Platinum', GOLD: 'Gold', SILVER: 'Silver', BRONZE: 'Bronze' }[topOverall.loyaltyTier] || topOverall.loyaltyTier || '';
+          setTxt('kpi-vip-names', 'Top: ' + topOverall.name + (tierLabel ? ' (' + tierLabel + ')' : ''));
+          setTxt('kpi-vip-top-spend', '\u20B9' + Number(topOverall.totalSpent || 0).toLocaleString('en-IN'));
+          setTxt('kpi-vip-top-orders', Number(topOverall.totalOrders || 0) + ' Orders');
         } else {
           setTxt('kpi-vip-names', '--');
-          setTxt('kpi-vip-top-spend', '₹0');
+          setTxt('kpi-vip-top-spend', '\u20B90');
           setTxt('kpi-vip-top-orders', '0 Orders');
         }
 
-        setTxt('kpi-growth-pct', total > 0 ? '+' + Math.round((total * 0.184)) + '%' : '0%');
-        setTxt('kpi-peak-time', '18:00 - 22:00');
-        setTxt('kpi-peak-label', 'Evening Surge');
+        // Growth: customers acquired last 30d vs prior 30d (real createdAt)
+        const nowMsCrm = Date.now();
+        const d30ms = 30 * 24 * 60 * 60 * 1000;
+        const last30n = list.filter(c => { const t = nowMsCrm - new Date(c.createdAt || 0).getTime(); return t >= 0 && t < d30ms; }).length;
+        const prev30n = list.filter(c => { const t = nowMsCrm - new Date(c.createdAt || 0).getTime(); return t >= d30ms && t < 2 * d30ms; }).length;
+        const growthPct = prev30n > 0 ? Math.round(((last30n - prev30n) / prev30n) * 100) : (last30n > 0 ? 100 : 0);
+        setTxt('kpi-growth-pct', total > 0 ? (growthPct >= 0 ? '+' + growthPct + '%' : growthPct + '%') : '0%');
+
+        // Peak activity window from real lastActiveAt hours (4h buckets)
+        if (list.length > 0) {
+          const buckets = [0, 0, 0, 0, 0, 0];
+          list.forEach(c => { const h = new Date(c.lastActiveAt || c.createdAt || 0).getHours(); if (isFinite(h)) buckets[Math.floor(h / 4)]++; });
+          const peakIdx = buckets.indexOf(Math.max(...buckets));
+          const pad2 = (x) => String(x).padStart(2, '0');
+          setTxt('kpi-peak-time', pad2(peakIdx * 4) + ':00 - ' + pad2((peakIdx * 4 + 4) % 24) + ':00');
+          setTxt('kpi-peak-label', peakIdx === 4 ? 'Evening Surge' : peakIdx === 2 ? 'Morning Surge' : peakIdx === 3 ? 'Afternoon Surge' : peakIdx === 5 ? 'Night Surge' : 'Quiet Hours Surge');
+        } else {
+          setTxt('kpi-peak-time', '--:--');
+          setTxt('kpi-peak-label', 'No data yet');
+        }
+
+        // Avg repurchase interval from repeat buyers' real order dates
+        const repurchaseDays = [];
+        repeatBuyers.forEach(c => {
+          const ts = (c.recentOrders || []).map(o => new Date(o.createdAt).getTime()).filter(isFinite).sort((a, b) => a - b);
+          for (let i = 1; i < ts.length; i++) repurchaseDays.push((ts[i] - ts[i - 1]) / 86400000);
+        });
+        setTxt('kpi-avg-repurchase', repurchaseDays.length ? Math.round(repurchaseDays.reduce((a, b) => a + b, 0) / repurchaseDays.length) + ' Days' : '-- Days');
+        setTxt('kpi-repeat-badge', repeatRate >= 30 ? 'High' : repeatRate >= 10 ? 'Medium' : 'Emerging');
+
+        // Live card viewing line: first live shopper's cart/wishlist item
+        const liveList = list.filter(c => c.isLiveNow);
+        const viewingCust = liveList[0] || list.find(c => (c.wishlistItems || []).length || (c.cartItems || []).length);
+        const viewingItem = viewingCust ? ((viewingCust.cartItems || [])[0] || (viewingCust.wishlistItems || [])[0]) : null;
+        setTxt('kpi-live-viewing', 'Viewing: ' + (viewingItem ? viewingItem.title : 'Storefront'));
+
+        // Geographic distribution from real addresses (zone, else state/city text)
+        const zoneOf = (c) => {
+          const z = String((c.primaryAddress && c.primaryAddress.zone) || '');
+          if (z === 'North') return 'north';
+          if (z === 'South') return 'south';
+          if (z === 'West') return 'west';
+          if (z === 'East' || z === 'Central') return 'eastCentral';
+          const s = (((c.primaryAddress || {}).state || '') + ' ' + ((c.primaryAddress || {}).city || '') + ' ' + (c.ipCity || '')).toLowerCase();
+          if (/delhi|haryana|punjab|uttar|uttarakhand|himachal|kashmir|chandigarh|rajasthan|jaipur|lucknow/.test(s)) return 'north';
+          if (/karnataka|tamil|kerala|andhra|telangana|bangalore|bengaluru|chennai|kochi|hyderabad/.test(s)) return 'south';
+          if (/maharashtra|gujarat|goa|mumbai|pune|ahmedabad|surat|nagpur/.test(s)) return 'west';
+          if (/bengal|odisha|bihar|jharkhand|assam|sikkim|manipur|meghalaya|mizoram|nagaland|tripura|arunachal|madhya|chhattisgarh|kolkata|patna|darbhanga|ranchi|bhopal|guwahati|indore|raipur/.test(s)) return 'eastCentral';
+          return '';
+        };
+        const geo = { north: 0, south: 0, west: 0, eastCentral: 0 };
+        list.forEach(c => { const k = zoneOf(c); if (k) geo[k]++; });
+        const setGeo = (key, countId, barId) => {
+          const ncount = geo[key] || 0;
+          setTxt(countId, ncount + ' Buyers (' + (total > 0 ? Math.round((ncount / total) * 100) : 0) + '%)');
+          const bar = document.getElementById(barId);
+          if (bar) bar.style.width = (total > 0 ? Math.round((ncount / total) * 100) : 0) + '%';
+        };
+        setGeo('north', 'geo-north-count', 'geo-north-bar');
+        setGeo('south', 'geo-south-count', 'geo-south-bar');
+        setGeo('west', 'geo-west-count', 'geo-west-bar');
+        setGeo('eastCentral', 'geo-east-count', 'geo-east-bar');
+
+        // Live shoppers ticker from customers active right now
+        setTxt('live-shoppers-badge', liveList.length + ' Shoppers Online');
+        const ticker = document.getElementById('live-customers-ticker');
+        if (ticker) {
+          const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          ticker.innerHTML = liveList.length
+            ? liveList.slice(0, 6).map(c => {
+                const loc = [c.primaryAddress && c.primaryAddress.city, c.primaryAddress && c.primaryAddress.state].filter(Boolean).join(', ') || c.ipCity || 'India';
+                const cartTxt = c.cartStatus === 'ABANDONED_CHECKOUT' ? ('Cart \u20B9' + Number(c.cartValue || 0).toLocaleString('en-IN') + ' abandoned') : ('Cart ' + (((c.cartItems || [])[0] || {}).title || ((c.wishlistItems || [])[0] || {}).title || 'empty'));
+                return '<div class="p-3 rounded-xl bg-white dark:bg-[#121829] border border-cyan-500/20 text-xs space-y-1"><div class="font-bold text-slate-800 dark:text-slate-100 truncate">' + esc(c.name || 'Shopper') + '</div><div class="text-slate-500 dark:text-slate-400 truncate">' + esc(loc) + ' \u2022 ' + esc(c.loyaltyTier || '') + '</div><div class="text-cyan-600 dark:text-cyan-400 font-semibold truncate">' + esc(cartTxt) + '</div></div>';
+              }).join('')
+            : '<div class="md:col-span-3 p-4 rounded-xl bg-white dark:bg-[#121829] border border-cyan-500/20 text-center text-xs text-slate-500 dark:text-slate-400">No active storefront sessions right now. Live shoppers appear here in real time.</div>';
+        }
+
+        // Fraud + address banners reflect live counts
+        setTxt('fraud-banner-title', 'AI Fraud & RTO Defense: ' + suspicious + ' High Risk Shopper' + (suspicious === 1 ? '' : 's'));
+        setTxt('fraud-inspect-btn', 'Inspect ' + suspicious + ' Account' + (suspicious === 1 ? '' : 's'));
+        const vfBtn = document.getElementById('btn-view-flagged-address');
+        if (vfBtn) vfBtn.textContent = 'View Flagged (' + incompleteAddr + ')';
+
+        // Cohort chart from real acquisition/repeat order dates
+        if (typeof window.renderCohortChartFromCustomers === 'function') {
+          window.renderCohortChartFromCustomers(list, window.customerState.chartHorizon || '30d');
+        }
 
         // Update digest preview in share modal
         const activePct = total > 0 ? Math.round((activeBuyers / total) * 100) : 0;
@@ -3899,18 +3989,42 @@
         if (btn) {
           btn.className = 'chart-horizon-btn px-2.5 py-1 rounded-lg font-bold bg-emerald-500 text-white shadow-xs transition-all';
         }
-        // Redraw spline curves with synthetic data variation
-        const areaNew = document.getElementById('svg-area-new');
-        const curveNew = document.getElementById('svg-curve-new');
-        if (horizon === '7d') {
-          if (curveNew) curveNew.setAttribute('d', 'M 0,150 Q 150,130 300,90 T 500,60 T 700,30');
-          if (areaNew) areaNew.setAttribute('d', 'M 0,150 Q 150,130 300,90 T 500,60 T 700,30 L 700,180 L 0,180 Z');
-        } else if (horizon === '90d' || horizon === '1y') {
-          if (curveNew) curveNew.setAttribute('d', 'M 0,165 Q 150,100 300,50 T 500,30 T 700,15');
-          if (areaNew) areaNew.setAttribute('d', 'M 0,165 Q 150,100 300,50 T 500,30 T 700,15 L 700,180 L 0,180 Z');
-        } else {
-          if (curveNew) curveNew.setAttribute('d', 'M 0,140 Q 150,90 300,70 T 500,50 T 700,20');
-          if (areaNew) areaNew.setAttribute('d', 'M 0,140 Q 150,90 300,70 T 500,50 T 700,20 L 700,180 L 0,180 Z');
+        window.customerState.chartHorizon = horizon;
+        if (typeof window.renderCohortChartFromCustomers === 'function') {
+          window.renderCohortChartFromCustomers(window.customerState.customers || [], horizon);
+        }
+      };
+
+      // Cohort chart rendered from real customer/order dates (no synthetic data)
+      window.renderCohortChartFromCustomers = function (list, horizon) {
+        const bucketsCfg = { '7d': 7, '14d': 14, '30d': 30, '90d': 13, '1y': 12 };
+        const n = bucketsCfg[horizon] || 30;
+        const now = Date.now();
+        const spanMs = horizon === '1y' ? 365 * 86400000 : horizon === '90d' ? 90 * 86400000 : n * 86400000;
+        const start = now - spanMs;
+        const bucketMs = spanMs / n;
+        const idxOf = (t) => { const i = Math.floor((t - start) / bucketMs); return i >= 0 && i < n ? i : -1; };
+        const newSeries = new Array(n).fill(0);
+        const repeatSeries = new Array(n).fill(0);
+        (list || []).forEach(c => {
+          const ci = idxOf(new Date(c.createdAt || 0).getTime());
+          if (ci >= 0) newSeries[ci]++;
+          const ots = (c.recentOrders || []).map(o => new Date(o.createdAt).getTime()).filter(isFinite).sort((a, b) => a - b);
+          ots.slice(1).forEach(t => { const i = idxOf(t); if (i >= 0) repeatSeries[i]++; });
+        });
+        const maxV = Math.max(1, ...newSeries, ...repeatSeries);
+        const lineOf = (series) => series.map((v, i) => (i === 0 ? 'M ' : 'L ') + (n === 1 ? 0 : (i * 700) / (n - 1)).toFixed(1) + ',' + (165 - (v / maxV) * 140).toFixed(1)).join(' ');
+        const setD = (id, d) => { const el = document.getElementById(id); if (el) el.setAttribute('d', d); };
+        setD('svg-curve-new', lineOf(newSeries));
+        setD('svg-area-new', lineOf(newSeries) + ' L 700,180 L 0,180 Z');
+        setD('svg-curve-repeat', lineOf(repeatSeries));
+        setD('svg-area-repeat', lineOf(repeatSeries) + ' L 700,180 L 0,180 Z');
+        const labelsEl = document.getElementById('chart-x-labels');
+        if (labelsEl) {
+          const fmt = (t) => { const d = new Date(t); return horizon === '1y' ? d.toLocaleString('en-IN', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2) : d.toLocaleString('en-IN', { month: 'short', day: '2-digit' }); };
+          let ticks = '';
+          for (let k = 0; k < 6; k++) { const i = Math.round((k * (n - 1)) / 5); ticks += '<span>' + fmt(start + i * bucketMs) + '</span>'; }
+          labelsEl.innerHTML = ticks;
         }
       };
 

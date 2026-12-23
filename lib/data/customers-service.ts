@@ -124,13 +124,13 @@ interface PersistedCrmState {
   }>;
 }
 
-function getZoneFromState(state?: string): CustomerAddressSummary['zone'] {
-  const s = String(state || '').toLowerCase();
-  if (/delhi|haryana|punjab|uttar pradesh|uttarakhand|himachal|jammu|kashmir|chandigarh|rajasthan/.test(s)) return 'North';
-  if (/karnataka|tamil nadu|kerala|andhra|telangana|puducherry|lakshadweep/.test(s)) return 'South';
-  if (/maharashtra|gujarat|goa|daman|dadra/.test(s)) return 'West';
-  if (/west bengal|odisha|bihar|jharkhand|assam|sikkim|manipur|meghalaya|mizoram|nagaland|tripura|arunachal/.test(s)) return 'East';
-  if (/madhya pradesh|chhattisgarh/.test(s)) return 'Central';
+function getZoneFromState(state?: string, city?: string): CustomerAddressSummary['zone'] {
+  const s = `${String(state || '').toLowerCase()} ${String(city || '').toLowerCase()}`;
+  if (/delhi|haryana|punjab|uttar pradesh|uttarakhand|himachal|jammu|kashmir|chandigarh|rajasthan|jaipur|lucknow|kanpur|agra|dehradun|shimla|amritsar|udhampur|jodhpur|udaipur|kota/.test(s)) return 'North';
+  if (/karnataka|tamil nadu|kerala|andhra|telangana|puducherry|lakshadweep|bangalore|bengaluru|chennai|kochi|hyderabad|madurai|coimbatore|mysuru|thiruvananthapuram/.test(s)) return 'South';
+  if (/maharashtra|gujarat|goa|daman|dadra|mumbai|pune|ahmedabad|surat|nagpur|nashik|vadodara|rajkot/.test(s)) return 'West';
+  if (/west bengal|odisha|bihar|jharkhand|assam|sikkim|manipur|meghalaya|mizoram|nagaland|tripura|arunachal|kolkata|patna|darbhanga|ranchi|bhubaneswar|guwahati|jamshedpur|silchar/.test(s)) return 'East';
+  if (/madhya pradesh|chhattisgarh|bhopal|indore|raipur|bilaspur|jabalpur/.test(s)) return 'Central';
   return 'India';
 }
 
@@ -237,7 +237,8 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
   lastSyncedAt: string;
 }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
-  const aliases = getTenantStoreAliases(storeId);
+  let aliases = getTenantStoreAliases(storeId);
+  const altStoreKeys: string[] = [];
 
   let storeName = storeId;
   try {
@@ -248,6 +249,15 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
     else {
       const settings = await settingsService.get(undefined, storeId);
       if (settings?.storeName) storeName = settings.storeName;
+    }
+    // Expand aliases with BOTH the DB id and slug so rows stored under either
+    // key are found (slug<->id mismatch otherwise makes a seller see zeros).
+    if (dbStore) {
+      for (const k of [dbStore.slug, dbStore.id]) {
+        if (k && !aliases.includes(k)) aliases = [...aliases, k, ...getTenantStoreAliases(k)];
+        if (k && k !== storeId && !altStoreKeys.includes(k)) altStoreKeys.push(k);
+      }
+      aliases = Array.from(new Set(aliases));
     }
   } catch {}
 
@@ -267,8 +277,15 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
   try {
     const diskRaw = fs.readFileSync(path.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json'), 'utf-8');
     const diskBuyers = JSON.parse(diskRaw);
+    let runtimeBuyers: any[] = [];
+    try {
+      const runtimeRaw = fs.readFileSync(path.join(process.cwd(), 'data', 'buyers.json'), 'utf-8');
+      const parsedRuntime = JSON.parse(runtimeRaw);
+      runtimeBuyers = Array.isArray(parsedRuntime) ? parsedRuntime : [];
+    } catch {}
     const extras: any[] = [
       ...(Array.isArray(diskBuyers) ? diskBuyers : []),
+      ...runtimeBuyers,
       ...(Array.isArray(fallbackBuyersData) ? (fallbackBuyersData as any[]) : []),
     ];
     const seenEmails = new Set(buyerAccounts.map((b: any) => String(b.email || '').trim().toLowerCase()));
@@ -281,8 +298,15 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
     }
   } catch {}
 
-  // 2. Load Orders for this store
-  const orders = await ordersService.list({ storeId });
+  // 2. Load Orders for this store (union across slug + DB-id keys)
+  let orders = await ordersService.list({ storeId }).catch(() => [] as any[]);
+  for (const altKey of altStoreKeys) {
+    const extra = await ordersService.list({ storeId: altKey }).catch(() => [] as any[]);
+    if (Array.isArray(extra) && extra.length > 0) {
+      const seen = new Set(orders.map((o: any) => String(o.id)));
+      orders = [...orders, ...extra.filter((o: any) => !seen.has(String(o.id)))];
+    }
+  }
 
   // 3. Load Saved BuyerAddresses for this store
   let addresses: any[] = [];
@@ -350,7 +374,7 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
               city: mc.city || '',
               state: mc.state || '',
               pincode: mc.pincode || '',
-              zone: getZoneFromState(mc.state),
+              zone: getZoneFromState(mc.state, mc.city),
               addressCompleteness: 'Manual Entry',
             }
           : undefined,
@@ -401,7 +425,7 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
         city: savedAddr.city || '',
         state: savedAddr.state || '',
         pincode: savedAddr.postalCode || '',
-        zone: getZoneFromState(savedAddr.state),
+        zone: getZoneFromState(savedAddr.state, savedAddr.city),
         addressCompleteness: 'Saved Address',
       };
     } else {
@@ -420,7 +444,7 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
             city: String(parsed.city || ''),
             state: String(parsed.state || ''),
             pincode: String(parsed.postalCode || parsed.pincode || ''),
-            zone: getZoneFromState(parsed.state),
+            zone: getZoneFromState(parsed.state, parsed.city),
             addressCompleteness: 'Order Shipping',
           };
         } catch {}

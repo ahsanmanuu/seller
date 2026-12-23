@@ -146,6 +146,10 @@ async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supab
           full_name: buyer.name,
           phone: buyer.phone || '',
           avatar_url: buyer.avatar || null,
+          store_id:
+            buyer.storeId === 'artisancrafts'
+              ? 'store_artisan_01'
+              : buyer.storeId || 'artisancrafts',
           password_hash: supabaseHash,
           is_verified: true,
           created_at: buyer.createdAt || now,
