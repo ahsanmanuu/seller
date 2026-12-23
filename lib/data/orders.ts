@@ -64,8 +64,8 @@ function normalizePrismaOrder(row: any, fallbackMatch?: OrderData): OrderData {
     storeId: row.storeId || fallbackMatch?.storeId || 'artisancrafts',
     orderNumber: row.orderNumber || fallbackMatch?.orderNumber || row.id,
     awb: row.awb || fallbackMatch?.awb,
-    customerName: row.customerName,
-    email: row.email,
+    customerName: row.customerName || fallbackMatch?.customerName,
+    email: row.email || fallbackMatch?.email,
     phone: row.phone || fallbackMatch?.phone || shippingAddress?.phone,
     status: row.status,
     paymentStatus: row.paymentStatus,
@@ -393,13 +393,29 @@ export const ordersService = {
     if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
         const sbPatch: Record<string, any> = { updated_at: now };
-        if (data.status !== undefined) sbPatch.status = data.status;
-        if (data.paymentStatus !== undefined) sbPatch.payment_status = data.paymentStatus;
+        if (data.status !== undefined) sbPatch.status = String(data.status).toUpperCase();
+        if (data.paymentStatus !== undefined) sbPatch.payment_status = String(data.paymentStatus).toUpperCase();
         if (data.fulfillmentStatus !== undefined) sbPatch.fulfillment_status = data.fulfillmentStatus;
         if (data.customerName !== undefined) sbPatch.customer_name = data.customerName;
         if (data.email !== undefined) sbPatch.customer_email = data.email;
         if (data.total !== undefined) sbPatch.total_amount = data.total;
-        await supabaseAdmin.from('orders').update(sbPatch).eq('id', id);
+        // Strip columns the live project has not created yet (fulfillment_status /
+        // updated_at before migration 024) instead of failing the whole update.
+        const patchPayload = { ...sbPatch };
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const { error } = await supabaseAdmin.from('orders').update(patchPayload).eq('id', id);
+          if (!error) break;
+          const msg = String(error.message || '');
+          const colMatch =
+            msg.match(/Could not find the '([^']+)' column/i) ||
+            msg.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);
+          if (colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(patchPayload, colMatch[1])) {
+            delete patchPayload[colMatch[1]];
+            continue;
+          }
+          console.warn('[OrdersService.update] Supabase sync warning:', msg);
+          break;
+        }
       } catch {}
     }
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ordersService } from '@/lib/data/orders';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
-import { extractStoreIdFromRequest } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { mapFulfillmentToMilestone, recordMilestone, updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
@@ -43,7 +43,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const storeId = extractStoreIdFromRequest(request, body, 'artisancrafts');
+    const extractedStoreId = extractStoreIdFromRequest(request, body, verifiedBuyer?.storeId || 'artisancrafts');
+    const storeId =
+      verifiedBuyer?.storeId &&
+      (!extractedStoreId || extractedStoreId === 'default' || extractedStoreId === 'artisancrafts' || extractedStoreId === 'store_artisan_01' || isTenantMatch(verifiedBuyer.storeId, extractedStoreId))
+        ? normalizeTenantStoreId(verifiedBuyer.storeId)
+        : extractedStoreId || 'artisancrafts';
     const {
       customerName,
       email,
@@ -59,7 +64,13 @@ export async function POST(request: NextRequest) {
       items = [],
     } = body;
 
-    if (!customerName || !email || typeof total !== 'number') {
+    // Accept nested customer{} payloads and token identity as fallbacks so
+    // buyer name/email/phone are never silently dropped.
+    const resolvedCustomerName = customerName || body.customer?.name || verifiedBuyer?.name || '';
+    const resolvedEmail = email || body.customer?.email || verifiedBuyer?.email || '';
+    const resolvedPhone = phone || body.customer?.phone || verifiedBuyer?.phone || '';
+
+    if (!resolvedCustomerName || !resolvedEmail || typeof total !== 'number') {
       return NextResponse.json(
         { success: false, error: 'Customer name, email, and total amount are required.' },
         { status: 400 }
@@ -68,9 +79,9 @@ export async function POST(request: NextRequest) {
 
     const order = await ordersService.create({
       storeId,
-      customerName,
-      email,
-      phone,
+      customerName: resolvedCustomerName,
+      email: resolvedEmail,
+      phone: resolvedPhone,
       orderNumber,
       awb,
       shippingAddress,

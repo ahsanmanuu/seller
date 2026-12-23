@@ -96,6 +96,28 @@ function toSafeBuyerUser(buyer: StoredBuyer, fallbackStoreId?: string): BuyerUse
   };
 }
 
+// Resilient Supabase upsert: strip columns the live project has not created
+// yet (e.g. buyer_accounts.store_id before migration 024) instead of letting
+// PostgREST reject the entire row and silently lose the buyer.
+async function upsertRowStrippingMissingColumns(table: string, row: Record<string, any>, onConflict: string): Promise<string | null> {
+  if (!supabaseAdmin) return 'supabase admin unavailable';
+  const payload = { ...row };
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { error } = await supabaseAdmin.from(table).upsert(payload, { onConflict });
+    if (!error) return null;
+    const msg = String(error.message || '');
+    const colMatch =
+      msg.match(/Could not find the '([^']+)' column/i) ||
+      msg.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);
+    if (colMatch && colMatch[1] && Object.prototype.hasOwnProperty.call(payload, colMatch[1])) {
+      delete payload[colMatch[1]];
+      continue;
+    }
+    return msg;
+  }
+  return 'column-strip retries exhausted';
+}
+
 async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supabaseSynced: boolean; supabaseError?: string }> {
   const now = new Date().toISOString();
   const { salt, hash } = decodePasswordRecord(buyer.passwordHash, buyer.salt);
@@ -139,7 +161,8 @@ async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supab
       const supabaseHash = storedLocalSalt
         ? encodeSupabasePasswordHash(storedLocalSalt, storedLocalHash)
         : storedLocalHash || 'external_auth';
-      const { error } = await supabaseAdmin.from('buyer_accounts').upsert(
+      const upsertError = await upsertRowStrippingMissingColumns(
+        'buyer_accounts',
         {
           id: buyer.id,
           email: buyer.email,
@@ -150,35 +173,38 @@ async function syncBuyerToSqliteAndSupabase(buyer: StoredBuyer): Promise<{ supab
             buyer.storeId === 'artisancrafts'
               ? 'store_artisan_01'
               : buyer.storeId || 'artisancrafts',
+          language: (buyer as any).language || null,
+          gstin: (buyer as any).gstin || null,
           password_hash: supabaseHash,
           is_verified: true,
           created_at: buyer.createdAt || now,
           updated_at: now,
         },
-        { onConflict: 'email' }
+        'email'
       );
-      if (error) {
-        supabaseError = error.message;
-        console.warn('[BuyerAuth] Supabase upsert warning:', error.message);
+      if (upsertError) {
+        supabaseError = upsertError;
+        console.warn('[BuyerAuth] Supabase upsert warning:', upsertError);
       } else {
         supabaseSynced = true;
       }
 
       // Mirror into public.customers for store CRM visibility (non-blocking)
       const targetStoreId = buyer.storeId || 'store_artisan_01';
-      await supabaseAdmin
-        .from('customers')
-        .upsert(
-          {
-            id: `cust_${buyer.id}`,
-            store_id: targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId,
-            name: buyer.name,
-            email: buyer.email,
-            phone: buyer.phone || '',
-          },
-          { onConflict: 'id' }
-        )
-        .then(() => undefined, () => undefined);
+      const mirrorError = await upsertRowStrippingMissingColumns(
+        'customers',
+        {
+          id: `cust_${buyer.id}`,
+          store_id: targetStoreId === 'artisancrafts' ? 'store_artisan_01' : targetStoreId,
+          name: buyer.name,
+          email: buyer.email,
+          phone: buyer.phone || '',
+        },
+        'id'
+      );
+      if (mirrorError) {
+        console.warn('[BuyerAuth] Supabase customers mirror warning:', mirrorError);
+      }
 
       // Provision auth.users identity if not already present (best-effort)
       try {
@@ -328,6 +354,7 @@ export function generateBuyerToken(user: BuyerUser): string {
     sub: user.id,
     email: user.email,
     name: user.name,
+    phone: user.phone || '',
     storeId: user.storeId,
     exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60, // 7 days
   };
@@ -360,6 +387,7 @@ export function verifyBuyerToken(token: string): BuyerUser | null {
       id: payload.sub,
       email: payload.email,
       name: payload.name,
+      phone: payload.phone || '',
       storeId: payload.storeId,
       createdAt: new Date().toISOString(),
     };

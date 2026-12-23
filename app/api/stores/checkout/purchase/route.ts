@@ -41,26 +41,34 @@ const handler = async (request: NextRequest) => {
     const body = await request.json().catch(() => ({}));
     const { storeId, productId, quantity = 1, promoCode, customer, payment } = body || {};
 
-    if (!customer || !customer.name || !customer.email || !customer.phone) {
+    // Identity falls back to the verified buyer session so nested payloads
+    // missing fields still save under the buyer's account (name/email/phone).
+    const customerInfo = {
+      name: String(customer?.name || sessionUser.name || '').trim(),
+      email: String(customer?.email || sessionUser.email || '').trim().toLowerCase(),
+      phone: String(customer?.phone || (sessionUser as any).phone || '').trim(),
+    };
+    if (!customerInfo.name || !customerInfo.email) {
       return NextResponse.json(
         { success: false, error: 'Customer name, email, and mobile number are required.' },
         { status: 400 }
       );
     }
+    const customerSafe: any = { ...(customer || {}), name: customerInfo.name, email: customerInfo.email, phone: customerInfo.phone };
 
-    const requestedStore = String(storeId || 'artisancrafts');
+    const requestedStore = String(storeId || sessionUser.storeId || 'artisancrafts');
     let targetStore: any = null;
     try {
-      targetStore =
-        (await prisma.store.findFirst({ where: { OR: [{ id: requestedStore }, { slug: requestedStore }] } })) ||
-        (await prisma.store.findFirst({ orderBy: { createdAt: 'asc' } }));
+      // Never substitute an unrelated store on lookup miss: keep the requested
+      // tenant key so the order saves to its own seller store.
+      targetStore = await prisma.store.findFirst({ where: { OR: [{ id: requestedStore }, { slug: requestedStore }] } });
     } catch {}
     const targetStoreId = targetStore?.id || normalizeTenantStoreId(requestedStore, 'artisancrafts');
     const targetStoreSlug = targetStore?.slug || normalizeTenantStoreId(requestedStore, 'artisancrafts');
 
     // Seller CRM COD restriction: blocked buyers may still prepay.
     if (String(payment?.method || '').toUpperCase() === 'COD') {
-      if (await isStoreCustomerCodBlocked(targetStoreSlug, customer.email)) {
+      if (await isStoreCustomerCodBlocked(targetStoreSlug, customerInfo.email)) {
         return NextResponse.json(
           { success: false, error: 'COD payment is restricted for this account. Please pay via UPI or card.' },
           { status: 400 }
@@ -151,23 +159,23 @@ const handler = async (request: NextRequest) => {
     const utrNumber = payment?.utr || `UTR-2026-${Math.floor(10000000 + Math.random() * 90000000)}`;
     const isCod = payment?.method === 'COD';
 
-    const rawLat = customer.latitude ?? customer.lat ?? body?.latitude ?? body?.lat;
-    const rawLng = customer.longitude ?? customer.lng ?? customer.lon ?? body?.longitude ?? body?.lng ?? body?.lon;
+    const rawLat = customerSafe.latitude ?? customerSafe.lat ?? body?.latitude ?? body?.lat;
+    const rawLng = customerSafe.longitude ?? customerSafe.lng ?? customerSafe.lon ?? body?.longitude ?? body?.lng ?? body?.lon;
     const latNum = rawLat !== undefined && rawLat !== null && rawLat !== '' ? Number(rawLat) : NaN;
     const lngNum = rawLng !== undefined && rawLng !== null && rawLng !== '' ? Number(rawLng) : NaN;
     const latitude = Number.isFinite(latNum) && Math.abs(latNum) <= 90 && latNum !== 0 ? latNum : null;
     const longitude = Number.isFinite(lngNum) && Math.abs(lngNum) <= 180 && lngNum !== 0 ? lngNum : null;
 
     const shippingAddress = {
-      recipientName: String(customer.name).trim(),
-      customerName: String(customer.name).trim(),
-      phone: String(customer.phone).trim(),
-      customerPhone: String(customer.phone).trim(),
-      addressLine1: String(customer.address || 'MG Road').trim(),
-      city: String(customer.city || 'Bengaluru').trim(),
-      state: String(customer.state || 'Karnataka').trim(),
-      pincode: String(customer.pincode || '560038').trim(),
-      country: String(customer.country || 'India').trim(),
+      recipientName: customerInfo.name,
+      customerName: customerInfo.name,
+      phone: customerInfo.phone,
+      customerPhone: customerInfo.phone,
+      addressLine1: String(customerSafe.address || 'MG Road').trim(),
+      city: String(customerSafe.city || 'Bengaluru').trim(),
+      state: String(customerSafe.state || 'Karnataka').trim(),
+      pincode: String(customerSafe.pincode || '560038').trim(),
+      country: String(customerSafe.country || 'India').trim(),
       ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
     };
 
@@ -177,7 +185,7 @@ const handler = async (request: NextRequest) => {
       orderNumber,
       awb: awbNumber,
       customerName: shippingAddress.recipientName,
-      email: String(customer.email).trim(),
+      email: customerInfo.email,
       phone: shippingAddress.phone,
       status: 'confirmed',
       paymentStatus: isCod ? 'pending' : 'paid',
@@ -222,7 +230,7 @@ const handler = async (request: NextRequest) => {
         redeemPromoAndAwardPoints(targetStoreSlug, {
           promoCode: appliedPromo,
           customerName: shippingAddress.recipientName,
-          customerEmail: String(customer.email).trim().toLowerCase(),
+          customerEmail: customerInfo.email,
         });
       } catch {}
     }
@@ -243,7 +251,7 @@ const handler = async (request: NextRequest) => {
         storeSlug: targetStoreSlug,
         storeName: targetStore?.name || targetStoreSlug,
         storeId: targetStoreId,
-        customer: { name: shippingAddress.recipientName, email: String(customer.email).trim(), phone: shippingAddress.phone },
+        customer: { name: shippingAddress.recipientName, email: customerInfo.email, phone: shippingAddress.phone },
         order,
       },
       { status: 201 }

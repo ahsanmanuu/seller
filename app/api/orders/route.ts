@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ordersService } from '@/lib/data/orders';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { isValidIndianPin, upsertBuyerAddress } from '@/lib/data/addresses';
-import { extractStoreIdFromRequest } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { isStoreCustomerCodBlocked } from '@/lib/data/customers-service';
 import { promotionsService } from '@/lib/data/promotions';
@@ -44,8 +44,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const customerName = String(body.customerName || body.name || verifiedBuyer?.name || '').trim();
-    const email = String(body.email || body.customerEmail || verifiedBuyer?.email || '').trim().toLowerCase();
+    const customerName = String(body.customerName || body.name || body.customer?.name || verifiedBuyer?.name || '').trim();
+    const email = String(body.email || body.customerEmail || body.customer?.email || verifiedBuyer?.email || '').trim().toLowerCase();
     const currency = body.currency || 'INR';
     const status = body.status || 'pending';
     const paymentStatus = body.paymentStatus || 'pending';
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
     )
       .trim()
       .replace(/\s+/g, '');
-    const phone = String(body.phone || shippingAddress?.phone || verifiedBuyer?.phone || '').trim();
+    const phone = String(body.phone || shippingAddress?.phone || body.customer?.phone || verifiedBuyer?.phone || '').trim();
     const landmark = String(shippingAddress?.landmark || body.landmark || '').trim();
     const label = String(shippingAddress?.label || (city ? `Delivery (${city})` : 'Home')).trim();
     const country = String(shippingAddress?.country || body.country || 'India').trim() || 'India';
@@ -153,7 +153,15 @@ export async function POST(request: NextRequest) {
       ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
     };
 
-    const storeId = extractStoreIdFromRequest(request, body, verifiedBuyer?.storeId || 'artisancrafts') || 'artisancrafts';
+    const extractedStoreId = extractStoreIdFromRequest(request, body, verifiedBuyer?.storeId || 'artisancrafts');
+    // Token store wins over missing/default explicit values (e.g. published
+    // storefronts that resolve slug to 'default', builder defaults to
+    // artisancrafts) so orders land in the buyer's registered seller store.
+    const storeId =
+      verifiedBuyer?.storeId &&
+      (!extractedStoreId || extractedStoreId === 'default' || extractedStoreId === 'artisancrafts' || extractedStoreId === 'store_artisan_01' || isTenantMatch(verifiedBuyer.storeId, extractedStoreId))
+        ? normalizeTenantStoreId(verifiedBuyer.storeId)
+        : extractedStoreId || 'artisancrafts';
 
     // Seller CRM COD restriction: blocked buyers may still prepay.
     const wantsCod = String(body.paymentMethod || body.payment?.method || '').toUpperCase() === 'COD';

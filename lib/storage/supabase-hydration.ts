@@ -421,9 +421,15 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         // instead of defaulting every such buyer to artisancrafts.
         const mirrorStoreByEmail = new Map<string, string>();
         try {
-          const missingStoreEmails = cloudBuyers
-            .filter((b: any) => b?.email && !(b.store_id || b.storeId))
-            .map((b: any) => String(b.email));
+          const missingStoreEmails = Array.from(new Set(
+            cloudBuyers
+              .filter((b: any) => b?.email && !(b.store_id || b.storeId))
+              .flatMap((b: any) => {
+                const original = String(b.email).trim();
+                const lowered = original.toLowerCase();
+                return lowered === original ? [original] : [original, lowered];
+              })
+          ));
           if (missingStoreEmails.length > 0 && supabaseAdmin) {
             const { data: mirrorRows } = await supabaseAdmin
               .from('customers')
@@ -451,7 +457,8 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           // Always refresh from cloud (merge over any local copy) so stale
           // password hashes from before a restart get repaired.
           const explicitStore = b.store_id || b.storeId || mirrorStoreByEmail.get(email);
-          const resolvedStoreId = normalizeTenantStoreId(explicitStore || byEmail.get(email)?.storeId);
+          const diskStoreId = byEmail.get(email)?.storeId;
+          const resolvedStoreId = normalizeTenantStoreId(explicitStore || diskStoreId);
           byEmail.set(email, {
             ...(byEmail.get(email) || {}),
             id: b.id,
@@ -482,7 +489,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
                   isVerified: Boolean(b.is_verified ?? true),
                 },
                 update: {
-                  ...(explicitStore ? { storeId: resolvedStoreId } : {}),
+                  ...(explicitStore || diskStoreId ? { storeId: resolvedStoreId } : {}),
                   name: String(b.full_name || 'Buyer'),
                   ...(b.avatar_url ? { avatar: b.avatar_url } : {}),
                   ...(b.phone ? { phone: b.phone } : {}),
