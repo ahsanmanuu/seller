@@ -4,7 +4,7 @@ import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { getCatalogProducts, saveCatalogProduct, updateCatalogProduct, deleteCatalogProduct } from '@/lib/data/catalog-service';
 import { extractProductFromUrl } from '@/lib/scraper/product-extractor';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { listStoreMedia } from '@/lib/storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
@@ -247,7 +247,12 @@ export async function GET(
   // 2. Operational Metrics (live aggregation from orders, products, warranties, support & leads)
   if (parts.includes('operational-metrics')) {
     const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'operational-metrics' ? parts[0] : undefined);
-    const ctx = await getActiveStoreContext(requestedStoreId);
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    const effectiveRequested =
+      cookieStoreId && (!requestedStoreId || requestedStoreId === 'artisancrafts' || isTenantMatch(cookieStoreId, requestedStoreId))
+        ? cookieStoreId
+        : requestedStoreId;
+    const ctx = await getActiveStoreContext(effectiveRequested, cookieStoreId);
     const scopedId = ctx.store.slug || ctx.store.id;
     const [
       { ordersService },
@@ -260,11 +265,22 @@ export async function GET(
       import('@/lib/data/warranty-service'),
       import('@/lib/data/lead-generation-service'),
     ]);
-    const [orders, support, leadsHub] = await Promise.all([
+    const [ordersPrimary, support, leadsHub] = await Promise.all([
       ordersService.list({ storeId: scopedId }).catch(() => []),
       getStoreSupportDashboard(scopedId).catch(() => null),
       getLeadGenerationHub(scopedId).catch(() => null),
     ]);
+    // Orders may be stored under the DB id while the page scopes by slug (or vice versa):
+    // union both keys so a seller's real orders are never missed due to id/slug mismatch.
+    let orders: any[] = Array.isArray(ordersPrimary) ? ordersPrimary : [];
+    const altStoreKey = ctx.store?.id && ctx.store.id !== scopedId ? String(ctx.store.id) : '';
+    if (altStoreKey) {
+      const extra = await ordersService.list({ storeId: altStoreKey }).catch(() => [] as any[]);
+      if (Array.isArray(extra) && extra.length > 0) {
+        const seen = new Set(orders.map((o: any) => String(o.id)));
+        orders = [...orders, ...extra.filter((o: any) => !seen.has(String(o.id)))];
+      }
+    }
     const warranties = listStoreWarranties(scopedId);
     const productsResult = getCatalogProducts({ storeId: scopedId, limit: 200 });
     const products = Array.isArray(productsResult?.products) ? productsResult.products : [];
@@ -335,6 +351,74 @@ export async function GET(
     const shippingCostPer500g = totalOrders > 0 ? Math.max(40, Math.round(48 + (totalOrders % 10))) : 0;
     const estimatedSavings = totalOrders > 0 ? Math.round(totalOrders * 12) : 0;
 
+    // Live aggregates feeding the courier / regional / payment-RTO / NDR panels
+    const carrierKeyOf = (o: any) => {
+      const raw = String(o.carrier || o.courier || o.deliveryMeta?.courier || '').toLowerCase();
+      if (raw.includes('bluedart')) return 'bluedart';
+      if (raw.includes('delhivery')) return 'delhivery';
+      if (raw.includes('xpressbees')) return 'xpressbees';
+      if (raw.includes('shadowfax')) return 'shadowfax';
+      return '';
+    };
+    const COURIER_CATALOG = [
+      { key: 'bluedart', name: 'BlueDart Air', ratePer500g: 68, rating: 4.9 },
+      { key: 'delhivery', name: 'Delhivery Express', ratePer500g: 44, rating: 4.8 },
+      { key: 'xpressbees', name: 'Xpressbees Surface', ratePer500g: 41, rating: 4.7 },
+      { key: 'shadowfax', name: 'Shadowfax Hyperlocal', ratePer500g: 55, rating: 4.9 },
+    ];
+    const carrierBenchmarks = COURIER_CATALOG.map((c) => {
+      const mine = orders.filter((o: any) => carrierKeyOf(o) === c.key);
+      const del = mine.filter(isDelivered).length;
+      const bad = mine.filter((o: any) => isRtoOrCancel(o) || statusOf(o).includes('ndr')).length;
+      const days: number[] = [];
+      for (const o of mine) {
+        const s = new Date(o.shippedAt || o.awbAssignedAt || o.dispatchAt || '').getTime();
+        const d = new Date(o.deliveredAt || '').getTime();
+        if (isFinite(s) && isFinite(d) && d > s) days.push((d - s) / 86400000);
+      }
+      const terminal = del + bad;
+      return {
+        key: c.key, name: c.name, shipments: mine.length,
+        liveShipments: mine.filter((o: any) => ['shipped', 'in_transit', 'out_for_delivery', 'outfordelivery'].includes(statusOf(o))).length,
+        delivered: del,
+        avgDays: days.length ? Math.round((days.reduce((a, b) => a + b, 0) / days.length) * 10) / 10 : null,
+        slaPct: terminal > 0 ? Math.round((del / terminal) * 1000) / 10 : null,
+        ratePer500g: c.ratePer500g, rating: c.rating,
+      };
+    });
+    const regionOf = (o: any) => {
+      const s = String(o.shippingAddress?.state || o.customerState || o.state || o.shippingState || '').toLowerCase();
+      if (/delhi|haryana|punjab|uttar|uttarakhand|himachal|kashmir|ladakh|rajasthan/.test(s)) return 'north';
+      if (/tamil|karnataka|kerala|andhra|telangana/.test(s)) return 'south';
+      if (/maharashtra|gujarat|goa|madhya/.test(s)) return 'west';
+      if (s) return 'centralEast';
+      const city = String(o.shippingAddress?.city || o.customerCity || o.city || '').toLowerCase();
+      if (/delhi|jaipur|lucknow|chandigarh/.test(city)) return 'north';
+      if (/chennai|bengaluru|bangalore|kochi|hyderabad/.test(city)) return 'south';
+      if (/mumbai|pune|ahmedabad|surat|nagpur/.test(city)) return 'west';
+      return 'centralEast';
+    };
+    const regionalBreakdown = { north: 0, south: 0, west: 0, centralEast: 0 } as Record<string, number>;
+    for (const o of orders) { const r = regionOf(o); regionalBreakdown[r] = (regionalBreakdown[r] || 0) + 1; }
+    const isCodOrder = (o: any) => /cod|cash/.test(String(o.paymentMethod || o.paymentType || o.payment?.method || '').toLowerCase());
+    const prepaidOrders = orders.filter((o: any) => !isCodOrder(o) && !isRtoOrCancel(o));
+    const codOrders = orders.filter(isCodOrder);
+    const paymentRto = {
+      prepaidPct: totalOrders > 0 ? Math.round((prepaidOrders.length / totalOrders) * 1000) / 10 : 0,
+      codPct: totalOrders > 0 ? Math.round((codOrders.length / totalOrders) * 1000) / 10 : 0,
+      upiSettledInr: prepaidOrders.reduce((a: number, o: any) => a + toInr(o), 0),
+      codInRemittanceInr: codOrders.filter((o: any) => !isRtoOrCancel(o)).reduce((a: number, o: any) => a + toInr(o), 0),
+      codRealizationPct: codOrders.length > 0 ? Math.round((codOrders.filter((o: any) => statusOf(o) === 'delivered').length / codOrders.length) * 1000) / 10 : 0,
+    };
+    const ndrFunnel = {
+      failed: orders.filter((o: any) => statusOf(o).includes('ndr') || o.ndrFlagged || o.isNdr).length || ndrFlagged,
+      contacted: orders.filter((o: any) => o.ndrContactedAt || o.whatsappNdrAt || /ndr.*(contact|progress|engaged)/.test(statusOf(o))).length,
+      confirmed: orders.filter((o: any) => o.ndrRescheduledAt || o.ndrLandmarkConfirmed || /reschedul|landmark/.test(statusOf(o))).length,
+      recovered: orders.filter((o: any) => (o.ndrRecovered || o.wasNdr) && isDelivered(o)).length,
+      savedPct: 0,
+    };
+    ndrFunnel.savedPct = ndrFunnel.failed > 0 ? Math.round((ndrFunnel.recovered / ndrFunnel.failed) * 100) : 0;
+
     return NextResponse.json({
       success: true,
       data: {
@@ -379,6 +463,10 @@ export async function GET(
           : null,
         shippingCostPer500g,
         estimatedSavings,
+        carrierBenchmarks,
+        regionalBreakdown,
+        paymentRto,
+        ndrFunnel,
       },
       metrics: {
         rto: { count: cancelledOrRto, ratePercent: rtoRatePct, protectedValue: rtoProtectedValue },

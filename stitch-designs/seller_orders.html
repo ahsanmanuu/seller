@@ -863,7 +863,7 @@
       </div>
       
       <!-- Card 2: Multi-Courier Speed & SLA Benchmark -->
-      <div class="lg:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+      <div id="courier-benchmark-panel" class="lg:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
         <div class="flex items-center justify-between pb-1">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900 dark:text-white font-display">Multi-Courier Speed &amp; SLA Benchmark</h3>
@@ -884,11 +884,11 @@
                   <span class="font-bold text-slate-900 dark:text-white">BlueDart Air</span>
                   <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-blue-500/10 text-blue-400">Metro Fast</span>
                 </div>
-                <div class="text-[11px] text-slate-400">Avg: 1.2 Days • 8 Live Shipments</div>
+                <div id="courier-bluedart-meta" class="text-[11px] text-slate-400">Avg: 1.2 Days • 8 Live Shipments</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="font-mono font-bold text-emerald-500">99.6% SLA</div>
+              <div id="courier-bluedart-sla" class="font-mono font-bold text-emerald-500">99.6% SLA</div>
               <div class="text-[10px] text-slate-400">₹68/500g • 4.9 ★</div>
             </div>
           </div>
@@ -904,11 +904,11 @@
                   <span class="font-bold text-slate-900 dark:text-white">Delhivery Express</span>
                   <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400">28k PINs</span>
                 </div>
-                <div class="text-[11px] text-slate-400">Avg: 1.9 Days • 5 Live Shipments</div>
+                <div id="courier-delhivery-meta" class="text-[11px] text-slate-400">Avg: 1.9 Days • 5 Live Shipments</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="font-mono font-bold text-emerald-500">98.9% SLA</div>
+              <div id="courier-delhivery-sla" class="font-mono font-bold text-emerald-500">98.9% SLA</div>
               <div class="text-[10px] text-slate-400">₹44/500g • 4.8 ★</div>
             </div>
           </div>
@@ -924,11 +924,11 @@
                   <span class="font-bold text-slate-900 dark:text-white">Xpressbees Surface</span>
                   <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-orange-500/10 text-orange-400">COD Leader</span>
                 </div>
-                <div class="text-[11px] text-slate-400">Avg: 2.1 Days • 3 Live Shipments</div>
+                <div id="courier-xpressbees-meta" class="text-[11px] text-slate-400">Avg: 2.1 Days • 3 Live Shipments</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="font-mono font-bold text-emerald-500">97.8% SLA</div>
+              <div id="courier-xpressbees-sla" class="font-mono font-bold text-emerald-500">97.8% SLA</div>
               <div class="text-[10px] text-slate-400">₹41/500g • 4.7 ★</div>
             </div>
           </div>
@@ -944,11 +944,11 @@
                   <span class="font-bold text-slate-900 dark:text-white">Shadowfax Hyperlocal</span>
                   <span class="px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-purple-500/10 text-purple-400">Same-Day 4h</span>
                 </div>
-                <div class="text-[11px] text-slate-400">Avg: 3.8 Hours • 2 Live Shipments</div>
+                <div id="courier-shadowfax-meta" class="text-[11px] text-slate-400">Avg: 3.8 Hours • 2 Live Shipments</div>
               </div>
             </div>
             <div class="text-right">
-              <div class="font-mono font-bold text-emerald-500">99.4% SLA</div>
+              <div id="courier-shadowfax-sla" class="font-mono font-bold text-emerald-500">99.4% SLA</div>
               <div class="text-[10px] text-slate-400">₹55/order • 4.9 ★</div>
             </div>
           </div>
@@ -961,93 +961,93 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       
       <!-- Regional Breakdown -->
-      <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+      <div id="regional-breakdown-panel" class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
         <h4 class="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white font-display">Regional Breakdown</h4>
         <p class="text-[11px] text-slate-400">Orders mapped across 6 Indian macro territories</p>
         <div class="space-y-2 pt-1 text-xs">
           <div>
             <div class="flex justify-between py-0.5">
               <span>North India (5 Cities)</span>
-              <span class="font-mono font-bold text-emerald-500">5 Orders</span>
+              <span id="region-north-count" class="font-mono font-bold text-emerald-500">5 Orders</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-white/5 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 28%"></div>
+              <div id="region-north-bar" class="bg-emerald-500 h-1.5 rounded-full" style="width: 28%"></div>
             </div>
           </div>
           <div>
             <div class="flex justify-between py-0.5">
               <span>South India (4 Cities)</span>
-              <span class="font-mono font-bold text-blue-500">4 Orders</span>
+              <span id="region-south-count" class="font-mono font-bold text-blue-500">4 Orders</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-white/5 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-blue-500 h-1.5 rounded-full" style="width: 22%"></div>
+              <div id="region-south-bar" class="bg-blue-500 h-1.5 rounded-full" style="width: 22%"></div>
             </div>
           </div>
           <div>
             <div class="flex justify-between py-0.5">
               <span>West India (3 Cities)</span>
-              <span class="font-mono font-bold text-purple-500">3 Orders</span>
+              <span id="region-west-count" class="font-mono font-bold text-purple-500">3 Orders</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-white/5 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-purple-500 h-1.5 rounded-full" style="width: 17%"></div>
+              <div id="region-west-bar" class="bg-purple-500 h-1.5 rounded-full" style="width: 17%"></div>
             </div>
           </div>
           <div>
             <div class="flex justify-between py-0.5">
               <span>Central, East &amp; North-East</span>
-              <span class="font-mono font-bold text-amber-500">6 Orders</span>
+              <span id="region-central-count" class="font-mono font-bold text-amber-500">6 Orders</span>
             </div>
             <div class="w-full bg-slate-100 dark:bg-white/5 h-1.5 rounded-full overflow-hidden">
-              <div class="bg-amber-500 h-1.5 rounded-full" style="width: 33%"></div>
+              <div id="region-central-bar" class="bg-amber-500 h-1.5 rounded-full" style="width: 33%"></div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Payment & RTO Shield -->
-      <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+      <div id="payment-rto-panel" class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
         <h4 class="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white font-display">Payment &amp; RTO Shield</h4>
         <p class="text-[11px] text-slate-400">Prepaid UPI vs Verified Cash on Delivery</p>
         <div class="text-center py-2">
-          <div class="text-3xl font-black font-display font-mono text-emerald-500">83% : 17%</div>
+          <div id="payment-split" class="text-3xl font-black font-display font-mono text-emerald-500">83% : 17%</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Prepaid UPI vs Cash on Delivery</div>
-          <div class="text-[11px] text-emerald-400 mt-0.5 font-bold">Zero RTO on Prepaid • 98.9% COD Realization</div>
+          <div id="payment-rto-note" class="text-[11px] text-emerald-400 mt-0.5 font-bold">Zero RTO on Prepaid • 98.9% COD Realization</div>
         </div>
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-white/5 text-center text-xs">
           <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <div class="font-mono font-bold text-emerald-500">₹1,24,199</div>
+            <div id="payment-upi-settled" class="font-mono font-bold text-emerald-500">₹1,24,199</div>
             <div class="text-[10px] text-slate-400">Instant UPI Settled</div>
           </div>
           <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <div class="font-mono font-bold text-amber-500">₹23,800</div>
+            <div id="payment-cod-amount" class="font-mono font-bold text-amber-500">₹23,800</div>
             <div class="text-[10px] text-slate-400">COD in Remittance</div>
           </div>
         </div>
       </div>
 
       <!-- NDR Recovery Funnel -->
-      <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
+      <div id="ndr-funnel-panel" class="p-5 rounded-3xl bg-white dark:bg-[#0c101a] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white font-display">NDR Recovery Funnel</h4>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">64% SAVED</span>
+          <span id="ndr-saved-pct" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">64% SAVED</span>
         </div>
         <p class="text-[11px] text-slate-400">Automated WhatsApp AI doorstep intervention</p>
         <div class="space-y-1.5 text-xs pt-1">
           <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 flex justify-between items-center text-rose-400">
             <span>1. Delivery Failed (Door Locked)</span>
-            <span class="font-mono font-bold">14 Cases</span>
+            <span id="ndr-failed" class="font-mono font-bold">14 Cases</span>
           </div>
           <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 flex justify-between items-center text-amber-400">
             <span>2. Automated WhatsApp Bot Engaged</span>
-            <span class="font-mono font-bold">12 Contacted</span>
+            <span id="ndr-contacted" class="font-mono font-bold">12 Contacted</span>
           </div>
           <div class="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex justify-between items-center text-cyan-400">
             <span>3. Landmark &amp; Reschedule Confirmed</span>
-            <span class="font-mono font-bold">10 Confirmed</span>
+            <span id="ndr-confirmed" class="font-mono font-bold">10 Confirmed</span>
           </div>
           <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex justify-between items-center text-emerald-400">
             <span>4. Successfully Delivered to Doorstep</span>
-            <span class="font-mono font-bold">9 Recovered</span>
+            <span id="ndr-recovered" class="font-mono font-bold">9 Recovered</span>
           </div>
         </div>
       </div>
@@ -3009,6 +3009,52 @@
         if (cancelledCountEl && data.metrics.rto.count != null) cancelledCountEl.textContent = data.metrics.rto.count + ' Orders';
         if (cancelledRateEl) cancelledRateEl.textContent = Math.round(data.metrics.rto.count / Math.max(m.totalCount, 1) * 100) + '% Rate';
       }
+
+      // Lower panels: live courier / regional / payment-RTO / NDR aggregates
+      if (Array.isArray(m.carrierBenchmarks)) {
+        m.carrierBenchmarks.forEach((c) => {
+          const meta = document.getElementById('courier-' + c.key + '-meta');
+          const sla = document.getElementById('courier-' + c.key + '-sla');
+          if (meta) {
+            const avgTxt = c.avgDays == null ? 'Avg: —' : (c.avgDays < 1 ? 'Avg: ' + Math.round(c.avgDays * 24) + ' Hours' : 'Avg: ' + c.avgDays + ' Days');
+            meta.textContent = avgTxt + ' \u2022 ' + (c.shipments || 0) + ' Live Shipments';
+          }
+          if (sla && c.slaPct != null) sla.textContent = c.slaPct + '% SLA';
+        });
+      }
+      if (m.regionalBreakdown) {
+        const rb = m.regionalBreakdown;
+        const totalRb = (rb.north || 0) + (rb.south || 0) + (rb.west || 0) + (rb.centralEast || 0);
+        const setRegion = (key, countId, barId) => {
+          const el = document.getElementById(countId);
+          if (el) el.textContent = (rb[key] || 0) + ' Orders';
+          const bar = document.getElementById(barId);
+          if (bar) bar.style.width = (totalRb > 0 ? Math.round(((rb[key] || 0) / totalRb) * 100) : 0) + '%';
+        };
+        setRegion('north', 'region-north-count', 'region-north-bar');
+        setRegion('south', 'region-south-count', 'region-south-bar');
+        setRegion('west', 'region-west-count', 'region-west-bar');
+        setRegion('centralEast', 'region-central-count', 'region-central-bar');
+      }
+      if (m.paymentRto) {
+        const split = document.getElementById('payment-split');
+        if (split) split.textContent = Math.round(m.paymentRto.prepaidPct || 0) + '% : ' + Math.round(m.paymentRto.codPct || 0) + '%';
+        const note = document.getElementById('payment-rto-note');
+        if (note) note.textContent = 'Zero RTO on Prepaid \u2022 ' + (m.paymentRto.codRealizationPct || 0) + '% COD Realization';
+        const upi = document.getElementById('payment-upi-settled');
+        if (upi) upi.textContent = '\u20B9' + Number(m.paymentRto.upiSettledInr || 0).toLocaleString('en-IN');
+        const cod = document.getElementById('payment-cod-amount');
+        if (cod) cod.textContent = '\u20B9' + Number(m.paymentRto.codInRemittanceInr || 0).toLocaleString('en-IN');
+      }
+      if (m.ndrFunnel) {
+        const f = m.ndrFunnel;
+        const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setT('ndr-failed', (f.failed || 0) + ' Cases');
+        setT('ndr-contacted', (f.contacted || 0) + ' Contacted');
+        setT('ndr-confirmed', (f.confirmed || 0) + ' Confirmed');
+        setT('ndr-recovered', (f.recovered || 0) + ' Recovered');
+        setT('ndr-saved-pct', (f.savedPct || 0) + '% SAVED');
+      }
     } catch(e) {
       console.warn('Metrics fetch error:', e);
     }
@@ -4624,6 +4670,7 @@
 
   window.refreshAllOrdersSilently = async function(silent = false) {
     await window.fetchOrdersSilently();
+    await window.fetchMetricsSilently().catch(() => {});
     await window.fetchCalendarSilently();
     await fetchGraphVelocity();
     if (!silent) window.sellerShowToast('All orders and logistics telemetry synced!');
@@ -4633,6 +4680,7 @@
   (async function bootstrapOrdersPage() {
     await resolveActiveStoreAndProfile();
     await window.fetchOrdersSilently();
+    await window.fetchMetricsSilently().catch(() => {});
     await window.fetchCalendarSilently();
     await fetchGraphVelocity();
   })();
