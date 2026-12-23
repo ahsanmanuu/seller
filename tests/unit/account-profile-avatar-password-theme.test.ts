@@ -14,6 +14,7 @@ import {
 } from '../../lib/auth/buyer-auth';
 import { POST as uploadAvatar, DELETE as deleteAvatar } from '../../app/api/auth/buyer/avatar/route';
 import { prisma } from '../../lib/prisma';
+import { resolveRuntimeDataFile, LEGACY_FALLBACK_DIR } from '../../lib/data/runtime-paths';
 
 describe('Account Card Badge/Buttons Contrast, Sign Out, Supabase Avatar & Password Update Suite', () => {
   const ts = Date.now();
@@ -26,14 +27,24 @@ describe('Account Card Badge/Buttons Contrast, Sign Out, Supabase Avatar & Passw
     try {
       await prisma.buyerAccount.deleteMany({ where: { email: testEmail } });
     } catch {}
-    try {
-      const buyersFile = path.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json');
-      if (fs.existsSync(buyersFile)) {
-        const list = JSON.parse(fs.readFileSync(buyersFile, 'utf8'));
-        const cleaned = Array.isArray(list) ? list.filter((b: any) => b.email !== testEmail) : [];
-        fs.writeFileSync(buyersFile, JSON.stringify(cleaned, null, 2), 'utf-8');
-      }
-    } catch {}
+    // registerBuyer persists to the RUNTIME buyers.json (resolveRuntimeDataFile),
+    // not only the bundled fallback — clean both, plus any leftover with the
+    // test phone so a crashed prior run cannot poison the next registration.
+    const buyersFiles = [
+      resolveRuntimeDataFile('buyers.json', [path.join(LEGACY_FALLBACK_DIR, 'buyers.json')]),
+      path.join(process.cwd(), 'lib', 'data', 'fallback', 'buyers.json'),
+    ];
+    for (const buyersFile of Array.from(new Set(buyersFiles))) {
+      try {
+        if (fs.existsSync(buyersFile)) {
+          const list = JSON.parse(fs.readFileSync(buyersFile, 'utf8'));
+          const cleaned = Array.isArray(list)
+            ? list.filter((b: any) => b.email !== testEmail && !String(b.email || '').startsWith('acct.test.'))
+            : [];
+          fs.writeFileSync(buyersFile, JSON.stringify(cleaned, null, 2), 'utf-8');
+        }
+      } catch {}
+    }
   });
 
   it('1. CSS enforces light and dark high-contrast styles for Verified badge, Remove Avatar, Sign Out, and Update Password', () => {
