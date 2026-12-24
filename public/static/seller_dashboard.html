@@ -96,7 +96,9 @@
     #seller-parent-sidebar button { min-height: 40px !important; }
     @media (max-width: 1023px) {
       body.seller-dashboard-body { display: block !important; }
-      #seller-parent-sidebar { position: fixed !important; top: 0 !important; left: 0 !important; width: min(84vw, 18rem) !important; height: 100dvh !important; max-height: 100dvh !important; overflow-y: auto !important; z-index: 60 !important; transform: translateX(-100%) !important; transition: transform 0.3s ease !important; }
+      body.seller-dashboard-body.sidebar-open { overflow-x: hidden !important; }
+      #seller-parent-sidebar { position: fixed !important; top: 0 !important; left: 0 !important; width: min(88vw, 18rem) !important; height: 100dvh !important; max-height: 100dvh !important; overflow-y: auto !important; z-index: 70 !important; transform: translateX(-100%) !important; transition: transform 0.3s ease !important; background: rgba(255,255,255,0.97) !important; }
+      html.dark #seller-parent-sidebar { background: rgba(15,23,42,0.97) !important; }
       #seller-parent-sidebar.open,
       body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: translateX(0) !important; }
       #seller-parent-sidebar > div { max-height: none !important; height: auto !important; overflow: visible !important; }
@@ -104,6 +106,10 @@
       #seller-settings-drawer > main { width: 100% !important; height: auto !important; flex: 1 1 auto !important; min-height: 0; }
       body > div[class*="ml-64"] { margin-left: 0 !important; width: 100% !important; }
       #seller-parent-sidebar nav a, #seller-parent-sidebar nav button { min-height: 40px !important; }
+      /* Backdrop dims content behind the drawer so cards never peek over it */
+      #seller-mobile-sidebar-backdrop { z-index: 55 !important; background: rgba(15,23,42,0.70) !important; backdrop-filter: blur(4px) !important; }
+      /* Keep drawer content (links/buttons) above the backdrop */
+      #seller-parent-sidebar a, #seller-parent-sidebar button, #seller-parent-sidebar [class*="z-"] { position: relative !important; z-index: 72 !important; }
     }
 
     /* Festive Alert Entrance & Exit Transition Keyframes */
@@ -582,9 +588,16 @@
     /* Telemetry cards stack */
     .grid-cols-1.md\:grid-cols-3 { grid-template-columns: 1fr !important; }
 
-    /* Header capsule flex wrap */
-    .master-header-capsule { flex-wrap: wrap !important; }
-    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-end !important; margin-top: 0.5rem !important; }
+    /* Header capsule flex wrap — tidy two-line mobile layout */
+    .master-header-capsule { flex-wrap: wrap !important; overflow-x: hidden !important; padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
+    .master-header-capsule > div:first-child { flex-wrap: wrap !important; gap: 0.5rem !important; align-items: center !important; }
+    .master-header-capsule > div:first-child button,
+    .master-header-capsule > div:first-child a { width: auto !important; min-width: unset !important; padding: 0.35rem 0.6rem !important; font-size: 0.75rem !important; white-space: nowrap !important; }
+    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-end !important; margin-top: 0.5rem !important; gap: 0.5rem !important; }
+    .master-header-capsule > div:last-child button { width: auto !important; min-width: unset !important; padding: 0.35rem 0.6rem !important; font-size: 0.75rem !important; }
+    /* Compact header action pills on mobile so the bar stays aligned and readable */
+    header.sticky { padding: 0.625rem 0.75rem !important; }
+    header.sticky > .max-w-\[1720px\] { padding-left: 0 !important; padding-right: 0 !important; }
 
     /* KPI cards responsive */
     .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
@@ -597,6 +610,21 @@
 
     /* Sidebar toggle button for mobile */
     #mobile-sidebar-toggle { display: flex !important; }
+
+    /* Tighter card/section gaps on mobile so cards do not look sparse */
+    main { padding: 1rem 0.75rem !important; }
+    main > * + * { margin-top: 0.85rem !important; }
+    .gap-4 { gap: 0.6rem !important; }
+    .gap-2\.5 { gap: 0.5rem !important; }
+    .gap-3 { gap: 0.5rem !important; }
+    .space-y-6 > * + * { margin-top: 0.85rem !important; }
+    .sd-kpi-card { padding: 0.75rem 0.85rem !important; }
+    /* 2 KPI columns on phones; single column on very small phones */
+    #main-kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    @media (max-width: 480px) {
+      #main-kpi-grid { grid-template-columns: 1fr !important; }
+      .gap-4 { gap: 0.5rem !important; }
+    }
   }
 </style>
 </head>
