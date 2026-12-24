@@ -590,13 +590,39 @@
     /* Telemetry cards stack */
     .grid-cols-1.md\:grid-cols-3 { grid-template-columns: 1fr !important; }
 
-    /* Header capsule flex wrap — tidy two-line mobile layout */
-    .master-header-capsule { flex-wrap: wrap !important; overflow-x: hidden !important; padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
-    .master-header-capsule > div:first-child { flex-wrap: wrap !important; gap: 0.5rem !important; align-items: center !important; }
+    /* Header capsule flex wrap — tidy two-line mobile layout with Profile & Logout pinned top-right */
+    .master-header-capsule { position: relative !important; flex-wrap: wrap !important; padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
+    .master-header-capsule > div:first-child { width: 100% !important; padding-right: 5.25rem !important; flex-wrap: wrap !important; gap: 0.4rem !important; align-items: center !important; }
     .master-header-capsule > div:first-child button,
-    .master-header-capsule > div:first-child a { width: auto !important; min-width: unset !important; padding: 0.35rem 0.6rem !important; font-size: 0.75rem !important; white-space: nowrap !important; }
-    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-end !important; margin-top: 0.5rem !important; gap: 0.5rem !important; }
-    .master-header-capsule > div:last-child button { width: auto !important; min-width: unset !important; padding: 0.35rem 0.6rem !important; font-size: 0.75rem !important; }
+    .master-header-capsule > div:first-child a { width: auto !important; min-width: unset !important; padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; white-space: nowrap !important; }
+    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-start !important; margin-top: 0 !important; gap: 0.45rem !important; }
+    .master-header-capsule > div:last-child button { width: auto !important; min-width: unset !important; padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; }
+    .master-header-capsule #header-profile-avatar-btn {
+      position: absolute !important;
+      top: 0.5rem !important;
+      right: 3.15rem !important;
+      border-left: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      z-index: 5 !important;
+      justify-content: center !important;
+    }
+    .master-header-capsule #header-logout-btn {
+      position: absolute !important;
+      top: 0.5rem !important;
+      right: 0.65rem !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      z-index: 5 !important;
+      justify-content: center !important;
+    }
+    .master-header-capsule #header-logout-btn > span:not(.material-symbols-outlined) {
+      display: none !important;
+    }
     /* Compact header action pills on mobile so the bar stays aligned and readable */
     header.sticky { padding: 0.625rem 0.75rem !important; }
     header.sticky > .max-w-\[1720px\] { padding-left: 0 !important; padding-right: 0 !important; }
