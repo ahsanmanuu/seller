@@ -2657,6 +2657,9 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
 
 /* Defensive mobile slide-in sidebar drawer for all seller unified & parent sidebars */
 @media (max-width: 1023px) {
+  #seller-mobile-sidebar-backdrop {
+    z-index: 9990 !important;
+  }
   #seller-unified-sidebar,
   #seller-parent-sidebar {
     position: fixed !important;
@@ -2665,7 +2668,7 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
     height: 100dvh !important;
     max-height: 100dvh !important;
     width: min(84vw, 18rem) !important;
-    z-index: 60 !important;
+    z-index: 9999 !important;
     overflow-y: auto !important;
     transform: translateX(-100%) !important;
     transition: transform 0.3s ease !important;
@@ -2676,6 +2679,11 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
   #seller-parent-sidebar.open,
   body.sidebar-open #seller-parent-sidebar {
     transform: translateX(0) !important;
+  }
+  body.sidebar-open #seller-telemetry-bar,
+  body.sidebar-open #sellerhub-sync-hud {
+    z-index: 10 !important;
+    pointer-events: none !important;
   }
 }
 @media (min-width: 1024px) {

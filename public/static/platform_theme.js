@@ -3324,7 +3324,7 @@
         if (!backdrop) {
           backdrop = document.createElement('div');
           backdrop.id = 'seller-mobile-sidebar-backdrop';
-          backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
+          backdrop.className = 'fixed inset-0 z-[9990] bg-slate-950/70 backdrop-blur-xs lg:hidden';
           backdrop.addEventListener('click', function () {
             aside.classList.remove('open');
             aside.classList.add('-translate-x-full');
