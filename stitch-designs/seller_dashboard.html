@@ -5641,7 +5641,8 @@
   // MEMBERSHIP FETCH & DOM UPDATE
   window.fetchMembershipSilently = async function() {
     try {
-      const res = await fetch('/api/seller/' + currentStoreId + '/membership');
+      const storeScope = typeof window.currentStoreId === 'string' && window.currentStoreId.trim() ? window.currentStoreId : currentStoreId;
+      const res = await fetch('/api/seller/' + encodeURIComponent(storeScope) + '/membership');
       if (res.ok) {
         const data = await res.json();
         if (data && data.membership) {
@@ -5690,7 +5691,8 @@
   // GOOGLE BUSINESS PROFILE FETCH & DOM UPDATE
   window.fetchGoogleBusinessSilently = async function() {
     try {
-      const res = await fetch('/api/seller/' + currentStoreId + '/google-business');
+      const storeScope = typeof window.currentStoreId === 'string' && window.currentStoreId.trim() ? window.currentStoreId : currentStoreId;
+      const res = await fetch('/api/seller/' + encodeURIComponent(storeScope) + '/google-business');
       if (res.ok) {
         const data = await res.json();
         if (data && data.success) {
@@ -5728,7 +5730,8 @@
     const btn = document.getElementById('google-sync-btn');
     if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin notranslate" translate="no">sync</span> Syncing...';
     try {
-      const res = await fetch('/api/seller/' + currentStoreId + '/google-business/sync', { method: 'POST' });
+      const storeScope = typeof window.currentStoreId === 'string' && window.currentStoreId.trim() ? window.currentStoreId : currentStoreId;
+      const res = await fetch('/api/seller/' + encodeURIComponent(storeScope) + '/google-business/sync', { method: 'POST' });
       if (res.ok) {
         await window.fetchGoogleBusinessSilently();
         if (window.sellerShowToast) window.sellerShowToast('Google Business Profile & Merchant Center synchronized ✓', 'verified');
@@ -8207,10 +8210,22 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
     function sellerStoreId() {
       try {
+        // Prefer the dashboard's resolved active store context (set from URL
+        // param / session / /api/seller/context during init) so each seller
+        // fetches their own live data instead of the legacy default store.
+        if (typeof window.getActiveSellerStoreId === 'function') {
+          var ctx = window.getActiveSellerStoreId();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+      try {
         var raw = localStorage.getItem('sellerhub_seller_session') || sessionStorage.getItem('sellerhub_seller_session') || '';
         var s = raw ? JSON.parse(raw) : null;
-        return (s && (s.storeId || s.store_id || s.slug || s.id)) || localStorage.getItem('sellerhub_store_id') || 'artisancrafts';
-      } catch (e) { return 'artisancrafts'; }
+        if (s && (s.storeId || s.store_id || s.slug || s.id)) return String(s.storeId || s.store_id || s.slug || s.id);
+        var stored = localStorage.getItem('sellerhub_store_id') || localStorage.getItem('sellerhub_active_store_id');
+        if (stored) return stored;
+      } catch (e) {}
+      return 'artisancrafts';
     }
     var STAGES = ['confirmed', 'quality_pass', 'dispatched', 'out_for_delivery', 'delivered'];
     window.__sellerDeliveryPost = async function (payload) {
@@ -8306,10 +8321,22 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
     function storeId() {
       try {
+        // Prefer the dashboard's resolved active store context (set from URL
+        // param / session / /api/seller/context during init) so each seller
+        // fetches their own live data instead of the legacy default store.
+        if (typeof window.getActiveSellerStoreId === 'function') {
+          var ctx = window.getActiveSellerStoreId();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+      try {
         var raw = localStorage.getItem('sellerhub_seller_session') || sessionStorage.getItem('sellerhub_seller_session') || '';
         var s = raw ? JSON.parse(raw) : null;
-        return (s && (s.storeId || s.store_id || s.slug || s.id)) || localStorage.getItem('sellerhub_store_id') || 'artisancrafts';
-      } catch (e) { return 'artisancrafts'; }
+        if (s && (s.storeId || s.store_id || s.slug || s.id)) return String(s.storeId || s.store_id || s.slug || s.id);
+        var stored = localStorage.getItem('sellerhub_store_id') || localStorage.getItem('sellerhub_active_store_id');
+        if (stored) return stored;
+      } catch (e) {}
+      return 'artisancrafts';
     }
     function ensurePanel() {
       if (document.getElementById('seller-warranties-panel')) return document.getElementById('seller-warranties-panel');
@@ -8374,10 +8401,22 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
     function storeId() {
       try {
+        // Prefer the dashboard's resolved active store context (set from URL
+        // param / session / /api/seller/context during init) so each seller
+        // fetches their own live data instead of the legacy default store.
+        if (typeof window.getActiveSellerStoreId === 'function') {
+          var ctx = window.getActiveSellerStoreId();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+      try {
         var raw = localStorage.getItem('sellerhub_seller_session') || sessionStorage.getItem('sellerhub_seller_session') || '';
         var s = raw ? JSON.parse(raw) : null;
-        return (s && (s.storeId || s.store_id || s.slug || s.id)) || localStorage.getItem('sellerhub_store_id') || 'artisancrafts';
-      } catch (e) { return 'artisancrafts'; }
+        if (s && (s.storeId || s.store_id || s.slug || s.id)) return String(s.storeId || s.store_id || s.slug || s.id);
+        var stored = localStorage.getItem('sellerhub_store_id') || localStorage.getItem('sellerhub_active_store_id');
+        if (stored) return stored;
+      } catch (e) {}
+      return 'artisancrafts';
     }
     function ensurePanel() {
       if (document.getElementById('seller-payouts-panel')) return document.getElementById('seller-payouts-panel');
@@ -8435,10 +8474,22 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
     function storeId() {
       try {
+        // Prefer the dashboard's resolved active store context (set from URL
+        // param / session / /api/seller/context during init) so each seller
+        // fetches their own live data instead of the legacy default store.
+        if (typeof window.getActiveSellerStoreId === 'function') {
+          var ctx = window.getActiveSellerStoreId();
+          if (ctx) return ctx;
+        }
+      } catch (e) {}
+      try {
         var raw = localStorage.getItem('sellerhub_seller_session') || sessionStorage.getItem('sellerhub_seller_session') || '';
         var s = raw ? JSON.parse(raw) : null;
-        return (s && (s.storeId || s.store_id || s.slug || s.id)) || localStorage.getItem('sellerhub_store_id') || 'artisancrafts';
-      } catch (e) { return 'artisancrafts'; }
+        if (s && (s.storeId || s.store_id || s.slug || s.id)) return String(s.storeId || s.store_id || s.slug || s.id);
+        var stored = localStorage.getItem('sellerhub_store_id') || localStorage.getItem('sellerhub_active_store_id');
+        if (stored) return stored;
+      } catch (e) {}
+      return 'artisancrafts';
     }
     function ensurePanel() {
       if (document.getElementById('seller-reviews-panel')) return document.getElementById('seller-reviews-panel');
