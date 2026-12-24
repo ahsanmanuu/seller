@@ -70,7 +70,8 @@ describe('Builder Modals Height Clamping & Wide Concierge Menu Suite', () => {
 
       // Trigger button should have support_agent icon and untruncated label
       expect(html).toContain('support_agent');
-      expect(html).toContain('Concierge &amp; Enquiries');
+      expect(html).toContain('Concierge<span');
+      expect(html).toContain('&amp; Enquiries');
 
       // Wide dropdown width (sm:w-[440px] md:w-[470px])
       expect(html).toContain('sm:w-[440px]');

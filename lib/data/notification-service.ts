@@ -1404,7 +1404,33 @@ export function buildNotificationsPdfBuffer(hub: NotificationHubResponse): Buffe
 }
 
 function ensureAlertsInitialized(state: StoreNotificationState): SellerAlertItem[] {
-  if (!state.alerts) state.alerts = [];
+  if (Array.isArray(state.alerts) && state.alerts.length > 0) return state.alerts;
+  const now = new Date().toISOString();
+  state.alerts = [
+    {
+      id: `alt_${state.storeId}_sys_1`,
+      storeId: state.storeId,
+      source: 'SYSTEM',
+      severity: 'SUCCESS',
+      title: 'Real-time Storefront Sync Active',
+      message: 'Seller Store, Builder, Buyer & Admin notifications are connected.',
+      read: false,
+      actionUrl: '/seller?openSettings=notification',
+      createdAt: now,
+    },
+    {
+      id: `alt_${state.storeId}_bld_1`,
+      storeId: state.storeId,
+      source: 'BUILDER',
+      severity: 'INFO',
+      title: 'Store Builder Live Bridge Ready',
+      message: 'Published storefront settings auto-sync on every save.',
+      read: false,
+      actionUrl: '/seller/builder',
+      createdAt: now,
+    },
+  ];
+  saveState(state);
   return state.alerts;
 }
 

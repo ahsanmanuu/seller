@@ -80,9 +80,17 @@ describe('Checkout Signed-In No-Default Address, Mandatory Validation & Auto-Sav
   });
 
   it('3. POST /api/orders rejects missing or incomplete shipping addresses with HTTP 400', async () => {
+    const tokenA = generateBuyerToken({
+      id: 'buyer_test_a',
+      email: testEmailA,
+      name: 'Aarav Mehta',
+      phone: '+91 9876543210',
+      storeId: 'artisancrafts',
+      createdAt: new Date().toISOString(),
+    });
     const reqMissing = new NextRequest('http://localhost:3000/api/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
       body: JSON.stringify({
         customerName: 'Aarav Mehta',
         email: testEmailA,
@@ -99,7 +107,7 @@ describe('Checkout Signed-In No-Default Address, Mandatory Validation & Auto-Sav
 
     const reqInvalidPin = new NextRequest('http://localhost:3000/api/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
       body: JSON.stringify({
         customerName: 'Aarav Mehta',
         email: testEmailA,

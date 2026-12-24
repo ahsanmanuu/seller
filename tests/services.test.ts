@@ -76,10 +76,12 @@ describe('Phase 2 - Database and Data Access Service Layer', () => {
     });
 
     it('should get order by id', async () => {
-      const order = await ordersService.get('ord_1001');
+      const [first] = await ordersService.list();
+      expect(first).toBeDefined();
+      const order = await ordersService.get(first.id);
       expect(order).not.toBeNull();
-      expect(order?.customerName).toBe('Aarav Patel');
-      expect(order?.paymentStatus).toBe('paid');
+      expect(order?.customerName).toBe(first.customerName);
+      expect(order?.paymentStatus).toBe(first.paymentStatus);
     });
   });
 

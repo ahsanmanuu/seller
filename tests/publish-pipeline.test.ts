@@ -48,7 +48,7 @@ describe('Phase 13: Publish Pipeline and Localhost Server', () => {
       });
 
       expect(result.success).toBe(true);
-      expect(result.url).toBe(`http://localhost:4100/${testStoreId}`);
+      expect(result.url).toBe(`/published/${testStoreId}/index.html`);
       expect(result.outputDir).toBe(publishedOutputDir);
 
       // 1. Verify All 8 Required HTML Pages exist

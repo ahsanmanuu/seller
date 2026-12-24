@@ -31,6 +31,6 @@ describe('SellerHub unified brand identity', () => {
 
   it('layout metadata uses the SellerHub brand', () => {
     const layout = fs.readFileSync(path.resolve(process.cwd(), 'app/layout.tsx'), 'utf-8');
-    expect(layout).toContain('SellerHub - AI Store Builder & Merchant Cockpit');
+    expect(layout).toContain('Sellerz - AI Store Builder & Merchant Cockpit');
   });
 });

@@ -26,9 +26,9 @@ describe('Phase 7 & Phase 8: Visual Editor Shell & Side Panel Inspector', () => 
     expect(html).toContain('Tablet');
     expect(html).toContain('Mobile');
     expect(html).toContain('Save Draft');
-    expect(html).toContain('Open Preview');
+    expect(html).toContain('Open Live Store Preview');
     expect(html).toContain('Publish');
-    expect(html).toContain('Structure Tree');
+    expect(html).toContain('account_tree');
   });
 
   it('should render TopToolbar with all required navigation and action controls', () => {
@@ -36,9 +36,7 @@ describe('Phase 7 & Phase 8: Visual Editor Shell & Side Panel Inspector', () => 
 
     expect(html).toContain('Undo');
     expect(html).toContain('Redo');
-    expect(html).toContain('1280px');
-    expect(html).toContain('768px');
-    expect(html).toContain('390px');
+    expect(html).toContain('Open Live Store Preview');
     expect(html).toContain('Save Draft');
     expect(html).toContain('Publish');
     expect(html).toContain('AI Chat');
@@ -55,7 +53,7 @@ describe('Phase 7 & Phase 8: Visual Editor Shell & Side Panel Inspector', () => 
     expect(html).toContain('Product Details');
     expect(html).toContain('Cart');
     expect(html).toContain('Contact');
-    expect(html).toContain('Structure Tree');
+    expect(html).toContain('account_tree');
     expect(html).toContain('Add Section +');
     expect(html).toContain('Connected Data Sources');
   });

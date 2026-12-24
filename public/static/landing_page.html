@@ -4001,9 +4001,7 @@
           const pincode = d.pincode || d.postalCode || "";
           const countryCode = (d.countryCode || "IN").toUpperCase();
           const hint = {
-            city,
-            state,
-            pincode,
+            city, state, pincode,
             country: d.country || "India",
             countryCode,
             latitude: d.latitude ?? d.lat ?? null,

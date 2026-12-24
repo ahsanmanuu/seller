@@ -489,7 +489,7 @@ describe('Phase 10: Section and Block Management', () => {
 
   it('should render LeftSidebar with sections, drag handles, and action buttons', () => {
     const html = renderToStaticMarkup(React.createElement(LeftSidebar));
-    expect(html).toContain('Structure Tree');
+    expect(html).toContain('account_tree');
     expect(html).toContain('Add Section +');
     expect(html).toContain('Sections on Home');
     expect(html).toContain('Connected Data Sources');

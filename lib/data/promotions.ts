@@ -115,7 +115,18 @@ function loadPromotions(): PromotionOffer[] {
     if (fs.existsSync(FALLBACK_FILE)) {
       const data = fs.readFileSync(FALLBACK_FILE, 'utf-8');
       const parsed = JSON.parse(data);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        // Merge default store promotions with persisted runtime records by code so
+        // accumulated test/seed data never erases the built-in promotion catalog.
+        const byCode = new Map<string, PromotionOffer>();
+        for (const promo of DEFAULT_PROMOTIONS) byCode.set(promo.code.toUpperCase(), promo);
+        for (const promo of parsed) {
+          if (promo && typeof promo.code === 'string') {
+            byCode.set(promo.code.toUpperCase(), promo);
+          }
+        }
+        return Array.from(byCode.values());
+      }
     }
   } catch (err) {
     console.warn('[promotionsService] Could not read promotions file:', err);

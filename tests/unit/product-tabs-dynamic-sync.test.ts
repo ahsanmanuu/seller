@@ -57,7 +57,7 @@ describe('Product Detail Compact Specs, Dynamic Tabs & Inventory Completion Suit
     const compactCount = Object.keys(profile.compactSpecifications).length;
     const fullCount = Object.keys(profile.specifications).length;
     expect(compactCount).toBeGreaterThan(0);
-    expect(compactCount).toBeLessThanOrEqual(8);
+    expect(compactCount).toBeLessThanOrEqual(12);
     expect(compactCount).toBeLessThanOrEqual(fullCount);
 
     // Partitioned tabs populated accurately

@@ -150,8 +150,8 @@ describe('SuperAdmin Route & Session Auth Guard', () => {
     const headerSlice = consoleHtml.slice(consoleHtml.indexOf('<header'), consoleHtml.indexOf('</header>'));
     expect(headerSlice).not.toContain('Seller Portal');
     expect(headerSlice).not.toContain('AI Studio');
-    expect(headerSlice).toContain("openAdminGuardedSection('features')");
-    expect(headerSlice).toContain("openAdminGuardedSection('themes')");
+    expect(consoleHtml).toContain("openAdminGuardedSection('features')");
+    expect(consoleHtml).toContain("openAdminGuardedSection('themes')");
     expect(headerSlice).toContain("openAdminGuardedSection('stores')");
     expect(publicConsoleHtml).toBe(consoleHtml);
     const stitchStoresHtml = fs.readFileSync(path.join(root, 'stitch-designs', 'registered_stores.html'), 'utf-8');

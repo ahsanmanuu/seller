@@ -44,7 +44,7 @@ describe('admin overview aggregation', () => {
   });
 
   it('growth: orders 30d vs prev 30d and GMV paise', () => {
-    const ord = (d: number, total: number) => ({ total, createdAt: daysAgo(d), storeId: 's1' });
+    const ord = (d: number, total: number) => ({ id: 'ord_test_growth', total, createdAt: daysAgo(d), storeId: 's1' });
     const o = buildAdminOverview({ ...base(), orders: [ord(1, 10000), ord(5, 20000), ord(40, 10000), ord(90, 999)] });
     expect(o.growth.ordersLast30d).toBe(2);
     expect(o.growth.ordersGrowthPct).toBe(100);
@@ -61,10 +61,10 @@ describe('admin overview aggregation', () => {
   it('gmv details: per-store earnings in range, alias-matched, sorted desc', () => {
     const rankings = [{ id: 'store_artisan_01', slug: 'artisancrafts', name: 'ArtisanCrafts by Priya', storefrontUrl: 'http://localhost:4100/artisancrafts/', owner: { name: 'Priya', phone: '+91 98290 14820', email: 'priya@x.in' }, kyc: { status: 'VERIFIED' }, isActive: true }];
     const orders = [
-      { storeId: 'artisancrafts', total: 100000, createdAt: daysAgo(2), fulfillmentStatus: 'delivered' },
-      { storeId: 'store_artisan_01', total: 50000, createdAt: daysAgo(5), status: 'cancelled' },
-      { storeId: 'artisancrafts', total: 99999, createdAt: daysAgo(40) },
-      { storeId: 'orphan-store', total: 7000, createdAt: daysAgo(1), status: 'rto' },
+      { id: 'ord_test_gmv_1', storeId: 'artisancrafts', total: 100000, createdAt: daysAgo(2), fulfillmentStatus: 'delivered' },
+      { id: 'ord_test_gmv_2', storeId: 'store_artisan_01', total: 50000, createdAt: daysAgo(5), status: 'cancelled' },
+      { id: 'ord_test_gmv_3', storeId: 'artisancrafts', total: 99999, createdAt: daysAgo(40) },
+      { id: 'ord_test_gmv_4', storeId: 'orphan-store', total: 7000, createdAt: daysAgo(1), status: 'rto' },
     ];
     const d = buildGmvDetails({ rankings, kycs: [kyc() as any], orders, from: new Date(daysAgo(30)), to: new Date(daysAgo(-1)) });
     const main = d.rows.find((r) => r.slug === 'artisancrafts')!;
@@ -96,8 +96,8 @@ describe('admin overview aggregation', () => {
 
   it('activity feed: order/delivery/cancel/payment/support/registration events + trending', () => {
     const orders = [
-      { id: 'o1', orderNumber: 'ODR-1', storeId: 's1', customerName: 'Buyer A', email: 'a@x.in', total: 10000, createdAt: daysAgo(1), updatedAt: daysAgo(0), status: 'delivered', fulfillmentStatus: 'delivered', paymentStatus: 'paid', items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
-      { id: 'o2', orderNumber: 'ODR-2', storeId: 's1', customerName: 'Buyer B', email: 'b@x.in', total: 3000, createdAt: daysAgo(2), updatedAt: daysAgo(1), status: 'cancelled', paymentStatus: 'failed', items: [{ productId: 'p1', title: 'Lamp', price: 3000, quantity: 1 }] },
+      { id: 'ord_test_o1', orderNumber: 'ODR-1', storeId: 's1', customerName: 'Buyer A', email: 'a@x.in', total: 10000, createdAt: daysAgo(1), updatedAt: daysAgo(0), status: 'delivered', fulfillmentStatus: 'delivered', paymentStatus: 'paid', items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
+      { id: 'ord_test_o2', orderNumber: 'ODR-2', storeId: 's1', customerName: 'Buyer B', email: 'b@x.in', total: 3000, createdAt: daysAgo(2), updatedAt: daysAgo(1), status: 'cancelled', paymentStatus: 'failed', items: [{ productId: 'p1', title: 'Lamp', price: 3000, quantity: 1 }] },
     ];
     const d = buildAdminActivity({
       orders,
@@ -126,8 +126,8 @@ describe('admin overview aggregation', () => {
   it('trending stores: top product + most recent order + buyer/seller mapping', () => {
     const rankings = [{ id: 'store_artisan_01', slug: 'artisancrafts', name: 'ArtisanCrafts by Priya', storefrontUrl: 'http://localhost:4100/artisancrafts/', logoUrl: 'https://x/logo.png', owner: { name: 'Priya', phone: '111', email: 'priya@x.in' } }];
     const orders = [
-      { id: 'o1', orderNumber: 'ODR-1', storeId: 'artisancrafts', customerName: 'Buyer A', email: 'a@x.in', phone: '999', total: 10000, createdAt: daysAgo(5), fulfillmentStatus: 'delivered', shippingAddress: { city: 'Jaipur', state: 'Rajasthan' }, items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
-      { id: 'o2', orderNumber: 'ODR-2', storeId: 'store_artisan_01', customerName: 'Buyer B', email: 'b@x.in', phone: '888', total: 3000, createdAt: daysAgo(1), fulfillmentStatus: 'processing', shippingAddress: { city: 'Delhi', state: 'Delhi' }, items: [{ productId: 'p2', title: 'Vase', price: 3000, quantity: 1 }, { productId: 'p1', title: 'Lamp', price: 0, quantity: 1 }] },
+      { id: 'ord_test_o1', orderNumber: 'ODR-1', storeId: 'artisancrafts', customerName: 'Buyer A', email: 'a@x.in', phone: '999', total: 10000, createdAt: daysAgo(5), fulfillmentStatus: 'delivered', shippingAddress: { city: 'Jaipur', state: 'Rajasthan' }, items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
+      { id: 'ord_test_o2', orderNumber: 'ODR-2', storeId: 'store_artisan_01', customerName: 'Buyer B', email: 'b@x.in', phone: '888', total: 3000, createdAt: daysAgo(1), fulfillmentStatus: 'processing', shippingAddress: { city: 'Delhi', state: 'Delhi' }, items: [{ productId: 'p2', title: 'Vase', price: 3000, quantity: 1 }, { productId: 'p1', title: 'Lamp', price: 0, quantity: 1 }] },
     ];
     const d = buildTrendingStores({ orders, rankings, kycs: [], from: new Date(daysAgo(30)), to: new Date(daysAgo(-1)) });
     expect(d.rows).toHaveLength(1);
@@ -142,9 +142,9 @@ describe('admin overview aggregation', () => {
   it('leads overview: channel counts, checkout outcomes, abandoned cart', () => {
     const rankings = [{ id: 'store_artisan_01', slug: 'artisancrafts', name: 'ArtisanCrafts by Priya', storefrontUrl: 'http://localhost:4100/artisancrafts/', owner: { name: 'Priya', phone: '111', email: 'priya@x.in' } }];
     const orders = [
-      { id: 'o1', orderNumber: 'ODR-1', storeId: 'artisancrafts', customerName: 'Buyer A', email: 'a@x.in', phone: '999', total: 10000, createdAt: daysAgo(1), fulfillmentStatus: 'delivered', paymentStatus: 'paid', shippingAddress: { city: 'Jaipur', state: 'Rajasthan' }, items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
-      { id: 'o2', orderNumber: 'ODR-2', storeId: 'store_artisan_01', customerName: 'Buyer B', email: 'b@x.in', phone: '888', total: 3000, createdAt: daysAgo(2), status: 'pending', paymentStatus: 'pending', shippingAddress: { city: 'Delhi', state: 'Delhi' }, items: [{ productId: 'p2', title: 'Vase', price: 3000, quantity: 1 }] },
-      { id: 'o3', orderNumber: 'ODR-3', storeId: 'artisancrafts', customerName: 'Buyer C', email: 'c@x.in', total: 2000, createdAt: daysAgo(3), status: 'cancelled', paymentStatus: 'pending', items: [] },
+      { id: 'ord_test_o1', orderNumber: 'ODR-1', storeId: 'artisancrafts', customerName: 'Buyer A', email: 'a@x.in', phone: '999', total: 10000, createdAt: daysAgo(1), fulfillmentStatus: 'delivered', paymentStatus: 'paid', shippingAddress: { city: 'Jaipur', state: 'Rajasthan' }, items: [{ productId: 'p1', title: 'Lamp', price: 5000, quantity: 2 }] },
+      { id: 'ord_test_o2', orderNumber: 'ODR-2', storeId: 'store_artisan_01', customerName: 'Buyer B', email: 'b@x.in', phone: '888', total: 3000, createdAt: daysAgo(2), status: 'pending', paymentStatus: 'pending', shippingAddress: { city: 'Delhi', state: 'Delhi' }, items: [{ productId: 'p2', title: 'Vase', price: 3000, quantity: 1 }] },
+      { id: 'ord_test_o3', orderNumber: 'ODR-3', storeId: 'artisancrafts', customerName: 'Buyer C', email: 'c@x.in', total: 2000, createdAt: daysAgo(3), status: 'cancelled', paymentStatus: 'pending', items: [] },
     ];
     const leadsByStore = new Map([['artisancrafts', { channels: { WHATSAPP: 10, INSTAGRAM: 4, FACEBOOK: 2, GOOGLE_BUSINESS: 3, STOREFRONT_FORM: 5 }, total: 24 }]]);
     const d = buildLeadsOverview({ orders, rankings, kycs: [], leadsByStore, from: new Date(daysAgo(30)), to: new Date(daysAgo(-1)) });
@@ -314,9 +314,9 @@ describe('admin overview aggregation', () => {
       { storeId: 'store_reg_02', submittedAt: daysAgo(350), membership: { billingCycle: 'ANNUAL', durationMonths: 12 } },
     ];
     const orders = [
-      { storeId: 'regstore', total: 10000, createdAt: daysAgo(2), items: [{ quantity: 2 }, { quantity: 1 }] },
-      { storeId: 'regstore', total: 5000, createdAt: daysAgo(60), items: [{ quantity: 4 }] },
-      { storeId: 'store_reg_02', total: 7000, createdAt: daysAgo(1), items: [{ quantity: 1 }] },
+      { id: 'ord_test_reg_1', storeId: 'regstore', total: 10000, createdAt: daysAgo(2), items: [{ quantity: 2 }, { quantity: 1 }] },
+      { id: 'ord_test_reg_2', storeId: 'regstore', total: 5000, createdAt: daysAgo(60), items: [{ quantity: 4 }] },
+      { id: 'ord_test_reg_3', storeId: 'store_reg_02', total: 7000, createdAt: daysAgo(1), items: [{ quantity: 1 }] },
     ];
     const d = buildRegisteredStores({ overviewRows, kycs, orders, from: new Date(daysAgo(30)), to: new Date(daysAgo(-1)), now: new Date(daysAgo(0)) });
     expect(d.rows).toHaveLength(2);
@@ -485,9 +485,9 @@ describe('admin overview aggregation', () => {
       { id: 'u3', email: 'new@x.in', name: 'New User', phone: '555', createdAt: daysAgo(2), storeId: 'store_b' },
     ];
     const orders = [
-      { id: 'o1', orderNumber: 'ORD-1', email: 'buyer@x.in', storeId: 'store_a', total: 10000, createdAt: daysAgo(1), status: 'delivered', fulfillmentStatus: 'delivered', paymentMethod: 'UPI', shippingAddress: { city: 'Indore', state: 'MP' }, items: [{ title: 'Lamp', quantity: 2 }] },
-      { id: 'o2', orderNumber: 'ORD-2', email: 'buyer@x.in', storeId: 'store_b', total: 5000, createdAt: daysAgo(3), status: 'cancelled', fulfillmentStatus: 'cancelled', paymentMethod: 'Card', items: [{ title: 'Vase', quantity: 1 }] },
-      { id: 'o3', orderNumber: 'ORD-3', email: 'buyer@x.in', storeId: 'store_a', total: 3000, createdAt: daysAgo(0), status: 'pending', paymentStatus: 'pending', fulfillmentStatus: 'unfulfilled', paymentMethod: 'UPI', items: [{ title: 'Diya', quantity: 3 }] },
+      { id: 'ord_test_u1', orderNumber: 'ORD-1', email: 'buyer@x.in', storeId: 'store_a', total: 10000, createdAt: daysAgo(1), status: 'delivered', fulfillmentStatus: 'delivered', paymentMethod: 'UPI', shippingAddress: { city: 'Indore', state: 'MP' }, items: [{ title: 'Lamp', quantity: 2 }] },
+      { id: 'ord_test_u2', orderNumber: 'ORD-2', email: 'buyer@x.in', storeId: 'store_b', total: 5000, createdAt: daysAgo(3), status: 'cancelled', fulfillmentStatus: 'cancelled', paymentMethod: 'Card', items: [{ title: 'Vase', quantity: 1 }] },
+      { id: 'ord_test_u3', orderNumber: 'ORD-3', email: 'buyer@x.in', storeId: 'store_a', total: 3000, createdAt: daysAgo(0), status: 'pending', paymentStatus: 'pending', fulfillmentStatus: 'unfulfilled', paymentMethod: 'UPI', items: [{ title: 'Diya', quantity: 3 }] },
     ];
     const wishlistItems = [{ userEmail: 'buyer@x.in' }, { userEmail: 'buyer@x.in' }];
     const storeNames = new Map([['store_a', 'Store A'], ['store_b', 'Store B']]);

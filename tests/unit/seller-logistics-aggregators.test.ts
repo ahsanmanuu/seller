@@ -82,7 +82,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
 
   it('generates valid Excel (.xlsx), PDF (.pdf), and formula-safe CSV exports', async () => {
     const storeId = `log_exp_${Date.now()}`;
-    configureLogisticsAggregator(storeId, {
+    await configureLogisticsAggregator(storeId, {
       aggregatorId: 'shiprocket',
       mcpEndpoint: '=CMD("bad")',
     });
@@ -123,7 +123,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
 
   it('maps logistics settings across Seller Store, Seller Builder, Buyer checkout, and Admin oversight', async () => {
     const storeId = `log_map_${Date.now()}`;
-    updateLogisticsRouting(storeId, {
+    await updateLogisticsRouting(storeId, {
       freeShippingThreshold: 1500,
       defaultShippingFee: 89,
       requireCodOtp: true,
@@ -145,7 +145,7 @@ describe('Seller Store Settings -> Logistics Aggregator MCP & API Hub', () => {
     fs.mkdirSync(path.join(tempDir, 'data'), { recursive: true });
     fs.writeFileSync(path.join(tempDir, 'data', 'settings.json'), JSON.stringify({ storeName: 'Log Store' }));
     try {
-      writeLogisticsConfigToPublishedDir(storeId, tempDir);
+      await writeLogisticsConfigToPublishedDir(storeId, tempDir);
       expect(fs.existsSync(path.join(tempDir, 'data', 'logistics-config.json'))).toBe(true);
       const settings = JSON.parse(fs.readFileSync(path.join(tempDir, 'data', 'settings.json'), 'utf-8'));
       expect(settings.logistics.routing.freeShippingThreshold).toBe(1500);

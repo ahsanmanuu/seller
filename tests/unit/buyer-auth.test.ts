@@ -4,13 +4,15 @@ import { registerBuyer, loginBuyer, generateBuyerToken, verifyBuyerToken } from 
 describe('Customer & Buyer Authentication Engine', () => {
   const testEmail = `user_${Date.now()}@sovereigncrafts.in`;
   const testPassword = 'UserPassword123!';
+  // Unique phone per run avoids colliding with persisted buyers from prior runs.
+  const testPhone = `+91${Math.floor(1000000000 + Math.random() * 9000000000)}`;
 
   it('should register a new buyer with secure password hashing and return a valid session token', async () => {
     const result = await registerBuyer({
       email: testEmail,
       password: testPassword,
       name: 'Princess Gayatri Devi',
-      phone: '+919876543210',
+      phone: testPhone,
       storeId: 'dtech-cart',
     });
 

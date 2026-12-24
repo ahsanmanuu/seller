@@ -190,7 +190,7 @@ describe('Products & Catalog loading states', () => {
     const path = require('path') as typeof import('path');
     const html = fs.readFileSync(path.resolve(process.cwd(), 'stitch-designs/seller_catalog.html'), 'utf-8');
     expect(html).toContain("container.setAttribute('aria-busy', 'true')");
-    expect(html).toContain('Could not load collection products');
+    expect(html).toContain('Failed to load collection products');
   });
 
   it('preview route loading renders a grid skeleton', () => {

@@ -278,8 +278,9 @@ describe('Phase 12: Save and Draft Preview', () => {
       expect(revertedHtml).toContain('✕');
 
       // 4. Verify Concierge & Enquiries menu control & responsive width in toolbar
-      expect(revertedHtml).toContain('Concierge &amp; Enquiries');
-      expect(revertedHtml).toContain('whitespace-nowrap hidden sm:inline');
+      expect(revertedHtml).toContain('Concierge<span');
+      expect(revertedHtml).toContain('&amp; Enquiries');
+      expect(revertedHtml).toContain('whitespace-nowrap hidden md:inline');
       expect(revertedHtml).toContain('w-[340px]');
     });
   });

@@ -74,7 +74,7 @@ describe('Complete Home Page & Builder Mobile/Laptop UI Fixes', () => {
 
     // TopToolbar header no longer shows the viewport dropdown and renders Open Preview cleanly
     expect(toolbarCode).not.toContain('aria-label="Responsive Viewport"');
-    expect(toolbarCode).toContain('Open Preview');
+    expect(toolbarCode).toContain('Open Live Store Preview');
 
     // Navigation marks mobile search bar and handles laptop labels cleanly
     expect(navCode).toContain('sovereign-mobile-search-bar');
@@ -912,9 +912,11 @@ describe('Complete Home Page & Builder Mobile/Laptop UI Fixes', () => {
     expect(dashboardHtml).toContain('No Alerts Available');
 
     expect(serviceSrc).toContain('api.open-meteo.com/v1/forecast');
-    expect(serviceSrc).toContain('nominatim.openstreetmap.org/reverse');
-    expect(serviceSrc).toContain('api.bigdatacloud.net/data/reverse-geocode-client');
+    expect(serviceSrc).toContain('reverseGeocodeCoordinates');
     expect(serviceSrc).toContain('date.nager.at/api/v3/PublicHolidays');
+    const reverseGeocodeSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/geo/reverse-geocode.ts'), 'utf-8');
+    expect(reverseGeocodeSrc).toContain('nominatim.openstreetmap.org/reverse');
+    expect(reverseGeocodeSrc).toContain('api.bigdatacloud.net/data/reverse-geocode-client');
     expect(schemaSql).toContain('seasonal_festival_alerts');
 
     const { getSeasonalAndFestivalIntelligence } = await import('../../lib/intelligence/seasonal-festival-service');
