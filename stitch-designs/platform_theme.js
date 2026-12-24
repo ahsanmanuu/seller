@@ -10,7 +10,12 @@
   // 1. Synchronously Apply Saved Theme Mode Before Render
   const urlParams = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search) : null;
   const themeParam = urlParams ? urlParams.get('theme') : null;
-  const savedMode = themeParam || localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme') || 'light';
+  let savedMode = themeParam || 'light';
+  if (!themeParam) {
+    try {
+      savedMode = localStorage.getItem('sellerhub_mode') || localStorage.getItem('sellerhub_theme') || localStorage.getItem('theme') || 'light';
+    } catch {}
+  }
   if (savedMode === 'light') {
     document.documentElement.classList.remove('dark');
     document.documentElement.classList.add('light');
@@ -94,17 +99,21 @@
     if (newMode === 'light') {
       html.classList.remove('dark');
       html.classList.add('light');
-      localStorage.setItem('sellerhub_mode', 'light');
-      localStorage.setItem('sellerhub_theme', 'light');
-      localStorage.setItem('theme', 'light');
+      try {
+        localStorage.setItem('sellerhub_mode', 'light');
+        localStorage.setItem('sellerhub_theme', 'light');
+        localStorage.setItem('theme', 'light');
+      } catch {}
       updateModeIcons('dark_mode');
       if (window.sellerShowToast) window.sellerShowToast('Switched to Crisp Light Mode', 'light_mode');
     } else {
       html.classList.remove('light');
       html.classList.add('dark');
-      localStorage.setItem('sellerhub_mode', 'dark');
-      localStorage.setItem('sellerhub_theme', 'dark');
-      localStorage.setItem('theme', 'dark');
+      try {
+        localStorage.setItem('sellerhub_mode', 'dark');
+        localStorage.setItem('sellerhub_theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      } catch {}
       updateModeIcons('light_mode');
       if (window.sellerShowToast) window.sellerShowToast('Switched to Obsidian Dark Mode', 'dark_mode');
     }
@@ -309,7 +318,7 @@
 
   window.applyRegion = function (code, symbol, currency, flag, country, rate, showToast = true) {
     currentRegion = { code, symbol, currency, flag, country, rate };
-    localStorage.setItem('sellerhub_region', JSON.stringify(currentRegion));
+    try { localStorage.setItem('sellerhub_region', JSON.stringify(currentRegion)); } catch {}
     window.currentRegion = currentRegion;
 
     document.querySelectorAll('#header-flag, #region-flag, #footer-flag').forEach(el => el.innerText = flag);
@@ -2594,7 +2603,7 @@
     if (fontKey === 'jetbrains-mono') {
       document.documentElement.style.setProperty('--font-mono', fam);
     }
-    localStorage.setItem('sellerhub_font_family', fontKey);
+    try { localStorage.setItem('sellerhub_font_family', fontKey); } catch {}
     window.dispatchEvent(new CustomEvent('sellerhub_font_change', { detail: { fontFamily: fontKey } }));
   };
 
@@ -2603,7 +2612,7 @@
     const sz = platformFontSizeMap[sizeKey];
     document.documentElement.setAttribute('data-font-size', sizeKey);
     document.documentElement.style.setProperty('--font-scale', sz);
-    localStorage.setItem('sellerhub_font_size', sizeKey);
+    try { localStorage.setItem('sellerhub_font_size', sizeKey); } catch {}
     window.dispatchEvent(new CustomEvent('sellerhub_font_change', { detail: { fontSize: sizeKey } }));
   };
 
@@ -2712,11 +2721,24 @@
     }
   };
 
-  window.initUnifiedSellerSidebar = function () {
-    if (typeof window === 'undefined' || !window.location) return;
-    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  function safeGetStorage(kind, key) {
+    try {
+      const store = kind === 'session' ? window.sessionStorage : window.localStorage;
+      return store ? store.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  }
+  function safeSetStorage(kind, key, val) {
+    try {
+      const store = kind === 'session' ? window.sessionStorage : window.localStorage;
+      if (store) store.setItem(key, val);
+    } catch {}
+  }
+  function isUnifiedSellerPath(path) {
     const sellerRoutes = [
       '/seller',
+      '/seller/dashboard',
       '/seller/orders',
       '/seller/customers',
       '/seller/wallet',
@@ -2734,18 +2756,25 @@
       '/seller/catalog',
       '/seller/collections',
       '/seller/policies',
+      '/seller/typography',
+      '/seller/leaderboard',
     ];
     const fromSellerCtx =
-      sessionStorage.getItem('sellerhub_seller_nav_ctx') === '1' ||
+      safeGetStorage('session', 'sellerhub_seller_nav_ctx') === '1' ||
       /\/(seller|studio)/.test(document.referrer || '');
-    const isSellerNavPage =
+    return (
       sellerRoutes.includes(path) ||
       path.startsWith('/seller/policies') ||
       path.startsWith('/seller/collections') ||
-      ((path === '/store-ranking' || path === '/leaderboard' || path === '/ranking') && fromSellerCtx);
+      ((path === '/store-ranking' || path === '/leaderboard' || path === '/ranking') && fromSellerCtx)
+    );
+  }
 
-    if (!isSellerNavPage) return;
-    sessionStorage.setItem('sellerhub_seller_nav_ctx', '1');
+  window.initUnifiedSellerSidebar = function () {
+    if (typeof window === 'undefined' || !window.location) return;
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (!isUnifiedSellerPath(path)) return;
+    safeSetStorage('session', 'sellerhub_seller_nav_ctx', '1');
 
     const aside = document.querySelector('aside');
     if (!aside) return;
@@ -2782,7 +2811,7 @@
     const initialSkuText = existingSkuBadge?.textContent?.trim() || 'Live SKU';
 
     aside.className =
-      'fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden';
+      'fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[9999] transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden';
 
     aside.innerHTML = `
       <div class="shrink-0 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20">
@@ -3100,7 +3129,7 @@
 
     aside.querySelectorAll('a[data-seller-nav="1"]').forEach(function (link) {
       link.addEventListener('click', function () {
-        sessionStorage.setItem('sellerhub_seller_nav_ctx', '1');
+        safeSetStorage('session', 'sellerhub_seller_nav_ctx', '1');
       });
     });
 
@@ -3142,36 +3171,7 @@
   window.initUnifiedSellerHeader = function () {
     if (typeof window === 'undefined' || !window.location) return;
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    const sellerRoutes = [
-      '/seller',
-      '/seller/orders',
-      '/seller/customers',
-      '/seller/wallet',
-      '/seller/transactions',
-      '/seller/kyc',
-      '/seller/support',
-      '/seller/chat',
-      '/seller/feedback',
-      '/seller/ratings',
-      '/seller/promotions',
-      '/seller/offers',
-      '/seller/social-media',
-      '/seller/leads',
-      '/seller/payments',
-      '/seller/catalog',
-      '/seller/collections',
-      '/seller/policies',
-    ];
-    const fromSellerCtx =
-      sessionStorage.getItem('sellerhub_seller_nav_ctx') === '1' ||
-      /\/(seller|studio)/.test(document.referrer || '');
-    const isSellerNavPage =
-      sellerRoutes.includes(path) ||
-      path.startsWith('/seller/policies') ||
-      path.startsWith('/seller/collections') ||
-      ((path === '/store-ranking' || path === '/leaderboard' || path === '/ranking') && fromSellerCtx);
-
-    if (!isSellerNavPage) return;
+    if (!isUnifiedSellerPath(path)) return;
     if (document.body) document.body.classList.add('seller-dashboard-body');
 
     // Seller dashboard home already owns the full canonical header + rich modals
@@ -3183,7 +3183,7 @@
 
     let storeSlug = 'dtech-cart';
     try {
-      const raw = localStorage.getItem('sellerhub_current_store');
+      const raw = safeGetStorage('local', 'sellerhub_current_store');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed?.slug) storeSlug = parsed.slug;
@@ -3191,9 +3191,9 @@
       }
     } catch {}
 
-    const currentLang = (localStorage.getItem('sellerhub_lang_label') || 'English').trim();
-    const currentCurrency = (localStorage.getItem('sellerhub_currency_label') || 'INR ₹').trim();
-    const currentFlag = (localStorage.getItem('sellerhub_currency_flag') || '🇮🇳').trim();
+    const currentLang = (safeGetStorage('local', 'sellerhub_lang_label') || 'English').trim();
+    const currentCurrency = (safeGetStorage('local', 'sellerhub_currency_label') || 'INR ₹').trim();
+    const currentFlag = (safeGetStorage('local', 'sellerhub_currency_flag') || '🇮🇳').trim();
     const isDark = document.documentElement.classList.contains('dark');
     const merchant = resolveMerchantProfile();
     const merchantInitials = getMerchantInitials(merchant.name);
@@ -3286,9 +3286,9 @@
               </div>
             </button>
 
-            <button type="button" id="header-logout-btn" class="h-9 px-3 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/25 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
+            <button type="button" id="header-logout-btn" aria-label="Sign out of Merchant Account" class="h-9 px-3 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/25 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">logout</span>
-              <span>Logout</span>
+              <span class="hidden sm:inline-block font-bold">Logout</span>
             </button>
           </div>
         </div>
@@ -3569,8 +3569,16 @@
   };
 
   function initUnifiedSellerShell() {
-    window.initUnifiedSellerSidebar();
-    window.initUnifiedSellerHeader();
+    try {
+      window.initUnifiedSellerSidebar();
+    } catch (err) {
+      console.error('[SellerShell] initUnifiedSellerSidebar error:', err);
+    }
+    try {
+      window.initUnifiedSellerHeader();
+    } catch (err) {
+      console.error('[SellerShell] initUnifiedSellerHeader error:', err);
+    }
     try {
       const stored = resolveMerchantProfile();
       window.syncMerchantProfileDOM(stored);

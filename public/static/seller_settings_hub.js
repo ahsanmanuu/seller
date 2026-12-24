@@ -45,7 +45,8 @@
 
     const overlay = document.createElement('div');
     overlay.id = 'seller-settings-overlay';
-    overlay.className = 'fixed top-0 right-0 bottom-0 left-0 lg:left-64 xl:left-72 z-40 hidden items-stretch justify-start transition-opacity duration-300 opacity-0';
+    overlay.className = 'fixed inset-0 z-[10050] hidden items-stretch justify-start transition-opacity duration-300 opacity-0';
+    overlay.style.zIndex = '10050';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Store Settings Hub');
@@ -60,7 +61,7 @@
         <!-- =============================================================== -->
         <!-- LEFT PANE: Secondary Overlay Side Menu Bar                      -->
         <!-- =============================================================== -->
-        <aside class="w-64 xl:w-72 md:shrink-0 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] h-full select-none shadow-2xl">
+        <aside class="w-full md:w-64 xl:w-72 md:shrink-0 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] h-full select-none shadow-2xl">
           
           <!-- Brand & Store Identity Header matching Parent Sidebar -->
           <div class="p-4 space-y-3 border-b border-slate-200 dark:border-white/[0.08] shrink-0">

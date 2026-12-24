@@ -539,11 +539,7 @@
   html.dark body.seller-dashboard-body .text-slate-500 { color: #94a3b8 !important; }
 
   @media (max-width: 767px) {
-    /* Phone header decluttering: Typography Studio stays reachable from the
-       footer "Cockpit Controls & Security" column. Selector mirrors the shared
-       capsule rule so this !important override wins on specificity. */
-    body.seller-dashboard-body .master-header-capsule.cockpit-header #font-family-btn,
-    body.seller-dashboard-body .master-header-capsule.cockpit-header #font-size-btn { display: none !important; }
+    /* Keep Typography Studio buttons visible across all viewports (styled compactly in Row 2 on mobile) */
 
     /* Search bar responsive width fix */
     #omnibar-search-input { width: 100% !important; max-width: none !important; }
@@ -590,13 +586,10 @@
     /* Telemetry cards stack */
     .grid-cols-1.md\:grid-cols-3 { grid-template-columns: 1fr !important; }
 
-    /* Header capsule flex wrap — tidy two-line mobile layout with Profile & Logout pinned top-right */
-    .master-header-capsule { position: relative !important; flex-wrap: wrap !important; padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
-    .master-header-capsule > div:first-child { width: 100% !important; padding-right: 5.25rem !important; flex-wrap: wrap !important; gap: 0.4rem !important; align-items: center !important; }
-    .master-header-capsule > div:first-child button,
-    .master-header-capsule > div:first-child a { width: auto !important; min-width: unset !important; padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; white-space: nowrap !important; }
-    .master-header-capsule > div:last-child { width: 100% !important; justify-content: flex-start !important; margin-top: 0 !important; gap: 0.45rem !important; }
-    .master-header-capsule > div:last-child button { width: auto !important; min-width: unset !important; padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; }
+    /* Header capsule — justified 2-row mobile layout with Profile & Logout pinned top-right (canonical rules live in platform_theme.css) */
+    .master-header-capsule { position: relative !important; padding: 0.5rem 0.625rem !important; gap: 0.45rem !important; }
+    .master-header-capsule > div:first-child { width: 100% !important; padding-right: 5rem !important; justify-content: space-between !important; gap: 0.35rem !important; align-items: center !important; }
+    .master-header-capsule > div:last-child { width: 100% !important; justify-content: space-between !important; margin-top: 0 !important; gap: 0.35rem !important; }
     .master-header-capsule #header-profile-avatar-btn {
       position: absolute !important;
       top: 0.5rem !important;
@@ -961,6 +954,14 @@
             <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
             <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
             <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">Checking</span>
+          </button>
+
+          <!-- Font Style & Font Size Controls (Typography Studio) -->
+          <button onclick="window.openTypographyStudioModal('font-style')" type="button" id="font-family-btn" aria-label="Switch Font Style" title="Switch Font Style" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">font_download</span>
+          </button>
+          <button onclick="window.openTypographyStudioModal('font-size')" type="button" id="font-size-btn" aria-label="Adjust Font Size" title="Adjust Font Size" class="w-9 h-9 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 transition-all cursor-pointer shadow-xs inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base text-slate-700 dark:text-slate-200 notranslate" translate="no">format_size</span>
           </button>
 
           <!-- Dark & Light Mode Toggle -->
