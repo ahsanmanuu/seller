@@ -97,18 +97,18 @@
     @media (max-width: 1023px) {
       body.seller-dashboard-body { display: block !important; }
       body.seller-dashboard-body.sidebar-open { overflow-x: hidden !important; }
-      #seller-parent-sidebar { position: fixed !important; top: 0 !important; left: 0 !important; width: min(88vw, 18rem) !important; height: 100dvh !important; max-height: 100dvh !important; overflow-y: auto !important; z-index: 70 !important; transform: translateX(-100%) !important; transition: transform 0.3s ease !important; background: rgba(255,255,255,0.97) !important; }
+      #seller-parent-sidebar { position: relative !important; top: 0 !important; left: 0 !important; width: 100% !important; height: auto !important; max-height: 82dvh !important; overflow-y: auto !important; z-index: 70 !important; transform: none !important; display: none !important; background: rgba(255,255,255,0.97) !important; box-shadow: 0 14px 32px rgba(0,0,0,0.22) !important; }
       html.dark #seller-parent-sidebar { background: rgba(15,23,42,0.97) !important; }
       #seller-parent-sidebar.open,
-      body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: translateX(0) !important; }
+      body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { display: flex !important; }
       #seller-parent-sidebar > div { max-height: none !important; height: auto !important; overflow: visible !important; }
       #seller-settings-drawer > aside { width: 100% !important; height: auto !important; max-height: 34vh; overflow-y: auto; flex-shrink: 0; }
       #seller-settings-drawer > main { width: 100% !important; height: auto !important; flex: 1 1 auto !important; min-height: 0; }
       body > div[class*="ml-64"] { margin-left: 0 !important; width: 100% !important; }
       #seller-parent-sidebar nav a, #seller-parent-sidebar nav button { min-height: 40px !important; }
-      /* Backdrop dims content behind the drawer so cards never peek over it */
+      /* Backdrop dims content behind the panel so cards never peek over it */
       #seller-mobile-sidebar-backdrop { z-index: 55 !important; background: rgba(15,23,42,0.70) !important; backdrop-filter: blur(4px) !important; }
-      /* Keep drawer content (links/buttons) above the backdrop */
+      /* Keep panel content (links/buttons) above the backdrop */
       #seller-parent-sidebar a, #seller-parent-sidebar button, #seller-parent-sidebar [class*="z-"] { position: relative !important; z-index: 72 !important; }
     }
 
@@ -575,10 +575,10 @@
       .xl\:grid-cols-4 { grid-template-columns: repeat(4, 1fr) !important; }
     }
 
-    /* Sidebar overlay on mobile */
-    #seller-parent-sidebar { transform: translateX(-100%) !important; transition: transform 0.3s ease !important; }
-    #seller-parent-sidebar.open { transform: translateX(0) !important; }
-    body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: translateX(0) !important; }
+    /* Sidebar in-flow panel on mobile (no off-canvas transform so cards never overlap) */
+    #seller-parent-sidebar { transform: none !important; }
+    #seller-parent-sidebar.open { transform: none !important; }
+    body.seller-dashboard-body.sidebar-open #seller-parent-sidebar { transform: none !important; }
     body.seller-dashboard-body.sidebar-open > div.ml-64 { margin-left: 0 !important; }
 
     /* Search bar full width on mobile */

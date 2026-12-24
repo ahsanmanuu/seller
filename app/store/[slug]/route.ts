@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { sanitizeStoreId } from '@/lib/security/sanitize';
 import { getTenantStoreAliases } from '@/lib/security/tenant';
 import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
-import { safeExternalRedirect } from '@/lib/branding/safe-redirect';
+import { resolveExternalOriginForRedirect, safeExternalRedirect } from '@/lib/branding/safe-redirect';
 import { rehydratePublishedStoreIfNeeded } from '@/lib/generator/rehydrate';
 
 export const dynamic = 'force-dynamic';
@@ -95,7 +95,18 @@ export async function GET(
     }
   } catch { }
 
-  // 3. Fallback: THIS store's clean embed storefront canvas (never another
+  // 3. On cloud/Render origins, route to the canonical published storefront URL
+  // for this store — that route self-heals/rehydrates from DB or Supabase when
+  // local artifacts are missing after a cold start, and never emits localhost:10000.
+  if (resolveExternalOriginForRedirect(request)) {
+    const canonicalUrl = new URL(`/published/${resolvedSlug || safeSlug}/index.html`, 'http://localhost');
+    request.nextUrl.searchParams.forEach((val, key) => {
+      if (!canonicalUrl.searchParams.has(key)) canonicalUrl.searchParams.set(key, val);
+    });
+    return safeExternalRedirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, request, 307);
+  }
+
+  // 4. Local fallback: THIS store's clean embed storefront canvas (never another
   // seller's store, and never the visual-editor draft preview chrome)
   const embedUrl = new URL('/preview/index.html', 'http://localhost');
   embedUrl.searchParams.set('store', resolvedSlug || safeSlug);

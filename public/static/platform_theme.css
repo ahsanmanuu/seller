@@ -647,8 +647,28 @@ article,
 
 .master-header-capsule.cockpit-header,
 .master-header-capsule.overflow-visible,
-.master-header-capsule:has(#store-switcher-dropdown) {
+.master-header-capsule:has(#store-switcher-dropdown),
+.master-header-capsule:has(> nav.public-header-nav) {
   overflow: visible !important;
+}
+
+/* Below 1536px the canonical public header must wrap instead of clipping nav items */
+@media (max-width: 1535px) {
+  .master-header-capsule:has(> nav.public-header-nav) {
+    height: auto !important;
+    min-height: 4.25rem !important;
+    max-height: none !important;
+    flex-wrap: wrap !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    overflow: visible !important;
+  }
+  .master-header-capsule:has(> nav.public-header-nav) nav.public-header-nav {
+    order: 3 !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
 }
 
 /* Light Theme Header Glassmorphism */

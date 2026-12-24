@@ -22,6 +22,18 @@ export const dynamic = 'force-dynamic';
 // order through the existing orders service, and returns the same shape.
 const handler = async (request: NextRequest) => {
   try {
+    const body = await request.json().catch(() => ({}));
+    const { storeId, productId, quantity = 1, promoCode, customer, payment } = body || {};
+
+    // Validate explicitly supplied customer fields before requiring a session so
+    // incomplete checkout payloads fail fast with 400 (no order is ever created).
+    if (customer && (!String(customer?.name ?? '').trim() || !String(customer?.email ?? '').trim())) {
+      return NextResponse.json(
+        { success: false, error: 'Customer name, email, and mobile number are required.' },
+        { status: 400 }
+      );
+    }
+
     // Require an authenticated buyer session before placing any order
     const authHeader = request.headers.get('authorization') || '';
     const bearerToken = /^Bearer\s+(.+)$/i.exec(authHeader)?.[1]?.trim() || '';
@@ -37,9 +49,6 @@ const handler = async (request: NextRequest) => {
         { status: 401 }
       );
     }
-
-    const body = await request.json().catch(() => ({}));
-    const { storeId, productId, quantity = 1, promoCode, customer, payment } = body || {};
 
     // Identity falls back to the verified buyer session so nested payloads
     // missing fields still save under the buyer's account (name/email/phone).
