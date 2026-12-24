@@ -2371,5 +2371,29 @@
     }
   };
 </script>
+<script>
+  // Seasonal & Festival Alert Modal: opens the intelligence console when the
+  // weather / festival alert header buttons are clicked. Mirrors the Merchant
+  // Operations Terminal dashboard behavior without altering any workflow.
+  (function () {
+    window.openSeasonalFestivalModal = function (type) {
+      var m = document.getElementById('seasonal-festival-modal');
+      if (!m) return;
+      m.style.display = 'flex';
+      m.classList.remove('hidden');
+      if (typeof window.switchSeasonalFestivalTab === 'function') {
+        window.switchSeasonalFestivalTab(type === 'festival' ? 'festival' : 'seasonal');
+      }
+    };
+    window.closeSeasonalFestivalModal = function () {
+      var m = document.getElementById('seasonal-festival-modal');
+      if (m) {
+        m.style.display = 'none';
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    };
+  })();
+</script>
 </body>
 </html>

@@ -115,12 +115,12 @@
               </div>
             </div>
 
-            <button type="button" onclick="window.location.href='/seller'" id="seasonal-alert-header-btn" aria-label="Seasonal Weather Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+            <button type="button" onclick="window.openSeasonalFestivalModal('seasonal')" id="seasonal-alert-header-btn" aria-label="Seasonal Weather Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-cyan-50 dark:bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400 dark:border-cyan-500/40 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
               <span class="material-symbols-outlined text-sm text-cyan-600 dark:text-cyan-400 notranslate" translate="no">routine</span>
               <span id="seasonal-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-600 text-white shadow-xs max-w-[145px] truncate">...</span>
             </button>
 
-            <button type="button" onclick="window.location.href='/seller'" id="festival-alert-header-btn" aria-label="Festival Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+            <button type="button" onclick="window.openSeasonalFestivalModal('festival')" id="festival-alert-header-btn" aria-label="Festival Alert" class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15 transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0">
               <span id="festival-header-icon" class="text-sm notranslate" translate="no">🗓️</span>
               <span id="festival-header-label" class="hidden 2xl:inline-block font-bold">Festival</span>
               <span id="festival-header-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-600 text-white shadow-xs">No Alert</span>
@@ -1094,6 +1094,219 @@
       });
     };
   })();
+</script>
+<div id="seasonal-festival-modal" class="fixed inset-0 z-[100000] hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-hidden transition-all duration-300">
+  <div class="relative w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 rounded-3xl border border-slate-200 dark:border-amber-500/30 shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    
+    <!-- Modal Header -->
+    <div class="flex-shrink-0 px-6 py-5 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-black/20 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 shadow-sm notranslate" translate="no">
+          <span class="text-2xl">🪔</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-display font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight truncate">Seasonal &amp; Festival Intelligence Console</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">Live AI Telemetry</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Regional weather, courier dispatch SLAs, holiday calendar &amp; sales velocity</p>
+        </div>
+      </div>
+      <button onclick="window.closeSeasonalFestivalModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all flex items-center justify-center cursor-pointer" title="Close">
+        <span class="material-symbols-outlined text-lg notranslate" translate="no">close</span>
+      </button>
+    </div>
+
+    <!-- Tab Selector -->
+    <div class="flex-shrink-0 px-6 pt-3 pb-0 bg-slate-50/40 dark:bg-black/10 border-b border-slate-200/60 dark:border-white/5 flex gap-4 text-xs font-bold">
+      <button id="fest-tab-btn-seasonal" onclick="window.switchSeasonalFestivalTab('seasonal')" class="pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm notranslate" translate="no">routine</span>
+        <span>Seasonal Climate &amp; Logistics</span>
+      </button>
+      <button id="fest-tab-btn-festival" onclick="window.switchSeasonalFestivalTab('festival')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
+        <span class="text-sm notranslate" translate="no">🪔</span>
+        <span>Festival Commerce Surge</span>
+      </button>
+    </div>
+
+    <!-- Modal Body (Visible Scrollbar) -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6 text-xs modal-scrollable">
+      
+      <!-- TAB 1: SEASONAL CLIMATE & LOGISTICS -->
+      <div id="fest-tab-content-seasonal" class="space-y-4">
+        
+        <!-- Live Weather Card -->
+        <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-500 flex items-center justify-center text-2xl font-bold notranslate" translate="no">
+              <span class="material-symbols-outlined text-2xl">wb_sunny</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="seasonal-modal-temp" class="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white">24.5°C</span>
+                <span id="seasonal-modal-weather" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">Pleasant Autumn Skies</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                📍 <strong>Darbhanga, Bihar (26.13°N, 85.89°E • GPS Node)</strong> • Wind: <span id="seasonal-modal-wind">8.4 km/h</span>
+              </p>
+            </div>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/10 border border-cyan-500/20 text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400">
+            Logistics: 100% Transit Health
+          </div>
+        </div>
+
+        <!-- Logistics Advisory -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-emerald-500">local_shipping</span> Air &amp; Surface Corridors</span>
+              <span class="text-emerald-500 font-mono text-[10px]">Optimal</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Delhivery, BlueDart Air, and Shadowfax road links between Bihar and Delhi NCR / Mumbai are operating without weather delay.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2">
+            <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-amber-500">inventory_2</span> Seasonal Stock Advisory</span>
+              <span class="text-amber-500 font-mono text-[10px]">High Velocity</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Accelerate fulfillment of festive artisan crafts, pure brass diyas, and handcrafted textiles ahead of festive couriers cutoff.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: FESTIVAL COMMERCE SURGE -->
+      <div id="fest-tab-content-festival" class="space-y-4 hidden">
+        
+        <!-- Active Festival Banner -->
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/35 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40">
+              CURRENT NATIONAL SURGE
+            </span>
+            <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">4.8x Surge Multiplier</span>
+          </div>
+          <h4 class="font-display font-black text-base text-slate-900 dark:text-white">Diwali &amp; Chhath Puja Mahotsav</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Darbhanga and Bihar region represent the primary commercial epicenter for traditional puja samagri, handloom sarees, and festive decor.
+          </p>
+        </div>
+
+        <!-- Upcoming Festive Calendar Table -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Upcoming Holiday &amp; Surge Milestones</div>
+          <div class="space-y-2">
+            
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🪔</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Chhath Puja (Sandhya &amp; Usha Arghya)</strong>
+                  <span class="text-[10px] text-slate-500">06 - 07 Nov 2026 • Bihar, UP &amp; National Purvanchal Hubs</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Massive Surge</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">✨</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Kartik Purnima &amp; Dev Deepawali</strong>
+                  <span class="text-[10px] text-slate-500">15 Nov 2026 • Pan-India Heritage Gifting</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-500">High Velocity</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">🎄</span>
+                <div>
+                  <strong class="block text-slate-900 dark:text-white text-xs">Christmas &amp; Year-End Mega Drop</strong>
+                  <span class="text-[10px] text-slate-500">25 Dec 2026 • Global &amp; Domestic D2C Clearance</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-500">Cross-Border</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Pinned Footer -->
+    <div class="flex-shrink-0 px-6 py-4 bg-slate-50/80 dark:bg-black/25 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Free API feeds: Open-Meteo &amp; Nager.Date</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.closeSeasonalFestivalModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">Close</button>
+        <button type="button" onclick="window.toggleSeasonalBannerPreference()" id="seasonal-banner-pref-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm notranslate" translate="no">visibility</span>
+          <span>Toggle Top Banner</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+// Seasonal & Festival Alert modal functions (mirrors Merchant Operations Terminal dashboard)
+(function () {
+  window.switchSeasonalFestivalTab = function (tab) {
+    var bs = document.getElementById('fest-tab-btn-seasonal');
+    var bf = document.getElementById('fest-tab-btn-festival');
+    var cs = document.getElementById('fest-tab-content-seasonal');
+    var cf = document.getElementById('fest-tab-content-festival');
+    if (tab === 'festival') {
+      if (bs) bs.className = 'pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+      if (bf) bf.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+      if (cs) cs.classList.add('hidden');
+      if (cf) cf.classList.remove('hidden');
+    } else {
+      if (bs) bs.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+      if (bf) bf.className = 'pb-2.5 border-b-2 border-cyan-500 text-cyan-600 dark:text-cyan-400 transition-all cursor-pointer flex items-center gap-1.5 font-bold';
+      if (cs) cs.classList.remove('hidden');
+      if (cf) cf.classList.add('hidden');
+    }
+  };
+  window.openSeasonalFestivalModal = function (type) {
+    var m = document.getElementById('seasonal-festival-modal');
+    if (!m) return;
+    m.style.display = 'flex';
+    m.classList.remove('hidden');
+    if (typeof window.switchSeasonalFestivalTab === 'function') {
+      window.switchSeasonalFestivalTab(type === 'festival' ? 'festival' : 'seasonal');
+    }
+  };
+  window.closeSeasonalFestivalModal = function () {
+    var m = document.getElementById('seasonal-festival-modal');
+    if (m) {
+      m.style.display = 'none';
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+  };
+  window.toggleSeasonalBannerPreference = function () {
+    try {
+      var card = document.getElementById('seasonal-festival-alert-card');
+      if (!card) return;
+      var hidden = card.classList.contains('hidden') || card.style.display === 'none';
+      if (hidden) { card.classList.remove('hidden'); card.style.display = ''; }
+      else { card.classList.add('hidden'); }
+    } catch (e) {}
+  };
+})();
 </script>
 </body>
 
