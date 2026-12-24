@@ -2634,7 +2634,7 @@ html.light #fresh-store-launchpad .grid>div .text-\[11px\] {
   }
 }
 
-/* Store Settings Hub (2nd side menu bar): always appear ON TOP of parent side menu bar on mobile, tablet & laptop */
+/* Store Settings Hub (2nd side menu bar): full-height vertical sidebar appearing ON TOP of parent side menu bar on mobile, tablet & laptop */
 #seller-settings-overlay {
   position: fixed !important;
   inset: 0 !important;
@@ -2644,27 +2644,84 @@ html.light #fresh-store-launchpad .grid>div .text-\[11px\] {
   left: 0 !important;
   z-index: 10050 !important;
 }
-#seller-settings-drawer {
+#seller-settings-overlay #seller-settings-drawer {
   z-index: 10051 !important;
+  flex-direction: row !important;
 }
-@media screen and (max-width: 767px) {
-  #seller-settings-drawer {
-    flex-direction: column !important;
+#seller-settings-overlay #seller-settings-drawer > aside,
+#seller-settings-overlay #settings-secondary-sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+#seller-settings-overlay #settings-category-nav {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+@media screen and (max-width: 1023px) {
+  #seller-settings-overlay #seller-settings-drawer > aside,
+  #seller-settings-overlay #settings-secondary-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(86vw, 19rem) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    z-index: 10060 !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-bottom: none !important;
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45) !important;
   }
-  #seller-settings-drawer > aside {
-    width: 100% !important;
-    height: auto !important;
-    max-height: 38dvh !important;
-    overflow-y: auto !important;
-    flex-shrink: 0 !important;
-    border-right: none !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25) !important;
+  #seller-settings-overlay.settings-menu-open #seller-settings-drawer > aside,
+  #seller-settings-overlay.settings-menu-open #settings-secondary-sidebar {
+    transform: translateX(0) !important;
   }
-  #seller-settings-drawer > main {
+  #seller-settings-overlay #settings-mobile-menu-backdrop {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10055 !important;
+    background: rgba(2, 6, 23, 0.6) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+  #seller-settings-overlay.settings-menu-open #settings-mobile-menu-backdrop {
+    display: block !important;
+  }
+  #seller-settings-overlay #seller-settings-drawer > main {
     width: 100% !important;
-    height: auto !important;
+    height: 100dvh !important;
     flex: 1 1 auto !important;
     min-height: 0 !important;
+  }
+  #seller-settings-overlay #settings-mobile-menu-btn {
+    display: inline-flex !important;
+  }
+}
+@media screen and (min-width: 1024px) {
+  #seller-settings-overlay #settings-mobile-menu-btn,
+  #seller-settings-overlay #settings-mobile-menu-close,
+  #seller-settings-overlay #settings-mobile-menu-backdrop {
+    display: none !important;
+  }
+  #seller-settings-overlay #seller-settings-drawer > aside,
+  #seller-settings-overlay #settings-secondary-sidebar {
+    position: relative !important;
+    transform: none !important;
+    width: 16rem !important;
+    flex-shrink: 0 !important;
+  }
+}
+@media screen and (min-width: 1280px) {
+  #seller-settings-overlay #seller-settings-drawer > aside,
+  #seller-settings-overlay #settings-secondary-sidebar {
+    width: 18rem !important;
   }
 }
 /* Header capsule must not clip the Explore dropdown menu */

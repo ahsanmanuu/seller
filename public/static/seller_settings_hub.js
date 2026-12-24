@@ -56,26 +56,33 @@
       <div id="seller-settings-backdrop" onclick="window.closeSellerSettingsOverlay()" class="absolute inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-md transition-opacity duration-300 opacity-0 cursor-pointer"></div>
 
       <!-- Secondary Overlay Drawer (Full Viewport Seamless Mirror of Parent Dashboard) -->
-      <div id="seller-settings-drawer" class="relative w-full h-full bg-slate-50/95 dark:bg-[#090d16]/95 backdrop-blur-2xl flex flex-col md:flex-row transform -translate-x-full transition-transform duration-300 ease-out overflow-hidden z-10">
-        
+      <div id="seller-settings-drawer" class="relative w-full h-full bg-slate-50/95 dark:bg-[#090d16]/95 backdrop-blur-2xl flex flex-row transform -translate-x-full transition-transform duration-300 ease-out overflow-hidden z-10">
+
+        <!-- Mobile/Tablet Backdrop for 2nd Side Menu Bar -->
+        <div id="settings-mobile-menu-backdrop" onclick="window.toggleSettingsMobileMenu(false)" class="hidden lg:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+
         <!-- =============================================================== -->
         <!-- LEFT PANE: Secondary Overlay Side Menu Bar                      -->
         <!-- =============================================================== -->
-        <aside class="w-full md:w-64 xl:w-72 md:shrink-0 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] h-full select-none shadow-2xl">
+        <aside id="settings-secondary-sidebar" class="w-64 xl:w-72 shrink-0 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] h-full select-none shadow-2xl">
           
           <!-- Brand & Store Identity Header matching Parent Sidebar -->
-          <div class="p-4 space-y-3 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
-            <div class="flex items-center justify-between px-1">
-              <div class="flex items-center gap-2.5">
-                <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain" src="/static/sellerz-logo.png">
-                <div>
-                  
-                  <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Store Settings Hub</div>
+          <div class="p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
+            <div class="flex items-center justify-between px-1 gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img alt="Sellerz Logo" class="h-8 sm:h-9 w-auto max-w-[140px] object-contain" src="/static/sellerz-logo.png">
+                <div class="min-w-0">
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">Store Settings Hub</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-[10px] font-mono text-emerald-400 font-bold">12 HUBS</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="text-[10px] font-mono text-emerald-400 font-bold">12 HUBS</span>
+                </div>
+                <button type="button" id="settings-mobile-menu-close" onclick="window.toggleSettingsMobileMenu(false)" aria-label="Hide Settings Menu" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center cursor-pointer">
+                  <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
+                </button>
               </div>
             </div>
 
@@ -130,21 +137,25 @@
         <main class="flex-1 flex flex-col h-full bg-slate-50 dark:bg-[#090d16] min-w-0 overflow-hidden">
           
           <!-- Workspace Header Bar Matching Parent Header Navigation -->
-          <header class="px-6 lg:px-8 py-3.5 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-4 bg-white/90 dark:bg-[#0c101d]/90 backdrop-blur-2xl shrink-0">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono mb-0.5">
-                
-                <span class="material-symbols-outlined text-[10px]">chevron_right</span>
-                <span>Cockpit</span>
-                <span class="material-symbols-outlined text-[10px]">chevron_right</span>
-                <span class="text-slate-600 dark:text-slate-300">Settings</span>
-                <span class="material-symbols-outlined text-[10px]">chevron_right</span>
-                <span id="workspace-breadcrumb-active" class="text-emerald-600 dark:text-emerald-400 font-bold">Logistics Setting</span>
+          <header class="px-3 sm:px-6 lg:px-8 py-3 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-2 sm:gap-4 bg-white/90 dark:bg-[#0c101d]/90 backdrop-blur-2xl shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" id="settings-mobile-menu-btn" onclick="window.toggleSettingsMobileMenu()" aria-label="Toggle Store Settings Menu" title="Open Store Settings Menu" class="lg:hidden h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 text-slate-800 dark:text-slate-100 inline-flex items-center justify-center shrink-0 cursor-pointer">
+                <span class="material-symbols-outlined text-lg notranslate" translate="no">menu</span>
+              </button>
+              <div class="min-w-0">
+                <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono mb-0.5">
+                  <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                  <span>Cockpit</span>
+                  <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                  <span class="text-slate-600 dark:text-slate-300">Settings</span>
+                  <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                  <span id="workspace-breadcrumb-active" class="text-emerald-600 dark:text-emerald-400 font-bold">Logistics Setting</span>
+                </div>
+                <h1 id="workspace-header-title" class="text-sm sm:text-lg md:text-xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2 truncate">
+                  <span class="truncate">Logistics &amp; Shipping Configuration</span>
+                  <span id="workspace-header-badge" class="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold shrink-0">4 COURIERS</span>
+                </h1>
               </div>
-              <h1 id="workspace-header-title" class="text-lg md:text-xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Logistics &amp; Shipping Configuration</span>
-                <span id="workspace-header-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold">4 COURIERS</span>
-              </h1>
             </div>
 
             <!-- Header Quick Actions -->
@@ -270,6 +281,15 @@
     return '/builder';
   }
 
+  window.toggleSettingsMobileMenu = function (forceState) {
+    const overlay = document.getElementById('seller-settings-overlay');
+    if (!overlay) return;
+    const shouldOpen = typeof forceState === 'boolean'
+      ? forceState
+      : !overlay.classList.contains('settings-menu-open');
+    overlay.classList.toggle('settings-menu-open', shouldOpen);
+  };
+
   window.openSellerSettingsOverlay = function (category = 'logistics') {
     if (category === 'theme') {
       window.location.href = getTenantBuilderUrl();
@@ -291,9 +311,13 @@
     renderCategoryNavItems();
     renderActiveWorkspace();
 
-    // Instant animation trigger (Zero latency)
+    // Instant animation trigger (Zero latency) with explicit inline fallback
     overlay.classList.remove('hidden');
     overlay.classList.add('flex');
+    overlay.style.display = 'flex';
+    overlay.style.zIndex = '10050';
+    // Always open the 2nd side menu bar over the parent sidebar on mobile/tablet/laptop
+    overlay.classList.add('settings-menu-open');
     document.body.style.overflow = 'hidden';
 
     // Keep parent side menu bar sharp, visible & interactive on desktop
@@ -306,12 +330,15 @@
     requestAnimationFrame(() => {
       overlay.classList.remove('opacity-0');
       overlay.classList.add('opacity-100');
+      overlay.style.opacity = '1';
       if (backdrop) {
         backdrop.classList.remove('opacity-0');
         backdrop.classList.add('opacity-100');
+        backdrop.style.opacity = '1';
       }
       drawer.classList.remove('-translate-x-full');
       drawer.classList.add('translate-x-0');
+      drawer.style.transform = 'translateX(0)';
     });
 
     // Synchronize latest store settings in background
@@ -329,8 +356,10 @@
     if (!overlay || !drawer) return;
 
     // Animate out to left and restore parent sidebar sharpness
+    overlay.classList.remove('settings-menu-open');
     drawer.classList.add('-translate-x-full');
     drawer.classList.remove('translate-x-0');
+    drawer.style.transform = 'translateX(-100%)';
 
     const parentSidebar = document.getElementById('seller-parent-sidebar') || document.querySelector('aside');
     if (parentSidebar) {
@@ -341,13 +370,16 @@
     if (backdrop) {
       backdrop.classList.add('opacity-0');
       backdrop.classList.remove('opacity-100');
+      backdrop.style.opacity = '0';
     }
     overlay.classList.add('opacity-0');
     overlay.classList.remove('opacity-100');
+    overlay.style.opacity = '0';
 
     setTimeout(() => {
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
+      overlay.style.display = 'none';
       document.body.style.overflow = '';
     }, 300);
   };
@@ -361,6 +393,9 @@
     activeCategory = category;
     renderCategoryNavItems();
     renderActiveWorkspace();
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.toggleSettingsMobileMenu(false);
+    }
   };
 
   // =========================================================================

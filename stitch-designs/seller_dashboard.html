@@ -4726,34 +4726,64 @@
     }
   };
 
+  let __gpsOnLoadAttempted = false;
+  let __seasonalFetchInFlight = null;
+
   async function resolveBrowserGpsCoords(forceFresh = false) {
     return new Promise((resolve) => {
-      // Automatic mode: use fresh cached GPS silently; when absent, resolve null so
-      // the server auto-locates from the store profile/client IP — no prompt on every load.
-      // Only the manual refresh (forceFresh) prompts for live GPS.
-      if (!forceFresh) {
+      const readCachedCoords = () => {
         try {
           const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || 'null');
           if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
-            return resolve({ lat: cached.lat, lng: cached.lng });
+            return { lat: cached.lat, lng: cached.lng };
           }
         } catch {}
+        return null;
+      };
+
+      // Automatic mode: reuse fresh cached GPS silently; if absent, probe live GPS
+      // AT MOST ONCE per page load (only when permission is already granted so we
+      // never nag or loop). Otherwise return null so the server resolves from store
+      // profile / client IP. Manual refresh (forceFresh=true) always locks fresh GPS.
+      if (!forceFresh) {
+        const cached = readCachedCoords();
+        if (cached) {
+          __gpsOnLoadAttempted = true;
+          return resolve(cached);
+        }
+        if (__gpsOnLoadAttempted) return resolve(null);
+        __gpsOnLoadAttempted = true;
+        if (typeof navigator === 'undefined' || !navigator.geolocation) return resolve(null);
+        if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+          navigator.permissions.query({ name: 'geolocation' })
+            .then((perm) => {
+              if (!perm || perm.state !== 'granted') return resolve(null);
+              const onceTimer = setTimeout(() => resolve(null), 5500);
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  clearTimeout(onceTimer);
+                  const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                  try { localStorage.setItem('sellerhub_gps_coords', JSON.stringify({ ...coords, ts: Date.now() })); } catch {}
+                  resolve(coords);
+                },
+                () => {
+                  clearTimeout(onceTimer);
+                  resolve(null);
+                },
+                { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+              );
+            })
+            .catch(() => resolve(null));
+          return;
+        }
         return resolve(null);
       }
+
+      // Manual forceFresh GPS lock (user tapped the Location capsule)
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
         return resolve(null);
       }
-      const timer = setTimeout(() => {
-        if (!forceFresh) {
-          try {
-            const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || 'null');
-            if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
-              return resolve(cached);
-            }
-          } catch {}
-        }
-        resolve(null);
-      }, 6500);
+      const timer = setTimeout(() => resolve(null), 6500);
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           clearTimeout(timer);
@@ -4763,22 +4793,16 @@
         },
         () => {
           clearTimeout(timer);
-          if (!forceFresh) {
-            try {
-              const cached = JSON.parse(localStorage.getItem('sellerhub_gps_coords') || 'null');
-              if (cached && typeof cached.lat === 'number' && typeof cached.lng === 'number' && (Date.now() - (cached.ts || 0) < 30 * 60 * 1000)) {
-                return resolve(cached);
-              }
-            } catch {}
-          }
           resolve(null);
         },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: forceFresh ? 0 : 120000 }
+        { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
       );
     });
   }
 
   async function fetchSeasonalIntelligenceSilently(forceGps = false) {
+    if (!forceGps && __seasonalFetchInFlight) return __seasonalFetchInFlight;
+    const run = (async () => {
     try {
       const sid = window.currentStoreId || currentStoreId || 'dtech-cart';
       const coords = await resolveBrowserGpsCoords(forceGps);
@@ -4939,11 +4963,16 @@
       }
     } catch(e) {
       if (forceGps && window.sellerShowToast) window.sellerShowToast('Live weather & festival feed unavailable right now — showing last known badges.', 'error');
+    } finally {
+      __seasonalFetchInFlight = null;
     }
+    })();
+    if (!forceGps) __seasonalFetchInFlight = run;
+    return run;
   }
 
-  window.refreshLiveLocation = function() {
-    fetchSeasonalIntelligenceSilently(true);
+  window.refreshLiveLocation = function(forceFresh = false) {
+    return fetchSeasonalIntelligenceSilently(Boolean(forceFresh));
   };
 
   // Silent auto-refresh every 10 minutes (cached GPS / server store-location; no prompt)
@@ -5153,8 +5182,7 @@
     });
   }
 
-  // Auto fetch seasonal telemetry on startup
-  setTimeout(fetchSeasonalIntelligenceSilently, 1000);
+  // Seasonal telemetry runs once on DOMContentLoaded (no duplicate startup timer)
 
   // 8. MERCHANT PROFILE MODAL CONTROLLERS
   function computeSellerInitials(name) {
@@ -7804,7 +7832,7 @@
     }
 
     startTerminalClock();
-    window.refreshLiveLocation();
+    window.refreshLiveLocation(false);
     window.updateNetworkSignalTelemetry();
     setInterval(() => window.updateNetworkSignalTelemetry(false), 15000);
     // Run context, telemetry, membership, and Google Business in parallel (no waterfall!)
@@ -9139,7 +9167,7 @@
   })();
   (function () {
     var rtTimer = null;
-    window.addEventListener('sellerhub:realtime', function () {
+    window.addEventListener('sellerhub:realtime', function (ev) {
       if (document.hidden) return;
       if (rtTimer) clearTimeout(rtTimer);
       rtTimer = setTimeout(function () {
@@ -9152,7 +9180,8 @@
         if (window.syncDashboardRiskTelemetry) window.syncDashboardRiskTelemetry();
         if (window.fetchMembershipSilently) window.fetchMembershipSilently();
         if (window.fetchGoogleBusinessSilently) window.fetchGoogleBusinessSilently();
-        if (window.refreshLiveLocation) window.refreshLiveLocation(false);
+        var rtMeta = String((ev && ev.detail && (ev.detail.table || ev.detail.type || ev.detail.entity)) || '');
+        if (/store|location|setting/i.test(rtMeta) && window.refreshLiveLocation) window.refreshLiveLocation(false);
         if (window.updateNetworkSignalTelemetry) window.updateNetworkSignalTelemetry(false);
       }, 450);
     });
