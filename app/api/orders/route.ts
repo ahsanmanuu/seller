@@ -298,10 +298,8 @@ export async function POST(request: NextRequest) {
     };
 
     const order = await ordersService.create({
-      id: body.id,
       id: plannedOrderId,
       storeId,
-      orderNumber: body.orderNumber || body.id,
       orderNumber: plannedOrderNumber,
       awb: body.awb,
       customerName,
@@ -314,34 +312,29 @@ export async function POST(request: NextRequest) {
       fulfillmentStatus,
       shippingAddress: resolvedShippingAddress,
       items,
-    });
-    carrier: resolvedCarrierName,
+      carrier: resolvedCarrierName,
       paymentMethod: deliveryMetaSnapshot.paymentMethod,
-        invoiceNumber,
-        promoCode: appliedPromoCode || undefined,
-          discount: discountAmount,
-            deliveryMeta: deliveryMetaSnapshot,
+      invoiceNumber,
+      promoCode: appliedPromoCode || undefined,
+      discount: discountAmount,
+      deliveryMeta: deliveryMetaSnapshot,
     } as any);
 
-  // Auto-generate the invoice snapshot (number + timestamp) at dispatch time
-  // Mirror the invoice snapshot into local order-delivery.json + store_settings
-  try {
-    const invoiceDigits = String(order.orderNumber || order.id).replace(/\D/g, '').padStart(6, '0').slice(-6);
-    updateDeliveryFields(order.id, {
-      orderNumber: order.orderNumber || order.id,
-      storeId,
-      carrier: resolvedCarrierName,
-      promoCode: appliedPromoCode || undefined,
-      invoiceNumber: `INV-2026-${invoiceDigits}`,
-      invoiceGeneratedAt: new Date().toISOString(),
-      invoiceNumber,
-      invoiceGeneratedAt,
-      awb: (order as any).awb || undefined,
-      subtotal: itemsSubtotal,
-      discount: discountAmount,
-      shipping: shippingAmount,
-    });
-  } catch { }
+    // Mirror the invoice snapshot into local order-delivery.json + store_settings
+    try {
+      updateDeliveryFields(order.id, {
+        orderNumber: order.orderNumber || order.id,
+        storeId,
+        carrier: resolvedCarrierName,
+        promoCode: appliedPromoCode || undefined,
+        invoiceNumber,
+        invoiceGeneratedAt,
+        awb: (order as any).awb || undefined,
+        subtotal: itemsSubtotal,
+        discount: discountAmount,
+        shipping: shippingAmount,
+      });
+    } catch {}
 
   // Record redemption in the seller campaign ledger (best-effort).
   if (appliedPromoCode) {
