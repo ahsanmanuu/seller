@@ -2027,9 +2027,6 @@
             <button type="button" data-lt-tab="SELLER" onclick="window.setLandingTestimonialFilter('SELLER')" class="px-3 py-1.5 rounded-lg theme-body cursor-pointer">Sellers (<span id="lt-cnt-seller">0</span>)</button>
             <button type="button" data-lt-tab="BUYER" onclick="window.setLandingTestimonialFilter('BUYER')" class="px-3 py-1.5 rounded-lg theme-body cursor-pointer">Buyers (<span id="lt-cnt-buyer">0</span>)</button>
           </div>
-          <button type="button" onclick="window.openLandingTestimonialModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 shadow-md cursor-pointer">
-            + Share Your Story
-          </button>
         </div>
       </div>
 
@@ -2058,43 +2055,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Landing Testimonial Submission Modal -->
-    <div id="landing-testimonial-modal" class="hidden fixed inset-0 z-[9999] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
-      <form onsubmit="window.submitLandingTestimonial(event)" class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0c101d] border border-slate-200 dark:border-white/10 p-6 space-y-3 text-xs text-slate-900 dark:text-slate-100 shadow-2xl">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-display font-extrabold">Share Your SellerHub Testimonial</h3>
-          <button type="button" onclick="window.closeLandingTestimonialModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer text-base">✕</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <select id="lt-author-type" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-            <option value="SELLER">I am a Seller / Merchant</option>
-            <option value="BUYER">I am a Buyer / Customer</option>
-          </select>
-          <select id="lt-rating" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-            <option value="5">★★★★★ — 5 Stars</option>
-            <option value="4">★★★★☆ — 4 Stars</option>
-            <option value="3">★★★☆☆ — 3 Stars</option>
-            <option value="2">★★☆☆☆ — 2 Stars</option>
-            <option value="1">★☆☆☆☆ — 1 Star</option>
-          </select>
-          <input id="lt-author-name" required placeholder="Your Full Name" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-          <input id="lt-author-location" placeholder="City, State" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-          <input id="lt-store-name" placeholder="Store Name (optional)" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-          <input id="lt-avatar-url" placeholder="Avatar/Photo URL (optional)" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-        </div>
-        <div class="flex items-center gap-2">
-          <input type="file" id="lt-avatar-file" accept="image/*" class="hidden" onchange="window.uploadLandingTestimonialAvatar(event)" />
-          <button type="button" onclick="document.getElementById('lt-avatar-file')?.click()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold cursor-pointer">Upload Photo</button>
-          <span id="lt-upload-status" class="text-[11px] text-slate-500"></span>
-        </div>
-        <textarea id="lt-statement" required minlength="8" rows="3" placeholder="Tell us about your experience..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="window.closeLandingTestimonialModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 font-bold cursor-pointer">Cancel</button>
-          <button type="submit" id="lt-submit-btn" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Submit Testimonial</button>
-        </div>
-      </form>
-    </div>
 
     <!-- ========================================================================= -->
     <!-- 11. OBJECTIONS-HANDLING FAQ ACCORDION                                      -->
@@ -7396,32 +7356,62 @@
   window.renderLandingTestimonials = function(){
     var grid = document.getElementById('landing-testimonials-grid');
     if (!grid) return;
-    var items = ltFilter === 'SELLER' ? ltCache.sellerTestimonials
-      : ltFilter === 'BUYER' ? ltCache.buyerTestimonials
-      : ltCache.testimonials;
+    var items = [];
+    if (ltFilter === 'SELLER') {
+      items = ltCache.sellerTestimonials || [];
+    } else if (ltFilter === 'BUYER') {
+      items = ltCache.buyerTestimonials || [];
+    } else {
+      // Interleave Seller & Buyer testimonials so both roles always appear side-by-side on landing page
+      var sList = Array.isArray(ltCache.sellerTestimonials) ? ltCache.sellerTestimonials : [];
+      var bList = Array.isArray(ltCache.buyerTestimonials) ? ltCache.buyerTestimonials : [];
+      var maxLen = Math.max(sList.length, bList.length);
+      var seenIds = {};
+      for (var i = 0; i < maxLen; i++) {
+        if (i < sList.length && sList[i] && !seenIds[sList[i].id]) { seenIds[sList[i].id] = 1; items.push(sList[i]); }
+        if (i < bList.length && bList[i] && !seenIds[bList[i].id]) { seenIds[bList[i].id] = 1; items.push(bList[i]); }
+      }
+      if (!items.length && Array.isArray(ltCache.testimonials)) items = ltCache.testimonials;
+    }
     if (!items || items.length === 0) {
-      grid.innerHTML = '<div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">No published testimonials yet in this category. Be the first to share your experience!</div>';
+      grid.innerHTML = '<div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">No published testimonials yet in this category.</div>';
       return;
     }
     grid.innerHTML = items.slice(0, 9).map(function(t){
-      var initials = String(t.authorName || 'S').split(/\s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      var safeName = String(t.authorName || (t.authorType === 'SELLER' ? 'Merchant' : 'Buyer'));
+      var initials = safeName.split(/\s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'S';
       var isSeller = t.authorType === 'SELLER';
+      var ringCls = isSeller ? 'border-purple-500/60' : 'border-sky-500/60';
+      var gradCls = isSeller ? 'from-purple-600 to-indigo-500' : 'from-emerald-600 to-sky-500';
+      var fallbackHtml = '<div class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm flex items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>';
       var avatar = t.authorAvatarUrl
-        ? '<img src="' + esc(t.authorAvatarUrl) + '" alt="' + esc(t.authorName) + '" class="w-12 h-12 rounded-full object-cover border-2 ' + (isSeller ? 'border-purple-500/60' : 'border-sky-500/60') + ' shrink-0" />'
-        : '<div class="w-12 h-12 rounded-full bg-gradient-to-tr ' + (isSeller ? 'from-purple-600 to-indigo-500' : 'from-emerald-600 to-sky-500') + ' text-white font-bold text-sm flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
+        ? '<img src="' + esc(t.authorAvatarUrl) + '" alt="' + esc(safeName) + '" loading="lazy" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 ' + ringCls + ' shrink-0 bg-slate-100 dark:bg-slate-800" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />'
+          + '<div style="display:none" class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>'
+        : fallbackHtml;
+      var mediaArr = Array.isArray(t.mediaUrls) ? t.mediaUrls.filter(Boolean).slice(0, 3) : [];
+      var mediaStrip = mediaArr.length > 0
+        ? '<div class="flex items-center gap-2 pt-1">' + mediaArr.map(function(mUrl){
+            return '<img src="' + esc(mUrl) + '" alt="' + esc(safeName) + ' photo" loading="lazy" referrerpolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-white/10 shrink-0" onerror="this.style.display=\'none\';" />';
+          }).join('') + '</div>'
+        : '';
       var badge = isSeller
         ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/25">SELLER</span>'
         : '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25">BUYER</span>';
       var stars = '★'.repeat(Math.max(1, Math.min(5, Number(t.rating) || 5))) + '☆'.repeat(Math.max(0, 5 - (Number(t.rating) || 5)));
-      return '<article class="theme-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all">'
+      var replyHtml = t.sellerReply
+        ? '<div class="rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 px-3 py-2 text-[11px] theme-body"><span class="font-bold theme-heading">Merchant reply:</span> ' + esc(t.sellerReply) + '</div>'
+        : '';
+      return '<article data-testimonial-role="' + esc(t.authorType || 'BUYER') + '" class="theme-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all">'
         + '<div class="space-y-3">'
         + '<div class="flex items-center justify-between gap-2"><div class="text-amber-500 text-sm tracking-wider">' + stars + '</div>' + badge + '</div>'
         + (t.title ? '<div class="font-display font-bold text-sm theme-heading">' + esc(t.title) + '</div>' : '')
         + '<p class="text-sm theme-body leading-relaxed italic">"' + esc(t.statement) + '"</p>'
+        + mediaStrip
+        + replyHtml
         + '</div>'
         + '<div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">' + avatar
         + '<div class="min-w-0">'
-        + '<div class="font-bold text-xs theme-heading truncate">' + esc(t.authorName) + (t.verified ? ' <span class="text-emerald-500" title="Verified">✓</span>' : '') + '</div>'
+        + '<div class="font-bold text-xs theme-heading truncate">' + esc(safeName) + (t.verified ? ' <span class="text-emerald-500" title="Verified">✓</span>' : '') + '</div>'
         + '<div class="text-[11px] theme-muted truncate">' + esc(t.authorRole || (isSeller ? 'Merchant Partner' : 'Verified Buyer')) + (t.storeName ? ' • ' + esc(t.storeName) : '') + (t.authorLocation ? ' • ' + esc(t.authorLocation) : '') + '</div>'
         + '</div></div></article>';
     }).join('');
@@ -7457,62 +7447,6 @@
       set('lt-cnt-buyer', String(ltCache.buyerTestimonials.length));
       window.renderLandingTestimonials();
     } catch(_){}
-  };
-  window.openLandingTestimonialModal = function(){
-    var m = document.getElementById('landing-testimonial-modal');
-    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-  };
-  window.closeLandingTestimonialModal = function(){
-    var m = document.getElementById('landing-testimonial-modal');
-    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-  };
-  window.uploadLandingTestimonialAvatar = async function(ev){
-    var file = ev.target && ev.target.files && ev.target.files[0];
-    if (!file) return;
-    var st = document.getElementById('lt-upload-status');
-    if (st) st.textContent = 'Uploading...';
-    try {
-      var fd = new FormData();
-      fd.append('file', file);
-      fd.append('storeId', 'platform');
-      var r = await fetch('/api/testimonials/upload', { method: 'POST', body: fd });
-      var d = await r.json();
-      if (d && d.success && d.url) {
-        document.getElementById('lt-avatar-url').value = d.url;
-        if (st) st.textContent = 'Photo uploaded ✓';
-      } else if (st) { st.textContent = (d && d.error) || 'Upload failed'; }
-    } catch(_){ if (st) st.textContent = 'Upload failed'; }
-  };
-  window.submitLandingTestimonial = async function(ev){
-    ev.preventDefault();
-    var btn = document.getElementById('lt-submit-btn');
-    if (btn) btn.disabled = true;
-    try {
-      var r = await fetch('/api/public/testimonials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          authorType: document.getElementById('lt-author-type').value,
-          rating: Number(document.getElementById('lt-rating').value || 5),
-          authorName: document.getElementById('lt-author-name').value.trim(),
-          authorLocation: document.getElementById('lt-author-location').value.trim(),
-          storeName: document.getElementById('lt-store-name').value.trim(),
-          authorAvatarUrl: document.getElementById('lt-avatar-url').value.trim(),
-          statement: document.getElementById('lt-statement').value.trim(),
-          source: 'PARENT_LANDING',
-        }),
-      });
-      var d = await r.json();
-      if (!d || !d.success) throw new Error((d && d.error) || 'Submission failed');
-      ev.target.reset();
-      window.closeLandingTestimonialModal();
-      window.loadLandingTestimonials();
-      if (window.sellerShowToast) window.sellerShowToast('Thank you! Your testimonial is saved in real time.', 'format_quote');
-    } catch(err){
-      alert((err && err.message) || 'Could not submit testimonial');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.loadLandingTestimonials);
   else window.loadLandingTestimonials();

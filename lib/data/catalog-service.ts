@@ -752,12 +752,18 @@ export async function syncProductToPrismaAndPublished(p: CatalogProduct): Promis
 
     for (const dirSlug of targetDirs) {
       if (!isTenantMatch(dirSlug, p.storeId)) continue;
-      const pubProductsPath = path.resolve(pubBaseDir, dirSlug, 'data', 'products.json');
-      if (!fs.existsSync(pubProductsPath)) continue;
+      const storeDir = path.resolve(pubBaseDir, dirSlug);
+      if (!fs.existsSync(storeDir)) continue;
+      const pubDataDir = path.join(storeDir, 'data');
+      const pubProductsPath = path.join(pubDataDir, 'products.json');
       try {
-        const raw = fs.readFileSync(pubProductsPath, 'utf8');
-        const storeProducts: any[] = JSON.parse(raw);
-        const filtered = storeProducts.filter((x) => x.id !== p.id && x.slug !== p.slug);
+        if (!fs.existsSync(pubDataDir)) fs.mkdirSync(pubDataDir, { recursive: true });
+        let storeProducts: any[] = [];
+        if (fs.existsSync(pubProductsPath)) {
+          const parsed = JSON.parse(fs.readFileSync(pubProductsPath, 'utf8'));
+          storeProducts = Array.isArray(parsed) ? parsed : [];
+        }
+        const filtered = storeProducts.filter((x) => x && x.id !== p.id && x.slug !== p.slug);
         filtered.unshift(pubItem);
         fs.writeFileSync(pubProductsPath, JSON.stringify(filtered, null, 2), 'utf8');
       } catch {}

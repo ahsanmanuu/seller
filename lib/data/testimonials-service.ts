@@ -193,7 +193,7 @@ function rowToRecord(r: any): TestimonialRecord {
     authorPhone: r.author_phone || r.authorPhone || undefined,
     authorLocation: r.author_location || r.authorLocation || '',
     authorRole: r.author_role || r.authorRole || (authorType === 'SELLER' ? 'Store Owner' : 'Verified Buyer'),
-    authorAvatarUrl: sanitizeUrl(r.author_avatar_url || r.authorAvatarUrl || ''),
+    authorAvatarUrl: sanitizeUrl(r.author_avatar_url || r.authorAvatarUrl || r.avatar_url || r.photo_url || ''),
     productId: r.product_id || r.productId || undefined,
     productTitle: r.product_title || r.productTitle || undefined,
     orderNumber: r.order_number || r.orderNumber || undefined,
@@ -522,23 +522,30 @@ export async function getPublicTestimonials(options: {
     };
   }
 
-  // Platform scope: top realtime SELLER + BUYER published testimonials
+  // Platform scope: top realtime SELLER + BUYER published testimonials (photo-bearing prioritized & interleaved)
   const published = all.filter((t) => t.status === 'PUBLISHED');
+  const hasPhoto = (t: TestimonialRecord) => Number(Boolean(t.authorAvatarUrl || (Array.isArray(t.mediaUrls) && t.mediaUrls.length > 0)));
   const sortTop = (a: TestimonialRecord, b: TestimonialRecord) =>
     Number(b.featuredLanding) - Number(a.featuredLanding) ||
+    hasPhoto(b) - hasPhoto(a) ||
     Number(b.verified) - Number(a.verified) ||
     b.rating - a.rating ||
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 
   const sellers = published.filter((t) => t.authorType === 'SELLER').sort(sortTop);
   const buyers = published.filter((t) => t.authorType === 'BUYER').sort(sortTop);
-  const combined = [...published].sort(sortTop);
+  const interleaved: TestimonialRecord[] = [];
+  const maxPairs = Math.max(sellers.length, buyers.length);
+  for (let i = 0; i < maxPairs; i++) {
+    if (i < sellers.length) interleaved.push(sellers[i]);
+    if (i < buyers.length) interleaved.push(buyers[i]);
+  }
 
   return {
     scope: 'platform',
     storeId: 'platform',
     summary: computeTestimonialSummary(published),
-    testimonials: combined.slice(0, limit).map(toPublicTestimonialDTO),
+    testimonials: interleaved.slice(0, limit).map(toPublicTestimonialDTO),
     sellerTestimonials: sellers.slice(0, Math.ceil(limit / 2) + 2).map(toPublicTestimonialDTO),
     buyerTestimonials: buyers.slice(0, Math.ceil(limit / 2) + 2).map(toPublicTestimonialDTO),
     lastSyncedAt: new Date().toISOString(),

@@ -179,6 +179,10 @@ export async function GET(
 
       // Normalize legacy internal links (e.g. `/shop`, `/story`, `/about`) & inject live compliance/realtime scripts
       let html = normalizePublishedHtmlLinks(found.buffer.toString('utf-8'), found.matchedSlug || rawStoreSegment);
+      // Guard older published bundles against ReferenceError when Tailwind CDN is slow or blocked
+      if (html.includes('tailwind.config =') && !html.includes('window.tailwind = window.tailwind')) {
+        html = html.replace(/tailwind\.config\s*=/, 'window.tailwind = window.tailwind || {};\n    tailwind.config =');
+      }
       const snippets: string[] = [];
       if (!html.includes('cookie-consent.js')) {
         snippets.push('<script src="/static/cookie-consent.js" defer></script>');

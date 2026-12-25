@@ -1068,13 +1068,31 @@ export const productGridDefinition: ComponentDefinition = {
                 />
               )}
               {!isLoading && (
-                <div className="p-8 sm:p-12 text-center border border-dashed border-slate-800 rounded-2xl bg-slate-900/30">
-                  <span className="text-3xl mb-3 block">📦</span>
-                  <p className="text-sm font-semibold text-slate-300">No products available</p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Products added to your inventory will automatically populate this live showcase.
-                  </p>
-                </div>
+                <>
+                  <div
+                    data-empty-state="true"
+                    className="p-8 sm:p-12 text-center border border-dashed border-slate-800 rounded-2xl bg-slate-900/30"
+                  >
+                    <span className="text-3xl mb-3 block">📦</span>
+                    <p className="text-sm font-semibold text-slate-300">No products available</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Products added to your inventory will automatically populate this live showcase.
+                    </p>
+                  </div>
+                  <div
+                    style={{ gap: stGrid.gap || undefined }}
+                    data-empty-ssr="true"
+                    className={`sovereign-products-grid hidden grid ${gridColsClass} gap-4 sm:gap-6 ${
+                      cardPosition === 'center'
+                        ? 'justify-items-center'
+                        : cardPosition === 'right'
+                          ? 'justify-items-end'
+                          : cardPosition === 'left'
+                            ? 'justify-items-start'
+                            : ''
+                    }`}
+                  />
+                </>
               )}
             </>
           ) : (

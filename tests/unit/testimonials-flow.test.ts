@@ -119,6 +119,21 @@ describe('Multi-Tenant Realtime Testimonials Flow', () => {
 
     // 6. Verify migration file exists
     expect(fs.existsSync(path.resolve(process.cwd(), 'migrations/025_create_testimonials_tables.sql'))).toBe(true);
+
+    // 7. Verify landing_page.html interleaves SELLER + BUYER, shows photos, and has ZERO upload/submit UI
+    const stitchLanding = fs.readFileSync(path.resolve(process.cwd(), 'stitch-designs/landing_page.html'), 'utf-8');
+    const staticLanding = fs.readFileSync(path.resolve(process.cwd(), 'public/static/landing_page.html'), 'utf-8');
+    expect(stitchLanding).toBe(staticLanding);
+    expect(stitchLanding).not.toContain('landing-testimonial-modal');
+    expect(stitchLanding).not.toContain('openLandingTestimonialModal');
+    expect(stitchLanding).not.toContain('uploadLandingTestimonialAvatar');
+    expect(stitchLanding).not.toContain('lt-avatar-file');
+    expect(stitchLanding).not.toContain('Share Your Story');
+    expect(stitchLanding).toContain('authorAvatarUrl');
+    expect(stitchLanding).toContain('mediaUrls');
+    expect(landing.testimonials.length).toBeGreaterThanOrEqual(2);
+    expect(landing.testimonials[0].authorType).toBe('SELLER');
+    expect(landing.testimonials[1].authorType).toBe('BUYER');
   });
 
   it('computes empty summary cleanly', () => {

@@ -7668,16 +7668,91 @@ export function generateStoreJs(blueprint?: any): string {
   }
 
   function initProductFilters() {
-    const grid = document.querySelector('.sovereign-products-grid');
+    var grids = Array.from(document.querySelectorAll('.sovereign-products-grid'));
+    var sections = Array.from(document.querySelectorAll('section[data-component-type="product-grid"], [data-section-type="product-grid"], .sovereign-product-grid-section'));
+    var grid = grids[0] || null;
+    var primarySection = grid && grid.closest ? (grid.closest('section[data-component-type="product-grid"], [data-section-type="product-grid"], .sovereign-product-grid-section') || grid.closest('section')) : (sections[0] || null);
     const sortSelects = document.querySelectorAll('.sovereign-sort-select');
 
-    if (!grid) {
-      // Basic fallback if grid element is missing
+    if (!grid && !primarySection) {
       return;
     }
 
+    function ensureGridElement(hostSection) {
+      var existing = hostSection ? hostSection.querySelector('.sovereign-products-grid') : document.querySelector('.sovereign-products-grid');
+      if (existing) {
+        existing.classList.remove('hidden');
+        existing.removeAttribute('data-empty-ssr');
+        return existing;
+      }
+      if (!hostSection) return null;
+      var wrapper = hostSection.querySelector('.max-w-6xl, .container') || hostSection;
+      var created = document.createElement('div');
+      created.className = 'sovereign-products-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6';
+      created.setAttribute('data-runtime-mounted', 'true');
+      var emptyBox = hostSection.querySelector('[data-empty-state="true"]');
+      if (emptyBox && emptyBox.parentNode) {
+        emptyBox.parentNode.insertBefore(created, emptyBox.nextSibling);
+      } else {
+        wrapper.appendChild(created);
+      }
+      return created;
+    }
+
+    function hideEmptyStates(hostSection) {
+      var scope = hostSection || document;
+      scope.querySelectorAll('[data-empty-state="true"]').forEach(function (el) {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      });
+      scope.querySelectorAll('p').forEach(function (p) {
+        if (String(p.textContent || '').trim().toLowerCase() === 'no products available') {
+          var box = p.closest('div');
+          if (box && box !== scope) {
+            box.classList.add('hidden');
+            box.style.display = 'none';
+          }
+        }
+      });
+    }
+
     window.SovereignData.loadProducts().then(async function (allProducts) {
-      if (!allProducts || allProducts.length === 0) return;
+      if (!allProducts || allProducts.length === 0) {
+        // Still listen for live additions so empty storefronts auto-populate once seller adds/imports products
+        if (primarySection && !primarySection.dataset.sovereignEmptyWatcher) {
+          primarySection.dataset.sovereignEmptyWatcher = '1';
+          window.addEventListener('sellerhub:realtime', function (ev) {
+            var tbl = String((ev && ev.detail && ev.detail.table) || '').toLowerCase();
+            if (!tbl || tbl === 'products' || tbl === 'catalog_products' || tbl === 'inventory') {
+              initProductFilters();
+            }
+          });
+          try {
+            if ('BroadcastChannel' in window) {
+              var emptyCh = new BroadcastChannel('sovereign_builder_sync');
+              emptyCh.onmessage = function (ev) {
+                if (ev && ev.data && (ev.data.type === 'CATALOG_PRODUCTS_UPDATED' || ev.data.type === 'INVENTORY_UPDATED')) {
+                  initProductFilters();
+                }
+              };
+            }
+          } catch {}
+        }
+        return;
+      }
+
+      if (!grid) {
+        grid = ensureGridElement(primarySection);
+      } else {
+        grid.classList.remove('hidden');
+        grid.removeAttribute('data-empty-ssr');
+      }
+      if (!grid) return;
+      hideEmptyStates(primarySection);
+      if (typeof window !== 'undefined') {
+        window.SOVEREIGN_PRODUCTS = allProducts;
+        window.__SOVEREIGN_PRODUCTS__ = allProducts;
+      }
 
       const gridSection = grid.closest ? (grid.closest('[data-card-style]') || grid.closest('section') || grid) : grid;
       const gds = (gridSection && gridSection.dataset) ? gridSection.dataset : {};
@@ -7880,6 +7955,12 @@ export function generateStoreJs(blueprint?: any): string {
         }
         window.addEventListener('storage', function (ev) {
           if (ev && ev.key === 'sovereign_catalog_sync_ts') {
+            refreshStorefrontProducts();
+          }
+        });
+        window.addEventListener('sellerhub:realtime', function (ev) {
+          var tbl = String((ev && ev.detail && ev.detail.table) || '').toLowerCase();
+          if (!tbl || tbl === 'products' || tbl === 'catalog_products' || tbl === 'inventory') {
             refreshStorefrontProducts();
           }
         });
@@ -8378,11 +8459,31 @@ export function generateStoreJs(blueprint?: any): string {
         }
       });
 
-      // Preserve customized SSR-rendered product cards on initial default view unless a filter/sort/collection is active
-      const hasSsrCards = Boolean(grid && grid.children && grid.children.length > 0 && !activeCollectionHandle && activeCategory === 'all' && activeSort === 'featured');
-      if (hasSsrCards) {
-        const ssrFiltered = getFilteredAndSortedProducts();
-        const renderedCount = grid.children.length;
+      // Preserve customized SSR-rendered product cards ONLY when SSR already matches live catalog count & top IDs
+      const ssrFiltered = getFilteredAndSortedProducts();
+      const ssrCards = Array.from(grid.children || []).filter(function (el) {
+        return el && el.nodeType === 1 && el.matches && el.matches('article, .sovereign-product-card, .product-card');
+      });
+      const expectedFirstBatch = ssrFiltered.slice(0, Math.min(pageSize, ssrFiltered.length));
+      const ssrTopIds = ssrCards.slice(0, expectedFirstBatch.length).map(function (el) {
+        var pid = el.getAttribute('data-product-id') || '';
+        if (!pid) {
+          var qv = el.querySelector('[data-product-id]');
+          if (qv) pid = qv.getAttribute('data-product-id') || '';
+        }
+        return String(pid).toLowerCase();
+      });
+      const liveMatchesSsr =
+        ssrCards.length > 0 &&
+        !activeCollectionHandle &&
+        activeCategory === 'all' &&
+        activeSort === 'featured' &&
+        ssrCards.length >= expectedFirstBatch.length &&
+        expectedFirstBatch.every(function (p, i) {
+          return !ssrTopIds[i] || ssrTopIds[i] === String(p.id || '').toLowerCase();
+        });
+      if (liveMatchesSsr) {
+        const renderedCount = ssrCards.length;
         currentPage = Math.max(1, Math.ceil(renderedCount / pageSize));
         allRenderedForCategory = renderedCount >= ssrFiltered.length;
         updateViewAllContext(renderedCount, ssrFiltered.length);
@@ -9200,6 +9301,14 @@ export function generateStoreJs(blueprint?: any): string {
   window.SovereignData = {
     resolveStoreId: function () {
       try {
+        if (typeof window !== 'undefined' && window.__SOVEREIGN_STORE__) {
+          if (window.__SOVEREIGN_STORE__.slug) return String(window.__SOVEREIGN_STORE__.slug);
+          if (window.__SOVEREIGN_STORE__.id) return String(window.__SOVEREIGN_STORE__.id);
+        }
+        if (typeof document !== 'undefined') {
+          var metaSlug = document.querySelector('meta[name="store-slug"]');
+          if (metaSlug && metaSlug.getAttribute('content')) return String(metaSlug.getAttribute('content')).trim();
+        }
         if (typeof window !== 'undefined' && window.SOVEREIGN_STORE) {
           if (window.SOVEREIGN_STORE.slug) return String(window.SOVEREIGN_STORE.slug);
           if (window.SOVEREIGN_STORE.id) return String(window.SOVEREIGN_STORE.id);
@@ -9223,29 +9332,34 @@ export function generateStoreJs(blueprint?: any): string {
       let liveProducts = [];
       let jsonProducts = [];
 
-      // 1. Try fresh static storefront data/products.json (instant local snapshot updated on every catalog change)
-      try {
-        const res = await fetch('data/products.json' + plainBust, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
+      // Fetch static snapshot & live multi-tenant API in parallel so cold starts/Supabase queries never block cards
+      var jsonPromise = fetch('data/products.json' + plainBust, { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
           if (Array.isArray(data)) jsonProducts = data;
-        }
-      } catch {}
+          else if (data && Array.isArray(data.products)) jsonProducts = data.products;
+          else if (data && Array.isArray(data.data)) jsonProducts = data.data;
+        })
+        .catch(function () {});
 
-      // 2. Try live commerce API /api/data/products (proxied by serve-published.mjs or direct Next.js) with fast timeout
-      try {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch {} }, 1200) : null;
-        const apiRes = await fetch('/api/data/products' + cacheBust, {
-          cache: 'no-store',
-          signal: ctrl ? ctrl.signal : undefined,
-        });
+      var apiPromise = (async function () {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch {} }, 4500) : null;
+        try {
+          var apiRes = await fetch('/api/data/products' + cacheBust, {
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined,
+          });
+          if (apiRes.ok) {
+            var payload = await apiRes.json();
+            if (payload && Array.isArray(payload.data)) liveProducts = payload.data;
+            else if (Array.isArray(payload)) liveProducts = payload;
+          }
+        } catch {}
         if (timer) clearTimeout(timer);
-        if (apiRes.ok) {
-          const payload = await apiRes.json();
-          if (payload && Array.isArray(payload.data)) liveProducts = payload.data;
-        }
-      } catch {}
+      })();
+
+      await Promise.allSettled([jsonPromise, apiPromise]);
 
       // Merge prioritizing freshest liveProducts + jsonProducts sorted newest first
       if (liveProducts.length > 0 || jsonProducts.length > 0) {
@@ -9253,6 +9367,9 @@ export function generateStoreJs(blueprint?: any): string {
         const seen = new Set();
         const pushUnique = function (item) {
           if (!item || !item.id) return;
+          const st = String(item.status || '').toUpperCase();
+          if (st === 'BLOCKED' || st === 'ARCHIVED' || st === 'DRAFT') return;
+          if (item.active === false) return;
           const k = String(item.id).toLowerCase();
           if (seen.has(k)) return;
           seen.add(k);
@@ -9265,10 +9382,15 @@ export function generateStoreJs(blueprint?: any): string {
           const tB = b.updatedAt ? new Date(b.updatedAt).getTime() : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
           return tB - tA;
         });
+        if (typeof window !== 'undefined' && merged.length > 0) {
+          window.SOVEREIGN_PRODUCTS = merged;
+          window.__SOVEREIGN_PRODUCTS__ = merged;
+        }
         return merged;
       }
 
       if (typeof window !== 'undefined' && window.SOVEREIGN_PRODUCTS && Array.isArray(window.SOVEREIGN_PRODUCTS) && window.SOVEREIGN_PRODUCTS.length > 0) {
+        window.__SOVEREIGN_PRODUCTS__ = window.SOVEREIGN_PRODUCTS;
         return window.SOVEREIGN_PRODUCTS;
       }
       return [];
@@ -10506,6 +10628,7 @@ export function generateStoreJs(blueprint?: any): string {
         window.SovereignData.loadProducts().then(function (prods) {
           if (Array.isArray(prods) && prods.length > 0) {
             window.SOVEREIGN_PRODUCTS = prods;
+            window.__SOVEREIGN_PRODUCTS__ = prods;
             try { Cart.renderDrawer(); } catch (_) {}
             try { if (typeof window.renderCartPage === 'function') window.renderCartPage(); } catch (_) {}
           }
@@ -11169,7 +11292,7 @@ export function generateStoreJs(blueprint?: any): string {
           slug = (typeof getStoreSlug === 'function' ? getStoreSlug() : '') || (window.__STORE_SLUG__ || '');
         } catch (_) {}
         if (!slug) {
-          var m = String(window.location.pathname || '').match(/\/store\/([^/]+)/);
+          var m = String(window.location.pathname || '').match(/\\/store\\/([^/]+)/);
           if (m) slug = decodeURIComponent(m[1]);
         }
         var items = [];

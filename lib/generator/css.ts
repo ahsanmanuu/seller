@@ -6976,6 +6976,14 @@ details.faq-item[open] .faq-chevron {
     transform: translateY(0) scale(1);
     will-change: auto;
   }
+  /* Never hide product grids or product cards at opacity: 0 on slow/blocked JS */
+  .sovereign-product-card[data-animate],
+  .product-card[data-animate],
+  section[data-component-type="product-grid"][data-animate],
+  .sovereign-product-grid-section[data-animate] {
+    opacity: 1;
+    transform: none;
+  }
   .sovereign-product-card:hover {
     transform: translateY(-4px);
   }

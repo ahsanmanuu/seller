@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const limit = Number(searchParams.get('limit') || 12);
 
     const scope: 'platform' | 'store' =
-      rawScope === 'store' || (rawScope !== 'platform' && Boolean(storeId))
+      rawScope === 'store' || (rawScope !== 'platform' && rawScope !== 'landing' && Boolean(storeId))
         ? 'store'
         : 'platform';
 
