@@ -4,6 +4,7 @@ import { ProductData } from './types';
 import { readDbJsonProducts, writeDbJsonProducts, removeProductFromPublishedStores, CatalogProduct } from './catalog-service';
 import { normalizeProductSpecificationProfile } from './product-specs';
 import { supabaseAdmin, isSupabaseConfigured, uploadStoreMedia } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
 import { emitRealtimeEvent } from '../realtime/event-bus';
 
@@ -745,20 +746,23 @@ export const productsService = {
             specifications: savedCatalogEntry?.specifications || productFields.specifications || {},
             status: created.active ? 'ACTIVE' : 'BLOCKED',
           };
-          const { error: prodErr } = await supabaseAdmin.from('products').upsert(fullProductPayload, { onConflict: 'id' });
-          if (prodErr) {
-            const { error: minErr } = await supabaseAdmin.from('products').upsert({
-              id: created.id,
-              store_id: sbStoreId,
-              title: created.name,
-              sku: savedCatalogEntry?.sku || (productFields as any).sku || `SKU-${created.id.slice(-6).toUpperCase()}`,
-              base_price: baseRupees,
-              stock_quantity: stockQuantity ?? 10,
-              category: created.category || 'General',
-              images: uploadedImages,
-              status: created.active ? 'ACTIVE' : 'BLOCKED',
-            }, { onConflict: 'id' });
-            if (minErr) console.warn('[ProductsService.create] Supabase products upsert warning:', minErr.message);
+          const okFull = await safeSupabaseUpsert('products', fullProductPayload, 'id');
+          if (!okFull) {
+            await safeSupabaseUpsert(
+              'products',
+              {
+                id: created.id,
+                store_id: sbStoreId,
+                title: created.name,
+                sku: savedCatalogEntry?.sku || (productFields as any).sku || `SKU-${created.id.slice(-6).toUpperCase()}`,
+                base_price: baseRupees,
+                stock_quantity: stockQuantity ?? 10,
+                category: created.category || 'General',
+                images: uploadedImages,
+                status: created.active ? 'ACTIVE' : 'BLOCKED',
+              },
+              'id'
+            );
           }
         } catch { }
       }

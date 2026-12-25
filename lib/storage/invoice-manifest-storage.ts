@@ -7,6 +7,7 @@ import {
   uploadStoreMedia,
 } from '@/lib/storage/supabase-storage';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
+import { safeSupabaseUpsert } from '@/lib/geo/persist-location';
 
 function pdfEscape(str: string): string {
   return String(str || '')
@@ -195,12 +196,7 @@ export async function persistOrderInvoiceToSupabase(
         invoice_date: invoice.invoiceGeneratedAt || new Date().toISOString(),
       };
 
-      const { error } = await supabaseAdmin
-        .from('order_invoices')
-        .upsert(coreRow, { onConflict: 'id' });
-      if (error) {
-        console.warn('[InvoiceStorage] order_invoices upsert notice:', error.message);
-      }
+      await safeSupabaseUpsert('order_invoices', coreRow, 'id');
     } catch (err) {
       console.warn('[InvoiceStorage] Supabase order_invoices error:', err);
     }
@@ -256,17 +252,23 @@ export async function persistManifestSlipToSupabase(input: ManifestSlipInput): P
 
   if (isSupabaseConfigured() && supabaseAdmin && orderId) {
     try {
-      await supabaseAdmin.from('order_tracking_events').insert({
-        id: slipId,
-        order_id: orderId,
-        status: slipType,
-        location: input.address?.city ? `${input.address.city}, ${input.address.state || ''}`.trim() : 'Dispatch Hub',
-        description: `Manifest generated (${input.carrier || 'BlueDart Air'} · AWB ${input.awb || 'PENDING'})${manifestUrl ? ` · ${manifestUrl}` : ''}`,
-      });
+      await safeSupabaseUpsert(
+        'order_tracking_events',
+        {
+          id: slipId,
+          order_id: orderId,
+          store_id: storeId,
+          status: slipType,
+          location: input.address?.city ? `${input.address.city}, ${input.address.state || ''}`.trim() : 'Dispatch Hub',
+          description: `Manifest generated (${input.carrier || 'BlueDart Air'} · AWB ${input.awb || 'PENDING'})${manifestUrl ? ` · ${manifestUrl}` : ''}`,
+        },
+        'id'
+      );
     } catch {}
 
     try {
-      const { error } = await supabaseAdmin.from('order_manifests').upsert(
+      await safeSupabaseUpsert(
+        'order_manifests',
         {
           id: slipId,
           order_id: orderId,
@@ -285,11 +287,8 @@ export async function persistManifestSlipToSupabase(input: ManifestSlipInput): P
           },
           updated_at: new Date().toISOString(),
         },
-        { onConflict: 'order_id,slip_type' }
+        'order_id,slip_type'
       );
-      if (error && !/Could not find the table|relation .* does not exist/i.test(error.message)) {
-        console.warn('[ManifestStorage] order_manifests upsert notice:', error.message);
-      }
     } catch {}
   }
 

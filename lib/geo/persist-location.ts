@@ -43,9 +43,75 @@ export async function resolveCompleteSellerLocation(
   return loc;
 }
 
+const ensuredStoreIdsCache = new Map<string, number>();
+const ENSURED_STORE_TTL_MS = 5 * 60_000;
+
 /**
- * Supabase resilient upsert helper: retries stripping missing schema columns
- * if the live project hasn't executed the newest ALTER TABLE yet.
+ * Ensures the parent `public.stores` row exists before inserting/upserting child rows
+ * (orders, customer_addresses, customer_wallets, customer_reviews, tickets, warranties, etc.)
+ * whose `store_id` references `public.stores(id)`.
+ */
+export async function ensureSupabaseStoreRowExists(rawStoreId: string): Promise<boolean> {
+  if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) return false;
+  const cleanId = String(rawStoreId || '').trim();
+  if (!cleanId) return false;
+  const cachedAt = ensuredStoreIdsCache.get(cleanId);
+  if (cachedAt && Date.now() - cachedAt < ENSURED_STORE_TTL_MS) return true;
+
+  try {
+    const { data: existing } = await supabaseAdmin
+      .from('stores')
+      .select('id')
+      .eq('id', cleanId)
+      .maybeSingle();
+    if (existing?.id) {
+      ensuredStoreIdsCache.set(cleanId, Date.now());
+      return true;
+    }
+
+    const displayName =
+      cleanId === 'store_artisan_01' || cleanId === 'artisancrafts'
+        ? 'ArtisanCrafts by Priya'
+        : cleanId
+            .replace(/^store_/, '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+    const slug = cleanId === 'store_artisan_01' ? 'artisancrafts' : cleanId.replace(/^store_/, '');
+
+    const { error } = await supabaseAdmin.from('stores').upsert(
+      {
+        id: cleanId,
+        name: displayName || cleanId,
+        slug: slug || cleanId,
+        category: 'General',
+      },
+      { onConflict: 'id' }
+    );
+    if (!error) {
+      ensuredStoreIdsCache.set(cleanId, Date.now());
+      return true;
+    }
+    // Retry minimal payload if optional columns differ
+    const { error: minErr } = await supabaseAdmin.from('stores').upsert(
+      {
+        id: cleanId,
+        name: displayName || cleanId,
+        slug: `${slug || cleanId}-${Date.now().toString(36).slice(-4)}`,
+      },
+      { onConflict: 'id' }
+    );
+    if (!minErr) {
+      ensuredStoreIdsCache.set(cleanId, Date.now());
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+/**
+ * Supabase resilient upsert helper:
+ *  - Strips missing schema columns if the live project hasn't run the newest ALTER TABLE yet
+ *  - Auto-provisions missing parent `public.stores(id)` rows on FK `23503` errors and retries
  */
 export async function safeSupabaseUpsert(
   table: string,
@@ -54,10 +120,37 @@ export async function safeSupabaseUpsert(
 ): Promise<boolean> {
   if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) return false;
   const payload = { ...row };
-  for (let attempt = 0; attempt < 6; attempt++) {
+  let ensuredParentStore = false;
+  for (let attempt = 0; attempt < 8; attempt++) {
     const { error } = await supabaseAdmin.from(table).upsert(payload, { onConflict });
     if (!error) return true;
     const msg = String(error.message || '');
+    const code = String((error as any).code || '');
+
+    // Self-heal missing parent public.stores(id) row on foreign key violation
+    if (
+      !ensuredParentStore &&
+      table !== 'stores' &&
+      (code === '23503' || /foreign key constraint/i.test(msg)) &&
+      /store_id|stores/i.test(msg) &&
+      payload.store_id
+    ) {
+      ensuredParentStore = true;
+      const ok = await ensureSupabaseStoreRowExists(String(payload.store_id));
+      if (ok) continue;
+    }
+
+    // Nullable order_id FK safety (e.g. customer_warranties / wallet_transactions synced before order row)
+    if (
+      (code === '23503' || /foreign key constraint/i.test(msg)) &&
+      /order_id/i.test(msg) &&
+      payload.order_id !== undefined &&
+      payload.order_id !== null
+    ) {
+      payload.order_id = null;
+      continue;
+    }
+
     const colMatch =
       msg.match(/Could not find the '([^']+)' column/i) ||
       msg.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);

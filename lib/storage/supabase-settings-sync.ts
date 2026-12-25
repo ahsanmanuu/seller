@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
+import { safeSupabaseUpsert } from '@/lib/geo/persist-location';
 import { emitRealtimeEvent, registerRealtimeCacheInvalidator } from '@/lib/realtime/event-bus';
 
 let supabaseNetworkDownUntil = 0;
@@ -766,7 +767,8 @@ export async function syncSupportTicketsToSupabaseSilently(
     if (!resolvedId) return;
     await Promise.allSettled(
       slim.slice(0, 40).map((c: any) =>
-        supabaseAdmin!.from('customer_tickets').upsert(
+        safeSupabaseUpsert(
+          'customer_tickets',
           {
             id: String(c.id),
             ticket_number: String(c.ticketNumber || c.id),
@@ -787,7 +789,7 @@ export async function syncSupportTicketsToSupabaseSilently(
             created_at: c.createdAt || new Date().toISOString(),
             updated_at: c.updatedAt || new Date().toISOString(),
           },
-          { onConflict: 'id' }
+          'id'
         )
       )
     );
@@ -871,7 +873,8 @@ export async function syncWarrantiesToSupabaseSilently(warranties: any[]): Promi
       const resolvedId = (await resolveSupabaseStoreId(sid)) || sid;
       await Promise.allSettled(
         list.map((w: any) =>
-          supabaseAdmin!.from('customer_warranties').upsert(
+          safeSupabaseUpsert(
+            'customer_warranties',
             {
               id: String(w.id),
               warranty_code: String(w.serialNumber || w.id),
@@ -890,7 +893,7 @@ export async function syncWarrantiesToSupabaseSilently(warranties: any[]): Promi
               claims_history: Array.isArray(w.claims) ? w.claims : [],
               created_at: w.createdAt || new Date().toISOString(),
             },
-            { onConflict: 'id' }
+            'id'
           )
         )
       );

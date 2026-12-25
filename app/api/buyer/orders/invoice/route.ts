@@ -24,9 +24,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Email and orderId are required' }, { status: 400 });
     }
     const orders = (await ordersService.list().catch(() => [] as any[])) as any[];
-    const order = orders.find(
-      (o) => (o.id === ref || o.orderNumber === ref) && String(o.email || '').trim().toLowerCase() === email
-    );
+    const order = orders.find((o) => {
+      if (o.id !== ref && o.orderNumber !== ref) return false;
+      const orderEmail = String(
+        o.email || o.customerEmail || o.customer?.email || o.shippingAddress?.email || ''
+      ).trim().toLowerCase();
+      return Boolean(orderEmail) && orderEmail === email;
+    });
     if (!order) return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
     const names = await resolveStoreNameMap();
     const { invoice, pdfUrl } = await persistOrderInvoiceToSupabase(order, storeNameFor(names, order));

@@ -8,12 +8,18 @@ import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 
 export const dynamic = 'force-dynamic';
 
-function resolveTargetStoreId(request: NextRequest): string {
+function resolveTargetStoreId(request: NextRequest): { storeId: string; forbidden?: boolean } {
   const explicit = extractStoreIdFromRequest(request);
-  if (explicit && explicit !== 'store_artisan_01') return explicit;
   const cookieStore = resolveAuthenticatedSellerStoreId(request);
-  if (cookieStore) return normalizeTenantStoreId(cookieStore);
-  return explicit || 'artisancrafts';
+  if (cookieStore) {
+    const normalizedCookie = normalizeTenantStoreId(cookieStore);
+    if (explicit && explicit !== 'store_artisan_01' && !isTenantMatch(explicit, normalizedCookie)) {
+      return { storeId: normalizedCookie, forbidden: true };
+    }
+    return { storeId: normalizedCookie };
+  }
+  if (explicit && explicit !== 'store_artisan_01') return { storeId: explicit };
+  return { storeId: explicit || 'artisancrafts' };
 }
 
 // GET /api/seller/orders/invoice?orderId=&storeId= — auto-generated invoice
@@ -23,7 +29,10 @@ export async function GET(request: NextRequest) {
     // Ensure local data is hydrated from Supabase after Render sleep/restart
     await ensureHydratedFromSupabase(false);
 
-    const storeId = resolveTargetStoreId(request);
+    const { storeId, forbidden } = resolveTargetStoreId(request);
+    if (forbidden) {
+      return NextResponse.json({ success: false, error: 'Forbidden: cannot access another store invoice' }, { status: 403 });
+    }
     const ref = String(new URL(request.url).searchParams.get('orderId') || '').trim();
     if (!ref) return NextResponse.json({ success: false, error: 'orderId is required' }, { status: 400 });
     const orders = (await ordersService.list().catch(() => [] as any[])) as any[];

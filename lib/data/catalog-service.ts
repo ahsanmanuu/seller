@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { prisma } from '../prisma';
 import { supabaseAdmin, isSupabaseConfigured, uploadStoreMedia, deleteStoreMediaByUrl } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 import { normalizeTenantStoreId, isTenantMatch } from '../security/tenant';
 import { emitRealtimeEvent } from '../realtime/event-bus';
 import {
@@ -544,14 +545,12 @@ export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean>
   };
 
   try {
-    const { error } = await supabaseAdmin.from('products').upsert(fullRow, { onConflict: 'id' });
-    if (!error) return true;
+    const okFull = await safeSupabaseUpsert('products', fullRow, 'id');
+    if (okFull) return true;
 
-    // Fallback 1: Schema with base Supabase table columns (includes specifications JSONB & shipping/material fields)
-    const { error: coreErr } = await supabaseAdmin.from('products').upsert(coreSpecRow, { onConflict: 'id' });
-    if (!coreErr) return true;
+    const okCore = await safeSupabaseUpsert('products', coreSpecRow, 'id');
+    if (okCore) return true;
 
-    // Fallback 2: Exact live base columns (no cover_image_url / extended cols)
     const minimalRow = {
       id: p.id,
       store_id: safeStoreId,
@@ -569,9 +568,7 @@ export async function syncProductToSupabase(p: CatalogProduct): Promise<boolean>
       rto_count: p.rtoCount || 0,
       units_sold: p.orderCount || 0,
     };
-    const { error: fbErr } = await supabaseAdmin.from('products').upsert(minimalRow, { onConflict: 'id' });
-    if (fbErr) console.warn('[syncProductToSupabase] minimalRow warning:', fbErr.message);
-    return !fbErr;
+    return await safeSupabaseUpsert('products', minimalRow, 'id');
   } catch (err: any) {
     console.warn('[syncProductToSupabase] Warning:', err?.message);
     return false;

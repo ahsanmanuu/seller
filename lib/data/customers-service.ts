@@ -7,6 +7,8 @@ import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '..
 import fallbackBuyersData from './fallback/buyers.json';
 import { createBuyerWalletTransaction, loadBuyerWalletStore } from './buyer-wallet-store';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export interface CustomerNote {
   id: string;
@@ -705,6 +707,35 @@ export async function addManualCustomer(
   }
 
   await saveCrmState(storeId, crmState);
+
+  // Mirror manual CRM customer into Supabase public.customers for bidirectional multi-tenant sync
+  if (email) {
+    safeSupabaseUpsert(
+      'customers',
+      {
+        id,
+        store_id: storeId,
+        name: String(payload.name || '').trim() || 'Customer',
+        email,
+        phone: String(payload.phone || '').trim() || null,
+        city: String(payload.city || '').trim() || null,
+        state: String(payload.state || '').trim() || null,
+        pincode: String(payload.pincode || '').trim() || null,
+        address: String(payload.addressLine1 || '').trim() || null,
+        loyalty_tier: payload.loyaltyTier || 'BRONZE',
+        created_at: now,
+        updated_at: now,
+      },
+      'id'
+    ).catch(() => {});
+  }
+  emitRealtimeEvent({
+    table: 'customers',
+    eventType: 'INSERT',
+    storeId,
+    recordId: id,
+  });
+
   return { success: true, customerId: id };
 }
 

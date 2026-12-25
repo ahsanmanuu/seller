@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { getTenantStoreAliases, normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin, uploadStoreMedia } from '../storage/supabase-storage';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 
 export type TestimonialAuthorType = 'BUYER' | 'SELLER';
 export type TestimonialSentiment = 'POSITIVE' | 'NEUTRAL' | 'NEGATIVE';
@@ -376,8 +377,11 @@ async function fetchMergedTestimonials(): Promise<TestimonialRecord[]> {
 async function upsertRemote(rec: TestimonialRecord): Promise<void> {
   if (!shouldSyncRemote() || !supabaseAdmin) return;
   try {
-    const { error } = await supabaseAdmin.from('testimonials').upsert(recordToRow(rec), { onConflict: 'id' });
-    if (error) handleSupabaseError(error);
+    const ok = await safeSupabaseUpsert('testimonials', recordToRow(rec), 'id');
+    if (!ok) {
+      const { error } = await supabaseAdmin.from('testimonials').upsert(recordToRow(rec), { onConflict: 'id' });
+      if (error) handleSupabaseError(error);
+    }
   } catch (err) {
     handleSupabaseError(err);
   }

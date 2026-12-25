@@ -399,7 +399,7 @@ export async function uploadStoreMedia(options: {
           await supabaseAdmin
             .from('stores')
             .upsert(
-              { id: safeStoreId, name: safeStoreId, slug: safeStoreId, updated_at: nowIso },
+              { id: safeStoreId, name: safeStoreId, slug: safeStoreId, category: 'General' },
               { onConflict: 'id', ignoreDuplicates: true }
             );
           const retryRes = await upsertAsset(safeStoreId);
@@ -981,21 +981,33 @@ export async function syncPublishedBundleToCloud(storeId: string, outputDir: str
 
     if (supabaseReady && supabaseAdmin) {
       try {
-        await supabaseAdmin.from('store_assets').upsert(
-          {
-            id: `pub_${safeStoreId}_${relPath.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120),
-            store_id: safeStoreId,
-            asset_type: 'published',
-            file_name: path.basename(relPath),
-            file_path: `published/${safeStoreId}/${relPath}`,
-            public_url: storageUrl,
-            mime_type: contentType,
-            size_bytes: stat.size,
-            metadata: { bucket: BUCKET_ASSETS, relativePath: relPath },
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'id' }
-        );
+        const assetRow = {
+          id: `pub_${safeStoreId}_${relPath.replace(/[^a-zA-Z0-9._-]/g, '_')}`.slice(0, 120),
+          store_id: safeStoreId,
+          asset_type: 'published',
+          file_name: path.basename(relPath),
+          file_path: `published/${safeStoreId}/${relPath}`,
+          public_url: storageUrl,
+          mime_type: contentType,
+          size_bytes: stat.size,
+          metadata: { bucket: BUCKET_ASSETS, relativePath: relPath },
+          updated_at: new Date().toISOString(),
+        };
+        const { error: pubErr } = await supabaseAdmin
+          .from('store_assets')
+          .upsert(assetRow, { onConflict: 'id' });
+        if (
+          pubErr &&
+          ((pubErr as any).code === '23503' || /foreign key|violates foreign key|stores/i.test(pubErr.message || ''))
+        ) {
+          await supabaseAdmin
+            .from('stores')
+            .upsert(
+              { id: safeStoreId, name: safeStoreId, slug: safeStoreId, category: 'General' },
+              { onConflict: 'id', ignoreDuplicates: true }
+            );
+          await supabaseAdmin.from('store_assets').upsert(assetRow, { onConflict: 'id' });
+        }
       } catch {}
     }
   };

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { emitRealtimeEvent } from '../realtime/event-bus';
 
@@ -101,7 +102,8 @@ function upsert(orderId: string, patch: Partial<OrderDeliveryMeta>): OrderDelive
           .maybeSingle();
         const prev = (existing?.settings && typeof existing.settings === 'object' ? existing.settings : {}) as Record<string, any>;
         const prevDeliveries = (prev.orderDeliveries && typeof prev.orderDeliveries === 'object' ? prev.orderDeliveries : {}) as Record<string, any>;
-        await supabaseAdmin!.from('store_settings').upsert(
+        await safeSupabaseUpsert(
+          'store_settings',
           {
             store_id: sid,
             settings: {
@@ -111,7 +113,7 @@ function upsert(orderId: string, patch: Partial<OrderDeliveryMeta>): OrderDelive
             },
             updated_at: now,
           },
-          { onConflict: 'store_id' }
+          'store_id'
         );
       } catch {}
     })();

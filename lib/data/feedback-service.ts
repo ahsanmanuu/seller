@@ -5,6 +5,7 @@ import { ordersService, OrderData } from './orders';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type ReminderChannel = 'NOTIFICATION' | 'EMAIL' | 'MOBILE';
@@ -322,32 +323,28 @@ export function submitCustomerFeedback(
   saveFeedbackState(state);
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     const sbStoreId = storeId === 'artisancrafts' ? 'store_artisan_01' : storeId;
-    void supabaseAdmin
-      .from('customer_reviews')
-      .upsert(
-        {
-          id: review.id,
-          store_id: sbStoreId,
-          product_id: review.productId || null,
-          order_id: null,
-          customer_name: review.customerName,
-          customer_email: review.customerEmail,
-          overall_rating: review.rating,
-          product_quality: review.rating,
-          delivery_time: review.rating,
-          value_for_money: review.rating,
-          customer_support: review.rating,
-          title: review.title,
-          comment: review.comment,
-          verified_purchase: review.verifiedPurchase,
-          status: review.status === 'PUBLISHED' ? 'APPROVED' : 'PENDING',
-          created_at: review.createdAt,
-        },
-        { onConflict: 'id' }
-      )
-      .then((r) => {
-        if (r.error) console.warn('[FeedbackService] customer_reviews upsert notice:', r.error.message);
-      });
+    void safeSupabaseUpsert(
+      'customer_reviews',
+      {
+        id: review.id,
+        store_id: sbStoreId,
+        product_id: review.productId || null,
+        order_id: null,
+        customer_name: review.customerName,
+        customer_email: review.customerEmail,
+        overall_rating: review.rating,
+        product_quality: review.rating,
+        delivery_time: review.rating,
+        value_for_money: review.rating,
+        customer_support: review.rating,
+        title: review.title,
+        comment: review.comment,
+        verified_purchase: review.verifiedPurchase,
+        status: review.status === 'PUBLISHED' ? 'APPROVED' : 'PENDING',
+        created_at: review.createdAt,
+      },
+      'id'
+    );
   }
   return {
     review,

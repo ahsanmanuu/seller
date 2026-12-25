@@ -4,6 +4,8 @@ import AdmZip from 'adm-zip';
 import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
+import { emitRealtimeEvent } from '../realtime/event-bus';
 
 export type AggregatorCategory = 'AGGREGATOR' | 'COURIER' | 'HYPERLOCAL' | 'INTERNATIONAL';
 export type AggregatorProtocol = 'HYBRID_MCP_API' | 'REST_API' | 'MCP_SERVER';
@@ -468,34 +470,46 @@ async function saveAggregatorsToSupabase(storeId: string, aggregators: Logistics
   if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return;
   try {
     if (aggregators.length > 0) {
-      await supabaseAdmin!.from('logistics_aggregators').upsert(
-        aggregators.map((a) => ({
-          store_id: storeId,
-          aggregator_id: a.id,
-          name: a.name,
-          short_code: a.shortCode,
-          category: a.category,
-          protocol: a.protocol,
-          enabled: a.enabled,
-          priority_rank: a.priorityRank,
-          avg_sla_days: a.avgSlaDays,
-          rto_rate_percent: a.rtoRatePercent,
-          base_rate_inr: a.baseRateInr,
-          serviceable_pincodes_label: a.serviceablePincodesLabel,
-          api_base_url: a.apiBaseUrl,
-          mcp_endpoint: a.mcpEndpoint,
-          webhook_url: a.webhookUrl,
-          home_url: a.homeUrl,
-          signup_url: a.signupUrl,
-          account_email: a.accountEmail || null,
-          api_key_masked: a.apiKeyMasked || null,
-          api_secret_masked: a.apiSecretMasked || null,
-          connection_status: a.connectionStatus,
-          last_tested_at: a.lastTestedAt || null,
-          updated_at: new Date().toISOString(),
-        })),
-        { onConflict: 'store_id,aggregator_id' }
+      const nowIso = new Date().toISOString();
+      await Promise.allSettled(
+        aggregators.map((a) =>
+          safeSupabaseUpsert(
+            'logistics_aggregators',
+            {
+              store_id: storeId,
+              aggregator_id: a.id,
+              name: a.name,
+              short_code: a.shortCode,
+              category: a.category,
+              protocol: a.protocol,
+              enabled: a.enabled,
+              priority_rank: a.priorityRank,
+              avg_sla_days: a.avgSlaDays,
+              rto_rate_percent: a.rtoRatePercent,
+              base_rate_inr: a.baseRateInr,
+              serviceable_pincodes_label: a.serviceablePincodesLabel,
+              api_base_url: a.apiBaseUrl,
+              mcp_endpoint: a.mcpEndpoint,
+              webhook_url: a.webhookUrl,
+              home_url: a.homeUrl,
+              signup_url: a.signupUrl,
+              account_email: a.accountEmail || null,
+              api_key_masked: a.apiKeyMasked || null,
+              api_secret_masked: a.apiSecretMasked || null,
+              connection_status: a.connectionStatus,
+              last_tested_at: a.lastTestedAt || null,
+              updated_at: nowIso,
+            },
+            'store_id,aggregator_id'
+          )
+        )
       );
+      emitRealtimeEvent({
+        table: 'logistics_aggregators',
+        eventType: 'UPDATE',
+        storeId,
+        recordId: storeId,
+      });
     }
   } catch {}
 }
@@ -503,7 +517,8 @@ async function saveAggregatorsToSupabase(storeId: string, aggregators: Logistics
 async function saveRoutingToSupabase(storeId: string, routing: LogisticsRoutingConfig): Promise<void> {
   if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return;
   try {
-    await supabaseAdmin!.from('logistics_routing').upsert(
+    const ok = await safeSupabaseUpsert(
+      'logistics_routing',
       {
         store_id: storeId,
         sla_allocation: routing.slaAllocation,
@@ -515,8 +530,16 @@ async function saveRoutingToSupabase(storeId: string, routing: LogisticsRoutingC
         mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: 'store_id' }
+      'store_id'
     );
+    if (ok) {
+      emitRealtimeEvent({
+        table: 'logistics_routing',
+        eventType: 'UPDATE',
+        storeId,
+        recordId: storeId,
+      });
+    }
   } catch {}
 }
 

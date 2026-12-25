@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
+import { safeSupabaseUpsert } from '../geo/persist-location';
 import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
 
 export interface StoreData {
@@ -114,24 +115,27 @@ export const storeService = {
   async syncStoreRowToSupabase(row: any): Promise<void> {
     try {
       if (!row?.id || process.env.VITEST || !supabaseAdmin || !isSupabaseConfigured()) return;
-      const { error } = await supabaseAdmin.from('stores').upsert({
-        id: String(row.id),
-        name: row.name || String(row.id),
-        slug: row.slug || String(row.id),
-        owner_email: row.ownerEmail || row.owner_email || null,
-        phone: row.phone || null,
-        category: row.category || null,
-        description: row.description || null,
-        address: row.address || null,
-        city: row.city || null,
-        state: row.state || null,
-        pincode: row.pincode || null,
-        country: row.country || 'India',
-        latitude: row.latitude ?? null,
-        longitude: row.longitude ?? null,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'id' });
-      if (error) console.warn('[StoreService] Supabase sync warning:', error.message);
+      await safeSupabaseUpsert(
+        'stores',
+        {
+          id: String(row.id),
+          name: row.name || String(row.id),
+          slug: row.slug || String(row.id),
+          owner_email: row.ownerEmail || row.owner_email || null,
+          phone: row.phone || null,
+          category: row.category || null,
+          description: row.description || null,
+          address: row.address || null,
+          city: row.city || null,
+          state: row.state || null,
+          pincode: row.pincode || null,
+          country: row.country || 'India',
+          latitude: row.latitude ?? null,
+          longitude: row.longitude ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        'id'
+      );
     } catch (e: any) {
       console.warn('[StoreService] Supabase sync warning:', e?.message || e);
     }
