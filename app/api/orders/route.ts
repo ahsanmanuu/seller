@@ -52,26 +52,51 @@ export async function POST(request: NextRequest) {
     let paymentStatus = body.paymentStatus || 'pending';
     const paymentTransactionId = String(body.paymentTransactionId || body.payment?.transactionId || '').trim();
     const fulfillmentStatus = body.fulfillmentStatus || 'unfulfilled';
-    const items = Array.isArray(body.items) ? body.items : [];
+    const rawItems = Array.isArray(body.items) ? body.items : [];
+    const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
-    // Server-authoritative total: builder/storefront payloads carry a
-    // client-rendered total that legacy clients inflated x100 (paise bug).
-    // When item prices are present, recompute from items (+ explicit
-    // subtotal/discount/shipping when the client sends them).
-    const itemsSubtotal = items.reduce(
-      (sum: number, item: any) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1),
+    // Server-authoritative rupee normalization: legacy storefront clients
+    // stored cart item prices in paise (x100) while sending subtotal/total in rupees.
+    const clientSubtotal = Number(body.subtotal);
+    const clientTotalRaw = typeof body.total === 'number' ? body.total : parseFloat(body.total || '0');
+    const rawRefRupees =
+      Number.isFinite(clientSubtotal) && clientSubtotal > 0
+        ? clientSubtotal
+        : (Number.isFinite(clientTotalRaw) && clientTotalRaw > 0 ? clientTotalRaw : 0);
+    const rawItemsSum = rawItems.reduce(
+      (sum: number, item: any) =>
+        sum + (Number(item.basePrice ?? item.priceInRupees ?? item.price) || 0) * (Number(item.quantity) || 1),
       0
     );
-    const clientSubtotal = Number(body.subtotal);
-    let discountAmount = Math.max(0, Number(body.discountAmount) || 0);
-    // Legacy clients send a client-computed discount with no promo code:
-    // cap it at the goods subtotal so it can never exceed the order value.
+    const itemsLookLikePaise =
+      rawRefRupees > 0 &&
+      rawItemsSum > 0 &&
+      rawItemsSum / rawRefRupees >= 90 &&
+      rawItemsSum / rawRefRupees <= 110;
+
+    const items = rawItems.map((item: any) => {
+      const explicitRupees = Number(item.basePrice ?? item.priceInRupees);
+      const rawPrice = Number.isFinite(explicitRupees) && explicitRupees > 0 ? explicitRupees : (Number(item.price) || 0);
+      const unitRupees =
+        item.priceUnit === 'INR'
+          ? rawPrice
+          : (itemsLookLikePaise ? rawPrice / 100 : rawPrice);
+      return {
+        ...item,
+        quantity: Math.max(1, Number(item.quantity) || 1),
+        price: round2(unitRupees),
+      };
+    });
+
+    const itemsSubtotal = round2(
+      items.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0)
+    );
+    let discountAmount = Math.max(0, round2(Number(body.discountAmount) || 0));
     if (itemsSubtotal > 0) discountAmount = Math.min(discountAmount, itemsSubtotal);
-    const shippingAmount = Math.max(0, Number(body.shippingAmount) || 0);
-    let total = typeof body.total === 'number' ? body.total : parseFloat(body.total || '0');
+    const shippingAmount = Math.max(0, round2(Number(body.shippingAmount) || 0));
+    let total = Number.isFinite(clientTotalRaw) && clientTotalRaw > 0 ? round2(clientTotalRaw) : 0;
     if (itemsSubtotal > 0) {
-      const baseSubtotal = Number.isFinite(clientSubtotal) && clientSubtotal > 0 ? clientSubtotal : itemsSubtotal;
-      total = Math.max(0, baseSubtotal - discountAmount + shippingAmount);
+      total = Math.max(0, round2(itemsSubtotal - discountAmount + shippingAmount));
     } else if (isNaN(total) || total <= 0) {
       total = 0;
     }
@@ -182,12 +207,12 @@ export async function POST(request: NextRequest) {
     if (promoCodeRaw && itemsSubtotal > 0) {
       const v = await promotionsService.validatePromoCode(promoCodeRaw, itemsSubtotal, shippingAmount, storeId);
       if (v.valid) {
-        discountAmount = v.discountAmount;
+        discountAmount = round2(v.discountAmount);
         appliedPromoCode = promoCodeRaw;
-        total = Math.max(0, itemsSubtotal - discountAmount + shippingAmount);
+        total = Math.max(0, round2(itemsSubtotal - discountAmount + shippingAmount));
       } else {
         discountAmount = 0;
-        total = Math.max(0, itemsSubtotal + shippingAmount);
+        total = Math.max(0, round2(itemsSubtotal + shippingAmount));
       }
     }
 

@@ -4808,10 +4808,11 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
           </div>
         </div>
 
-        {/* Real-Time Payment Gateway Pipeline Popup Modal */}
+        {/* Real-Time Payment Gateway Pipeline Popup Modal (always on top, stays on same page) */}
         <div
           id="checkout-payment-pipeline-modal"
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+          style={{ zIndex: 9999 }}
+          className="fixed inset-0 z-[9999] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pay-pipe-title"
@@ -4873,7 +4874,8 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
         {/* Final Order Summary Receipt Modal (Dual-Line Brand: Sellerz + Store X) */}
         <div
           id="checkout-order-success"
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+          style={{ zIndex: 9998 }}
+          className="fixed inset-0 z-[9998] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >

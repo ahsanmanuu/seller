@@ -1758,7 +1758,7 @@ export function generateStoreJs(blueprint?: any): string {
             ? '<span class="px-2.5 py-0.5 rounded-full bg-sky-950 text-sky-400 border border-sky-800 text-[10px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-xs animate-spin">sync</span>In Transit</span>'
             : '<span class="px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-400 border border-amber-800 text-[10px] font-bold flex items-center gap-1"><span class="material-symbols-outlined text-xs">verified</span>Confirmed</span>';
 
-          const totalRupees = ord.total ? (ord.total >= 100000 && Number.isInteger(ord.total) ? ord.total / 100 : ord.total) : 4999;
+          const totalRupees = Math.round(Number(ord.totalAmount ?? ord.total ?? 0) * 100) / 100;
           const orderDate = ord.createdAt ? new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
 
           const steps = [
@@ -1802,18 +1802,26 @@ export function generateStoreJs(blueprint?: any): string {
             }
           }
 
+          const rawOrdTotal = Number(ord.totalAmount ?? ord.total ?? 0);
+          const rawItemSum = (Array.isArray(ord.items) ? ord.items : []).reduce(function (s, it) {
+            return s + (Number(it.price || 0) * Math.max(1, Number(it.quantity || 1)));
+          }, 0);
+          const lineItemsLookPaise = rawOrdTotal > 0 && rawItemSum > 0 && (rawItemSum / rawOrdTotal >= 90) && (rawItemSum / rawOrdTotal <= 110);
           const itemsListHtml = Array.isArray(ord.items) && ord.items.length > 0
             ? '<div class="space-y-2 pt-2 border-t border-slate-800/60">' +
                 ord.items.map(function (it) {
+                  const unitR = lineItemsLookPaise ? (Number(it.price || 0) / 100) : Number(it.price || 0);
+                  const qty = Math.max(1, Number(it.quantity || 1));
+                  const lineR = Math.round(unitR * qty * 100) / 100;
                   return '<div class="flex items-center justify-between text-xs">' +
                     '<div class="flex items-center gap-2.5 min-w-0">' +
                     (it.image ? '<img src="' + it.image + '" alt="' + (it.name || 'Artifact') + '" class="w-9 h-9 rounded-lg object-cover border border-slate-700 shrink-0" />' : '<span class="material-symbols-outlined text-base text-emerald-400">inventory_2</span>') +
                     '<div class="min-w-0 truncate">' +
                     '<span class="font-medium text-slate-200 block truncate">' + (it.name || it.productId || 'Handcrafted Artifact') + '</span>' +
-                    '<span class="text-[10px] text-slate-400">Qty: ' + (it.quantity || 1) + '</span>' +
+                    '<span class="text-[10px] text-slate-400">Qty: ' + qty + '</span>' +
                     '</div>' +
                     '</div>' +
-                    '<span class="font-mono font-semibold text-slate-200 shrink-0">₹' + ((it.price || 0) * (it.quantity || 1)).toLocaleString('en-IN') + '</span>' +
+                    '<span class="font-mono font-semibold text-slate-200 shrink-0">₹' + lineR.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + '</span>' +
                     '</div>';
                 }).join('') +
               '</div>'
@@ -1830,7 +1838,7 @@ export function generateStoreJs(blueprint?: any): string {
             '</div>' +
             '<div class="text-right">' +
             '<span class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider block">Total Paid</span>' +
-            '<span class="font-mono text-sm sm:text-base font-bold text-emerald-400">₹' + totalRupees.toLocaleString('en-IN') + '</span>' +
+            '<span class="font-mono text-sm sm:text-base font-bold text-emerald-400">₹' + totalRupees.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + '</span>' +
             '</div>' +
             '</div>' +
             stepperHtml +
@@ -7192,9 +7200,59 @@ export function generateStoreJs(blueprint?: any): string {
       });
     }
 
+    function ensurePaymentPipelineModal() {
+      let modal = document.getElementById('checkout-payment-pipeline-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'checkout-payment-pipeline-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'pay-pipe-title');
+        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
+        modal.className = 'hidden';
+        modal.innerHTML =
+          '<div style="max-width:512px;width:100%;max-width:calc(100vw - 24px);margin:auto;border-radius:16px;border:1px solid rgba(16,185,129,0.45);background:#0f172a;padding:20px;box-shadow:0 25px 60px rgba(0,0,0,0.65);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:14px;">' +
+              '<div>' +
+                '<div style="font-size:10px;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:0.14em;color:#34d399;font-weight:700;">Sellerz Secure Payment Pipeline</div>' +
+                '<h3 id="pay-pipe-title" style="margin:2px 0 0;font-size:17px;font-weight:800;color:#fff;">Authorize Payment</h3>' +
+              '</div>' +
+              '<button type="button" id="pay-pipe-close" aria-label="Close payment window" style="width:32px;height:32px;border-radius:8px;border:1px solid #334155;background:#020617;color:#cbd5e1;cursor:pointer;">✕</button>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:10px;font-family:ui-monospace,monospace;margin-bottom:14px;">' +
+              '<div id="pay-pipe-step-1" class="p-2 rounded-lg border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold" style="padding:8px;border-radius:8px;">1. Session</div>' +
+              '<div id="pay-pipe-step-2" class="p-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 font-semibold" style="padding:8px;border-radius:8px;">2. Authorize</div>' +
+              '<div id="pay-pipe-step-3" class="p-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 font-semibold" style="padding:8px;border-radius:8px;">3. Receipt</div>' +
+            '</div>' +
+            '<div style="padding:12px;border-radius:12px;background:#020617;border:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:12px;">' +
+              '<div style="min-width:0;">' +
+                '<div id="pay-pipe-store-label" style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Store</div>' +
+                '<div style="font-size:11px;font-family:ui-monospace,monospace;color:#94a3b8;"><span id="pay-pipe-gw-name">Gateway</span> · <span id="pay-pipe-gw-mode" style="color:#fbbf24;font-weight:700;">SANDBOX</span></div>' +
+              '</div>' +
+              '<div style="text-align:right;flex-shrink:0;">' +
+                '<div style="font-size:10px;color:#94a3b8;">Payable</div>' +
+                '<div id="pay-pipe-amount" style="font-size:18px;font-family:ui-monospace,monospace;font-weight:900;color:#34d399;">₹0.00</div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="pay-pipe-error" class="hidden" style="padding:10px;border-radius:10px;background:rgba(136,19,55,0.45);border:1px solid rgba(244,63,94,0.5);color:#fecdd3;font-size:12px;margin-bottom:12px;"></div>' +
+            '<div id="pay-pipe-body" style="display:flex;flex-direction:column;gap:10px;font-size:12px;color:#e2e8f0;"></div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;margin-top:14px;border-top:1px solid #1e293b;">' +
+              '<button type="button" id="pay-pipe-cancel" style="padding:8px 16px;border-radius:10px;border:1px solid #334155;background:transparent;color:#cbd5e1;font-size:12px;font-weight:600;cursor:pointer;">Cancel</button>' +
+              '<span style="font-size:10px;color:#94a3b8;font-family:ui-monospace,monospace;">🔒 Direct Seller Settlement</span>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(modal);
+      } else if (modal.parentElement !== document.body) {
+        // Portal to document.body so parent overflow/transform cannot clip or hide the popup
+        document.body.appendChild(modal);
+      }
+      modal.style.zIndex = '9999';
+      return modal;
+    }
+
     function openPaymentPipelineModal(tx, ctxMeta) {
       return new Promise(function (resolve) {
-        const modal = document.getElementById('checkout-payment-pipeline-modal');
+        const modal = ensurePaymentPipelineModal();
         const bodyEl = document.getElementById('pay-pipe-body');
         const errEl = document.getElementById('pay-pipe-error');
         const storeEl = document.getElementById('pay-pipe-store-label');
@@ -7205,7 +7263,7 @@ export function generateStoreJs(blueprint?: any): string {
         const cancelBtn = document.getElementById('pay-pipe-cancel');
 
         if (!modal || !bodyEl) {
-          resolve({ verified: true, transaction: tx });
+          resolve({ verified: false, cancelled: true });
           return;
         }
 
@@ -7216,12 +7274,25 @@ export function generateStoreJs(blueprint?: any): string {
         if (amtEl) amtEl.textContent = '₹' + Number(tx.amountInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
         setPayPipeStep(2);
+
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
         modal.classList.remove('hidden');
 
         let settled = false;
+        let pollTimer = null;
+        let rtHandler = null;
+        let escHandler = null;
+        let backdropHandler = null;
+
         function finish(result) {
           if (settled) return;
           settled = true;
+          if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+          if (rtHandler) { window.removeEventListener('sellerhub:realtime', rtHandler); rtHandler = null; }
+          if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
+          if (backdropHandler) { modal.removeEventListener('click', backdropHandler); backdropHandler = null; }
+          document.body.style.overflow = prevOverflow;
           modal.classList.add('hidden');
           resolve(result);
         }
@@ -7230,8 +7301,46 @@ export function generateStoreJs(blueprint?: any): string {
           errEl.textContent = msg || 'Payment verification failed. Please retry.';
           errEl.classList.remove('hidden');
         }
+
         if (closeBtn) closeBtn.onclick = function () { finish({ verified: false, cancelled: true }); };
         if (cancelBtn) cancelBtn.onclick = function () { finish({ verified: false, cancelled: true }); };
+        backdropHandler = function (ev) {
+          if (ev.target === modal) finish({ verified: false, cancelled: true });
+        };
+        modal.addEventListener('click', backdropHandler);
+        escHandler = function (ev) {
+          if (ev.key === 'Escape') finish({ verified: false, cancelled: true });
+        };
+        document.addEventListener('keydown', escHandler);
+
+        // Silent real-time status check (auto-completes popup when webhook verifies payment)
+        async function checkLiveStatusSilently() {
+          if (settled || !tx || !tx.id) return;
+          try {
+            const sRes = await fetch(
+              '/api/buyer/payments?storeId=' + encodeURIComponent(ctxMeta.storeId) + '&transactionId=' + encodeURIComponent(tx.id),
+              { cache: 'no-store' }
+            );
+            if (!sRes.ok) return;
+            const sData = await sRes.json().catch(function () { return null; });
+            const st = sData && sData.transaction && sData.transaction.status;
+            if (st === 'PAID' || st === 'COD_AUTHORIZED') {
+              setPayPipeStep(3);
+              finish({ verified: true, transaction: sData.transaction });
+            }
+          } catch (_) {}
+        }
+
+        if (tx.gatewayId !== 'cod') {
+          pollTimer = setInterval(checkLiveStatusSilently, 4000);
+          rtHandler = function (ev) {
+            const d = ev && ev.detail;
+            if (d && d.table === 'buyer_payment_transactions' && (!d.recordId || d.recordId === tx.id)) {
+              checkLiveStatusSilently();
+            }
+          };
+          window.addEventListener('sellerhub:realtime', rtHandler);
+        }
 
         async function callVerify(extra) {
           const authToken = typeof Auth !== 'undefined' ? Auth.getToken() : '';
@@ -7274,19 +7383,19 @@ export function generateStoreJs(blueprint?: any): string {
           return;
         }
 
-        // Branch 2: Razorpay live Checkout SDK
+        // Branch 2: Razorpay live Checkout SDK (opens inline popup overlay, never leaves page)
         if (tx.gatewayId === 'razorpay' && tx.hasLiveCredentials && tx.pspOrderId && tx.razorpayKeyId) {
           bodyEl.innerHTML =
             '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">' +
             '<div class="font-bold text-white">Razorpay Secure Checkout Ready</div>' +
-            '<p class="text-[11px] text-slate-400">Pay via UPI, Card, NetBanking or Wallet inside Razorpay.</p>' +
+            '<p class="text-[11px] text-slate-400">Pay via UPI, Card, NetBanking or Wallet in the Razorpay popup overlay without leaving this page.</p>' +
             '</div>' +
-            '<button type="button" id="pay-pipe-rzp-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Razorpay Checkout →</button>';
+            '<button type="button" id="pay-pipe-rzp-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Razorpay Popup →</button>';
           const b = document.getElementById('pay-pipe-rzp-btn');
           if (b) b.onclick = async function () {
             b.disabled = true; b.textContent = 'Loading Razorpay...';
             const ok = await loadExtScript('https://checkout.razorpay.com/v1/checkout.js');
-            if (!ok || !window.Razorpay) { showErr('Unable to load Razorpay SDK.'); b.disabled = false; b.textContent = 'Retry Razorpay Checkout →'; return; }
+            if (!ok || !window.Razorpay) { showErr('Unable to load Razorpay SDK.'); b.disabled = false; b.textContent = 'Retry Razorpay Popup →'; return; }
             const rzp = new window.Razorpay({
               key: tx.razorpayKeyId,
               amount: tx.amountPaise,
@@ -7303,40 +7412,65 @@ export function generateStoreJs(blueprint?: any): string {
                     razorpaySignature: resp.razorpay_signature,
                   });
                   finish({ verified: true, transaction: vtx });
-                } catch (e) { showErr(e.message); b.disabled = false; b.textContent = 'Retry Razorpay Checkout →'; }
+                } catch (e) { showErr(e.message); b.disabled = false; b.textContent = 'Retry Razorpay Popup →'; }
               },
-              modal: { ondismiss: function () { b.disabled = false; b.textContent = 'Open Razorpay Checkout →'; } },
+              modal: { ondismiss: function () { b.disabled = false; b.textContent = 'Open Razorpay Popup →'; } },
             });
             rzp.open();
           };
           return;
         }
 
-        // Branch 3: Cashfree live Checkout session
+        // Branch 3: Cashfree live Checkout SDK (_modal inline popup — stays on SAME page, NO new screen/tab!)
         if (tx.gatewayId === 'cashfree' && tx.hasLiveCredentials && tx.paymentSessionId) {
           bodyEl.innerHTML =
             '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">' +
             '<div class="font-bold text-white">Cashfree Secure Checkout Ready</div>' +
-            '<p class="text-[11px] text-slate-400">Complete payment in the Cashfree window, then click Verify Payment Status.</p>' +
+            '<p class="text-[11px] text-slate-400">Complete payment right inside the in-page Cashfree popup overlay without navigating away.</p>' +
             '</div>' +
-            '<button type="button" id="pay-pipe-cf-open" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Cashfree Checkout →</button>' +
-            '<button type="button" id="pay-pipe-cf-verify" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">I Have Paid — Verify Payment ✓</button>';
+            '<div id="pay-pipe-cf-mount" class="hidden rounded-xl overflow-hidden bg-white"></div>' +
+            '<button type="button" id="pay-pipe-cf-open" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Cashfree Payment Popup →</button>' +
+            '<button type="button" id="pay-pipe-cf-verify" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">I Have Paid — Verify Payment ✓</button>' +
+            '<div id="pay-pipe-cf-fallback" class="hidden text-center text-[11px] text-slate-400"></div>';
           const openB = document.getElementById('pay-pipe-cf-open');
           const verB = document.getElementById('pay-pipe-cf-verify');
+          const fbEl = document.getElementById('pay-pipe-cf-fallback');
           if (openB) openB.onclick = async function () {
-            if (tx.checkoutUrl) { window.open(tx.checkoutUrl, '_blank', 'noopener,width=520,height=720'); return; }
-            const ok = await loadExtScript('https://sdk.cashfree.com/js/v3/cashfree.js');
-            if (ok && window.Cashfree) {
-              const cf = window.Cashfree({ mode: tx.providerMode === 'LIVE' ? 'production' : 'sandbox' });
-              cf.checkout({ paymentSessionId: tx.paymentSessionId, redirectTarget: '_modal' }).then(async function () {
+            openB.disabled = true;
+            openB.textContent = 'Opening Cashfree Popup...';
+            try {
+              const ok = await loadExtScript('https://sdk.cashfree.com/js/v3/cashfree.js');
+              if (ok && window.Cashfree) {
+                const cf = window.Cashfree({ mode: tx.providerMode === 'LIVE' ? 'production' : 'sandbox' });
+                const result = await cf.checkout({
+                  paymentSessionId: tx.paymentSessionId,
+                  redirectTarget: '_modal',
+                });
+                openB.disabled = false;
+                openB.textContent = 'Reopen Cashfree Payment Popup →';
+                if (result && result.error) {
+                  showErr(result.error.message || 'Cashfree popup could not complete payment.');
+                  return;
+                }
+                // Verify automatically right after popup closes with no error
                 try {
                   const vtx = await callVerify({});
                   finish({ verified: true, transaction: vtx });
-                } catch (e) { showErr(e.message); }
-              });
-            } else {
-              showErr('Unable to load Cashfree SDK.');
+                } catch (e) {
+                  showErr(e.message || 'Click Verify Payment once payment completes.');
+                }
+                return;
+              }
+              showErr('Unable to load Cashfree in-page SDK popup. Check network or ad-blocker.');
+              if (fbEl && tx.checkoutUrl) {
+                fbEl.classList.remove('hidden');
+                fbEl.innerHTML = 'Popup blocked? <a href="' + tx.checkoutUrl + '" target="_blank" rel="noopener" class="text-emerald-400 underline font-semibold">Launch fallback checkout</a> and click Verify above.';
+              }
+            } catch (err) {
+              showErr((err && err.message) || 'Cashfree popup error.');
             }
+            openB.disabled = false;
+            openB.textContent = 'Retry Cashfree Payment Popup →';
           };
           if (verB) verB.onclick = async function () {
             verB.disabled = true; verB.textContent = 'Checking Cashfree status...';
@@ -7545,12 +7679,17 @@ export function generateStoreJs(blueprint?: any): string {
             ? { latitude: Number(pickedLocation.lat), longitude: Number(pickedLocation.lon) }
             : {}),
         },
-        items: items.map((i) => ({
-          productId: i.id,
-          name: i.name,
-          quantity: i.quantity || 1,
-          price: i.price || 0,
-        })),
+        items: items.map((i) => {
+          const unitRupees = Math.round(getItemRupees(i) * 100) / 100;
+          return {
+            productId: i.id,
+            name: i.name,
+            quantity: i.quantity || 1,
+            price: unitRupees,
+            basePrice: unitRupees,
+            priceUnit: 'INR',
+          };
+        }),
         createdAt: new Date().toISOString(),
       };
 
@@ -7590,6 +7729,13 @@ export function generateStoreJs(blueprint?: any): string {
           if (resData.data.id) orderRecord.id = resData.data.id;
           if (resData.data.orderNumber) orderRecord.orderNumber = resData.data.orderNumber;
           if (resData.data.awb) orderRecord.awb = resData.data.awb;
+          if (resData.data.total !== undefined && Number.isFinite(Number(resData.data.total))) {
+            orderRecord.total = Number(resData.data.total);
+            orderRecord.totalAmount = Number(resData.data.total);
+          }
+          if (Array.isArray(resData.data.items) && resData.data.items.length > 0) {
+            orderRecord.items = resData.data.items;
+          }
         }
       } catch (e) {
         console.warn('Offline order processing:', e);
@@ -7657,7 +7803,11 @@ export function generateStoreJs(blueprint?: any): string {
       if (cRefEl) cRefEl.textContent = verifiedPaymentTx.utrReference || verifiedPaymentTx.pspPaymentId || verifiedPaymentTx.id || '—';
       if (cTotEl) cTotEl.textContent = '₹' + Number(totalVal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (cStatEl) cStatEl.textContent = verifiedPaymentTx.status === 'PAID' ? 'VERIFIED / PAID' : 'COD PENDING';
-      if (successModal) successModal.classList.remove('hidden');
+      if (successModal) {
+        if (successModal.parentElement !== document.body) document.body.appendChild(successModal);
+        successModal.style.zIndex = '9998';
+        successModal.classList.remove('hidden');
+      }
       placeOrderBtn.disabled = false;
       placeOrderBtn.textContent = 'Proceed to Secure Payment →';
     });

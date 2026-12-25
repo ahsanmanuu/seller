@@ -45,18 +45,61 @@ export async function GET(request: NextRequest) {
         return Boolean(orderEmail) && orderEmail === email;
       })
       .map((o) => {
-        const items = (Array.isArray(o.items) ? o.items : []).map((it: any) => ({
+        const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+        let rawTotal = round2(Number(o.total || 0));
+        const rawItems = (Array.isArray(o.items) ? o.items : []).map((it: any) => ({
           id: it.id,
           productId: it.productId || it.id,
           title: it.product?.name || it.name || it.productId || 'Product',
           name: it.product?.name || it.name || it.productId || 'Product',
-          quantity: Number(it.quantity || 1),
-          price: Number(it.price || it.product?.price || 0),
+          quantity: Math.max(1, Number(it.quantity || 1)),
+          price: round2(Number(it.price || it.product?.price || 0)),
         }));
+        const rawItemsSubtotal = round2(
+          rawItems.reduce((sum: number, it: any) => sum + it.price * it.quantity, 0)
+        );
+        // Self-heal legacy 100x paise/rupee mismatch on historical orders
+        const itemsWerePaise =
+          rawTotal > 0 &&
+          rawItemsSubtotal > 0 &&
+          rawItemsSubtotal / rawTotal >= 90 &&
+          rawItemsSubtotal / rawTotal <= 110;
+        const totalWasPaise =
+          rawTotal > 0 &&
+          rawItemsSubtotal > 0 &&
+          rawTotal / rawItemsSubtotal >= 90 &&
+          rawTotal / rawItemsSubtotal <= 110;
+        const items = itemsWerePaise
+          ? rawItems.map((it: any) => ({ ...it, price: round2(it.price / 100) }))
+          : rawItems;
+        if (totalWasPaise) rawTotal = round2(rawTotal / 100);
+
         const delivery = getOrderDelivery(o.id);
-        const derivedSubtotal = items.reduce((sum: number, it: any) => sum + it.price * it.quantity, 0);
-        const derivedDiscount = Math.max(0, derivedSubtotal - Number(o.total || 0));
-        const discount = delivery?.discount !== undefined ? Number(delivery.discount) : derivedDiscount;
+        const derivedSubtotal = round2(
+          items.reduce((sum: number, it: any) => sum + it.price * it.quantity, 0)
+        );
+        let deliverySub =
+          delivery?.subtotal !== undefined ? round2(Number(delivery.subtotal)) : undefined;
+        if (
+          deliverySub !== undefined &&
+          rawTotal > 0 &&
+          deliverySub / rawTotal >= 90 &&
+          deliverySub / rawTotal <= 110
+        ) {
+          deliverySub = round2(deliverySub / 100);
+        }
+        const subtotal = deliverySub !== undefined && deliverySub > 0 ? deliverySub : derivedSubtotal;
+        const rawDiscount =
+          delivery?.discount !== undefined
+            ? round2(Number(delivery.discount))
+            : (subtotal > rawTotal ? round2(subtotal - rawTotal) : 0);
+        const discount = Math.max(0, Math.min(rawDiscount, subtotal > 0 ? subtotal : rawDiscount));
+        const shipping =
+          delivery?.shipping !== undefined
+            ? Math.max(0, round2(Number(delivery.shipping)))
+            : Math.max(0, round2(rawTotal - (subtotal - discount)));
+        const accurateTotal =
+          rawTotal > 0 ? rawTotal : Math.max(0, round2(subtotal - discount + shipping));
         return {
           id: o.id,
           orderNumber: o.orderNumber || o.id,
@@ -71,16 +114,17 @@ export async function GET(request: NextRequest) {
           paymentStatus: o.paymentStatus || 'pending',
           fulfillmentStatus: o.fulfillmentStatus || 'unfulfilled',
           awb: o.awb || '',
-          total: Number(o.total || 0),
-          totalAmount: Number(o.total || 0),
+          total: accurateTotal,
+          totalAmount: accurateTotal,
           currency: o.currency || 'INR',
           createdAt: o.createdAt || null,
           shippingAddress: o.shippingAddress || null,
           delivery,
           pricing: {
-            subtotal: delivery?.subtotal !== undefined ? Number(delivery.subtotal) : derivedSubtotal,
+            subtotal,
             discount,
-            promoCode: delivery?.promoCode || (discount > 0 && derivedSubtotal >= 999 ? 'DIWALI30' : ''),
+            shipping,
+            promoCode: delivery?.promoCode || '',
             paymentMethod:
               delivery?.paymentMethod ||
               (String(o.paymentStatus || '').toLowerCase() === 'pending' ? 'Cash on Delivery' : 'Online payment (UPI/Card)'),

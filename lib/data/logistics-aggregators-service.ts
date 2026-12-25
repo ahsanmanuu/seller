@@ -6,6 +6,16 @@ import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { safeSupabaseUpsert } from '../geo/persist-location';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import {
+  AGGREGATOR_SPECS,
+  type AggregatorAuthType,
+  type AggregatorCredentialField,
+  type AggregatorEnvironment,
+  encryptLogisticsSecret,
+  isAggregatorEnvConfigured,
+  maskLogisticsValue,
+  readAggregatorEnvCredentials,
+} from './logistics-aggregator-catalog';
 
 export type AggregatorCategory = 'AGGREGATOR' | 'COURIER' | 'HYPERLOCAL' | 'INTERNATIONAL';
 export type AggregatorProtocol = 'HYBRID_MCP_API' | 'REST_API' | 'MCP_SERVER';
@@ -31,8 +41,30 @@ export interface LogisticsAggregatorConfig {
   accountEmail?: string;
   apiKeyMasked?: string;
   apiSecretMasked?: string;
+  environment?: AggregatorEnvironment;
+  sandboxBaseUrl?: string;
+  productionBaseUrl?: string;
+  docsUrl?: string;
+  authType?: AggregatorAuthType;
+  requiredFields?: AggregatorCredentialField[];
+  credentialsMasked?: Record<string, string>;
+  encryptedCredentials?: Record<string, string>;
+  envAvailable?: boolean;
+  highlights?: string;
+  lastTestResult?: {
+    ok: boolean;
+    status: AggregatorConnectionStatus;
+    environment: AggregatorEnvironment;
+    httpStatus?: number;
+    latencyMs?: number;
+    endpointTested?: string;
+    message: string;
+    checkedAt: string;
+  };
   connectionStatus: AggregatorConnectionStatus;
   lastTestedAt?: string;
+  isCustom?: boolean;
+  isDeleted?: boolean;
 }
 
 export interface LogisticsRoutingConfig {
@@ -48,6 +80,7 @@ export interface LogisticsRoutingConfig {
 export interface StoreLogisticsAggregatorState {
   storeId: string;
   aggregators: LogisticsAggregatorConfig[];
+  deletedAggregatorIds?: string[];
   routing: LogisticsRoutingConfig;
   updatedAt: string;
 }
@@ -64,6 +97,7 @@ export interface LogisticsHubResponse {
     serviceablePincodes: string;
     onTimePct?: number | null;
     realShipmentsCount?: number;
+    deletedCount?: number;
     courierChart?: Array<{ code: string; accuracyPct: number }>;
   };
   aggregators: LogisticsAggregatorConfig[];
@@ -342,14 +376,111 @@ export const AGGREGATORS: LogisticsAggregatorConfig[] = [
   },
 ];
 
+function enrichAggregatorWithSpec(agg: LogisticsAggregatorConfig): LogisticsAggregatorConfig {
+  const spec = AGGREGATOR_SPECS[agg.id];
+  if (!spec) return agg;
+  const environment: AggregatorEnvironment = agg.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX';
+  const sandboxBaseUrl = agg.sandboxBaseUrl || spec.sandboxBaseUrl;
+  const productionBaseUrl = agg.productionBaseUrl || spec.productionBaseUrl;
+  const activeUrl = agg.apiBaseUrl || (environment === 'PRODUCTION' ? productionBaseUrl : sandboxBaseUrl);
+  return {
+    ...agg,
+    environment,
+    sandboxBaseUrl,
+    productionBaseUrl,
+    apiBaseUrl: activeUrl,
+    docsUrl: agg.docsUrl || spec.docsUrl,
+    homeUrl: agg.homeUrl || spec.homeUrl,
+    signupUrl: agg.signupUrl || spec.signupUrl,
+    authType: agg.authType || spec.authType,
+    requiredFields: spec.requiredFields,
+    highlights: spec.highlights,
+    envAvailable: isAggregatorEnvConfigured(agg.id),
+    credentialsMasked: agg.credentialsMasked || {},
+  };
+}
+
+function sanitizeAggregatorForClient(agg: LogisticsAggregatorConfig): LogisticsAggregatorConfig {
+  const enriched = enrichAggregatorWithSpec(agg);
+  const { encryptedCredentials: _omit, ...safe } = enriched;
+  return safe;
+}
+
 function buildDefaultAggregators(storeId: string): LogisticsAggregatorConfig[] {
   const webhookBase = `https://api.sellerhub.in/webhooks/logistics/${storeId}`;
   const mcpBase = `https://mcp.sellerhub.in/logistics/${storeId}`;
-  return AGGREGATORS.map((a) => ({
-    ...a,
-    mcpEndpoint: a.mcpEndpoint || `${mcpBase}/${a.id}`,
-    webhookUrl: a.webhookUrl || `${webhookBase}/${a.id}`,
-  }));
+  const existingById = new Map(AGGREGATORS.map((a) => [a.id, a]));
+  const combined: LogisticsAggregatorConfig[] = [];
+  let rank = 1;
+  for (const spec of Object.values(AGGREGATOR_SPECS)) {
+    const legacy = existingById.get(spec.id);
+    combined.push(
+      enrichAggregatorWithSpec({
+        id: spec.id,
+        name: legacy?.name || spec.name,
+        shortCode: legacy?.shortCode || spec.shortCode,
+        category: legacy?.category || spec.category,
+        protocol: legacy?.protocol || spec.protocol,
+        enabled: legacy ? legacy.enabled : false,
+        priorityRank: rank++,
+        avgSlaDays: legacy?.avgSlaDays ?? spec.avgSlaDays,
+        rtoRatePercent: legacy?.rtoRatePercent ?? spec.rtoRatePercent,
+        baseRateInr: legacy?.baseRateInr ?? spec.baseRateInr,
+        serviceablePincodesLabel: legacy?.serviceablePincodesLabel || spec.serviceablePincodesLabel,
+        apiBaseUrl: spec.sandboxBaseUrl,
+        sandboxBaseUrl: spec.sandboxBaseUrl,
+        productionBaseUrl: spec.productionBaseUrl,
+        mcpEndpoint: `${mcpBase}/${spec.id}`,
+        webhookUrl: `${webhookBase}/${spec.id}`,
+        homeUrl: spec.homeUrl,
+        signupUrl: spec.signupUrl,
+        docsUrl: spec.docsUrl,
+        environment: 'SANDBOX',
+        authType: spec.authType,
+        requiredFields: spec.requiredFields,
+        connectionStatus: legacy?.connectionStatus || 'DISCONNECTED',
+      })
+    );
+  }
+  return combined;
+}
+
+function mergeWithAllSpecs(
+  storeId: string,
+  current: LogisticsAggregatorConfig[],
+  deletedIds?: string[]
+): LogisticsAggregatorConfig[] {
+  const deletedSet = new Set((deletedIds || []).map((id) => String(id).trim().toLowerCase()));
+  const byId = new Map<string, LogisticsAggregatorConfig>();
+  for (const raw of current) {
+    if (raw.isDeleted) {
+      deletedSet.add(raw.id.toLowerCase());
+      continue;
+    }
+    if (deletedSet.has(raw.id.toLowerCase())) continue;
+    byId.set(raw.id, enrichAggregatorWithSpec(raw));
+  }
+  const defaults = buildDefaultAggregators(storeId);
+  const merged: LogisticsAggregatorConfig[] = [];
+  for (const def of defaults) {
+    if (deletedSet.has(def.id.toLowerCase())) {
+      byId.delete(def.id);
+      continue;
+    }
+    const existing = byId.get(def.id);
+    merged.push(
+      existing
+        ? enrichAggregatorWithSpec({ ...def, ...existing, requiredFields: def.requiredFields, isCustom: false })
+        : def
+    );
+    byId.delete(def.id);
+  }
+  for (const extra of byId.values()) {
+    if (!deletedSet.has(extra.id.toLowerCase())) {
+      merged.push(enrichAggregatorWithSpec({ ...extra, isCustom: extra.isCustom !== false }));
+    }
+  }
+  return merged;
 }
 
 function readAllStates(): Record<string, StoreLogisticsAggregatorState> {
@@ -415,8 +546,18 @@ async function loadAggregatorsFromSupabase(storeId: string): Promise<LogisticsAg
       accountEmail: row.account_email || undefined,
       apiKeyMasked: row.api_key_masked || undefined,
       apiSecretMasked: row.api_secret_masked || undefined,
+      environment: row.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX',
+      sandboxBaseUrl: row.sandbox_base_url || undefined,
+      productionBaseUrl: row.production_base_url || undefined,
+      docsUrl: row.docs_url || undefined,
+      authType: (row.auth_type as AggregatorAuthType) || undefined,
+      credentialsMasked: row.credentials_masked_json && typeof row.credentials_masked_json === 'object' ? row.credentials_masked_json : undefined,
+      encryptedCredentials: row.encrypted_credentials && typeof row.encrypted_credentials === 'object' ? row.encrypted_credentials : undefined,
+      lastTestResult: row.last_test_result && typeof row.last_test_result === 'object' ? row.last_test_result : undefined,
       connectionStatus: (row.connection_status as AggregatorConnectionStatus) || 'DISCONNECTED',
       lastTestedAt: row.last_tested_at || undefined,
+      isCustom: Boolean(row.is_custom),
+      isDeleted: Boolean(row.is_deleted),
     }));
   } catch { return []; }
 }
@@ -448,11 +589,16 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreLogisticsAgg
     loadAggregatorsFromSupabase(storeId),
     loadRoutingFromSupabase(storeId),
   ]);
-  // Do NOT treat an empty Supabase store as a valid state (prevents wiping default 14 carriers).
+  // Do NOT treat an empty Supabase store as a valid state (prevents wiping default 22 carriers).
   if (aggregators.length === 0 && !routing) return null;
+  const deletedAggregatorIds = aggregators.filter((a) => a.isDeleted).map((a) => a.id);
+  const activeAggs = aggregators.filter((a) => !a.isDeleted);
   return {
     storeId,
-    aggregators: aggregators.length > 0 ? aggregators : buildDefaultAggregators(storeId),
+    aggregators: activeAggs.length > 0 || deletedAggregatorIds.length > 0
+      ? mergeWithAllSpecs(storeId, activeAggs, deletedAggregatorIds)
+      : buildDefaultAggregators(storeId),
+    deletedAggregatorIds,
     routing: routing || {
       slaAllocation: 'auto_least_cost',
       requireCodOtp: true,
@@ -496,8 +642,19 @@ async function saveAggregatorsToSupabase(storeId: string, aggregators: Logistics
               account_email: a.accountEmail || null,
               api_key_masked: a.apiKeyMasked || null,
               api_secret_masked: a.apiSecretMasked || null,
+              environment: a.environment || 'SANDBOX',
+              sandbox_base_url: a.sandboxBaseUrl || null,
+              production_base_url: a.productionBaseUrl || null,
+              docs_url: a.docsUrl || null,
+              auth_type: a.authType || 'API_KEY',
+              required_fields_json: a.requiredFields || [],
+              credentials_masked_json: a.credentialsMasked || {},
+              encrypted_credentials: a.encryptedCredentials || {},
+              last_test_result: a.lastTestResult || null,
               connection_status: a.connectionStatus,
               last_tested_at: a.lastTestedAt || null,
+              is_custom: Boolean(a.isCustom),
+              is_deleted: Boolean(a.isDeleted),
               updated_at: nowIso,
             },
             'store_id,aggregator_id'
@@ -604,6 +761,8 @@ function saveState(state: StoreLogisticsAggregatorState): void {
 export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<LogisticsHubResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
+  const mergedAggs = state.aggregators;
   const settings = await settingsService.get(undefined, storeId).catch(() => null);
   const storeName =
     settings?.storeName ||
@@ -611,6 +770,7 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
 
   const enabled = state.aggregators.filter((a) => a.enabled);
   const connectedCount = state.aggregators.filter((a) => a.connectionStatus === 'CONNECTED').length;
+  const deletedCount = (state.deletedAggregatorIds || []).length;
 
   let avgSlaDays =
     enabled.length > 0
@@ -661,7 +821,7 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
     storeId,
     storeName,
     kpis: {
-      totalAggregators: state.aggregators.length,
+      totalAggregators: mergedAggs.length,
       enabledCount: enabled.length,
       connectedCount,
       avgSlaDays,
@@ -669,9 +829,10 @@ export async function getLogisticsAggregatorHub(rawStoreId: string): Promise<Log
       serviceablePincodes: maxPinLabel,
       onTimePct,
       realShipmentsCount,
+      deletedCount,
       courierChart,
     },
-    aggregators: state.aggregators,
+    aggregators: mergedAggs.map(sanitizeAggregatorForClient),
     routing: state.routing,
     lastSyncedAt: new Date().toISOString(),
   };
@@ -683,42 +844,377 @@ export async function configureLogisticsAggregator(
     aggregatorId: string;
     enabled?: boolean;
     protocol?: AggregatorProtocol;
+    environment?: AggregatorEnvironment;
     priorityRank?: number;
     apiBaseUrl?: string;
+    sandboxBaseUrl?: string;
+    productionBaseUrl?: string;
     mcpEndpoint?: string;
     webhookUrl?: string;
     accountEmail?: string;
     apiKey?: string;
     apiSecret?: string;
+    credentials?: Record<string, string>;
   }
 ): Promise<LogisticsAggregatorConfig> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
   const agg = state.aggregators.find((a) => a.id === input.aggregatorId);
   if (!agg) throw new Error(`Logistics aggregator '${input.aggregatorId}' not found.`);
 
   if (typeof input.enabled === 'boolean') agg.enabled = input.enabled;
   if (input.protocol) agg.protocol = input.protocol;
+  if (input.environment === 'PRODUCTION' || input.environment === 'SANDBOX') {
+    agg.environment = input.environment;
+  }
+  if (input.sandboxBaseUrl?.trim()) agg.sandboxBaseUrl = input.sandboxBaseUrl.trim();
+  if (input.productionBaseUrl?.trim()) agg.productionBaseUrl = input.productionBaseUrl.trim();
+  if (input.apiBaseUrl?.trim()) {
+    agg.apiBaseUrl = input.apiBaseUrl.trim();
+  } else if (input.environment === 'PRODUCTION' && agg.productionBaseUrl) {
+    agg.apiBaseUrl = agg.productionBaseUrl;
+  } else if (input.environment === 'SANDBOX' && agg.sandboxBaseUrl) {
+    agg.apiBaseUrl = agg.sandboxBaseUrl;
+  }
   if (typeof input.priorityRank === 'number' && input.priorityRank >= 1) {
     agg.priorityRank = Math.round(input.priorityRank);
   }
-  if (input.apiBaseUrl?.trim()) agg.apiBaseUrl = input.apiBaseUrl.trim();
   if (input.mcpEndpoint?.trim()) agg.mcpEndpoint = input.mcpEndpoint.trim();
   if (input.webhookUrl?.trim()) agg.webhookUrl = input.webhookUrl.trim();
   if (input.accountEmail !== undefined) agg.accountEmail = input.accountEmail.trim();
-  if (input.apiKey && !input.apiKey.includes('•')) {
-    agg.apiKeyMasked = maskSecret(input.apiKey);
-    agg.connectionStatus = 'CONNECTED';
-    agg.lastTestedAt = new Date().toISOString();
+
+  const nextEnc: Record<string, string> = { ...(agg.encryptedCredentials || {}) };
+  const nextMasked: Record<string, string> = { ...(agg.credentialsMasked || {}) };
+
+  const storeCred = (k: string, rawVal?: string) => {
+    const clean = String(rawVal || '').trim();
+    if (!clean || clean.includes('•')) return;
+    const encrypted = encryptLogisticsSecret(clean);
+    if (encrypted) nextEnc[k] = encrypted;
+    const masked = maskLogisticsValue(clean);
+    if (masked) nextMasked[k] = masked;
+    if (k === 'apiKey') agg.apiKeyMasked = masked;
+    if (k === 'apiSecret') agg.apiSecretMasked = masked;
+    if (k === 'accountEmail') agg.accountEmail = clean;
+  };
+
+  if (input.apiKey) storeCred('apiKey', input.apiKey);
+  if (input.apiSecret) storeCred('apiSecret', input.apiSecret);
+  if (input.accountEmail) storeCred('accountEmail', input.accountEmail);
+  if (input.credentials && typeof input.credentials === 'object') {
+    for (const [k, v] of Object.entries(input.credentials)) {
+      if (typeof v === 'string') storeCred(k, v);
+    }
   }
-  if (input.apiSecret && !input.apiSecret.includes('•')) {
-    agg.apiSecretMasked = maskSecret(input.apiSecret);
-  }
+  agg.encryptedCredentials = nextEnc;
+  agg.credentialsMasked = nextMasked;
+
+  const hasCreds = Object.keys(nextEnc).length > 0 || Boolean(agg.apiKeyMasked);
+  agg.connectionStatus = hasCreds ? (agg.environment === 'PRODUCTION' ? 'CONNECTED' : 'SANDBOX') : 'DISCONNECTED';
+  agg.lastTestedAt = new Date().toISOString();
 
   saveState(state);
   void saveStateToSupabase(state).catch(() => {});
   void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
-  return agg;
+  return sanitizeAggregatorForClient(agg);
+}
+
+export async function pullAggregatorEnvIntoStore(
+  rawStoreId: string,
+  aggregatorId: string
+): Promise<LogisticsAggregatorConfig> {
+  const envCreds = readAggregatorEnvCredentials(aggregatorId);
+  if (Object.keys(envCreds).length === 0) {
+    throw new Error(`No environment variables configured on server for '${aggregatorId}'. Enter credentials manually.`);
+  }
+  return configureLogisticsAggregator(rawStoreId, {
+    aggregatorId,
+    enabled: true,
+    credentials: envCreds,
+  });
+}
+
+export async function addCustomLogisticsAggregator(
+  rawStoreId: string,
+  input: {
+    id?: string;
+    name: string;
+    shortCode?: string;
+    category?: AggregatorCategory;
+    protocol?: AggregatorProtocol;
+    environment?: AggregatorEnvironment;
+    avgSlaDays?: number;
+    rtoRatePercent?: number;
+    baseRateInr?: number;
+    serviceablePincodesLabel?: string;
+    sandboxBaseUrl?: string;
+    productionBaseUrl?: string;
+    apiBaseUrl?: string;
+    mcpEndpoint?: string;
+    webhookUrl?: string;
+    homeUrl?: string;
+    signupUrl?: string;
+    docsUrl?: string;
+    enabled?: boolean;
+    credentials?: Record<string, string>;
+    apiKey?: string;
+    apiSecret?: string;
+    accountEmail?: string;
+  }
+): Promise<LogisticsAggregatorConfig> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const cleanName = String(input.name || '').trim();
+  if (!cleanName) throw new Error('Partner name is required.');
+  const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
+
+  const rawSlug = String(input.id || cleanName)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  let id = rawSlug || `custom-${Date.now().toString(36)}`;
+  if (state.aggregators.some((a) => a.id === id)) {
+    id = `${id}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  const shortCode = (String(input.shortCode || '').trim() || cleanName.replace(/[^A-Za-z0-9]/g, '').slice(0, 4) || 'CUS').toUpperCase();
+  const env: AggregatorEnvironment = input.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX';
+  const sandboxBaseUrl = String(input.sandboxBaseUrl || input.apiBaseUrl || '').trim();
+  const productionBaseUrl = String(input.productionBaseUrl || input.apiBaseUrl || '').trim();
+  const apiBaseUrl = String(input.apiBaseUrl || (env === 'PRODUCTION' ? productionBaseUrl : sandboxBaseUrl)).trim();
+
+  const encryptedCredentials: Record<string, string> = {};
+  const credentialsMasked: Record<string, string> = {};
+  let apiKeyMasked: string | undefined;
+  let apiSecretMasked: string | undefined;
+  let accountEmail: string | undefined;
+
+  const storeCred = (k: string, rawVal?: string) => {
+    const clean = String(rawVal || '').trim();
+    if (!clean || clean.includes('•')) return;
+    const encrypted = encryptLogisticsSecret(clean);
+    if (encrypted) encryptedCredentials[k] = encrypted;
+    const masked = maskLogisticsValue(clean);
+    if (masked) credentialsMasked[k] = masked;
+    if (k === 'apiKey') apiKeyMasked = masked;
+    if (k === 'apiSecret') apiSecretMasked = masked;
+    if (k === 'accountEmail') accountEmail = clean;
+  };
+  if (input.apiKey) storeCred('apiKey', input.apiKey);
+  if (input.apiSecret) storeCred('apiSecret', input.apiSecret);
+  if (input.accountEmail) storeCred('accountEmail', input.accountEmail);
+  if (input.credentials && typeof input.credentials === 'object') {
+    for (const [k, v] of Object.entries(input.credentials)) {
+      if (typeof v === 'string') storeCred(k, v);
+    }
+  }
+
+  const hasCreds = Object.keys(encryptedCredentials).length > 0;
+  const created: LogisticsAggregatorConfig = {
+    id,
+    name: cleanName,
+    shortCode,
+    category: input.category || 'AGGREGATOR',
+    protocol: input.protocol || 'REST_API',
+    enabled: input.enabled !== false,
+    priorityRank: state.aggregators.length + 1,
+    avgSlaDays: Number.isFinite(Number(input.avgSlaDays)) && Number(input.avgSlaDays) > 0 ? Number(input.avgSlaDays) : 2.5,
+    rtoRatePercent: Number.isFinite(Number(input.rtoRatePercent)) && Number(input.rtoRatePercent) >= 0 ? Number(input.rtoRatePercent) : 6.0,
+    baseRateInr: Number.isFinite(Number(input.baseRateInr)) && Number(input.baseRateInr) >= 0 ? Number(input.baseRateInr) : 55,
+    serviceablePincodesLabel: String(input.serviceablePincodesLabel || '18,000+ PINs').trim(),
+    apiBaseUrl,
+    sandboxBaseUrl,
+    productionBaseUrl,
+    mcpEndpoint: String(input.mcpEndpoint || `https://mcp.sellerhub.in/logistics/${storeId}/${id}`).trim(),
+    webhookUrl: String(input.webhookUrl || `https://api.sellerhub.in/webhooks/logistics/${storeId}/${id}`).trim(),
+    homeUrl: String(input.homeUrl || apiBaseUrl || '#').trim(),
+    signupUrl: String(input.signupUrl || input.homeUrl || '#').trim(),
+    docsUrl: String(input.docsUrl || input.homeUrl || '#').trim(),
+    environment: env,
+    authType: 'API_KEY',
+    requiredFields: [
+      { key: 'apiKey', label: 'API Key / Token', type: 'password', required: true, placeholder: 'Enter API key / token' },
+      { key: 'apiSecret', label: 'API Secret / Password', type: 'password', required: false, placeholder: 'Enter secret / password' },
+      { key: 'accountEmail', label: 'Account Email / ID', type: 'text', required: false, placeholder: 'api@courier.in' },
+    ],
+    accountEmail,
+    apiKeyMasked,
+    apiSecretMasked,
+    credentialsMasked,
+    encryptedCredentials,
+    connectionStatus: hasCreds ? (env === 'PRODUCTION' ? 'CONNECTED' : 'SANDBOX') : 'DISCONNECTED',
+    isCustom: true,
+    isDeleted: false,
+    lastTestedAt: new Date().toISOString(),
+  };
+
+  state.aggregators.push(created);
+  state.deletedAggregatorIds = (state.deletedAggregatorIds || []).filter((d) => d !== id);
+  saveState(state);
+  void saveStateToSupabase(state).catch(() => {});
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
+  return sanitizeAggregatorForClient(created);
+}
+
+export async function updateLogisticsAggregatorMeta(
+  rawStoreId: string,
+  input: {
+    aggregatorId: string;
+    name?: string;
+    shortCode?: string;
+    category?: AggregatorCategory;
+    protocol?: AggregatorProtocol;
+    environment?: AggregatorEnvironment;
+    priorityRank?: number;
+    avgSlaDays?: number;
+    rtoRatePercent?: number;
+    baseRateInr?: number;
+    serviceablePincodesLabel?: string;
+    apiBaseUrl?: string;
+    sandboxBaseUrl?: string;
+    productionBaseUrl?: string;
+    mcpEndpoint?: string;
+    webhookUrl?: string;
+    homeUrl?: string;
+    signupUrl?: string;
+    docsUrl?: string;
+    enabled?: boolean;
+    accountEmail?: string;
+    apiKey?: string;
+    apiSecret?: string;
+    credentials?: Record<string, string>;
+  }
+): Promise<LogisticsAggregatorConfig> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
+  const agg = state.aggregators.find((a) => a.id === input.aggregatorId);
+  if (!agg) throw new Error(`Logistics aggregator '${input.aggregatorId}' not found.`);
+
+  if (input.name?.trim()) agg.name = input.name.trim();
+  if (input.shortCode?.trim()) agg.shortCode = input.shortCode.trim().toUpperCase().slice(0, 6);
+  if (input.category) agg.category = input.category;
+  if (Number.isFinite(Number(input.avgSlaDays)) && Number(input.avgSlaDays) > 0) agg.avgSlaDays = Number(input.avgSlaDays);
+  if (Number.isFinite(Number(input.rtoRatePercent)) && Number(input.rtoRatePercent) >= 0) agg.rtoRatePercent = Number(input.rtoRatePercent);
+  if (Number.isFinite(Number(input.baseRateInr)) && Number(input.baseRateInr) >= 0) agg.baseRateInr = Number(input.baseRateInr);
+  if (input.serviceablePincodesLabel?.trim()) agg.serviceablePincodesLabel = input.serviceablePincodesLabel.trim();
+  if (input.homeUrl?.trim()) agg.homeUrl = input.homeUrl.trim();
+  if (input.signupUrl?.trim()) agg.signupUrl = input.signupUrl.trim();
+  if (input.docsUrl?.trim()) agg.docsUrl = input.docsUrl.trim();
+
+  saveState(state);
+  return configureLogisticsAggregator(storeId, {
+    aggregatorId: input.aggregatorId,
+    enabled: input.enabled,
+    protocol: input.protocol,
+    environment: input.environment,
+    priorityRank: input.priorityRank,
+    apiBaseUrl: input.apiBaseUrl,
+    sandboxBaseUrl: input.sandboxBaseUrl,
+    productionBaseUrl: input.productionBaseUrl,
+    mcpEndpoint: input.mcpEndpoint,
+    webhookUrl: input.webhookUrl,
+    accountEmail: input.accountEmail,
+    apiKey: input.apiKey,
+    apiSecret: input.apiSecret,
+    credentials: input.credentials,
+  });
+}
+
+export async function deleteLogisticsAggregator(
+  rawStoreId: string,
+  aggregatorId: string
+): Promise<{ deletedId: string }> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const cleanId = String(aggregatorId || '').trim();
+  if (!cleanId) throw new Error('aggregatorId is required.');
+  const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
+  const target = state.aggregators.find((a) => a.id === cleanId);
+  if (!target) throw new Error(`Logistics aggregator '${cleanId}' not found.`);
+
+  state.aggregators = state.aggregators.filter((a) => a.id !== cleanId);
+  const deletedSet = new Set(state.deletedAggregatorIds || []);
+  if (!target.isCustom || AGGREGATOR_SPECS[cleanId]) {
+    deletedSet.add(cleanId);
+  }
+  state.deletedAggregatorIds = Array.from(deletedSet);
+  saveState(state);
+
+  if (!process.env.VITEST && (await ensureSupabaseLogisticsReady())) {
+    try {
+      if (target.isCustom && !AGGREGATOR_SPECS[cleanId]) {
+        await supabaseAdmin!
+          .from('logistics_aggregators')
+          .delete()
+          .eq('store_id', storeId)
+          .eq('aggregator_id', cleanId);
+      } else {
+        await safeSupabaseUpsert(
+          'logistics_aggregators',
+          {
+            store_id: storeId,
+            aggregator_id: cleanId,
+            name: target.name,
+            short_code: target.shortCode,
+            category: target.category,
+            protocol: target.protocol,
+            enabled: false,
+            connection_status: 'DISCONNECTED',
+            is_custom: false,
+            is_deleted: true,
+            updated_at: new Date().toISOString(),
+          },
+          'store_id,aggregator_id'
+        );
+      }
+      emitRealtimeEvent({
+        table: 'logistics_aggregators',
+        eventType: 'DELETE',
+        storeId,
+        recordId: cleanId,
+      });
+    } catch {}
+  }
+
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
+  return { deletedId: cleanId };
+}
+
+export async function restoreDefaultLogisticsAggregators(
+  rawStoreId: string
+): Promise<LogisticsHubResponse> {
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateState(storeId);
+  const restoredIds = [...(state.deletedAggregatorIds || [])];
+  state.deletedAggregatorIds = [];
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, []);
+  saveState(state);
+
+  if (!process.env.VITEST && (await ensureSupabaseLogisticsReady()) && restoredIds.length > 0) {
+    try {
+      await Promise.allSettled(
+        restoredIds.map((id) =>
+          supabaseAdmin!
+            .from('logistics_aggregators')
+            .update({ is_deleted: false, updated_at: new Date().toISOString() })
+            .eq('store_id', storeId)
+            .eq('aggregator_id', id)
+        )
+      );
+      emitRealtimeEvent({
+        table: 'logistics_aggregators',
+        eventType: 'UPDATE',
+        storeId,
+        recordId: storeId,
+      });
+    } catch {}
+  }
+
+  void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
+  return getLogisticsAggregatorHub(storeId);
 }
 
 export async function testAggregatorConnection(
@@ -727,16 +1223,57 @@ export async function testAggregatorConnection(
 ): Promise<LogisticsAggregatorConfig> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
   const agg = state.aggregators.find((a) => a.id === aggregatorId);
   if (!agg) throw new Error(`Logistics aggregator '${aggregatorId}' not found.`);
 
+  const env: AggregatorEnvironment = agg.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX';
+  const endpoint = (env === 'PRODUCTION' ? agg.productionBaseUrl : agg.sandboxBaseUrl) || agg.apiBaseUrl;
+  const hasCreds = Object.keys(agg.encryptedCredentials || {}).length > 0 || Boolean(agg.apiKeyMasked);
+  const started = Date.now();
+  let ok = false;
+  let httpStatus: number | undefined;
+  let message = 'Awaiting credentials for live API handshake.';
+
+  if (endpoint && /^https?:\/\//i.test(endpoint)) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(endpoint, { method: 'HEAD', signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      httpStatus = res.status;
+      ok = res.status > 0 && res.status < 500;
+      message = ok
+        ? `Endpoint reachable (HTTP ${res.status}) in ${env} mode${hasCreds ? ' • credentials saved' : ' • add credentials to go live'}.`
+        : `Endpoint returned HTTP ${res.status}. Check ${env} base URL.`;
+    } catch (err: any) {
+      ok = hasCreds && env === 'SANDBOX';
+      message = `Network check note: ${err?.name === 'AbortError' ? 'timeout (5s)' : (err?.message || 'unreachable')}.`;
+    }
+  }
+
+  const latencyMs = Date.now() - started;
+  const nextStatus: AggregatorConnectionStatus = hasCreds
+    ? (ok ? 'CONNECTED' : (env === 'SANDBOX' ? 'SANDBOX' : 'DISCONNECTED'))
+    : (ok ? 'SANDBOX' : 'DISCONNECTED');
+
   agg.enabled = true;
-  agg.connectionStatus = agg.apiKeyMasked || agg.mcpEndpoint ? 'CONNECTED' : 'SANDBOX';
+  agg.connectionStatus = nextStatus;
   agg.lastTestedAt = new Date().toISOString();
+  agg.lastTestResult = {
+    ok,
+    status: nextStatus,
+    environment: env,
+    httpStatus,
+    latencyMs,
+    endpointTested: endpoint,
+    message,
+    checkedAt: agg.lastTestedAt,
+  };
+
   saveState(state);
   void saveStateToSupabase(state).catch(() => {});
   void syncLogisticsToSellerPublishedStores(storeId).catch(() => {});
-  return agg;
+  return sanitizeAggregatorForClient(agg);
 }
 
 export async function updateLogisticsRouting(

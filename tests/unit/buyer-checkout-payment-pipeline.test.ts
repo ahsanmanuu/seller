@@ -21,6 +21,10 @@ describe('Buyer Final Order Real-Time Payment Gateway Pipeline', () => {
     const js = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/js.ts'), 'utf8');
     expect(js).toContain("fetch('/api/buyer/payments'");
     expect(js).toContain('openPaymentPipelineModal');
+    expect(js).toContain('ensurePaymentPipelineModal');
+    expect(js).toContain("redirectTarget: '_modal'");
+    expect(js).not.toContain("if (tx.checkoutUrl) { window.open(tx.checkoutUrl");
+    expect(js).toContain("sellerhub:realtime");
     expect(js).toContain("verifiedPaymentTx.status === 'PAID' ? 'paid' : 'pending'");
     expect(js).toContain("getElementById('confirmed-store-name')");
   });

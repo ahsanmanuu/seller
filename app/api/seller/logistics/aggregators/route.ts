@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import {
+  addCustomLogisticsAggregator,
   calculateLiveShippingQuotes,
   configureLogisticsAggregator,
+  deleteLogisticsAggregator,
   getLogisticsAggregatorHub,
+  pullAggregatorEnvIntoStore,
+  restoreDefaultLogisticsAggregators,
   testAggregatorConnection,
+  updateLogisticsAggregatorMeta,
   updateLogisticsRouting,
 } from '@/lib/data/logistics-aggregators-service';
 
@@ -40,14 +45,96 @@ export async function POST(request: NextRequest) {
         aggregatorId: String(body.aggregatorId || ''),
         enabled: body.enabled,
         protocol: body.protocol,
+        environment: body.environment,
         priorityRank: body.priorityRank !== undefined ? Number(body.priorityRank) : undefined,
         apiBaseUrl: body.apiBaseUrl,
+        sandboxBaseUrl: body.sandboxBaseUrl,
+        productionBaseUrl: body.productionBaseUrl,
         mcpEndpoint: body.mcpEndpoint,
         webhookUrl: body.webhookUrl,
         accountEmail: body.accountEmail,
         apiKey: body.apiKey,
         apiSecret: body.apiSecret,
+        credentials: body.credentials && typeof body.credentials === 'object' ? body.credentials : undefined,
       });
+      const hub = await getLogisticsAggregatorHub(storeId);
+      return NextResponse.json({ success: true, aggregator, ...hub });
+    }
+
+    if (action === 'add_custom') {
+      const aggregator = await addCustomLogisticsAggregator(storeId, {
+        id: body.id,
+        name: String(body.name || ''),
+        shortCode: body.shortCode,
+        category: body.category,
+        protocol: body.protocol,
+        environment: body.environment,
+        avgSlaDays: body.avgSlaDays !== undefined ? Number(body.avgSlaDays) : undefined,
+        rtoRatePercent: body.rtoRatePercent !== undefined ? Number(body.rtoRatePercent) : undefined,
+        baseRateInr: body.baseRateInr !== undefined ? Number(body.baseRateInr) : undefined,
+        serviceablePincodesLabel: body.serviceablePincodesLabel,
+        sandboxBaseUrl: body.sandboxBaseUrl,
+        productionBaseUrl: body.productionBaseUrl,
+        apiBaseUrl: body.apiBaseUrl,
+        mcpEndpoint: body.mcpEndpoint,
+        webhookUrl: body.webhookUrl,
+        homeUrl: body.homeUrl,
+        signupUrl: body.signupUrl,
+        docsUrl: body.docsUrl,
+        enabled: body.enabled,
+        accountEmail: body.accountEmail,
+        apiKey: body.apiKey,
+        apiSecret: body.apiSecret,
+        credentials: body.credentials && typeof body.credentials === 'object' ? body.credentials : undefined,
+      });
+      const hub = await getLogisticsAggregatorHub(storeId);
+      return NextResponse.json({ success: true, aggregator, ...hub });
+    }
+
+    if (action === 'update') {
+      const aggregator = await updateLogisticsAggregatorMeta(storeId, {
+        aggregatorId: String(body.aggregatorId || ''),
+        name: body.name,
+        shortCode: body.shortCode,
+        category: body.category,
+        protocol: body.protocol,
+        environment: body.environment,
+        priorityRank: body.priorityRank !== undefined ? Number(body.priorityRank) : undefined,
+        avgSlaDays: body.avgSlaDays !== undefined ? Number(body.avgSlaDays) : undefined,
+        rtoRatePercent: body.rtoRatePercent !== undefined ? Number(body.rtoRatePercent) : undefined,
+        baseRateInr: body.baseRateInr !== undefined ? Number(body.baseRateInr) : undefined,
+        serviceablePincodesLabel: body.serviceablePincodesLabel,
+        apiBaseUrl: body.apiBaseUrl,
+        sandboxBaseUrl: body.sandboxBaseUrl,
+        productionBaseUrl: body.productionBaseUrl,
+        mcpEndpoint: body.mcpEndpoint,
+        webhookUrl: body.webhookUrl,
+        homeUrl: body.homeUrl,
+        signupUrl: body.signupUrl,
+        docsUrl: body.docsUrl,
+        enabled: body.enabled,
+        accountEmail: body.accountEmail,
+        apiKey: body.apiKey,
+        apiSecret: body.apiSecret,
+        credentials: body.credentials && typeof body.credentials === 'object' ? body.credentials : undefined,
+      });
+      const hub = await getLogisticsAggregatorHub(storeId);
+      return NextResponse.json({ success: true, aggregator, ...hub });
+    }
+
+    if (action === 'delete') {
+      const removed = await deleteLogisticsAggregator(storeId, String(body.aggregatorId || ''));
+      const hub = await getLogisticsAggregatorHub(storeId);
+      return NextResponse.json({ success: true, deletedId: removed.deletedId, ...hub });
+    }
+
+    if (action === 'restore_defaults') {
+      const hub = await restoreDefaultLogisticsAggregators(storeId);
+      return NextResponse.json({ success: true, ...hub });
+    }
+
+    if (action === 'pull_env') {
+      const aggregator = await pullAggregatorEnvIntoStore(storeId, String(body.aggregatorId || ''));
       const hub = await getLogisticsAggregatorHub(storeId);
       return NextResponse.json({ success: true, aggregator, ...hub });
     }

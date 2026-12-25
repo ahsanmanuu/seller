@@ -1602,7 +1602,8 @@
         <div class="flex justify-between"><span class="theme-muted">Subtotal</span><span id="order-details-subtotal" class="font-semibold theme-heading">—</span></div>
         <div class="flex justify-between items-center"><span class="theme-muted">Promo Code</span><span id="order-details-promo">—</span></div>
         <div class="flex justify-between"><span class="theme-muted">Discount</span><span id="order-details-discount" class="font-semibold text-emerald-600 dark:text-emerald-400">—</span></div>
-        <div class="flex justify-between border-t border-outline-variant/40 pt-2 mt-1"><span class="font-bold theme-heading">Total Paid</span><span id="order-details-total" class="font-extrabold text-sm theme-heading">—</span></div>
+        <div class="flex justify-between"><span class="theme-muted">Shipping</span><span id="order-details-shipping" class="font-semibold theme-heading">—</span></div>
+        <div class="flex justify-between border-t border-outline-variant/40 pt-2 mt-1"><span class="font-bold theme-heading">Total Amount</span><span id="order-details-total" class="font-extrabold text-sm theme-heading">—</span></div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
@@ -2935,12 +2936,12 @@
           + __cell('sticky_note_2', 'Instructions', dashEsc(__instr || 'Call on arrival; deliver to the address on this order.'))
           + '</div>' + __otpBlock;
         var items = (o.items || []).map(function (it) {
-          return '<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant/40 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary notranslate" translate="no">package_2</span></div><div class="min-w-0 flex-1"><div class="text-sm font-bold theme-heading truncate">' + dashEsc(it.title || it.name) + '</div><div class="text-[11px] theme-muted">Qty: ' + dashEsc(it.quantity || 1) + ' • ' + dashEsc(o.storeName || '') + '</div></div><div class="text-right shrink-0"><div class="font-bold theme-heading">' + dashEsc('₹' + Number(it.price || 0).toLocaleString('en-IN')) + '</div></div></div>';
+          return '<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant/40 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary notranslate" translate="no">package_2</span></div><div class="min-w-0 flex-1"><div class="text-sm font-bold theme-heading truncate">' + dashEsc(it.title || it.name) + '</div><div class="text-[11px] theme-muted">Qty: ' + dashEsc(it.quantity || 1) + ' • ' + dashEsc(o.storeName || '') + '</div></div><div class="text-right shrink-0"><div class="font-bold theme-heading">' + dashEsc('₹' + Number(it.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })) + '</div></div></div>';
         }).join('');
         var placed = o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
         var statusLabel = String(o.fulfillmentStatus || o.status || 'pending').replace(/_/g, ' ').toUpperCase();
         return '<div id="order-card-' + dashEsc(o.orderNumber || o.id) + '" data-order-number="' + dashEsc(o.orderNumber || o.id) + '" class="rounded-2xl bg-surface-container-low border border-outline-variant/60 p-4 sm:p-5 space-y-3.5 shadow-sm dash-order-card">'
-          + '<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono font-bold text-primary">#' + dashEsc(o.orderNumber || o.id) + '</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase">' + dashEsc(statusLabel) + '</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 uppercase">' + dashEsc(String(o.paymentStatus || 'pending').toUpperCase()) + '</span></div><span class="font-bold theme-heading">₹' + Number(o.totalAmount || o.total || 0).toLocaleString('en-IN') + '</span></div>'
+          + '<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono font-bold text-primary">#' + dashEsc(o.orderNumber || o.id) + '</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 uppercase">' + dashEsc(statusLabel) + '</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 uppercase">' + dashEsc(String(o.paymentStatus || 'pending').toUpperCase()) + '</span></div><span class="font-bold theme-heading">₹' + Number(o.totalAmount ?? o.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + '</span></div>'
           + (placed ? '<p class="text-[11px] theme-muted -mt-1">Placed on ' + dashEsc(placed) + (o.awb ? ' • AWB: <span class="font-mono">' + dashEsc(o.awb) + '</span>' : '') + '</p>' : '')
           + items
           + '<div class="pt-3 border-t border-outline-variant/40">' + stepper + parcelExtra + '</div>'
@@ -3504,11 +3505,12 @@
       var o = orders.find(function (x) { return x.id === orderRef || x.orderNumber === orderRef; }) || null;
       if (!o) return;
       window.__orderDetailsCurrent = o;
-      var inr = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); };
+      var inr = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
       var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
       var pricing = o.pricing || {};
       var subtotal = Number(pricing.subtotal || 0);
       var discount = Number(pricing.discount || 0);
+      var shipping = Number(pricing.shipping || 0);
       var addr = o.shippingAddress || {};
       var placed = o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 
@@ -3534,7 +3536,8 @@
           : '<span class="theme-muted">No promo applied</span>';
       }
       setText('order-details-discount', discount > 0 ? '− ' + inr(discount) : '₹0');
-      setText('order-details-total', inr(o.totalAmount || o.total));
+      setText('order-details-shipping', shipping > 0 ? inr(shipping) : 'Free');
+      setText('order-details-total', inr(o.totalAmount ?? o.total));
       setText('order-details-payment', (pricing.paymentMethod || '—') + ' • ' + String(o.paymentStatus || '').toUpperCase());
       setText('order-details-awb', ((o.delivery && o.delivery.awb) || o.awb || '—'));
 
@@ -3635,7 +3638,8 @@
         + '<div style="text-align:right;font-size:13px;line-height:1.7;padding-top:12px"><div>Subtotal: <strong>' + inr(pricing.subtotal) + '</strong></div>'
         + (pricing.promoCode ? '<div>Promo: <span class="badge">' + dashEsc(pricing.promoCode) + '</span></div>' : '')
         + (Number(pricing.discount || 0) > 0 ? '<div>Discount: <span style="color:#059669;font-weight:700">− ' + inr(pricing.discount) + '</span></div>' : '')
-        + '<div class="total">Total: ' + inr(o.totalAmount || o.total) + '</div></div>'
+        + (Number(pricing.shipping || 0) > 0 ? '<div>Shipping: <strong>' + inr(pricing.shipping) + '</strong></div>' : '')
+        + '<div class="total">Total: ' + inr(o.totalAmount ?? o.total) + '</div></div>'
         + '</bo' + 'dy></ht' + 'ml>';
       var win = window.open('', '_blank');
       if (!win) { window.printInvoice(); return; }

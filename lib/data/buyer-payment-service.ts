@@ -128,7 +128,9 @@ export async function getBuyerPaymentTransaction(
   if (!cleanId) return null;
 
   const local = readLocalTxMap()[cleanId];
-  if (local && isTenantMatch(local.storeId, storeId)) return local;
+  if (local && isTenantMatch(local.storeId, storeId) && (local.status === 'PAID' || local.status === 'COD_AUTHORIZED')) {
+    return local;
+  }
 
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
@@ -138,7 +140,7 @@ export async function getBuyerPaymentTransaction(
         .eq('id', cleanId)
         .maybeSingle();
       if (data && isTenantMatch(String(data.store_id || ''), storeId)) {
-        return {
+        const remoteTx: BuyerPaymentTransaction = {
           id: String(data.id),
           orderRef: String(data.order_ref || ''),
           storeId: String(data.store_id || storeId),
@@ -166,11 +168,15 @@ export async function getBuyerPaymentTransaction(
           updatedAt: String(data.updated_at || new Date().toISOString()),
           verifiedAt: data.verified_at || undefined,
         };
+        const map = readLocalTxMap();
+        map[remoteTx.id] = remoteTx;
+        writeLocalTxMap(map);
+        return remoteTx;
       }
     } catch {}
   }
 
-  return null;
+  return local && isTenantMatch(local.storeId, storeId) ? local : null;
 }
 
 export async function initiateBuyerPayment(input: {
@@ -433,6 +439,22 @@ export async function verifyBuyerPayment(input: {
     );
     if (dup) {
       throw new Error('This UTR reference has already been used for another order.');
+    }
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+      try {
+        const { data: remoteDup } = await supabaseAdmin
+          .from('buyer_payment_transactions')
+          .select('id')
+          .eq('utr_reference', cleanUtr)
+          .neq('id', tx.id)
+          .limit(1)
+          .maybeSingle();
+        if (remoteDup?.id) {
+          throw new Error('This UTR reference has already been used for another order.');
+        }
+      } catch (e: any) {
+        if (String(e?.message || '').includes('already been used')) throw e;
+      }
     }
     tx.utrReference = cleanUtr;
     tx.pspPaymentId = cleanUtr;
