@@ -456,12 +456,16 @@ export const testimonialsDefinition: ComponentDefinition = {
         : Array.isArray(node.props.testimonials) && node.props.testimonials.length > 0
           ? node.props.testimonials
           : fallbackReviews);
-    const reviews = rawReviews.map((rev: any) => ({
-      ...rev,
-      text: rev?.text || rev?.quote || rev?.comment || '',
-      author: rev?.author || rev?.name || 'Verified Collector',
-      location: rev?.location || rev?.role || rev?.city || 'India',
-    }));
+    const reviews = rawReviews
+      .filter((rev: any) => String(rev?.authorType || rev?.author_type || 'BUYER').toUpperCase() !== 'SELLER')
+      .map((rev: any) => ({
+        ...rev,
+        text: rev?.text || rev?.quote || rev?.comment || rev?.statement || '',
+        author: rev?.author || rev?.name || rev?.authorName || 'Verified Collector',
+        location: rev?.location || rev?.role || rev?.city || rev?.authorLocation || 'India',
+        avatarUrl: rev?.authorAvatarUrl || rev?.avatarUrl || rev?.photoUrl || '',
+        verified: rev?.verified !== false,
+      }));
     const customStyles = stripOuterLayoutStyles(convertStylesToCss(node.styles));
     const effectiveVp = activeViewport as string | undefined;
     const gridCls =
@@ -482,6 +486,8 @@ export const testimonialsDefinition: ComponentDefinition = {
         data-sovereign-id={node.id}
         data-sovereign-type={node.type}
         data-layout={layout}
+        data-testimonial-scope="buyer"
+        data-testimonial-feed="true"
         style={customStyles}
         className="w-full py-16 px-6 border-b border-slate-800/60"
       >
@@ -541,16 +547,25 @@ export const testimonialsDefinition: ComponentDefinition = {
                   </div>
                   <div className="border-t border-slate-800 pt-3 flex items-center gap-3">
                     {showAvatars && (
-                      <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
-                        {initials || 'V'}
-                      </div>
+                      rev.avatarUrl ? (
+                        <img
+                          src={rev.avatarUrl}
+                          alt={rev.author}
+                          className="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">
+                          {initials || 'V'}
+                        </div>
+                      )
                     )}
                     <div className="min-w-0">
                       <div
-                        className="font-semibold text-xs text-slate-100 truncate"
+                        className="font-semibold text-xs text-slate-100 truncate flex items-center gap-1"
                         style={{ color: node.styles?.headingColor || node.styles?.cardColor || undefined }}
                       >
-                        {rev.author}
+                        <span className="truncate">{rev.author}</span>
+                        {rev.verified && <span className="text-emerald-400 text-[10px]" title="Verified Buyer">✓</span>}
                       </div>
                       <div
                         className="text-[11px] text-slate-500 truncate"
@@ -590,16 +605,22 @@ export const testimonialsDefinition: ComponentDefinition = {
       node.styles?.cardPadding ? `padding:${node.styles.cardPadding};` : '',
     ].filter(Boolean).join('');
     const cards = reviews
+      .filter((rev: any) => String(rev?.authorType || rev?.author_type || 'BUYER').toUpperCase() !== 'SELLER')
       .map((rev: any) => {
-        const author = String(rev?.author || rev?.name || 'Verified Buyer');
+        const author = String(rev?.author || rev?.name || rev?.authorName || 'Verified Buyer');
         const initials = author.split(/\s+/).map((w: string) => w[0] || '').join('').slice(0, 2).toUpperCase();
         const stars = showRatings ? `<div class="text-amber-400 text-xs tracking-widest">${'★'.repeat(Math.max(1, Math.min(5, Number(rev?.rating) || 5)))}</div>` : '';
-        const avatar = showAvatars ? `<div class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">${initials}</div>` : '';
-        return `<div class="${layout === 'carousel' ? 'shrink-0 w-80 snap-start ' : ''}p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4 transition-transform hover:-translate-y-0.5" style="${cardStyleInline}">${stars}<p class="text-sm text-slate-300 italic break-words">"${rev?.text || rev?.quote || ''}"</p><div class="border-t border-slate-800 pt-3 flex items-center gap-3">${avatar}<div class="min-w-0"><div class="font-semibold text-xs text-slate-100 truncate">${author}</div><div class="text-[11px] text-slate-400 truncate">${rev?.location || rev?.role || ''}</div></div></div></div>`;
+        const avatarUrl = String(rev?.authorAvatarUrl || rev?.avatarUrl || rev?.photoUrl || '').trim();
+        const avatar = showAvatars
+          ? (avatarUrl
+              ? `<img src="${avatarUrl}" alt="${author}" class="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0" />`
+              : `<div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">${initials}</div>`)
+          : '';
+        return `<div class="${layout === 'carousel' ? 'shrink-0 w-80 snap-start ' : ''}p-6 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-4 transition-transform hover:-translate-y-0.5" style="${cardStyleInline}">${stars}<p class="text-sm text-slate-300 italic break-words">"${rev?.text || rev?.quote || rev?.statement || ''}"</p><div class="border-t border-slate-800 pt-3 flex items-center gap-3">${avatar}<div class="min-w-0"><div class="font-semibold text-xs text-slate-100 truncate">${author} <span class="text-emerald-400 text-[10px]">✓</span></div><div class="text-[11px] text-slate-400 truncate">${rev?.location || rev?.role || rev?.authorLocation || ''}</div></div></div></div>`;
       })
       .join('');
     const containerClass = layout === 'carousel' ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar' : `grid grid-cols-1 ${cols} gap-6`;
-    return `<section class="testimonials py-16 px-6"><div class="max-w-6xl mx-auto space-y-8"><div class="text-center space-y-2"><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Verified Buyer Reviews</span><h2 class="text-2xl sm:text-3xl font-heading font-bold text-center break-words">${title}</h2></div><div class="${containerClass}">${cards}</div></div></section>`;
+    return `<section class="testimonials py-16 px-6" data-testimonial-scope="buyer" data-testimonial-feed="true"><div class="max-w-6xl mx-auto space-y-8"><div class="text-center space-y-2"><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Verified Buyer Reviews</span><h2 class="text-2xl sm:text-3xl font-heading font-bold text-center break-words">${title}</h2></div><div class="${containerClass}" data-testimonial-grid="true">${cards}</div></div></section>`;
   },
 };
 

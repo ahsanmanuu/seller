@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testimonials &amp; Social Proof | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    @media print {
+      #seller-unified-sidebar, header, .no-print { display: none !important; }
+      .lg\:pl-64, .xl\:pl-72 { padding-left: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[9999] transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <!-- Page Title & Actions -->
+      <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="tst-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Store: --</span>
+              <span id="tst-live-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">● syncing…</span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">Testimonials &amp; Social Proof Hub</h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">Manage real-time <strong>Buyer Testimonials</strong> shown on your published &amp; future storefront/builder, and publish your own <strong>Seller Testimonial</strong> for the SellerHub landing page.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="syncPublishedTestimonials()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">sync</span><span>Sync Storefront</span>
+            </button>
+            <button type="button" onclick="exportTestimonialsCsv()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
+            <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+            <button type="button" onclick="loadTestimonials()" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Refresh</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic KPI Cards -->
+      <section class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Total</div>
+          <div id="kpi-total" class="text-xl font-extrabold mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Positive (4–5★)</div>
+          <div id="kpi-positive" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-rose-600 dark:text-rose-400">Negative (1–2★)</div>
+          <div id="kpi-negative" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-amber-600 dark:text-amber-400">Neutral (3★)</div>
+          <div id="kpi-neutral" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400">By Buyers</div>
+          <div id="kpi-buyers" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-purple-600 dark:text-purple-400">By Seller (Me)</div>
+          <div id="kpi-sellers" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-teal-600 dark:text-teal-400">Featured Live</div>
+          <div id="kpi-featured" class="text-xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">Avg Rating</div>
+          <div id="kpi-avg" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0.0 ★</div>
+        </div>
+      </section>
+
+      <!-- Submit Seller / Buyer Testimonial Form -->
+      <section class="no-print p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Post a New Testimonial</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Seller</strong> testimonials feed the SellerHub Parent Landing Page (SuperAdmin moderated). <strong>Buyer</strong> testimonials display on your Published Store &amp; Builder.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-white/5 p-1 border border-slate-200 dark:border-white/10 text-xs font-bold">
+            <button type="button" id="mode-seller-btn" onclick="setFormMode('SELLER')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer">As Seller (Landing)</button>
+            <button type="button" id="mode-buyer-btn" onclick="setFormMode('BUYER')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer">Log Buyer Review</button>
+          </div>
+        </div>
+        <form id="tst-create-form" onsubmit="submitTestimonialForm(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <input id="tst-author-name" required placeholder="Author Name" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input id="tst-author-role" placeholder="Role (e.g. Founder / Verified Buyer)" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input id="tst-author-location" placeholder="City, State" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <select id="tst-rating" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="5">★★★★★ — 5 Stars (Positive)</option>
+            <option value="4">★★★★☆ — 4 Stars (Positive)</option>
+            <option value="3">★★★☆☆ — 3 Stars (Neutral)</option>
+            <option value="2">★★☆☆☆ — 2 Stars (Negative)</option>
+            <option value="1">★☆☆☆☆ — 1 Star (Negative)</option>
+          </select>
+          <input id="tst-title" placeholder="Headline / Summary (Optional)" class="md:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <div class="flex items-center gap-2 md:col-span-2">
+            <input id="tst-avatar-url" placeholder="Avatar / Photo URL (or upload →)" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            <input type="file" id="tst-avatar-file" accept="image/*" class="hidden" onchange="uploadAvatarFile(event)" />
+            <button type="button" onclick="document.getElementById('tst-avatar-file')?.click()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 border border-slate-200 dark:border-white/10 font-bold whitespace-nowrap cursor-pointer">Upload Photo</button>
+          </div>
+          <textarea id="tst-statement" required minlength="8" rows="3" placeholder="Share your real experience (minimum 8 characters)..." class="md:col-span-2 lg:col-span-4 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"></textarea>
+          <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-2">
+            <span id="tst-upload-status" class="text-[11px] text-slate-500"></span>
+            <button type="submit" id="tst-submit-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold shadow cursor-pointer">Publish Testimonial</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filters & Ledger -->
+      <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+        <div class="no-print flex flex-wrap items-center gap-2 text-xs">
+          <input id="tst-search" oninput="renderTestimonials()" placeholder="Search author, statement, city..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <select id="tst-filter-role" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="ALL">All Roles</option>
+            <option value="BUYER">Buyers (Storefront)</option>
+            <option value="SELLER">Seller (Landing)</option>
+          </select>
+          <select id="tst-filter-sentiment" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="ALL">All Sentiment</option>
+            <option value="POSITIVE">Positive</option>
+            <option value="NEUTRAL">Neutral</option>
+            <option value="NEGATIVE">Negative</option>
+          </select>
+          <select id="tst-filter-status" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+            <option value="ALL">All Statuses</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="PENDING">Pending</option>
+            <option value="HIDDEN">Hidden</option>
+          </select>
+        </div>
+        <div id="tst-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="col-span-full py-10 text-center text-xs text-slate-500">Loading real-time testimonials...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tst-toast" class="hidden fixed bottom-5 right-5 z-[10100] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-white/10"></div>
+
+  <script>
+    (function () {
+      let formMode = 'SELLER';
+      let allRows = [];
+
+      function getStoreId() {
+        try {
+          const p = new URLSearchParams(window.location.search);
+          if (p.get('store') || p.get('storeId')) return p.get('store') || p.get('storeId');
+          const cur = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+          if (cur && (cur.slug || cur.id)) return cur.slug || cur.id;
+          return localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
+        } catch {
+          return 'artisancrafts';
+        }
+      }
+
+      function toast(msg, isErr) {
+        const el = document.getElementById('tst-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'fixed bottom-5 right-5 z-[10100] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl ' + (isErr ? 'bg-rose-600' : 'bg-emerald-600');
+        setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      window.setFormMode = function (mode) {
+        formMode = mode === 'BUYER' ? 'BUYER' : 'SELLER';
+        document.getElementById('mode-seller-btn').className = 'px-3 py-1.5 rounded-lg cursor-pointer ' + (formMode === 'SELLER' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300');
+        document.getElementById('mode-buyer-btn').className = 'px-3 py-1.5 rounded-lg cursor-pointer ' + (formMode === 'BUYER' ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-300');
+      };
+
+      window.uploadAvatarFile = async function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const st = document.getElementById('tst-upload-status');
+        st.textContent = 'Uploading photo...';
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('storeId', getStoreId());
+          const res = await fetch('/api/testimonials/upload', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data && data.success && data.url) {
+            document.getElementById('tst-avatar-url').value = data.url;
+            st.textContent = 'Photo uploaded & synced ✓';
+          } else {
+            st.textContent = data?.error || 'Upload failed';
+          }
+        } catch (err) {
+          st.textContent = 'Upload failed';
+        }
+      };
+
+      window.submitTestimonialForm = async function (ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('tst-submit-btn');
+        btn.disabled = true;
+        try {
+          const storeId = getStoreId();
+          const res = await fetch('/api/seller/testimonials', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: formMode === 'SELLER' ? 'create_seller_testimonial' : 'create_buyer_testimonial',
+              storeId,
+              authorName: document.getElementById('tst-author-name').value.trim(),
+              authorRole: document.getElementById('tst-author-role').value.trim(),
+              authorLocation: document.getElementById('tst-author-location').value.trim(),
+              authorAvatarUrl: document.getElementById('tst-avatar-url').value.trim(),
+              rating: Number(document.getElementById('tst-rating').value || 5),
+              title: document.getElementById('tst-title').value.trim(),
+              statement: document.getElementById('tst-statement').value.trim(),
+            }),
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || 'Failed to save');
+          document.getElementById('tst-create-form').reset();
+          document.getElementById('tst-upload-status').textContent = '';
+          toast(formMode === 'SELLER' ? 'Seller testimonial published for Landing & SuperAdmin!' : 'Buyer testimonial added & synced to storefront!');
+          loadTestimonials();
+        } catch (err) {
+          toast(err.message || 'Could not publish', true);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      window.tstAction = async function (id, action, extra) {
+        try {
+          const res = await fetch('/api/seller/testimonials', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, action, storeId: getStoreId(), ...(extra || {}) }),
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || 'Action failed');
+          toast('Updated & synced in real time');
+          loadTestimonials();
+        } catch (err) {
+          toast(err.message || 'Error', true);
+        }
+      };
+
+      window.submitReply = async function (id) {
+        const inp = document.getElementById('reply-input-' + id);
+        if (!inp || !inp.value.trim()) return;
+        await window.tstAction(id, 'reply', { reply: inp.value.trim() });
+      };
+
+      window.syncPublishedTestimonials = async function () {
+        await window.tstAction('', 'sync_published');
+      };
+
+      window.exportTestimonialsCsv = function () {
+        window.open('/api/seller/testimonials?storeId=' + encodeURIComponent(getStoreId()) + '&format=csv', '_blank');
+      };
+
+      window.renderTestimonials = function () {
+        const q = (document.getElementById('tst-search').value || '').toLowerCase().trim();
+        const role = document.getElementById('tst-filter-role').value;
+        const sent = document.getElementById('tst-filter-sentiment').value;
+        const status = document.getElementById('tst-filter-status').value;
+
+        const filtered = allRows.filter(t => {
+          if (role !== 'ALL' && t.authorType !== role) return false;
+          if (sent !== 'ALL' && t.sentiment !== sent) return false;
+          if (status !== 'ALL' && t.status !== status) return false;
+          if (q && ![t.authorName, t.authorLocation, t.title, t.statement].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const list = document.getElementById('tst-list');
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="col-span-full py-10 text-center text-xs text-slate-500">No testimonials match this filter yet. Post one above or wait for verified buyer reviews.</div>';
+          return;
+        }
+        list.innerHTML = filtered.map(t => {
+          const initials = (t.authorName || 'V').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase();
+          const sentBadge = t.sentiment === 'POSITIVE' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : t.sentiment === 'NEGATIVE' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+          const roleBadge = t.authorType === 'SELLER' ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300' : 'bg-sky-500/15 text-sky-600 dark:text-sky-300';
+          const avatar = t.authorAvatarUrl
+            ? `<img src="${esc(t.authorAvatarUrl)}" alt="${esc(t.authorName)}" class="w-11 h-11 rounded-full object-cover border border-emerald-500/40 shrink-0" />`
+            : `<div class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-bold text-xs flex items-center justify-center shrink-0">${esc(initials)}</div>`;
+          const stars = '★'.repeat(Math.max(1, Math.min(5, t.rating || 5))) + '☆'.repeat(Math.max(0, 5 - (t.rating || 5)));
+          return `
+            <article class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${avatar}
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate">${esc(t.authorName)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${esc(t.authorRole || '')}${t.authorLocation ? ' • ' + esc(t.authorLocation) : ''}</div>
+                    <div class="text-amber-500 text-xs mt-0.5">${stars}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-1 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${roleBadge}">${esc(t.authorType)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${sentBadge}">${esc(t.sentiment)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 dark:bg-white/10">${esc(t.status)}</span>
+                </div>
+              </div>
+              ${t.title ? `<div class="font-semibold text-xs">${esc(t.title)}</div>` : ''}
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"${esc(t.statement)}"</p>
+              ${t.sellerReply ? `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300"><strong>Reply:</strong> ${esc(t.sellerReply)}</div>` : ''}
+              <div class="no-print flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/10 text-[11px]">
+                ${t.authorType === 'BUYER' ? `<button type="button" onclick="tstAction('${esc(t.id)}','toggle_featured',{featuredStorefront:${!t.featuredStorefront}})" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer ${t.featuredStorefront ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-white/10'}">${t.featuredStorefront ? '★ Storefront Featured' : 'Feature on Store'}</button>` : `<span class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 font-semibold">${t.featuredLanding ? '✓ Featured on Landing' : 'Sent to SuperAdmin'}</span>`}
+                <button type="button" onclick="tstAction('${esc(t.id)}','set_status',{status:'${t.status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED'}'})" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/10 font-bold cursor-pointer">${t.status === 'PUBLISHED' ? 'Hide' : 'Publish'}</button>
+                <button type="button" onclick="if(confirm('Delete this testimonial?')) tstAction('${esc(t.id)}','delete')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold cursor-pointer">Delete</button>
+                <div class="flex-1 min-w-[160px] flex gap-1.5 ml-auto">
+                  <input id="reply-input-${esc(t.id)}" value="${esc(t.sellerReply || '')}" placeholder="Write reply..." class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+                  <button type="button" onclick="submitReply('${esc(t.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">Reply</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      };
+
+      window.loadTestimonials = async function () {
+        const storeId = getStoreId();
+        document.getElementById('tst-store-pill').textContent = 'Store: ' + storeId;
+        try {
+          const res = await fetch('/api/seller/testimonials?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
+          const data = await res.json();
+          if (!data || !data.success) throw new Error(data?.error || 'Load error');
+          const s = data.summary || {};
+          document.getElementById('kpi-total').textContent = String(s.total || 0);
+          document.getElementById('kpi-positive').textContent = String(s.positiveCount || 0);
+          document.getElementById('kpi-negative').textContent = String(s.negativeCount || 0);
+          document.getElementById('kpi-neutral').textContent = String(s.neutralCount || 0);
+          document.getElementById('kpi-buyers').textContent = String(s.buyerCount || 0);
+          document.getElementById('kpi-sellers').textContent = String(s.sellerCount || 0);
+          document.getElementById('kpi-featured').textContent = String(s.featuredStorefrontCount || 0);
+          document.getElementById('kpi-avg').textContent = (Number(s.avgRating || 0)).toFixed(1) + ' ★';
+          allRows = Array.isArray(data.testimonials) ? data.testimonials : [];
+          document.getElementById('tst-live-badge').textContent = '● live';
+          document.getElementById('tst-live-badge').className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+          window.renderTestimonials();
+        } catch (err) {
+          document.getElementById('tst-live-badge').textContent = '● offline';
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        window.loadTestimonials();
+        window.addEventListener('sellerhub:realtime', (ev) => {
+          const tbl = String(ev?.detail?.table || '');
+          if (!tbl || tbl === 'testimonials') window.loadTestimonials();
+        });
+        setInterval(() => { if (!document.hidden) window.loadTestimonials(); }, 30000);
+      });
+    })();
+  </script>
+</body>
+</html>

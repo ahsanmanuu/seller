@@ -1246,6 +1246,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <span id="sidebar-ops-badge" class="adm-nav-chip bg-sky-500/15 text-sky-300 border-sky-500/30 shrink-0">…</span>
 </button>
+<!-- Tab 3b: Testimonials Hub -->
+<a href="/admin/testimonials" id="nav-tab-testimonials" class="adm-nav-item" title="Manage Seller &amp; Buyer Testimonials across Landing &amp; Storefronts">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no">format_quote</span></span>
+<span class="min-w-0 truncate">Testimonials Hub</span>
+</div>
+<span id="sidebar-testimonials-chip" class="adm-nav-chip bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0">Live</span>
+</a>
 <!-- Tab 4: Global Leads Pipeline -->
 <button type="button" id="nav-tab-inbound" aria-current="false" class="adm-nav-item" onclick="window.scrollAdminOverviewSection('admin-section-inbound')">
 <div class="flex items-center gap-2.5 min-w-0">
@@ -1534,6 +1542,49 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 </div>
+<!-- Multi-Tenant Testimonials & Sentiment Pulse Card -->
+<a href="/admin/testimonials" id="admin-testimonials-pulse-card" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-surface-container-lowest/95 to-purple-500/10 border border-emerald-500/30 hover:border-emerald-400 transition-all shadow-sm mb-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+        <span class="material-symbols-outlined notranslate" translate="no">format_quote</span>
+      </div>
+      <div class="min-w-0">
+        <div class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Testimonials &amp; Sentiment Pulse</div>
+        <div class="flex flex-wrap items-baseline gap-2 mt-0.5">
+          <span id="adm-tst-total" class="text-2xl font-black font-display text-on-surface">—</span>
+          <span id="adm-tst-avg" class="text-xs text-amber-400 font-mono font-bold">— ★</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 flex-1 max-w-2xl">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+        <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">Positive</div>
+        <div id="adm-tst-pos" class="text-base font-black text-emerald-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+        <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">Negative</div>
+        <div id="adm-tst-neg" class="text-base font-black text-rose-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25">
+        <div class="text-[10px] font-mono font-bold text-sky-400 uppercase">By Buyers</div>
+        <div id="adm-tst-buyers" class="text-base font-black text-sky-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/25">
+        <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">By Sellers</div>
+        <div id="adm-tst-sellers" class="text-base font-black text-purple-400">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+        <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">Pending</div>
+        <div id="adm-tst-pending" class="text-base font-black text-amber-400">—</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 shrink-0">
+      <span>Open Testimonials Hub</span>
+      <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
+    </div>
+  </div>
+</a>
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
@@ -15554,6 +15605,34 @@ html.dark #kpi-orders-hub-card {
   setTimeout(function(){ window.ohLoad(false); }, 600);
   setInterval(function(){ window.ohLoad(true); }, 30000);
   window.addEventListener('sellerhub:realtime', function(){ window.ohLoad(true); });
+})();
+</script>
+<script>
+(function(){
+  window.loadAdminTestimonialsPulse = async function(){
+    try {
+      var res = await fetch('/api/admin/testimonials', { cache: 'no-store', credentials: 'same-origin' });
+      if (!res.ok) return;
+      var data = await res.json();
+      if (!data || !data.success || !data.summary) return;
+      var s = data.summary;
+      var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
+      set('adm-tst-total', (s.total || 0) + ' Total');
+      set('adm-tst-avg', Number(s.avgRating || 0).toFixed(1) + ' ★');
+      set('adm-tst-pos', String(s.positiveCount || 0));
+      set('adm-tst-neg', String(s.negativeCount || 0));
+      set('adm-tst-buyers', String(s.buyerCount || 0));
+      set('adm-tst-sellers', String(s.sellerCount || 0));
+      set('adm-tst-pending', String(s.pendingCount || 0));
+      set('sidebar-testimonials-chip', String(s.total || 0));
+    } catch(_){}
+  };
+  setTimeout(window.loadAdminTestimonialsPulse, 700);
+  setInterval(function(){ if (!document.hidden) window.loadAdminTestimonialsPulse(); }, 30000);
+  window.addEventListener('sellerhub:realtime', function(ev){
+    var tbl = String((ev && ev.detail && ev.detail.table) || '');
+    if (!tbl || tbl === 'testimonials') window.loadAdminTestimonialsPulse();
+  });
 })();
 </script>
 </body></html>

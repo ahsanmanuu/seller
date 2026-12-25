@@ -11154,6 +11154,77 @@ export function generateStoreJs(blueprint?: any): string {
         }
       });
     });
+    // Live Buyer-Only Testimonials hydration for published & future-published stores
+    (function hydrateStoreBuyerTestimonials() {
+      function escTst(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      async function refreshBuyerTestimonials() {
+        var sections = document.querySelectorAll('section.testimonials, [data-component-type="testimonials"], [data-testimonial-feed="true"]');
+        if (!sections || !sections.length) return;
+        var slug = '';
+        try {
+          slug = (typeof getStoreSlug === 'function' ? getStoreSlug() : '') || (window.__STORE_SLUG__ || '');
+        } catch (_) {}
+        if (!slug) {
+          var m = String(window.location.pathname || '').match(/\/store\/([^/]+)/);
+          if (m) slug = decodeURIComponent(m[1]);
+        }
+        var items = [];
+        try {
+          var res = await fetch('/api/public/testimonials?scope=store&storeId=' + encodeURIComponent(slug || 'artisancrafts') + '&limit=12', { cache: 'no-store' });
+          if (res.ok) {
+            var data = await res.json();
+            if (data && data.success && Array.isArray(data.buyerTestimonials)) {
+              items = data.buyerTestimonials.filter(function (x) {
+                return String(x.authorType || 'BUYER').toUpperCase() === 'BUYER';
+              });
+            }
+          }
+        } catch (_) {}
+        if (!items.length) {
+          try {
+            var snapRes = await fetch('assets/data/testimonials.json', { cache: 'no-store' });
+            if (snapRes.ok) {
+              var snap = await snapRes.json();
+              if (snap && Array.isArray(snap.testimonials)) {
+                items = snap.testimonials.filter(function (x) {
+                  return String(x.authorType || 'BUYER').toUpperCase() === 'BUYER';
+                });
+              }
+            }
+          } catch (_) {}
+        }
+        if (!items.length) return;
+        sections.forEach(function (sec) {
+          sec.setAttribute('data-testimonial-scope', 'buyer');
+          var grid = sec.querySelector('[data-testimonial-grid="true"], .grid, .flex.overflow-x-auto');
+          if (!grid) return;
+          grid.innerHTML = items.slice(0, 6).map(function (t) {
+            var author = String(t.authorName || t.author || 'Verified Buyer');
+            var initials = author.split(/\\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+            var stars = '★'.repeat(Math.max(1, Math.min(5, Number(t.rating) || 5)));
+            var avatar = t.authorAvatarUrl
+              ? '<img src="' + escTst(t.authorAvatarUrl) + '" alt="' + escTst(author) + '" class="w-9 h-9 rounded-full object-cover border border-emerald-500/40 shrink-0" />'
+              : '<div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 font-bold text-xs flex items-center justify-center shrink-0">' + escTst(initials) + '</div>';
+            return '<div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 space-y-4 shadow-sm">'
+              + '<div class="text-amber-500 text-xs tracking-widest">' + stars + '</div>'
+              + '<p class="text-sm text-slate-700 dark:text-slate-300 italic break-words">&ldquo;' + escTst(t.statement || t.text || '') + '&rdquo;</p>'
+              + '<div class="border-t border-slate-200 dark:border-slate-800 pt-3 flex items-center gap-3">' + avatar
+              + '<div class="min-w-0"><div class="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">' + escTst(author) + ' <span class="text-emerald-500 text-[10px]">✓</span></div>'
+              + '<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + escTst(t.authorLocation || t.location || 'Verified Buyer') + '</div></div></div></div>';
+          }).join('');
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshBuyerTestimonials);
+      else refreshBuyerTestimonials();
+      window.addEventListener('sellerhub:realtime', function (ev) {
+        var tbl = String((ev && ev.detail && ev.detail.table) || '');
+        if (!tbl || tbl === 'testimonials') refreshBuyerTestimonials();
+      });
+    })();
   } catch (e) { /* silent */ }
 })();
 `;

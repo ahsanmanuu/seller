@@ -2748,6 +2748,7 @@
       '/seller/chat',
       '/seller/feedback',
       '/seller/ratings',
+      '/seller/testimonials',
       '/seller/promotions',
       '/seller/offers',
       '/seller/social-media',
@@ -2884,6 +2885,13 @@
               <span>Feedback &amp; Ratings</span>
             </div>
             <span class="text-[10px] font-mono text-amber-500 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">Bonus</span>
+          </a>
+          <a href="/seller/testimonials" data-seller-nav="1" class="${path === '/seller/testimonials' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">format_quote</span>
+              <span>Testimonials</span>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Live</span>
           </a>
           <a href="/seller/promotions" data-seller-nav="1" class="${(path === '/seller/promotions' || path === '/seller/offers') ? activeClass : idleClass}">
             <div class="flex items-center gap-2.5">

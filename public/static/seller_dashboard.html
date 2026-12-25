@@ -755,6 +755,13 @@
           </div>
           <span class="text-[10px] font-mono text-amber-500 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded border border-amber-500/20">Bonus</span>
         </a>
+        <a href="/seller/testimonials" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">format_quote</span>
+            <span>Testimonials</span>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">Live</span>
+        </a>
         <a href="/seller/promotions" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
           <div class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-base text-fuchsia-500 notranslate" translate="no">local_offer</span>
@@ -1305,6 +1312,43 @@
       </div>
 
     </div>
+
+    <!-- Real-Time Testimonials Pulse Card (Seller + Buyer Counts) -->
+    <a href="/seller/testimonials" id="seller-testimonials-pulse-card" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-50/70 via-white to-indigo-50/50 dark:from-emerald-950/25 dark:via-[#0c101e] dark:to-indigo-950/20 border border-emerald-400/40 dark:border-emerald-500/30 hover:border-emerald-500 transition-all shadow-sm group">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined notranslate" translate="no">format_quote</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Testimonials Pulse • Real-Time</div>
+            <div class="flex items-baseline gap-2">
+              <span id="sd-tst-total" class="text-xl font-black font-display text-slate-900 dark:text-white">—</span>
+              <span id="sd-tst-avg" class="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">— ★</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 max-w-xl text-center">
+          <div class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Positive</div>
+            <div id="sd-tst-pos" class="text-sm font-black text-emerald-700 dark:text-emerald-400">0</div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
+            <div class="text-[10px] font-mono text-rose-700 dark:text-rose-400 font-bold">Negative</div>
+            <div id="sd-tst-neg" class="text-sm font-black text-rose-700 dark:text-rose-400">0</div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/20">
+            <div class="text-[10px] font-mono text-sky-700 dark:text-sky-400 font-bold">By Buyers</div>
+            <div id="sd-tst-buyers" class="text-sm font-black text-sky-700 dark:text-sky-400">0</div>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
+            <div class="text-[10px] font-mono text-purple-700 dark:text-purple-400 font-bold">By Seller</div>
+            <div id="sd-tst-sellers" class="text-sm font-black text-purple-700 dark:text-purple-400">0</div>
+          </div>
+        </div>
+        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform shrink-0">Manage Testimonials →</div>
+      </div>
+    </a>
 
     
     <!-- ========================================================================= -->
@@ -9183,7 +9227,39 @@
         var rtMeta = String((ev && ev.detail && (ev.detail.table || ev.detail.type || ev.detail.entity)) || '');
         if (/store|location|setting/i.test(rtMeta) && window.refreshLiveLocation) window.refreshLiveLocation(false);
         if (window.updateNetworkSignalTelemetry) window.updateNetworkSignalTelemetry(false);
+        if (window.loadSellerTestimonialPulse) window.loadSellerTestimonialPulse();
       }, 450);
+    });
+  })();
+</script>
+<script>
+  (function () {
+    window.loadSellerTestimonialPulse = async function () {
+      try {
+        var sid = (typeof window.getActiveStoreSlug === 'function' ? window.getActiveStoreSlug() : '') || window.currentStoreId || '';
+        if (!sid) {
+          try {
+            var c = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+            sid = (c && (c.slug || c.id)) || localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
+          } catch (_) { sid = 'artisancrafts'; }
+        }
+        var res = await fetch('/api/seller/testimonials?storeId=' + encodeURIComponent(sid), { cache: 'no-store' });
+        if (!res.ok) return;
+        var data = await res.json();
+        if (!data || !data.success || !data.summary) return;
+        var s = data.summary;
+        var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        set('sd-tst-total', (s.total || 0) + ' Total');
+        set('sd-tst-avg', Number(s.avgRating || 0).toFixed(1) + ' ★');
+        set('sd-tst-pos', String(s.positiveCount || 0));
+        set('sd-tst-neg', String(s.negativeCount || 0));
+        set('sd-tst-buyers', String(s.buyerCount || 0));
+        set('sd-tst-sellers', String(s.sellerCount || 0));
+      } catch (_) {}
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+      window.loadSellerTestimonialPulse();
+      setInterval(function () { if (!document.hidden) window.loadSellerTestimonialPulse(); }, 30000);
     });
   })();
 </script>
