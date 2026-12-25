@@ -6,6 +6,7 @@ import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { safeSupabaseUpsert } from '../geo/persist-location';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
 import {
   AGGREGATOR_SPECS,
   type AggregatorAuthType,
@@ -75,6 +76,111 @@ export interface LogisticsRoutingConfig {
   freeShippingThreshold: number;
   defaultShippingFee: number;
   mcpAutoDispatchEnabled: boolean;
+  codEnabled: boolean;
+  codFeeInr: number;
+  codFeeWaiveThreshold: number;
+  codMinOrderInr: number;
+  codMaxOrderInr: number;
+  codPartialAdvancePercent: number;
+  codBlockedPincodes: string;
+  codAllowedPincodes: string;
+}
+
+export const DEFAULT_COD_ROUTING_FIELDS = {
+  codEnabled: true,
+  codFeeInr: 0,
+  codFeeWaiveThreshold: 0,
+  codMinOrderInr: 0,
+  codMaxOrderInr: 50000,
+  codPartialAdvancePercent: 0,
+  codBlockedPincodes: '',
+  codAllowedPincodes: '',
+};
+
+function parsePinList(raw?: string | null): string[] {
+  return String(raw || '')
+    .split(/[\s,;]+/)
+    .map((p) => p.replace(/\D/g, ''))
+    .filter((p) => p.length >= 2 && p.length <= 6);
+}
+
+function pinMatchesList(pin: string, list: string[]): boolean {
+  if (!pin || list.length === 0) return false;
+  return list.some((entry) => pin === entry || pin.startsWith(entry));
+}
+
+export function evaluateCodEligibility(
+  routing: Partial<LogisticsRoutingConfig> | null | undefined,
+  input: { subtotalInr?: number; destPincode?: string }
+): {
+  codEnabled: boolean;
+  codAllowed: boolean;
+  codBlockReason: string | null;
+  codFeeInr: number;
+  codFeeWaived: boolean;
+  codMinOrderInr: number;
+  codMaxOrderInr: number;
+  codPartialAdvancePercent: number;
+  codAdvanceAmountInr: number;
+  codBalanceOnDeliveryInr: number;
+  requireCodOtp: boolean;
+} {
+  const r = { ...DEFAULT_COD_ROUTING_FIELDS, ...(routing || {}) };
+  const subtotal = Math.max(0, Number(input.subtotalInr || 0));
+  const pin = String(input.destPincode || '').replace(/\D/g, '');
+  const codEnabled = r.codEnabled !== false;
+  const minInr = Math.max(0, Number(r.codMinOrderInr || 0));
+  const maxInr = Math.max(0, Number(r.codMaxOrderInr || 0));
+  const baseFee = Math.max(0, Math.round(Number(r.codFeeInr || 0) * 100) / 100);
+  const waiveAt = Math.max(0, Number(r.codFeeWaiveThreshold || 0));
+  const advancePct = Math.max(0, Math.min(100, Number(r.codPartialAdvancePercent || 0)));
+  const blockedList = parsePinList(r.codBlockedPincodes);
+  const allowedList = parsePinList(r.codAllowedPincodes);
+  const highRtoPrefix = /^(19|79|85)/.test(pin);
+
+  let codAllowed = true;
+  let codBlockReason: string | null = null;
+
+  if (!codEnabled) {
+    codAllowed = false;
+    codBlockReason = 'Cash on Delivery is currently disabled by this store. Please pay via UPI or Card.';
+  } else if (allowedList.length > 0 && pin && !pinMatchesList(pin, allowedList)) {
+    codAllowed = false;
+    codBlockReason = `Cash on Delivery is not available for PIN ${pin}. Please pay via UPI or Card.`;
+  } else if (blockedList.length > 0 && pin && pinMatchesList(pin, blockedList)) {
+    codAllowed = false;
+    codBlockReason = `Cash on Delivery is blocked for PIN ${pin} by seller COD policy. Please pay via UPI or Card.`;
+  } else if (r.blockHighRtoPincodes && highRtoPrefix) {
+    codAllowed = false;
+    codBlockReason = `Cash on Delivery is disabled for PIN ${pin} by the seller's High-RTO Shield. Please pay via UPI or Card.`;
+  } else if (minInr > 0 && subtotal > 0 && subtotal < minInr) {
+    codAllowed = false;
+    codBlockReason = `Cash on Delivery requires a minimum order of ₹${minInr.toLocaleString('en-IN')}.`;
+  } else if (maxInr > 0 && subtotal > maxInr) {
+    codAllowed = false;
+    codBlockReason = `Cash on Delivery is capped at ₹${maxInr.toLocaleString('en-IN')}. Please choose UPI or Card for this order.`;
+  }
+
+  const codFeeWaived = baseFee > 0 && waiveAt > 0 && subtotal >= waiveAt;
+  const effectiveCodFee = codFeeWaived ? 0 : baseFee;
+  const payableBase = subtotal + effectiveCodFee;
+  const codAdvanceAmountInr =
+    advancePct > 0 ? Math.round((payableBase * (advancePct / 100)) * 100) / 100 : 0;
+  const codBalanceOnDeliveryInr = Math.max(0, Math.round((payableBase - codAdvanceAmountInr) * 100) / 100);
+
+  return {
+    codEnabled,
+    codAllowed,
+    codBlockReason,
+    codFeeInr: effectiveCodFee,
+    codFeeWaived,
+    codMinOrderInr: minInr,
+    codMaxOrderInr: maxInr,
+    codPartialAdvancePercent: advancePct,
+    codAdvanceAmountInr,
+    codBalanceOnDeliveryInr,
+    requireCodOtp: Boolean(r.requireCodOtp),
+  };
 }
 
 export interface StoreLogisticsAggregatorState {
@@ -562,23 +668,46 @@ async function loadAggregatorsFromSupabase(storeId: string): Promise<LogisticsAg
   } catch { return []; }
 }
 
+async function loadCodBackupFromSyncState(storeId: string): Promise<Partial<LogisticsRoutingConfig> | null> {
+  if (!supabaseAdmin) return null;
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('sync_app_state')
+      .select('payload')
+      .eq('namespace', 'logistics_cod_options')
+      .eq('scope_key', storeId)
+      .maybeSingle();
+    if (error || !data?.payload || typeof data.payload !== 'object') return null;
+    return data.payload as Partial<LogisticsRoutingConfig>;
+  } catch { return null; }
+}
+
 async function loadRoutingFromSupabase(storeId: string): Promise<LogisticsRoutingConfig | null> {
   if (!(await ensureSupabaseLogisticsReady())) return null;
   try {
-    const { data, error } = await supabaseAdmin!
-      .from('logistics_routing')
-      .select('*')
-      .eq('store_id', storeId)
-      .maybeSingle();
-    if (error || !data) return null;
+    const [{ data, error }, codBackup] = await Promise.all([
+      supabaseAdmin!.from('logistics_routing').select('*').eq('store_id', storeId).maybeSingle(),
+      loadCodBackupFromSyncState(storeId),
+    ]);
+    if ((error || !data) && !codBackup) return null;
+    const row = data || {};
+    const hasNativeCodCols = Object.prototype.hasOwnProperty.call(row, 'cod_enabled');
     return {
-      slaAllocation: data.sla_allocation || 'auto_least_cost',
-      requireCodOtp: Boolean(data.require_cod_otp),
-      blockHighRtoPincodes: Boolean(data.block_high_rto_pincodes),
-      autoPreShipmentVerify: Boolean(data.auto_pre_shipment_verify),
-      freeShippingThreshold: data.free_shipping_threshold ?? 999,
-      defaultShippingFee: data.default_shipping_fee ?? 70,
-      mcpAutoDispatchEnabled: Boolean(data.mcp_auto_dispatch_enabled),
+      slaAllocation: row.sla_allocation || codBackup?.slaAllocation || 'auto_least_cost',
+      requireCodOtp: data ? Boolean(row.require_cod_otp) : (codBackup?.requireCodOtp ?? true),
+      blockHighRtoPincodes: data ? Boolean(row.block_high_rto_pincodes) : (codBackup?.blockHighRtoPincodes ?? true),
+      autoPreShipmentVerify: data ? Boolean(row.auto_pre_shipment_verify) : (codBackup?.autoPreShipmentVerify ?? true),
+      freeShippingThreshold: row.free_shipping_threshold ?? codBackup?.freeShippingThreshold ?? 999,
+      defaultShippingFee: row.default_shipping_fee ?? codBackup?.defaultShippingFee ?? 70,
+      mcpAutoDispatchEnabled: data ? Boolean(row.mcp_auto_dispatch_enabled) : (codBackup?.mcpAutoDispatchEnabled ?? true),
+      codEnabled: hasNativeCodCols ? row.cod_enabled !== false : (codBackup?.codEnabled !== false),
+      codFeeInr: hasNativeCodCols ? Number(row.cod_fee_inr ?? 0) : Number(codBackup?.codFeeInr ?? 0),
+      codFeeWaiveThreshold: hasNativeCodCols ? Number(row.cod_fee_waive_threshold ?? 0) : Number(codBackup?.codFeeWaiveThreshold ?? 0),
+      codMinOrderInr: hasNativeCodCols ? Number(row.cod_min_order_inr ?? 0) : Number(codBackup?.codMinOrderInr ?? 0),
+      codMaxOrderInr: hasNativeCodCols ? Number(row.cod_max_order_inr ?? 50000) : Number(codBackup?.codMaxOrderInr ?? 50000),
+      codPartialAdvancePercent: hasNativeCodCols ? Number(row.cod_partial_advance_percent ?? 0) : Number(codBackup?.codPartialAdvancePercent ?? 0),
+      codBlockedPincodes: hasNativeCodCols ? String(row.cod_blocked_pincodes || '') : String(codBackup?.codBlockedPincodes || ''),
+      codAllowedPincodes: hasNativeCodCols ? String(row.cod_allowed_pincodes || '') : String(codBackup?.codAllowedPincodes || ''),
     };
   } catch { return null; }
 }
@@ -607,6 +736,7 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreLogisticsAgg
       freeShippingThreshold: 999,
       defaultShippingFee: 70,
       mcpAutoDispatchEnabled: true,
+      ...DEFAULT_COD_ROUTING_FIELDS,
     },
     updatedAt: new Date().toISOString(),
   };
@@ -674,21 +804,39 @@ async function saveAggregatorsToSupabase(storeId: string, aggregators: Logistics
 async function saveRoutingToSupabase(storeId: string, routing: LogisticsRoutingConfig): Promise<void> {
   if (process.env.VITEST || !(await ensureSupabaseLogisticsReady())) return;
   try {
-    const ok = await safeSupabaseUpsert(
-      'logistics_routing',
-      {
-        store_id: storeId,
-        sla_allocation: routing.slaAllocation,
-        require_cod_otp: routing.requireCodOtp,
-        block_high_rto_pincodes: routing.blockHighRtoPincodes,
-        auto_pre_shipment_verify: routing.autoPreShipmentVerify,
-        free_shipping_threshold: routing.freeShippingThreshold,
-        default_shipping_fee: routing.defaultShippingFee,
-        mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
-        updated_at: new Date().toISOString(),
-      },
-      'store_id'
-    );
+    const nowIso = new Date().toISOString();
+    const basePayload = {
+      store_id: storeId,
+      sla_allocation: routing.slaAllocation,
+      require_cod_otp: routing.requireCodOtp,
+      block_high_rto_pincodes: routing.blockHighRtoPincodes,
+      auto_pre_shipment_verify: routing.autoPreShipmentVerify,
+      free_shipping_threshold: routing.freeShippingThreshold,
+      default_shipping_fee: routing.defaultShippingFee,
+      mcp_auto_dispatch_enabled: routing.mcpAutoDispatchEnabled,
+      updated_at: nowIso,
+    };
+    const fullPayload = {
+      ...basePayload,
+      cod_enabled: routing.codEnabled !== false,
+      cod_fee_inr: Math.max(0, Number(routing.codFeeInr || 0)),
+      cod_fee_waive_threshold: Math.max(0, Number(routing.codFeeWaiveThreshold || 0)),
+      cod_min_order_inr: Math.max(0, Number(routing.codMinOrderInr || 0)),
+      cod_max_order_inr: Math.max(0, Number(routing.codMaxOrderInr || 0)),
+      cod_partial_advance_percent: Math.max(0, Math.min(100, Number(routing.codPartialAdvancePercent || 0))),
+      cod_blocked_pincodes: String(routing.codBlockedPincodes || '').trim(),
+      cod_allowed_pincodes: String(routing.codAllowedPincodes || '').trim(),
+    };
+    // Always mirror COD policy in sync_app_state so settings persist across Render redeploys
+    // even before migration 035_logistics_cod_options.sql is applied in Supabase SQL Editor.
+    const [nativeOk] = await Promise.all([
+      safeSupabaseUpsert('logistics_routing', fullPayload, 'store_id').catch(() => false),
+      syncAppStateRecordSilently('logistics_cod_options', storeId, routing).catch(() => undefined),
+    ]);
+    let ok = nativeOk;
+    if (!ok) {
+      ok = await safeSupabaseUpsert('logistics_routing', basePayload, 'store_id').catch(() => false);
+    }
     if (ok) {
       emitRealtimeEvent({
         table: 'logistics_routing',
@@ -740,6 +888,7 @@ async function getOrCreateState(rawStoreId: string): Promise<StoreLogisticsAggre
       freeShippingThreshold: 999,
       defaultShippingFee: 70,
       mcpAutoDispatchEnabled: true,
+      ...DEFAULT_COD_ROUTING_FIELDS,
     },
     updatedAt: new Date().toISOString(),
   };
@@ -1283,6 +1432,7 @@ export async function updateLogisticsRouting(
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
   state.routing = {
+    ...DEFAULT_COD_ROUTING_FIELDS,
     ...state.routing,
     ...(patch.slaAllocation ? { slaAllocation: patch.slaAllocation } : {}),
     ...(typeof patch.requireCodOtp === 'boolean' ? { requireCodOtp: patch.requireCodOtp } : {}),
@@ -1291,6 +1441,14 @@ export async function updateLogisticsRouting(
     ...(typeof patch.freeShippingThreshold === 'number' ? { freeShippingThreshold: Math.max(0, patch.freeShippingThreshold) } : {}),
     ...(typeof patch.defaultShippingFee === 'number' ? { defaultShippingFee: Math.max(0, patch.defaultShippingFee) } : {}),
     ...(typeof patch.mcpAutoDispatchEnabled === 'boolean' ? { mcpAutoDispatchEnabled: patch.mcpAutoDispatchEnabled } : {}),
+    ...(typeof patch.codEnabled === 'boolean' ? { codEnabled: patch.codEnabled } : {}),
+    ...(typeof patch.codFeeInr === 'number' && Number.isFinite(patch.codFeeInr) ? { codFeeInr: Math.max(0, patch.codFeeInr) } : {}),
+    ...(typeof patch.codFeeWaiveThreshold === 'number' && Number.isFinite(patch.codFeeWaiveThreshold) ? { codFeeWaiveThreshold: Math.max(0, patch.codFeeWaiveThreshold) } : {}),
+    ...(typeof patch.codMinOrderInr === 'number' && Number.isFinite(patch.codMinOrderInr) ? { codMinOrderInr: Math.max(0, patch.codMinOrderInr) } : {}),
+    ...(typeof patch.codMaxOrderInr === 'number' && Number.isFinite(patch.codMaxOrderInr) ? { codMaxOrderInr: Math.max(0, patch.codMaxOrderInr) } : {}),
+    ...(typeof patch.codPartialAdvancePercent === 'number' && Number.isFinite(patch.codPartialAdvancePercent) ? { codPartialAdvancePercent: Math.max(0, Math.min(100, patch.codPartialAdvancePercent)) } : {}),
+    ...(typeof patch.codBlockedPincodes === 'string' ? { codBlockedPincodes: patch.codBlockedPincodes.trim() } : {}),
+    ...(typeof patch.codAllowedPincodes === 'string' ? { codAllowedPincodes: patch.codAllowedPincodes.trim() } : {}),
   };
   saveState(state);
   void saveStateToSupabase(state).catch(() => {});
@@ -1307,7 +1465,16 @@ export async function getBuyerLogisticsCheckoutQuote(
   defaultShippingFeeInr: number;
   freeShippingApplied: boolean;
   freeShippingThresholdInr: number;
+  codEnabled: boolean;
   codAllowed: boolean;
+  codBlockReason: string | null;
+  codFeeInr: number;
+  codFeeWaived: boolean;
+  codMinOrderInr: number;
+  codMaxOrderInr: number;
+  codPartialAdvancePercent: number;
+  codAdvanceAmountInr: number;
+  codBalanceOnDeliveryInr: number;
   requireCodOtp: boolean;
   blockHighRtoPincodes: boolean;
   slaAllocation: string;
@@ -1333,14 +1500,15 @@ export async function getBuyerLogisticsCheckoutQuote(
   const defaultFee = Math.max(0, Number(state.routing.defaultShippingFee ?? 70));
   const freeShippingApplied = freeThreshold > 0 && subtotal >= freeThreshold;
   const pin = String(input.destPincode || '').trim();
-  const highRtoPrefix = /^(19|79|85)/.test(pin);
-  const codAllowed = !(state.routing.blockHighRtoPincodes && highRtoPrefix);
+  const codPolicy = evaluateCodEligibility(state.routing, { subtotalInr: subtotal, destPincode: pin });
+  const codAllowed = codPolicy.codAllowed;
 
   const quotes = await calculateLiveShippingQuotes(storeId, {
     originPincode: '302001',
     destPincode: pin || '400001',
     weightGrams: Math.max(100, Number(input.weightGrams || 500)),
     cod: Boolean(input.cod && codAllowed),
+    subtotalInr: subtotal,
   });
 
   const activeById = new Map(state.aggregators.map((a) => [a.id, a]));
@@ -1359,7 +1527,8 @@ export async function getBuyerLogisticsCheckoutQuote(
 
   const requested = input.carrierId ? carriers.find((c) => c.id === input.carrierId) : undefined;
   const best = requested || carriers[0];
-  const shippingFeeInr = freeShippingApplied ? 0 : (best ? best.rateInr : defaultFee);
+  const baseShippingFeeInr = freeShippingApplied ? 0 : (best ? best.rateInr : defaultFee);
+  const shippingFeeInr = baseShippingFeeInr;
 
   return {
     storeId,
@@ -1367,7 +1536,16 @@ export async function getBuyerLogisticsCheckoutQuote(
     defaultShippingFeeInr: defaultFee,
     freeShippingApplied,
     freeShippingThresholdInr: freeThreshold,
-    codAllowed,
+    codEnabled: codPolicy.codEnabled,
+    codAllowed: codPolicy.codAllowed,
+    codBlockReason: codPolicy.codBlockReason,
+    codFeeInr: codPolicy.codFeeInr,
+    codFeeWaived: codPolicy.codFeeWaived,
+    codMinOrderInr: codPolicy.codMinOrderInr,
+    codMaxOrderInr: codPolicy.codMaxOrderInr,
+    codPartialAdvancePercent: codPolicy.codPartialAdvancePercent,
+    codAdvanceAmountInr: codPolicy.codAdvanceAmountInr,
+    codBalanceOnDeliveryInr: codPolicy.codBalanceOnDeliveryInr,
     requireCodOtp: Boolean(state.routing.requireCodOtp),
     blockHighRtoPincodes: Boolean(state.routing.blockHighRtoPincodes),
     slaAllocation: state.routing.slaAllocation || 'auto_least_cost',
@@ -1410,7 +1588,7 @@ export async function getAdminLogisticsOverview(): Promise<{
 
 export async function calculateLiveShippingQuotes(
   rawStoreId: string,
-  input: { originPincode: string; destPincode: string; weightGrams: number; cod?: boolean }
+  input: { originPincode: string; destPincode: string; weightGrams: number; cod?: boolean; subtotalInr?: number }
 ): Promise<Array<{
   aggregatorId: string;
   name: string;
@@ -1423,7 +1601,13 @@ export async function calculateLiveShippingQuotes(
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
   const weightKg = Math.max(0.5, Math.ceil(Number(input.weightGrams || 500) / 500) * 0.5);
-  const codSurcharge = input.cod ? 25 : 0;
+  const codEval = evaluateCodEligibility(state.routing, {
+    subtotalInr: input.subtotalInr,
+    destPincode: input.destPincode,
+  });
+  // Carrier quote remains clean shipping freight; seller's COD handling fee is exposed via `codFeeInr`
+  // so it is never double-counted between shipping rate and COD handling fee.
+  const codSurcharge = input.cod && !codEval.codFeeInr ? 0 : 0;
   const sameZone =
     String(input.originPincode || '').slice(0, 2) === String(input.destPincode || '').slice(0, 2);
   const zoneMultiplier = sameZone ? 0.9 : 1.15;
@@ -1522,6 +1706,14 @@ export function buildLogisticsExcelBuffer(hub: LogisticsHubResponse): Buffer {
     ['Store ID', hub.storeId],
     ['SLA Allocation Engine', hub.routing.slaAllocation],
     ['MCP Auto-Dispatch', hub.routing.mcpAutoDispatchEnabled ? 'Enabled' : 'Disabled'],
+    ['COD Enabled', hub.routing.codEnabled !== false ? 'Yes' : 'No'],
+    ['COD Handling Fee (INR)', Number(hub.routing.codFeeInr || 0)],
+    ['COD Fee Waive Threshold (INR)', Number(hub.routing.codFeeWaiveThreshold || 0)],
+    ['COD Min Order (INR)', Number(hub.routing.codMinOrderInr || 0)],
+    ['COD Max Order (INR)', Number(hub.routing.codMaxOrderInr || 0)],
+    ['COD Partial Advance (%)', Number(hub.routing.codPartialAdvancePercent || 0)],
+    ['COD Blocked PINs', String(hub.routing.codBlockedPincodes || '')],
+    ['COD Allowed PINs', String(hub.routing.codAllowedPincodes || '')],
     ['COD WhatsApp OTP', hub.routing.requireCodOtp ? 'Enabled' : 'Disabled'],
     ['High-RTO PIN Shield', hub.routing.blockHighRtoPincodes ? 'Enabled' : 'Disabled'],
     ['Free Shipping Threshold (INR)', hub.routing.freeShippingThreshold],

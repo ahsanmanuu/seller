@@ -545,22 +545,26 @@
       if (result && result.success) {
         showSaveStatus('saved');
         if (category === 'logistics') {
-          fetch('/api/seller/logistics/aggregators', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'update_routing',
-              storeId,
-              routing: {
-                slaAllocation: catData.slaAllocation,
-                requireCodOtp: Boolean(catData.rtoSafetyRules?.requireCodOtp),
-                blockHighRtoPincodes: Boolean(catData.rtoSafetyRules?.blockHighRtoPincodes),
-                autoPreShipmentVerify: Boolean(catData.rtoSafetyRules?.autoPreShipmentVerify),
-                freeShippingThreshold: Number(catData.freeShippingThreshold || 999),
-                defaultShippingFee: Number(catData.defaultShippingFee || 70),
-              }
-            })
-          }).then(r => r.json()).then(d => {
+          logisticsPost({
+            action: 'update_routing',
+            storeId,
+            routing: {
+              slaAllocation: catData.slaAllocation,
+              requireCodOtp: Boolean(catData.rtoSafetyRules?.requireCodOtp),
+              blockHighRtoPincodes: Boolean(catData.rtoSafetyRules?.blockHighRtoPincodes),
+              autoPreShipmentVerify: Boolean(catData.rtoSafetyRules?.autoPreShipmentVerify),
+              freeShippingThreshold: Number(catData.freeShippingThreshold ?? 999),
+              defaultShippingFee: Number(catData.defaultShippingFee ?? 70),
+              codEnabled: catData.codOptions?.codEnabled !== false,
+              codFeeInr: Number(catData.codOptions?.codFeeInr ?? 0),
+              codFeeWaiveThreshold: Number(catData.codOptions?.codFeeWaiveThreshold ?? 0),
+              codMinOrderInr: Number(catData.codOptions?.codMinOrderInr ?? 0),
+              codMaxOrderInr: Number(catData.codOptions?.codMaxOrderInr ?? 50000),
+              codPartialAdvancePercent: Number(catData.codOptions?.codPartialAdvancePercent ?? 0),
+              codBlockedPincodes: String(catData.codOptions?.codBlockedPincodes || '').trim(),
+              codAllowedPincodes: String(catData.codOptions?.codAllowedPincodes || '').trim(),
+            }
+          }).then(d => {
             if (d && d.success) {
               LOGISTICS_HUB_DATA = d;
               updateLogisticsKpisAndRouting();
@@ -818,6 +822,16 @@
           },
           freeShippingThreshold: Number(getVal('set-log-freeship') || 999),
           defaultShippingFee: Number(getVal('set-log-shipfee') || 70),
+          codOptions: {
+            codEnabled: document.getElementById('set-log-cod-enabled') ? getChecked('set-log-cod-enabled') : true,
+            codFeeInr: Number(getVal('set-log-cod-fee') || 0),
+            codFeeWaiveThreshold: Number(getVal('set-log-cod-waive') || 0),
+            codMinOrderInr: Number(getVal('set-log-cod-min') || 0),
+            codMaxOrderInr: Number(getVal('set-log-cod-max') || 50000),
+            codPartialAdvancePercent: Number(getVal('set-log-cod-advance-pct') || 0),
+            codBlockedPincodes: getVal('set-log-cod-blocked-pins') || '',
+            codAllowedPincodes: getVal('set-log-cod-allowed-pins') || ''
+          },
           serviceablePincodes: (getVal('set-log-pins') || '').split(',').map(s => s.trim()).filter(Boolean)
         };
 
@@ -2636,6 +2650,69 @@
         </div>
       </div>
 
+      <!-- CASH ON DELIVERY (COD) OPTIONS -->
+      ${(() => {
+        const cod = l.codOptions || {};
+        const codOn = cod.codEnabled !== false;
+        return `
+      <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="material-symbols-outlined text-amber-500 text-base">payments</span>
+              Cash on Delivery (COD) Options
+            </h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Control COD availability, handling fee, order limits, partial prepaid token %, and PIN allow/block rules. Syncs live to checkout &amp; future publishes.
+            </p>
+          </div>
+          <span id="log-cod-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${codOn ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'}">${codOn ? 'COD ENABLED' : 'COD DISABLED'}</span>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-900 dark:text-white">Enable Cash on Delivery (COD) on Storefront Checkout</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Turn off to make this store prepaid-only (UPI / Cards / NetBanking).</div>
+          </div>
+          <input type="checkbox" id="set-log-cod-enabled" ${codOn ? 'checked' : ''} onchange="const b=document.getElementById('log-cod-status-badge');if(b){b.textContent=this.checked?'COD ENABLED':'COD DISABLED';b.className='px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border '+(this.checked?'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30':'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30');}window.handleSettingInputChanged('logistics')" class="rounded text-emerald-600 w-4 h-4 shrink-0" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label for="set-log-cod-fee" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">COD Handling Fee (₹)</label>
+            <input type="number" min="0" step="1" id="set-log-cod-fee" value="${Number(cod.codFeeInr ?? 0)}" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="set-log-cod-waive" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Waive COD Fee Above (₹)</label>
+            <input type="number" min="0" step="1" id="set-log-cod-waive" value="${Number(cod.codFeeWaiveThreshold ?? 0)}" placeholder="0 = never" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="set-log-cod-min" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Min COD Order (₹)</label>
+            <input type="number" min="0" step="1" id="set-log-cod-min" value="${Number(cod.codMinOrderInr ?? 0)}" placeholder="0 = no min" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="set-log-cod-max" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Max COD Order (₹)</label>
+            <input type="number" min="0" step="1" id="set-log-cod-max" value="${Number(cod.codMaxOrderInr ?? 50000)}" placeholder="0 = unlimited" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="set-log-cod-advance-pct" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Partial Advance (%)</label>
+            <input type="number" min="0" max="100" step="1" id="set-log-cod-advance-pct" value="${Number(cod.codPartialAdvancePercent ?? 0)}" placeholder="0 = full COD" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="set-log-cod-blocked-pins" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Blocked COD PINs / Prefixes (comma separated)</label>
+            <input type="text" id="set-log-cod-blocked-pins" value="${String(cod.codBlockedPincodes || '').replace(/"/g, '&quot;')}" placeholder="e.g. 190001, 79, 854" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs font-mono rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="set-log-cod-allowed-pins" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Allowed COD PINs Only (optional allowlist)</label>
+            <input type="text" id="set-log-cod-allowed-pins" value="${String(cod.codAllowedPincodes || '').replace(/"/g, '&quot;')}" placeholder="Leave blank for all serviceable PINs" oninput="window.handleSettingInputChanged('logistics')" class="w-full px-3 py-2 text-xs font-mono rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+      </div>`;
+      })()}
+
       <!-- MAJOR LOGISTICS AGGREGATORS (MCP & REST API CONNECTORS + PRINT / PDF / EXCEL EXPORT) -->
       <div class="p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
@@ -2903,7 +2980,13 @@
     }
     if (rtoEl) rtoEl.textContent = (k.enabledCount || 0) > 0 ? `${k.avgRtoRatePercent}% Avg RTO` : '—';
     const rtoSubEl = document.getElementById('log-kpi-rto-sub');
-    if (rtoSubEl) rtoSubEl.textContent = r.requireCodOtp ? 'OTP Verified COD' : 'COD OTP Off';
+    if (rtoSubEl) {
+      rtoSubEl.textContent = r.codEnabled === false
+        ? 'COD Disabled (Prepaid)'
+        : (Number(r.codFeeInr || 0) > 0
+          ? `COD +₹${Number(r.codFeeInr)}${r.requireCodOtp ? ' • OTP' : ''}`
+          : (r.requireCodOtp ? 'OTP Verified COD' : 'COD Enabled'));
+    }
     if (pinsEl) pinsEl.textContent = k.serviceablePincodes || '—';
 
     // Render live courier accuracy bars
@@ -2945,6 +3028,29 @@
     if (freeEl && typeof r.freeShippingThreshold === 'number') freeEl.value = String(r.freeShippingThreshold);
     const feeEl = document.getElementById('set-log-shipfee');
     if (feeEl && typeof r.defaultShippingFee === 'number') feeEl.value = String(r.defaultShippingFee);
+    const codEnEl = document.getElementById('set-log-cod-enabled');
+    if (codEnEl && typeof r.codEnabled === 'boolean') {
+      codEnEl.checked = r.codEnabled;
+      const b = document.getElementById('log-cod-status-badge');
+      if (b) {
+        b.textContent = r.codEnabled ? 'COD ENABLED' : 'COD DISABLED';
+        b.className = 'px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ' + (r.codEnabled ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30');
+      }
+    }
+    const codFeeEl = document.getElementById('set-log-cod-fee');
+    if (codFeeEl && typeof r.codFeeInr === 'number') codFeeEl.value = String(r.codFeeInr);
+    const codWaiveEl = document.getElementById('set-log-cod-waive');
+    if (codWaiveEl && typeof r.codFeeWaiveThreshold === 'number') codWaiveEl.value = String(r.codFeeWaiveThreshold);
+    const codMinEl = document.getElementById('set-log-cod-min');
+    if (codMinEl && typeof r.codMinOrderInr === 'number') codMinEl.value = String(r.codMinOrderInr);
+    const codMaxEl = document.getElementById('set-log-cod-max');
+    if (codMaxEl && typeof r.codMaxOrderInr === 'number') codMaxEl.value = String(r.codMaxOrderInr);
+    const codAdvEl = document.getElementById('set-log-cod-advance-pct');
+    if (codAdvEl && typeof r.codPartialAdvancePercent === 'number') codAdvEl.value = String(r.codPartialAdvancePercent);
+    const codBlkEl = document.getElementById('set-log-cod-blocked-pins');
+    if (codBlkEl && typeof r.codBlockedPincodes === 'string') codBlkEl.value = r.codBlockedPincodes;
+    const codAllowEl = document.getElementById('set-log-cod-allowed-pins');
+    if (codAllowEl && typeof r.codAllowedPincodes === 'string') codAllowEl.value = r.codAllowedPincodes;
 
     // Sync dynamic filter counts and Restore Defaults visibility
     const aggs = LOGISTICS_HUB_DATA.aggregators || [];

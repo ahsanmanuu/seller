@@ -222,15 +222,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: `Cash on Delivery is disabled for PIN ${postalCode} by the seller's High-RTO Shield. Please choose UPI or Card.`,
+            error:
+              liveQuote.codBlockReason ||
+              `Cash on Delivery is disabled for PIN ${postalCode} by the seller's COD policy. Please choose UPI or Card.`,
           },
           { status: 400 }
         );
       }
       if (!hasExplicitShipping) {
-        shippingAmount = round2(liveQuote.shippingFeeInr);
+        shippingAmount = round2(liveQuote.shippingFeeInr + (wantsCod ? liveQuote.codFeeInr : 0));
       } else if (liveQuote.freeShippingApplied) {
-        shippingAmount = 0;
+        shippingAmount = round2(wantsCod ? liveQuote.codFeeInr : 0);
       }
       resolvedCarrierName = requestedCarrierName || liveQuote.recommendedCarrier || resolvedCarrierName;
       if (itemsSubtotal > 0) {
@@ -334,51 +336,51 @@ export async function POST(request: NextRequest) {
         discount: discountAmount,
         shipping: shippingAmount,
       });
-    } catch {}
-
-  // Record redemption in the seller campaign ledger (best-effort).
-  if (appliedPromoCode) {
-    try {
-      redeemPromoAndAwardPoints(storeId, {
-        promoCode: appliedPromoCode,
-        customerName,
-        customerEmail: email,
-      });
     } catch { }
-  }
 
-  // Silently auto-save confirmed delivery destination into authenticated buyer's address book
-  let savedAddress = null;
-  if (verifiedBuyer && verifiedBuyer.email) {
-    try {
-      const addrResult = await upsertBuyerAddress({
-        customerEmail: verifiedBuyer.email,
-        storeId,
-        label,
-        recipientName: customerName,
-        phone,
-        addressLine1: street,
-        landmark,
-        city,
-        state,
-        postalCode,
-        country,
-        ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
-        isDefault: false,
-      });
-      if (addrResult.success && addrResult.address) {
-        savedAddress = addrResult.address;
-      }
-    } catch (addrErr) {
-      console.warn('[API /orders] Address auto-save warning:', addrErr);
+    // Record redemption in the seller campaign ledger (best-effort).
+    if (appliedPromoCode) {
+      try {
+        redeemPromoAndAwardPoints(storeId, {
+          promoCode: appliedPromoCode,
+          customerName,
+          customerEmail: email,
+        });
+      } catch { }
     }
-  }
 
-  return NextResponse.json(
-    { success: true, data: order, savedAddress },
-    { status: 201 }
-  );
-} catch (error: any) {
-  return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-}
+    // Silently auto-save confirmed delivery destination into authenticated buyer's address book
+    let savedAddress = null;
+    if (verifiedBuyer && verifiedBuyer.email) {
+      try {
+        const addrResult = await upsertBuyerAddress({
+          customerEmail: verifiedBuyer.email,
+          storeId,
+          label,
+          recipientName: customerName,
+          phone,
+          addressLine1: street,
+          landmark,
+          city,
+          state,
+          postalCode,
+          country,
+          ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
+          isDefault: false,
+        });
+        if (addrResult.success && addrResult.address) {
+          savedAddress = addrResult.address;
+        }
+      } catch (addrErr) {
+        console.warn('[API /orders] Address auto-save warning:', addrErr);
+      }
+    }
+
+    return NextResponse.json(
+      { success: true, data: order, savedAddress },
+      { status: 201 }
+    );
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
 }

@@ -6822,21 +6822,52 @@ export function generateStoreJs(blueprint?: any): string {
         }
       }
 
-      // Enforce Seller High-RTO PIN COD Shield in real time
+      // Enforce Seller COD Policy (Master toggle, Min/Max, Blocked/Allowed PINs, High-RTO Shield, Fee & Partial Advance)
+      const codTabBtn = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
+      const codViewEl = document.getElementById('pay-view-cod');
       if (codNote) {
         if (quote.codAllowed === false) {
-          codNote.textContent = '⚠ Cash on Delivery is disabled for this PIN code by the seller’s High-RTO Shield. Please pay via UPI or Card.';
+          codNote.textContent = '⚠ ' + (quote.codBlockReason || 'Cash on Delivery is disabled for this order by the seller’s COD policy. Please pay via UPI or Card.');
           codNote.classList.remove('hidden');
-          const codTab = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
-          if (codTab) codTab.classList.add('opacity-40', 'pointer-events-none');
+          if (codTabBtn) codTabBtn.classList.add('opacity-40', 'pointer-events-none');
           if (activeCheckoutPayTab === 'cod') {
             activatePayTab('upi');
           }
         } else {
-          codNote.classList.add('hidden');
-          const codTab = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
-          if (codTab) codTab.classList.remove('opacity-40', 'pointer-events-none');
+          const codParts = [];
+          if (Number(quote.codFeeInr || 0) > 0) {
+            codParts.push('COD handling fee: +₹' + Number(quote.codFeeInr).toLocaleString('en-IN'));
+          } else if (quote.codFeeWaived) {
+            codParts.push('COD handling fee waived');
+          }
+          if (Number(quote.codPartialAdvancePercent || 0) > 0) {
+            codParts.push(Number(quote.codPartialAdvancePercent) + '% advance online (₹' + Number(quote.codAdvanceAmountInr || 0).toLocaleString('en-IN') + '), balance ₹' + Number(quote.codBalanceOnDeliveryInr || 0).toLocaleString('en-IN') + ' on delivery');
+          }
+          if (quote.requireCodOtp) codParts.push('OTP confirmation required');
+          if (codParts.length > 0 && activeCheckoutPayTab === 'cod') {
+            codNote.textContent = '📦 COD Policy: ' + codParts.join(' • ');
+            codNote.classList.remove('hidden');
+          } else {
+            codNote.classList.add('hidden');
+          }
+          if (codTabBtn) codTabBtn.classList.remove('opacity-40', 'pointer-events-none');
         }
+      }
+      if (codViewEl) {
+        let infoEl = document.getElementById('checkout-live-cod-info');
+        if (!infoEl) {
+          infoEl = document.createElement('div');
+          infoEl.id = 'checkout-live-cod-info';
+          infoEl.className = 'mt-2 p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] text-slate-300 space-y-1';
+          codViewEl.appendChild(infoEl);
+        }
+        const feeLine = Number(quote.codFeeInr || 0) > 0
+          ? ('COD Handling Fee: +₹' + Number(quote.codFeeInr).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+          : (quote.codFeeWaived ? 'COD Handling Fee: Waived (Free)' : 'COD Handling Fee: ₹0.00');
+        const advLine = Number(quote.codPartialAdvancePercent || 0) > 0
+          ? ('<div class="text-amber-300 font-semibold">Partial Advance (' + Number(quote.codPartialAdvancePercent) + '%): Pay ₹' + Number(quote.codAdvanceAmountInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' online • ₹' + Number(quote.codBalanceOnDeliveryInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' on delivery</div>')
+          : '';
+        infoEl.innerHTML = '<div class="font-mono text-emerald-300">' + feeLine + '</div>' + advLine + (quote.requireCodOtp ? '<div class="text-slate-400">WhatsApp/SMS OTP verification applies before dispatch.</div>' : '');
       }
 
       renderCheckoutTotals();
@@ -7247,7 +7278,11 @@ export function generateStoreJs(blueprint?: any): string {
         }
       }
 
-      const grandTotal = Math.max(0, subtotalRupees - discountRupees + effectiveCourierFee);
+      const codHandlingFee =
+        activeCheckoutPayTab === 'cod' && liveLogisticsQuote && liveLogisticsQuote.codAllowed !== false
+          ? Math.max(0, Number(liveLogisticsQuote.codFeeInr || 0))
+          : 0;
+      const grandTotal = Math.max(0, subtotalRupees - discountRupees + effectiveCourierFee + codHandlingFee);
 
       if (items.length === 0) {
         itemsContainer.innerHTML =
@@ -7340,7 +7375,14 @@ export function generateStoreJs(blueprint?: any): string {
 
       if (subtotalEl) subtotalEl.textContent = formatCheckoutInr(subtotalRupees);
       if (discountEl) discountEl.textContent = '-' + formatCheckoutInr(discountRupees);
-      if (shippingEl) shippingEl.textContent = effectiveCourierFee > 0 ? '+' + formatCheckoutInr(effectiveCourierFee) : 'Complimentary';
+      if (shippingEl) {
+        const shipTotal = effectiveCourierFee + codHandlingFee;
+        if (shipTotal > 0 && codHandlingFee > 0) {
+          shippingEl.textContent = '+' + formatCheckoutInr(shipTotal) + ' (incl. COD)';
+        } else {
+          shippingEl.textContent = shipTotal > 0 ? '+' + formatCheckoutInr(shipTotal) : 'Complimentary';
+        }
+      }
       if (totalEl) totalEl.textContent = formatCheckoutInr(grandTotal);
     }
 
