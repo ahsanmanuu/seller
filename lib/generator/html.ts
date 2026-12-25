@@ -2459,6 +2459,7 @@ export function wrapHtmlDocument(params: {
   <script src="/static/cookie-consent.js" defer></script>
   <script src="/static/realtime-sync.js" defer></script>
   <script src="/static/product-data-fetcher.js" defer></script>
+  <script src="/static/storefront_polish.js" defer></script>
 </body>
 </html>`;
 }

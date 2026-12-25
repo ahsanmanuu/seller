@@ -36,6 +36,15 @@ export function generateStoreCss(theme: Theme, customCss?: string): string {
   const resolvedDarkHeading = theme?.colors?.headingColor || '#FFFFFF';
 
   const sanitizedCustomCss = customCss ? sanitizeCss(customCss) : '';
+  let universalPolishCss = '';
+  try {
+    const polishPath = path.resolve(process.cwd(), 'public', 'static', 'storefront_polish.css');
+    if (fs.existsSync(polishPath)) {
+      universalPolishCss = fs.readFileSync(polishPath, 'utf-8');
+    }
+  } catch {
+    universalPolishCss = '';
+  }
 
   return `/**
  * SellerHub Storefront Engine - Standalone Production Stylesheet
@@ -7582,6 +7591,9 @@ textarea::placeholder {
 [style*="--cta-text"] .btn:not([style*="color"]),
 [style*="--cta-text"] .btn-primary:not([style*="color"]),
 [style*="--cta-text"] a[role="button"]:not([style*="color"]) { color: var(--cta-text) !important; }
+
+/* Universal Storefront Design System & UX Polish (Mapped 1:1 with Seller Builder) */
+${universalPolishCss}
 
 /* User Custom CSS (Sanitized) */
 ${sanitizedCustomCss}

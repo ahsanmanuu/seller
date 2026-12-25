@@ -852,19 +852,20 @@ export const contactFormDefinition: ComponentDefinition = {
         style={customStyles}
         className="w-full max-w-5xl mx-auto my-8 sm:my-14 p-4 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl space-y-6 overflow-hidden"
       >
-        <div className="space-y-1 text-center sm:text-left">
-          <h2
+        <div className="space-y-2 text-center sm:text-left">
+          <span className="sh-eyebrow">Concierge &amp; Support</span>
+          <h1
             style={{
               fontFamily: node.styles?.fontFamily,
               color: node.styles?.headingColor || undefined,
             }}
-            className="font-heading text-xl sm:text-2xl font-bold text-white break-words"
+            className="font-heading text-2xl sm:text-3xl font-bold text-white break-words"
           >
             {title}
-          </h2>
+          </h1>
           {subtitle && (
             <p
-              className="text-xs text-slate-400 break-words"
+              className="text-xs sm:text-sm text-slate-400 break-words max-w-2xl"
               style={{ color: node.styles?.mutedColor || undefined }}
             >
               {subtitle}
@@ -1173,17 +1174,23 @@ export const faqDefinition: ComponentDefinition = {
         style={customStyles}
         className="w-full py-16 px-6"
       >
-        <div className="max-w-3xl mx-auto space-y-6">
-          <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-              Assurance & Transparency
+        <div className="max-w-3xl mx-auto space-y-8">
+          <div className="text-center space-y-3">
+            <span className="sh-eyebrow">
+              Assurance &amp; Transparency
             </span>
-            <h2
-              className="font-heading text-2xl sm:text-3xl font-bold text-white break-words"
+            <h1
+              className="font-heading text-2xl sm:text-4xl font-bold text-white break-words"
               style={{ color: node.styles?.headingColor || undefined }}
             >
               {title}
-            </h2>
+            </h1>
+            <p
+              className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto"
+              style={{ color: node.styles?.mutedColor || undefined }}
+            >
+              Quick answers on orders, shipping, returns, warranties, and payments.
+            </p>
           </div>
 
           <div className="space-y-3">

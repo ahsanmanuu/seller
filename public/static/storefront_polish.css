@@ -1,0 +1,379 @@
+/**
+ * SellerHub Universal Storefront Design System & UX Polish
+ * Single source of truth mapped 1:1 between:
+ *   1. Seller Builder live preview (components/preview/PageRenderer.tsx)
+ *   2. Future published stores (lib/generator/css.ts)
+ *   3. Already-published stores (app/published/[...slug]/route.ts)
+ *
+ * Strictly theme-variable-driven and non-destructive:
+ * never overrides seller-configured inline color or background styles.
+ */
+
+/* 1. Fluid Typography, Spacing & Motion Tokens */
+:root {
+  --sh-radius-sm: 10px;
+  --sh-radius-md: 16px;
+  --sh-radius-lg: 22px;
+  --sh-shadow-soft: 0 4px 20px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --sh-shadow-lift: 0 16px 38px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  --sh-shadow-dark: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+  --sh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sh-ring: 0 0 0 3px rgba(var(--color-primary-rgb, 15, 118, 110), 0.18);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 2. Refined Typographic Hierarchy Across All Pages */
+[data-sovereign-page-id] h1:not([data-sovereign-editor-ui] *),
+main h1:not([data-sovereign-editor-ui] *) {
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+[data-sovereign-page-id] h2:not([data-sovereign-editor-ui] *),
+main h2:not([data-sovereign-editor-ui] *) {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+[data-sovereign-page-id] h3:not([data-sovereign-editor-ui] *),
+main h3:not([data-sovereign-editor-ui] *) {
+  letter-spacing: -0.012em;
+  line-height: 1.28;
+}
+
+[data-sovereign-page-id] p:not([data-sovereign-editor-ui] *),
+main p:not([data-sovereign-editor-ui] *) {
+  line-height: 1.65;
+}
+
+/* 3. Sticky Frosted Header & Scrolled Elevation */
+header[data-component-type="header"],
+[data-component-type="header"] > header,
+.sovereign-header {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: box-shadow 260ms var(--sh-ease), border-color 260ms var(--sh-ease), background-color 260ms var(--sh-ease);
+}
+
+header.sh-header-scrolled,
+[data-component-type="header"] > header.sh-header-scrolled {
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.22);
+}
+
+header nav a:not(.btn):not([role="button"]) {
+  position: relative;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+header nav a:not(.btn):not([role="button"])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--color-primary, #0F766E);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms var(--sh-ease);
+  opacity: 0.9;
+}
+
+header nav a:not(.btn):not([role="button"]):hover::after,
+header nav a[aria-current="page"]::after,
+header nav a.active::after {
+  transform: scaleX(1);
+}
+
+/* 4. Universal Light Theme Readability & Surface Polish
+   Fixes hardcoded Tailwind dark-mode utility classes (text-white, bg-slate-900, border-slate-800)
+   inside FAQ, Contact, Shop, Story, Testimonials, and Collection sections when theme is Light,
+   without touching hero overlays, dark banners, or seller inline custom styles. */
+[data-theme="light"] [data-component-type="faq"] h1:not([style*="color"]),
+[data-theme="light"] [data-component-type="faq"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="faq"] h3:not([style*="color"]),
+[data-theme="light"] [data-component-type="contact-form"] h1:not([style*="color"]),
+[data-theme="light"] [data-component-type="contact-form"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="contact-form"] h3:not([style*="color"]),
+[data-theme="light"] [data-component-type="testimonials"] h1:not([style*="color"]),
+[data-theme="light"] [data-component-type="testimonials"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="testimonials"] h3:not([style*="color"]),
+[data-theme="light"] [data-component-type="product-grid"] h1:not([style*="color"]),
+[data-theme="light"] [data-component-type="product-grid"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="product-grid"] h3:not([style*="color"]),
+[data-theme="light"] [data-component-type="collection-list"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="image-with-text"] h2:not([style*="color"]),
+[data-theme="light"] [data-component-type="image-with-text"] h3:not([style*="color"]) {
+  color: var(--heading-color, var(--color-text, #18181B));
+}
+
+[data-theme="light"] [data-component-type="faq"] details,
+[data-theme="light"] [data-component-type="contact-form"]:not([style*="background"]),
+[data-theme="light"] [data-component-type="testimonials"] .rounded-2xl:not([style*="background"]),
+[data-theme="light"] [data-component-type="testimonials"] .rounded-xl:not([style*="background"]) {
+  background-color: var(--color-surface, #FFFFFF) !important;
+  border-color: var(--color-border, #E7E5E4) !important;
+  box-shadow: var(--sh-shadow-soft);
+}
+
+[data-theme="light"] [data-component-type="faq"] summary:not([style*="color"]) {
+  color: var(--color-text, #18181B) !important;
+}
+
+[data-theme="light"] [data-component-type="faq"] details p:not([style*="color"]),
+[data-theme="light"] [data-component-type="contact-form"] p:not([style*="color"]),
+[data-theme="light"] [data-component-type="contact-form"] label:not([style*="color"]) {
+  color: var(--color-muted, #57534E) !important;
+}
+
+[data-theme="light"] [data-component-type="contact-form"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="light"] [data-component-type="contact-form"] textarea,
+[data-theme="light"] [data-component-type="contact-form"] select {
+  background-color: #FFFFFF !important;
+  border-color: var(--color-border, #D6D3D1) !important;
+  color: var(--color-text, #18181B) !important;
+}
+
+[data-theme="light"] [data-component-type="contact-form"] input::placeholder,
+[data-theme="light"] [data-component-type="contact-form"] textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+[data-theme="light"] [data-component-type="product-grid"] .sovereign-product-card:not([style*="background"]),
+[data-theme="light"] [data-component-type="product-grid"] .product-card:not([style*="background"]) {
+  background-color: var(--color-surface, #FFFFFF) !important;
+  border-color: var(--color-border, #E7E5E4) !important;
+  box-shadow: var(--sh-shadow-soft);
+}
+
+[data-theme="light"] [data-component-type="product-grid"] .sovereign-product-card h3:not([style*="color"]),
+[data-theme="light"] [data-component-type="product-grid"] .product-card h3:not([style*="color"]) {
+  color: var(--color-text, #18181B) !important;
+}
+
+/* 5. Cohesive Card Alignment, Image Zoom & Tactile Elevation */
+.sovereign-product-card,
+.product-card,
+[data-component-type="product-grid"] article {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--sh-radius-md);
+  transition: transform 280ms var(--sh-ease), box-shadow 280ms var(--sh-ease), border-color 220ms ease;
+  will-change: transform;
+}
+
+.sovereign-product-card:hover,
+.product-card:hover,
+[data-component-type="product-grid"] article:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sh-shadow-lift);
+  border-color: rgba(var(--color-primary-rgb, 15, 118, 110), 0.38) !important;
+}
+
+[data-theme="dark"] .sovereign-product-card:hover,
+[data-theme="dark"] .product-card:hover {
+  box-shadow: var(--sh-shadow-dark);
+}
+
+.sovereign-product-card img,
+.product-card img,
+[data-component-type="collection-list"] img {
+  transition: transform 420ms var(--sh-ease), opacity 300ms ease;
+}
+
+.sovereign-product-card:hover img,
+.product-card:hover img,
+[data-component-type="collection-list"] a:hover img {
+  transform: scale(1.045);
+}
+
+/* 6. Interactive FAQ Accordion Polish */
+[data-component-type="faq"] details,
+.faq-accordion details {
+  border-radius: var(--sh-radius-md) !important;
+  padding: 1.05rem 1.25rem !important;
+  transition: border-color 220ms ease, box-shadow 240ms var(--sh-ease), transform 220ms var(--sh-ease);
+}
+
+[data-component-type="faq"] details:hover,
+.faq-accordion details:hover {
+  border-color: rgba(var(--color-primary-rgb, 15, 118, 110), 0.42) !important;
+  transform: translateY(-1px);
+}
+
+[data-component-type="faq"] details[open],
+.faq-accordion details[open] {
+  border-color: var(--color-primary, #0F766E) !important;
+  box-shadow: 0 10px 28px -12px rgba(var(--color-primary-rgb, 15, 118, 110), 0.28);
+}
+
+[data-component-type="faq"] details summary,
+.faq-accordion details summary {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  gap: 1rem;
+  min-height: 28px;
+}
+
+[data-component-type="faq"] details p,
+.faq-accordion details p {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* 7. Contact Concierge Form & Input Focus Glow */
+[data-component-type="contact-form"] {
+  border-radius: var(--sh-radius-lg) !important;
+}
+
+[data-component-type="contact-form"] input:focus,
+[data-component-type="contact-form"] textarea:focus,
+[data-component-type="contact-form"] select:focus,
+.checkout-page-container input:focus,
+.checkout-page-container select:focus,
+.checkout-page-container textarea:focus {
+  border-color: var(--color-primary, #0F766E) !important;
+  box-shadow: var(--sh-ring) !important;
+  outline: none;
+}
+
+[data-component-type="contact-form"] iframe {
+  border-radius: var(--sh-radius-md);
+  border: 1px solid var(--color-border, #E7E5E4);
+}
+
+/* 8. Eyebrow Pill & Primary CTA Tactile Polish */
+.sh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary, #0F766E);
+  background: rgba(var(--color-primary-rgb, 15, 118, 110), 0.1);
+  border: 1px solid rgba(var(--color-primary-rgb, 15, 118, 110), 0.22);
+}
+
+button:not(:disabled):active,
+a.btn:active,
+a[role="button"]:active {
+  transform: scale(0.985);
+}
+
+button:not(:disabled),
+a.btn,
+a[role="button"] {
+  transition: transform 140ms var(--sh-ease), box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+/* 9. Balanced Editorial Section Rhythm */
+main [data-component-type="image-with-text"] img {
+  border-radius: var(--sh-radius-lg);
+  box-shadow: var(--sh-shadow-soft);
+}
+
+[data-component-type="collection-list"] [data-collections-container] > a {
+  border-radius: var(--sh-radius-md);
+  overflow: hidden;
+  transition: transform 280ms var(--sh-ease), box-shadow 280ms var(--sh-ease), border-color 220ms ease;
+}
+
+[data-component-type="collection-list"] [data-collections-container] > a:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sh-shadow-lift);
+}
+
+[data-component-type="testimonials"] .rounded-2xl,
+[data-component-type="testimonials"] .rounded-xl {
+  transition: transform 260ms var(--sh-ease), box-shadow 260ms var(--sh-ease);
+}
+
+[data-component-type="testimonials"] .rounded-2xl:hover,
+[data-component-type="testimonials"] .rounded-xl:hover {
+  transform: translateY(-2px);
+}
+
+/* 10. Subtle Scroll Reveal (safe fallback: always visible inside builder / reduced motion) */
+.sh-reveal-ready {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 520ms var(--sh-ease), transform 520ms var(--sh-ease);
+}
+
+.sh-reveal-ready.sh-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+img.sh-img-loading {
+  opacity: 0.72;
+}
+
+img.sh-img-loaded {
+  opacity: 1;
+  transition: opacity 280ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sh-reveal-ready { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .sovereign-product-card:hover,
+  .product-card:hover,
+  [data-component-type="collection-list"] [data-collections-container] > a:hover,
+  [data-component-type="faq"] details:hover { transform: none !important; }
+}
+
+/* 11. Footer Hairline Polish */
+footer {
+  border-top: 1px solid var(--color-border, rgba(148, 163, 184, 0.18));
+}
+
+[data-theme="light"] footer:not([style*="background"]) {
+  border-top-color: var(--color-border, #E7E5E4);
+}
+
+/* 12. Mobile-First Comfort & Zero Overflow */
+@media (max-width: 640px) {
+  [data-component-type="contact-form"] {
+    margin: 1rem 0.75rem !important;
+    width: auto !important;
+    padding: 1.25rem !important;
+  }
+
+  [data-component-type="faq"] > section,
+  section[data-component-type="faq"] {
+    padding: 2.5rem 1rem !important;
+  }
+
+  [data-component-type="faq"] details,
+  .faq-accordion details {
+    padding: 0.9rem 1rem !important;
+  }
+
+  .sovereign-product-card button,
+  .product-card button,
+  [data-component-type="contact-form"] button[type="submit"] {
+    min-height: 40px;
+  }
+}

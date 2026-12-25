@@ -183,12 +183,20 @@ export async function GET(
       if (html.includes('tailwind.config =') && !html.includes('window.tailwind = window.tailwind')) {
         html = html.replace(/tailwind\.config\s*=/, 'window.tailwind = window.tailwind || {};\n    tailwind.config =');
       }
+      // Inject universal theme-aware storefront design system CSS into <head> for ALL already-published stores
+      if (!html.includes('storefront_polish.css')) {
+        const polishLink = '<link rel="stylesheet" href="/static/storefront_polish.css" data-sh-polish="1">';
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `  ${polishLink}\n</head>`) : `${polishLink}\n${html}`;
+      }
       const snippets: string[] = [];
       if (!html.includes('cookie-consent.js')) {
         snippets.push('<script src="/static/cookie-consent.js" defer></script>');
       }
       if (!html.includes('realtime-sync.js')) {
         snippets.push('<script src="/static/realtime-sync.js" defer></script>');
+      }
+      if (!html.includes('storefront_polish.js')) {
+        snippets.push('<script src="/static/storefront_polish.js" defer></script>');
       }
       if (snippets.length > 0) {
         const block = `${snippets.join('\n  ')}\n</body>`;

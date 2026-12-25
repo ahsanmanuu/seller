@@ -73,6 +73,7 @@ export const PageRenderer: React.FC<PageRendererProps> = ({
       style={themeVariables}
       className={`min-h-full w-full transition-colors duration-200 selection:bg-emerald-500 selection:text-slate-950 ${className}`}
     >
+      <link rel="stylesheet" href="/static/storefront_polish.css" data-sh-polish="1" />
       <style
         id="sovereign-canvas-typography-css"
         dangerouslySetInnerHTML={{
