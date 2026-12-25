@@ -102,6 +102,8 @@ export interface TestimonialListQuery {
 const LOCAL_FILE = path.resolve(process.cwd(), 'data', 'testimonials.json');
 const PUBLISHED_DIR = path.resolve(process.cwd(), 'published');
 const BUCKET_TESTIMONIALS = 'testimonial-avatars';
+const TEST_STORE_PATTERN = /^(fb_iso|fb_rem|fb_exp|test_|vitest|ord_test|support_exp)/i;
+const TEST_NAME_PATTERN = /^=CMD/i;
 
 let supabaseTableMissingUntil = 0;
 
@@ -259,6 +261,64 @@ function handleSupabaseError(err: any): void {
   }
 }
 
+async function fetchBridgedCustomerReviews(existingIds: Set<string>): Promise<TestimonialRecord[]> {
+  if (!shouldSyncRemote() || !supabaseAdmin) return [];
+  try {
+    const res = await Promise.race([
+      supabaseAdmin
+        .from('customer_reviews')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100),
+      new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 2500)),
+    ]);
+    if (res?.error || !Array.isArray(res?.data)) return [];
+    const bridged: TestimonialRecord[] = [];
+    for (const r of res.data) {
+      const statusUpper = String(r.status || 'APPROVED').toUpperCase();
+      if (statusUpper !== 'APPROVED' && statusUpper !== 'PUBLISHED') continue;
+      const storeId = String(r.store_id || 'artisancrafts');
+      const authorName = String(r.customer_name || 'Verified Buyer').trim();
+      if (TEST_STORE_PATTERN.test(storeId) || TEST_NAME_PATTERN.test(authorName)) continue;
+      const statement = sanitizeText(r.comment || r.title || '', 1500);
+      if (statement.length < 8) continue;
+      const mappedId = `tst_rev_${r.id}`;
+      if (existingIds.has(mappedId) || existingIds.has(String(r.id))) continue;
+      const rating = clampRating(r.overall_rating ?? r.rating ?? 5);
+      bridged.push({
+        id: mappedId,
+        storeId,
+        storeName: String(r.store_name || storeId || 'Verified Store'),
+        authorType: 'BUYER',
+        authorName,
+        authorEmail: r.customer_email || undefined,
+        authorLocation: String(r.customer_location || 'India'),
+        authorRole: 'Verified Buyer',
+        authorAvatarUrl: sanitizeUrl(r.author_avatar_url || r.avatar_url || r.photo_url || ''),
+        productId: r.product_id || undefined,
+        productTitle: r.product_title || undefined,
+        rating,
+        sentiment: classifySentiment(rating),
+        title: sanitizeText(r.title || '', 160),
+        statement,
+        mediaUrls: Array.isArray(r.media_urls) ? r.media_urls.map(sanitizeUrl).filter(Boolean) : [],
+        verified: Boolean(r.verified_purchase ?? true),
+        status: 'PUBLISHED',
+        featuredLanding: rating >= 4,
+        featuredStorefront: rating >= 4,
+        helpfulCount: 0,
+        source: 'CUSTOMER_REVIEWS',
+        createdAt: String(r.created_at || new Date().toISOString()),
+        updatedAt: String(r.updated_at || r.created_at || new Date().toISOString()),
+        deletedAt: null,
+      });
+    }
+    return bridged;
+  } catch {
+    return [];
+  }
+}
+
 async function fetchMergedTestimonials(): Promise<TestimonialRecord[]> {
   const byId = new Map<string, TestimonialRecord>();
   for (const local of readLocalStore()) {
@@ -296,6 +356,15 @@ async function fetchMergedTestimonials(): Promise<TestimonialRecord[]> {
       }
     } catch (err) {
       handleSupabaseError(err);
+    }
+
+    // Bridge real approved buyer reviews from public.customer_reviews if not already mirrored
+    const hasBuyerRows = Array.from(byId.values()).some((t) => !t.deletedAt && t.authorType === 'BUYER' && t.status === 'PUBLISHED');
+    if (!hasBuyerRows) {
+      const bridged = await fetchBridgedCustomerReviews(new Set(byId.keys()));
+      for (const b of bridged) {
+        byId.set(b.id, b);
+      }
     }
   }
 

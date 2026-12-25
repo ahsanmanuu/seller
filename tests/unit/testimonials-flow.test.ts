@@ -131,6 +131,12 @@ describe('Multi-Tenant Realtime Testimonials Flow', () => {
     expect(stitchLanding).not.toContain('Share Your Story');
     expect(stitchLanding).toContain('authorAvatarUrl');
     expect(stitchLanding).toContain('mediaUrls');
+    expect(stitchLanding).toContain('window.tailwind = window.tailwind || {};');
+    expect(stitchLanding).toContain('landing-seller-testimonials-section');
+    expect(stitchLanding).toContain('landing-seller-testimonials-grid');
+    expect(stitchLanding).toContain('landing-buyer-testimonials-section');
+    expect(stitchLanding).toContain('landing-buyer-testimonials-grid');
+    expect(fs.existsSync(path.resolve(process.cwd(), 'migrations/027_testimonials_realtime_bridge_and_seed.sql'))).toBe(true);
     expect(landing.testimonials.length).toBeGreaterThanOrEqual(2);
     expect(landing.testimonials[0].authorType).toBe('SELLER');
     expect(landing.testimonials[1].authorType).toBe('BUYER');

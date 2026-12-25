@@ -186,6 +186,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       darkMode: "class",
       theme: {
@@ -2030,7 +2031,7 @@
         </div>
       </div>
 
-      <div id="landing-testimonials-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+      <div id="landing-testimonials-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
         <div class="theme-card rounded-2xl p-4 text-center">
           <div class="text-[11px] font-mono theme-muted uppercase">Verified Rating</div>
           <div id="lt-stat-avg" class="text-2xl font-black text-amber-500 mt-0.5">— ★</div>
@@ -2049,9 +2050,41 @@
         </div>
       </div>
 
-      <div id="landing-testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">
-          Loading real-time Seller &amp; Buyer testimonials...
+      <!-- Separate Section 1: Seller & Merchant Testimonials -->
+      <div id="landing-seller-testimonials-section" class="space-y-4 mb-12">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-purple-500/20">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-300 flex items-center justify-center text-sm font-black">🏪</span>
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold theme-heading">Seller &amp; Merchant Testimonials</h3>
+              <p class="text-xs theme-muted">Verified store owners growing D2C brands on SellerHub</p>
+            </div>
+          </div>
+          <span id="lt-seller-section-count" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/25">0 Sellers</span>
+        </div>
+        <div id="landing-seller-testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">
+            Loading real-time Seller testimonials...
+          </div>
+        </div>
+      </div>
+
+      <!-- Separate Section 2: Verified Buyer Testimonials -->
+      <div id="landing-buyer-testimonials-section" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-500/20">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-300 flex items-center justify-center text-sm font-black">🛍️</span>
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold theme-heading">Verified Buyer Testimonials</h3>
+              <p class="text-xs theme-muted">Real customer reviews &amp; photos across published SellerHub stores</p>
+            </div>
+          </div>
+          <span id="lt-buyer-section-count" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25">0 Buyers</span>
+        </div>
+        <div id="landing-buyer-testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">
+            Loading real-time Buyer testimonials...
+          </div>
         </div>
       </div>
     </section>
@@ -7341,7 +7374,7 @@
         window.__recentPurchasesStarted = false;
         if (typeof window.loadRecentPurchases === 'function') window.loadRecentPurchases();
       }
-      if (!tbl || tbl === 'testimonials') {
+      if (!tbl || tbl === 'testimonials' || tbl === 'customer_reviews') {
         if (typeof window.loadLandingTestimonials === 'function') window.loadLandingTestimonials();
       }
     }, 500);
@@ -7353,68 +7386,67 @@
   var ltFilter = 'ALL';
   var ltCache = { testimonials: [], sellerTestimonials: [], buyerTestimonials: [], summary: {} };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function renderTestimonialCardHtml(t){
+    var safeName = String(t.authorName || (t.authorType === 'SELLER' ? 'Merchant' : 'Buyer'));
+    var initials = safeName.split(/\s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'S';
+    var isSeller = t.authorType === 'SELLER';
+    var ringCls = isSeller ? 'border-purple-500/60' : 'border-sky-500/60';
+    var gradCls = isSeller ? 'from-purple-600 to-indigo-500' : 'from-emerald-600 to-sky-500';
+    var fallbackHtml = '<div class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm flex items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>';
+    var avatar = t.authorAvatarUrl
+      ? '<img src="' + esc(t.authorAvatarUrl) + '" alt="' + esc(safeName) + '" loading="lazy" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 ' + ringCls + ' shrink-0 bg-slate-100 dark:bg-slate-800" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />'
+        + '<div style="display:none" class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>'
+      : fallbackHtml;
+    var mediaArr = Array.isArray(t.mediaUrls) ? t.mediaUrls.filter(Boolean).slice(0, 3) : [];
+    var mediaStrip = mediaArr.length > 0
+      ? '<div class="flex items-center gap-2 pt-1">' + mediaArr.map(function(mUrl){
+          return '<img src="' + esc(mUrl) + '" alt="' + esc(safeName) + ' photo" loading="lazy" referrerpolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-white/10 shrink-0" onerror="this.style.display=\'none\';" />';
+        }).join('') + '</div>'
+      : '';
+    var badge = isSeller
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/25">SELLER</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25">BUYER</span>';
+    var stars = '★'.repeat(Math.max(1, Math.min(5, Number(t.rating) || 5))) + '☆'.repeat(Math.max(0, 5 - (Number(t.rating) || 5)));
+    var replyHtml = t.sellerReply
+      ? '<div class="rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 px-3 py-2 text-[11px] theme-body"><span class="font-bold theme-heading">Merchant reply:</span> ' + esc(t.sellerReply) + '</div>'
+      : '';
+    return '<article data-testimonial-role="' + esc(t.authorType || 'BUYER') + '" class="theme-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all">'
+      + '<div class="space-y-3">'
+      + '<div class="flex items-center justify-between gap-2"><div class="text-amber-500 text-sm tracking-wider">' + stars + '</div>' + badge + '</div>'
+      + (t.title ? '<div class="font-display font-bold text-sm theme-heading">' + esc(t.title) + '</div>' : '')
+      + '<p class="text-sm theme-body leading-relaxed italic">"' + esc(t.statement) + '"</p>'
+      + mediaStrip
+      + replyHtml
+      + '</div>'
+      + '<div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">' + avatar
+      + '<div class="min-w-0">'
+      + '<div class="font-bold text-xs theme-heading truncate">' + esc(safeName) + (t.verified ? ' <span class="text-emerald-500" title="Verified">✓</span>' : '') + '</div>'
+      + '<div class="text-[11px] theme-muted truncate">' + esc(t.authorRole || (isSeller ? 'Merchant Partner' : 'Verified Buyer')) + (t.storeName ? ' • ' + esc(t.storeName) : '') + (t.authorLocation ? ' • ' + esc(t.authorLocation) : '') + '</div>'
+      + '</div></div></article>';
+  }
   window.renderLandingTestimonials = function(){
-    var grid = document.getElementById('landing-testimonials-grid');
-    if (!grid) return;
-    var items = [];
-    if (ltFilter === 'SELLER') {
-      items = ltCache.sellerTestimonials || [];
-    } else if (ltFilter === 'BUYER') {
-      items = ltCache.buyerTestimonials || [];
-    } else {
-      // Interleave Seller & Buyer testimonials so both roles always appear side-by-side on landing page
-      var sList = Array.isArray(ltCache.sellerTestimonials) ? ltCache.sellerTestimonials : [];
-      var bList = Array.isArray(ltCache.buyerTestimonials) ? ltCache.buyerTestimonials : [];
-      var maxLen = Math.max(sList.length, bList.length);
-      var seenIds = {};
-      for (var i = 0; i < maxLen; i++) {
-        if (i < sList.length && sList[i] && !seenIds[sList[i].id]) { seenIds[sList[i].id] = 1; items.push(sList[i]); }
-        if (i < bList.length && bList[i] && !seenIds[bList[i].id]) { seenIds[bList[i].id] = 1; items.push(bList[i]); }
-      }
-      if (!items.length && Array.isArray(ltCache.testimonials)) items = ltCache.testimonials;
+    var sellerSec = document.getElementById('landing-seller-testimonials-section');
+    var buyerSec = document.getElementById('landing-buyer-testimonials-section');
+    var sellerGrid = document.getElementById('landing-seller-testimonials-grid');
+    var buyerGrid = document.getElementById('landing-buyer-testimonials-grid');
+    var sItems = Array.isArray(ltCache.sellerTestimonials) ? ltCache.sellerTestimonials : [];
+    var bItems = Array.isArray(ltCache.buyerTestimonials) ? ltCache.buyerTestimonials : [];
+    if (sellerSec) sellerSec.classList.toggle('hidden', ltFilter === 'BUYER');
+    if (buyerSec) buyerSec.classList.toggle('hidden', ltFilter === 'SELLER');
+    if (sellerGrid) {
+      sellerGrid.innerHTML = sItems.length > 0
+        ? sItems.slice(0, 6).map(renderTestimonialCardHtml).join('')
+        : '<div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">No published Seller testimonials yet.</div>';
     }
-    if (!items || items.length === 0) {
-      grid.innerHTML = '<div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">No published testimonials yet in this category.</div>';
-      return;
+    if (buyerGrid) {
+      buyerGrid.innerHTML = bItems.length > 0
+        ? bItems.slice(0, 6).map(renderTestimonialCardHtml).join('')
+        : '<div class="col-span-full theme-card rounded-2xl p-8 text-center text-sm theme-muted">No published Buyer testimonials yet.</div>';
     }
-    grid.innerHTML = items.slice(0, 9).map(function(t){
-      var safeName = String(t.authorName || (t.authorType === 'SELLER' ? 'Merchant' : 'Buyer'));
-      var initials = safeName.split(/\s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase() || 'S';
-      var isSeller = t.authorType === 'SELLER';
-      var ringCls = isSeller ? 'border-purple-500/60' : 'border-sky-500/60';
-      var gradCls = isSeller ? 'from-purple-600 to-indigo-500' : 'from-emerald-600 to-sky-500';
-      var fallbackHtml = '<div class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm flex items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>';
-      var avatar = t.authorAvatarUrl
-        ? '<img src="' + esc(t.authorAvatarUrl) + '" alt="' + esc(safeName) + '" loading="lazy" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 ' + ringCls + ' shrink-0 bg-slate-100 dark:bg-slate-800" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />'
-          + '<div style="display:none" class="w-12 h-12 rounded-full bg-gradient-to-tr ' + gradCls + ' text-white font-bold text-sm items-center justify-center shrink-0 border-2 ' + ringCls + '">' + esc(initials) + '</div>'
-        : fallbackHtml;
-      var mediaArr = Array.isArray(t.mediaUrls) ? t.mediaUrls.filter(Boolean).slice(0, 3) : [];
-      var mediaStrip = mediaArr.length > 0
-        ? '<div class="flex items-center gap-2 pt-1">' + mediaArr.map(function(mUrl){
-            return '<img src="' + esc(mUrl) + '" alt="' + esc(safeName) + ' photo" loading="lazy" referrerpolicy="no-referrer" class="w-16 h-16 rounded-xl object-cover border border-black/10 dark:border-white/10 shrink-0" onerror="this.style.display=\'none\';" />';
-          }).join('') + '</div>'
-        : '';
-      var badge = isSeller
-        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/25">SELLER</span>'
-        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25">BUYER</span>';
-      var stars = '★'.repeat(Math.max(1, Math.min(5, Number(t.rating) || 5))) + '☆'.repeat(Math.max(0, 5 - (Number(t.rating) || 5)));
-      var replyHtml = t.sellerReply
-        ? '<div class="rounded-xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 px-3 py-2 text-[11px] theme-body"><span class="font-bold theme-heading">Merchant reply:</span> ' + esc(t.sellerReply) + '</div>'
-        : '';
-      return '<article data-testimonial-role="' + esc(t.authorType || 'BUYER') + '" class="theme-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all">'
-        + '<div class="space-y-3">'
-        + '<div class="flex items-center justify-between gap-2"><div class="text-amber-500 text-sm tracking-wider">' + stars + '</div>' + badge + '</div>'
-        + (t.title ? '<div class="font-display font-bold text-sm theme-heading">' + esc(t.title) + '</div>' : '')
-        + '<p class="text-sm theme-body leading-relaxed italic">"' + esc(t.statement) + '"</p>'
-        + mediaStrip
-        + replyHtml
-        + '</div>'
-        + '<div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center gap-3">' + avatar
-        + '<div class="min-w-0">'
-        + '<div class="font-bold text-xs theme-heading truncate">' + esc(safeName) + (t.verified ? ' <span class="text-emerald-500" title="Verified">✓</span>' : '') + '</div>'
-        + '<div class="text-[11px] theme-muted truncate">' + esc(t.authorRole || (isSeller ? 'Merchant Partner' : 'Verified Buyer')) + (t.storeName ? ' • ' + esc(t.storeName) : '') + (t.authorLocation ? ' • ' + esc(t.authorLocation) : '') + '</div>'
-        + '</div></div></article>';
-    }).join('');
+    var sCnt = document.getElementById('lt-seller-section-count');
+    var bCnt = document.getElementById('lt-buyer-section-count');
+    if (sCnt) sCnt.textContent = sItems.length + (sItems.length === 1 ? ' Seller' : ' Sellers');
+    if (bCnt) bCnt.textContent = bItems.length + (bItems.length === 1 ? ' Buyer' : ' Buyers');
   };
   window.setLandingTestimonialFilter = function(f){
     ltFilter = f || 'ALL';
