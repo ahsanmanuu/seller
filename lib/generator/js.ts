@@ -6815,7 +6815,7 @@ export function generateStoreJs(blueprint?: any): string {
       // Enforce Seller High-RTO PIN COD Shield in real time
       if (codNote) {
         if (quote.codAllowed === false) {
-          codNote.textContent = '⚠ Cash on Delivery is disabled for this PIN code by the seller\'s High-RTO Shield. Please pay via UPI or Card.';
+          codNote.textContent = '⚠ Cash on Delivery is disabled for this PIN code by the seller’s High-RTO Shield. Please pay via UPI or Card.';
           codNote.classList.remove('hidden');
           const codTab = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
           if (codTab) codTab.classList.add('opacity-40', 'pointer-events-none');
@@ -7170,7 +7170,7 @@ export function generateStoreJs(blueprint?: any): string {
             return (
               '<div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800/40 gap-2.5">' +
               '<a href="product.html?id=' + encodeURIComponent(item.id || '') + '" class="checkout-item-thumb w-12 h-12 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shrink-0 block">' +
-              '<img src="' + thumbSrc + '" alt="' + String(item.name || 'Product').replace(/"/g, '&quot;') + '" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/placeholder.svg\';" />' +
+              '<img src="' + thumbSrc + '" alt="' + String(item.name || 'Product').replace(/"/g, '&quot;') + '" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\\\'assets/images/placeholder.svg\\\';" />' +
               '</a>' +
               '<div class="pr-2 flex-1 min-w-0 text-left">' +
               '<span class="font-semibold text-white block truncate">' +
