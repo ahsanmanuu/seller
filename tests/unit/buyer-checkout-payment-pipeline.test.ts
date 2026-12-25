@@ -98,4 +98,18 @@ describe('Buyer Final Order Real-Time Payment Gateway Pipeline', () => {
     expect(rt).toContain("'payment_gateways'");
     expect(rt).toContain("'sync_app_state'");
   });
+
+  it('prevents cachedCheckoutProducts TDZ crash and self-heals already-published store.js bundles', () => {
+    const js = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/js.ts'), 'utf8');
+    const declPos = js.indexOf('var cachedCheckoutProducts = [];');
+    const callPos = js.indexOf('renderCheckoutTotals();');
+    expect(declPos).toBeGreaterThan(-1);
+    expect(declPos).toBeLessThan(callPos);
+    expect(js).not.toContain('let cachedCheckoutProducts = [];');
+    expect(js).toContain('function resolveCheckoutItemMeta(item)');
+    expect(js).toContain('function formatCheckoutInr(val)');
+
+    const pubRoute = fs.readFileSync(path.resolve(process.cwd(), 'app/published/[...slug]/route.ts'), 'utf8');
+    expect(pubRoute).toContain("replaceAll('let cachedCheckoutProducts = [];', 'var cachedCheckoutProducts = [];')");
+  });
 });

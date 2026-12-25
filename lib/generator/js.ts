@@ -2547,11 +2547,14 @@ export function generateStoreJs(blueprint?: any): string {
               return i.id === id;
             });
             if (item && window.SovereignCart) {
+              const wRupees = getItemRupees(item);
               window.SovereignCart.addItem({
                 id: item.id,
                 name: item.name,
                 price: item.price,
-                imageUrl: item.image,
+                basePrice: wRupees > 0 ? wRupees : undefined,
+                image: item.image || item.imageUrl,
+                imageUrl: item.image || item.imageUrl,
                 quantity: 1,
                 fromWishlist: true,
               });
@@ -4312,10 +4315,12 @@ export function generateStoreJs(blueprint?: any): string {
               const relId = btn.getAttribute('data-rel-id');
               const targetRel = products.find(function (p) { return String(p.id) === String(relId); });
               if (targetRel) {
+                const rPrice = getItemRupees(targetRel);
                 Cart.addItem({
                   id: targetRel.id,
                   name: targetRel.name,
                   price: targetRel.price,
+                  basePrice: rPrice > 0 ? rPrice : undefined,
                   image: resolveSafeImgUrl(targetRel),
                   quantity: 1,
                 });
@@ -4968,6 +4973,11 @@ export function generateStoreJs(blueprint?: any): string {
     if (!itemsContainer || !placeOrderBtn) return;
 
     let items = Cart.getItems();
+    var cachedCheckoutProducts = [];
+    const discountRow = document.getElementById('checkout-discount-row');
+    const discountEl = document.getElementById('checkout-discount');
+    const upsellsBoxEl = document.getElementById('checkout-upsells-box');
+    const upsellsListEl = document.getElementById('checkout-upsells-list');
 
     // Auto-fill logged-in customer info if available
     const loggedInUser = Auth.getUser();
@@ -7074,8 +7084,6 @@ export function generateStoreJs(blueprint?: any): string {
     const activeCouponBox = document.getElementById('checkout-active-coupon');
     const couponTagEl = document.getElementById('checkout-coupon-tag');
     const couponDiscountText = document.getElementById('checkout-coupon-discount-text');
-    const discountRow = document.getElementById('checkout-discount-row');
-    const discountEl = document.getElementById('checkout-discount');
     const availablePromosContainer = document.getElementById('checkout-available-promos');
 
     const PROMO_CODES = {
@@ -7198,10 +7206,28 @@ export function generateStoreJs(blueprint?: any): string {
 
     updateCouponUi();
 
+    function resolveCheckoutItemMeta(item) {
+      const matchedProd = (Array.isArray(cachedCheckoutProducts) ? cachedCheckoutProducts : []).find(function (p) {
+        return p && (String(p.id) === String(item.id) || (item.productId && String(p.id) === String(item.productId)));
+      });
+      const rawUnit = getItemRupees(item);
+      const unitR = rawUnit > 0 ? rawUnit : (matchedProd ? getItemRupees(matchedProd) : 0);
+      const qty = Math.max(1, Number(item.quantity) || 1);
+      const displayName = item.name || item.title || (matchedProd && (matchedProd.name || matchedProd.title)) || 'Product';
+      const rawImgCandidate = item.image || item.imageUrl || item.coverImageUrl || (matchedProd ? resolveSafeImgUrl(matchedProd) : '');
+      const thumbSrc = resolveSafeImgUrl(rawImgCandidate || matchedProd || item) || 'assets/images/placeholder.svg';
+      return { matchedProd: matchedProd, unitR: unitR, qty: qty, displayName: displayName, thumbSrc: thumbSrc };
+    }
+
+    function formatCheckoutInr(val) {
+      const num = Number(val) || 0;
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function renderCheckoutTotals() {
       const subtotalRupees = items.reduce(function (sum, item) {
-        const r = getItemRupees(item);
-        return sum + r * (item.quantity || 1);
+        const meta = resolveCheckoutItemMeta(item);
+        return sum + meta.unitR * meta.qty;
       }, 0);
 
       const couponCode = localStorage.getItem(getStoreKey('sovereign_coupon_code'));
@@ -7232,26 +7258,24 @@ export function generateStoreJs(blueprint?: any): string {
       } else {
         itemsContainer.innerHTML = items
           .map(function (item) {
-            const unitR = getItemRupees(item);
-            const qty = item.quantity || 1;
+            const meta = resolveCheckoutItemMeta(item);
+            const unitR = meta.unitR;
+            const qty = meta.qty;
             const lineR = unitR * qty;
-            const matchedProd = (Array.isArray(cachedCheckoutProducts) ? cachedCheckoutProducts : []).find(function (p) {
-              return p && (String(p.id) === String(item.id) || (item.productId && String(p.id) === String(item.productId)));
-            });
-            const rawImgCandidate = item.image || item.coverImageUrl || (matchedProd ? resolveSafeImgUrl(matchedProd) : '');
-            const thumbSrc = resolveSafeImgUrl(rawImgCandidate || matchedProd || item) || 'assets/images/placeholder.svg';
+            const safeName = String(meta.displayName).replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            const thumbSrc = meta.thumbSrc;
 
             return (
               '<div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800/40 gap-2.5">' +
               '<a href="product.html?id=' + encodeURIComponent(item.id || '') + '" class="checkout-item-thumb w-12 h-12 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shrink-0 block">' +
-              '<img src="' + thumbSrc + '" alt="' + String(item.name || 'Product').replace(/"/g, '&quot;') + '" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\\\'assets/images/placeholder.svg\\\';" />' +
+              '<img src="' + thumbSrc + '" alt="' + safeName + '" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\\\'assets/images/placeholder.svg\\\';" />' +
               '</a>' +
               '<div class="pr-2 flex-1 min-w-0 text-left">' +
               '<span class="font-semibold text-white block truncate">' +
-              item.name +
+              safeName +
               '</span>' +
-              '<span class="text-[10px] text-slate-400 font-mono">₹' +
-              unitR.toLocaleString('en-IN') +
+              '<span class="text-[10px] text-slate-400 font-mono">' +
+              formatCheckoutInr(unitR) +
               ' each</span>' +
               '</div>' +
               '<!-- Quantity Stepper -->' +
@@ -7267,8 +7291,8 @@ export function generateStoreJs(blueprint?: any): string {
               '" title="Increase Quantity">+</button>' +
               '</div>' +
               '<div class="flex items-center gap-2 shrink-0">' +
-              '<span class="font-mono font-bold text-emerald-400 text-xs min-w-[60px] text-right">₹' +
-              lineR.toLocaleString('en-IN') +
+              '<span class="font-mono font-bold text-emerald-400 text-xs min-w-[60px] text-right">' +
+              formatCheckoutInr(lineR) +
               '</span>' +
               '<button type="button" class="checkout-remove-item text-slate-400 hover:text-rose-400 p-1 text-xs cursor-pointer" data-id="' +
               item.id +
@@ -7314,18 +7338,15 @@ export function generateStoreJs(blueprint?: any): string {
         });
       }
 
-      if (subtotalEl) subtotalEl.textContent = '₹' + subtotalRupees.toLocaleString('en-IN');
-      if (discountEl) discountEl.textContent = '-₹' + discountRupees.toLocaleString('en-IN');
-      if (shippingEl) shippingEl.textContent = courierFee > 0 ? '+₹' + courierFee : 'Complimentary';
-      if (totalEl) totalEl.textContent = '₹' + grandTotal.toLocaleString('en-IN');
+      if (subtotalEl) subtotalEl.textContent = formatCheckoutInr(subtotalRupees);
+      if (discountEl) discountEl.textContent = '-' + formatCheckoutInr(discountRupees);
+      if (shippingEl) shippingEl.textContent = effectiveCourierFee > 0 ? '+' + formatCheckoutInr(effectiveCourierFee) : 'Complimentary';
+      if (totalEl) totalEl.textContent = formatCheckoutInr(grandTotal);
     }
 
     renderCheckoutTotals();
 
     // Hydrate Relevant Product Add Suggestions / Checkout Upsells strictly from active store catalog
-    const upsellsBoxEl = document.getElementById('checkout-upsells-box');
-    const upsellsListEl = document.getElementById('checkout-upsells-list');
-    let cachedCheckoutProducts = [];
 
     function renderCheckoutUpsells(productsList) {
       if (!upsellsListEl) return;
@@ -7378,10 +7399,12 @@ export function generateStoreJs(blueprint?: any): string {
           const sugId = btn.getAttribute('data-upsell-id');
           const targetSug = list.find(function (p) { return String(p.id) === String(sugId); });
           if (targetSug) {
+            const sugRupees = getItemRupees(targetSug);
             Cart.addItem({
               id: targetSug.id,
               name: targetSug.name,
               price: targetSug.price,
+              basePrice: sugRupees > 0 ? sugRupees : undefined,
               image: resolveSafeImgUrl(targetSug),
               quantity: 1,
             });
@@ -7395,14 +7418,25 @@ export function generateStoreJs(blueprint?: any): string {
 
     window.addEventListener('sovereign:cart-updated', function () {
       items = Cart.getItems();
+      renderCheckoutTotals();
       renderCheckoutUpsells(cachedCheckoutProducts);
+    });
+
+    window.addEventListener('storage', function (ev) {
+      if (!ev || !ev.key || ev.key === Cart.STORAGE_KEY || ev.key.indexOf('sovereign_coupon_') !== -1) {
+        items = Cart.getItems();
+        renderCheckoutTotals();
+        renderCheckoutUpsells(cachedCheckoutProducts);
+        scheduleLogisticsRefresh();
+      }
     });
 
     if (window.SovereignData) {
       window.SovereignData.loadProducts().then(function (products) {
         cachedCheckoutProducts = Array.isArray(products) ? products : [];
-        // Re-render Order Summary items so thumbnails backfill from live catalog when missing in localStorage
+        // Re-render Order Summary items so thumbnails, names, and prices backfill from live catalog when missing
         renderCheckoutTotals();
+        scheduleLogisticsRefresh();
         if (upsellsListEl) renderCheckoutUpsells(cachedCheckoutProducts);
       }).catch(function () {
         if (upsellsBoxEl) upsellsBoxEl.classList.add('hidden');

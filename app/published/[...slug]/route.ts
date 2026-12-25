@@ -361,7 +361,14 @@ export async function GET(
           `onerror="this.onerror=null;this.src='assets/images/placeholder.svg';"`,
           `onerror="this.onerror=null;this.src=\\'assets/images/placeholder.svg\\';"`
         )
-        .replaceAll("'/api/admin/csrf'", "'/api/csrf-token'");
+        .replaceAll("'/api/admin/csrf'", "'/api/csrf-token'")
+        // Self-heal TDZ ReferenceError in already-published stores (lko, tkart, etc.) where
+        // renderCheckoutTotals() read `cachedCheckoutProducts` before `let cachedCheckoutProducts = [];`
+        .replaceAll('let cachedCheckoutProducts = [];', 'var cachedCheckoutProducts = [];')
+        .replace(
+          /window\.addEventListener\('sovereign:cart-updated', function \(\) \{\s*items = Cart\.getItems\(\);\s*renderCheckoutUpsells\(cachedCheckoutProducts\);/,
+          "window.addEventListener('sovereign:cart-updated', function () {\n      items = Cart.getItems();\n      renderCheckoutTotals();\n      renderCheckoutUpsells(cachedCheckoutProducts);"
+        );
       if (healedJs !== rawJs) {
         responseBuf = Buffer.from(healedJs, 'utf-8');
       }
