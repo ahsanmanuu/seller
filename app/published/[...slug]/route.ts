@@ -348,8 +348,25 @@ export async function GET(
 
     const ext = path.extname(foundAsset.matchedRel || relInsideStore).toLowerCase();
     const contentType = MIME_MAP[ext] || 'application/octet-stream';
+    let responseBuf = foundAsset.buffer;
 
-    return new NextResponse(new Uint8Array(foundAsset.buffer), {
+    // Self-heal already-published store.js bundles created between 805463c and 21ac3e3
+    // (unescaped apostrophe in COD shield text + unescaped placeholder quote inside onerror)
+    // so Add to Cart, Wishlist, and Checkout run cleanly without forcing a republish.
+    if (/assets\/js\/store\.js$/i.test(foundAsset.matchedRel || relInsideStore)) {
+      const rawJs = responseBuf.toString('utf-8');
+      const healedJs = rawJs
+        .replaceAll("by the seller's High-RTO Shield.", 'by the seller’s High-RTO Shield.')
+        .replaceAll(
+          `onerror="this.onerror=null;this.src='assets/images/placeholder.svg';"`,
+          `onerror="this.onerror=null;this.src=\\'assets/images/placeholder.svg\\';"`
+        );
+      if (healedJs !== rawJs) {
+        responseBuf = Buffer.from(healedJs, 'utf-8');
+      }
+    }
+
+    return new NextResponse(new Uint8Array(responseBuf), {
       status: 200,
       headers: {
         'Content-Type': contentType,
