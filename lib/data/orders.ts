@@ -150,7 +150,7 @@ export const ordersService = {
         }
         const sbRes = await Promise.race([
           sbQuery,
-          new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 3000)),
+          new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 8000)),
         ]);
         const sbRows = Array.isArray(sbRes?.data) ? sbRes.data : [];
         if (sbRows.length > 0) {
@@ -159,7 +159,7 @@ export const ordersService = {
           if (orderIds.length > 0) {
             const itRes = await Promise.race([
               supabaseAdmin.from('order_items').select('*').in('order_id', orderIds).limit(1500),
-              new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 2500)),
+              new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 6000)),
             ]);
             for (const it of Array.isArray(itRes?.data) ? itRes.data : []) {
               const oid = String(it.order_id || '');
@@ -186,39 +186,48 @@ export const ordersService = {
             const cloudStore = normalizeTenantStoreId(o.store_id || prev?.storeId);
             if (filters?.storeId && !isTenantMatch(cloudStore, filters.storeId)) continue;
             const cloudName = String(o.customer_name || '').trim();
-            const cloudEmail = String(o.customer_email || '').trim();
-            const cloudPhone = String(o.customer_phone || '').trim();
+            const cloudAddr: any = o.shipping_address && typeof o.shipping_address === 'object' ? o.shipping_address : {};
+            const cloudEmail = String(o.customer_email || cloudAddr.email || '').trim();
+            const cloudPhone = String(o.customer_phone || cloudAddr.phone || '').trim();
             const cloudItems = itemsByOrder.get(String(o.id)) || [];
             const prevAddr: any = prev?.shippingAddress || {};
             const norm: OrderData = {
               id: String(o.id),
               storeId: cloudStore,
               orderNumber: String(o.order_number || prev?.orderNumber || o.id),
-              awb: o.awb_number || prev?.awb,
+              awb: o.awb_number || o.awb || prev?.awb,
               customerName:
                 cloudName && cloudName.toLowerCase() !== 'customer'
                   ? cloudName
-                  : (prev?.customerName || cloudName || 'Customer'),
+                  : (prev?.customerName || cloudAddr.recipientName || cloudName || 'Customer'),
               email: cloudEmail || prev?.email || '',
               phone: cloudPhone || prev?.phone || prevAddr.phone || '',
               status: String(o.status || prev?.status || 'confirmed').toLowerCase(),
               paymentStatus: String(o.payment_status || prev?.paymentStatus || 'paid').toLowerCase(),
               fulfillmentStatus: String(o.fulfillment_status || o.sla_adherence || prev?.fulfillmentStatus || 'processing').toLowerCase(),
-              total: Number(o.total_amount ?? prev?.total ?? 0),
+              total: Number(o.total_amount ?? o.total ?? prev?.total ?? 0),
               currency: String(o.currency || prev?.currency || 'INR'),
               shippingAddress: {
                 ...prevAddr,
-                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || prevAddr.recipientName || prev?.customerName || '',
-                phone: cloudPhone || prevAddr.phone || prev?.phone || '',
-                city: o.customer_city || prevAddr.city || '',
-                state: o.customer_state || prevAddr.state || '',
-                postalCode: o.customer_pincode || prevAddr.postalCode || '',
-                country: prevAddr.country || 'India',
+                ...cloudAddr,
+                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || cloudAddr.recipientName || prevAddr.recipientName || prev?.customerName || '',
+                phone: cloudPhone || cloudAddr.phone || prevAddr.phone || prev?.phone || '',
+                addressLine1: cloudAddr.addressLine1 || cloudAddr.street || prevAddr.addressLine1 || prevAddr.street || o.customer_address || '',
+                street: cloudAddr.street || cloudAddr.addressLine1 || prevAddr.street || prevAddr.addressLine1 || o.customer_address || '',
+                city: o.customer_city || cloudAddr.city || prevAddr.city || '',
+                state: o.customer_state || cloudAddr.state || prevAddr.state || '',
+                postalCode: o.customer_pincode || cloudAddr.postalCode || cloudAddr.pincode || prevAddr.postalCode || '',
+                country: cloudAddr.country || prevAddr.country || 'India',
               },
               items: cloudItems.length > 0 ? cloudItems : (prev?.items || []),
               createdAt: o.created_at || prev?.createdAt || new Date().toISOString(),
               updatedAt: o.updated_at || o.created_at || prev?.updatedAt || new Date().toISOString(),
-            };
+              ...(o.delivery_meta && typeof o.delivery_meta === 'object' ? { deliveryMeta: o.delivery_meta } : {}),
+              ...(o.invoice_number ? { invoiceNumber: o.invoice_number } : {}),
+              ...(o.promo_code ? { promoCode: o.promo_code } : {}),
+              ...(o.discount !== undefined && o.discount !== null ? { discount: Number(o.discount) } : {}),
+              ...(o.carrier ? { carrier: o.carrier } : {}),
+            } as OrderData;
             if (filters?.status && norm.status !== filters.status) continue;
             if (filters?.paymentStatus && norm.paymentStatus !== filters.paymentStatus) continue;
             if (filters?.fulfillmentStatus && norm.fulfillmentStatus !== filters.fulfillmentStatus) continue;
@@ -263,6 +272,62 @@ export const ordersService = {
 
     if (fbMatch && (!storeId || isTenantMatch(fbMatch.storeId, storeId))) {
       return fbMatch;
+    }
+
+    // Cloud fallback after Render redeploy before local orders.json / SQLite rehydrates
+    if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+      try {
+        const { data: o } = await supabaseAdmin
+          .from('orders')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle();
+        if (o?.id) {
+          const cloudStore = normalizeTenantStoreId(o.store_id);
+          if (storeId && !isTenantMatch(cloudStore, storeId)) return null;
+          const { data: itRows } = await supabaseAdmin
+            .from('order_items')
+            .select('*')
+            .eq('order_id', id);
+          const cloudAddr: any = o.shipping_address && typeof o.shipping_address === 'object' ? o.shipping_address : {};
+          return {
+            id: String(o.id),
+            storeId: cloudStore,
+            orderNumber: String(o.order_number || o.id),
+            awb: o.awb_number || o.awb || undefined,
+            customerName: String(o.customer_name || cloudAddr.recipientName || 'Customer'),
+            email: String(o.customer_email || cloudAddr.email || ''),
+            phone: String(o.customer_phone || cloudAddr.phone || ''),
+            status: String(o.status || 'confirmed').toLowerCase(),
+            paymentStatus: String(o.payment_status || 'pending').toLowerCase(),
+            fulfillmentStatus: String(o.fulfillment_status || o.sla_adherence || 'processing').toLowerCase(),
+            total: Number(o.total_amount ?? o.total ?? 0),
+            currency: String(o.currency || 'INR'),
+            shippingAddress: {
+              ...cloudAddr,
+              city: o.customer_city || cloudAddr.city || '',
+              state: o.customer_state || cloudAddr.state || '',
+              postalCode: o.customer_pincode || cloudAddr.postalCode || '',
+              country: cloudAddr.country || 'India',
+            },
+            items: (Array.isArray(itRows) ? itRows : []).map((it: any) => ({
+              id: String(it.id),
+              orderId: String(o.id),
+              productId: String(it.product_id || it.sku || 'item'),
+              quantity: Number(it.quantity || 1),
+              price: Number(it.unit_price || 0),
+              product: {
+                id: String(it.product_id || it.sku || 'item'),
+                name: String(it.title || 'Product'),
+                price: Number(it.unit_price || 0),
+                category: 'General',
+              },
+            })),
+            createdAt: o.created_at || new Date().toISOString(),
+            updatedAt: o.updated_at || o.created_at || new Date().toISOString(),
+          };
+        }
+      } catch {}
     }
     return null;
   },
@@ -382,34 +447,54 @@ export const ordersService = {
         const fullShipAddr = [sAddr.addressLine1 || sAddr.street || '', sAddr.landmark || '', sAddr.city || '', sAddr.state || '', sAddr.postalCode || sAddr.pincode || '']
           .filter(Boolean)
           .join(', ');
+        const cleanCustomerName = String(data.customerName || sAddr.recipientName || '').trim();
+        const cleanCustomerEmail = String(data.email || '').trim().toLowerCase();
+        const cleanCustomerPhone = String(data.phone || sAddr.phone || '').trim();
+        const extra = data as any;
+        const totalNum = Number(data.total || 0);
         const okOrd = await safeSupabaseUpsert(
           'orders',
           {
             id: orderId,
             order_number: orderNumber,
             store_id: mappedStoreId,
-            total_amount: Number(data.total || 0),
+            total_amount: totalNum,
+            total: totalNum,
             currency: data.currency || 'INR',
             status: (data.status || 'CONFIRMED').toUpperCase(),
-            payment_method: (data as any).paymentMethod || (String(data.paymentStatus || '').toLowerCase() === 'pending' ? 'COD' : 'UPI'),
+            payment_method: extra.paymentMethod || (String(data.paymentStatus || '').toLowerCase() === 'pending' ? 'COD' : 'UPI'),
             payment_status: (data.paymentStatus || 'PAID').toUpperCase(),
-            customer_name: data.customerName,
-            customer_email: data.email,
-            customer_phone: data.phone || data.shippingAddress?.phone || '',
+            fulfillment_status: data.fulfillmentStatus || 'processing',
+            customer_name: cleanCustomerName || null,
+            customer_email: cleanCustomerEmail || null,
+            customer_phone: cleanCustomerPhone || null,
             customer_address: fullShipAddr || null,
-            customer_city: data.shippingAddress?.city || '',
-            customer_state: data.shippingAddress?.state || '',
-            customer_pincode: data.shippingAddress?.postalCode || (data.shippingAddress as any)?.pincode || '',
+            customer_city: sAddr.city || '',
+            customer_state: sAddr.state || '',
+            customer_pincode: sAddr.postalCode || sAddr.pincode || '',
             shipping_latitude: Number.isFinite(Number(shipLat)) ? Number(shipLat) : null,
             shipping_longitude: Number.isFinite(Number(shipLng)) ? Number(shipLng) : null,
-            carrier: (data as any).carrier || 'BlueDart Air',
+            shipping_address: sAddr && typeof sAddr === 'object' ? sAddr : {},
+            carrier: extra.carrier || 'Shiprocket Express',
             awb_number: data.awb || null,
+            awb: data.awb || null,
+            invoice_number: extra.invoiceNumber || null,
+            promo_code: extra.promoCode || null,
+            discount: Number(extra.discount || 0),
+            delivery_meta: extra.deliveryMeta && typeof extra.deliveryMeta === 'object' ? extra.deliveryMeta : {},
+            source: extra.source || 'storefront',
             sla_adherence: data.fulfillmentStatus || 'ON_SCHEDULE',
             created_at: now,
+            updated_at: now,
           },
           'id'
         );
+        if (!okOrd) {
+          console.error('[OrdersService.create] CRITICAL: Supabase public.orders upsert failed for', orderId, mappedStoreId);
+        }
         if (okOrd && rawItems.length > 0) {
+          // Delete-before-insert keeps retries idempotent (no duplicate line items)
+          await supabaseAdmin.from('order_items').delete().eq('order_id', orderId);
           const lineItems = rawItems.map((it: any, idx: number) => {
             const qty = Number(it.quantity) || 1;
             const price = Number(it.price) || 0;
@@ -420,7 +505,7 @@ export const ordersService = {
               sku: String(it.sku || `SKU-${it.productId || idx + 1}`),
               quantity: qty,
               unit_price: price,
-              total_price: price * qty,
+              total_price: Math.round(price * qty * 100) / 100,
             };
           });
           const { error: itemErr } = await supabaseAdmin.from('order_items').insert(lineItems);
@@ -428,8 +513,11 @@ export const ordersService = {
             console.warn('[OrdersService.create] Supabase order_items insert notice:', itemErr.message);
           }
         }
-        // Automatically generate and persist invoice PDF + order_invoices row in Supabase
-        void persistOrderInvoiceToSupabase(fullOrderRecord).catch(() => undefined);
+        // Bounded await so Render container restart/deploy never drops the invoice PDF upload
+        await Promise.race([
+          persistOrderInvoiceToSupabase(fullOrderRecord).catch(() => undefined),
+          new Promise((r) => setTimeout(r, 4000)),
+        ]);
       } catch (sbEx: any) {
         console.warn('[OrdersService.create] Supabase sync warning:', sbEx?.message || sbEx);
       }
@@ -491,7 +579,12 @@ export const ordersService = {
         if (data.fulfillmentStatus !== undefined) sbPatch.fulfillment_status = data.fulfillmentStatus;
         if (data.customerName !== undefined) sbPatch.customer_name = data.customerName;
         if (data.email !== undefined) sbPatch.customer_email = data.email;
-        if (data.total !== undefined) sbPatch.total_amount = data.total;
+        if (data.phone !== undefined) sbPatch.customer_phone = data.phone;
+        if (data.awb !== undefined) { sbPatch.awb_number = data.awb; sbPatch.awb = data.awb; }
+        if (data.total !== undefined) { sbPatch.total_amount = data.total; sbPatch.total = data.total; }
+        if (data.shippingAddress !== undefined) {
+          sbPatch.shipping_address = typeof data.shippingAddress === 'object' ? data.shippingAddress : parseShippingAddress(data.shippingAddress) || {};
+        }
         // Strip columns the live project has not created yet (fulfillment_status /
         // updated_at before migration 024) instead of failing the whole update.
         const patchPayload = { ...sbPatch };

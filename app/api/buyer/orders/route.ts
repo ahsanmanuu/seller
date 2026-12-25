@@ -74,7 +74,9 @@ export async function GET(request: NextRequest) {
           : rawItems;
         if (totalWasPaise) rawTotal = round2(rawTotal / 100);
 
-        const delivery = getOrderDelivery(o.id);
+        const delivery =
+          getOrderDelivery(o.id) ||
+          (o.deliveryMeta && typeof o.deliveryMeta === 'object' ? o.deliveryMeta : null);
         const derivedSubtotal = round2(
           items.reduce((sum: number, it: any) => sum + it.price * it.quantity, 0)
         );
@@ -92,7 +94,7 @@ export async function GET(request: NextRequest) {
         const rawDiscount =
           delivery?.discount !== undefined
             ? round2(Number(delivery.discount))
-            : (subtotal > rawTotal ? round2(subtotal - rawTotal) : 0);
+            : (o.discount !== undefined ? round2(Number(o.discount)) : (subtotal > rawTotal ? round2(subtotal - rawTotal) : 0));
         const discount = Math.max(0, Math.min(rawDiscount, subtotal > 0 ? subtotal : rawDiscount));
         const shipping =
           delivery?.shipping !== undefined

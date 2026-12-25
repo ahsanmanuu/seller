@@ -115,20 +115,20 @@ export async function POST(request: NextRequest) {
     const shippingAddress = body.shippingAddress || body.address || null;
     const street = String(
       shippingAddress?.addressLine1 ||
-        shippingAddress?.street ||
-        shippingAddress?.line1 ||
-        body.addressLine1 ||
-        body.street ||
-        ''
+      shippingAddress?.street ||
+      shippingAddress?.line1 ||
+      body.addressLine1 ||
+      body.street ||
+      ''
     ).trim();
     const city = String(shippingAddress?.city || body.city || '').trim();
     const state = String(shippingAddress?.state || body.state || '').trim();
     const postalCode = String(
       shippingAddress?.postalCode ||
-        shippingAddress?.pincode ||
-        body.postalCode ||
-        body.pincode ||
-        ''
+      shippingAddress?.pincode ||
+      body.postalCode ||
+      body.pincode ||
+      ''
     )
       .trim()
       .replace(/\s+/g, '');
@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
     // artisancrafts) so orders land in the buyer's registered seller store.
     const storeId =
       verifiedBuyer?.storeId &&
-      (!extractedStoreId || extractedStoreId === 'default' || extractedStoreId === 'artisancrafts' || extractedStoreId === 'store_artisan_01' || isTenantMatch(verifiedBuyer.storeId, extractedStoreId))
+        (!extractedStoreId || extractedStoreId === 'default' || extractedStoreId === 'artisancrafts' || extractedStoreId === 'store_artisan_01' || isTenantMatch(verifiedBuyer.storeId, extractedStoreId))
         ? normalizeTenantStoreId(verifiedBuyer.storeId)
         : extractedStoreId || 'artisancrafts';
 
@@ -236,7 +236,7 @@ export async function POST(request: NextRequest) {
       if (itemsSubtotal > 0) {
         total = Math.max(0, round2(itemsSubtotal - discountAmount + shippingAmount));
       }
-    } catch {}
+    } catch { }
 
     // Server-authoritative promo validation (builder/storefront codes):
     // a presented code must validate against the shared promotions service;
@@ -276,10 +276,33 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const plannedOrderId = body.id || `ord_${Date.now()}`;
+    const plannedOrderNumber = body.orderNumber || plannedOrderId;
+    const invoiceDigits = String(plannedOrderNumber).replace(/\D/g, '').padStart(6, '0').slice(-6);
+    const invoiceNumber = `INV-2026-${invoiceDigits}`;
+    const invoiceGeneratedAt = new Date().toISOString();
+    const deliveryMetaSnapshot = {
+      orderId: plannedOrderId,
+      orderNumber: plannedOrderNumber,
+      storeId,
+      carrier: resolvedCarrierName,
+      awb: body.awb || undefined,
+      promoCode: appliedPromoCode || undefined,
+      subtotal: itemsSubtotal,
+      discount: discountAmount,
+      shipping: shippingAmount,
+      paymentMethod: String(body.paymentMethod || body.payment?.method || (paymentStatus === 'pending' ? 'COD' : 'UPI')),
+      invoiceNumber,
+      invoiceGeneratedAt,
+      updatedAt: invoiceGeneratedAt,
+    };
+
     const order = await ordersService.create({
       id: body.id,
+      id: plannedOrderId,
       storeId,
       orderNumber: body.orderNumber || body.id,
+      orderNumber: plannedOrderNumber,
       awb: body.awb,
       customerName,
       email,
@@ -292,67 +315,77 @@ export async function POST(request: NextRequest) {
       shippingAddress: resolvedShippingAddress,
       items,
     });
-
-    // Auto-generate the invoice snapshot (number + timestamp) at dispatch time
-    try {
-      const invoiceDigits = String(order.orderNumber || order.id).replace(/\D/g, '').padStart(6, '0').slice(-6);
-      updateDeliveryFields(order.id, {
-        orderNumber: order.orderNumber || order.id,
-        storeId,
-        carrier: resolvedCarrierName,
+    carrier: resolvedCarrierName,
+      paymentMethod: deliveryMetaSnapshot.paymentMethod,
+        invoiceNumber,
         promoCode: appliedPromoCode || undefined,
-        invoiceNumber: `INV-2026-${invoiceDigits}`,
-        invoiceGeneratedAt: new Date().toISOString(),
-        awb: (order as any).awb || undefined,
-        subtotal: itemsSubtotal,
-        discount: discountAmount,
-        shipping: shippingAmount,
+          discount: discountAmount,
+            deliveryMeta: deliveryMetaSnapshot,
+    } as any);
+
+  // Auto-generate the invoice snapshot (number + timestamp) at dispatch time
+  // Mirror the invoice snapshot into local order-delivery.json + store_settings
+  try {
+    const invoiceDigits = String(order.orderNumber || order.id).replace(/\D/g, '').padStart(6, '0').slice(-6);
+    updateDeliveryFields(order.id, {
+      orderNumber: order.orderNumber || order.id,
+      storeId,
+      carrier: resolvedCarrierName,
+      promoCode: appliedPromoCode || undefined,
+      invoiceNumber: `INV-2026-${invoiceDigits}`,
+      invoiceGeneratedAt: new Date().toISOString(),
+      invoiceNumber,
+      invoiceGeneratedAt,
+      awb: (order as any).awb || undefined,
+      subtotal: itemsSubtotal,
+      discount: discountAmount,
+      shipping: shippingAmount,
+    });
+  } catch { }
+
+  // Record redemption in the seller campaign ledger (best-effort).
+  if (appliedPromoCode) {
+    try {
+      redeemPromoAndAwardPoints(storeId, {
+        promoCode: appliedPromoCode,
+        customerName,
+        customerEmail: email,
       });
-    } catch {}
-
-    // Record redemption in the seller campaign ledger (best-effort).
-    if (appliedPromoCode) {
-      try {
-        redeemPromoAndAwardPoints(storeId, {
-          promoCode: appliedPromoCode,
-          customerName,
-          customerEmail: email,
-        });
-      } catch {}
-    }
-
-    // Silently auto-save confirmed delivery destination into authenticated buyer's address book
-    let savedAddress = null;
-    if (verifiedBuyer && verifiedBuyer.email) {
-      try {
-        const addrResult = await upsertBuyerAddress({
-          customerEmail: verifiedBuyer.email,
-          storeId,
-          label,
-          recipientName: customerName,
-          phone,
-          addressLine1: street,
-          landmark,
-          city,
-          state,
-          postalCode,
-          country,
-          ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
-          isDefault: false,
-        });
-        if (addrResult.success && addrResult.address) {
-          savedAddress = addrResult.address;
-        }
-      } catch (addrErr) {
-        console.warn('[API /orders] Address auto-save warning:', addrErr);
-      }
-    }
-
-    return NextResponse.json(
-      { success: true, data: order, savedAddress },
-      { status: 201 }
-    );
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    } catch { }
   }
+
+  // Silently auto-save confirmed delivery destination into authenticated buyer's address book
+  let savedAddress = null;
+  if (verifiedBuyer && verifiedBuyer.email) {
+    try {
+      const addrResult = await upsertBuyerAddress({
+        customerEmail: verifiedBuyer.email,
+        storeId,
+        label,
+        recipientName: customerName,
+        phone,
+        addressLine1: street,
+        landmark,
+        city,
+        state,
+        postalCode,
+        country,
+        ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
+        isDefault: false,
+      });
+      if (addrResult.success && addrResult.address) {
+        savedAddress = addrResult.address;
+      }
+    } catch (addrErr) {
+      console.warn('[API /orders] Address auto-save warning:', addrErr);
+    }
+  }
+
+  return NextResponse.json(
+    { success: true, data: order, savedAddress },
+    { status: 201 }
+  );
+} catch (error: any) {
+  return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+}
 }

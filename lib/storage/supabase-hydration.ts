@@ -551,39 +551,47 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
           if (!o?.id) continue;
           const prev = byOrderId.get(String(o.id)) || {};
           const cloudName = String(o.customer_name || '').trim();
-          const cloudEmail = String(o.customer_email || '').trim();
-          const cloudPhone = String(o.customer_phone || '').trim();
+          const cloudAddr = o.shipping_address && typeof o.shipping_address === 'object' ? o.shipping_address : {};
+          const cloudEmail = String(o.customer_email || cloudAddr.email || '').trim();
+          const cloudPhone = String(o.customer_phone || cloudAddr.phone || '').trim();
           const cloudItems = itemsByOrder.get(String(o.id)) || [];
           const prevAddr = prev.shippingAddress && typeof prev.shippingAddress === 'object' ? prev.shippingAddress : {};
           const mergedName =
             cloudName && cloudName.toLowerCase() !== 'customer'
               ? cloudName
-              : (String(prev.customerName || '').trim() || cloudName || 'Customer');
+              : (String(prev.customerName || '').trim() || cloudAddr.recipientName || cloudName || 'Customer');
           const mergedEmail = cloudEmail || String(prev.email || '').trim();
           const mergedPhone = cloudPhone || String(prev.phone || prevAddr.phone || '').trim();
+          if (o.delivery_meta && typeof o.delivery_meta === 'object' && Object.keys(o.delivery_meta).length > 0 && !deliveryAll[String(o.id)]) {
+            deliveryAll[String(o.id)] = o.delivery_meta;
+            deliveryChanged = true;
+          }
           {
             byOrderId.set(String(o.id), {
               ...prev,
               id: String(o.id),
               storeId: normalizeTenantStoreId(o.store_id || prev.storeId),
               orderNumber: String(o.order_number || prev.orderNumber || o.id),
-              awb: o.awb_number || prev.awb || undefined,
+              awb: o.awb_number || o.awb || prev.awb || undefined,
               customerName: mergedName,
               email: mergedEmail,
               phone: mergedPhone,
               status: String(o.status || prev.status || 'CONFIRMED').toLowerCase(),
               paymentStatus: String(o.payment_status || prev.paymentStatus || 'PAID').toLowerCase(),
               fulfillmentStatus: String(o.fulfillment_status || o.sla_adherence || prev.fulfillmentStatus || 'processing').toLowerCase(),
-              total: Number(o.total_amount ?? prev.total ?? 0),
+              total: Number(o.total_amount ?? o.total ?? prev.total ?? 0),
               currency: String(o.currency || prev.currency || 'INR'),
               shippingAddress: {
                 ...prevAddr,
-                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || prevAddr.recipientName || mergedName || '',
-                phone: cloudPhone || prevAddr.phone || mergedPhone || '',
-                city: o.customer_city || prevAddr.city || '',
-                state: o.customer_state || prevAddr.state || '',
-                postalCode: o.customer_pincode || prevAddr.postalCode || '',
-                country: prevAddr.country || 'India',
+                ...cloudAddr,
+                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || cloudAddr.recipientName || prevAddr.recipientName || mergedName || '',
+                phone: cloudPhone || cloudAddr.phone || prevAddr.phone || mergedPhone || '',
+                addressLine1: cloudAddr.addressLine1 || cloudAddr.street || prevAddr.addressLine1 || prevAddr.street || o.customer_address || '',
+                street: cloudAddr.street || cloudAddr.addressLine1 || prevAddr.street || prevAddr.addressLine1 || o.customer_address || '',
+                city: o.customer_city || cloudAddr.city || prevAddr.city || '',
+                state: o.customer_state || cloudAddr.state || prevAddr.state || '',
+                postalCode: o.customer_pincode || cloudAddr.postalCode || cloudAddr.pincode || prevAddr.postalCode || '',
+                country: cloudAddr.country || prevAddr.country || 'India',
               },
               items: cloudItems.length > 0 ? cloudItems : (Array.isArray(prev.items) ? prev.items : []),
               createdAt: o.created_at || prev.createdAt || new Date().toISOString(),
