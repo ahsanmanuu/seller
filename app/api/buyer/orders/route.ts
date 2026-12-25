@@ -38,7 +38,12 @@ export async function GET(request: NextRequest) {
     }
 
     const orders = (allOrders as any[])
-      .filter((o) => String(o.email || '').trim().toLowerCase() === email)
+      .filter((o) => {
+        const orderEmail = String(
+          o.email || o.customerEmail || o.customer?.email || o.shippingAddress?.email || ''
+        ).trim().toLowerCase();
+        return Boolean(orderEmail) && orderEmail === email;
+      })
       .map((o) => {
         const items = (Array.isArray(o.items) ? o.items : []).map((it: any) => ({
           id: it.id,

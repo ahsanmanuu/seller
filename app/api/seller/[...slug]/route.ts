@@ -123,7 +123,7 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
         if (Array.isArray(logos) && logos.length > 0) {
           logoUrl = logos[0].url;
         }
-      } catch {}
+      } catch { }
     }
     if (!faviconUrl && logoUrl) faviconUrl = logoUrl;
   } catch (err) {
@@ -304,7 +304,23 @@ export async function GET(
     const shippedOrders = orders.filter((o: any) => ['shipped', 'in_transit', 'out_for_delivery', 'outfordelivery'].includes(statusOf(o))).length;
     const ndrFlagged = orders.filter((o: any) => statusOf(o) === 'ndr_pending').length;
 
-    const toInr = (o: any) => Math.round(Number(o.total || 0) / 100);
+    const toInr = (o: any) => {
+      const raw = Number(o.total || 0);
+      if (!Number.isFinite(raw) || raw <= 0) return 0;
+      // Detect rupee totals whose item prices were stored in paise (e.g. total=13999, item.price=1399900)
+      const items = Array.isArray(o.items) ? o.items : [];
+      if (items.length > 0) {
+        const itemSum = items.reduce((s: number, it: any) => s + Number(it?.price || 0) * Number(it?.quantity || 1), 0);
+        if (itemSum > 0 && Math.abs(itemSum - raw * 100) <= Math.max(100, raw * 10)) {
+          return Math.round(raw);
+        }
+        if (itemSum > 0 && Math.abs(itemSum - raw) <= Math.max(100, raw * 0.1) && raw >= 100000 && raw % 100 === 0) {
+          return Math.round(raw / 100);
+        }
+      }
+      if (raw >= 100000 && raw % 100 === 0) return Math.round(raw / 100);
+      return Math.round(raw);
+    };
     const totalRevenue = orders.reduce((acc: number, o: any) => acc + toInr(o), 0);
     const totalGmv = orders.filter((o: any) => !isRtoOrCancel(o)).reduce((acc: number, o: any) => acc + toInr(o), 0);
     const todaySalesInr = todayOrdersList.filter((o: any) => !isRtoOrCancel(o)).reduce((acc: number, o: any) => acc + toInr(o), 0);
@@ -456,10 +472,10 @@ export async function GET(
         rtoCarriers: carrierCounts(cancelledOrRtoList),
         topProduct: topProductRow
           ? {
-              title: topProductRow.title,
-              unitsSold: Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
-              revenue: Number((topProductRow as any).basePrice ?? (topProductRow as any).price ?? 0) * Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
-            }
+            title: topProductRow.title,
+            unitsSold: Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
+            revenue: Number((topProductRow as any).basePrice ?? (topProductRow as any).price ?? 0) * Number((topProductRow as any).orderCount ?? (topProductRow as any).unitsSold ?? 0),
+          }
           : null,
         shippingCostPer500g,
         estimatedSavings,
@@ -558,7 +574,7 @@ export async function GET(
       try {
         const social = typeof settings?.socialLinks === 'string' ? JSON.parse(settings.socialLinks) : (settings?.socialLinks || {});
         gstin = social?._merchantProfile?.gstin || '';
-      } catch {}
+      } catch { }
       const csv = buildGstInvoicesCsv(data.orders, ctx.store.name, gstin);
       return new NextResponse(csv, {
         status: 200,
@@ -885,7 +901,7 @@ export async function POST(
             if (ownerPatch.email || ownerPatch.phone) await saveKycOwnerInfo(kycStoreId, ownerPatch);
             if (body.upiId) await saveKycBankSettings(kycStoreId, { upiId: String(body.upiId).trim() });
           }
-        } catch {}
+        } catch { }
       }
       const response = NextResponse.json(result, { status: result.status || 200 });
       if (result?.success && result?.token) {

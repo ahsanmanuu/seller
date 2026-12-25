@@ -5,7 +5,7 @@ import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage
 import { OrderData, OrderItemData } from './types';
 import { resolveRuntimeDataFile, atomicWriteJsonFile, LEGACY_FALLBACK_DIR } from './runtime-paths';
 import { getTenantStoreAliases, isTenantMatch, normalizeTenantStoreId } from '../security/tenant';
-import { ensureHydratedFromSupabase } from '../storage/supabase-hydration';
+import { ensureHydratedFromSupabase, invalidateSupabaseHydration } from '../storage/supabase-hydration';
 import { persistOrderInvoiceToSupabase } from '../storage/invoice-manifest-storage';
 import { emitRealtimeEvent } from '../realtime/event-bus';
 import { safeSupabaseUpsert } from '../geo/persist-location';
@@ -134,6 +134,98 @@ export const ordersService = {
         if (filters?.fulfillmentStatus && fb.fulfillmentStatus !== filters.fulfillmentStatus) continue;
         mergedById.set(fb.id, fb);
       }
+    }
+
+    // Always merge live Supabase public.orders non-destructively so newly placed buyer orders
+    // and status updates appear instantly across Buyer, Seller, and SuperAdmin views.
+    if (isSupabaseConfigured() && supabaseAdmin && !(process.env.VITEST && process.env.FORCE_SUPABASE_TEST_SYNC !== '1')) {
+      try {
+        let sbQuery = supabaseAdmin
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(300);
+        if (filters?.storeId) {
+          sbQuery = sbQuery.in('store_id', getTenantStoreAliases(filters.storeId));
+        }
+        const sbRes = await Promise.race([
+          sbQuery,
+          new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 3000)),
+        ]);
+        const sbRows = Array.isArray(sbRes?.data) ? sbRes.data : [];
+        if (sbRows.length > 0) {
+          const orderIds = sbRows.map((r: any) => String(r.id)).filter(Boolean);
+          const itemsByOrder = new Map<string, any[]>();
+          if (orderIds.length > 0) {
+            const itRes = await Promise.race([
+              supabaseAdmin.from('order_items').select('*').in('order_id', orderIds).limit(1500),
+              new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 2500)),
+            ]);
+            for (const it of Array.isArray(itRes?.data) ? itRes.data : []) {
+              const oid = String(it.order_id || '');
+              if (!oid) continue;
+              if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
+              itemsByOrder.get(oid)!.push({
+                id: String(it.id),
+                orderId: oid,
+                productId: String(it.product_id || it.sku || 'item'),
+                quantity: Number(it.quantity || 1),
+                price: Number(it.unit_price || 0),
+                product: {
+                  id: String(it.product_id || it.sku || 'item'),
+                  name: String(it.title || 'Product'),
+                  price: Number(it.unit_price || 0),
+                  category: 'General',
+                },
+              });
+            }
+          }
+          for (const o of sbRows) {
+            if (!o?.id) continue;
+            const prev = mergedById.get(String(o.id)) || fallbackById.get(String(o.id));
+            const cloudStore = normalizeTenantStoreId(o.store_id || prev?.storeId);
+            if (filters?.storeId && !isTenantMatch(cloudStore, filters.storeId)) continue;
+            const cloudName = String(o.customer_name || '').trim();
+            const cloudEmail = String(o.customer_email || '').trim();
+            const cloudPhone = String(o.customer_phone || '').trim();
+            const cloudItems = itemsByOrder.get(String(o.id)) || [];
+            const prevAddr: any = prev?.shippingAddress || {};
+            const norm: OrderData = {
+              id: String(o.id),
+              storeId: cloudStore,
+              orderNumber: String(o.order_number || prev?.orderNumber || o.id),
+              awb: o.awb_number || prev?.awb,
+              customerName:
+                cloudName && cloudName.toLowerCase() !== 'customer'
+                  ? cloudName
+                  : (prev?.customerName || cloudName || 'Customer'),
+              email: cloudEmail || prev?.email || '',
+              phone: cloudPhone || prev?.phone || prevAddr.phone || '',
+              status: String(o.status || prev?.status || 'confirmed').toLowerCase(),
+              paymentStatus: String(o.payment_status || prev?.paymentStatus || 'paid').toLowerCase(),
+              fulfillmentStatus: String(o.fulfillment_status || o.sla_adherence || prev?.fulfillmentStatus || 'processing').toLowerCase(),
+              total: Number(o.total_amount ?? prev?.total ?? 0),
+              currency: String(o.currency || prev?.currency || 'INR'),
+              shippingAddress: {
+                ...prevAddr,
+                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || prevAddr.recipientName || prev?.customerName || '',
+                phone: cloudPhone || prevAddr.phone || prev?.phone || '',
+                city: o.customer_city || prevAddr.city || '',
+                state: o.customer_state || prevAddr.state || '',
+                postalCode: o.customer_pincode || prevAddr.postalCode || '',
+                country: prevAddr.country || 'India',
+              },
+              items: cloudItems.length > 0 ? cloudItems : (prev?.items || []),
+              createdAt: o.created_at || prev?.createdAt || new Date().toISOString(),
+              updatedAt: o.updated_at || o.created_at || prev?.updatedAt || new Date().toISOString(),
+            };
+            if (filters?.status && norm.status !== filters.status) continue;
+            if (filters?.paymentStatus && norm.paymentStatus !== filters.paymentStatus) continue;
+            if (filters?.fulfillmentStatus && norm.fulfillmentStatus !== filters.fulfillmentStatus) continue;
+            mergedById.set(String(o.id), norm);
+          }
+        }
+      } catch { }
     }
 
     return Array.from(mergedById.values()).sort(
@@ -343,6 +435,7 @@ export const ordersService = {
       }
     }
 
+    invalidateSupabaseHydration();
     emitRealtimeEvent({ table: 'orders', eventType: 'INSERT', storeId: targetStoreId, recordId: orderId });
     return fullOrderRecord;
   },
@@ -416,7 +509,7 @@ export const ordersService = {
           console.warn('[OrdersService.update] Supabase sync warning:', msg);
           break;
         }
-      } catch {}
+      } catch { }
     }
 
     const fallbackList = loadFallbackOrders();
@@ -429,10 +522,15 @@ export const ordersService = {
       };
       fallbackList[fbIdx] = merged;
       saveFallbackOrders(fallbackList);
+      invalidateSupabaseHydration();
       emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: merged.storeId, recordId: id });
       return updatedDb ? { ...merged, ...updatedDb, shippingAddress: merged.shippingAddress || updatedDb.shippingAddress } : merged;
     }
     if (updatedDb) emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: updatedDb.storeId, recordId: id });
+    if (updatedDb) {
+      invalidateSupabaseHydration();
+      emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: updatedDb.storeId, recordId: id });
+    }
     return updatedDb;
   },
 
@@ -460,7 +558,7 @@ export const ordersService = {
     if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
         await supabaseAdmin.from('orders').delete().eq('id', id);
-      } catch {}
+      } catch { }
     }
 
     const fallbackList = loadFallbackOrders();
@@ -471,6 +569,10 @@ export const ordersService = {
     }
 
     if (deletedAny) emitRealtimeEvent({ table: 'orders', eventType: 'DELETE', storeId: storeId || null, recordId: id });
+    if (deletedAny) {
+      invalidateSupabaseHydration();
+      emitRealtimeEvent({ table: 'orders', eventType: 'DELETE', storeId: storeId || null, recordId: id });
+    }
     return deletedAny;
   },
 };

@@ -531,32 +531,45 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         let ordersChanged = false;
         for (const o of cloudOrders) {
           if (!o?.id) continue;
+          const prev = byOrderId.get(String(o.id)) || {};
+          const cloudName = String(o.customer_name || '').trim();
+          const cloudEmail = String(o.customer_email || '').trim();
+          const cloudPhone = String(o.customer_phone || '').trim();
+          const cloudItems = itemsByOrder.get(String(o.id)) || [];
+          const prevAddr = prev.shippingAddress && typeof prev.shippingAddress === 'object' ? prev.shippingAddress : {};
+          const mergedName =
+            cloudName && cloudName.toLowerCase() !== 'customer'
+              ? cloudName
+              : (String(prev.customerName || '').trim() || cloudName || 'Customer');
+          const mergedEmail = cloudEmail || String(prev.email || '').trim();
+          const mergedPhone = cloudPhone || String(prev.phone || prevAddr.phone || '').trim();
           {
             byOrderId.set(String(o.id), {
-              ...(byOrderId.get(String(o.id)) || {}),
+              ...prev,
               id: String(o.id),
-              storeId: normalizeTenantStoreId(o.store_id),
-              orderNumber: String(o.order_number || o.id),
-              awb: o.awb_number || undefined,
-              customerName: String(o.customer_name || 'Customer'),
-              email: String(o.customer_email || ''),
-              phone: String(o.customer_phone || ''),
-              status: String(o.status || 'CONFIRMED').toLowerCase(),
-              paymentStatus: String(o.payment_status || 'PAID').toLowerCase(),
-              fulfillmentStatus: String(o.sla_adherence || 'processing').toLowerCase(),
-              total: Number(o.total_amount || 0),
-              currency: String(o.currency || 'INR'),
+              storeId: normalizeTenantStoreId(o.store_id || prev.storeId),
+              orderNumber: String(o.order_number || prev.orderNumber || o.id),
+              awb: o.awb_number || prev.awb || undefined,
+              customerName: mergedName,
+              email: mergedEmail,
+              phone: mergedPhone,
+              status: String(o.status || prev.status || 'CONFIRMED').toLowerCase(),
+              paymentStatus: String(o.payment_status || prev.paymentStatus || 'PAID').toLowerCase(),
+              fulfillmentStatus: String(o.fulfillment_status || o.sla_adherence || prev.fulfillmentStatus || 'processing').toLowerCase(),
+              total: Number(o.total_amount ?? prev.total ?? 0),
+              currency: String(o.currency || prev.currency || 'INR'),
               shippingAddress: {
-                recipientName: o.customer_name || '',
-                phone: o.customer_phone || '',
-                city: o.customer_city || '',
-                state: o.customer_state || '',
-                postalCode: o.customer_pincode || '',
-                country: 'India',
+                ...prevAddr,
+                recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || prevAddr.recipientName || mergedName || '',
+                phone: cloudPhone || prevAddr.phone || mergedPhone || '',
+                city: o.customer_city || prevAddr.city || '',
+                state: o.customer_state || prevAddr.state || '',
+                postalCode: o.customer_pincode || prevAddr.postalCode || '',
+                country: prevAddr.country || 'India',
               },
-              items: itemsByOrder.get(String(o.id)) || [],
-              createdAt: o.created_at || new Date().toISOString(),
-              updatedAt: o.created_at || new Date().toISOString(),
+              items: cloudItems.length > 0 ? cloudItems : (Array.isArray(prev.items) ? prev.items : []),
+              createdAt: o.created_at || prev.createdAt || new Date().toISOString(),
+              updatedAt: o.updated_at || o.created_at || prev.updatedAt || new Date().toISOString(),
             });
             ordersChanged = true;
           }
@@ -577,17 +590,19 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         let wChanged = false;
         for (const w of cloudWallets) {
           if (w?.id) {
+            const prevW = wMap.get(String(w.id)) || {};
+            const cloudEmailW = String(w.customer_email || '').trim().toLowerCase();
             wMap.set(String(w.id), {
-              ...(wMap.get(String(w.id)) || {}),
+              ...prevW,
               id: String(w.id),
-              customerEmail: String(w.customer_email || '').toLowerCase(),
-              storeId: normalizeTenantStoreId(w.store_id),
-              balance: Number(w.balance || 0),
-              cashbackEarned: Number(w.cashback_earned || 0),
-              loyaltyTier: String(w.loyalty_tier || 'BRONZE_USER'),
-              spendingHistory: Array.isArray(w.spending_history) ? w.spending_history : [],
-              createdAt: w.created_at || new Date().toISOString(),
-              updatedAt: w.updated_at || new Date().toISOString(),
+              customerEmail: cloudEmailW || String(prevW.customerEmail || '').trim().toLowerCase(),
+              storeId: normalizeTenantStoreId(w.store_id || prevW.storeId),
+              balance: Number(w.balance ?? prevW.balance ?? 0),
+              cashbackEarned: Number(w.cashback_earned ?? prevW.cashbackEarned ?? 0),
+              loyaltyTier: String(w.loyalty_tier || prevW.loyaltyTier || 'BRONZE_USER'),
+              spendingHistory: Array.isArray(w.spending_history) ? w.spending_history : (Array.isArray(prevW.spendingHistory) ? prevW.spendingHistory : []),
+              createdAt: w.created_at || prevW.createdAt || new Date().toISOString(),
+              updatedAt: w.updated_at || prevW.updatedAt || new Date().toISOString(),
             });
             wChanged = true;
           }

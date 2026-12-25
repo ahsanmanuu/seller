@@ -5613,7 +5613,19 @@
   // 10. REAL-TIME SILENT TELEMETRY POLLING (CHANNELS & OPERATIONAL METRICS IN PARALLEL)
   async function fetchSilentTelemetry() {
     try {
-      const storeScope = window.currentStoreId || (typeof currentStoreId !== 'undefined' ? currentStoreId : 'artisancrafts') || 'artisancrafts';
+      let storeScope = '';
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        storeScope = sp.get('storeId') || sp.get('store') || '';
+      } catch {}
+      if (!storeScope) storeScope = window.currentStoreSlug || window.currentStoreId || '';
+      if (!storeScope) {
+        try {
+          const c = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+          storeScope = (c && (c.slug || c.id)) || localStorage.getItem('sellerhub_active_store_id') || '';
+        } catch {}
+      }
+      if (!storeScope) storeScope = (typeof currentStoreId !== 'undefined' ? currentStoreId : 'artisancrafts') || 'artisancrafts';
       const [chRes, opRes] = await Promise.all([
         fetch(`/api/seller/${encodeURIComponent(storeScope)}/channel-metrics`).catch(() => null),
         fetch(`/api/seller/${encodeURIComponent(storeScope)}/operational-metrics`).catch(() => null),
@@ -8355,6 +8367,11 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
     function sellerStoreId() {
       try {
+        var sp = new URLSearchParams(window.location.search);
+        var qp = sp.get('storeId') || sp.get('store');
+        if (qp) return qp;
+      } catch (e) {}
+      try {
         // Prefer the dashboard's resolved active store context (set from URL
         // param / session / /api/seller/context during init) so each seller
         // fetches their own live data instead of the legacy default store.
@@ -8362,11 +8379,15 @@
           var ctx = window.getActiveSellerStoreId();
           if (ctx) return ctx;
         }
+        if (window.currentStoreSlug) return String(window.currentStoreSlug);
+        if (window.currentStoreId) return String(window.currentStoreId);
       } catch (e) {}
       try {
         var raw = localStorage.getItem('sellerhub_seller_session') || sessionStorage.getItem('sellerhub_seller_session') || '';
         var s = raw ? JSON.parse(raw) : null;
         if (s && (s.storeId || s.store_id || s.slug || s.id)) return String(s.storeId || s.store_id || s.slug || s.id);
+        var cur = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+        if (cur && (cur.slug || cur.id)) return String(cur.slug || cur.id);
         var stored = localStorage.getItem('sellerhub_store_id') || localStorage.getItem('sellerhub_active_store_id');
         if (stored) return stored;
       } catch (e) {}
@@ -8407,13 +8428,12 @@
         var res = await fetch('/api/data/orders?storeId=' + encodeURIComponent(storeId), { cache: 'no-store' });
         var data = await res.json().catch(function () { return {}; });
         var orders = Array.isArray(data && data.data) ? data.data : [];
-        // Fall back to the delivered-meta merge for unscoped results
-        if (!orders.length && storeId !== 'artisancrafts') {
-          var res2 = await fetch('/api/data/orders?storeId=artisancrafts', { cache: 'no-store' });
-          var data2 = await res2.json().catch(function () { return {}; });
-          orders = Array.isArray(data2 && data2.data) ? data2.data : [];
+        var showingBadge = document.getElementById('orders-showing-badge');
+        if (showingBadge) showingBadge.textContent = 'Showing ' + orders.length + (orders.length === 1 ? ' order' : ' orders');
+        if (!orders.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">No orders placed for this store yet. New buyer orders appear here in real time.</td></tr>';
+          return;
         }
-        if (!orders.length) return; // keep sample rows when no real orders
         var rows = await Promise.all(orders.slice(0, 15).map(async function (o) {
           var delivery = null;
           try {
@@ -8447,8 +8467,6 @@
             + '</td></tr>';
         }));
         tbody.innerHTML = rows.join('');
-        var showingBadge = document.getElementById('orders-showing-badge');
-        if (showingBadge) showingBadge.textContent = 'Showing ' + orders.length + (orders.length === 1 ? ' order' : ' orders');
       } catch (e) { /* keep existing rows on failure */ }
     };
 

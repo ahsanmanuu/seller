@@ -4280,7 +4280,25 @@
       var wrap = document.getElementById('buyer-promo-list');
       if (!wrap) return;
       try {
-        var res = await fetch('/api/buyer/promotions?storeId=artisancrafts', { cache: 'no-store' });
+        var promoStoreId = '';
+        try {
+          var psp = new URLSearchParams(window.location.search);
+          promoStoreId = psp.get('store') || psp.get('storeId') || '';
+        } catch (e) {}
+        if (!promoStoreId) {
+          try {
+            var bs = JSON.parse(localStorage.getItem('sellerhub_buyer_session') || 'null');
+            promoStoreId = (bs && (bs.storeId || bs.storeSlug)) || '';
+          } catch (e) {}
+        }
+        if (!promoStoreId) {
+          try {
+            var cs = JSON.parse(localStorage.getItem('sellerhub_current_store') || 'null');
+            promoStoreId = (cs && (cs.slug || cs.id)) || '';
+          } catch (e) {}
+        }
+        if (!promoStoreId) promoStoreId = 'artisancrafts';
+        var res = await fetch('/api/buyer/promotions?storeId=' + encodeURIComponent(promoStoreId), { cache: 'no-store' });
         var data = await res.json().catch(function () { return {}; });
         var promos = (data && data.promotions) || [];
         if (!promos.length) {
