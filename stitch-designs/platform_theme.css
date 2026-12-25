@@ -626,6 +626,19 @@ article,
   min-width: 0;
 }
 
+/* Horizontal-scroll tab/chip strips must never crush buttons to width 0 */
+.flex.overflow-x-auto > button,
+.flex.overflow-x-auto > [role="tab"],
+[role="tablist"] > button,
+[role="tablist"] > [role="tab"] {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+
 /* Master Header Capsule - Ultra-Pro Single-Row Command Bar (Strictly Horizontal) */
 .master-header-capsule {
   height: 4.25rem !important;

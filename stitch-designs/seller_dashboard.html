@@ -456,15 +456,15 @@
     }
 
     /* Explicit scaling for arbitrary pixel-based classes on cards, badges, and popups */
-    html[data-font-size="compact"] .text-\[10px\] { font-size: 9px !important; }
-    html[data-font-size="compact"] .text-\[11px\] { font-size: 10px !important; }
-    html[data-font-size="compact"] .text-\[12px\] { font-size: 11px !important; }
-    html[data-font-size="compact"] .text-\[13px\] { font-size: 12px !important; }
+    html[data-font-size="compact"] [class~="text-[10px]"] { font-size: 9px !important; }
+    html[data-font-size="compact"] [class~="text-[11px]"] { font-size: 10px !important; }
+    html[data-font-size="compact"] [class~="text-[12px]"] { font-size: 11px !important; }
+    html[data-font-size="compact"] [class~="text-[13px]"] { font-size: 12px !important; }
 
-    html[data-font-size="comfortable"] .text-\[10px\] { font-size: 11px !important; }
-    html[data-font-size="comfortable"] .text-\[11px\] { font-size: 12px !important; }
-    html[data-font-size="comfortable"] .text-\[12px\] { font-size: 13px !important; }
-    html[data-font-size="comfortable"] .text-\[13px\] { font-size: 14.5px !important; }
+    html[data-font-size="comfortable"] [class~="text-[10px]"] { font-size: 11px !important; }
+    html[data-font-size="comfortable"] [class~="text-[11px]"] { font-size: 12px !important; }
+    html[data-font-size="comfortable"] [class~="text-[12px]"] { font-size: 13px !important; }
+    html[data-font-size="comfortable"] [class~="text-[13px]"] { font-size: 14.5px !important; }
 
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
@@ -522,9 +522,9 @@
   @media (max-width: 1023px) {
     /* Legibility floor for sub-11px labels on phones (standard scale only;
        the compact/comfortable user scales above stay untouched) */
-    html[data-font-size="standard"] body.seller-dashboard-body .text-\[9px\] { font-size: 10px !important; }
-    html[data-font-size="standard"] body.seller-dashboard-body .text-\[10px\] { font-size: 11px !important; }
-    html[data-font-size="comfortable"] body.seller-dashboard-body .text-\[9px\] { font-size: 10px !important; }
+    html[data-font-size="standard"] body.seller-dashboard-body [class~="text-[9px]"] { font-size: 10px !important; }
+    html[data-font-size="standard"] body.seller-dashboard-body [class~="text-[10px]"] { font-size: 11px !important; }
+    html[data-font-size="comfortable"] body.seller-dashboard-body [class~="text-[9px]"] { font-size: 10px !important; }
 
     /* De-duplicate the store CTA: the header keeps the single primary
        "See Store" action; the sidebar card keeps store identity + KYC */
@@ -618,7 +618,7 @@
     }
     /* Compact header action pills on mobile so the bar stays aligned and readable */
     header.sticky { padding: 0.625rem 0.75rem !important; }
-    header.sticky > .max-w-\[1720px\] { padding-left: 0 !important; padding-right: 0 !important; }
+    header.sticky > [class~="max-w-[1720px]"] { padding-left: 0 !important; padding-right: 0 !important; }
 
     /* KPI cards responsive */
     .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 { grid-template-columns: repeat(2, 1fr) !important; }
