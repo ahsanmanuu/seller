@@ -1300,23 +1300,38 @@ export async function updateLogisticsRouting(
 
 export async function getBuyerLogisticsCheckoutQuote(
   rawStoreId: string,
-  input: { subtotalInr?: number; destPincode?: string; weightGrams?: number; cod?: boolean }
+  input: { subtotalInr?: number; destPincode?: string; weightGrams?: number; cod?: boolean; carrierId?: string }
 ): Promise<{
   storeId: string;
   shippingFeeInr: number;
+  defaultShippingFeeInr: number;
   freeShippingApplied: boolean;
   freeShippingThresholdInr: number;
   codAllowed: boolean;
   requireCodOtp: boolean;
+  blockHighRtoPincodes: boolean;
+  slaAllocation: string;
   estimatedEtaDays: number;
   recommendedCarrier: string;
-  activeCarriers: Array<{ id: string; name: string; etaDays: number; rateInr: number }>;
+  recommendedCarrierId: string;
+  activeCarriers: Array<{
+    id: string;
+    name: string;
+    shortCode: string;
+    etaDays: number;
+    rateInr: number;
+    rtoRiskPercent: number;
+    recommended: boolean;
+  }>;
+  updatedAt: string;
 }> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = await getOrCreateState(storeId);
+  state.aggregators = mergeWithAllSpecs(storeId, state.aggregators, state.deletedAggregatorIds);
   const subtotal = Math.max(0, Number(input.subtotalInr || 0));
-  const freeThreshold = Number(state.routing.freeShippingThreshold ?? 999);
-  const freeShippingApplied = subtotal >= freeThreshold && freeThreshold > 0;
+  const freeThreshold = Math.max(0, Number(state.routing.freeShippingThreshold ?? 999));
+  const defaultFee = Math.max(0, Number(state.routing.defaultShippingFee ?? 70));
+  const freeShippingApplied = freeThreshold > 0 && subtotal >= freeThreshold;
   const pin = String(input.destPincode || '').trim();
   const highRtoPrefix = /^(19|79|85)/.test(pin);
   const codAllowed = !(state.routing.blockHighRtoPincodes && highRtoPrefix);
@@ -1324,28 +1339,43 @@ export async function getBuyerLogisticsCheckoutQuote(
   const quotes = await calculateLiveShippingQuotes(storeId, {
     originPincode: '302001',
     destPincode: pin || '400001',
-    weightGrams: input.weightGrams || 500,
+    weightGrams: Math.max(100, Number(input.weightGrams || 500)),
     cod: Boolean(input.cod && codAllowed),
   });
 
-  const best = quotes[0];
-  const baseFee = freeShippingApplied ? 0 : (state.routing.defaultShippingFee ?? best?.estimatedRateInr ?? 70);
+  const activeById = new Map(state.aggregators.map((a) => [a.id, a]));
+  const carriers = quotes.map((q) => {
+    const meta = activeById.get(q.aggregatorId);
+    return {
+      id: q.aggregatorId,
+      name: q.name,
+      shortCode: meta?.shortCode || q.aggregatorId.toUpperCase().slice(0, 4),
+      etaDays: q.etaDays,
+      rateInr: freeShippingApplied ? 0 : q.estimatedRateInr,
+      rtoRiskPercent: q.rtoRiskPercent,
+      recommended: Boolean(q.recommended),
+    };
+  });
+
+  const requested = input.carrierId ? carriers.find((c) => c.id === input.carrierId) : undefined;
+  const best = requested || carriers[0];
+  const shippingFeeInr = freeShippingApplied ? 0 : (best ? best.rateInr : defaultFee);
 
   return {
     storeId,
-    shippingFeeInr: baseFee,
+    shippingFeeInr,
+    defaultShippingFeeInr: defaultFee,
     freeShippingApplied,
     freeShippingThresholdInr: freeThreshold,
     codAllowed,
     requireCodOtp: Boolean(state.routing.requireCodOtp),
+    blockHighRtoPincodes: Boolean(state.routing.blockHighRtoPincodes),
+    slaAllocation: state.routing.slaAllocation || 'auto_least_cost',
     estimatedEtaDays: best?.etaDays ?? 2.2,
     recommendedCarrier: best?.name ?? 'Shiprocket Express',
-    activeCarriers: quotes.map((q) => ({
-      id: q.aggregatorId,
-      name: q.name,
-      etaDays: q.etaDays,
-      rateInr: freeShippingApplied ? 0 : q.estimatedRateInr,
-    })),
+    recommendedCarrierId: best?.id ?? 'shiprocket',
+    activeCarriers: carriers,
+    updatedAt: state.updatedAt || new Date().toISOString(),
   };
 }
 

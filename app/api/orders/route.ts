@@ -8,6 +8,7 @@ import { isStoreCustomerCodBlocked } from '@/lib/data/customers-service';
 import { promotionsService } from '@/lib/data/promotions';
 import { redeemPromoAndAwardPoints } from '@/lib/data/promo-campaign-service';
 import { getBuyerPaymentTransaction } from '@/lib/data/buyer-payment-service';
+import { getBuyerLogisticsCheckoutQuote } from '@/lib/data/logistics-aggregators-service';
 
 export async function GET(request: NextRequest) {
   try {
@@ -54,6 +55,8 @@ export async function POST(request: NextRequest) {
     const fulfillmentStatus = body.fulfillmentStatus || 'unfulfilled';
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+    const requestedCarrierId = String(body.carrierId || '').trim() || undefined;
+    const requestedCarrierName = String(body.carrier || '').trim() || undefined;
 
     // Server-authoritative rupee normalization: legacy storefront clients
     // stored cart item prices in paise (x100) while sending subtotal/total in rupees.
@@ -93,7 +96,8 @@ export async function POST(request: NextRequest) {
     );
     let discountAmount = Math.max(0, round2(Number(body.discountAmount) || 0));
     if (itemsSubtotal > 0) discountAmount = Math.min(discountAmount, itemsSubtotal);
-    const shippingAmount = Math.max(0, round2(Number(body.shippingAmount) || 0));
+    let shippingAmount = Math.max(0, round2(Number(body.shippingAmount) || 0));
+    const hasExplicitShipping = body.shippingAmount !== undefined && body.shippingAmount !== null && body.shippingAmount !== '';
     let total = Number.isFinite(clientTotalRaw) && clientTotalRaw > 0 ? round2(clientTotalRaw) : 0;
     if (itemsSubtotal > 0) {
       total = Math.max(0, round2(itemsSubtotal - discountAmount + shippingAmount));
@@ -199,6 +203,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Server-authoritative live logistics quote (seller's configured free shipping threshold,
+    // active couriers, High-RTO PIN COD shield & live carrier rate).
+    let resolvedCarrierName = requestedCarrierName || 'Shiprocket Express';
+    try {
+      const totalWeightGrams = Math.max(
+        500,
+        items.reduce((sum: number, it: any) => sum + 500 * Math.max(1, Number(it.quantity) || 1), 0)
+      );
+      const liveQuote = await getBuyerLogisticsCheckoutQuote(storeId, {
+        subtotalInr: itemsSubtotal,
+        destPincode: postalCode,
+        weightGrams: totalWeightGrams,
+        cod: wantsCod,
+        carrierId: requestedCarrierId,
+      });
+      if (wantsCod && !liveQuote.codAllowed) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Cash on Delivery is disabled for PIN ${postalCode} by the seller's High-RTO Shield. Please choose UPI or Card.`,
+          },
+          { status: 400 }
+        );
+      }
+      if (!hasExplicitShipping) {
+        shippingAmount = round2(liveQuote.shippingFeeInr);
+      } else if (liveQuote.freeShippingApplied) {
+        shippingAmount = 0;
+      }
+      resolvedCarrierName = requestedCarrierName || liveQuote.recommendedCarrier || resolvedCarrierName;
+      if (itemsSubtotal > 0) {
+        total = Math.max(0, round2(itemsSubtotal - discountAmount + shippingAmount));
+      }
+    } catch {}
+
     // Server-authoritative promo validation (builder/storefront codes):
     // a presented code must validate against the shared promotions service;
     // its computed discount replaces any client-claimed discountAmount.
@@ -260,6 +299,7 @@ export async function POST(request: NextRequest) {
       updateDeliveryFields(order.id, {
         orderNumber: order.orderNumber || order.id,
         storeId,
+        carrier: resolvedCarrierName,
         promoCode: appliedPromoCode || undefined,
         invoiceNumber: `INV-2026-${invoiceDigits}`,
         invoiceGeneratedAt: new Date().toISOString(),

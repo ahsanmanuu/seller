@@ -4472,51 +4472,28 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
               )}
             </div>
 
-            {/* Step 2: Courier Logistics Selection */}
+            {/* Step 2: Real-Time Seller-Configured Courier Logistics Selection */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 space-y-4 shadow-xl">
-              <div className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center">
-                  2
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <span className="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs flex items-center justify-center">
+                    2
+                  </span>
+                  <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider">
+                    Insured Delivery Courier
+                  </h3>
+                </div>
+                <span id="checkout-logistics-badge" className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">
+                  Live Seller Rates
                 </span>
-                <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider">
-                  Insured Delivery Courier
-                </h3>
               </div>
 
-              <div className="space-y-2.5">
-                <label className="flex items-center justify-between p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-950/20 cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="courierOption"
-                      value="bluedart"
-                      defaultChecked
-                      className="accent-emerald-500"
-                    />
-                    <div>
-                      <span className="font-semibold text-xs text-white block">BlueDart Air Priority</span>
-                      <span className="text-[11px] text-slate-400">Insured express transit • 24–48 hours</span>
-                    </div>
-                  </div>
-                  <span className="font-mono text-emerald-400 font-bold text-xs">Complimentary</span>
-                </label>
-
-                <label className="flex items-center justify-between p-3.5 rounded-xl border border-slate-800 bg-slate-950/40 hover:border-slate-700 cursor-pointer">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="courierOption"
-                      value="delhivery"
-                      className="accent-emerald-500"
-                    />
-                    <div>
-                      <span className="font-semibold text-xs text-white block">Delhivery Special Fragile Cargo</span>
-                      <span className="text-[11px] text-slate-400">Extra shockproof wooden crating</span>
-                    </div>
-                  </div>
-                  <span className="font-mono text-slate-300 font-bold text-xs">+₹150</span>
-                </label>
+              <div id="checkout-courier-options" className="space-y-2.5">
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/40 text-xs text-slate-400 font-mono">
+                  Fetching live courier rates &amp; ETA from seller logistics…
+                </div>
               </div>
+              <div id="checkout-cod-shield-note" className="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300"></div>
             </div>
 
             {/* Step 3: SellerHub Payment Mechanism */}
@@ -4808,11 +4785,20 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
           </div>
         </div>
 
-        {/* Real-Time Payment Gateway Pipeline Popup Modal (always on top, stays on same page) */}
+        {/* Real-Time Payment Gateway Pipeline Popup Modal (always centered overlay with blur on same screen) */}
         <div
           id="checkout-payment-pipeline-modal"
-          style={{ zIndex: 9999 }}
-          className="fixed inset-0 z-[9999] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 2147483000,
+            backgroundColor: 'rgba(2, 6, 23, 0.72)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            padding: '16px',
+            overflowY: 'auto',
+          }}
+          className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pay-pipe-title"
@@ -4874,8 +4860,17 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
         {/* Final Order Summary Receipt Modal (Dual-Line Brand: Sellerz + Store X) */}
         <div
           id="checkout-order-success"
-          style={{ zIndex: 9998 }}
-          className="fixed inset-0 z-[9998] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 2147482999,
+            backgroundColor: 'rgba(2, 6, 23, 0.72)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            padding: '16px',
+            overflowY: 'auto',
+          }}
+          className="fixed inset-0 z-[9998] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >

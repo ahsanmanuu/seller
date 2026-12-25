@@ -6716,13 +6716,162 @@ export function generateStoreJs(blueprint?: any): string {
     }
 
     let courierFee = 0;
-    const courierRadios = document.querySelectorAll('input[name="courierOption"]');
-    courierRadios.forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        courierFee = radio.value === 'delhivery' ? 150 : 0;
-        renderCheckoutTotals();
-      });
+    let selectedCarrierId = '';
+    let selectedCarrierName = '';
+    let liveLogisticsQuote = null;
+    let logisticsFetchTimer = null;
+
+    function getCurrentCheckoutSubtotal() {
+      return items.reduce(function (sum, item) {
+        const r = getItemRupees(item);
+        return sum + r * (item.quantity || 1);
+      }, 0);
+    }
+
+    function getCurrentCheckoutWeightGrams() {
+      const totalQty = items.reduce(function (sum, item) { return sum + Math.max(1, Number(item.quantity) || 1); }, 0);
+      return Math.max(500, totalQty * 500);
+    }
+
+    function renderSellerLogisticsOnCheckout(quote) {
+      if (!quote || !quote.success) return;
+      liveLogisticsQuote = quote;
+      const box = document.getElementById('checkout-courier-options');
+      const badge = document.getElementById('checkout-logistics-badge');
+      const codNote = document.getElementById('checkout-cod-shield-note');
+      const carriers = Array.isArray(quote.activeCarriers) ? quote.activeCarriers : [];
+
+      if (badge) {
+        if (quote.freeShippingApplied) {
+          badge.textContent = 'Free Shipping Applied (≥₹' + Number(quote.freeShippingThresholdInr || 0).toLocaleString('en-IN') + ')';
+        } else if (quote.freeShippingThresholdInr > 0) {
+          const remain = Math.max(0, Math.round((quote.freeShippingThresholdInr - getCurrentCheckoutSubtotal()) * 100) / 100);
+          badge.textContent = remain > 0
+            ? ('Add ₹' + remain.toLocaleString('en-IN') + ' for Free Shipping')
+            : ('Free Shipping over ₹' + Number(quote.freeShippingThresholdInr).toLocaleString('en-IN'));
+        } else {
+          badge.textContent = 'Live Seller Rates';
+        }
+      }
+
+      if (carriers.length > 0) {
+        const match = selectedCarrierId ? carriers.find(function (c) { return c.id === selectedCarrierId; }) : null;
+        const chosen = match || carriers.find(function (c) { return c.recommended; }) || carriers[0];
+        selectedCarrierId = chosen.id;
+        selectedCarrierName = chosen.name;
+        courierFee = Number(chosen.rateInr || 0);
+
+        if (box) {
+          box.innerHTML = carriers.map(function (c) {
+            const isSel = c.id === selectedCarrierId;
+            const rateTxt = Number(c.rateInr || 0) > 0
+              ? ('+₹' + Number(c.rateInr).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }))
+              : 'Complimentary';
+            return (
+              '<label class="flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer ' +
+                (isSel ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/40 hover:border-slate-700') + '">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<input type="radio" name="courierOption" value="' + String(c.id).replace(/"/g, '') + '" ' + (isSel ? 'checked' : '') + ' class="accent-emerald-500 shrink-0" />' +
+                  '<div class="min-w-0">' +
+                    '<span class="font-semibold text-xs text-white flex items-center gap-1.5 flex-wrap">' +
+                      '<span>' + String(c.name || c.id).replace(/</g, '&lt;') + '</span>' +
+                      (c.recommended ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-bold">BEST</span>' : '') +
+                    '</span>' +
+                    '<span class="text-[11px] text-slate-400">Live ETA: ' + Number(c.etaDays || 2).toFixed(1) + ' days • Insured Transit' + (quote.requireCodOtp ? ' • OTP Verified' : '') + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="font-mono font-bold text-xs shrink-0 ' + (Number(c.rateInr || 0) > 0 ? 'text-slate-200' : 'text-emerald-400') + '">' + rateTxt + '</span>' +
+              '</label>'
+            );
+          }).join('');
+
+          box.querySelectorAll('input[name="courierOption"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+              const pick = carriers.find(function (c) { return c.id === radio.value; });
+              if (pick) {
+                selectedCarrierId = pick.id;
+                selectedCarrierName = pick.name;
+                courierFee = Number(pick.rateInr || 0);
+                renderSellerLogisticsOnCheckout(quote);
+                renderCheckoutTotals();
+              }
+            });
+          });
+        }
+      } else {
+        courierFee = Number(quote.shippingFeeInr || 0);
+        selectedCarrierId = quote.recommendedCarrierId || 'standard';
+        selectedCarrierName = quote.recommendedCarrier || 'Standard Courier';
+        if (box) {
+          const rateTxt = courierFee > 0 ? ('+₹' + courierFee.toLocaleString('en-IN')) : 'Complimentary';
+          box.innerHTML =
+            '<div class="flex items-center justify-between p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-950/20 text-xs">' +
+              '<div><div class="font-semibold text-white">' + String(selectedCarrierName).replace(/</g, '&lt;') + '</div><div class="text-[11px] text-slate-400">Seller Standard Shipping</div></div>' +
+              '<span class="font-mono font-bold text-emerald-400">' + rateTxt + '</span>' +
+            '</div>';
+        }
+      }
+
+      // Enforce Seller High-RTO PIN COD Shield in real time
+      if (codNote) {
+        if (quote.codAllowed === false) {
+          codNote.textContent = '⚠ Cash on Delivery is disabled for this PIN code by the seller\'s High-RTO Shield. Please pay via UPI or Card.';
+          codNote.classList.remove('hidden');
+          const codTab = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
+          if (codTab) codTab.classList.add('opacity-40', 'pointer-events-none');
+          if (activeCheckoutPayTab === 'cod') {
+            activatePayTab('upi');
+          }
+        } else {
+          codNote.classList.add('hidden');
+          const codTab = document.querySelector('.pay-tab-btn[data-pay-tab="cod"]');
+          if (codTab) codTab.classList.remove('opacity-40', 'pointer-events-none');
+        }
+      }
+
+      renderCheckoutTotals();
+    }
+
+    async function fetchLiveStoreLogistics() {
+      try {
+        const storeSlug = (window.SovereignStore && window.SovereignStore.storeId) || getStoreSlug() || 'artisancrafts';
+        const sub = getCurrentCheckoutSubtotal();
+        const pin = pinInp ? String(pinInp.value || '').replace(/\D/g, '').slice(0, 6) : '';
+        const wt = getCurrentCheckoutWeightGrams();
+        const codFlag = activeCheckoutPayTab === 'cod' ? '1' : '0';
+        const qs =
+          'storeId=' + encodeURIComponent(storeSlug) +
+          '&subtotal=' + encodeURIComponent(String(sub)) +
+          '&pincode=' + encodeURIComponent(pin || '400001') +
+          '&weightGrams=' + encodeURIComponent(String(wt)) +
+          '&cod=' + codFlag +
+          (selectedCarrierId ? '&carrierId=' + encodeURIComponent(selectedCarrierId) : '');
+        const res = await fetch('/api/buyer/logistics?' + qs, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json().catch(function () { return null; });
+        if (data && data.success) {
+          renderSellerLogisticsOnCheckout(data);
+        }
+      } catch (_) {}
+    }
+
+    function scheduleLogisticsRefresh() {
+      if (logisticsFetchTimer) clearTimeout(logisticsFetchTimer);
+      logisticsFetchTimer = setTimeout(fetchLiveStoreLogistics, 220);
+    }
+
+    if (pinInp) {
+      pinInp.addEventListener('input', scheduleLogisticsRefresh);
+      pinInp.addEventListener('change', scheduleLogisticsRefresh);
+    }
+    window.addEventListener('sovereign:cart-updated', scheduleLogisticsRefresh);
+    window.addEventListener('sellerhub:realtime', function (ev) {
+      const tbl = ev && ev.detail && ev.detail.table;
+      if (tbl === 'logistics_aggregators' || tbl === 'logistics_routing') {
+        fetchLiveStoreLogistics();
+      }
     });
+    fetchLiveStoreLogistics();
 
     // Payment Tabs + Per-Store Seller -> Buyer Gateway Hydration
     let activeCheckoutPayTab = 'upi';
@@ -6751,6 +6900,7 @@ export function generateStoreJs(blueprint?: any): string {
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activatePayTab(btn.getAttribute('data-pay-tab'));
+        scheduleLogisticsRefresh();
       });
     });
 
@@ -7208,7 +7358,7 @@ export function generateStoreJs(blueprint?: any): string {
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
         modal.setAttribute('aria-labelledby', 'pay-pipe-title');
-        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
+        modal.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000;background:rgba(2,6,23,0.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
         modal.className = 'hidden';
         modal.innerHTML =
           '<div style="max-width:512px;width:100%;max-width:calc(100vw - 24px);margin:auto;border-radius:16px;border:1px solid rgba(16,185,129,0.45);background:#0f172a;padding:20px;box-shadow:0 25px 60px rgba(0,0,0,0.65);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">' +
@@ -7246,7 +7396,18 @@ export function generateStoreJs(blueprint?: any): string {
         // Portal to document.body so parent overflow/transform cannot clip or hide the popup
         document.body.appendChild(modal);
       }
-      modal.style.zIndex = '9999';
+      modal.style.position = 'fixed';
+      modal.style.inset = '0';
+      modal.style.width = '100vw';
+      modal.style.height = '100dvh';
+      modal.style.zIndex = '2147483000';
+      modal.style.backgroundColor = 'rgba(2, 6, 23, 0.72)';
+      modal.style.backdropFilter = 'blur(14px)';
+      modal.style.webkitBackdropFilter = 'blur(14px)';
+      modal.style.padding = '16px';
+      modal.style.overflowY = 'auto';
+      modal.style.alignItems = 'center';
+      modal.style.justifyContent = 'center';
       return modal;
     }
 
@@ -7278,6 +7439,7 @@ export function generateStoreJs(blueprint?: any): string {
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         modal.classList.remove('hidden');
+        modal.style.display = 'flex';
 
         let settled = false;
         let pollTimer = null;
@@ -7293,6 +7455,7 @@ export function generateStoreJs(blueprint?: any): string {
           if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
           if (backdropHandler) { modal.removeEventListener('click', backdropHandler); backdropHandler = null; }
           document.body.style.overflow = prevOverflow;
+          modal.style.display = 'none';
           modal.classList.add('hidden');
           resolve(result);
         }
@@ -7655,6 +7818,8 @@ export function generateStoreJs(blueprint?: any): string {
         discountAmount: discountVal,
         shippingAmount: shippingVal,
         promoCode: localStorage.getItem(getStoreKey('sovereign_coupon_code')) || undefined,
+        carrier: selectedCarrierName || undefined,
+        carrierId: selectedCarrierId || undefined,
         currency: 'INR',
         status: 'confirmed',
         paymentMethod: (verifiedPaymentTx.gatewayId || activeCheckoutPayTab).toUpperCase(),
@@ -7805,7 +7970,19 @@ export function generateStoreJs(blueprint?: any): string {
       if (cStatEl) cStatEl.textContent = verifiedPaymentTx.status === 'PAID' ? 'VERIFIED / PAID' : 'COD PENDING';
       if (successModal) {
         if (successModal.parentElement !== document.body) document.body.appendChild(successModal);
-        successModal.style.zIndex = '9998';
+        successModal.style.position = 'fixed';
+        successModal.style.inset = '0';
+        successModal.style.width = '100vw';
+        successModal.style.height = '100dvh';
+        successModal.style.zIndex = '2147482999';
+        successModal.style.backgroundColor = 'rgba(2, 6, 23, 0.72)';
+        successModal.style.backdropFilter = 'blur(14px)';
+        successModal.style.webkitBackdropFilter = 'blur(14px)';
+        successModal.style.padding = '16px';
+        successModal.style.overflowY = 'auto';
+        successModal.style.alignItems = 'center';
+        successModal.style.justifyContent = 'center';
+        successModal.style.display = 'flex';
         successModal.classList.remove('hidden');
       }
       placeOrderBtn.disabled = false;

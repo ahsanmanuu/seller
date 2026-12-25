@@ -195,6 +195,122 @@ export async function GET(
         html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, block) : `${html}\n${snippets.join('\n')}`;
       }
 
+      // Live fix for ALL already-published stores (e.g. /published/lko/checkout.html):
+      // Guarantee Payment Pipeline & Final Order Summary render as centered blurred
+      // modal overlays on top of the checkout page (never inline as a next screen).
+      if (/checkout\.html$/i.test(resolvedTarget.fileName) && !html.includes('sellerhub-pay-modal-overlay-fix')) {
+        const modalFixBlock = `
+<style id="sellerhub-pay-modal-overlay-fix">
+  #checkout-payment-pipeline-modal.hidden,
+  #checkout-order-success.hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  #checkout-payment-pipeline-modal,
+  #checkout-order-success {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding: 16px !important;
+    background: rgba(2, 6, 23, 0.72) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: blur(14px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+  }
+  #checkout-payment-pipeline-modal { z-index: 2147483000 !important; }
+  #checkout-order-success { z-index: 2147482999 !important; }
+  #checkout-payment-pipeline-modal:not(.hidden),
+  #checkout-order-success:not(.hidden) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #checkout-payment-pipeline-modal > div,
+  #checkout-order-success > div {
+    position: relative !important;
+    width: 100% !important;
+    max-width: min(512px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - 32px) !important;
+    overflow-y: auto !important;
+    margin: auto !important;
+    border-radius: 20px !important;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+  }
+  [data-theme="light"] #checkout-payment-pipeline-modal { background: rgba(15, 23, 42, 0.55) !important; }
+  [data-theme="light"] #checkout-payment-pipeline-modal > div { background: #ffffff !important; color: #0f172a !important; }
+  [data-theme="light"] #checkout-payment-pipeline-modal > div h3,
+  [data-theme="light"] #checkout-payment-pipeline-modal > div .text-white { color: #0f172a !important; }
+  [data-theme="light"] #checkout-payment-pipeline-modal > div .bg-slate-950 { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+</style>
+<script id="sellerhub-pay-modal-portal-fix">
+(function(){
+  function portal(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+    function sync(){
+      var open = !el.classList.contains('hidden');
+      el.style.display = open ? 'flex' : 'none';
+      if (open) { document.body.style.overflow = 'hidden'; }
+      else {
+        var anyOpen = ['checkout-payment-pipeline-modal','checkout-order-success'].some(function(x){
+          var n = document.getElementById(x); return n && !n.classList.contains('hidden');
+        });
+        if (!anyOpen) document.body.style.overflow = '';
+      }
+    }
+    sync();
+    try { new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class'] }); } catch(_){}
+  }
+  function boot(){ portal('checkout-payment-pipeline-modal'); portal('checkout-order-success'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 600);
+})();
+</script>`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${modalFixBlock}\n</body>`) : `${html}\n${modalFixBlock}`;
+      }
+
+      // Live real-time logistics rate hydration for older already-published checkout pages
+      if (/checkout\.html$/i.test(resolvedTarget.fileName) && !html.includes('checkout-courier-options') && !html.includes('sellerhub-live-logistics-checkout')) {
+        const logSlug = String(found.matchedSlug || rawStoreSegment).replace(/'/g, '');
+        const logScript = `
+<script id="sellerhub-live-logistics-checkout">
+(function(){
+  function hydrate(){
+    var firstRadio = document.querySelector('input[name="courierOption"]');
+    if (!firstRadio) return;
+    var container = firstRadio.closest('.space-y-2\\\\.5') || firstRadio.parentElement && firstRadio.parentElement.parentElement && firstRadio.parentElement.parentElement.parentElement;
+    if (!container) return;
+    var subEl = document.getElementById('checkout-subtotal');
+    var sub = subEl ? parseFloat(String(subEl.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+    var pinEl = document.getElementById('checkout-pincode') || document.getElementById('checkout-postal-code');
+    var pin = pinEl ? String(pinEl.value || '').replace(/\\D/g, '').slice(0, 6) : '';
+    fetch('/api/buyer/logistics?storeId=' + encodeURIComponent('${logSlug}') + '&subtotal=' + encodeURIComponent(String(sub)) + '&pincode=' + encodeURIComponent(pin || '400001'), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(q){
+        if (!q || !q.success || !Array.isArray(q.activeCarriers) || !q.activeCarriers.length) return;
+        var chosen = q.activeCarriers.find(function(c){ return c.recommended; }) || q.activeCarriers[0];
+        container.innerHTML = q.activeCarriers.map(function(c){
+          var sel = c.id === chosen.id;
+          var txt = Number(c.rateInr || 0) > 0 ? ('+₹' + Number(c.rateInr).toLocaleString('en-IN')) : 'Complimentary';
+          return '<label class="flex items-center justify-between p-3.5 rounded-xl border cursor-pointer ' + (sel ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-slate-800 bg-slate-950/40') + '">' +
+            '<div class="flex items-center gap-3"><input type="radio" name="courierOption" value="' + c.id + '" ' + (sel ? 'checked' : '') + ' class="accent-emerald-500"/><div><span class="font-semibold text-xs text-white block">' + c.name + (c.recommended ? ' • BEST' : '') + '</span><span class="text-[11px] text-slate-400">Live ETA: ' + Number(c.etaDays || 2).toFixed(1) + ' days</span></div></div>' +
+            '<span class="font-mono font-bold text-xs ' + (Number(c.rateInr || 0) > 0 ? 'text-slate-200' : 'text-emerald-400') + '">' + txt + '</span></label>';
+        }).join('');
+      }).catch(function(){});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(hydrate, 300); });
+  else setTimeout(hydrate, 300);
+})();
+</script>`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${logScript}\n</body>`) : `${html}\n${logScript}`;
+      }
+
       return new NextResponse(new Uint8Array(Buffer.from(html, 'utf-8')), {
         status: 200,
         headers: {

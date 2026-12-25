@@ -3178,9 +3178,77 @@ body:not(:has(.sovereign-footer)) {
 #sovereign-auth-overlay.hidden,
 #sovereign-auth-modal.hidden,
 #product-lightbox-modal.hidden,
+#checkout-payment-pipeline-modal.hidden,
 #checkout-order-success.hidden {
   display: none !important;
   pointer-events: none !important;
+}
+
+#checkout-payment-pipeline-modal,
+#checkout-order-success {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: 16px !important;
+  background: rgba(2, 6, 23, 0.72) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+#checkout-payment-pipeline-modal {
+  z-index: 2147483000 !important;
+}
+
+#checkout-order-success {
+  z-index: 2147482999 !important;
+}
+
+#checkout-payment-pipeline-modal:not(.hidden),
+#checkout-order-success:not(.hidden) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  animation: sovereign-fade-in 0.2s ease-out both !important;
+}
+
+#checkout-payment-pipeline-modal > div,
+#checkout-order-success > div {
+  position: relative !important;
+  width: 100% !important;
+  max-width: min(512px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  margin: auto !important;
+  border-radius: 20px !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+  animation: sovereign-zoom-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+[data-theme="light"] #checkout-payment-pipeline-modal {
+  background: rgba(15, 23, 42, 0.55) !important;
+}
+
+[data-theme="light"] #checkout-payment-pipeline-modal > div {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+[data-theme="light"] #checkout-payment-pipeline-modal > div h3,
+[data-theme="light"] #checkout-payment-pipeline-modal > div .text-white {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] #checkout-payment-pipeline-modal > div .bg-slate-950 {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
 }
 
 #sovereign-auth-modal {

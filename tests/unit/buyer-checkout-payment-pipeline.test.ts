@@ -25,8 +25,18 @@ describe('Buyer Final Order Real-Time Payment Gateway Pipeline', () => {
     expect(js).toContain("redirectTarget: '_modal'");
     expect(js).not.toContain("if (tx.checkoutUrl) { window.open(tx.checkoutUrl");
     expect(js).toContain("sellerhub:realtime");
+    expect(js).toContain("modal.style.display = 'flex';");
+    expect(js).toContain("modal.style.backdropFilter = 'blur(14px)';");
     expect(js).toContain("verifiedPaymentTx.status === 'PAID' ? 'paid' : 'pending'");
     expect(js).toContain("getElementById('confirmed-store-name')");
+
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/css.ts'), 'utf8');
+    expect(css).toContain('#checkout-payment-pipeline-modal.hidden');
+    expect(css).toContain('backdrop-filter: blur(14px) !important;');
+
+    const pubRoute = fs.readFileSync(path.resolve(process.cwd(), 'app/published/[...slug]/route.ts'), 'utf8');
+    expect(pubRoute).toContain('sellerhub-pay-modal-overlay-fix');
+    expect(pubRoute).toContain('sellerhub-pay-modal-portal-fix');
   });
 
   it('verifies paymentTransactionId server-side in POST /api/orders before marking paid', () => {
