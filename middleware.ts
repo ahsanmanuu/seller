@@ -26,6 +26,7 @@ const CSRF_EXEMPT_PATHS = new Set([
   '/api/buyer/auth/register',
   '/api/auth/buyer/login',
   '/api/auth/buyer/register',
+  '/api/buyer/payments',
   '/api/orders',
   '/api/stores/checkout/purchase',
   // Seller store save/publish endpoints - authenticated via seller session cookie

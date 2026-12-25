@@ -35,7 +35,7 @@ export function generateStoreJs(blueprint?: any): string {
           let token = readCsrfToken();
           if (!token) {
             try {
-              const r = await __origStoreFetch('/api/admin/csrf', { credentials: 'same-origin' });
+              const r = await __origStoreFetch('/api/csrf-token', { credentials: 'same-origin', cache: 'no-store' });
               const j = await r.json().catch(function () { return null; });
               token = (j && j.token) || readCsrfToken();
             } catch (_) {}
@@ -7519,6 +7519,7 @@ export function generateStoreJs(blueprint?: any): string {
           const authToken = typeof Auth !== 'undefined' ? Auth.getToken() : '';
           const vRes = await fetch('/api/buyer/payments', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
               'Content-Type': 'application/json',
               ...(authToken ? { 'Authorization': 'Bearer ' + authToken } : {}),
@@ -7765,6 +7766,7 @@ export function generateStoreJs(blueprint?: any): string {
       try {
         const initRes = await fetch('/api/buyer/payments', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/json',
             ...(authToken ? { 'Authorization': 'Bearer ' + authToken } : {}),

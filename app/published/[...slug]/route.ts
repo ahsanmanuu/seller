@@ -360,7 +360,8 @@ export async function GET(
         .replaceAll(
           `onerror="this.onerror=null;this.src='assets/images/placeholder.svg';"`,
           `onerror="this.onerror=null;this.src=\\'assets/images/placeholder.svg\\';"`
-        );
+        )
+        .replaceAll("'/api/admin/csrf'", "'/api/csrf-token'");
       if (healedJs !== rawJs) {
         responseBuf = Buffer.from(healedJs, 'utf-8');
       }

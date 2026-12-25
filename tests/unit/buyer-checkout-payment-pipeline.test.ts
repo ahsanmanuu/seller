@@ -37,6 +37,9 @@ describe('Buyer Final Order Real-Time Payment Gateway Pipeline', () => {
     const pubRoute = fs.readFileSync(path.resolve(process.cwd(), 'app/published/[...slug]/route.ts'), 'utf8');
     expect(pubRoute).toContain('sellerhub-pay-modal-overlay-fix');
     expect(pubRoute).toContain('sellerhub-pay-modal-portal-fix');
+
+    const mw = fs.readFileSync(path.resolve(process.cwd(), 'middleware.ts'), 'utf8');
+    expect(mw).toContain("'/api/buyer/payments'");
   });
 
   it('verifies paymentTransactionId server-side in POST /api/orders before marking paid', () => {
