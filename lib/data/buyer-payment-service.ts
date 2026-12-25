@@ -333,9 +333,19 @@ export async function initiateBuyerPayment(input: {
   }
 
   // 5. Seller-configured UPI / Sandbox fallback for other PSPs (or unconfigured keys)
-  if (gw.upiVpa) {
-    const upiUrl = `upi://pay?pa=${encodeURIComponent(gw.upiVpa)}&pn=${encodeURIComponent(gw.payeeName || storeId)}&tr=${encodeURIComponent(orderRef)}&am=${amountInr.toFixed(2)}&cu=${encodeURIComponent(baseTx.currency)}`;
-    baseTx.upiVpa = gw.upiVpa;
+  // Always scoped strictly to THIS tenant's own direct_upi VPA (never cross-tenant).
+  let fallbackVpa = String(gw.upiVpa || '').trim();
+  let fallbackPayee = String(gw.payeeName || '').trim();
+  if (!fallbackVpa) {
+    const sameTenantUpi = await getDecryptedSellerGatewayCredentials(storeId, 'direct_upi').catch(() => null);
+    if (sameTenantUpi && sameTenantUpi.enabled && sameTenantUpi.upiVpa) {
+      fallbackVpa = String(sameTenantUpi.upiVpa).trim();
+      fallbackPayee = fallbackPayee || String(sameTenantUpi.payeeName || '').trim();
+    }
+  }
+  if (fallbackVpa) {
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(fallbackVpa)}&pn=${encodeURIComponent(fallbackPayee || storeId)}&tr=${encodeURIComponent(orderRef)}&tn=${encodeURIComponent(`Order ${orderRef}`)}&am=${amountInr.toFixed(2)}&cu=${encodeURIComponent(baseTx.currency)}`;
+    baseTx.upiVpa = fallbackVpa;
     baseTx.upiIntentUrl = upiUrl;
     baseTx.upiQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUrl)}`;
   }

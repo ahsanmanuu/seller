@@ -22,7 +22,7 @@ export function generateStoreJs(blueprint?: any): string {
     const __origStoreFetch = window.fetch.bind(window);
     const readCsrfToken = function () {
       try {
-        const m = document.cookie.match(/(?:^|;\\s*)csrf_token=([^;]+)/);
+        const m = document.cookie.match(/(?:^|;\\s*)(?:csrf_token|sellerhub_csrf_token)=([^;]+)/);
         return m ? decodeURIComponent(m[1]) : '';
       } catch (_) { return ''; }
     };
@@ -6879,6 +6879,50 @@ export function generateStoreJs(blueprint?: any): string {
     let sellerBuyerGatewayConfig = null;
     const tabBtns = document.querySelectorAll('.pay-tab-btn');
 
+    function syncActiveCheckoutGatewayMeta() {
+      if (!sellerBuyerGatewayConfig || !Array.isArray(sellerBuyerGatewayConfig.enabledGateways)) return;
+      const enabled = sellerBuyerGatewayConfig.enabledGateways;
+      const activeGwObj = enabled.find((g) => g.id === activeCheckoutGatewayId) || enabled.find((g) => g.id !== 'cod') || enabled[0];
+      const liveGwNameEl = document.getElementById('checkout-live-gw-name');
+      const liveGwModeEl = document.getElementById('checkout-live-gw-mode');
+      if (liveGwNameEl && activeGwObj) liveGwNameEl.textContent = activeGwObj.name || activeGwObj.id;
+      if (liveGwModeEl && activeGwObj) liveGwModeEl.textContent = (activeGwObj.mode || 'SANDBOX').toUpperCase();
+      document.querySelectorAll('#checkout-seller-gateways-strip [data-gw-choice]').forEach((btn) => {
+        const isSel = btn.getAttribute('data-gw-choice') === activeCheckoutGatewayId;
+        btn.classList.toggle('bg-emerald-500/20', isSel);
+        btn.classList.toggle('border-emerald-500', isSel);
+        btn.classList.toggle('text-emerald-300', isSel);
+        btn.classList.toggle('bg-slate-900', !isSel);
+        btn.classList.toggle('border-slate-700', !isSel);
+        btn.classList.toggle('text-slate-300', !isSel);
+      });
+    }
+
+    function pickBestGatewayForTab(target) {
+      if (!sellerBuyerGatewayConfig || !Array.isArray(sellerBuyerGatewayConfig.enabledGateways)) {
+        return target === 'cod' ? 'cod' : 'direct_upi';
+      }
+      const enabled = sellerBuyerGatewayConfig.enabledGateways;
+      if (target === 'cod') {
+        return enabled.some((g) => g.id === 'cod') ? 'cod' : activeCheckoutGatewayId;
+      }
+      if (target === 'card') {
+        const currentCard = enabled.find((g) => g.id === activeCheckoutGatewayId && g.id !== 'cod' && g.id !== 'direct_upi' && g.supportsCards);
+        if (currentCard) return currentCard.id;
+        const pspCard = enabled.find((g) => g.id !== 'cod' && g.id !== 'direct_upi' && g.supportsCards);
+        if (pspCard) return pspCard.id;
+        const anyCard = enabled.find((g) => g.id !== 'cod' && g.supportsCards);
+        return (anyCard && anyCard.id) || (enabled.find((g) => g.id !== 'cod') || {}).id || 'direct_upi';
+      }
+      // UPI tab
+      const currentUpi = enabled.find((g) => g.id === activeCheckoutGatewayId && g.id !== 'cod' && g.supportsUpi);
+      if (currentUpi) return currentUpi.id;
+      const direct = enabled.find((g) => g.id === 'direct_upi');
+      if (direct) return direct.id;
+      const anyUpi = enabled.find((g) => g.id !== 'cod' && g.supportsUpi);
+      return (anyUpi && anyUpi.id) || (enabled.find((g) => g.id !== 'cod') || {}).id || 'direct_upi';
+    }
+
     function activatePayTab(target) {
       activeCheckoutPayTab = target || 'upi';
       tabBtns.forEach((b) => {
@@ -6895,6 +6939,8 @@ export function generateStoreJs(blueprint?: any): string {
           else view.classList.add('hidden');
         }
       });
+      activeCheckoutGatewayId = pickBestGatewayForTab(activeCheckoutPayTab);
+      syncActiveCheckoutGatewayMeta();
     }
 
     tabBtns.forEach(function (btn) {
@@ -6937,15 +6983,10 @@ export function generateStoreJs(blueprint?: any): string {
       }
 
       // Choose default seller-enabled gateway for active tab
-      const prepaid = enabled.filter((g) => g.id !== 'cod');
       if (!enabled.some((g) => g.id === activeCheckoutGatewayId)) {
-        activeCheckoutGatewayId = (upiGw && upiGw.id) || (prepaid[0] && prepaid[0].id) || (enabled[0] && enabled[0].id) || 'direct_upi';
+        activeCheckoutGatewayId = pickBestGatewayForTab(activeCheckoutPayTab);
       }
-      const activeGwObj = enabled.find((g) => g.id === activeCheckoutGatewayId) || prepaid[0] || enabled[0];
-      const liveGwNameEl = document.getElementById('checkout-live-gw-name');
-      const liveGwModeEl = document.getElementById('checkout-live-gw-mode');
-      if (liveGwNameEl && activeGwObj) liveGwNameEl.textContent = activeGwObj.name || activeGwObj.id;
-      if (liveGwModeEl && activeGwObj) liveGwModeEl.textContent = (activeGwObj.mode || 'SANDBOX').toUpperCase();
+      syncActiveCheckoutGatewayMeta();
 
       const tabContainer = tabBtns[0] ? tabBtns[0].parentElement : null;
       if (tabContainer && tabContainer.parentElement) {
@@ -6966,15 +7007,41 @@ export function generateStoreJs(blueprint?: any): string {
           }).join('');
           strip.querySelectorAll('[data-gw-choice]').forEach((btn) => {
             btn.addEventListener('click', function () {
-              activeCheckoutGatewayId = btn.getAttribute('data-gw-choice') || activeCheckoutGatewayId;
-              renderSellerBuyerGatewaysOnCheckout(sellerBuyerGatewayConfig);
+              const pickedId = btn.getAttribute('data-gw-choice') || activeCheckoutGatewayId;
+              activeCheckoutGatewayId = pickedId;
+              const pickedObj = enabled.find((g) => g.id === pickedId);
+              if (pickedObj) {
+                if (pickedObj.id === 'direct_upi' && allowMap.upi) {
+                  activeCheckoutPayTab = 'upi';
+                } else if (pickedObj.supportsCards && !pickedObj.supportsUpi && allowMap.card) {
+                  activeCheckoutPayTab = 'card';
+                } else if (activeCheckoutPayTab === 'cod') {
+                  activeCheckoutPayTab = (pickedObj.supportsUpi && allowMap.upi) ? 'upi' : (allowMap.card ? 'card' : 'upi');
+                }
+                tabBtns.forEach((b) => {
+                  const isMatch = b.getAttribute('data-pay-tab') === activeCheckoutPayTab;
+                  b.classList.toggle('bg-emerald-500', isMatch);
+                  b.classList.toggle('text-slate-950', isMatch);
+                  b.classList.toggle('bg-slate-800', !isMatch);
+                  b.classList.toggle('text-slate-300', !isMatch);
+                });
+                ['upi', 'card', 'cod'].forEach((mode) => {
+                  const view = document.getElementById('pay-view-' + mode);
+                  if (view) {
+                    if (mode === activeCheckoutPayTab) view.classList.remove('hidden');
+                    else view.classList.add('hidden');
+                  }
+                });
+                activeCheckoutGatewayId = pickedId;
+              }
+              syncActiveCheckoutGatewayMeta();
             });
           });
         }
       }
     }
 
-    (function hydrateCheckoutPaymentGateways() {
+    function hydrateCheckoutPaymentGateways() {
       const slug = getStoreSlug();
       fetch('/api/buyer/payment-gateways?storeId=' + encodeURIComponent(slug), { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
@@ -6991,7 +7058,14 @@ export function generateStoreJs(blueprint?: any): string {
             .then((snap) => { if (snap) renderSellerBuyerGatewaysOnCheckout(snap); })
             .catch(() => {});
         });
-    })();
+    }
+    hydrateCheckoutPaymentGateways();
+    window.addEventListener('sellerhub:realtime', function (ev) {
+      const tbl = ev && ev.detail && ev.detail.table;
+      if (tbl === 'payment_gateways' || tbl === 'sync_app_state') {
+        hydrateCheckoutPaymentGateways();
+      }
+    });
 
     // Coupon Voucher Handlers with Live Store Offers Fetch
     const couponInput = document.getElementById('checkout-coupon-input');
@@ -7656,13 +7730,17 @@ export function generateStoreJs(blueprint?: any): string {
           return;
         }
 
-        // Branch 4: Direct UPI QR + Deep Link + 12-digit UTR verification (or Sandbox verify)
+        // Branch 4: Direct UPI QR + Deep Link + Copy VPA + 12-digit UTR verification (or Sandbox verify)
         const qrHtml = tx.upiQrUrl
-          ? '<img src="' + tx.upiQrUrl + '" alt="UPI QR" class="w-36 h-36 rounded-lg bg-white p-1.5 mx-auto shadow-md" />'
+          ? '<img id="pay-pipe-qr-img" src="' + tx.upiQrUrl + '" alt="UPI QR" class="w-36 h-36 rounded-lg bg-white p-1.5 mx-auto shadow-md" />' +
+            '<div id="pay-pipe-qr-fallback" class="hidden rounded-lg border border-dashed border-slate-700 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300">QR image unavailable right now — copy the UPI ID below or tap Open UPI App.</div>'
           : '';
         const vpaHtml = tx.upiVpa
-          ? '<div class="font-mono text-[11px] text-emerald-300 text-center break-all">VPA: ' + tx.upiVpa + '</div>'
-          : '';
+          ? '<div class="flex items-center justify-center gap-2 flex-wrap">' +
+            '<span class="font-mono text-[11px] text-emerald-300 break-all">VPA: ' + tx.upiVpa + '</span>' +
+            '<button type="button" id="pay-pipe-copy-vpa" class="px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold cursor-pointer">Copy VPA</button>' +
+            '</div>'
+          : '<div class="text-[11px] text-amber-300">Seller has not configured a UPI ID for this gateway yet.' + (tx.providerMode === 'SANDBOX' ? ' Use Sandbox Approval below to test checkout.' : ' Please contact the seller or select Cash on Delivery.') + '</div>';
         const deepLinkHtml = tx.upiIntentUrl
           ? '<a href="' + tx.upiIntentUrl + '" class="block w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-center text-xs">Open UPI App (GPay / PhonePe / Paytm) ↗</a>'
           : '';
@@ -7680,6 +7758,39 @@ export function generateStoreJs(blueprint?: any): string {
           '</div>' +
           '<button type="button" id="pay-pipe-utr-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold uppercase tracking-wider cursor-pointer">Confirm &amp; Verify Payment ✓</button>' +
           sandboxBtnHtml;
+
+        const qrImg = document.getElementById('pay-pipe-qr-img');
+        const qrFb = document.getElementById('pay-pipe-qr-fallback');
+        if (qrImg) qrImg.onerror = function () {
+          qrImg.classList.add('hidden');
+          if (qrFb) qrFb.classList.remove('hidden');
+        };
+        const copyVpaBtn = document.getElementById('pay-pipe-copy-vpa');
+        if (copyVpaBtn && tx.upiVpa) copyVpaBtn.onclick = async function () {
+          const val = String(tx.upiVpa || '');
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(val);
+              copied = true;
+            }
+          } catch (_) {}
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = val;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+              copied = true;
+            } catch (_) {}
+          }
+          copyVpaBtn.textContent = copied ? 'Copied ✓' : val;
+          setTimeout(function () { copyVpaBtn.textContent = 'Copy VPA'; }, 1800);
+        };
 
         const utrBtn = document.getElementById('pay-pipe-utr-btn');
         if (utrBtn) utrBtn.onclick = async function () {

@@ -543,10 +543,10 @@ let lastSupabaseHydrateAt = 0;
 const GATEWAY_HYDRATE_FRESH_MS = 45_000;
 const GATEWAY_HYDRATE_STALE_MS = 180_000;
 const lastScopeHydrateAt = new Map<string, number>();
-const inFlightGatewayHydrate = new Map<string, Promise<void>>();
+const inFlightGatewayHydrate = new Map<string, Promise<boolean>>();
 
-async function runGatewayHydrateQuery(targetScope?: string): Promise<void> {
-  if (!supabaseAdmin) return;
+async function runGatewayHydrateQuery(targetScope?: string): Promise<boolean> {
+  if (!supabaseAdmin) return false;
   const now = Date.now();
   try {
     let query = supabaseAdmin
@@ -559,14 +559,18 @@ async function runGatewayHydrateQuery(targetScope?: string): Promise<void> {
     const res = (await Promise.race([
       query,
       new Promise<{ data: null; error: { message: string } }>((resolve) =>
-        setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 2500)
+        setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 6000)
       ),
     ])) as any;
     const { data, error } = res || {};
-    if (error || !Array.isArray(data) || data.length === 0) {
+    if (error) {
+      // Do NOT mark fresh or overwrite cloud state with defaults on transient error/timeout.
+      return false;
+    }
+    if (!Array.isArray(data) || data.length === 0) {
       if (!targetScope) lastSupabaseHydrateAt = now;
       else lastScopeHydrateAt.set(targetScope, now);
-      return;
+      return true;
     }
     const all = readAllStates();
     let changed = false;
@@ -599,13 +603,15 @@ async function runGatewayHydrateQuery(targetScope?: string): Promise<void> {
     if (changed) writeAllStates(all);
     if (!targetScope) lastSupabaseHydrateAt = now;
     else lastScopeHydrateAt.set(targetScope, now);
+    return true;
   } catch {
     // non-fatal hydration fallback
+    return false;
   }
 }
 
-async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> {
-  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<boolean> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return true;
   const key = targetScope || '__all__';
   const now = Date.now();
   const lastAt = targetScope
@@ -613,7 +619,7 @@ async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> 
     : lastSupabaseHydrateAt;
   const age = lastAt > 0 ? now - lastAt : Infinity;
 
-  if (age < GATEWAY_HYDRATE_FRESH_MS) return;
+  if (age < GATEWAY_HYDRATE_FRESH_MS) return true;
 
   const existing = inFlightGatewayHydrate.get(key) || inFlightGatewayHydrate.get('__all__');
   if (age < GATEWAY_HYDRATE_STALE_MS) {
@@ -623,7 +629,7 @@ async function hydrateGatewaysFromSupabase(targetScope?: string): Promise<void> 
       });
       inFlightGatewayHydrate.set(key, bg);
     }
-    return;
+    return true;
   }
 
   if (existing) return existing;
@@ -660,7 +666,7 @@ async function saveStateAndSyncSupabase(
   }
 }
 
-function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
+function getOrCreateState(rawStoreId: string, opts?: { skipCloudSeed?: boolean }): StorePaymentGatewaysState {
   const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
   const all = readAllStates();
   if (all[storeId]) {
@@ -683,7 +689,7 @@ function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
   };
   all[storeId] = initial;
   writeAllStates(all);
-  if (!process.env.VITEST) {
+  if (!process.env.VITEST && !opts?.skipCloudSeed) {
     void syncAppStateRecordSilently('payment_gateways', storeId, initial).catch(() => undefined);
   }
   return initial;
@@ -691,8 +697,8 @@ function getOrCreateState(rawStoreId: string): StorePaymentGatewaysState {
 
 async function getOrCreateStateAsync(rawStoreId: string): Promise<StorePaymentGatewaysState> {
   const storeId = normalizeGatewayStoreScope(rawStoreId, PLATFORM_ADMIN_GATEWAYS_SCOPE);
-  await hydrateGatewaysFromSupabase(storeId);
-  return getOrCreateState(storeId);
+  const hydratedOk = await hydrateGatewaysFromSupabase(storeId);
+  return getOrCreateState(storeId, { skipCloudSeed: !hydratedOk });
 }
 
 function saveState(state: StorePaymentGatewaysState): void {

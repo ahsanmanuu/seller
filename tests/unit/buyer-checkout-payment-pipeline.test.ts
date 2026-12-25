@@ -70,5 +70,32 @@ describe('Buyer Final Order Real-Time Payment Gateway Pipeline', () => {
     );
     expect(svc).toContain('export async function getDecryptedSellerGatewayCredentials');
     expect(svc).toContain('resolveSellerStoreGatewayScope(rawStoreId');
+    expect(svc).toContain('6000');
+    expect(svc).toContain('skipCloudSeed: !hydratedOk');
+  });
+
+  it('checks Bearer and cookie tokens independently, falls back to same-tenant direct_upi, and syncs checkout tabs', () => {
+    const route = fs.readFileSync(
+      path.resolve(process.cwd(), 'app/api/buyer/payments/route.ts'),
+      'utf8'
+    );
+    expect(route).toContain('(bearerToken ? verifyBuyerToken(bearerToken) : null) || (cookieToken ? verifyBuyerToken(cookieToken) : null)');
+
+    const paySvc = fs.readFileSync(
+      path.resolve(process.cwd(), 'lib/data/buyer-payment-service.ts'),
+      'utf8'
+    );
+    expect(paySvc).toContain("getDecryptedSellerGatewayCredentials(storeId, 'direct_upi')");
+
+    const js = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/js.ts'), 'utf8');
+    expect(js).toContain('function pickBestGatewayForTab');
+    expect(js).toContain('function syncActiveCheckoutGatewayMeta');
+    expect(js).toContain('pay-pipe-copy-vpa');
+    expect(js).toContain('pay-pipe-qr-fallback');
+    expect(js).toContain("tbl === 'payment_gateways' || tbl === 'sync_app_state'");
+
+    const rt = fs.readFileSync(path.resolve(process.cwd(), 'app/api/realtime/events/route.ts'), 'utf8');
+    expect(rt).toContain("'payment_gateways'");
+    expect(rt).toContain("'sync_app_state'");
   });
 });

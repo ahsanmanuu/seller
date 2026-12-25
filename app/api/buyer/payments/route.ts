@@ -13,7 +13,7 @@ function getVerifiedBuyer(request: NextRequest) {
   const authHeader = request.headers.get('Authorization') || '';
   const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
   const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
-  return verifyBuyerToken(bearerToken || cookieToken);
+  return (bearerToken ? verifyBuyerToken(bearerToken) : null) || (cookieToken ? verifyBuyerToken(cookieToken) : null);
 }
 
 export async function GET(request: NextRequest) {
