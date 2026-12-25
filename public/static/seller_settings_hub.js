@@ -2691,127 +2691,130 @@
           <div class="text-xs text-slate-400 p-4">Loading logistics aggregators &amp; MCP connectors...</div>
         </div>
 
-        <!-- Inline Add / Edit Sandbox & Production MCP / API Credentials Editor -->
-        <div id="logistics-agg-editor" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-black/30 border border-indigo-500/30 space-y-3 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 id="log-ed-title" class="font-bold text-slate-900 dark:text-white">Configure Aggregator</h4>
-              <p id="log-ed-highlights" class="text-[11px] text-slate-500 mt-0.5"></p>
+        <!-- Frosted-Glass Overlay Popup Modal for Add / Edit Sandbox & Production Logistics Partner -->
+        <div id="logistics-agg-editor" role="dialog" aria-modal="true" aria-labelledby="log-ed-title" onclick="if (event.target === this) window.closeLogisticsAggregatorEditor()" class="hidden" style="position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000;background:rgba(2,6,23,0.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;box-sizing:border-box;">
+          <div class="w-full max-w-3xl max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl bg-white dark:bg-[#0f172a] border border-indigo-500/40 shadow-2xl p-5 sm:p-6 space-y-4 text-xs text-slate-800 dark:text-slate-100 my-auto" onclick="event.stopPropagation()">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-bold">Logistics Gateway &amp; API Configuration</div>
+                <h4 id="log-ed-title" class="font-bold text-base text-slate-900 dark:text-white mt-0.5">Configure Aggregator</h4>
+                <p id="log-ed-highlights" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="log-ed-pull-env" onclick="window.pullLogisticsEnvDefaults()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer whitespace-nowrap">Pull Server Env</button>
+                <a id="log-ed-docs-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/20 inline-flex items-center gap-1 whitespace-nowrap">
+                  <span>API Docs</span>
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">menu_book</span>
+                </a>
+                <a id="log-ed-signup-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 inline-flex items-center gap-1 whitespace-nowrap">
+                  <span>Setup / Create Account</span>
+                  <span class="material-symbols-outlined text-xs notranslate" translate="no">open_in_new</span>
+                </a>
+                <button type="button" onclick="window.closeLogisticsAggregatorEditor()" aria-label="Close modal" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 hover:bg-rose-500/15 hover:text-rose-500 text-slate-500 dark:text-slate-300 font-bold cursor-pointer inline-flex items-center justify-center">✕</button>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="log-ed-pull-env" onclick="window.pullLogisticsEnvDefaults()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer whitespace-nowrap">Pull Server Env</button>
-              <a id="log-ed-docs-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-white/20 inline-flex items-center gap-1 whitespace-nowrap">
-                <span>API Docs</span>
-                <span class="material-symbols-outlined text-xs notranslate" translate="no">menu_book</span>
-              </a>
-              <a id="log-ed-signup-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 inline-flex items-center gap-1 whitespace-nowrap">
-                <span>Setup / Create Account</span>
-                <span class="material-symbols-outlined text-xs notranslate" translate="no">open_in_new</span>
-              </a>
-              <button type="button" onclick="document.getElementById('logistics-agg-editor').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 cursor-pointer px-1 font-bold">Close</button>
+            <div id="log-ed-status" class="hidden px-3 py-2 rounded-xl text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"></div>
+            <input type="hidden" id="log-ed-id" />
+            <input type="hidden" id="log-ed-mode" value="edit" />
+            <!-- Partner Identity & SLA Metadata (editable for both Add & Edit) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block font-bold mb-1">Partner Name <span class="text-rose-500">*</span></label>
+                <input id="log-ed-name" type="text" placeholder="e.g. Custom Express" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Short Code</label>
+                <input id="log-ed-code" type="text" maxlength="6" placeholder="e.g. CEX" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Category</label>
+                <select id="log-ed-category" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                  <option value="AGGREGATOR">Aggregator (MCP/API)</option>
+                  <option value="COURIER">Direct Courier</option>
+                  <option value="HYPERLOCAL">Hyperlocal / Same-Day</option>
+                  <option value="INTERNATIONAL">International Air</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">PIN Coverage Label</label>
+                <input id="log-ed-pins" type="text" placeholder="e.g. 25,000+ PINs" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+              </div>
             </div>
-          </div>
-          <div id="log-ed-status" class="hidden px-3 py-2 rounded-xl text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"></div>
-          <input type="hidden" id="log-ed-id" />
-          <input type="hidden" id="log-ed-mode" value="edit" />
-          <!-- Partner Identity & SLA Metadata (editable for both Add & Edit) -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="col-span-2 sm:col-span-1">
-              <label class="block font-bold mb-1">Partner Name <span class="text-rose-500">*</span></label>
-              <input id="log-ed-name" type="text" placeholder="e.g. Custom Express" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block font-bold mb-1">Avg SLA (Days)</label>
+                <input id="log-ed-sla" type="number" step="0.1" min="0.1" placeholder="2.2" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Base Rate (₹)</label>
+                <input id="log-ed-rate" type="number" min="0" placeholder="55" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Avg RTO (%)</label>
+                <input id="log-ed-rto" type="number" step="0.1" min="0" max="100" placeholder="6.0" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Priority Rank</label>
+                <input id="log-ed-priority" type="number" min="1" placeholder="1" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
             </div>
-            <div>
-              <label class="block font-bold mb-1">Short Code</label>
-              <input id="log-ed-code" type="text" maxlength="6" placeholder="e.g. CEX" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono uppercase" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block font-bold mb-1">Environment</label>
+                <select id="log-ed-env" onchange="window.switchLogisticsEnv(this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                  <option value="SANDBOX">SANDBOX / Staging</option>
+                  <option value="PRODUCTION">PRODUCTION / Live</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Integration Protocol</label>
+                <select id="log-ed-protocol" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
+                  <option value="HYBRID_MCP_API">Hybrid (MCP + REST API)</option>
+                  <option value="MCP_SERVER">MCP Server Tool</option>
+                  <option value="REST_API">REST API Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Sandbox Base URL</label>
+                <input id="log-ed-sandbox-url" type="text" placeholder="https://sandbox-api..." class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Production Base URL</label>
+                <input id="log-ed-prod-url" type="text" placeholder="https://api..." class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
             </div>
-            <div>
-              <label class="block font-bold mb-1">Category</label>
-              <select id="log-ed-category" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-                <option value="AGGREGATOR">Aggregator (MCP/API)</option>
-                <option value="COURIER">Direct Courier</option>
-                <option value="HYPERLOCAL">Hyperlocal / Same-Day</option>
-                <option value="INTERNATIONAL">International Air</option>
-              </select>
+            <!-- Dynamic per-aggregator required credential fields -->
+            <div id="log-ed-dynamic-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-bold mb-1">Active REST API Base URL</label>
+                <input id="log-ed-apiurl" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">MCP Server Endpoint</label>
+                <input id="log-ed-mcp" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Webhook Callback URL</label>
+                <input id="log-ed-webhook" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
+              </div>
             </div>
-            <div>
-              <label class="block font-bold mb-1">PIN Coverage Label</label>
-              <input id="log-ed-pins" type="text" placeholder="e.g. 25,000+ PINs" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">Avg SLA (Days)</label>
-              <input id="log-ed-sla" type="number" step="0.1" min="0.1" placeholder="2.2" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Base Rate (₹)</label>
-              <input id="log-ed-rate" type="number" min="0" placeholder="55" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Avg RTO (%)</label>
-              <input id="log-ed-rto" type="number" step="0.1" min="0" max="100" placeholder="6.0" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Priority Rank</label>
-              <input id="log-ed-priority" type="number" min="1" placeholder="1" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">Environment</label>
-              <select id="log-ed-env" onchange="window.switchLogisticsEnv(this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-                <option value="SANDBOX">SANDBOX / Staging</option>
-                <option value="PRODUCTION">PRODUCTION / Live</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Integration Protocol</label>
-              <select id="log-ed-protocol" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-bold">
-                <option value="HYBRID_MCP_API">Hybrid (MCP + REST API)</option>
-                <option value="MCP_SERVER">MCP Server Tool</option>
-                <option value="REST_API">REST API Only</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Sandbox Base URL</label>
-              <input id="log-ed-sandbox-url" type="text" placeholder="https://sandbox-api..." class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Production Base URL</label>
-              <input id="log-ed-prod-url" type="text" placeholder="https://api..." class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-          </div>
-          <!-- Dynamic per-aggregator required credential fields -->
-          <div id="log-ed-dynamic-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">Active REST API Base URL</label>
-              <input id="log-ed-apiurl" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">MCP Server Endpoint</label>
-              <input id="log-ed-mcp" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Webhook Callback URL</label>
-              <input id="log-ed-webhook" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono" />
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
-            <button type="button" id="log-ed-delete-btn" onclick="window.deleteLogisticsAggregatorById(document.getElementById('log-ed-id').value)" class="px-3 py-1.5 rounded-xl font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span>
-              <span>Delete Partner</span>
-            </button>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="document.getElementById('logistics-agg-editor').classList.add('hidden')" class="px-3 py-1.5 rounded-xl font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
-              <button type="button" id="log-ed-test-btn" onclick="window.testSelectedLogisticsAggregator()" class="px-3.5 py-1.5 rounded-xl font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm notranslate" translate="no">bolt</span>
-                <span>Test Connection</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/70 dark:border-white/10">
+              <button type="button" id="log-ed-delete-btn" onclick="window.deleteLogisticsAggregatorById(document.getElementById('log-ed-id').value)" class="px-3 py-1.5 rounded-xl font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span>
+                <span>Delete Partner</span>
               </button>
-              <button type="button" id="log-ed-save-btn" onclick="window.saveSelectedLogisticsAggregator()" class="px-4 py-1.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 inline-flex items-center gap-1 cursor-pointer">
-                <span class="material-symbols-outlined text-sm notranslate" translate="no">save</span>
-                <span>Save &amp; Encrypt Credentials</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="window.closeLogisticsAggregatorEditor()" class="px-3 py-1.5 rounded-xl font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 cursor-pointer">Cancel</button>
+                <button type="button" id="log-ed-test-btn" onclick="window.testSelectedLogisticsAggregator()" class="px-3.5 py-1.5 rounded-xl font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">bolt</span>
+                  <span>Test Connection</span>
+                </button>
+                <button type="button" id="log-ed-save-btn" onclick="window.saveSelectedLogisticsAggregator()" class="px-4 py-1.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 inline-flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">save</span>
+                  <span>Save &amp; Encrypt Credentials</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3088,19 +3091,92 @@
     }).join('');
   }
 
+  let __sellerCsrfToken = '';
+  async function getSellerCsrfToken(force) {
+    if (!force && __sellerCsrfToken) return __sellerCsrfToken;
+    try {
+      const r = await fetch('/api/csrf-token' + (force ? '?refresh=1' : ''), { cache: 'no-store', credentials: 'same-origin' });
+      const d = await r.json().catch(() => null);
+      if (d && d.token) __sellerCsrfToken = d.token;
+    } catch {}
+    return __sellerCsrfToken;
+  }
+
+  async function logisticsPost(body) {
+    const token = await getSellerCsrfToken(false);
+    const send = (tok) => fetch('/api/seller/logistics/aggregators', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(tok ? { 'X-CSRF-Token': tok } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    let res = await send(token);
+    if (res.status === 403) {
+      const fresh = await getSellerCsrfToken(true);
+      if (fresh) res = await send(fresh);
+    }
+    const data = await res.json().catch(() => ({ success: false, error: 'Invalid server response' }));
+    if (!res.ok && data && data.success !== false) data.success = false;
+    return { res, data };
+  }
+
+  let __logEditorPrevOverflow = '';
+  let __logEditorEscHandler = null;
+  function showLogisticsEditorOverlay() {
+    const editor = document.getElementById('logistics-agg-editor');
+    if (!editor) return;
+    if (editor.parentElement !== document.body) document.body.appendChild(editor);
+    editor.style.position = 'fixed';
+    editor.style.inset = '0';
+    editor.style.width = '100vw';
+    editor.style.height = '100dvh';
+    editor.style.zIndex = '2147483000';
+    editor.style.backgroundColor = 'rgba(2, 6, 23, 0.72)';
+    editor.style.backdropFilter = 'blur(14px)';
+    editor.style.webkitBackdropFilter = 'blur(14px)';
+    editor.style.padding = '16px';
+    editor.style.overflowY = 'auto';
+    editor.style.alignItems = 'center';
+    editor.style.justifyContent = 'center';
+    editor.style.display = 'flex';
+    editor.classList.remove('hidden');
+    __logEditorPrevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (!__logEditorEscHandler) {
+      __logEditorEscHandler = function (ev) {
+        if (ev.key === 'Escape') window.closeLogisticsAggregatorEditor();
+      };
+      document.addEventListener('keydown', __logEditorEscHandler);
+    }
+  }
+
+  window.closeLogisticsAggregatorEditor = function () {
+    const editor = document.getElementById('logistics-agg-editor');
+    if (editor) {
+      editor.style.display = 'none';
+      editor.classList.add('hidden');
+    }
+    document.body.style.overflow = __logEditorPrevOverflow || '';
+    if (__logEditorEscHandler) {
+      document.removeEventListener('keydown', __logEditorEscHandler);
+      __logEditorEscHandler = null;
+    }
+  };
+
   window.toggleLogisticsAggregator = async function (aggregatorId, enabled) {
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle', storeId: resolveSettingsStoreId(), aggregatorId, enabled }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'toggle', storeId: resolveSettingsStoreId(), aggregatorId, enabled });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
         renderLogisticsAggregatorsGrid();
         if (window.sellerShowToast) window.sellerShowToast(`✓ ${aggregatorId} ${enabled ? 'enabled' : 'disabled'}`, 'check_circle');
+      } else {
+        if (window.sellerShowToast) window.sellerShowToast(`✕ ${data?.error || 'Failed to update aggregator status'}`, 'error');
+        window.loadLogisticsAggregatorsHub();
       }
     } catch {
       if (window.sellerShowToast) window.sellerShowToast('✕ Failed to update aggregator status', 'error');
@@ -3157,9 +3233,7 @@
     }
     const saveSpan = document.querySelector('#log-ed-save-btn span:last-child');
     if (saveSpan) saveSpan.textContent = 'Add & Save Partner';
-    const editor = document.getElementById('logistics-agg-editor');
-    editor.classList.remove('hidden');
-    editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showLogisticsEditorOverlay();
   };
 
   window.openLogisticsAggregatorEditor = function (aggregatorId) {
@@ -3233,21 +3307,14 @@
       }).join('');
     }
 
-    const editor = document.getElementById('logistics-agg-editor');
-    editor.classList.remove('hidden');
-    editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showLogisticsEditorOverlay();
   };
 
   window.pullLogisticsEnvDefaults = async function () {
     const statusBox = document.getElementById('log-ed-status');
     const aggregatorId = document.getElementById('log-ed-id').value;
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'pull_env', storeId: resolveSettingsStoreId(), aggregatorId }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'pull_env', storeId: resolveSettingsStoreId(), aggregatorId });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
@@ -3308,12 +3375,7 @@
         }
         return;
       }
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost(payload);
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
@@ -3342,12 +3404,7 @@
     if (!aggregatorId) return;
     if (window.sellerShowToast) window.sellerShowToast(`Testing ${aggregatorId}...`, 'bolt');
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'test_connection', storeId: resolveSettingsStoreId(), aggregatorId }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'test_connection', storeId: resolveSettingsStoreId(), aggregatorId });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
@@ -3356,6 +3413,8 @@
         if (window.sellerShowToast) {
           window.sellerShowToast(`${tr?.ok ? '✓' : '⚠'} ${data.aggregator?.name}: ${tr?.message || data.aggregator?.connectionStatus}`, tr?.ok ? 'check_circle' : 'warning');
         }
+      } else if (window.sellerShowToast) {
+        window.sellerShowToast(`✕ ${data?.error || 'Connection test failed'}`, 'error');
       }
     } catch {
       if (window.sellerShowToast) window.sellerShowToast('✕ Connection test failed', 'error');
@@ -3368,15 +3427,10 @@
     const label = agg?.name || aggregatorId;
     if (!window.confirm(`Delete "${label}" from your store's logistics partners?`)) return;
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete', storeId: resolveSettingsStoreId(), aggregatorId }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'delete', storeId: resolveSettingsStoreId(), aggregatorId });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
-        document.getElementById('logistics-agg-editor')?.classList.add('hidden');
+        window.closeLogisticsAggregatorEditor();
         updateLogisticsKpisAndRouting();
         renderLogisticsAggregatorsGrid();
         if (window.sellerShowToast) window.sellerShowToast(`✓ Deleted ${label}`, 'delete');
@@ -3390,17 +3444,14 @@
 
   window.restoreDefaultLogisticsAggregators = async function () {
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'restore_defaults', storeId: resolveSettingsStoreId() }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'restore_defaults', storeId: resolveSettingsStoreId() });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
         renderLogisticsAggregatorsGrid();
         if (window.sellerShowToast) window.sellerShowToast('✓ Restored all 22 default shipping partners', 'restore');
+      } else if (window.sellerShowToast) {
+        window.sellerShowToast(`✕ ${data?.error || 'Restore failed'}`, 'error');
       }
     } catch {
       if (window.sellerShowToast) window.sellerShowToast('✕ Restore failed', 'error');
@@ -3411,12 +3462,7 @@
     const statusBox = document.getElementById('log-ed-status');
     const aggregatorId = document.getElementById('log-ed-id').value;
     try {
-      const res = await fetch('/api/seller/logistics/aggregators', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'test_connection', storeId: resolveSettingsStoreId(), aggregatorId }),
-      });
-      const data = await res.json();
+      const { data } = await logisticsPost({ action: 'test_connection', storeId: resolveSettingsStoreId(), aggregatorId });
       if (data && data.success) {
         LOGISTICS_HUB_DATA = data;
         updateLogisticsKpisAndRouting();
@@ -3427,6 +3473,9 @@
           statusBox.classList.remove('hidden');
         }
         if (window.sellerShowToast) window.sellerShowToast(`${tr?.ok ? '✓' : '⚠'} ${data.aggregator?.name}: ${data.aggregator?.connectionStatus}`, tr?.ok ? 'check_circle' : 'warning');
+      } else if (statusBox) {
+        statusBox.textContent = `✕ ${data?.error || 'Connection test failed'}`;
+        statusBox.classList.remove('hidden');
       }
     } catch {
       if (statusBox) {
@@ -3439,19 +3488,14 @@
   window.calculateLogisticsRates = async function () {
     const container = document.getElementById('logistics-rate-quotes');
     if (!container) return;
-    const res = await fetch('/api/seller/logistics/aggregators', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'rate_quote',
-        storeId: resolveSettingsStoreId(),
-        originPincode: document.getElementById('rate-origin-pin').value,
-        destPincode: document.getElementById('rate-dest-pin').value,
-        weightGrams: Number(document.getElementById('rate-weight-g').value || 500),
-        cod: document.getElementById('rate-cod-check').checked,
-      }),
+    const { data } = await logisticsPost({
+      action: 'rate_quote',
+      storeId: resolveSettingsStoreId(),
+      originPincode: document.getElementById('rate-origin-pin').value,
+      destPincode: document.getElementById('rate-dest-pin').value,
+      weightGrams: Number(document.getElementById('rate-weight-g').value || 500),
+      cod: document.getElementById('rate-cod-check').checked,
     });
-    const data = await res.json();
     if (data && data.success && Array.isArray(data.quotes)) {
       container.innerHTML = data.quotes.slice(0, 4).map(q => `
         <div class="p-2.5 rounded-xl border ${q.recommended ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/5'}">

@@ -7161,9 +7161,17 @@ export function generateStoreJs(blueprint?: any): string {
             const unitR = getItemRupees(item);
             const qty = item.quantity || 1;
             const lineR = unitR * qty;
+            const matchedProd = (Array.isArray(cachedCheckoutProducts) ? cachedCheckoutProducts : []).find(function (p) {
+              return p && (String(p.id) === String(item.id) || (item.productId && String(p.id) === String(item.productId)));
+            });
+            const rawImgCandidate = item.image || item.coverImageUrl || (matchedProd ? resolveSafeImgUrl(matchedProd) : '');
+            const thumbSrc = resolveSafeImgUrl(rawImgCandidate || matchedProd || item) || 'assets/images/placeholder.svg';
 
             return (
-              '<div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800/40 gap-2">' +
+              '<div class="flex items-center justify-between text-xs py-2.5 border-b border-slate-800/40 gap-2.5">' +
+              '<a href="product.html?id=' + encodeURIComponent(item.id || '') + '" class="checkout-item-thumb w-12 h-12 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shrink-0 block">' +
+              '<img src="' + thumbSrc + '" alt="' + String(item.name || 'Product').replace(/"/g, '&quot;') + '" class="w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/placeholder.svg\';" />' +
+              '</a>' +
               '<div class="pr-2 flex-1 min-w-0 text-left">' +
               '<span class="font-semibold text-white block truncate">' +
               item.name +
@@ -7316,10 +7324,12 @@ export function generateStoreJs(blueprint?: any): string {
       renderCheckoutUpsells(cachedCheckoutProducts);
     });
 
-    if (upsellsListEl && window.SovereignData) {
+    if (window.SovereignData) {
       window.SovereignData.loadProducts().then(function (products) {
         cachedCheckoutProducts = Array.isArray(products) ? products : [];
-        renderCheckoutUpsells(cachedCheckoutProducts);
+        // Re-render Order Summary items so thumbnails backfill from live catalog when missing in localStorage
+        renderCheckoutTotals();
+        if (upsellsListEl) renderCheckoutUpsells(cachedCheckoutProducts);
       }).catch(function () {
         if (upsellsBoxEl) upsellsBoxEl.classList.add('hidden');
       });
