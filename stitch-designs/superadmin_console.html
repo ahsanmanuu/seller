@@ -1249,13 +1249,13 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <span id="sidebar-ops-badge" class="adm-nav-chip bg-sky-500/15 text-sky-300 border-sky-500/30 shrink-0">…</span>
 </button>
 <!-- Tab 3b: Testimonials Hub -->
-<a href="/admin/testimonials" id="nav-tab-testimonials" class="adm-nav-item" title="Manage Seller &amp; Buyer Testimonials across Landing &amp; Storefronts">
+<button type="button" id="nav-tab-testimonials" class="adm-nav-item" onclick="window.openAdminTestimonialsPage()" title="Manage Seller &amp; Buyer Testimonials across Landing &amp; Storefronts">
 <div class="flex items-center gap-2.5 min-w-0">
 <span class="adm-nav-icon bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"><span class="material-symbols-outlined text-sm notranslate" translate="no">format_quote</span></span>
 <span class="min-w-0 truncate">Testimonials Hub</span>
 </div>
 <span id="sidebar-testimonials-chip" class="adm-nav-chip bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0">Live</span>
-</a>
+</button>
 <!-- Tab 4: Global Leads Pipeline -->
 <button type="button" id="nav-tab-inbound" aria-current="false" class="adm-nav-item" onclick="window.scrollAdminOverviewSection('admin-section-inbound')">
 <div class="flex items-center gap-2.5 min-w-0">
@@ -5234,6 +5234,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     const views = {
       overview: document.getElementById('admin-view-overview'),
       orders: document.getElementById('admin-view-orders'),
+      testimonials: document.getElementById('admin-view-testimonials'),
       ranking: document.getElementById('admin-view-ranking'),
       wallet: document.getElementById('admin-view-wallet'),
       'promos-plans': document.getElementById('admin-view-promos-plans'),
@@ -5248,6 +5249,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       overview: document.getElementById('nav-tab-overview'),
       stores: document.getElementById('nav-tab-stores'),
       orders: document.getElementById('nav-tab-orders'),
+      testimonials: document.getElementById('nav-tab-testimonials'),
       ranking: document.getElementById('nav-tab-ranking'),
       wallet: document.getElementById('nav-tab-wallet'),
       gateways: document.getElementById('nav-tab-gateways'),
@@ -5306,6 +5308,12 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       const _main = document.querySelector('main');
       if (_ov && _main && _ov.parentElement !== _main) _main.appendChild(_ov);
       if (window.__ohMountPage) window.__ohMountPage();
+    } else if (tabName === 'testimonials') {
+      window.location.hash = '#testimonials';
+      const _tv = document.getElementById('admin-view-testimonials');
+      const _main = document.querySelector('main');
+      if (_tv && _main && _tv.parentElement !== _main) _main.appendChild(_tv);
+      if (window.__thMountPage) window.__thMountPage();
     } else if (tabName === 'stores') {
       window.location.hash = '#stores';
       window.loadAdminEmbedFrame('admin-stores-frame');
@@ -6469,6 +6477,10 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       window.openAdminGuardedSection('features');
     } else if (window.location.hash === '#themes' || window.location.search.includes('tab=themes')) {
       window.openAdminGuardedSection('themes');
+    } else if (window.location.hash === '#orders' || window.location.search.includes('tab=orders')) {
+      window.openAdminGuardedSection('orders');
+    } else if (window.location.hash === '#testimonials' || window.location.search.includes('tab=testimonials')) {
+      window.openAdminGuardedSection('testimonials');
     } else if (window.location.hash === '#operations' || window.location.search.includes('tab=operations')) {
       window.openAdminGuardedSection('operations');
     } else if (window.location.hash === '#wallet' || window.location.search.includes('tab=wallet')) {
@@ -14925,7 +14937,8 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
 #admin-orders-hub-modal,
 #admin-view-orders,
 #kpi-orders-hub-card,
-#admin-testimonials-hub-modal {
+#admin-testimonials-hub-modal,
+#admin-view-testimonials {
   --oh-bg: #ffffff;
   --oh-surface: #f8fafc;
   --oh-input-bg: #ffffff;
@@ -14947,7 +14960,8 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
 html.dark #admin-orders-hub-modal,
 html.dark #admin-view-orders,
 html.dark #kpi-orders-hub-card,
-html.dark #admin-testimonials-hub-modal {
+html.dark #admin-testimonials-hub-modal,
+html.dark #admin-view-testimonials {
   --oh-bg: #0f172a;
   --oh-surface: #162033;
   --oh-input-bg: #1e293b;
@@ -14999,10 +15013,15 @@ html.dark #admin-testimonials-hub-modal {
 }
 #admin-orders-hub-modal .oh-hdr p,
 #admin-testimonials-hub-modal .oh-hdr p,
-#admin-view-orders .oh-page-sub {
+#admin-view-orders .oh-page-sub,
+#admin-view-testimonials .oh-page-sub {
   color: var(--oh-muted) !important;
 }
-#admin-testimonials-hub-modal .th-badge {
+#admin-view-testimonials .oh-page-title {
+  color: var(--oh-fg) !important;
+}
+#admin-testimonials-hub-modal .th-badge,
+#admin-view-testimonials .th-badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
@@ -15012,25 +15031,32 @@ html.dark #admin-testimonials-hub-modal {
   border: 1px solid;
   white-space: nowrap;
 }
-#admin-testimonials-hub-modal .th-seller { background: rgba(168,85,247,0.14); color: #7e22ce; border-color: rgba(168,85,247,0.35); }
-#admin-testimonials-hub-modal .th-buyer { background: rgba(14,165,233,0.14); color: #0369a1; border-color: rgba(14,165,233,0.35); }
-#admin-testimonials-hub-modal .th-pos { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); }
-#admin-testimonials-hub-modal .th-neg { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); }
-#admin-testimonials-hub-modal .th-neu { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); }
-#admin-testimonials-hub-modal .th-st-pub { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); cursor: pointer; }
-#admin-testimonials-hub-modal .th-st-pen { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); cursor: pointer; }
-#admin-testimonials-hub-modal .th-st-hid { background: rgba(100,116,139,0.16); color: #334155; border-color: rgba(100,116,139,0.35); cursor: pointer; }
-#admin-testimonials-hub-modal .th-st-rej { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); cursor: pointer; }
-html.dark #admin-testimonials-hub-modal .th-seller { color: #d8b4fe; }
-html.dark #admin-testimonials-hub-modal .th-buyer { color: #7dd3fc; }
+#admin-testimonials-hub-modal .th-seller, #admin-view-testimonials .th-seller { background: rgba(168,85,247,0.14); color: #7e22ce; border-color: rgba(168,85,247,0.35); }
+#admin-testimonials-hub-modal .th-buyer, #admin-view-testimonials .th-buyer { background: rgba(14,165,233,0.14); color: #0369a1; border-color: rgba(14,165,233,0.35); }
+#admin-testimonials-hub-modal .th-pos, #admin-view-testimonials .th-pos { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); }
+#admin-testimonials-hub-modal .th-neg, #admin-view-testimonials .th-neg { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); }
+#admin-testimonials-hub-modal .th-neu, #admin-view-testimonials .th-neu { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); }
+#admin-testimonials-hub-modal .th-st-pub, #admin-view-testimonials .th-st-pub { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-pen, #admin-view-testimonials .th-st-pen { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-hid, #admin-view-testimonials .th-st-hid { background: rgba(100,116,139,0.16); color: #334155; border-color: rgba(100,116,139,0.35); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-rej, #admin-view-testimonials .th-st-rej { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); cursor: pointer; }
+html.dark #admin-testimonials-hub-modal .th-seller, html.dark #admin-view-testimonials .th-seller { color: #d8b4fe; }
+html.dark #admin-testimonials-hub-modal .th-buyer, html.dark #admin-view-testimonials .th-buyer { color: #7dd3fc; }
 html.dark #admin-testimonials-hub-modal .th-pos,
-html.dark #admin-testimonials-hub-modal .th-st-pub { color: #6ee7b7; }
+html.dark #admin-testimonials-hub-modal .th-st-pub,
+html.dark #admin-view-testimonials .th-pos,
+html.dark #admin-view-testimonials .th-st-pub { color: #6ee7b7; }
 html.dark #admin-testimonials-hub-modal .th-neg,
-html.dark #admin-testimonials-hub-modal .th-st-rej { color: #fda4af; }
+html.dark #admin-testimonials-hub-modal .th-st-rej,
+html.dark #admin-view-testimonials .th-neg,
+html.dark #admin-view-testimonials .th-st-rej { color: #fda4af; }
 html.dark #admin-testimonials-hub-modal .th-neu,
-html.dark #admin-testimonials-hub-modal .th-st-pen { color: #fcd34d; }
-html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
-#admin-testimonials-hub-modal .th-form-box {
+html.dark #admin-testimonials-hub-modal .th-st-pen,
+html.dark #admin-view-testimonials .th-neu,
+html.dark #admin-view-testimonials .th-st-pen { color: #fcd34d; }
+html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testimonials .th-st-hid { color: #cbd5e1; }
+#admin-testimonials-hub-modal .th-form-box,
+#admin-view-testimonials .th-form-box {
   background: var(--oh-surface) !important;
   border: 1px solid var(--oh-border) !important;
   color: var(--oh-fg) !important;
@@ -15039,7 +15065,10 @@ html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
 }
 #admin-testimonials-hub-modal .th-form-box input,
 #admin-testimonials-hub-modal .th-form-box select,
-#admin-testimonials-hub-modal .th-form-box textarea {
+#admin-testimonials-hub-modal .th-form-box textarea,
+#admin-view-testimonials .th-form-box input,
+#admin-view-testimonials .th-form-box select,
+#admin-view-testimonials .th-form-box textarea {
   background: var(--oh-input-bg) !important;
   border: 1px solid var(--oh-border) !important;
   color: var(--oh-fg) !important;
@@ -15047,10 +15076,10 @@ html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
   padding: 7px 10px;
   font-size: 12px;
 }
-#admin-testimonials-hub-modal .oh-table td { color: var(--oh-fg) !important; }
-#admin-testimonials-hub-modal .oh-table thead th { background: var(--oh-thead-bg) !important; color: var(--oh-thead-fg) !important; }
-#admin-testimonials-hub-modal .oh-table tbody tr:hover { background: var(--oh-hover) !important; }
-#admin-testimonials-hub-modal .oh-table tbody tr:hover td { color: var(--oh-fg) !important; }
+#admin-testimonials-hub-modal .oh-table td, #admin-view-testimonials .oh-table td { color: var(--oh-fg) !important; }
+#admin-testimonials-hub-modal .oh-table thead th, #admin-view-testimonials .oh-table thead th { background: var(--oh-thead-bg) !important; color: var(--oh-thead-fg) !important; }
+#admin-testimonials-hub-modal .oh-table tbody tr:hover, #admin-view-testimonials .oh-table tbody tr:hover { background: var(--oh-hover) !important; }
+#admin-testimonials-hub-modal .oh-table tbody tr:hover td, #admin-view-testimonials .oh-table tbody tr:hover td { color: var(--oh-fg) !important; }
 .oh-kpi-card {
   background: var(--oh-surface) !important;
   border: 1px solid var(--oh-border) !important;
@@ -15676,12 +15705,26 @@ html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="window.thToggleCreate()" class="oh-toolbar-btn" style="background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important">+ Add Testimonial</button>
-        <a href="/admin/testimonials" class="oh-toolbar-btn" title="Open full standalone Testimonials page">Open Full Page ↗</a>
+        <button type="button" onclick="window.closeAdminTestimonialsModal();window.openAdminTestimonialsPage();" class="oh-toolbar-btn" title="Open Testimonials page inside SuperAdmin console with header and sidebar">Open Full Page</button>
         <button type="button" onclick="window.closeAdminTestimonialsModal()" aria-label="Close testimonials popup" class="oh-toolbar-btn !w-8 !h-8 !p-0 flex items-center justify-center"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
       </div>
     </div>
     <div id="th-modal-host" class="flex-1 overflow-auto p-3 sm:p-4 min-h-0"></div>
   </div>
+</div>
+
+<div id="admin-view-testimonials" class="hidden space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 class="oh-page-title text-xl sm:text-2xl font-black font-display flex items-center gap-2"><span class="material-symbols-outlined text-emerald-500 notranslate" translate="no">format_quote</span>Testimonials Command Center</h2>
+      <p class="oh-page-sub text-xs">Real-time Seller &amp; Buyer testimonials across the parent landing page and every registered storefront</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="window.thToggleCreate()" class="oh-toolbar-btn" style="background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important">+ Add Testimonial</button>
+      <span id="th-page-updated" class="oh-page-sub text-[11px] font-mono"></span>
+    </div>
+  </div>
+  <div id="th-page-host"></div>
 </div>
 
 <script>
@@ -15904,7 +15947,10 @@ html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
     if (!state.host) return;
     var s = state.summary || {};
     var sub = document.getElementById('th-modal-sub');
-    if (sub) sub.textContent = (s.total || 0) + ' total · Avg ' + Number(s.avgRating || 0).toFixed(1) + ' ★ · ' + (s.featuredLandingCount || 0) + ' live on Landing · Updated ' + new Date().toLocaleTimeString('en-IN');
+    var updTxt = 'Updated ' + new Date().toLocaleTimeString('en-IN');
+    if (sub) sub.textContent = (s.total || 0) + ' total · Avg ' + Number(s.avgRating || 0).toFixed(1) + ' ★ · ' + (s.featuredLandingCount || 0) + ' live on Landing · ' + updTxt;
+    var pgSub = document.getElementById('th-page-updated');
+    if (pgSub) pgSub.textContent = updTxt;
 
     var kpis = state.host.querySelector('#th-kpis');
     if (kpis) {
@@ -16037,6 +16083,29 @@ html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
   window.closeAdminTestimonialsModal = function(){
     var m = document.getElementById('admin-testimonials-hub-modal');
     if (m) m.classList.add('hidden');
+  };
+  window.__thMountPage = function(){
+    var host = document.getElementById('th-page-host');
+    if (host) {
+      host.innerHTML = getWorkspaceHtml();
+      state.host = host;
+      window.loadAdminTestimonialsPulse(true);
+    }
+  };
+  window.openAdminTestimonialsPage = function(){
+    if (window.openAdminGuardedSection) {
+      window.openAdminGuardedSection('testimonials');
+      return;
+    }
+    var view = document.getElementById('admin-view-testimonials');
+    var mainEl = document.querySelector('main');
+    if (view && mainEl && view.parentElement !== mainEl) mainEl.appendChild(view);
+    document.querySelectorAll('main > [id^="admin-view-"]').forEach(function(el){ el.classList.add('hidden'); });
+    if (view) view.classList.remove('hidden');
+    document.querySelectorAll('.adm-nav-item').forEach(function(el){ el.classList.remove('is-active'); });
+    var navBtn = document.getElementById('nav-tab-testimonials');
+    if (navBtn) navBtn.classList.add('is-active');
+    window.__thMountPage();
   };
 
   window.thSetSearch = function(v){ state.search = v || ''; render(); };

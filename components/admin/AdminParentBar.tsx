@@ -14,6 +14,7 @@ const SECTION_LABELS: Array<{ prefix: string; label: string }> = [
   { prefix: '/admin/security', label: 'Security & 2FA' },
   { prefix: '/admin/kyc', label: 'Vendor KYC' },
   { prefix: '/admin/orders', label: 'Orders' },
+  { prefix: '/admin/testimonials', label: 'Testimonials' },
   { prefix: '/admin/inventory', label: 'Inventory' },
   { prefix: '/admin/logistics', label: 'Logistics' },
   { prefix: '/admin/inquiries', label: 'Inquiries' },
@@ -24,7 +25,7 @@ const NAV_LINKS = [
   { label: 'Console', href: '/admin', match: (p: string) => p === '/admin' },
   { label: 'Ranking', href: '/admin#ranking', match: () => false },
   { label: 'Stores', href: '/admin#stores', match: () => false },
-  { label: 'Ops & Support', href: '/admin#operations', match: (p: string) => ['/admin/orders', '/admin/inventory', '/admin/logistics', '/admin/inquiries', '/admin/ai-chat'].some((x) => p.startsWith(x)) },
+  { label: 'Ops & Support', href: '/admin#operations', match: (p: string) => ['/admin/orders', '/admin/testimonials', '/admin/inventory', '/admin/logistics', '/admin/inquiries', '/admin/ai-chat'].some((x) => p.startsWith(x)) },
   { label: 'Security', href: '/admin#security', match: (p: string) => p.startsWith('/admin/security') },
   { label: 'Vendor KYC', href: '/admin/kyc', match: (p: string) => p.startsWith('/admin/kyc') },
 ];
