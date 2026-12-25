@@ -14,6 +14,7 @@ const WATCHED_TABLES = [
   'order_items',
   'order_invoices',
   'order_tracking_events',
+  'buyer_payment_transactions',
   'store_settings',
   'store_locations',
   'store_assets',

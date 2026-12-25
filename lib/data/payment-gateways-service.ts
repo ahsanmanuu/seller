@@ -446,6 +446,40 @@ export async function getDecryptedPlatformGatewayCredentials(gatewayId: string) 
   };
 }
 
+/**
+ * Loads decrypted server-side credentials for a SELLER's own checkout gateway
+ * (`SELLER_TO_BUYER` pipeline ONLY — never falls back to SuperAdmin credentials).
+ */
+export async function getDecryptedSellerGatewayCredentials(rawStoreId: string, gatewayId: string) {
+  const storeId = resolveSellerStoreGatewayScope(rawStoreId, 'artisancrafts');
+  const state = await getOrCreateStateAsync(storeId);
+  const cleanId = normalizeGatewayId(gatewayId);
+  const gw = state.gateways.find((g) => g.id.toLowerCase() === cleanId || g.id === gatewayId);
+  if (!gw) return null;
+  const creds = gw.encryptedCredentials || {};
+  return {
+    storeId,
+    id: gw.id,
+    name: gw.name,
+    shortCode: gw.shortCode,
+    enabled: gw.enabled,
+    protocol: gw.protocol,
+    mode: gw.mode,
+    apiBaseUrl: gw.apiBaseUrl,
+    webhookUrl: gw.webhookUrl,
+    upiVpa: gw.upiVpa || '',
+    saltIndex: gw.saltIndex || '1',
+    website: gw.website || '',
+    payeeName: gw.payeeName || '',
+    appId: decryptCredential(creds.appIdEnc),
+    merchantKey: decryptCredential(creds.merchantKeyEnc),
+    merchantSecret: decryptCredential(creds.merchantSecretEnc),
+    webhookSecret: decryptCredential(creds.webhookSecretEnc),
+    connectionStatus: gw.connectionStatus,
+    preferredCurrency: state.preferences?.preferredCurrency || 'INR',
+  };
+}
+
 function resolveDefaultGatewayApiBase(gatewayId: string, mode: PaymentGatewayMode): string | undefined {
   const id = gatewayId.toLowerCase();
   if (id === 'cashfree') return mode === 'LIVE' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg';

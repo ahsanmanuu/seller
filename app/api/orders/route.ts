@@ -7,6 +7,7 @@ import { updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { isStoreCustomerCodBlocked } from '@/lib/data/customers-service';
 import { promotionsService } from '@/lib/data/promotions';
 import { redeemPromoAndAwardPoints } from '@/lib/data/promo-campaign-service';
+import { getBuyerPaymentTransaction } from '@/lib/data/buyer-payment-service';
 
 export async function GET(request: NextRequest) {
   try {
@@ -48,7 +49,8 @@ export async function POST(request: NextRequest) {
     const email = String(body.email || body.customerEmail || body.customer?.email || verifiedBuyer?.email || '').trim().toLowerCase();
     const currency = body.currency || 'INR';
     const status = body.status || 'pending';
-    const paymentStatus = body.paymentStatus || 'pending';
+    let paymentStatus = body.paymentStatus || 'pending';
+    const paymentTransactionId = String(body.paymentTransactionId || body.payment?.transactionId || '').trim();
     const fulfillmentStatus = body.fulfillmentStatus || 'unfulfilled';
     const items = Array.isArray(body.items) ? body.items : [];
 
@@ -186,6 +188,27 @@ export async function POST(request: NextRequest) {
       } else {
         discountAmount = 0;
         total = Math.max(0, itemsSubtotal + shippingAmount);
+      }
+    }
+
+    // Verify real-time buyer payment transaction before ever marking order PAID
+    if (paymentTransactionId) {
+      const ptx = await getBuyerPaymentTransaction(storeId, paymentTransactionId);
+      if (!ptx) {
+        return NextResponse.json(
+          { success: false, error: 'Payment transaction not found for this store.' },
+          { status: 400 }
+        );
+      }
+      if (ptx.status === 'PAID') {
+        paymentStatus = 'paid';
+      } else if (ptx.status === 'COD_AUTHORIZED') {
+        paymentStatus = 'pending';
+      } else {
+        return NextResponse.json(
+          { success: false, error: `Payment is not yet verified (status: ${ptx.status}).` },
+          { status: 402 }
+        );
       }
     }
 

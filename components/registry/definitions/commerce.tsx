@@ -4074,8 +4074,148 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-          {/* Left Column: Customer Shipping & Payment Options */}
-          <div className="lg:col-span-7 space-y-6">
+          {/* LEFT Column: Order Summary & Promo Breakdown */}
+          <div className="lg:col-span-5 space-y-6 order-1">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-xl lg:sticky lg:top-24">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider">
+                  Order Summary
+                </h3>
+                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                  Live Pricing
+                </span>
+              </div>
+
+              <div id="checkout-items-list" className="space-y-3 border-b border-slate-800 pb-4 max-h-60 overflow-y-auto">
+                {/* Populated dynamically by store.js */}
+              </div>
+
+              {/* Offer / Promo Voucher Code Section */}
+              <div className="space-y-2 border-b border-slate-800 pb-4">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="checkout-coupon-input" className="text-[11px] font-semibold text-slate-300">
+                    🏷️ Privilege Coupon / Offer Code
+                  </label>
+                  <span className="text-[10px] text-emerald-400 font-mono">Try: FESTIVE2026</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    id="checkout-coupon-input"
+                    placeholder="ENTER CODE"
+                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white placeholder:text-slate-600 outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    id="checkout-coupon-apply"
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white text-xs font-bold transition-all cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </div>
+                <div
+                  id="checkout-active-coupon"
+                  className="hidden items-center justify-between p-2 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs"
+                >
+                  <div className="flex items-center gap-1.5 text-emerald-400">
+                    <span>✓</span>
+                    <span id="checkout-coupon-tag" className="font-mono font-bold">PROMO</span>
+                    <span id="checkout-coupon-discount-text" className="text-[11px] text-emerald-300">(-15%)</span>
+                  </div>
+                  <button
+                    type="button"
+                    id="checkout-coupon-remove"
+                    className="text-rose-400 hover:text-rose-300 text-xs font-bold p-1 cursor-pointer"
+                  >
+                    Remove ✕
+                  </button>
+                </div>
+
+                {/* Available Store Offers Tray (Live fetched from store) */}
+                <div id="checkout-available-promos-container" className="space-y-1.5 pt-1">
+                  <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">
+                    ⚡ Available Store Offers (Click to Apply):
+                  </span>
+                  <div id="checkout-available-promos" className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      data-promo="FESTIVE2026"
+                      className="promo-chip px-2.5 py-1 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span className="font-bold">FESTIVE2026</span>
+                      <span className="text-emerald-400 bg-emerald-500/20 px-1 rounded font-sans">15% OFF</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-promo="GIHERITAGE"
+                      className="promo-chip px-2.5 py-1 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span className="font-bold">GIHERITAGE</span>
+                      <span className="text-emerald-400 bg-emerald-500/20 px-1 rounded font-sans">20% OFF</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-promo="ARTISAN10"
+                      className="promo-chip px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span className="font-bold">ARTISAN10</span>
+                      <span className="text-slate-400 bg-slate-800 px-1 rounded font-sans">10% OFF</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs text-slate-300 border-b border-slate-800 pb-4">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span id="checkout-subtotal" className="font-mono font-bold text-white">₹0.00</span>
+                </div>
+                <div id="checkout-discount-row" className="hidden justify-between text-emerald-400">
+                  <span>Coupon Discount</span>
+                  <span id="checkout-discount" className="font-mono font-bold">-₹0.00</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Shipping ({logistics?.name || 'BlueDart Air'})</span>
+                  <span id="checkout-shipping" className="font-mono text-emerald-400 font-semibold">{shippingCost}</span>
+                </div>
+                <div className="flex justify-between text-slate-500 text-[11px]">
+                  <span>{taxLabel}</span>
+                  <span>Included</span>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-baseline pt-1">
+                <span className="font-bold text-sm text-white">Total Payable</span>
+                <span id="checkout-total" className="font-mono font-bold text-xl text-emerald-400">
+                  ₹0.00
+                </span>
+              </div>
+
+              <div className="insured-delivery-guarantee-badge p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-[11px] text-emerald-300 flex items-center gap-2">
+                <span>🛡️</span>
+                <span>{guarantee}</span>
+              </div>
+            </div>
+
+            {/* Relevant Product Add Suggestions / Checkout Upsells (hidden until store has other listed products) */}
+            {showUpsells && (
+            <div id="checkout-upsells-box" className="hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-sm">shopping_bag</span>
+                  <span>{upsellsTitle}</span>
+                </h4>
+                <span className="text-[10px] text-slate-400 font-mono">1-Click Add</span>
+              </div>
+              <div id="checkout-upsells-list" className="space-y-2.5">
+                {/* Injected dynamically via store.js */}
+              </div>
+            </div>
+            )}
+          </div>
+
+          {/* RIGHT Column: Delivery Address, Courier & Real-Time Seller Payment Details */}
+          <div className="lg:col-span-7 space-y-6 order-2">
             {/* Step 1: Customer & Delivery Address */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
@@ -4415,74 +4555,36 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
                 </button>
               </div>
 
-              {/* UPI Tab View */}
+              {/* UPI Tab View (Real Seller-Configured UPI VPA & Dynamic Amount) */}
               <div id="pay-view-upi" className="space-y-4 pt-2">
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-                  <div className="w-28 h-28 bg-white p-2 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
-                    {/* Dynamic Simulated UPI QR Code SVG */}
-                    <svg viewBox="0 0 100 100" className="w-full h-full text-slate-950">
-                      <rect x="0" y="0" width="30" height="30" fill="currentColor" />
-                      <rect x="4" y="4" width="22" height="22" fill="#fff" />
-                      <rect x="8" y="8" width="14" height="14" fill="currentColor" />
-                      <rect x="70" y="0" width="30" height="30" fill="currentColor" />
-                      <rect x="74" y="4" width="22" height="22" fill="#fff" />
-                      <rect x="78" y="8" width="14" height="14" fill="currentColor" />
-                      <rect x="0" y="70" width="30" height="30" fill="currentColor" />
-                      <rect x="4" y="74" width="22" height="22" fill="#fff" />
-                      <rect x="8" y="78" width="14" height="14" fill="currentColor" />
-                      <rect x="40" y="10" width="8" height="8" fill="currentColor" />
-                      <rect x="52" y="10" width="8" height="8" fill="currentColor" />
-                      <rect x="40" y="40" width="20" height="20" fill="currentColor" />
-                      <rect x="45" y="45" width="10" height="10" fill="#fff" />
-                      <rect x="70" y="50" width="10" height="20" fill="currentColor" />
-                      <rect x="20" y="40" width="10" height="10" fill="currentColor" />
-                      <rect x="70" y="80" width="20" height="10" fill="currentColor" />
-                    </svg>
+                  <div className="w-16 h-16 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-2xl flex-shrink-0">
+                    ⚡
                   </div>
-                  <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="space-y-1 flex-1 min-w-0">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                      Instant Zero-Fee Settlement
+                      Instant Zero-Fee Seller UPI Settlement
                     </span>
                     <p className="font-semibold text-xs text-white">
-                      Scan via BHIM, Google Pay, PhonePe, or Paytm
+                      A live scannable UPI QR &amp; verification popup opens when you click Proceed to Payment.
                     </p>
                     <p className="text-[11px] text-slate-400 font-mono break-all">
-                      VPA: <span className="text-emerald-400">artisancrafts@upi</span>
+                      Merchant VPA: <span id="checkout-live-upi-vpa" className="text-emerald-400">Loading store gateway…</span>
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Card Tab View (Hidden by default) */}
+              {/* Online Gateway / Card / NetBanking / Wallet Tab View (Real Seller Gateway Pipeline) */}
               <div id="pay-view-card" className="space-y-3 pt-2 hidden">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-300">Card Number</label>
-                  <input
-                    type="text"
-                    placeholder="4000 1234 5678 9010"
-                    maxLength={19}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none focus:border-emerald-500"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-300">Expiry (MM/YY)</label>
-                    <input
-                      type="text"
-                      placeholder="12/28"
-                      maxLength={5}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none focus:border-emerald-500"
-                    />
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-white">🔒 Real-Time Hosted Gateway Checkout</span>
+                    <span id="checkout-live-gw-mode" className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">SELLER GATEWAY</span>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-300">CVV</label>
-                    <input
-                      type="password"
-                      placeholder="•••"
-                      maxLength={4}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none focus:border-emerald-500"
-                    />
-                  </div>
+                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                    Cards, NetBanking, UPI &amp; Wallets are processed securely inside the seller&apos;s configured payment gateway popup (<span id="checkout-live-gw-name" className="text-emerald-400 font-semibold">loading…</span>). No card numbers are entered or stored on this page.
+                  </p>
                 </div>
               </div>
 
@@ -4493,151 +4595,16 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
                   Our delivery executive carries a secure POS scanner. An SMS OTP verification will be required upon courier handover.
                 </p>
               </div>
-            </div>
-          </div>
-
-          {/* Right Column: Order Summary & Place Order Action */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6 space-y-4 sm:space-y-6 shadow-xl sticky top-24">
-              <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider">
-                Order Items &amp; Breakdown
-              </h3>
-
-              <div id="checkout-items-list" className="space-y-3 border-b border-slate-800 pb-4 max-h-60 overflow-y-auto">
-                {/* Populated dynamically by store.js */}
-              </div>
-
-              {/* Offer / Promo Voucher Code Section */}
-              <div className="space-y-2 border-b border-slate-800 pb-4">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="checkout-coupon-input" className="text-[11px] font-semibold text-slate-300">
-                    🏷️ Privilege Coupon / Offer Code
-                  </label>
-                  <span className="text-[10px] text-emerald-400 font-mono">Try: FESTIVE2026</span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    id="checkout-coupon-input"
-                    placeholder="ENTER CODE"
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white placeholder:text-slate-600 outline-none focus:border-emerald-500"
-                  />
-                  <button
-                    type="button"
-                    id="checkout-coupon-apply"
-                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white text-xs font-bold transition-all cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </div>
-                <div
-                  id="checkout-active-coupon"
-                  className="hidden items-center justify-between p-2 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs"
-                >
-                  <div className="flex items-center gap-1.5 text-emerald-400">
-                    <span>✓</span>
-                    <span id="checkout-coupon-tag" className="font-mono font-bold">PROMO</span>
-                    <span id="checkout-coupon-discount-text" className="text-[11px] text-emerald-300">(-15%)</span>
-                  </div>
-                  <button
-                    type="button"
-                    id="checkout-coupon-remove"
-                    className="text-rose-400 hover:text-rose-300 text-xs font-bold p-1 cursor-pointer"
-                  >
-                    Remove ✕
-                  </button>
-                </div>
-
-                {/* Available Store Offers Tray (Live fetched from store) */}
-                <div id="checkout-available-promos-container" className="space-y-1.5 pt-1">
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">
-                    ⚡ Available Store Offers (Click to Apply):
-                  </span>
-                  <div id="checkout-available-promos" className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      data-promo="FESTIVE2026"
-                      className="promo-chip px-2.5 py-1 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <span className="font-bold">FESTIVE2026</span>
-                      <span className="text-emerald-400 bg-emerald-500/20 px-1 rounded font-sans">15% OFF</span>
-                    </button>
-                    <button
-                      type="button"
-                      data-promo="GIHERITAGE"
-                      className="promo-chip px-2.5 py-1 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <span className="font-bold">GIHERITAGE</span>
-                      <span className="text-emerald-400 bg-emerald-500/20 px-1 rounded font-sans">20% OFF</span>
-                    </button>
-                    <button
-                      type="button"
-                      data-promo="ARTISAN10"
-                      className="promo-chip px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <span className="font-bold">ARTISAN10</span>
-                      <span className="text-slate-400 bg-slate-800 px-1 rounded font-sans">10% OFF</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3 text-xs text-slate-300 border-b border-slate-800 pb-4">
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span id="checkout-subtotal" className="font-mono font-bold text-white">₹0.00</span>
-                </div>
-                <div id="checkout-discount-row" className="hidden justify-between text-emerald-400">
-                  <span>Coupon Discount</span>
-                  <span id="checkout-discount" className="font-mono font-bold">-₹0.00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Shipping ({logistics?.name || 'BlueDart Air'})</span>
-                  <span id="checkout-shipping" className="font-mono text-emerald-400 font-semibold">{shippingCost}</span>
-                </div>
-                <div className="flex justify-between text-slate-500 text-[11px]">
-                  <span>{taxLabel}</span>
-                  <span>Included</span>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-baseline pt-1">
-                <span className="font-bold text-sm text-white">Total Payable</span>
-                <span id="checkout-total" className="font-mono font-bold text-xl text-emerald-400">
-                  ₹0.00
-                </span>
-              </div>
-
-              <div className="insured-delivery-guarantee-badge p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40 text-[11px] text-emerald-300 flex items-center gap-2">
-                <span>🛡️</span>
-                <span>{guarantee}</span>
-              </div>
 
               <button
                 type="button"
                 id="btn-place-order"
                 className="w-full py-3.5 sm:py-4 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition-all cursor-pointer"
               >
-                <span>Authorize &amp; Place SellerHub Order</span>
-                <span>✓</span>
+                <span>Proceed to Secure Payment</span>
+                <span>→</span>
               </button>
             </div>
-
-            {/* Relevant Product Add Suggestions / Checkout Upsells (hidden until store has other listed products) */}
-            {showUpsells && (
-            <div id="checkout-upsells-box" className="hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm">shopping_bag</span>
-                  <span>{upsellsTitle}</span>
-                </h4>
-                <span className="text-[10px] text-slate-400 font-mono">1-Click Add</span>
-              </div>
-              <div id="checkout-upsells-list" className="space-y-2.5">
-                {/* Injected dynamically via store.js */}
-              </div>
-            </div>
-            )}
           </div>
         </div>
 
@@ -4841,60 +4808,148 @@ export const checkoutSummaryDefinition: ComponentDefinition = {
           </div>
         </div>
 
-        {/* Order Confirmation Receipt Modal (Triggered on #btn-place-order) */}
+        {/* Real-Time Payment Gateway Pipeline Popup Modal */}
+        <div
+          id="checkout-payment-pipeline-modal"
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pay-pipe-title"
+        >
+          <div className="max-w-lg w-full max-w-[calc(100vw-24px)] mx-auto rounded-2xl border border-emerald-500/40 bg-slate-900 p-4 sm:p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+                  Sellerz Secure Payment Pipeline
+                </div>
+                <h3 id="pay-pipe-title" className="font-heading text-base sm:text-lg font-bold text-white">
+                  Authorize Payment
+                </h3>
+              </div>
+              <button type="button" id="pay-pipe-close" aria-label="Close payment window" className="w-8 h-8 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300 text-sm cursor-pointer">✕</button>
+            </div>
+
+            {/* 3-Step Pipeline Tracker */}
+            <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono">
+              <div id="pay-pipe-step-1" className="p-2 rounded-lg border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold">
+                1. Session
+              </div>
+              <div id="pay-pipe-step-2" className="p-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 font-semibold">
+                2. Authorize
+              </div>
+              <div id="pay-pipe-step-3" className="p-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 font-semibold">
+                3. Receipt
+              </div>
+            </div>
+
+            {/* Dynamic Amount & Gateway Header */}
+            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+              <div className="min-w-0">
+                <div id="pay-pipe-store-label" className="font-bold text-white truncate">Store</div>
+                <div className="text-[11px] font-mono text-slate-400">
+                  <span id="pay-pipe-gw-name">Gateway</span> · <span id="pay-pipe-gw-mode" className="text-amber-400 font-bold">SANDBOX</span>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-[10px] text-slate-400">Payable</div>
+                <div id="pay-pipe-amount" className="text-lg font-mono font-black text-emerald-400">₹0.00</div>
+              </div>
+            </div>
+
+            <div id="pay-pipe-error" className="hidden p-2.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs"></div>
+
+            {/* Dynamic Gateway Action Body (filled by store.js) */}
+            <div id="pay-pipe-body" className="space-y-3 text-xs text-slate-200"></div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <button type="button" id="pay-pipe-cancel" className="px-4 py-2 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">
+                Cancel
+              </button>
+              <span className="text-[10px] text-slate-400 font-mono">🔒 Direct Seller Settlement</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Final Order Summary Receipt Modal (Dual-Line Brand: Sellerz + Store X) */}
         <div
           id="checkout-order-success"
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto"
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-w-lg w-full max-w-[calc(100vw-32px)] mx-auto rounded-2xl border border-emerald-500/40 bg-slate-900 p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-2xl text-center">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 mx-auto flex items-center justify-center text-2xl sm:text-3xl">
-              ✨
+          <div className="max-w-lg w-full max-w-[calc(100vw-24px)] mx-auto rounded-2xl border border-emerald-500/40 bg-slate-900 p-4 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl text-center my-auto">
+            {/* Two-Line Branding: Sellerz & Store X */}
+            <div className="pb-3 border-b border-slate-800 space-y-0.5">
+              <div className="text-xs sm:text-sm font-black tracking-[0.22em] uppercase text-emerald-400">
+                Sellerz
+              </div>
+              <div id="confirmed-store-name" className="font-heading text-xl sm:text-2xl font-extrabold text-white tracking-tight break-words">
+                Store
+              </div>
             </div>
-            <div className="space-y-2">
+
+            <div className="w-14 h-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 mx-auto flex items-center justify-center text-2xl">
+              ✓
+            </div>
+            <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Order Dispatched &amp; Confirmed
+                Final Order Summary • Confirmed
               </span>
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-white break-words">
-                Thank You for Supporting Master Guild Artisans
+              <h2 className="font-heading text-lg sm:text-xl font-bold text-white break-words">
+                Thank You for Your Order!
               </h2>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Your order is confirmed and scheduled for insured priority dispatch. A confirmation receipt and tax invoice has been sent to your email.
+                Your order and payment receipt have been saved in real time and synced with the seller.
               </p>
             </div>
 
             <div className="p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 text-left space-y-2 text-xs font-mono">
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                 <span className="text-slate-400">Order Reference:</span>
-                <span id="confirmed-order-id" className="text-emerald-400 font-bold">SOV-849204</span>
+                <span id="confirmed-order-id" className="text-emerald-400 font-bold">—</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                 <span className="text-slate-400">Tracking AWB:</span>
-                <span id="confirmed-tracking-awb" className="text-white">BD-AIR-948201IN</span>
+                <span id="confirmed-tracking-awb" className="text-white">—</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <span className="text-slate-400">Courier Partner:</span>
-                <span className="text-white">BlueDart Priority Air</span>
+                <span className="text-slate-400">Payment Gateway:</span>
+                <span id="confirmed-gateway-name" className="text-white">—</span>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <span className="text-slate-400">Transaction / UTR:</span>
+                <span id="confirmed-txn-ref" className="text-white break-all">—</span>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                <span className="text-slate-400">Amount:</span>
+                <span id="confirmed-order-total" className="text-emerald-400 font-bold">₹0.00</span>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                 <span className="text-slate-400">Payment Status:</span>
-                <span className="text-emerald-400 font-bold">Authorized / Completed</span>
+                <span id="confirmed-payment-status" className="text-emerald-400 font-bold">VERIFIED</span>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row gap-3">
-              <a
-                href="shop.html"
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-xs uppercase tracking-wider text-center"
+            <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                id="btn-print-order-receipt"
+                onClick={() => { if (typeof window !== 'undefined') window.print(); }}
+                className="py-2.5 px-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs cursor-pointer"
               >
-                Return to Shop
+                Print Receipt
+              </button>
+              <a
+                href="account.html"
+                className="py-2.5 px-4 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 font-semibold text-xs text-center"
+              >
+                Track Order
               </a>
               <a
-                href="index.html"
-                className="py-3 px-4 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 font-semibold text-xs text-center"
+                href="shop.html"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-xs uppercase tracking-wider text-center"
               >
-                Storefront Home
+                Return to Shop
               </a>
             </div>
           </div>

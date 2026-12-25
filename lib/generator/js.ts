@@ -6769,6 +6769,8 @@ export function generateStoreJs(blueprint?: any): string {
       // Bind this seller's own UPI VPA into the UPI QR panel instead of any hardcoded store VPA
       const upiGw = enabled.find((g) => g.id === 'direct_upi' && g.upiVpa) || enabled.find((g) => g.supportsUpi && g.upiVpa);
       const resolvedVpa = (cfg.checkoutUpiVpa || (upiGw && upiGw.upiVpa) || (getStoreSlug() + '@upi'));
+      const liveVpaEl = document.getElementById('checkout-live-upi-vpa');
+      if (liveVpaEl) liveVpaEl.textContent = resolvedVpa;
       const upiView = document.getElementById('pay-view-upi');
       if (upiView) {
         upiView.querySelectorAll('span.text-emerald-400').forEach((sp) => {
@@ -6781,6 +6783,11 @@ export function generateStoreJs(blueprint?: any): string {
       if (!enabled.some((g) => g.id === activeCheckoutGatewayId)) {
         activeCheckoutGatewayId = (upiGw && upiGw.id) || (prepaid[0] && prepaid[0].id) || (enabled[0] && enabled[0].id) || 'direct_upi';
       }
+      const activeGwObj = enabled.find((g) => g.id === activeCheckoutGatewayId) || prepaid[0] || enabled[0];
+      const liveGwNameEl = document.getElementById('checkout-live-gw-name');
+      const liveGwModeEl = document.getElementById('checkout-live-gw-mode');
+      if (liveGwNameEl && activeGwObj) liveGwNameEl.textContent = activeGwObj.name || activeGwObj.id;
+      if (liveGwModeEl && activeGwObj) liveGwModeEl.textContent = (activeGwObj.mode || 'SANDBOX').toUpperCase();
 
       const tabContainer = tabBtns[0] ? tabBtns[0].parentElement : null;
       if (tabContainer && tabContainer.parentElement) {
@@ -7160,7 +7167,233 @@ export function generateStoreJs(blueprint?: any): string {
       });
     }
 
-    // Place Order Action
+    // Helper: load external PSP JS SDK lazily (Razorpay / Cashfree)
+    function loadExtScript(src) {
+      return new Promise(function (resolve) {
+        if (document.querySelector('script[src="' + src + '"]')) { resolve(true); return; }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(true); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function setPayPipeStep(stepNum) {
+      [1, 2, 3].forEach(function (n) {
+        const el = document.getElementById('pay-pipe-step-' + n);
+        if (!el) return;
+        if (n <= stepNum) {
+          el.className = 'p-2 rounded-lg border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold';
+        } else {
+          el.className = 'p-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-400 font-semibold';
+        }
+      });
+    }
+
+    function openPaymentPipelineModal(tx, ctxMeta) {
+      return new Promise(function (resolve) {
+        const modal = document.getElementById('checkout-payment-pipeline-modal');
+        const bodyEl = document.getElementById('pay-pipe-body');
+        const errEl = document.getElementById('pay-pipe-error');
+        const storeEl = document.getElementById('pay-pipe-store-label');
+        const gwNameEl = document.getElementById('pay-pipe-gw-name');
+        const gwModeEl = document.getElementById('pay-pipe-gw-mode');
+        const amtEl = document.getElementById('pay-pipe-amount');
+        const closeBtn = document.getElementById('pay-pipe-close');
+        const cancelBtn = document.getElementById('pay-pipe-cancel');
+
+        if (!modal || !bodyEl) {
+          resolve({ verified: true, transaction: tx });
+          return;
+        }
+
+        const displayStore = ctxMeta.storeName || getStoreSlug() || 'Store';
+        if (storeEl) storeEl.textContent = displayStore;
+        if (gwNameEl) gwNameEl.textContent = tx.gatewayName || tx.gatewayId;
+        if (gwModeEl) gwModeEl.textContent = (tx.gatewayId === 'cod' ? 'COD' : (tx.providerMode || 'SANDBOX'));
+        if (amtEl) amtEl.textContent = '₹' + Number(tx.amountInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+        setPayPipeStep(2);
+        modal.classList.remove('hidden');
+
+        let settled = false;
+        function finish(result) {
+          if (settled) return;
+          settled = true;
+          modal.classList.add('hidden');
+          resolve(result);
+        }
+        function showErr(msg) {
+          if (!errEl) return;
+          errEl.textContent = msg || 'Payment verification failed. Please retry.';
+          errEl.classList.remove('hidden');
+        }
+        if (closeBtn) closeBtn.onclick = function () { finish({ verified: false, cancelled: true }); };
+        if (cancelBtn) cancelBtn.onclick = function () { finish({ verified: false, cancelled: true }); };
+
+        async function callVerify(extra) {
+          const authToken = typeof Auth !== 'undefined' ? Auth.getToken() : '';
+          const vRes = await fetch('/api/buyer/payments', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(authToken ? { 'Authorization': 'Bearer ' + authToken } : {}),
+            },
+            body: JSON.stringify(Object.assign({
+              action: 'verify',
+              storeId: ctxMeta.storeId,
+              transactionId: tx.id,
+            }, extra || {})),
+          });
+          const vData = await vRes.json().catch(function () { return {}; });
+          if (!vRes.ok || !vData.success) {
+            throw new Error(vData.error || 'Payment could not be verified.');
+          }
+          setPayPipeStep(3);
+          return vData.transaction;
+        }
+
+        // Branch 1: Cash on Delivery
+        if (tx.gatewayId === 'cod') {
+          bodyEl.innerHTML =
+            '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">' +
+            '<div class="font-bold text-white">📦 Confirm Cash on Delivery</div>' +
+            '<p class="text-[11px] text-slate-400">Pay ₹' + Number(tx.amountInr || 0).toFixed(2) + ' by cash or UPI QR at your doorstep when the courier arrives.</p>' +
+            '</div>' +
+            '<button type="button" id="pay-pipe-cod-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold uppercase tracking-wider cursor-pointer">Confirm COD Order ✓</button>';
+          const b = document.getElementById('pay-pipe-cod-btn');
+          if (b) b.onclick = async function () {
+            b.disabled = true; b.textContent = 'Confirming COD...';
+            try {
+              const vtx = await callVerify({ codConfirm: true });
+              finish({ verified: true, transaction: vtx });
+            } catch (e) { showErr(e.message); b.disabled = false; b.textContent = 'Confirm COD Order ✓'; }
+          };
+          return;
+        }
+
+        // Branch 2: Razorpay live Checkout SDK
+        if (tx.gatewayId === 'razorpay' && tx.hasLiveCredentials && tx.pspOrderId && tx.razorpayKeyId) {
+          bodyEl.innerHTML =
+            '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">' +
+            '<div class="font-bold text-white">Razorpay Secure Checkout Ready</div>' +
+            '<p class="text-[11px] text-slate-400">Pay via UPI, Card, NetBanking or Wallet inside Razorpay.</p>' +
+            '</div>' +
+            '<button type="button" id="pay-pipe-rzp-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Razorpay Checkout →</button>';
+          const b = document.getElementById('pay-pipe-rzp-btn');
+          if (b) b.onclick = async function () {
+            b.disabled = true; b.textContent = 'Loading Razorpay...';
+            const ok = await loadExtScript('https://checkout.razorpay.com/v1/checkout.js');
+            if (!ok || !window.Razorpay) { showErr('Unable to load Razorpay SDK.'); b.disabled = false; b.textContent = 'Retry Razorpay Checkout →'; return; }
+            const rzp = new window.Razorpay({
+              key: tx.razorpayKeyId,
+              amount: tx.amountPaise,
+              currency: tx.currency || 'INR',
+              name: displayStore,
+              description: 'Order ' + tx.orderRef,
+              order_id: tx.pspOrderId,
+              prefill: { name: ctxMeta.name, email: ctxMeta.email, contact: ctxMeta.phone },
+              handler: async function (resp) {
+                try {
+                  const vtx = await callVerify({
+                    razorpayOrderId: resp.razorpay_order_id,
+                    razorpayPaymentId: resp.razorpay_payment_id,
+                    razorpaySignature: resp.razorpay_signature,
+                  });
+                  finish({ verified: true, transaction: vtx });
+                } catch (e) { showErr(e.message); b.disabled = false; b.textContent = 'Retry Razorpay Checkout →'; }
+              },
+              modal: { ondismiss: function () { b.disabled = false; b.textContent = 'Open Razorpay Checkout →'; } },
+            });
+            rzp.open();
+          };
+          return;
+        }
+
+        // Branch 3: Cashfree live Checkout session
+        if (tx.gatewayId === 'cashfree' && tx.hasLiveCredentials && tx.paymentSessionId) {
+          bodyEl.innerHTML =
+            '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">' +
+            '<div class="font-bold text-white">Cashfree Secure Checkout Ready</div>' +
+            '<p class="text-[11px] text-slate-400">Complete payment in the Cashfree window, then click Verify Payment Status.</p>' +
+            '</div>' +
+            '<button type="button" id="pay-pipe-cf-open" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold uppercase tracking-wider cursor-pointer">Open Cashfree Checkout →</button>' +
+            '<button type="button" id="pay-pipe-cf-verify" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">I Have Paid — Verify Payment ✓</button>';
+          const openB = document.getElementById('pay-pipe-cf-open');
+          const verB = document.getElementById('pay-pipe-cf-verify');
+          if (openB) openB.onclick = async function () {
+            if (tx.checkoutUrl) { window.open(tx.checkoutUrl, '_blank', 'noopener,width=520,height=720'); return; }
+            const ok = await loadExtScript('https://sdk.cashfree.com/js/v3/cashfree.js');
+            if (ok && window.Cashfree) {
+              const cf = window.Cashfree({ mode: tx.providerMode === 'LIVE' ? 'production' : 'sandbox' });
+              cf.checkout({ paymentSessionId: tx.paymentSessionId, redirectTarget: '_modal' }).then(async function () {
+                try {
+                  const vtx = await callVerify({});
+                  finish({ verified: true, transaction: vtx });
+                } catch (e) { showErr(e.message); }
+              });
+            } else {
+              showErr('Unable to load Cashfree SDK.');
+            }
+          };
+          if (verB) verB.onclick = async function () {
+            verB.disabled = true; verB.textContent = 'Checking Cashfree status...';
+            try {
+              const vtx = await callVerify({});
+              finish({ verified: true, transaction: vtx });
+            } catch (e) { showErr(e.message); verB.disabled = false; verB.textContent = 'I Have Paid — Verify Payment ✓'; }
+          };
+          return;
+        }
+
+        // Branch 4: Direct UPI QR + Deep Link + 12-digit UTR verification (or Sandbox verify)
+        const qrHtml = tx.upiQrUrl
+          ? '<img src="' + tx.upiQrUrl + '" alt="UPI QR" class="w-36 h-36 rounded-lg bg-white p-1.5 mx-auto shadow-md" />'
+          : '';
+        const vpaHtml = tx.upiVpa
+          ? '<div class="font-mono text-[11px] text-emerald-300 text-center break-all">VPA: ' + tx.upiVpa + '</div>'
+          : '';
+        const deepLinkHtml = tx.upiIntentUrl
+          ? '<a href="' + tx.upiIntentUrl + '" class="block w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-center text-xs">Open UPI App (GPay / PhonePe / Paytm) ↗</a>'
+          : '';
+        const sandboxBtnHtml = tx.providerMode === 'SANDBOX'
+          ? '<button type="button" id="pay-pipe-sbx-btn" class="w-full py-2.5 rounded-xl border border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold text-xs cursor-pointer">Simulate Sandbox Payment Approval</button>'
+          : '';
+
+        bodyEl.innerHTML =
+          '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-center">' +
+          qrHtml + vpaHtml + deepLinkHtml +
+          '</div>' +
+          '<div class="space-y-1.5">' +
+          '<label for="pay-pipe-utr" class="block text-[11px] font-semibold text-slate-300">Enter UPI UTR / Transaction Reference (12 digits)</label>' +
+          '<input id="pay-pipe-utr" type="text" maxlength="22" placeholder="e.g. 435812349876" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase text-white outline-none focus:border-emerald-500" />' +
+          '</div>' +
+          '<button type="button" id="pay-pipe-utr-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold uppercase tracking-wider cursor-pointer">Confirm &amp; Verify Payment ✓</button>' +
+          sandboxBtnHtml;
+
+        const utrBtn = document.getElementById('pay-pipe-utr-btn');
+        if (utrBtn) utrBtn.onclick = async function () {
+          const utr = (document.getElementById('pay-pipe-utr') || {}).value || '';
+          utrBtn.disabled = true; utrBtn.textContent = 'Verifying UTR...';
+          try {
+            const vtx = await callVerify({ utrReference: String(utr).trim().toUpperCase() });
+            finish({ verified: true, transaction: vtx });
+          } catch (e) { showErr(e.message); utrBtn.disabled = false; utrBtn.textContent = 'Confirm & Verify Payment ✓'; }
+        };
+        const sbxBtn = document.getElementById('pay-pipe-sbx-btn');
+        if (sbxBtn) sbxBtn.onclick = async function () {
+          sbxBtn.disabled = true; sbxBtn.textContent = 'Authorizing Sandbox Payment...';
+          try {
+            const vtx = await callVerify({ sandboxConfirm: true });
+            finish({ verified: true, transaction: vtx });
+          } catch (e) { showErr(e.message); sbxBtn.disabled = false; sbxBtn.textContent = 'Simulate Sandbox Payment Approval'; }
+        };
+      });
+    }
+
+    // Place Order Action (Real-Time Seller Payment Gateway Pipeline)
     placeOrderBtn.addEventListener('click', async function () {
       const activeUser = Auth.getUser();
       const wishlist = (window.SovereignWishlist && typeof window.SovereignWishlist.getWishlist === 'function')
@@ -7171,16 +7404,9 @@ export function generateStoreJs(blueprint?: any): string {
         return Boolean(i.fromWishlist || wishlistIds.has(String(i.id)));
       });
 
-      // Business Rule: Added wishlist items can only be purchased after signin/register
-      if (hasWishlistItems && (!activeUser || !activeUser.name)) {
+      // Require sign-in before payment initiation
+      if ((!activeUser || !activeUser.email) && hasWishlistItems) {
         Auth.openAuthModal('signin');
-        const authErr = document.getElementById('auth-modal-error');
-        const authErrText = document.getElementById('auth-modal-error-text');
-        if (authErr && authErrText) {
-          authErrText.innerHTML = '<span class="material-symbols-outlined text-sm align-middle mr-1 text-amber-400">lock</span> <span>Sign In Required: Please sign in or register to authorize and place your sovereign order. Sign In Required: Items saved from your wishlist can only be purchased after signing in or registering an account.</span>';
-          authErr.classList.add('auth-signin-required-banner');
-          authErr.classList.remove('hidden');
-        }
         return;
       }
 
@@ -7205,12 +7431,6 @@ export function generateStoreJs(blueprint?: any): string {
         return;
       }
 
-      placeOrderBtn.disabled = true;
-      placeOrderBtn.textContent = 'Authorizing & Signing SellerHub Order...';
-
-      const orderRef = 'SOV-' + Math.floor(100000 + Math.random() * 900000);
-      const trackingAwb = 'BD-AIR-' + Math.floor(100000 + Math.random() * 900000) + 'IN';
-
       const parseRupees = function (el) {
         if (!el) return 0;
         const v = parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, ''));
@@ -7221,12 +7441,78 @@ export function generateStoreJs(blueprint?: any): string {
       const totalVal = parseRupees(totalEl);
       const discountVal = Math.max(0, Math.round((subtotalVal + shippingVal - totalVal) * 100) / 100);
 
+      const storeSlug = (window.SovereignStore && window.SovereignStore.storeId) || getStoreSlug() || 'artisancrafts';
+      const displayStoreName =
+        (window.SovereignStore && (window.SovereignStore.storeName || window.SovereignStore.name)) ||
+        (document.title ? document.title.split(' - ')[0].trim() : '') ||
+        storeSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
       const resolvedGatewayId = activeCheckoutPayTab === 'cod' ? 'cod' : (activeCheckoutGatewayId || 'direct_upi');
+      const orderRef = 'SOV-' + Math.floor(100000 + Math.random() * 900000);
+      const trackingAwb = 'BD-AIR-' + Math.floor(100000 + Math.random() * 900000) + 'IN';
+
+      // Step 1: Initiate real payment session via seller's configured payment gateway
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.textContent = 'Opening Seller Payment Pipeline...';
+      const authToken = typeof Auth !== 'undefined' ? Auth.getToken() : '';
+      let verifiedPaymentTx = null;
+      try {
+        const initRes = await fetch('/api/buyer/payments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { 'Authorization': 'Bearer ' + authToken } : {}),
+          },
+          body: JSON.stringify({
+            action: 'initiate',
+            storeId: storeSlug,
+            gatewayId: resolvedGatewayId,
+            amountInr: totalVal,
+            orderRef: orderRef,
+            buyerName: validation.data.name,
+            buyerEmail: validation.data.email,
+            buyerPhone: validation.data.phone,
+            returnUrl: window.location.href,
+          }),
+        });
+        if (initRes.status === 401) {
+          Auth.openAuthModal('signin');
+          placeOrderBtn.disabled = false;
+          placeOrderBtn.textContent = 'Proceed to Secure Payment →';
+          return;
+        }
+        const initData = await initRes.json().catch(function () { return {}; });
+        if (!initRes.ok || !initData.success || !initData.transaction) {
+          throw new Error(initData.error || 'Could not start seller payment gateway.');
+        }
+
+        // Step 2: Open interactive payment popup pipeline & wait for server verification
+        const pipeRes = await openPaymentPipelineModal(initData.transaction, {
+          storeId: storeSlug,
+          storeName: displayStoreName,
+          name: validation.data.name,
+          email: validation.data.email,
+          phone: validation.data.phone,
+        });
+        if (!pipeRes || !pipeRes.verified || !pipeRes.transaction) {
+          placeOrderBtn.disabled = false;
+          placeOrderBtn.textContent = 'Proceed to Secure Payment →';
+          return;
+        }
+        verifiedPaymentTx = pipeRes.transaction;
+      } catch (payErr) {
+        alert('⚠️ Payment Initiation Failed: ' + (payErr && payErr.message ? payErr.message : 'Gateway unavailable.'));
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.textContent = 'Proceed to Secure Payment →';
+        return;
+      }
+
+      placeOrderBtn.textContent = 'Finalizing Verified Order...';
+
       const orderRecord = {
         id: orderRef,
         orderNumber: orderRef,
         awb: trackingAwb,
-        storeId: (window.SovereignStore && window.SovereignStore.storeId) || getStoreSlug() || 'artisancrafts',
+        storeId: storeSlug,
         customerName: validation.data.name,
         email: validation.data.email,
         phone: validation.data.phone,
@@ -7237,10 +7523,13 @@ export function generateStoreJs(blueprint?: any): string {
         promoCode: localStorage.getItem(getStoreKey('sovereign_coupon_code')) || undefined,
         currency: 'INR',
         status: 'confirmed',
-        paymentMethod: activeCheckoutPayTab.toUpperCase(),
-        paymentGatewayId: resolvedGatewayId,
+        paymentMethod: (verifiedPaymentTx.gatewayId || activeCheckoutPayTab).toUpperCase(),
+        paymentGatewayId: verifiedPaymentTx.gatewayId || resolvedGatewayId,
+        paymentGatewayName: verifiedPaymentTx.gatewayName || resolvedGatewayId,
+        paymentTransactionId: verifiedPaymentTx.id,
+        utrReference: verifiedPaymentTx.utrReference || verifiedPaymentTx.pspPaymentId || undefined,
         paymentPipeline: 'SELLER_TO_BUYER',
-        paymentStatus: activeCheckoutPayTab === 'cod' ? 'pending' : 'paid',
+        paymentStatus: verifiedPaymentTx.status === 'PAID' ? 'paid' : 'pending',
         fulfillmentStatus: 'processing',
         shippingAddress: {
           recipientName: validation.data.name,
@@ -7315,7 +7604,7 @@ export function generateStoreJs(blueprint?: any): string {
         }
         alert('⚠️ Order Not Confirmed: ' + rejectionMsg);
         placeOrderBtn.disabled = false;
-        placeOrderBtn.textContent = 'Authorize & Place SellerHub Order ✓';
+        placeOrderBtn.textContent = 'Proceed to Secure Payment →';
         return;
       }
 
@@ -7358,9 +7647,19 @@ export function generateStoreJs(blueprint?: any): string {
 
       if (confirmedOrderIdEl) confirmedOrderIdEl.textContent = orderRecord.id || orderRef;
       if (confirmedAwbEl) confirmedAwbEl.textContent = orderRecord.awb || trackingAwb;
+      const cStoreEl = document.getElementById('confirmed-store-name');
+      const cGwEl = document.getElementById('confirmed-gateway-name');
+      const cRefEl = document.getElementById('confirmed-txn-ref');
+      const cTotEl = document.getElementById('confirmed-order-total');
+      const cStatEl = document.getElementById('confirmed-payment-status');
+      if (cStoreEl) cStoreEl.textContent = displayStoreName;
+      if (cGwEl) cGwEl.textContent = (verifiedPaymentTx.gatewayName || resolvedGatewayId) + ' (' + (verifiedPaymentTx.gatewayId === 'cod' ? 'COD' : verifiedPaymentTx.providerMode) + ')';
+      if (cRefEl) cRefEl.textContent = verifiedPaymentTx.utrReference || verifiedPaymentTx.pspPaymentId || verifiedPaymentTx.id || '—';
+      if (cTotEl) cTotEl.textContent = '₹' + Number(totalVal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (cStatEl) cStatEl.textContent = verifiedPaymentTx.status === 'PAID' ? 'VERIFIED / PAID' : 'COD PENDING';
       if (successModal) successModal.classList.remove('hidden');
       placeOrderBtn.disabled = false;
-      placeOrderBtn.textContent = 'Authorize & Place SellerHub Order ✓';
+      placeOrderBtn.textContent = 'Proceed to Secure Payment →';
     });
   }
 
