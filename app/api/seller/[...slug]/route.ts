@@ -19,6 +19,7 @@ import {
   loginSeller,
   registerSellerAndStore,
   resolveAuthenticatedSellerStoreId,
+  resolveSellerTargetStoreId,
 } from '@/lib/auth/seller-auth';
 import { successCompat, error, created, withApiHandler } from '@/lib/api/response';
 
@@ -191,11 +192,12 @@ export async function GET(
 
   // 1. Context: /api/seller/context OR /api/seller/[storeId]/context
   if (fullPath === 'context' || parts[parts.length - 1] === 'context') {
-    const requestedStoreId =
-      parts.length > 1
-        ? parts[0]
-        : extractStoreIdFromRequest(request);
     const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 1 ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const authenticated = Boolean(cookieStoreId);
     const ctx = await getActiveStoreContext(requestedStoreId, cookieStoreId);
     return NextResponse.json({ ...ctx, authenticated, cookieStoreId: cookieStoreId || null });
@@ -204,9 +206,11 @@ export async function GET(
   // 2b. Merchant Profile: /api/seller/[storeId]/profile
   if (parts[parts.length - 1] === 'profile') {
     try {
-      const targetStoreId =
-        extractStoreIdFromRequest(request, undefined, parts.length > 1 ? parts[0] : undefined) ||
-        'artisancrafts';
+      const targetStoreId = resolveSellerTargetStoreId(
+        request,
+        parts.length > 1 ? { storeId: parts[0] } : undefined,
+        'artisancrafts'
+      );
       const { settingsService } = await import('@/lib/data/settings');
       const settings = await settingsService.get(undefined, targetStoreId);
       const ctx = await getActiveStoreContext(targetStoreId);
@@ -246,12 +250,12 @@ export async function GET(
 
   // 2. Operational Metrics (live aggregation from orders, products, warranties, support & leads)
   if (parts.includes('operational-metrics')) {
-    const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'operational-metrics' ? parts[0] : undefined);
     const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
-    const effectiveRequested =
-      cookieStoreId && (!requestedStoreId || requestedStoreId === 'artisancrafts' || isTenantMatch(cookieStoreId, requestedStoreId))
-        ? cookieStoreId
-        : requestedStoreId;
+    const effectiveRequested = resolveSellerTargetStoreId(
+      request,
+      parts.length > 1 && parts[0] !== 'operational-metrics' ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(effectiveRequested, cookieStoreId);
     const scopedId = ctx.store.slug || ctx.store.id;
     const [
@@ -497,7 +501,11 @@ export async function GET(
 
   // 3. Channel Metrics (live aggregation from store lead & support queues)
   if (parts.includes('channel-metrics')) {
-    const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'channel-metrics' ? parts[0] : undefined);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 1 && parts[0] !== 'channel-metrics' ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(requestedStoreId);
     const scopedId = ctx.store.slug || ctx.store.id;
     const [{ getLeadGenerationHub }, { getStoreSupportDashboard }] = await Promise.all([
@@ -534,7 +542,11 @@ export async function GET(
 
   // 4. Membership details (live from KYC & Membership service)
   if (parts.includes('membership')) {
-    const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'membership' ? parts[0] : undefined);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 1 && parts[0] !== 'membership' ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(requestedStoreId);
     const { getDashboardMembershipSummary } = await import('@/lib/data/kyc-service');
     const summary = await getDashboardMembershipSummary(ctx.store.slug || ctx.store.id);
@@ -546,7 +558,11 @@ export async function GET(
 
   // 5. Google Business Profile
   if (parts.includes('google-business')) {
-    const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 1 && parts[0] !== 'google-business' ? parts[0] : undefined);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 1 && parts[0] !== 'google-business' ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(requestedStoreId);
     return NextResponse.json({
       success: true,
@@ -563,9 +579,11 @@ export async function GET(
   if (parts.includes('gst-export')) {
     try {
       const { querySellerOrders, buildGstInvoicesCsv } = await import('@/lib/data/orders-intelligence-service');
-      const cookieStore = resolveAuthenticatedSellerStoreId(request);
-      const rawCand = parts[0] && parts[0] !== 'gst-export' ? parts[0] : cookieStore;
-      const storeId = extractStoreIdFromRequest(request, undefined, rawCand) || 'artisancrafts';
+      const storeId = resolveSellerTargetStoreId(
+        request,
+        parts[0] && parts[0] !== 'gst-export' ? { storeId: parts[0] } : undefined,
+        'artisancrafts'
+      );
       const data = await querySellerOrders(storeId);
       const ctx = await getActiveStoreContext(storeId);
       const { settingsService } = await import('@/lib/data/settings');
@@ -596,11 +614,11 @@ export async function GET(
         getOrdersVelocitySeries,
         buildGstInvoicesCsv,
       } = await import('@/lib/data/orders-intelligence-service');
-      const cookieStore = resolveAuthenticatedSellerStoreId(request);
-      const rawCand = parts[0] && parts[0] !== 'orders' ? parts[0] : cookieStore;
-      const storeId =
-        extractStoreIdFromRequest(request, undefined, rawCand) ||
-        normalizeTenantStoreId(cookieStore, 'artisancrafts');
+      const storeId = resolveSellerTargetStoreId(
+        request,
+        parts[0] && parts[0] !== 'orders' ? { storeId: parts[0] } : undefined,
+        'artisancrafts'
+      );
 
       if (fullPath.includes('orders/cancelled')) {
         const res = await querySellerOrders(storeId, { status: 'CANCELLED' });
@@ -692,9 +710,11 @@ export async function GET(
 
   // 7b. General Catalog Fleet Query
   if (parts.includes('catalog')) {
-    const storeId =
-      extractStoreIdFromRequest(request, undefined, parts[0] !== 'catalog' ? parts[0] : undefined) ||
-      'artisancrafts';
+    const storeId = resolveSellerTargetStoreId(
+      request,
+      parts[0] !== 'catalog' ? { storeId: parts[0] } : undefined,
+      'artisancrafts'
+    );
     const tab = request.nextUrl.searchParams.get('tab') || 'ALL';
     const category = request.nextUrl.searchParams.get('category') || undefined;
     const status = request.nextUrl.searchParams.get('status') || undefined;
@@ -744,8 +764,12 @@ export async function GET(
   }
 
   // Default fallback context
-  const requestedStoreId = extractStoreIdFromRequest(request, undefined, parts.length > 0 ? parts[0] : undefined);
-  const cookieStoreId = !requestedStoreId ? resolveAuthenticatedSellerStoreId(request) : undefined;
+  const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+  const requestedStoreId = resolveSellerTargetStoreId(
+    request,
+    parts.length > 0 ? { storeId: parts[0] } : undefined,
+    'artisancrafts'
+  );
   const ctx = await getActiveStoreContext(requestedStoreId, cookieStoreId);
   return NextResponse.json({ success: true, ...ctx });
 }
@@ -804,9 +828,11 @@ export async function POST(
   if (parts[parts.length - 1] === 'profile') {
     try {
       const body = await request.json().catch(() => ({}));
-      const targetStoreId =
-        extractStoreIdFromRequest(request, body, parts.length > 1 ? parts[0] : undefined) ||
-        'artisancrafts';
+      const targetStoreId = resolveSellerTargetStoreId(
+        request,
+        parts.length > 1 ? { ...body, storeId: body?.storeId || parts[0] } : body,
+        'artisancrafts'
+      );
       const { settingsService } = await import('@/lib/data/settings');
       const { sampleSettings } = await import('@/lib/data/binding');
       const existing = await settingsService.get(undefined, targetStoreId);
@@ -970,7 +996,11 @@ export async function POST(
 
   if (fullPath.includes('membership/renew')) {
     const body = await request.json().catch(() => ({}));
-    const requestedStoreId = extractStoreIdFromRequest(request, body, parts.length > 2 ? parts[0] : undefined);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 2 ? { ...body, storeId: body?.storeId || parts[0] } : body,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(requestedStoreId);
     const resolvedStoreId = ctx.store.slug || ctx.store.id;
     const months = Number(body.months || 12);
@@ -1029,7 +1059,11 @@ export async function POST(
 
   if (fullPath.includes('membership/upgrade')) {
     const body = await request.json().catch(() => ({}));
-    const requestedStoreId = extractStoreIdFromRequest(request, body, parts.length > 2 ? parts[0] : undefined);
+    const requestedStoreId = resolveSellerTargetStoreId(
+      request,
+      parts.length > 2 ? { ...body, storeId: body?.storeId || parts[0] } : body,
+      'artisancrafts'
+    );
     const ctx = await getActiveStoreContext(requestedStoreId);
     const resolvedStoreId = ctx.store.slug || ctx.store.id;
     const planId = body.planId || 'sovereign_enterprise';
@@ -1103,10 +1137,7 @@ export async function POST(
     try {
       const body = await request.json().catch(() => ({}));
       const { url, autoMirrorImages = true, htmlOverride } = body;
-      const storeId = normalizeTenantStoreId(
-        extractStoreIdFromRequest(request, body, 'store_artisan_01') || 'store_artisan_01',
-        'store_artisan_01'
-      );
+      const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       if (!url || typeof url !== 'string' || !url.trim()) {
         return NextResponse.json({ success: false, error: 'A valid e-commerce product URL is required.' }, { status: 400 });
       }
@@ -1126,7 +1157,8 @@ export async function POST(
   if (fullPath.includes('catalog/bulk-upload')) {
     try {
       const body = await request.json().catch(() => ({}));
-      const { products, storeId = 'store_artisan_01' } = body;
+      const { products } = body;
+      const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       const added = [];
       for (const p of (products || [])) {
         if (p.title) {
@@ -1144,7 +1176,7 @@ export async function POST(
   if (parts.includes('catalog')) {
     try {
       const body = await request.json().catch(() => ({}));
-      const storeId = request.nextUrl.searchParams.get('storeId') || body.storeId || 'store_artisan_01';
+      const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       const saved = await saveCatalogProduct(body, storeId);
       return NextResponse.json({ success: true, product: saved }, { status: 201 });
     } catch (err: any) {
@@ -1156,11 +1188,11 @@ export async function POST(
     try {
       const body = await request.json().catch(() => ({}));
       const { cancelSellerOrder, executeSellerOrderAction } = await import('@/lib/data/orders-intelligence-service');
-      const cookieStore = resolveAuthenticatedSellerStoreId(request);
-      const rawCand = parts[0] && parts[0] !== 'orders' ? parts[0] : cookieStore;
-      const storeId =
-        extractStoreIdFromRequest(request, body, rawCand) ||
-        normalizeTenantStoreId(cookieStore, 'artisancrafts');
+      const storeId = resolveSellerTargetStoreId(
+        request,
+        parts[0] && parts[0] !== 'orders' ? { ...body, storeId: body?.storeId || parts[0] } : body,
+        'artisancrafts'
+      );
 
       if (parts[parts.length - 1] === 'cancel') {
         const ordersIdx = parts.indexOf('orders');

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import {
   getAiAgentsHub,
   updateAiGlobalSettings,
@@ -20,12 +19,11 @@ import {
 export const dynamic = 'force-dynamic';
 
 function resolveStore(request: NextRequest, bodyStoreId?: string): string {
-  const raw =
-    bodyStoreId ||
-    extractStoreIdFromRequest(request) ||
-    resolveAuthenticatedSellerStoreId(request) ||
-    'artisancrafts';
-  return normalizeTenantStoreId(raw, 'artisancrafts');
+  return resolveSellerTargetStoreId(
+    request,
+    bodyStoreId ? { storeId: bodyStoreId } : undefined,
+    'artisancrafts'
+  );
 }
 
 export async function GET(request: NextRequest) {

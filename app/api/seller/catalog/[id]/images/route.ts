@@ -8,6 +8,8 @@ import {
   setProductCoverPhoto,
 } from '@/lib/data/catalog-service';
 import { uploadStoreMedia } from '@/lib/storage/supabase-storage';
+import { resolveSellerTargetStoreId, resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
+import { isTenantMatch } from '@/lib/security/tenant';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +24,9 @@ export async function GET(
   try {
     const resolved = await Promise.resolve(params);
     const id = resolved.id;
+    const storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
     const products = readDbJsonProducts();
-    const product = products.find((p) => p.id === id || p.sku === id);
+    const product = products.find((p) => (p.id === id || p.sku === id) && isTenantMatch(p.storeId, storeId));
 
     if (!product) {
       return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
@@ -61,8 +64,7 @@ export async function POST(
   try {
     const resolved = await Promise.resolve(params);
     const id = resolved.id;
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || 'store_artisan_01';
+    let storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
 
     const contentType = request.headers.get('content-type') || '';
 
@@ -71,6 +73,7 @@ export async function POST(
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
+      storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'store_artisan_01');
       const files = [...formData.getAll('files'), ...formData.getAll('file')].filter((f): f is File =>
         typeof File !== 'undefined' ? f instanceof File : Boolean(f && typeof (f as any).arrayBuffer === 'function')
       );
@@ -102,6 +105,7 @@ export async function POST(
       }
     } else {
       const body = await request.json();
+      storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       if (Array.isArray(body.imageUrls)) {
         for (const u of body.imageUrls) {
           if (typeof u === 'string' && u.trim()) uploadedUrls.push(u.trim());
@@ -160,7 +164,7 @@ export async function DELETE(
     const resolved = await Promise.resolve(params);
     const id = resolved.id;
     const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || 'store_artisan_01';
+    const storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
 
     let imageUrlToDelete = searchParams.get('imageUrl');
     if (!imageUrlToDelete) {
@@ -206,8 +210,7 @@ export async function PATCH(
     const resolved = await Promise.resolve(params);
     const id = resolved.id;
     const body = await request.json();
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || body.storeId || 'store_artisan_01';
+    const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
 
     const images: string[] = body.images;
     const coverImageUrl = body.coverImageUrl;
@@ -246,8 +249,7 @@ export async function PUT(
 ) {
   try {
     const { id } = await Promise.resolve(params);
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || 'store_artisan_01';
+    let storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
     const contentType = request.headers.get('content-type') || '';
 
     let index: number | undefined;
@@ -258,6 +260,7 @@ export async function PUT(
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
+      storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'store_artisan_01');
       const file = (formData.get('file') || formData.getAll('files')[0]) as File | null;
       const rawIdx = formData.get('index');
       if (rawIdx !== null && rawIdx !== '') index = Number(rawIdx);
@@ -285,6 +288,7 @@ export async function PUT(
       }
     } else {
       const body = await request.json();
+      storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       if (typeof body.index === 'number') index = body.index;
       if (typeof body.oldUrl === 'string') oldUrl = body.oldUrl;
       if (typeof body.newUrl === 'string') newUrl = body.newUrl.trim();

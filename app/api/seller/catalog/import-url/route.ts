@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { extractProductFromUrl } from '@/lib/scraper/product-extractor';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,8 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
     const { url, autoMirrorImages = true, htmlOverride } = body;
-    const rawStoreId = extractStoreIdFromRequest(request, body, 'store_artisan_01') || 'store_artisan_01';
-    const storeId = normalizeTenantStoreId(rawStoreId, 'store_artisan_01');
+    const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
 
     if (!url || typeof url !== 'string' || !url.trim()) {
       return NextResponse.json(

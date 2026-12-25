@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readDbJsonProducts, setProductCoverPhoto } from '@/lib/data/catalog-service';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +17,7 @@ export async function POST(
   try {
     const id = params.id;
     const body = await request.json();
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || body.storeId || 'store_artisan_01';
+    const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
 
     let coverImageUrl = body.coverImageUrl;
 

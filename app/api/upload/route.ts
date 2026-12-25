@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadStoreMedia, StoreAssetType } from '@/lib/storage/supabase-storage';
+import { resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
-    const rawStoreId = (formData.get('storeId') as string) || extractStoreIdFromRequest(request);
-    const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+    const storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'artisancrafts');
     const rawAssetType = (formData.get('assetType') as string) || request.nextUrl.searchParams.get('assetType') || 'media';
 
     // Support both single-file ('file') and multi/bulk-file ('files' or multiple 'file' entries)

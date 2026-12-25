@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { saveCatalogProduct } from '@/lib/data/catalog-service';
+import { resolveSellerTargetStoreId, resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 import { uploadStoreMedia } from '@/lib/storage/supabase-storage';
 import {
   parseCsvMatrix,
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
-      storeId = String(formData.get('storeId') || 'dtech-cart');
+      storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'dtech-cart');
       autoMirrorImages = formData.get('autoMirrorImages') !== 'false';
       previewOnly = formData.get('previewOnly') === 'true';
 
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
       }
     } else {
       const body = await request.json().catch(() => ({}));
-      storeId = body.storeId || 'dtech-cart';
+      storeId = resolveSellerTargetStoreId(request, body, 'dtech-cart');
       autoMirrorImages = body.autoMirrorImages !== false;
       previewOnly = Boolean(body.previewOnly);
 

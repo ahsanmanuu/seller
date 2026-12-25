@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { uploadStoreMedia } from '@/lib/storage/supabase-storage';
 import { getInvoiceSettingsHub, recordInvoiceAssetUpload } from '@/lib/data/invoice-settings-service';
@@ -9,13 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
-    const rawStore = String(
-      formData.get('storeId') ||
-        extractStoreIdFromRequest(request) ||
-        resolveAuthenticatedSellerStoreId(request) ||
-        'artisancrafts'
-    ).trim();
-    const storeId = normalizeTenantStoreId(rawStore, 'artisancrafts');
+    const storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'artisancrafts');
 
     const rawRole = String(formData.get('assetRole') || 'logo').toLowerCase();
     const assetRole: 'logo' | 'signature' = rawRole === 'signature' ? 'signature' : 'logo';

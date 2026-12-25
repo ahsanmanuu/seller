@@ -4,7 +4,7 @@ import path from 'path';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { settingsService } from '@/lib/data/settings';
 import { listStoreMedia, fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
@@ -13,17 +13,8 @@ import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  const queryStore = request.nextUrl?.searchParams?.get('store') || request.nextUrl?.searchParams?.get('storeId');
-  const explicitStoreId = extractStoreIdFromRequest(request);
   const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
-  const targetStoreId = normalizeTenantStoreId(
-    queryStore && queryStore.trim()
-      ? queryStore.trim()
-      : explicitStoreId && explicitStoreId !== 'store_artisan_01'
-        ? explicitStoreId
-        : cookieStoreId || explicitStoreId || 'artisancrafts',
-    'artisancrafts'
-  );
+  const targetStoreId = resolveSellerTargetStoreId(request, undefined, 'artisancrafts');
 
   let storeId = targetStoreId;
   let storeName = targetStoreId;

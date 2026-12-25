@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mirrorProductImagesToSupabase } from '@/lib/scraper/product-extractor';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,8 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
     const { images = [] } = body;
-    const rawStoreId = extractStoreIdFromRequest(request, body, 'dtech-cart') || 'dtech-cart';
-    const storeId = normalizeTenantStoreId(rawStoreId, 'dtech-cart');
+    const storeId = resolveSellerTargetStoreId(request, body, 'dtech-cart');
 
     if (!Array.isArray(images) || images.length === 0) {
       return NextResponse.json(

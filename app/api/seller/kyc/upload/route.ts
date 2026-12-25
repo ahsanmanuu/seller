@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { uploadStoreMedia } from '@/lib/storage/supabase-storage';
 import { KycDocType, recordKycDocumentUpload } from '@/lib/data/kyc-service';
@@ -19,13 +19,7 @@ const ALLOWED_DOC_TYPES: KycDocType[] = [
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
-    const rawStore = String(
-      formData.get('storeId') ||
-        extractStoreIdFromRequest(request) ||
-        resolveAuthenticatedSellerStoreId(request) ||
-        'artisancrafts'
-    ).trim();
-    const storeId = normalizeTenantStoreId(rawStore, 'artisancrafts');
+    const storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'artisancrafts');
 
     const rawDocType = String(formData.get('docType') || 'PAN_CARD').toUpperCase() as KycDocType;
     const docType: KycDocType = ALLOWED_DOC_TYPES.includes(rawDocType) ? rawDocType : 'PAN_CARD';

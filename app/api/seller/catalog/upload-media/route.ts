@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadStoreMedia, type StoreAssetType } from '@/lib/storage/supabase-storage';
+import { resolveSellerTargetStoreId, resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export const dynamic = 'force-dynamic';
@@ -29,8 +30,7 @@ export async function POST(request: NextRequest) {
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
-      const rawStoreId = (formData.get('storeId') as string) || extractStoreIdFromRequest(request);
-      const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+      const storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'artisancrafts');
       const rawType = String(formData.get('assetType') || 'products').trim() as StoreAssetType;
       const assetType: StoreAssetType = VALID_TYPES.has(rawType) ? rawType : 'products';
       const file = formData.get('file') as File | null;
@@ -60,10 +60,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const storeId = normalizeTenantStoreId(
-      String(body.storeId || extractStoreIdFromRequest(request, body) || 'artisancrafts'),
-      'artisancrafts'
-    );
+    const storeId = resolveSellerTargetStoreId(request, body, 'artisancrafts');
     const rawType = String(body.assetType || 'products').trim() as StoreAssetType;
     const assetType: StoreAssetType = VALID_TYPES.has(rawType) ? rawType : 'products';
     const rawBase64 = String(body.base64Data || body.dataUrl || body.data || '').trim();

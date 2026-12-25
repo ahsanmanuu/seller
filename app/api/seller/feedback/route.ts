@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import {
   autoRemindDeliveredOrders,
@@ -14,15 +14,7 @@ import { createBuyerWalletTransaction } from '@/lib/data/buyer-wallet-store';
 export const dynamic = 'force-dynamic';
 
 function resolveTargetStoreId(request: NextRequest, body?: any): string {
-  const explicit = extractStoreIdFromRequest(request, body);
-  if (explicit && explicit !== 'store_artisan_01') {
-    return explicit;
-  }
-  const cookieStore = resolveAuthenticatedSellerStoreId(request);
-  if (cookieStore) {
-    return normalizeTenantStoreId(cookieStore);
-  }
-  return explicit || 'artisancrafts';
+  return resolveSellerTargetStoreId(request, body, 'artisancrafts');
 }
 
 export async function GET(request: NextRequest) {

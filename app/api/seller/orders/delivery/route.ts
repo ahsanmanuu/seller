@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { ordersService } from '@/lib/data/orders';
 import {
@@ -15,11 +15,7 @@ import { persistManifestSlipToSupabase } from '@/lib/storage/invoice-manifest-st
 export const dynamic = 'force-dynamic';
 
 function resolveTargetStoreId(request: NextRequest, body?: any): string {
-  const explicit = extractStoreIdFromRequest(request, body);
-  if (explicit && explicit !== 'store_artisan_01') return explicit;
-  const cookieStore = resolveAuthenticatedSellerStoreId(request);
-  if (cookieStore) return normalizeTenantStoreId(cookieStore);
-  return explicit || 'artisancrafts';
+  return resolveSellerTargetStoreId(request, body, 'artisancrafts');
 }
 
 async function findOrderForStore(storeId: string, ref: string) {

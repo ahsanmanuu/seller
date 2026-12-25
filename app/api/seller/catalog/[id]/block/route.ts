@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { toggleBlockCatalogProduct } from '@/lib/data/catalog-service';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,8 +10,7 @@ export async function POST(
 ) {
   try {
     const id = params.id;
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get('storeId') || 'store_artisan_01';
+    const storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
 
     const updated = await toggleBlockCatalogProduct(id, storeId);
     if (!updated) {

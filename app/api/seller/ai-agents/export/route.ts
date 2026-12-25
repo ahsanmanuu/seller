@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
-import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import {
   getAiAgentsHub,
   buildAiAgentsCsv,
@@ -12,8 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
-    const rawStore = extractStoreIdFromRequest(request) || resolveAuthenticatedSellerStoreId(request) || 'artisancrafts';
-    const storeId = normalizeTenantStoreId(rawStore, 'artisancrafts');
+    const storeId = resolveSellerTargetStoreId(request, undefined, 'artisancrafts');
     const format = (request.nextUrl.searchParams.get('format') || 'csv').toLowerCase();
     const hub = await getAiAgentsHub(storeId);
 

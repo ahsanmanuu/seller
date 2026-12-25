@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ordersService } from '@/lib/data/orders';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
+import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { mapFulfillmentToMilestone, recordMilestone, updateDeliveryFields } from '@/lib/data/order-delivery-service';
 import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
@@ -12,7 +14,12 @@ export async function GET(request: NextRequest) {
     await ensureHydratedFromSupabase(false);
 
     const { searchParams } = new URL(request.url);
-    const storeId = extractStoreIdFromRequest(request);
+    const isAdmin = Boolean(resolveAdminSession(request));
+    const sellerCookieStore = !isAdmin ? resolveAuthenticatedSellerStoreId(request) : undefined;
+    // Signed seller session strictly scopes GET /api/data/orders to their own store only.
+    const storeId = sellerCookieStore
+      ? normalizeTenantStoreId(sellerCookieStore)
+      : extractStoreIdFromRequest(request);
     const status = searchParams.get('status') || undefined;
     const paymentStatus = searchParams.get('paymentStatus') || undefined;
 
@@ -102,7 +109,11 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const storeId = extractStoreIdFromRequest(request, body);
+    const isAdmin = Boolean(resolveAdminSession(request));
+    const sellerCookieStore = !isAdmin ? resolveAuthenticatedSellerStoreId(request) : undefined;
+    const storeId = sellerCookieStore
+      ? normalizeTenantStoreId(sellerCookieStore)
+      : extractStoreIdFromRequest(request, body);
     const { id, status, paymentStatus, fulfillmentStatus } = body;
 
     if (!id) {

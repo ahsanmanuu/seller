@@ -1,21 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { buildCustomersCsv, getStoreCustomersTelemetry } from '@/lib/data/customers-service';
-import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
-    const explicit = extractStoreIdFromRequest(request);
-    const cookieStore = resolveAuthenticatedSellerStoreId(request);
-    const storeId =
-      cookieStore &&
-      (!explicit || explicit === 'artisancrafts' || explicit === 'store_artisan_01' || isTenantMatch(cookieStore, explicit))
-        ? normalizeTenantStoreId(cookieStore)
-        : explicit && explicit !== 'store_artisan_01'
-          ? explicit
-          : explicit || 'artisancrafts';
+    const storeId = resolveSellerTargetStoreId(request, undefined, 'artisancrafts');
 
     const format = (request.nextUrl.searchParams.get('format') || 'csv').toLowerCase();
     const idsParam = request.nextUrl.searchParams.get('ids');

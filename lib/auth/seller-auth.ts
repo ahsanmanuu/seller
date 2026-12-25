@@ -18,6 +18,7 @@ import { recordPlanSubscriptionTransaction } from '../data/wallet-service';
 import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets';
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
+import { resolveAdminSession } from './admin-auth';
 
 export const SELLER_SESSION_COOKIE = 'sellerhub_seller_session';
 const SELLER_AUTH_SECRET = process.env.SELLER_AUTH_SECRET || process.env.BUYER_AUTH_SECRET || 'sovereign_seller_auth_secret_key_2026';
@@ -336,22 +337,45 @@ export function resolveAuthenticatedSellerStoreId(request?: {
   return undefined;
 }
 
-// Cookie-wins tenant resolution for seller APIs: a valid seller session always
-// determines the store; client-supplied storeId is only a fallback for
-// unauthenticated/demo flows (existing behavior retained when no session).
+// Strict cookie-wins tenant resolution for seller APIs:
+// 1. If a valid SuperAdmin session is present AND an explicit storeId is supplied, honor it (admin preview/support).
+// 2. Otherwise, a valid signed Seller session cookie ALWAYS determines the store — client-supplied
+//    storeId/query/header/body/formData can NEVER read, merge, or write another seller's tenant.
+// 3. Only when no session cookie exists (unauthenticated public/demo/unit-test flows) fall back to explicit/fallback.
 export function resolveSellerTargetStoreId(
   request: { url: string; headers?: { get(name: string): string | null }; cookies?: { get(name: string): { value: string } | undefined } },
   body?: any,
   fallback = 'artisancrafts'
 ): string {
-  const cookieStore = resolveAuthenticatedSellerStoreId(request as any);
-  if (cookieStore) return normalizeTenantStoreId(cookieStore);
   let explicit: string | undefined;
   try {
     explicit = extractStoreIdFromRequest(request as any, body);
   } catch {}
-  if (explicit && explicit !== 'store_artisan_01') return normalizeTenantStoreId(explicit);
+
+  try {
+    if (explicit && explicit !== 'store_artisan_01' && resolveAdminSession(request as any)) {
+      return normalizeTenantStoreId(explicit, fallback);
+    }
+  } catch {}
+
+  const cookieStore = resolveAuthenticatedSellerStoreId(request as any);
+  if (cookieStore) return normalizeTenantStoreId(cookieStore, fallback);
+
+  if (explicit && explicit !== 'store_artisan_01') return normalizeTenantStoreId(explicit, fallback);
   return normalizeTenantStoreId(explicit || fallback, fallback);
+}
+
+/**
+ * Cookie-wins tenant resolver for multipart/form-data upload routes (`kyc/upload`,
+ * `invoice-settings/upload`, `catalog/upload-media`, `catalog/bulk-upload`, `/api/upload`).
+ */
+export function resolveSellerTargetStoreIdFromForm(
+  request: { url: string; headers?: { get(name: string): string | null }; cookies?: { get(name: string): { value: string } | undefined } },
+  formData?: FormData | null,
+  fallback = 'artisancrafts'
+): string {
+  const formStore = formData ? String(formData.get('storeId') || formData.get('store') || '').trim() : '';
+  return resolveSellerTargetStoreId(request, formStore ? { storeId: formStore } : undefined, fallback);
 }
 
 async function resolveUniqueSlug(preferredSlug: string, excludeStoreId?: string): Promise<string> {

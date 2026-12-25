@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { uploadStoreMedia, StoreAssetType } from '@/lib/storage/supabase-storage';
+import { resolveSellerTargetStoreIdFromForm } from '@/lib/auth/seller-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData();
-      const storeId = String(formData.get('storeId') || 'dtech-cart').trim() || 'dtech-cart';
+      const storeId = resolveSellerTargetStoreIdFromForm(request, formData, 'dtech-cart');
       const mediaType = String(formData.get('mediaType') || 'image').toLowerCase() === 'video' ? 'video' : 'image';
       const aspectRatio = String(formData.get('aspectRatio') || '16:9').trim() || '16:9';
       const clientOriginalBytes = Number(formData.get('originalBytes') || 0);
