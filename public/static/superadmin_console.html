@@ -206,6 +206,8 @@
     html:not(.dark) .bg-surface { background-color: #f8fafc !important; }
     html:not(.dark) .bg-surface-container-lowest,
     html:not(.dark) .bg-surface-container-lowest\/95 { background-color: #ffffff !important; }
+    html:not(.dark) #admin-testimonials-pulse-card { background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), #ffffff 50%, rgba(168, 85, 247, 0.08)) !important; }
+    html:not(.dark) #admin-testimonials-pulse-card .text-purple-400 { color: #7e22ce !important; }
     html:not(.dark) .bg-surface-container-low { background-color: #f1f5f9 !important; }
     html:not(.dark) .bg-surface-container,
     html:not(.dark) .bg-surface-container\/40,
@@ -1542,8 +1544,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 </div>
-<!-- Multi-Tenant Testimonials & Sentiment Pulse Card -->
-<a href="/admin/testimonials" id="admin-testimonials-pulse-card" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-surface-container-lowest/95 to-purple-500/10 border border-emerald-500/30 hover:border-emerald-400 transition-all shadow-sm mb-3">
+<!-- Multi-Tenant Testimonials & Sentiment Pulse Card (clickable -> Detailed Testimonials Popup) -->
+<div id="admin-testimonials-pulse-card" role="button" tabindex="0" onclick="window.openAdminTestimonialsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminTestimonialsModal();}" aria-haspopup="dialog" aria-label="Testimonials &amp; Sentiment Pulse — open detailed testimonials popup" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-white to-purple-500/10 dark:via-surface-container-lowest/95 border border-emerald-500/30 hover:border-emerald-400 hover:shadow-lg transition-all shadow-sm mb-3 cursor-pointer">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -1584,7 +1586,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
     </div>
   </div>
-</a>
+</div>
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
@@ -14922,7 +14924,8 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
 <style id="orders-hub-style">
 #admin-orders-hub-modal,
 #admin-view-orders,
-#kpi-orders-hub-card {
+#kpi-orders-hub-card,
+#admin-testimonials-hub-modal {
   --oh-bg: #ffffff;
   --oh-surface: #f8fafc;
   --oh-input-bg: #ffffff;
@@ -14943,7 +14946,8 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
 }
 html.dark #admin-orders-hub-modal,
 html.dark #admin-view-orders,
-html.dark #kpi-orders-hub-card {
+html.dark #kpi-orders-hub-card,
+html.dark #admin-testimonials-hub-modal {
   --oh-bg: #0f172a;
   --oh-surface: #162033;
   --oh-input-bg: #1e293b;
@@ -14976,24 +14980,77 @@ html.dark #kpi-orders-hub-card {
 #kpi-orders-hub-card:hover #ohc-latest {
   color: var(--oh-fg) !important;
 }
-#admin-orders-hub-modal .oh-shell {
+#admin-orders-hub-modal .oh-shell,
+#admin-testimonials-hub-modal .oh-shell {
   background: var(--oh-bg) !important;
   color: var(--oh-fg) !important;
   border: 1px solid var(--oh-border) !important;
 }
-#admin-orders-hub-modal .oh-hdr {
+#admin-orders-hub-modal .oh-hdr,
+#admin-testimonials-hub-modal .oh-hdr {
   background: var(--oh-surface) !important;
   border-bottom: 1px solid var(--oh-border) !important;
   color: var(--oh-fg) !important;
 }
 #admin-orders-hub-modal .oh-hdr h3,
+#admin-testimonials-hub-modal .oh-hdr h3,
 #admin-view-orders .oh-page-title {
   color: var(--oh-fg) !important;
 }
 #admin-orders-hub-modal .oh-hdr p,
+#admin-testimonials-hub-modal .oh-hdr p,
 #admin-view-orders .oh-page-sub {
   color: var(--oh-muted) !important;
 }
+#admin-testimonials-hub-modal .th-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  border: 1px solid;
+  white-space: nowrap;
+}
+#admin-testimonials-hub-modal .th-seller { background: rgba(168,85,247,0.14); color: #7e22ce; border-color: rgba(168,85,247,0.35); }
+#admin-testimonials-hub-modal .th-buyer { background: rgba(14,165,233,0.14); color: #0369a1; border-color: rgba(14,165,233,0.35); }
+#admin-testimonials-hub-modal .th-pos { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); }
+#admin-testimonials-hub-modal .th-neg { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); }
+#admin-testimonials-hub-modal .th-neu { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); }
+#admin-testimonials-hub-modal .th-st-pub { background: rgba(16,185,129,0.14); color: #047857; border-color: rgba(16,185,129,0.35); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-pen { background: rgba(245,158,11,0.16); color: #b45309; border-color: rgba(245,158,11,0.38); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-hid { background: rgba(100,116,139,0.16); color: #334155; border-color: rgba(100,116,139,0.35); cursor: pointer; }
+#admin-testimonials-hub-modal .th-st-rej { background: rgba(225,29,72,0.14); color: #be123c; border-color: rgba(225,29,72,0.35); cursor: pointer; }
+html.dark #admin-testimonials-hub-modal .th-seller { color: #d8b4fe; }
+html.dark #admin-testimonials-hub-modal .th-buyer { color: #7dd3fc; }
+html.dark #admin-testimonials-hub-modal .th-pos,
+html.dark #admin-testimonials-hub-modal .th-st-pub { color: #6ee7b7; }
+html.dark #admin-testimonials-hub-modal .th-neg,
+html.dark #admin-testimonials-hub-modal .th-st-rej { color: #fda4af; }
+html.dark #admin-testimonials-hub-modal .th-neu,
+html.dark #admin-testimonials-hub-modal .th-st-pen { color: #fcd34d; }
+html.dark #admin-testimonials-hub-modal .th-st-hid { color: #cbd5e1; }
+#admin-testimonials-hub-modal .th-form-box {
+  background: var(--oh-surface) !important;
+  border: 1px solid var(--oh-border) !important;
+  color: var(--oh-fg) !important;
+  border-radius: 14px;
+  padding: 14px;
+}
+#admin-testimonials-hub-modal .th-form-box input,
+#admin-testimonials-hub-modal .th-form-box select,
+#admin-testimonials-hub-modal .th-form-box textarea {
+  background: var(--oh-input-bg) !important;
+  border: 1px solid var(--oh-border) !important;
+  color: var(--oh-fg) !important;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+#admin-testimonials-hub-modal .oh-table td { color: var(--oh-fg) !important; }
+#admin-testimonials-hub-modal .oh-table thead th { background: var(--oh-thead-bg) !important; color: var(--oh-thead-fg) !important; }
+#admin-testimonials-hub-modal .oh-table tbody tr:hover { background: var(--oh-hover) !important; }
+#admin-testimonials-hub-modal .oh-table tbody tr:hover td { color: var(--oh-fg) !important; }
 .oh-kpi-card {
   background: var(--oh-surface) !important;
   border: 1px solid var(--oh-border) !important;
@@ -15607,31 +15664,512 @@ html.dark #kpi-orders-hub-card {
   window.addEventListener('sellerhub:realtime', function(){ window.ohLoad(true); });
 })();
 </script>
+<div id="admin-testimonials-hub-modal" class="hidden fixed inset-0 z-[10065] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="th-modal-title" onclick="if(event.target===this)window.closeAdminTestimonialsModal()">
+  <div class="oh-shell w-full max-w-[1440px] max-h-[94vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="oh-hdr px-4 py-3 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center shrink-0"><span class="material-symbols-outlined notranslate" translate="no">format_quote</span></span>
+        <div class="min-w-0">
+          <h3 id="th-modal-title" class="text-base sm:text-lg font-black font-display truncate">Testimonials Command Center</h3>
+          <p id="th-modal-sub" class="text-[11px] font-mono truncate">All Seller &amp; Buyer testimonials across Landing &amp; Storefronts · Live synced</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="window.thToggleCreate()" class="oh-toolbar-btn" style="background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important">+ Add Testimonial</button>
+        <a href="/admin/testimonials" class="oh-toolbar-btn" title="Open full standalone Testimonials page">Open Full Page ↗</a>
+        <button type="button" onclick="window.closeAdminTestimonialsModal()" aria-label="Close testimonials popup" class="oh-toolbar-btn !w-8 !h-8 !p-0 flex items-center justify-center"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
+      </div>
+    </div>
+    <div id="th-modal-host" class="flex-1 overflow-auto p-3 sm:p-4 min-h-0"></div>
+  </div>
+</div>
+
 <script>
 (function(){
-  window.loadAdminTestimonialsPulse = async function(){
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); };
+  var fmtDT = function(s){ if(!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); };
+  var toast = function(title, msg, kind){ if (window.showSovereignToast) window.showSovereignToast(title, msg, kind || 'success'); };
+
+  var state = {
+    rows: [],
+    summary: {},
+    selected: {},
+    expandedId: null,
+    search: '',
+    role: 'ALL',
+    sentiment: 'ALL',
+    status: 'ALL',
+    sort: 'newest',
+    showCreate: false,
+    loadedAt: 0,
+    csrf: '',
+    host: null,
+    avatarUrl: ''
+  };
+
+  async function thGetCsrf(force){
+    if (!force && state.csrf) return state.csrf;
+    try {
+      var r = await fetch('/api/admin/csrf', { cache: 'no-store', credentials: 'same-origin' });
+      var j = await r.json().catch(function(){ return {}; });
+      if (j && j.token) { state.csrf = j.token; return state.csrf; }
+    } catch (_) {}
+    return state.csrf || '';
+  }
+
+  async function thMutate(payload){
+    var token = await thGetCsrf(false);
+    var res = await fetch('/api/admin/testimonials', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-CSRF-Token': token } : {}),
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 403) {
+      var errBody = await res.clone().json().catch(function(){ return {}; });
+      if ((errBody && errBody.code === 'CSRF_INVALID') || (errBody && errBody.error && errBody.error.code === 'CSRF_INVALID')) {
+        token = await thGetCsrf(true);
+        res = await fetch('/api/admin/testimonials', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'X-CSRF-Token': token } : {}),
+          body: JSON.stringify(payload)
+        });
+      }
+    }
+    return res;
+  }
+
+  function filtered(){
+    var q = state.search.trim().toLowerCase();
+    var list = state.rows.filter(function(t){
+      if (state.role !== 'ALL' && t.authorType !== state.role) return false;
+      if (state.sentiment !== 'ALL' && t.sentiment !== state.sentiment) return false;
+      if (state.status !== 'ALL' && t.status !== state.status) return false;
+      if (!q) return true;
+      return [t.authorName, t.authorLocation, t.authorRole, t.storeName, t.storeId, t.title, t.statement, t.authorType, t.sentiment, t.status].join(' ').toLowerCase().indexOf(q) > -1;
+    });
+    list.sort(function(a, b){
+      if (state.sort === 'rating_desc') return (Number(b.rating)||0) - (Number(a.rating)||0);
+      if (state.sort === 'rating_asc') return (Number(a.rating)||0) - (Number(b.rating)||0);
+      if (state.sort === 'role') return String(a.authorType).localeCompare(String(b.authorType));
+      if (state.sort === 'store') return String(a.storeName || a.storeId).localeCompare(String(b.storeName || b.storeId));
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    return list;
+  }
+
+  function exportRows(singleId){
+    if (singleId) return state.rows.filter(function(t){ return t.id === singleId; });
+    var selIds = Object.keys(state.selected).filter(function(k){ return state.selected[k]; });
+    if (selIds.length) return state.rows.filter(function(t){ return state.selected[t.id]; });
+    return filtered();
+  }
+
+  function updatePulseCard(){
+    var s = state.summary || {};
+    var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('adm-tst-total', (s.total || 0) + ' Total');
+    set('adm-tst-avg', Number(s.avgRating || 0).toFixed(1) + ' ★');
+    set('adm-tst-pos', String(s.positiveCount || 0));
+    set('adm-tst-neg', String(s.negativeCount || 0));
+    set('adm-tst-buyers', String(s.buyerCount || 0));
+    set('adm-tst-sellers', String(s.sellerCount || 0));
+    set('adm-tst-pending', String(s.pendingCount || 0));
+    set('sidebar-testimonials-chip', String(s.total || 0));
+  }
+
+  function getWorkspaceHtml(){
+    return '<div class="space-y-3">'
+      + '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="th-kpis"></div>'
+      + '<div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">'
+      +   '<div class="oh-chart-box" id="th-chart-sentiment"></div>'
+      +   '<div class="oh-chart-box" id="th-chart-ratings"></div>'
+      + '</div>'
+      + '<div id="th-create-wrap" class="hidden th-form-box space-y-2.5">'
+      +   '<div class="flex items-center justify-between"><strong class="text-sm">Add New Testimonial</strong><button type="button" onclick="window.thToggleCreate(false)" class="oh-toolbar-btn !py-1 !px-2">✕</button></div>'
+      +   '<form onsubmit="return window.thSubmitCreate(event)" class="space-y-2.5">'
+      +     '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">'
+      +       '<select id="th-f-role" onchange="var s=document.getElementById(\'th-f-store\');if(s)s.value=this.value===\'SELLER\'?\'platform\':\'artisancrafts\';"><option value="SELLER">Seller (Landing Page)</option><option value="BUYER">Buyer (Landing + Storefront)</option></select>'
+      +       '<input id="th-f-store" value="platform" placeholder="Store ID / slug" />'
+      +       '<select id="th-f-rating"><option value="5">5 Stars (Positive)</option><option value="4">4 Stars (Positive)</option><option value="3">3 Stars (Neutral)</option><option value="2">2 Stars (Negative)</option><option value="1">1 Star (Negative)</option></select>'
+      +       '<input id="th-f-name" required placeholder="Author Name *" />'
+      +       '<input id="th-f-loc" placeholder="City, State" />'
+      +       '<input id="th-f-title-role" placeholder="Role / Business Title" />'
+      +     '</div>'
+      +     '<div class="flex flex-wrap gap-2">'
+      +       '<input id="th-f-avatar" class="flex-1 min-w-[200px]" placeholder="Avatar Photo URL (or upload →)" />'
+      +       '<label class="oh-toolbar-btn cursor-pointer inline-flex items-center">Upload Photo<input type="file" accept="image/*" class="hidden" onchange="window.thUploadAvatar(this.files && this.files[0])" /></label>'
+      +     '</div>'
+      +     '<input id="th-f-headline" class="w-full" placeholder="Headline (optional)" />'
+      +     '<textarea id="th-f-stmt" required minlength="8" rows="2" class="w-full" placeholder="Testimonial statement *"></textarea>'
+      +     '<div class="flex flex-wrap items-center justify-between gap-2">'
+      +       '<div class="flex flex-wrap items-center gap-4 text-xs">'
+      +         '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="th-f-landing" checked /> Feature on Parent Landing</label>'
+      +         '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="th-f-storefront" /> Feature on Storefront (Buyers)</label>'
+      +       '</div>'
+      +       '<div class="flex items-center gap-2">'
+      +         '<button type="button" onclick="window.thToggleCreate(false)" class="oh-toolbar-btn">Cancel</button>'
+      +         '<button type="submit" class="oh-toolbar-btn" style="background:#059669!important;color:#fff!important;border-color:#059669!important">Save &amp; Publish</button>'
+      +       '</div>'
+      +     '</div>'
+      +   '</form>'
+      + '</div>'
+      + '<div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">'
+      +   '<input id="th-search" type="search" placeholder="Search author, store, statement, role…" value="' + esc(state.search) + '" oninput="window.thSetSearch(this.value)" class="oh-toolbar-inp min-w-[200px] flex-1 focus:outline-none focus:border-emerald-500" />'
+      +   '<select id="th-role" onchange="window.thSetRole(this.value)" class="oh-toolbar-sel shrink-0">'
+      +     '<option value="ALL"' + (state.role==='ALL'?' selected':'') + '>All Roles</option>'
+      +     '<option value="SELLER"' + (state.role==='SELLER'?' selected':'') + '>Sellers</option>'
+      +     '<option value="BUYER"' + (state.role==='BUYER'?' selected':'') + '>Buyers</option>'
+      +   '</select>'
+      +   '<select id="th-sent" onchange="window.thSetSent(this.value)" class="oh-toolbar-sel shrink-0">'
+      +     '<option value="ALL"' + (state.sentiment==='ALL'?' selected':'') + '>All Sentiment</option>'
+      +     '<option value="POSITIVE"' + (state.sentiment==='POSITIVE'?' selected':'') + '>Positive</option>'
+      +     '<option value="NEUTRAL"' + (state.sentiment==='NEUTRAL'?' selected':'') + '>Neutral</option>'
+      +     '<option value="NEGATIVE"' + (state.sentiment==='NEGATIVE'?' selected':'') + '>Negative</option>'
+      +   '</select>'
+      +   '<select id="th-status" onchange="window.thSetStatus(this.value)" class="oh-toolbar-sel shrink-0">'
+      +     '<option value="ALL"' + (state.status==='ALL'?' selected':'') + '>All Statuses</option>'
+      +     '<option value="PUBLISHED"' + (state.status==='PUBLISHED'?' selected':'') + '>Published</option>'
+      +     '<option value="PENDING"' + (state.status==='PENDING'?' selected':'') + '>Pending</option>'
+      +     '<option value="HIDDEN"' + (state.status==='HIDDEN'?' selected':'') + '>Hidden</option>'
+      +     '<option value="REJECTED"' + (state.status==='REJECTED'?' selected':'') + '>Rejected</option>'
+      +   '</select>'
+      +   '<select id="th-sort" onchange="window.thSetSort(this.value)" class="oh-toolbar-sel shrink-0">'
+      +     '<option value="newest"' + (state.sort==='newest'?' selected':'') + '>Sort: Newest</option>'
+      +     '<option value="rating_desc"' + (state.sort==='rating_desc'?' selected':'') + '>Rating: High → Low</option>'
+      +     '<option value="rating_asc"' + (state.sort==='rating_asc'?' selected':'') + '>Rating: Low → High</option>'
+      +     '<option value="role"' + (state.sort==='role'?' selected':'') + '>Role</option>'
+      +     '<option value="store"' + (state.sort==='store'?' selected':'') + '>Store Name</option>'
+      +   '</select>'
+      +   '<button type="button" onclick="window.thPrint()" class="oh-toolbar-btn">Print</button>'
+      +   '<button type="button" onclick="window.thShare()" class="oh-toolbar-btn">Share</button>'
+      +   '<button type="button" onclick="window.thExportPdf()" class="oh-toolbar-btn oh-toolbar-btn-pdf">PDF</button>'
+      +   '<button type="button" onclick="window.thExportCsv()" class="oh-toolbar-btn oh-toolbar-btn-csv">CSV</button>'
+      +   '<button type="button" onclick="window.loadAdminTestimonialsPulse(true)" class="oh-toolbar-btn" title="Refresh testimonials">↻</button>'
+      + '</div>'
+      + '<div id="th-bulk-bar" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-indigo-500/35 bg-indigo-500/10 text-xs">'
+      +   '<span id="th-bulk-count" class="font-bold">0 selected</span>'
+      +   '<button type="button" onclick="window.thBulk(\'approve\')" class="oh-toolbar-btn" style="background:#059669!important;color:#fff!important;border-color:#059669!important">Approve</button>'
+      +   '<button type="button" onclick="window.thBulk(\'feature_landing\')" class="oh-toolbar-btn" style="background:#0d9488!important;color:#fff!important;border-color:#0d9488!important">Feature Landing</button>'
+      +   '<button type="button" onclick="window.thBulk(\'hide\')" class="oh-toolbar-btn" style="background:#d97706!important;color:#fff!important;border-color:#d97706!important">Hide</button>'
+      +   '<button type="button" onclick="window.thBulk(\'delete\')" class="oh-toolbar-btn" style="background:#e11d48!important;color:#fff!important;border-color:#e11d48!important">Delete</button>'
+      +   '<button type="button" onclick="window.thExportCsv()" class="oh-toolbar-btn oh-toolbar-btn-csv">Export Selected CSV</button>'
+      +   '<button type="button" onclick="window.thClearSel()" class="oh-toolbar-btn ml-auto">Clear</button>'
+      + '</div>'
+      + '<div class="oh-table-wrap">'
+      +   '<table class="oh-table">'
+      +     '<colgroup>'
+      +       '<col style="width:36px" />'
+      +       '<col style="width:190px" />'
+      +       '<col style="width:82px" />'
+      +       '<col style="width:130px" />'
+      +       '<col style="width:94px" />'
+      +       '<col style="width:94px" />'
+      +       '<col style="width:270px" />'
+      +       '<col style="width:98px" />'
+      +       '<col style="width:205px" />'
+      +     '</colgroup>'
+      +     '<thead>'
+      +       '<tr>'
+      +         '<th style="text-align:center"><input type="checkbox" id="th-sel-all" onchange="window.thToggleAll(this.checked)" aria-label="Select all testimonials" /></th>'
+      +         '<th style="text-align:left">Author &amp; Photo</th>'
+      +         '<th style="text-align:center">Role</th>'
+      +         '<th style="text-align:left">Store</th>'
+      +         '<th style="text-align:center">Rating</th>'
+      +         '<th style="text-align:center">Sentiment</th>'
+      +         '<th style="text-align:left">Statement</th>'
+      +         '<th style="text-align:center">Status</th>'
+      +         '<th style="text-align:left">Actions</th>'
+      +       '</tr>'
+      +     '</thead>'
+      +     '<tbody id="th-tbody"></tbody>'
+      +   '</table>'
+      +   '<p id="th-empty" class="hidden py-10 text-center text-xs" style="color:var(--oh-muted)">No testimonials match this search or filter.</p>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderBulkBar(){
+    if (!state.host) return;
+    var bar = state.host.querySelector('#th-bulk-bar');
+    var cnt = state.host.querySelector('#th-bulk-count');
+    var selIds = Object.keys(state.selected).filter(function(k){ return state.selected[k]; });
+    if (bar) bar.classList.toggle('hidden', selIds.length === 0);
+    if (cnt) cnt.textContent = selIds.length + ' selected:';
+  }
+
+  function render(){
+    updatePulseCard();
+    if (!state.host) return;
+    var s = state.summary || {};
+    var sub = document.getElementById('th-modal-sub');
+    if (sub) sub.textContent = (s.total || 0) + ' total · Avg ' + Number(s.avgRating || 0).toFixed(1) + ' ★ · ' + (s.featuredLandingCount || 0) + ' live on Landing · Updated ' + new Date().toLocaleTimeString('en-IN');
+
+    var kpis = state.host.querySelector('#th-kpis');
+    if (kpis) {
+      var cards = [
+        ['Total', s.total || 0, 'var(--oh-fg)'],
+        ['Positive', s.positiveCount || 0, 'var(--oh-emerald)'],
+        ['Negative', s.negativeCount || 0, 'var(--oh-rose)'],
+        ['By Buyers', s.buyerCount || 0, 'var(--oh-accent)'],
+        ['By Sellers', s.sellerCount || 0, '#7e22ce'],
+        ['Pending', s.pendingCount || 0, 'var(--oh-amber)']
+      ];
+      kpis.innerHTML = cards.map(function(c){
+        return '<div class="oh-kpi-card"><div class="oh-kpi-lbl">' + c[0] + '</div><div class="oh-kpi-val" style="color:' + c[2] + '">' + c[1] + '</div></div>';
+      }).join('');
+    }
+
+    var sc = state.host.querySelector('#th-chart-sentiment');
+    if (sc) {
+      var bars = [
+        ['Positive', s.positiveCount || 0, 'linear-gradient(90deg,#10b981,#059669)'],
+        ['Neutral', s.neutralCount || 0, 'linear-gradient(90deg,#f59e0b,#d97706)'],
+        ['Negative', s.negativeCount || 0, 'linear-gradient(90deg,#f43f5e,#e11d48)'],
+        ['Buyers', s.buyerCount || 0, 'linear-gradient(90deg,#0ea5e9,#0284c7)'],
+        ['Sellers', s.sellerCount || 0, 'linear-gradient(90deg,#a855f7,#7e22ce)'],
+        ['Landing', s.featuredLandingCount || 0, 'linear-gradient(90deg,#14b8a6,#0d9488)']
+      ];
+      var maxB = Math.max.apply(null, bars.map(function(r){ return r[1]; }).concat([1]));
+      sc.innerHTML = '<div class="oh-kpi-lbl mb-2">Sentiment, Role &amp; Landing Mix</div>' + bars.map(function(r){
+        var pct = r[1] > 0 ? Math.max(4, Math.round((r[1] / maxB) * 100)) : 2;
+        return '<div class="flex items-center gap-2.5 mb-1.5 last:mb-0"><span class="oh-chart-lbl">' + r[0] + '</span>'
+          + '<div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background:rgba(148,163,184,0.22)"><div class="h-full rounded-full transition-all duration-500" style="width:' + pct + '%;background:' + r[2] + '"></div></div>'
+          + '<span class="oh-chart-num">' + r[1] + '</span></div>';
+      }).join('');
+    }
+
+    var rc = state.host.querySelector('#th-chart-ratings');
+    if (rc) {
+      var counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+      state.rows.forEach(function(t){ var k = Math.max(1, Math.min(5, Math.round(Number(t.rating) || 5))); counts[k]++; });
+      var totalR = Math.max(state.rows.length, 1);
+      rc.innerHTML = '<div class="oh-kpi-lbl mb-2">Star Rating Distribution (Avg ' + Number(s.avgRating || 0).toFixed(1) + ' ★)</div>' + [5,4,3,2,1].map(function(star){
+        var n = counts[star];
+        var pct = Math.round((n / totalR) * 100);
+        var grad = star >= 4 ? 'linear-gradient(90deg,#f59e0b,#eab308)' : star === 3 ? 'linear-gradient(90deg,#38bdf8,#0ea5e9)' : 'linear-gradient(90deg,#f43f5e,#e11d48)';
+        return '<div class="flex items-center gap-2.5 mb-1.5 last:mb-0"><span class="oh-chart-lbl">' + star + ' ★ (' + pct + '%)</span>'
+          + '<div class="flex-1 h-2.5 rounded-full overflow-hidden" style="background:rgba(148,163,184,0.22)"><div class="h-full rounded-full transition-all duration-500" style="width:' + (n > 0 ? Math.max(4, pct) : 2) + '%;background:' + grad + '"></div></div>'
+          + '<span class="oh-chart-num">' + n + '</span></div>';
+      }).join('');
+    }
+
+    var cw = state.host.querySelector('#th-create-wrap');
+    if (cw) cw.classList.toggle('hidden', !state.showCreate);
+    renderBulkBar();
+
+    var tb = state.host.querySelector('#th-tbody');
+    var empty = state.host.querySelector('#th-empty');
+    if (!tb) return;
+    var list = filtered();
+    if (empty) empty.classList.toggle('hidden', list.length > 0);
+    tb.innerHTML = list.map(function(t){
+      var initials = String(t.authorName || 'U').split(/\s+/).map(function(x){ return x[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      var avatar = t.authorAvatarUrl
+        ? '<img src="' + esc(t.authorAvatarUrl) + '" referrerpolicy="no-referrer" alt="" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid var(--oh-border);flex-shrink:0" />'
+        : '<div style="width:32px;height:32px;border-radius:9999px;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + esc(initials) + '</div>';
+      var roleCls = t.authorType === 'SELLER' ? 'th-seller' : 'th-buyer';
+      var sentCls = t.sentiment === 'POSITIVE' ? 'th-pos' : t.sentiment === 'NEGATIVE' ? 'th-neg' : 'th-neu';
+      var stCls = t.status === 'PUBLISHED' ? 'th-st-pub' : t.status === 'PENDING' ? 'th-st-pen' : t.status === 'REJECTED' ? 'th-st-rej' : 'th-st-hid';
+      var rNum = Math.max(1, Math.min(5, Math.round(Number(t.rating) || 5)));
+      var stars = '★★★★★'.slice(0, rNum) + '☆☆☆☆☆'.slice(0, 5 - rNum);
+      var html = '<tr>'
+        + '<td style="text-align:center"><input type="checkbox" ' + (state.selected[t.id]?'checked':'') + ' onchange="window.thToggleOne(\'' + esc(t.id) + '\', this.checked)" /></td>'
+        + '<td><div style="display:flex;align-items:center;gap:8px;min-width:0">' + avatar + '<div style="min-width:0;overflow:hidden"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.authorName) + '</div><div class="oh-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.authorLocation || t.authorRole || '') + '</div></div></div></td>'
+        + '<td style="text-align:center"><span class="th-badge ' + roleCls + '">' + esc(t.authorType) + '</span></td>'
+        + '<td style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(t.storeName || t.storeId) + '">' + esc(t.storeName || t.storeId) + '</td>'
+        + '<td style="text-align:center;color:#d97706;font-weight:800;white-space:nowrap">' + stars + ' (' + rNum + ')</td>'
+        + '<td style="text-align:center"><span class="th-badge ' + sentCls + '">' + esc(t.sentiment) + '</span></td>'
+        + '<td style="cursor:pointer" onclick="window.thToggleInsight(\'' + esc(t.id) + '\')" title="Click to expand details">'
+        +   (t.title ? '<div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.title) + '</div>' : '')
+        +   '<div class="oh-sub" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + esc(t.statement) + '</div>'
+        + '</td>'
+        + '<td style="text-align:center"><button type="button" onclick="window.thToggleInsight(\'' + esc(t.id) + '\')" class="th-badge ' + stCls + '">' + esc(t.status) + '</button></td>'
+        + '<td><div class="oh-act-grid">'
+        +   '<div class="oh-act-row">'
+        +     '<button type="button" onclick="window.thAct(\'' + (t.featuredLanding ? 'unfeature_landing' : 'feature_landing') + '\',\'' + esc(t.id) + '\')" class="oh-act-btn" style="' + (t.featuredLanding ? 'background:#0d9488;color:#fff;border-color:#0d9488' : '') + '">' + (t.featuredLanding ? '★ Land' : 'Land') + '</button>'
+        +     (t.status !== 'PUBLISHED'
+                ? '<button type="button" onclick="window.thAct(\'approve\',\'' + esc(t.id) + '\')" class="oh-act-btn oh-btn-wa">Approve</button>'
+                : '<button type="button" onclick="window.thAct(\'hide\',\'' + esc(t.id) + '\')" class="oh-act-btn oh-btn-sms">Hide</button>')
+        +     '<button type="button" onclick="window.thDelete(\'' + esc(t.id) + '\')" class="oh-act-btn oh-btn-cancel">Del</button>'
+        +   '</div>'
+        +   '<div class="oh-act-row">'
+        +     '<button type="button" onclick="window.thExportCsv(\'' + esc(t.id) + '\')" class="oh-act-btn oh-btn-exp">CSV</button>'
+        +     '<button type="button" onclick="window.thExportPdf(\'' + esc(t.id) + '\')" class="oh-act-btn oh-btn-exp">PDF</button>'
+        +   '</div>'
+        + '</div></td></tr>';
+      if (state.expandedId === t.id) {
+        html += '<tr class="oh-insight-row"><td colspan="9"><div class="flex flex-wrap gap-3 justify-between text-[11px] leading-relaxed">'
+          + '<div class="max-w-3xl"><strong>' + esc(t.title || t.authorName) + ':</strong> ' + esc(t.statement)
+          +   (t.sellerReply ? '<div class="mt-1"><strong>Seller Reply:</strong> ' + esc(t.sellerReply) + '</div>' : '')
+          + '</div>'
+          + '<div class="font-mono text-[10px]">Store: ' + esc(t.storeId) + ' · Role: ' + esc(t.authorRole || t.authorType) + ' · Verified: ' + (t.verified ? 'Yes' : 'No') + ' · Landing: ' + (t.featuredLanding ? 'LIVE' : 'Off') + ' · Storefront: ' + (t.featuredStorefront ? 'LIVE' : 'Off') + ' · Created: ' + fmtDT(t.createdAt) + '</div>'
+          + '</div></td></tr>';
+      }
+      return html;
+    }).join('');
+  }
+
+  window.loadAdminTestimonialsPulse = async function(force){
+    if (!force && state.loadedAt && Date.now() - state.loadedAt < 10000) { render(); return; }
     try {
       var res = await fetch('/api/admin/testimonials', { cache: 'no-store', credentials: 'same-origin' });
       if (!res.ok) return;
       var data = await res.json();
-      if (!data || !data.success || !data.summary) return;
-      var s = data.summary;
-      var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
-      set('adm-tst-total', (s.total || 0) + ' Total');
-      set('adm-tst-avg', Number(s.avgRating || 0).toFixed(1) + ' ★');
-      set('adm-tst-pos', String(s.positiveCount || 0));
-      set('adm-tst-neg', String(s.negativeCount || 0));
-      set('adm-tst-buyers', String(s.buyerCount || 0));
-      set('adm-tst-sellers', String(s.sellerCount || 0));
-      set('adm-tst-pending', String(s.pendingCount || 0));
-      set('sidebar-testimonials-chip', String(s.total || 0));
+      if (!data || !data.success) return;
+      state.rows = Array.isArray(data.testimonials) ? data.testimonials : [];
+      state.summary = data.summary || {};
+      state.loadedAt = Date.now();
+      render();
     } catch(_){}
   };
-  setTimeout(window.loadAdminTestimonialsPulse, 700);
-  setInterval(function(){ if (!document.hidden) window.loadAdminTestimonialsPulse(); }, 30000);
+
+  window.openAdminTestimonialsModal = function(){
+    var m = document.getElementById('admin-testimonials-hub-modal');
+    var host = document.getElementById('th-modal-host');
+    if (!m || !host) return;
+    host.innerHTML = getWorkspaceHtml();
+    state.host = host;
+    m.classList.remove('hidden');
+    window.loadAdminTestimonialsPulse(true);
+  };
+  window.closeAdminTestimonialsModal = function(){
+    var m = document.getElementById('admin-testimonials-hub-modal');
+    if (m) m.classList.add('hidden');
+  };
+
+  window.thSetSearch = function(v){ state.search = v || ''; render(); };
+  window.thSetRole = function(v){ state.role = v || 'ALL'; render(); };
+  window.thSetSent = function(v){ state.sentiment = v || 'ALL'; render(); };
+  window.thSetStatus = function(v){ state.status = v || 'ALL'; render(); };
+  window.thSetSort = function(v){ state.sort = v || 'newest'; render(); };
+  window.thToggleOne = function(id, chk){ if(chk) state.selected[id]=true; else delete state.selected[id]; renderBulkBar(); };
+  window.thToggleAll = function(chk){ filtered().forEach(function(t){ if(chk) state.selected[t.id]=true; else delete state.selected[t.id]; }); render(); };
+  window.thClearSel = function(){ state.selected = {}; render(); };
+  window.thToggleInsight = function(id){ state.expandedId = state.expandedId === id ? null : id; render(); };
+  window.thToggleCreate = function(force){ state.showCreate = typeof force === 'boolean' ? force : !state.showCreate; render(); };
+
+  window.thAct = async function(action, id){
+    try {
+      var res = await thMutate({ action: action, id: id });
+      var d = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !d.success) { toast('Action Failed', d.error || 'Could not update testimonial.', 'warning'); return; }
+      toast('Testimonials Updated', 'Saved and synced in real time.', 'success');
+      window.loadAdminTestimonialsPulse(true);
+    } catch(_){ toast('Network Error', 'Please try again.', 'warning'); }
+  };
+
+  window.thDelete = async function(id){
+    if (!confirm('Delete this testimonial?')) return;
+    await window.thAct('delete', id);
+  };
+
+  window.thBulk = async function(op){
+    var ids = Object.keys(state.selected).filter(function(k){ return state.selected[k]; });
+    if (!ids.length) return;
+    if (op === 'delete' && !confirm('Delete ' + ids.length + ' selected testimonial(s)?')) return;
+    try {
+      var res = await thMutate({ action: 'bulk_action', ids: ids, op: op });
+      var d = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !d.success) { toast('Bulk Action Failed', d.error || 'Update failed.', 'warning'); return; }
+      state.selected = {};
+      toast('Bulk Updated', (d.affected || ids.length) + ' testimonial(s) updated.', 'success');
+      window.loadAdminTestimonialsPulse(true);
+    } catch(_){}
+  };
+
+  window.thUploadAvatar = async function(file){
+    if (!file) return;
+    var fd = new FormData();
+    fd.append('file', file);
+    var st = document.getElementById('th-f-store');
+    fd.append('storeId', (st && st.value) || 'platform');
+    try {
+      var res = await fetch('/api/testimonials/upload', { method: 'POST', body: fd });
+      var d = await res.json().catch(function(){ return {}; });
+      if (d && d.success && d.url) {
+        var inp = document.getElementById('th-f-avatar');
+        if (inp) inp.value = d.url;
+        toast('Avatar Uploaded', 'Photo saved to storage.', 'success');
+      } else {
+        toast('Upload Failed', d.error || 'Could not upload photo.', 'warning');
+      }
+    } catch(_){ toast('Upload Failed', 'Network error.', 'warning'); }
+  };
+
+  window.thSubmitCreate = async function(ev){
+    if (ev) ev.preventDefault();
+    var val = function(id){ var el = document.getElementById(id); return el ? el.value : ''; };
+    var chk = function(id){ var el = document.getElementById(id); return Boolean(el && el.checked); };
+    var payload = {
+      action: 'create',
+      authorType: val('th-f-role') || 'SELLER',
+      storeId: val('th-f-store') || 'platform',
+      rating: Number(val('th-f-rating') || 5),
+      authorName: val('th-f-name').trim(),
+      authorLocation: val('th-f-loc').trim(),
+      authorRole: val('th-f-title-role').trim(),
+      authorAvatarUrl: val('th-f-avatar').trim(),
+      title: val('th-f-headline').trim(),
+      statement: val('th-f-stmt').trim(),
+      featuredLanding: chk('th-f-landing'),
+      featuredStorefront: chk('th-f-storefront'),
+      status: 'PUBLISHED'
+    };
+    try {
+      var res = await thMutate(payload);
+      var d = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !d.success) { toast('Save Failed', d.error || 'Check required fields.', 'warning'); return false; }
+      state.showCreate = false;
+      toast('Testimonial Published', 'Synced to landing & storefront feeds.', 'success');
+      window.loadAdminTestimonialsPulse(true);
+    } catch(_){ toast('Network Error', 'Please try again.', 'warning'); }
+    return false;
+  };
+
+  window.thExportCsv = function(singleId){
+    var rows = exportRows(singleId);
+    var header = ['ID','Role','Author','Location','Store','Rating','Sentiment','Status','Landing','Storefront','Title','Statement','Created'];
+    var csv = [header.join(',')].concat(rows.map(function(t){
+      return [t.id,t.authorType,t.authorName,t.authorLocation,t.storeName||t.storeId,t.rating,t.sentiment,t.status,t.featuredLanding?'YES':'NO',t.featuredStorefront?'YES':'NO',t.title,t.statement,t.createdAt]
+        .map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }).join(',');
+    })).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = singleId ? ('testimonial-' + singleId + '.csv') : 'sellerhub-testimonials.csv';
+    a.click();
+  };
+
+  window.thExportPdf = function(singleId){
+    var rows = exportRows(singleId);
+    var w = window.open('', '_blank', 'width=960,height=700');
+    if (!w) return;
+    w.document.write('<html><head><title>Testimonials Report</title><style>body{font-family:system-ui,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}th{background:#f1f5f9}</style></head><body><h2>SellerHub — Testimonials &amp; Sentiment Report</h2><p>Generated ' + new Date().toLocaleString('en-IN') + ' · ' + rows.length + ' testimonial(s) · Avg Rating ' + Number((state.summary||{}).avgRating||0).toFixed(1) + ' ★</p><table><thead><tr><th>Role</th><th>Author</th><th>Store</th><th>Rating</th><th>Sentiment</th><th>Status</th><th>Statement</th></tr></thead><tbody>' + rows.map(function(t){ return '<tr><td>' + esc(t.authorType) + '</td><td>' + esc(t.authorName) + '</td><td>' + esc(t.storeName||t.storeId) + '</td><td>' + esc(t.rating) + '★</td><td>' + esc(t.sentiment) + '</td><td>' + esc(t.status) + '</td><td>' + esc(t.statement) + '</td></tr>'; }).join('') + '</tbody></table></body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function(){ w.print(); }, 250);
+  };
+  window.thPrint = function(){ window.thExportPdf(); };
+  window.thShare = async function(){
+    var s = state.summary || {};
+    var text = 'SellerHub Testimonials: ' + (s.total || 0) + ' total, Avg ' + Number(s.avgRating || 0).toFixed(1) + '★ (' + (s.positiveCount || 0) + ' positive, ' + (s.buyerCount || 0) + ' buyers, ' + (s.sellerCount || 0) + ' sellers).';
+    if (navigator.share) { try { await navigator.share({ title: 'SellerHub Testimonials', text: text }); return; } catch(_){} }
+    try { await navigator.clipboard.writeText(text); toast('Copied', 'Testimonials summary copied to clipboard.', 'success'); } catch(_){}
+  };
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var m = document.getElementById('admin-testimonials-hub-modal');
+      if (m && !m.classList.contains('hidden')) window.closeAdminTestimonialsModal();
+    }
+  });
+
+  setTimeout(function(){ window.loadAdminTestimonialsPulse(false); }, 700);
+  setInterval(function(){ if (!document.hidden) window.loadAdminTestimonialsPulse(true); }, 30000);
   window.addEventListener('sellerhub:realtime', function(ev){
     var tbl = String((ev && ev.detail && ev.detail.table) || '');
-    if (!tbl || tbl === 'testimonials') window.loadAdminTestimonialsPulse();
+    if (!tbl || tbl === 'testimonials') window.loadAdminTestimonialsPulse(true);
   });
 })();
 </script>
