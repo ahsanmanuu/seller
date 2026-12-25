@@ -347,6 +347,24 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         existingSettingsStoreIds.add(sid);
         {
           const matchedStore = cloudStores.find((st: any) => st.id === sid || st.slug === sid);
+          const parsedSocial = (() => {
+            const raw = sObj.socialLinks;
+            if (!raw) return {};
+            if (typeof raw === 'object' && !Array.isArray(raw)) return raw;
+            if (typeof raw === 'string') {
+              try {
+                const p = JSON.parse(raw);
+                return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+              } catch {
+                return {};
+              }
+            }
+            return {};
+          })();
+          const mergedSocial = {
+            ...parsedSocial,
+            ...(sObj._sellerAuth ? { _sellerAuth: sObj._sellerAuth } : {}),
+          };
           const settingsFields = {
             storeName: String(sObj.storeName || matchedStore?.name || sid),
             logoUrl: sObj.logoUrl || sObj.theme?.logoUrl || '',
@@ -356,7 +374,7 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
             address: String(sObj.address || ''),
             currency: String(sObj.currency || 'INR'),
             locale: String(sObj.locale || 'en-IN'),
-            socialLinks: JSON.stringify(sObj.socialLinks || sObj._sellerAuth ? { ...(sObj.socialLinks || {}), ...(sObj._sellerAuth ? { _sellerAuth: sObj._sellerAuth } : {}) } : {}),
+            socialLinks: JSON.stringify(mergedSocial),
             paymentMethods: JSON.stringify(sObj.paymentMethods || []),
             policies: JSON.stringify(sObj.policies || {}),
           };

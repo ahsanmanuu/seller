@@ -19,6 +19,7 @@ import { THEME_PRESETS_CATALOG, adaptNodeStylesForMode } from '../theme/presets'
 import { findProStudioTheme, applyStudioThemeToBlueprint } from '../theme/studio-themes';
 import { buildGalleryThemePreviewBlueprint, getGalleryThemeEntry } from '../theme/themes-gallery';
 import { resolveAdminSession } from './admin-auth';
+import { createClient } from '@supabase/supabase-js';
 
 export const SELLER_SESSION_COOKIE = 'sellerhub_seller_session';
 const SELLER_AUTH_SECRET = process.env.SELLER_AUTH_SECRET || process.env.BUYER_AUTH_SECRET || 'sovereign_seller_auth_secret_key_2026';
@@ -1011,7 +1012,19 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           'id'
         );
 
-        // Step C: Resiliently upsert public.sellers (including location + password hash/salt when columns exist)
+        // Step C: Resiliently upsert public.sellers + dedicated seller_credentials_vault
+        await persistSellerCredentialMirror({
+          email: userEmail,
+          storeId,
+          storeSlug: slug,
+          storeName: userStoreName,
+          phone: rawMobile,
+          passwordHash: hash,
+          passwordSalt: salt,
+          authUserId,
+          onboardingStatus: 'IN_PROGRESS',
+          onboardingStep: 1,
+        });
         await safeSupabaseUpsert(
           'sellers',
           {
@@ -1129,6 +1142,219 @@ export async function registerSellerAndStore(body: Record<string, any>) {
   };
 }
 
+/**
+ * Verifies a seller's password against Supabase Auth using an EPHEMERAL client
+ * so we NEVER overwrite the singleton `supabaseAdmin` service-role session.
+ */
+async function verifySupabaseAuthPasswordIsolated(email: string, password: string): Promise<any | null> {
+  const url = String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/^["']|["']$/g, '');
+  const key = String(
+    process.env.SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      ''
+  ).trim();
+  if (!url || !key) return null;
+  try {
+    const tempClient = createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    });
+    const res = await Promise.race([
+      tempClient.auth.signInWithPassword({ email, password }),
+      new Promise<{ data: null; error: { message: string } }>((resolve) =>
+        setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 12000)
+      ),
+    ]);
+    if (!(res as any)?.error && (res as any)?.data?.user) {
+      return (res as any).data.user;
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Persists seller credentials redundantly to `seller_credentials_vault` + `sellers`
+ * (with select -> update/insert fallback if unique constraint on bare `email` is missing).
+ */
+async function persistSellerCredentialMirror(params: {
+  email: string;
+  storeId: string;
+  storeSlug: string;
+  storeName: string;
+  phone?: string;
+  passwordHash: string;
+  passwordSalt: string;
+  authUserId?: string | null;
+  onboardingStatus?: string;
+  onboardingStep?: number;
+}): Promise<void> {
+  if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) return;
+  const nowIso = new Date().toISOString();
+  const cleanEmail = params.email.trim().toLowerCase();
+
+  // Dedicated tamper-proof credential vault (never overwritten by store/branding/location updates)
+  await safeSupabaseUpsert(
+    'seller_credentials_vault',
+    {
+      email: cleanEmail,
+      store_id: params.storeId,
+      store_slug: params.storeSlug,
+      store_name: params.storeName,
+      phone: params.phone || null,
+      password_hash: params.passwordHash,
+      password_salt: params.passwordSalt,
+      ...(params.authUserId ? { auth_user_id: params.authUserId } : {}),
+      onboarding_status: params.onboardingStatus || 'IN_PROGRESS',
+      onboarding_step: params.onboardingStep || 1,
+      updated_at: nowIso,
+    },
+    'email'
+  ).catch(() => false);
+
+  // Also ensure `public.sellers` row has hash/salt even if `onConflict: 'email'` fails due to functional lower(email) index
+  const sellerPayload: Record<string, any> = {
+    ...(params.authUserId ? { user_id: params.authUserId } : {}),
+    store_id: params.storeId,
+    email: cleanEmail,
+    phone: params.phone || '',
+    full_name: params.storeName,
+    store_name: params.storeName,
+    role: 'SELLER',
+    password_hash: params.passwordHash,
+    password_salt: params.passwordSalt,
+    updated_at: nowIso,
+  };
+  const ok = await safeSupabaseUpsert('sellers', sellerPayload, 'email').catch(() => false);
+  if (!ok) {
+    try {
+      const { data: existing } = await supabaseAdmin
+        .from('sellers')
+        .select('id')
+        .ilike('email', cleanEmail)
+        .limit(1)
+        .maybeSingle();
+      if (existing?.id) {
+        await supabaseAdmin
+          .from('sellers')
+          .update({
+            store_id: params.storeId,
+            password_hash: params.passwordHash,
+            password_salt: params.passwordSalt,
+            updated_at: nowIso,
+          })
+          .eq('id', existing.id);
+      } else {
+        await supabaseAdmin.from('sellers').insert(sellerPayload);
+      }
+    } catch {}
+  }
+}
+
+/**
+ * Repairs local Prisma StoreSettings & db.json after a verified Supabase login so future logins
+ * are instant and never hit stale-hash 401 errors.
+ */
+async function healLocalSellerCredentialCache(params: {
+  email: string;
+  password: string;
+  storeId: string;
+  storeSlug: string;
+  storeName: string;
+  phone?: string;
+  category?: string;
+  passwordHash?: string;
+  passwordSalt?: string;
+}): Promise<void> {
+  const cleanEmail = params.email.trim().toLowerCase();
+  const creds =
+    params.passwordHash && params.passwordSalt
+      ? { hash: params.passwordHash, salt: params.passwordSalt }
+      : hashSellerPassword(params.password);
+  try {
+    const existing = await prisma.storeSettings.findFirst({
+      where: { storeId: { in: [params.storeId, params.storeSlug] } },
+    });
+    let social: Record<string, any> = {};
+    try {
+      social =
+        typeof existing?.socialLinks === 'string'
+          ? JSON.parse(existing.socialLinks)
+          : (existing?.socialLinks || {});
+    } catch {}
+    if (typeof social !== 'object' || social === null || Array.isArray(social)) social = {};
+    social._sellerAuth = {
+      ...(social._sellerAuth || {}),
+      email: cleanEmail,
+      passwordHash: creds.hash,
+      salt: creds.salt,
+    };
+    if (existing?.id) {
+      await prisma.storeSettings.update({
+        where: { id: existing.id },
+        data: { socialLinks: JSON.stringify(social) },
+      });
+    } else {
+      await prisma.storeSettings.upsert({
+        where: { id: `settings_${params.storeSlug}` },
+        update: { socialLinks: JSON.stringify(social) },
+        create: {
+          id: `settings_${params.storeSlug}`,
+          storeId: params.storeSlug,
+          storeName: params.storeName || params.storeSlug,
+          email: cleanEmail,
+          phone: params.phone || '',
+          address: '',
+          currency: 'INR',
+          locale: 'en-IN',
+          socialLinks: JSON.stringify(social),
+          paymentMethods: JSON.stringify(['upi', 'cards', 'netbanking', 'cod']),
+          policies: JSON.stringify({}),
+        },
+      });
+    }
+  } catch {}
+  try {
+    const db = readDbJsonSafe();
+    if (!Array.isArray(db.stores)) db.stores = [];
+    const idx = db.stores.findIndex(
+      (s: any) =>
+        String(s.id || '').toLowerCase() === params.storeId.toLowerCase() ||
+        String(s.slug || '').toLowerCase() === params.storeSlug.toLowerCase()
+    );
+    const authBlock = { email: cleanEmail, passwordHash: creds.hash, salt: creds.salt };
+    if (idx >= 0) {
+      db.stores[idx]._sellerAuth = { ...(db.stores[idx]._sellerAuth || {}), ...authBlock };
+      db.stores[idx].owner_email = cleanEmail;
+    } else {
+      db.stores.unshift({
+        id: params.storeId,
+        slug: params.storeSlug,
+        name: params.storeName || params.storeSlug,
+        category: params.category || 'general',
+        owner_email: cleanEmail,
+        phone: params.phone || '',
+        _sellerAuth: authBlock,
+      });
+    }
+    writeDbJsonSafe(db);
+  } catch {}
+}
+
+function parseJsonSafe(raw: any): Record<string, any> {
+  if (!raw) return {};
+  if (typeof raw === 'object' && !Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
 export async function loginSeller(body: Record<string, any>) {
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
@@ -1153,38 +1379,38 @@ export async function loginSeller(body: Record<string, any>) {
   }
 
   // 1. Check Prisma StoreSettings (_sellerAuth)
+  // NOTE: On local hash mismatch, DO NOT return 401 immediately — always fall through to
+  // Supabase authoritative credentials so stale local/ephemeral caches never lock out a seller.
+  let localMatchedWrongPassword = false;
   try {
     const allSettings = await prisma.storeSettings.findMany();
     for (const st of allSettings) {
       if (requestedStoreId && !isTenantMatch(requestedStoreId, st.storeId)) continue;
-      let social: Record<string, any> = {};
-      try {
-        social = typeof st.socialLinks === 'string' ? JSON.parse(st.socialLinks) : (st.socialLinks || {});
-      } catch {}
+      const social = parseJsonSafe(st.socialLinks);
       const auth = social._sellerAuth;
       if (auth && String(auth.email || '').trim().toLowerCase() === email) {
-        if (!verifySellerPassword(password, auth.passwordHash, auth.salt)) {
-          return { status: 401, success: false, error: 'Invalid merchant email or password.' };
+        if (auth.passwordHash && auth.salt && verifySellerPassword(password, auth.passwordHash, auth.salt)) {
+          const storeRow = await prisma.store.findFirst({
+            where: { OR: [{ id: st.storeId }, { slug: st.storeId }] },
+          });
+          const storeObj = {
+            id: storeRow?.id || st.storeId,
+            slug: storeRow?.slug || st.storeId,
+            name: storeRow?.name || st.storeName,
+            category: storeRow?.category || 'general',
+            owner_email: email,
+            phone: st.phone,
+          };
+          const token = signSellerToken({ email, storeId: storeObj.slug });
+          return {
+            status: 200,
+            success: true,
+            token,
+            user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
+            store: storeObj,
+          };
         }
-        const storeRow = await prisma.store.findFirst({
-          where: { OR: [{ id: st.storeId }, { slug: st.storeId }] },
-        });
-        const storeObj = {
-          id: storeRow?.id || st.storeId,
-          slug: storeRow?.slug || st.storeId,
-          name: storeRow?.name || st.storeName,
-          category: storeRow?.category || 'general',
-          owner_email: email,
-          phone: st.phone,
-        };
-        const token = signSellerToken({ email, storeId: storeObj.slug });
-        return {
-          status: 200,
-          success: true,
-          token,
-          user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
-          store: storeObj,
-        };
+        localMatchedWrongPassword = true;
       }
     }
   } catch {}
@@ -1198,17 +1424,62 @@ export async function loginSeller(body: Record<string, any>) {
       const auth = s._sellerAuth;
       const sEmail = String(auth?.email || s.owner_email || '').trim().toLowerCase();
       if (auth && sEmail === email && auth.passwordHash && auth.salt) {
-        if (!verifySellerPassword(password, auth.passwordHash, auth.salt)) {
-          return { status: 401, success: false, error: 'Invalid merchant email or password.' };
+        if (verifySellerPassword(password, auth.passwordHash, auth.salt)) {
+          const storeObj = {
+            id: s.id || s.slug,
+            slug: s.slug || s.id,
+            name: s.name,
+            category: s.category || 'general',
+            owner_email: email,
+            phone: s.phone || '',
+          };
+          const token = signSellerToken({ email, storeId: storeObj.slug });
+          return {
+            status: 200,
+            success: true,
+            token,
+            user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
+            store: storeObj,
+          };
         }
-        const storeObj = {
-          id: s.id || s.slug,
-          slug: s.slug || s.id,
-          name: s.name,
-          category: s.category || 'general',
-          owner_email: email,
-          phone: s.phone || '',
-        };
+        localMatchedWrongPassword = true;
+      }
+    }
+  } catch {}
+
+  // 3. Authoritative Supabase check (vault -> sellers -> stores -> store_settings -> isolated Auth)
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    try {
+      const finishSupabaseLogin = (storeObj: {
+        id: string;
+        slug: string;
+        name: string;
+        category: string;
+        owner_email: string;
+        phone: string;
+      }, hash?: string, salt?: string) => {
+        // Silently heal local + vault caches so future logins work immediately even offline
+        void healLocalSellerCredentialCache({
+          email,
+          password,
+          storeId: storeObj.id,
+          storeSlug: storeObj.slug,
+          storeName: storeObj.name,
+          phone: storeObj.phone,
+          category: storeObj.category,
+          passwordHash: hash,
+          passwordSalt: salt,
+        }).catch(() => {});
+        const creds = hash && salt ? { hash, salt } : hashSellerPassword(password);
+        void persistSellerCredentialMirror({
+          email,
+          storeId: storeObj.id,
+          storeSlug: storeObj.slug,
+          storeName: storeObj.name,
+          phone: storeObj.phone,
+          passwordHash: creds.hash,
+          passwordSalt: creds.salt,
+        }).catch(() => {});
         const token = signSellerToken({ email, storeId: storeObj.slug });
         return {
           status: 200,
@@ -1217,13 +1488,42 @@ export async function loginSeller(body: Record<string, any>) {
           user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
           store: storeObj,
         };
-      }
-    }
-  } catch {}
+      };
 
-  // 3. Check Supabase sellers / stores / store_settings fallback (after Render sleep or across instances)
-  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
-    try {
+      // 3a. Check dedicated seller_credentials_vault first (never wiped by settings/location updates)
+      try {
+        const vaultRes = await Promise.race([
+          supabaseAdmin
+            .from('seller_credentials_vault')
+            .select('store_id, store_slug, store_name, phone, password_hash, password_salt')
+            .ilike('email', email)
+            .limit(1)
+            .maybeSingle(),
+          new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
+        ]);
+        const vRow = (vaultRes as any)?.data;
+        if (vRow?.password_hash && vRow?.password_salt) {
+          if (!requestedStoreId || isTenantMatch(requestedStoreId, vRow.store_slug || vRow.store_id || '')) {
+            if (verifySellerPassword(password, vRow.password_hash, vRow.password_salt)) {
+              const sid = vRow.store_id || vRow.store_slug || requestedStoreId || 'artisancrafts';
+              return finishSupabaseLogin(
+                {
+                  id: sid,
+                  slug: vRow.store_slug || sid,
+                  name: vRow.store_name || sid,
+                  category: 'general',
+                  owner_email: email,
+                  phone: vRow.phone || '',
+                },
+                vRow.password_hash,
+                vRow.password_salt
+              );
+            }
+          }
+        }
+      } catch {}
+
+      // 3b. Check public.sellers
       const sbSeller = await Promise.race([
         supabaseAdmin
           .from('sellers')
@@ -1231,102 +1531,128 @@ export async function loginSeller(body: Record<string, any>) {
           .ilike('email', email)
           .limit(1)
           .maybeSingle(),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 20000)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
       ]);
       const sellerRow = (sbSeller as any)?.data;
 
-      // 3a. Direct password verification against public.sellers when hash/salt exist
       if (sellerRow?.password_hash && sellerRow?.password_salt) {
         if (!requestedStoreId || isTenantMatch(requestedStoreId, sellerRow.store_id || '')) {
           if (verifySellerPassword(password, sellerRow.password_hash, sellerRow.password_salt)) {
-            const storeObj = {
-              id: sellerRow.store_id || requestedStoreId || 'artisancrafts',
-              slug: sellerRow.store_id || requestedStoreId || 'artisancrafts',
-              name: sellerRow.store_name || sellerRow.store_id || 'Seller Store',
-              category: 'general',
-              owner_email: email,
-              phone: sellerRow.phone || '',
-            };
-            const token = signSellerToken({ email, storeId: storeObj.slug });
-            return {
-              status: 200,
-              success: true,
-              token,
-              user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
-              store: storeObj,
-            };
+            const sid = sellerRow.store_id || requestedStoreId || 'artisancrafts';
+            return finishSupabaseLogin(
+              {
+                id: sid,
+                slug: sid,
+                name: sellerRow.store_name || sid,
+                category: 'general',
+                owner_email: email,
+                phone: sellerRow.phone || '',
+              },
+              sellerRow.password_hash,
+              sellerRow.password_salt
+            );
           }
         }
       }
 
-      // 3b. Check Supabase stores (owner_email -> preferences._sellerAuth / settings._sellerAuth, case-insensitive)
+      // 3c. Check public.stores (owner_email -> preferences._sellerAuth / settings._sellerAuth)
       const sbStoresRes = await Promise.race([
         supabaseAdmin
           .from('stores')
           .select('id, slug, name, category, owner_email, phone, preferences, settings')
           .ilike('owner_email', email)
           .limit(5),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 20000)),
+        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
       ]);
       const sbStores = Array.isArray((sbStoresRes as any)?.data) ? (sbStoresRes as any).data : [];
       for (const st of sbStores) {
         if (requestedStoreId && !isTenantMatch(requestedStoreId, st.id || st.slug)) continue;
-        const auth = st.preferences?._sellerAuth || st.settings?._sellerAuth;
+        const prefs = parseJsonSafe(st.preferences);
+        const stSettings = parseJsonSafe(st.settings);
+        const stSocial = parseJsonSafe(stSettings.socialLinks);
+        const auth = prefs._sellerAuth || stSettings._sellerAuth || stSocial._sellerAuth;
         if (auth && String(auth.email || '').trim().toLowerCase() === email && auth.passwordHash && auth.salt) {
-          if (!verifySellerPassword(password, auth.passwordHash, auth.salt)) {
-            return { status: 401, success: false, error: 'Invalid merchant email or password.' };
+          if (verifySellerPassword(password, auth.passwordHash, auth.salt)) {
+            return finishSupabaseLogin(
+              {
+                id: st.id,
+                slug: st.slug || st.id,
+                name: st.name || st.slug,
+                category: st.category || 'general',
+                owner_email: email,
+                phone: st.phone || sellerRow?.phone || '',
+              },
+              auth.passwordHash,
+              auth.salt
+            );
           }
-          const storeObj = {
-            id: st.id,
-            slug: st.slug || st.id,
-            name: st.name || st.slug,
-            category: st.category || 'general',
-            owner_email: email,
-            phone: st.phone || sellerRow?.phone || '',
-          };
-          const token = signSellerToken({ email, storeId: storeObj.slug });
-          return {
-            status: 200,
-            success: true,
-            token,
-            user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
-            store: storeObj,
-          };
         }
       }
 
-      // 3c. Check Supabase Auth password verification fallback (for sellers in auth.users)
-      const authClientRes = await Promise.race([
-        supabaseAdmin.auth.signInWithPassword({ email, password }),
-        new Promise<{ data: null; error: { message: string } }>((resolve) =>
-          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 20000)
-        ),
-      ]);
-      const authUser = (authClientRes as any)?.data?.user;
-      if (authUser && !(authClientRes as any)?.error) {
-        const metaStoreId = authUser.user_metadata?.store_id || sellerRow?.store_id || requestedStoreId || 'artisancrafts';
+      // 3d. Check public.store_settings directly (covers sellers whose credentials live only in store_settings.settings)
+      try {
+        const candidateStoreIds = Array.from(
+          new Set(
+            [
+              sellerRow?.store_id,
+              ...sbStores.map((st: any) => st.id),
+              ...sbStores.map((st: any) => st.slug),
+              requestedStoreId,
+            ].filter(Boolean)
+          )
+        );
+        const ssQuery =
+          candidateStoreIds.length > 0
+            ? supabaseAdmin.from('store_settings').select('store_id, settings').in('store_id', candidateStoreIds).limit(10)
+            : supabaseAdmin.from('store_settings').select('store_id, settings').limit(200);
+        const ssRes = await Promise.race([
+          ssQuery,
+          new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
+        ]);
+        for (const row of Array.isArray((ssRes as any)?.data) ? (ssRes as any).data : []) {
+          if (!row?.store_id || row.store_id === '__platform_admin__') continue;
+          if (requestedStoreId && !isTenantMatch(requestedStoreId, row.store_id)) continue;
+          const sObj = parseJsonSafe(row.settings);
+          const sSocial = parseJsonSafe(sObj.socialLinks);
+          const auth = sObj._sellerAuth || sSocial._sellerAuth;
+          if (auth && String(auth.email || '').trim().toLowerCase() === email && auth.passwordHash && auth.salt) {
+            if (verifySellerPassword(password, auth.passwordHash, auth.salt)) {
+              return finishSupabaseLogin(
+                {
+                  id: row.store_id,
+                  slug: row.store_id,
+                  name: String(sObj.storeName || sellerRow?.store_name || row.store_id),
+                  category: 'general',
+                  owner_email: email,
+                  phone: String(sObj.phone || sellerRow?.phone || ''),
+                },
+                auth.passwordHash,
+                auth.salt
+              );
+            }
+          }
+        }
+      } catch {}
+
+      // 3e. Isolated Supabase Auth password verification (ephemeral client — NEVER mutates supabaseAdmin!)
+      const authUser = await verifySupabaseAuthPasswordIsolated(email, password);
+      if (authUser) {
+        const metaStoreId = authUser.user_metadata?.store_id || sellerRow?.store_id || sbStores[0]?.slug || sbStores[0]?.id || requestedStoreId || 'artisancrafts';
         if (!requestedStoreId || isTenantMatch(requestedStoreId, metaStoreId)) {
-          const storeObj = {
+          return finishSupabaseLogin({
             id: metaStoreId,
             slug: metaStoreId,
-            name: authUser.user_metadata?.store_name || sellerRow?.store_name || metaStoreId,
-            category: 'general',
+            name: authUser.user_metadata?.store_name || sellerRow?.store_name || sbStores[0]?.name || metaStoreId,
+            category: sbStores[0]?.category || 'general',
             owner_email: email,
-            phone: authUser.user_metadata?.phone || sellerRow?.phone || '',
-          };
-          const token = signSellerToken({ email, storeId: storeObj.slug });
-          return {
-            status: 200,
-            success: true,
-            token,
-            user: { email, store_id: storeObj.id, store_name: storeObj.name, role: 'SELLER' },
-            store: storeObj,
-          };
+            phone: authUser.user_metadata?.phone || sellerRow?.phone || sbStores[0]?.phone || '',
+          });
         }
       }
     } catch {}
   }
 
+  void localMatchedWrongPassword;
   return { status: 401, success: false, error: 'Invalid merchant email or password.' };
 }
 

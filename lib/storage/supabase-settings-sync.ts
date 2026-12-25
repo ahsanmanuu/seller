@@ -406,7 +406,8 @@ export async function syncKycAndMembershipToSupabase(
           existingRow && typeof existingRow.settings === 'object' && existingRow.settings !== null
             ? existingRow.settings
             : {};
-        return supabaseAdmin!.from('store_settings').upsert(
+        return safeSupabaseUpsert(
+          'store_settings',
           {
             store_id: sid,
             settings: {
@@ -417,7 +418,7 @@ export async function syncKycAndMembershipToSupabase(
             },
             updated_at: now,
           },
-          { onConflict: 'store_id' }
+          'store_id'
         );
       })
     );
