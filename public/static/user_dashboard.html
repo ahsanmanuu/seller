@@ -127,32 +127,59 @@
     #customer-profile-dropdown button:focus-visible { outline: 2px solid #34d399; outline-offset: -2px; }
     .dash-event-banner {
       background:
-        radial-gradient(560px 220px at 85% -40%, rgba(16,185,129,.28), transparent 60%),
-        radial-gradient(420px 200px at 8% 115%, rgba(245,158,11,.14), transparent 55%),
-        linear-gradient(120deg, #0b1220 0%, #101a2c 55%, #0a2620 100%);
-      border: 1px solid rgba(255,255,255,.12);
+        radial-gradient(560px 220px at 85% -40%, rgba(16,185,129,.22), transparent 60%),
+        radial-gradient(420px 200px at 8% 115%, rgba(99,102,241,.18), transparent 55%),
+        linear-gradient(125deg, #eff6ff 0%, #e0e7ff 48%, #d1fae5 100%);
+      border: 1px solid rgba(79,70,229,.22);
+      color: #0f172a;
+    }
+    html.dark .dash-event-banner {
+      background:
+        radial-gradient(560px 220px at 85% -40%, rgba(45,212,191,.28), transparent 60%),
+        radial-gradient(420px 200px at 8% 115%, rgba(129,140,248,.22), transparent 55%),
+        linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0f766e 100%);
+      border: 1px solid rgba(255,255,255,.18);
+      color: #f8fafc;
     }
     .dash-event-banner::before {
       content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, #10b981, #2dd4bf 55%, #f59e0b);
+      background: linear-gradient(90deg, #4f46e5, #0284c7 50%, #10b981);
     }
     .dash-event-chip {
       display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
-      background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18);
-      color: #e2e8f0; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace;
+      background: rgba(15,23,42,.07); border: 1px solid rgba(15,23,42,.18);
+      color: #0f172a; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace;
+    }
+    html.dark .dash-event-chip {
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.26);
+      color: #f8fafc;
     }
     .dash-event-dotwrap { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; cursor: pointer; padding: 0; }
-    .dash-event-dot { display: block; width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.45); transition: all .3s ease; }
-    .dash-event-dot.on { width: 22px; background: #34d399; }
-    /* Scoped overrides: the shared light-mode contrast engine flattens bg-white/10
-       surfaces to near-white !important, which would wash out controls that sit
-       on this dark banner / dark popover. These ID-scoped rules restore them. */
-    #order-celebration-banner .inline-flex[class*="bg-white/10"] { background: rgba(255,255,255,.12) !important; border-color: rgba(255,255,255,.22) !important; color: #ffffff !important; }
-    #order-celebration-banner .dash-event-chip { background: rgba(255,255,255,.10) !important; border-color: rgba(255,255,255,.20) !important; color: #e2e8f0 !important; }
-    #celebrate-secondary-btn { background: rgba(255,255,255,.12) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,.30) !important; }
-    #celebrate-secondary-btn:hover { background: rgba(255,255,255,.22) !important; color: #ffffff !important; }
-    #celebrate-dismiss-btn { background: rgba(255,255,255,.12) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,.25) !important; }
-    #celebrate-dismiss-btn:hover { background: rgba(255,255,255,.24) !important; color: #ffffff !important; }
+    .dash-event-dot { display: block; width: 8px; height: 8px; border-radius: 999px; background: rgba(15,23,42,.32); transition: all .3s ease; }
+    html.dark .dash-event-dot { background: rgba(255,255,255,.48); }
+    .dash-event-dot.on { width: 22px; background: #0f172a; }
+    html.dark .dash-event-dot.on { background: #34d399; }
+    /* Theme-aware buyer top banner (#order-celebration-banner) — replaces black banner */
+    html:not(.dark) #order-celebration-banner { color: #0f172a !important; }
+    html:not(.dark) #order-celebration-banner h1,
+    html:not(.dark) #order-celebration-banner .text-white { color: #0f172a !important; }
+    html:not(.dark) #order-celebration-banner p,
+    html:not(.dark) #order-celebration-banner .text-slate-200 { color: #334155 !important; }
+    html:not(.dark) #order-celebration-banner .inline-flex[class*="bg-white/10"] { background: rgba(15,23,42,.08) !important; border-color: rgba(15,23,42,.18) !important; color: #1e293b !important; }
+    html:not(.dark) #order-celebration-banner .dash-event-chip { background: rgba(255,255,255,.78) !important; border-color: rgba(79,70,229,.25) !important; color: #0f172a !important; }
+    html.dark #order-celebration-banner { color: #f8fafc !important; }
+    html.dark #order-celebration-banner h1,
+    html.dark #order-celebration-banner .text-white { color: #ffffff !important; }
+    html.dark #order-celebration-banner p,
+    html.dark #order-celebration-banner .text-slate-200 { color: #e2e8f0 !important; }
+    html.dark #order-celebration-banner .inline-flex[class*="bg-white/10"] { background: rgba(255,255,255,.16) !important; border-color: rgba(255,255,255,.28) !important; color: #ffffff !important; }
+    html.dark #order-celebration-banner .dash-event-chip { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.26) !important; color: #f8fafc !important; }
+    #celebrate-primary-btn { background: #065f46 !important; color: #ffffff !important; border: 1px solid #047857 !important; }
+    #celebrate-primary-btn:hover { background: #047857 !important; color: #ffffff !important; }
+    #celebrate-secondary-btn { background: #0f172a !important; color: #ffffff !important; border: 1px solid #334155 !important; }
+    #celebrate-secondary-btn:hover { background: #1e293b !important; color: #ffffff !important; }
+    #celebrate-dismiss-btn { background: #0f172a !important; color: #ffffff !important; border: 1px solid #334155 !important; }
+    #celebrate-dismiss-btn:hover { background: #1e293b !important; color: #ffffff !important; }
     #customer-profile-dropdown { background: #0f172a !important; border-color: rgba(255,255,255,.16) !important; }
     #customer-profile-dropdown #dropdown-customer-name { color: #ffffff !important; }
     #customer-profile-dropdown #dropdown-customer-email { color: #94a3b8 !important; }

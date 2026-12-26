@@ -185,4 +185,28 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(html).toContain('[role="dialog"] thead th');
     expect(html).toContain('overflow-wrap: normal !important;');
   });
+
+  it('applies unified dark button contrast engine across portals and replaces buyer black top banner', () => {
+    const css = read('public/static/platform_theme.css');
+    const buyerHtml = read('public/static/user_dashboard.html');
+    const buyerPortal = read('components/preview/LiveUserAccountPortal.tsx');
+    const globals = read('app/globals.css');
+
+    // Global screen-only dark button engine with semantic deep colors & :where() specificity guard
+    expect(css).toContain('UNIFIED DARK BUTTON & HIGH-CONTRAST TEXT ENGINE (SCREEN ONLY)');
+    expect(css).toContain(':where(button:not(.admin-kpi-card)');
+    expect(css).toContain('background-color: #0f172a !important;');
+    expect(css).toContain('background-color: #1e293b !important;');
+    expect(css).toContain('background-color: #065f46 !important;');
+    expect(css).toContain('background-color: #312e81 !important;');
+    expect(css).toContain('background-color: #881337 !important;');
+    expect(css).toContain(':not(.theme-body)');
+    expect(globals).toContain('Unified high-contrast dark buttons for Next.js Admin / Seller / Buyer portals');
+
+    // Buyer top banner no longer black (#0b1220 / bg-slate-900/90)
+    expect(buyerHtml).not.toContain('linear-gradient(120deg, #0b1220 0%, #101a2c 55%, #0a2620 100%)');
+    expect(buyerHtml).toContain('linear-gradient(125deg, #eff6ff 0%, #e0e7ff 48%, #d1fae5 100%)');
+    expect(buyerHtml).toContain('linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0f766e 100%)');
+    expect(buyerPortal).toContain('bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-700');
+  });
 });

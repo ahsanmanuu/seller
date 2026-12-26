@@ -3105,3 +3105,149 @@ html, body { overflow-x: clip !important; }
     min-height: 36px;
   }
 }
+
+/* ========================================================================== */
+/* UNIFIED DARK BUTTON & HIGH-CONTRAST TEXT ENGINE (SCREEN ONLY)              */
+/* Applies across SuperAdmin, Seller, and Buyer portals in Light & Dark modes */
+/* Excludes KPI card buttons, dots, swatches, checkboxes, and print sheets.   */
+/* ========================================================================== */
+@media screen {
+  /* Use :where() to keep neutral specificity low so semantic deep-color buttons & footer link buttons always win cleanly */
+  :where(button:not(.admin-kpi-card):not(.admin-live-card):not(.sd-kpi-card):not(.dash-event-dotwrap):not(.sovereign-btn-skip):not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn):not(.theme-body):not([onclick*="urSetFilter"]):not(#customer-profile-dropdown button):not(.adm-nav-item):not(.nav-item):not([class*="hover:underline"])),
+  :where(a[class*="btn"]:not(.no-dark-btn)),
+  .so-btn,
+  .tx-tool-btn,
+  .oh-toolbar-btn,
+  .kh-open-btn {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  :where(button:not(.admin-kpi-card):not(.admin-live-card):not(.sd-kpi-card):not(.dash-event-dotwrap):not(.sovereign-btn-skip):not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn):not(.theme-body):not([onclick*="urSetFilter"]):not(#customer-profile-dropdown button):not(.adm-nav-item):not(.nav-item):not([class*="hover:underline"]):hover),
+  :where(a[class*="btn"]:not(.no-dark-btn):hover),
+  .so-btn:hover,
+  .tx-tool-btn:hover,
+  .oh-toolbar-btn:hover,
+  .kh-open-btn:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
+  }
+  :where(button:not(.admin-kpi-card):not(.admin-live-card):not(.sd-kpi-card):not(.dash-event-dotwrap):not([role="checkbox"]):not([role="switch"]):not(.no-dark-btn):not(.theme-body):not([onclick*="urSetFilter"]):not(#customer-profile-dropdown button):not(.adm-nav-item):not(.nav-item):not([class*="hover:underline"]) :is(span, .material-symbols-outlined, svg)) {
+    color: #f8fafc !important;
+  }
+  /* Dark mode button surface slightly lifted so buttons pop cleanly off dark panels */
+  :where(html.dark button:not(.admin-kpi-card):not(.admin-live-card):not(.sd-kpi-card):not(.dash-event-dotwrap):not(.sovereign-btn-skip):not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn):not(.theme-body):not([onclick*="urSetFilter"]):not(#customer-profile-dropdown button):not(.adm-nav-item):not(.nav-item):not([class*="hover:underline"])),
+  :where(html.dark) .so-btn,
+  :where(html.dark) .tx-tool-btn,
+  :where(html.dark) .oh-toolbar-btn,
+  :where(html.dark) .kh-open-btn {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.38) !important;
+  }
+  :where(html.dark button:not(.admin-kpi-card):not(.admin-live-card):not(.sd-kpi-card):not(.dash-event-dotwrap):not(.sovereign-btn-skip):not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn):not(.theme-body):not([onclick*="urSetFilter"]):not(#customer-profile-dropdown button):not(.adm-nav-item):not(.nav-item):not([class*="hover:underline"]):hover) {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+  }
+
+  /* Deep semantic button accents — preserves intent with crisp white text (WCAG AA >= 6:1) */
+  button[class*="bg-emerald-600"], button[class*="bg-emerald-500"], .so-btn-csv, #celebrate-primary-btn, #header-visit-store-btn {
+    background-color: #065f46 !important;
+    border-color: #047857 !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-emerald-600"]:hover, button[class*="bg-emerald-500"]:hover, .so-btn-csv:hover, #celebrate-primary-btn:hover, #header-visit-store-btn:hover {
+    background-color: #047857 !important;
+  }
+  button[class*="bg-indigo-600"], button[class*="bg-indigo-500"], button[class*="bg-violet-600"], button[class*="bg-purple-600"], .so-btn-print {
+    background-color: #312e81 !important;
+    border-color: #4338ca !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-indigo-600"]:hover, button[class*="bg-indigo-500"]:hover, button[class*="bg-violet-600"]:hover, button[class*="bg-purple-600"]:hover, .so-btn-print:hover {
+    background-color: #3730a3 !important;
+  }
+  button[class*="bg-rose-600"], button[class*="bg-rose-500"], button[class*="bg-red-600"], button[id*="logout"], button[onclick*="Logout"] {
+    background-color: #881337 !important;
+    border-color: #be123c !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-rose-600"]:hover, button[class*="bg-rose-500"]:hover, button[class*="bg-red-600"]:hover, button[id*="logout"]:hover, button[onclick*="Logout"]:hover {
+    background-color: #9f1239 !important;
+  }
+  button[class*="bg-amber-600"], button[class*="bg-amber-500"], button[class*="bg-orange-600"] {
+    background-color: #78350f !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-amber-600"]:hover, button[class*="bg-amber-500"]:hover, button[class*="bg-orange-600"]:hover {
+    background-color: #92400e !important;
+  }
+  button[class*="bg-cyan-600"], button[class*="bg-sky-600"], button[class*="bg-teal-600"] {
+    background-color: #115e59 !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-cyan-600"]:hover, button[class*="bg-sky-600"]:hover, button[class*="bg-teal-600"]:hover {
+    background-color: #0f766e !important;
+  }
+  button[class*="bg-blue-600"] {
+    background-color: #1e3a8a !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
+  button[class*="bg-blue-600"]:hover {
+    background-color: #1d4ed8 !important;
+  }
+  /* Keep disabled buttons clearly identifiable while remaining legible */
+  button:disabled, button[disabled] {
+    opacity: 0.58 !important;
+    cursor: not-allowed !important;
+  }
+  /* Keep footer navigation text-link buttons clean and crisp (no heavy black blocks inside link lists) */
+  footer.admin-solid-footer ul button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #334155 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  footer.admin-solid-footer ul button:hover {
+    background: transparent !important;
+    color: #4338ca !important;
+  }
+  html.dark footer.admin-solid-footer ul button {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #cbd5e1 !important;
+  }
+  html.dark footer.admin-solid-footer ul button:hover {
+    background: transparent !important;
+    color: #a5b4fc !important;
+  }
+
+  /* High-contrast inputs, selects, and textareas across Light & Dark themes */
+  html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html:not(.dark) select,
+  html:not(.dark) textarea {
+    color: #0f172a !important;
+    background-color: #ffffff !important;
+    border-color: #94a3b8 !important;
+  }
+  html:not(.dark) input::placeholder,
+  html:not(.dark) textarea::placeholder {
+    color: #64748b !important;
+  }
+  html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html.dark select,
+  html.dark textarea {
+    color: #f8fafc !important;
+    background-color: #0f172a !important;
+    border-color: rgba(148, 163, 184, 0.4) !important;
+  }
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+}

@@ -63,6 +63,20 @@ html.dark select option {
   color: #f8fafc !important;
 }
 
+/* Unified high-contrast dark buttons for Next.js Admin / Seller / Buyer portals (excludes storefront canvas) */
+@media screen {
+  :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) button:not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn) {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: #334155;
+  }
+  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) button:not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn) {
+    background-color: #1e293b;
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.38);
+  }
+}
+
 html.light aside select,
 html.light aside input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),
 html.light aside textarea,

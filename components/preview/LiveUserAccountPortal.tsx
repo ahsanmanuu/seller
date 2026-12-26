@@ -531,7 +531,7 @@ export const LiveUserAccountPortal: React.FC<LiveUserAccountPortalProps> = ({
       id="sovereign-account-portal"
       className="py-8 sm:py-10 px-3 sm:px-6 max-w-5xl mx-auto min-h-[75vh] space-y-6"
     >
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+      <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-700 border border-indigo-400/30 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl text-white">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-lg font-bold text-emerald-300">
             {user.name?.charAt(0)?.toUpperCase() || 'U'}

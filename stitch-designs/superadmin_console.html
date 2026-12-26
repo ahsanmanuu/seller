@@ -1010,16 +1010,28 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   html:not(.dark) .master-header-capsule .text-indigo-500 { color: #4338ca !important; }
   html:not(.dark) .master-header-capsule .text-indigo-400 { color: #4338ca !important; }
 
-  /* Header action cluster: stronger contrast */
+  /* Header action cluster: rich dark buttons with crisp visible text & icons in both themes */
   .header-action-cluster button {
-    color: #334155 !important;
-    border-color: rgba(100,116,139,.45) !important;
-    background: rgba(255,255,255,.9) !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+    background: #0f172a !important;
+  }
+  .header-action-cluster button:hover {
+    background: #1e293b !important;
+    color: #ffffff !important;
+  }
+  .header-action-cluster button .material-symbols-outlined,
+  .header-action-cluster button span {
+    color: #f8fafc !important;
   }
   html.dark .header-action-cluster button {
-    color: #e2e8f0 !important;
-    background: rgba(255,255,255,.09) !important;
-    border-color: rgba(148,163,184,.35) !important;
+    color: #f8fafc !important;
+    background: #1e293b !important;
+    border-color: rgba(148,163,184,.42) !important;
+  }
+  html.dark .header-action-cluster button:hover {
+    background: #334155 !important;
+    color: #ffffff !important;
   }
   #admin-security-pill { color: #065f46 !important; border-color: rgba(5,150,105,.5) !important; background: rgba(209,250,229,.8) !important; }
   html.dark #admin-security-pill { color: #6ee7b7 !important; background: rgba(6,78,59,.4) !important; border-color: rgba(52,211,153,.45) !important; }
