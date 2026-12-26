@@ -5,36 +5,45 @@ import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
 import { getOrderDelivery, verifyDeliveryOtp } from '@/lib/data/order-delivery-service';
 import { restoreOrderWalletFunds } from '@/lib/data/buyer-wallet-store';
+import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/buyer/orders?email=... (Bearer token optional; valid token overrides email)
+function resolveBuyerEmail(request: NextRequest, explicit?: string): string {
+  let email = String(explicit || '').trim().toLowerCase();
+  const authHeader = request.headers.get('authorization') || '';
+  const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+  const verified = (bearer ? verifyBuyerToken(bearer) : null) || (cookieToken ? verifyBuyerToken(cookieToken) : null);
+  if (verified?.email) email = verified.email.toLowerCase();
+  return email;
+}
+
+// GET /api/buyer/orders?email=... (Bearer token or sovereign_buyer_session cookie overrides email)
 // Returns the buyer's orders in the shape the user dashboard renders.
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    let email = String(searchParams.get('email') || '').trim().toLowerCase();
-
-    const authHeader = request.headers.get('authorization') || '';
-    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-    if (bearer) {
-      const verified = verifyBuyerToken(bearer);
-      if (verified?.email) email = verified.email.toLowerCase();
-    }
+    const email = resolveBuyerEmail(request, searchParams.get('email') || '');
 
     if (!email) {
       return NextResponse.json({ success: true, orders: [] });
     }
 
-    const [allOrders, dbStores] = await Promise.all([
+    const [allOrders, dbStores, sbStoresRes] = await Promise.all([
       ordersService.list().catch(() => [] as any[]),
       prisma.store.findMany({ select: { id: true, slug: true, name: true } }).catch(() => [] as any[]),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.resolve(supabaseAdmin.from('stores').select('id, slug, name'))
+            .then((r) => (Array.isArray(r.data) ? r.data : []))
+            .catch(() => [] as any[])
+        : Promise.resolve([] as any[]),
     ]);
 
     const storeNameByKey = new Map<string, string>();
-    for (const s of dbStores as any[]) {
-      if (s.id) storeNameByKey.set(String(s.id), s.name);
-      if (s.slug) storeNameByKey.set(String(s.slug), s.name);
+    for (const s of [...(dbStores as any[]), ...(sbStoresRes as any[])]) {
+      if (s.id) storeNameByKey.set(String(s.id), s.name || s.slug || s.id);
+      if (s.slug) storeNameByKey.set(String(s.slug), s.name || s.slug || s.id);
     }
 
     const orders = (allOrders as any[])
@@ -154,21 +163,17 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const action = String(body.action || '');
     if (action === 'verify_otp') {
-      let otpEmail = String(body.email || '').trim().toLowerCase();
-      const ah = request.headers.get('authorization') || '';
-      const bt = ah.toLowerCase().startsWith('bearer ') ? ah.slice(7).trim() : '';
-      if (bt) {
-        const verified = verifyBuyerToken(bt);
-        if (verified?.email) otpEmail = verified.email.toLowerCase();
-      }
+      const otpEmail = resolveBuyerEmail(request, body.email);
       const oid = String(body.orderId || '').trim();
       if (!otpEmail || !oid) {
         return NextResponse.json({ success: false, error: 'Email, orderId and otp are required' }, { status: 400 });
       }
       const all = (await ordersService.list().catch(() => [] as any[])) as any[];
-      const order = all.find(
-        (o) => (o.id === oid || o.orderNumber === oid) && String(o.email || '').trim().toLowerCase() === otpEmail
-      );
+      const order = all.find((o) => {
+        if (o.id !== oid && o.orderNumber !== oid) return false;
+        const oe = String(o.email || o.shippingAddress?.email || '').trim().toLowerCase();
+        return Boolean(oe) && oe === otpEmail;
+      });
       if (!order) return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
       const result = verifyDeliveryOtp(order.id, String(body.otp || ''));
       if (!result.ok) {
@@ -180,23 +185,17 @@ export async function POST(request: NextRequest) {
     if (action !== 'cancel') {
       return NextResponse.json({ success: false, error: 'Unsupported action' }, { status: 400 });
     }
-    let email = String(body.email || '').trim().toLowerCase();
-    const authHeader = request.headers.get('authorization') || '';
-    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-    if (bearer) {
-      const verified = verifyBuyerToken(bearer);
-      if (verified?.email) email = verified.email.toLowerCase();
-    }
+    const email = resolveBuyerEmail(request, body.email);
     const orderId = String(body.orderId || '').trim();
     if (!email || !orderId) {
       return NextResponse.json({ success: false, error: 'Email and orderId are required' }, { status: 400 });
     }
     const all = (await ordersService.list().catch(() => [] as any[])) as any[];
-    const order = all.find(
-      (o) =>
-        (o.id === orderId || o.orderNumber === orderId) &&
-        String(o.email || '').trim().toLowerCase() === email
-    );
+    const order = all.find((o) => {
+      if (o.id !== orderId && o.orderNumber !== orderId) return false;
+      const oe = String(o.email || o.shippingAddress?.email || '').trim().toLowerCase();
+      return Boolean(oe) && oe === email;
+    });
     if (!order) {
       return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
     }

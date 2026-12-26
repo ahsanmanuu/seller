@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   if (gate) return gate;
 
   try {
-    const [localOrders, prismaStores, sbOrdersRes, sbStoresRes] = await Promise.all([
+    const [localOrders, prismaStores, sbOrdersRes, sbStoresRes, sbSellersRes, sbSettingsRes] = await Promise.all([
       ordersService.list().catch(() => [] as any[]),
       prisma.store
         .findMany({ select: { id: true, slug: true, name: true, ownerEmail: true, phone: true } } as any)
@@ -45,13 +45,25 @@ export async function GET(request: NextRequest) {
       isSupabaseConfigured() && supabaseAdmin
         ? Promise.race([
             supabaseAdmin.from('orders').select('*').order('created_at', { ascending: false }).limit(500),
-            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 3000)),
+            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 5000)),
           ])
         : Promise.resolve({ data: null }),
       isSupabaseConfigured() && supabaseAdmin
         ? Promise.race([
             supabaseAdmin.from('stores').select('id,slug,name,owner_email,phone').limit(300),
-            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 3000)),
+            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 4000)),
+          ])
+        : Promise.resolve({ data: null }),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.race([
+            supabaseAdmin.from('sellers').select('store_id,email,phone').limit(300),
+            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 4000)),
+          ])
+        : Promise.resolve({ data: null }),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.race([
+            supabaseAdmin.from('store_settings').select('store_id,settings').limit(300),
+            new Promise<{ data: null }>((r) => setTimeout(() => r({ data: null }), 4000)),
           ])
         : Promise.resolve({ data: null }),
     ]);
@@ -59,20 +71,39 @@ export async function GET(request: NextRequest) {
     const storeMeta = new Map<string, { name: string; email: string; phone: string; slug: string }>();
     const registerStore = (s: any) => {
       if (!s) return;
+      const key = String(s.slug || s.id || '').toLowerCase();
+      const prev = storeMeta.get(key) || storeMeta.get(String(s.id || '').toLowerCase());
       const meta = {
-        name: String(s.name || s.slug || s.id || 'Store'),
-        email: String(s.owner_email || s.ownerEmail || s.email || ''),
-        phone: String(s.phone || ''),
-        slug: String(s.slug || s.id || ''),
+        name: String(s.name || prev?.name || s.slug || s.id || 'Store'),
+        email: String(s.owner_email || s.ownerEmail || s.email || prev?.email || ''),
+        phone: String(s.phone || prev?.phone || ''),
+        slug: String(s.slug || prev?.slug || s.id || ''),
       };
       for (const alias of getTenantStoreAliases(String(s.id || s.slug || ''))) {
-        if (!storeMeta.has(alias.toLowerCase())) storeMeta.set(alias.toLowerCase(), meta);
+        storeMeta.set(alias.toLowerCase(), meta);
       }
       if (s.slug) storeMeta.set(String(s.slug).toLowerCase(), meta);
       if (s.id) storeMeta.set(String(s.id).toLowerCase(), meta);
     };
     for (const s of prismaStores || []) registerStore(s);
     for (const s of ((sbStoresRes as any)?.data || [])) registerStore(s);
+    for (const sr of ((sbSellersRes as any)?.data || [])) {
+      const k = String(sr.store_id || '').toLowerCase();
+      const prev = storeMeta.get(k);
+      if (prev) {
+        if (!prev.email && sr.email) prev.email = String(sr.email);
+        if (!prev.phone && sr.phone) prev.phone = String(sr.phone);
+      }
+    }
+    for (const stRow of ((sbSettingsRes as any)?.data || [])) {
+      const k = String(stRow.store_id || '').toLowerCase();
+      const owner = stRow?.settings?.kyc?.owner || stRow?.settings?.profile || null;
+      const prev = storeMeta.get(k);
+      if (prev && owner && typeof owner === 'object') {
+        if (!prev.email && owner.email) prev.email = String(owner.email);
+        if (!prev.phone && (owner.phone || owner.mobile)) prev.phone = String(owner.phone || owner.mobile);
+      }
+    }
 
     const byId = new Map<string, any>();
     for (const o of localOrders || []) {
@@ -80,6 +111,8 @@ export async function GET(request: NextRequest) {
     }
     for (const so of ((sbOrdersRes as any)?.data || [])) {
       if (!so?.id || byId.has(String(so.id))) continue;
+      const sa = so.shipping_address && typeof so.shipping_address === 'object' ? so.shipping_address : {};
+      const dm = so.delivery_meta && typeof so.delivery_meta === 'object' ? so.delivery_meta : {};
       let parsedItems: any[] = [];
       try {
         parsedItems = Array.isArray(so.items) ? so.items : typeof so.items === 'string' ? JSON.parse(so.items) : [];
@@ -88,23 +121,24 @@ export async function GET(request: NextRequest) {
         id: so.id,
         orderNumber: so.order_number || so.id,
         storeId: so.store_id || 'artisancrafts',
-        customerName: so.customer_name || 'Buyer',
-        email: so.customer_email || so.email || '',
-        phone: so.customer_phone || so.phone || '',
+        customerName: so.customer_name || sa.recipientName || dm.buyerName || 'Buyer',
+        email: so.customer_email || so.email || sa.email || dm.buyerEmail || '',
+        phone: so.customer_phone || so.phone || sa.phone || dm.buyerPhone || '',
         total: so.total_amount ?? so.total ?? 0,
         status: so.status || 'pending',
         fulfillmentStatus: so.fulfillment_status || so.delivery_status || 'unfulfilled',
         paymentStatus: so.payment_status || 'pending',
-        paymentMethod: so.payment_method || '',
+        paymentMethod: so.payment_method || dm.paymentMethod || '',
         shippingAddress: {
-          addressLine1: so.customer_address || '',
-          city: so.shipping_city || so.city || '',
-          state: so.shipping_state || so.state || '',
-          postalCode: so.shipping_pincode || so.pincode || '',
+          ...sa,
+          addressLine1: sa.addressLine1 || sa.street || so.customer_address || '',
+          city: so.customer_city || sa.city || so.shipping_city || so.city || '',
+          state: so.customer_state || sa.state || so.shipping_state || so.state || '',
+          postalCode: so.customer_pincode || sa.postalCode || sa.pincode || so.shipping_pincode || so.pincode || '',
         },
         items: parsedItems,
-        awbNumber: so.awb_number || '',
-        courier: so.courier_name || '',
+        awbNumber: so.awb_number || so.awb || dm.awb || '',
+        courier: so.carrier || so.courier_name || dm.carrier || '',
         createdAt: so.created_at || new Date().toISOString(),
         updatedAt: so.updated_at || so.created_at || new Date().toISOString(),
       });
@@ -146,9 +180,9 @@ export async function GET(request: NextRequest) {
           email: String(o.email || o.customerEmail || ''),
           orderValueInr: toRupees(o),
           paymentStatus: String(o.paymentStatus || 'pending'),
-          paymentMethod: String(o.paymentMethod || 'Prepaid'),
-          courier: String(o.courier || ''),
-          awbNumber: String(o.awbNumber || ''),
+          paymentMethod: String(o.paymentMethod || o.deliveryMeta?.paymentMethod || 'Prepaid'),
+          courier: String(o.courier || o.carrier || o.deliveryMeta?.carrier || ''),
+          awbNumber: String(o.awbNumber || o.awb || o.deliveryMeta?.awb || ''),
           rawStatus: String(o.status || 'pending'),
           fulfillmentStatus: String(o.fulfillmentStatus || 'unfulfilled'),
           status: statusCode,

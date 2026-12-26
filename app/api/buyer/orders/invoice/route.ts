@@ -15,10 +15,9 @@ export async function GET(request: NextRequest) {
     let email = String(searchParams.get('email') || '').trim().toLowerCase();
     const authHeader = request.headers.get('authorization') || '';
     const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-    if (bearer) {
-      const verified = verifyBuyerToken(bearer);
-      if (verified?.email) email = verified.email.toLowerCase();
-    }
+    const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+    const verified = (bearer ? verifyBuyerToken(bearer) : null) || (cookieToken ? verifyBuyerToken(cookieToken) : null);
+    if (verified?.email) email = verified.email.toLowerCase();
     const ref = String(searchParams.get('orderId') || searchParams.get('order') || '').trim();
     if (!email || !ref) {
       return NextResponse.json({ success: false, error: 'Email and orderId are required' }, { status: 400 });

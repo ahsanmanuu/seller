@@ -171,6 +171,7 @@ export async function POST(request: NextRequest) {
 
     const resolvedShippingAddress = {
       recipientName: customerName,
+      email,
       phone,
       addressLine1: street,
       street,
@@ -287,6 +288,9 @@ export async function POST(request: NextRequest) {
       orderId: plannedOrderId,
       orderNumber: plannedOrderNumber,
       storeId,
+      buyerName: customerName,
+      buyerEmail: email,
+      buyerPhone: phone,
       carrier: resolvedCarrierName,
       awb: body.awb || undefined,
       promoCode: appliedPromoCode || undefined,

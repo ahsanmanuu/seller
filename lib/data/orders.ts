@@ -156,46 +156,133 @@ export const ordersService = {
         if (sbRows.length > 0) {
           const orderIds = sbRows.map((r: any) => String(r.id)).filter(Boolean);
           const itemsByOrder = new Map<string, any[]>();
-          if (orderIds.length > 0) {
-            const itRes = await Promise.race([
-              supabaseAdmin.from('order_items').select('*').in('order_id', orderIds).limit(1500),
-              new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 6000)),
-            ]);
-            for (const it of Array.isArray(itRes?.data) ? itRes.data : []) {
-              const oid = String(it.order_id || '');
-              if (!oid) continue;
-              if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
-              itemsByOrder.get(oid)!.push({
-                id: String(it.id),
-                orderId: oid,
-                productId: String(it.product_id || it.sku || 'item'),
-                quantity: Number(it.quantity || 1),
+          const missingEmailStores = Array.from(
+            new Set(
+              sbRows
+                .filter((r: any) => !r.customer_email && !(r.shipping_address && r.shipping_address.email) && !(r.delivery_meta && r.delivery_meta.buyerEmail))
+                .map((r: any) => String(r.store_id || '').trim())
+                .filter(Boolean)
+            )
+          );
+          const [itRes, addrRes, revRes] = await Promise.all([
+            orderIds.length > 0
+              ? Promise.race([
+                  supabaseAdmin.from('order_items').select('*').in('order_id', orderIds).limit(1500),
+                  new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 6000)),
+                ])
+              : Promise.resolve({ data: [], error: null }),
+            missingEmailStores.length > 0
+              ? Promise.race([
+                  supabaseAdmin.from('customer_addresses').select('store_id,customer_email,recipient_name,phone,address_line1,city,state,pincode').in('store_id', missingEmailStores).limit(200),
+                  new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 4000)),
+                ])
+              : Promise.resolve({ data: [], error: null }),
+            missingEmailStores.length > 0
+              ? Promise.race([
+                  supabaseAdmin.from('customer_reviews').select('store_id,product_id,order_number,customer_email,customer_name,customer_phone').in('store_id', missingEmailStores).limit(200),
+                  new Promise<{ data: null; error: any }>((r) => setTimeout(() => r({ data: null, error: null }), 4000)),
+                ])
+              : Promise.resolve({ data: [], error: null }),
+          ]);
+          for (const it of Array.isArray(itRes?.data) ? itRes.data : []) {
+            const oid = String(it.order_id || '');
+            if (!oid) continue;
+            if (!itemsByOrder.has(oid)) itemsByOrder.set(oid, []);
+            itemsByOrder.get(oid)!.push({
+              id: String(it.id),
+              orderId: oid,
+              productId: String(it.product_id || it.sku || 'item'),
+              quantity: Number(it.quantity || 1),
+              price: Number(it.unit_price || 0),
+              product: {
+                id: String(it.product_id || it.sku || 'item'),
+                name: String(it.title || 'Product'),
                 price: Number(it.unit_price || 0),
-                product: {
-                  id: String(it.product_id || it.sku || 'item'),
-                  name: String(it.title || 'Product'),
-                  price: Number(it.unit_price || 0),
-                  category: 'General',
-                },
-              });
-            }
+                category: 'General',
+              },
+            });
+          }
+          // Same-tenant lookup maps to recover legacy orders whose top-level customer_email was NULL prior to migration 034
+          const uniqueAddrByStore = new Map<string, any>();
+          const storeAddrEmails = new Map<string, Set<string>>();
+          for (const a of Array.isArray(addrRes?.data) ? (addrRes.data as any[]) : []) {
+            const sid = String(a.store_id || '').toLowerCase();
+            const em = String(a.customer_email || '').trim().toLowerCase();
+            if (!sid || !em) continue;
+            if (!storeAddrEmails.has(sid)) storeAddrEmails.set(sid, new Set());
+            storeAddrEmails.get(sid)!.add(em);
+            uniqueAddrByStore.set(sid, a);
+          }
+          const addrListByStore = new Map<string, any[]>();
+          for (const a of Array.isArray(addrRes?.data) ? (addrRes.data as any[]) : []) {
+            const sid = String(a.store_id || '').toLowerCase();
+            if (!sid) continue;
+            if (!addrListByStore.has(sid)) addrListByStore.set(sid, []);
+            addrListByStore.get(sid)!.push(a);
+          }
+          const reviewByStoreProd = new Map<string, any>();
+          for (const rv of Array.isArray(revRes?.data) ? (revRes.data as any[]) : []) {
+            const key = `${String(rv.store_id || '').toLowerCase()}|${String(rv.product_id || '').toLowerCase()}`;
+            if (rv.customer_email && !reviewByStoreProd.has(key)) reviewByStoreProd.set(key, rv);
           }
           for (const o of sbRows) {
             if (!o?.id) continue;
             const prev = mergedById.get(String(o.id)) || fallbackById.get(String(o.id));
             const cloudStore = normalizeTenantStoreId(o.store_id || prev?.storeId);
             if (filters?.storeId && !isTenantMatch(cloudStore, filters.storeId)) continue;
-            const cloudName = String(o.customer_name || '').trim();
             const cloudAddr: any = o.shipping_address && typeof o.shipping_address === 'object' ? o.shipping_address : {};
-            const cloudEmail = String(o.customer_email || cloudAddr.email || '').trim();
-            const cloudPhone = String(o.customer_phone || cloudAddr.phone || '').trim();
+            const cloudMeta: any = o.delivery_meta && typeof o.delivery_meta === 'object' ? o.delivery_meta : {};
             const cloudItems = itemsByOrder.get(String(o.id)) || [];
+            const rawSid = String(o.store_id || '').toLowerCase();
+            let recoveredName = String(o.customer_name || cloudAddr.recipientName || cloudMeta.buyerName || '').trim();
+            let recoveredEmail = String(o.customer_email || cloudAddr.email || cloudMeta.buyerEmail || '').trim().toLowerCase();
+            let recoveredPhone = String(o.customer_phone || cloudAddr.phone || cloudMeta.buyerPhone || '').trim();
+            let recoveredAddr: any = {};
+            if (!recoveredEmail) {
+              // 1) Match by same-store + product_id in customer_reviews
+              for (const it of cloudItems) {
+                const rv = reviewByStoreProd.get(`${rawSid}|${String(it.productId || '').toLowerCase()}`);
+                if (rv?.customer_email) {
+                  recoveredEmail = String(rv.customer_email).trim().toLowerCase();
+                  if (!recoveredName && rv.customer_name) recoveredName = String(rv.customer_name).trim();
+                  if (!recoveredPhone && rv.customer_phone) recoveredPhone = String(rv.customer_phone).trim();
+                  break;
+                }
+              }
+            }
+            if (!recoveredEmail) {
+              // 2) Match by same-store customer_addresses (phone/name match first, then unique email for store)
+              const candidates = addrListByStore.get(rawSid) || [];
+              const phoneDigits = recoveredPhone.replace(/\D/g, '').slice(-10);
+              const matched = candidates.find((a) => {
+                const ap = String(a.phone || '').replace(/\D/g, '').slice(-10);
+                if (phoneDigits && ap && phoneDigits === ap) return true;
+                if (recoveredName && a.recipient_name && recoveredName.toLowerCase() === String(a.recipient_name).trim().toLowerCase()) return true;
+                return false;
+              }) || (storeAddrEmails.get(rawSid)?.size === 1 ? uniqueAddrByStore.get(rawSid) : null);
+              if (matched?.customer_email) {
+                recoveredEmail = String(matched.customer_email).trim().toLowerCase();
+                if (!recoveredName && matched.recipient_name) recoveredName = String(matched.recipient_name).trim();
+                if (!recoveredPhone && matched.phone) recoveredPhone = String(matched.phone).trim();
+                recoveredAddr = {
+                  addressLine1: matched.address_line1 || '',
+                  street: matched.address_line1 || '',
+                  city: matched.city || '',
+                  state: matched.state || '',
+                  postalCode: matched.pincode || '',
+                  pincode: matched.pincode || '',
+                };
+              }
+            }
+            const cloudName = recoveredName;
+            const cloudEmail = recoveredEmail;
+            const cloudPhone = recoveredPhone;
             const prevAddr: any = prev?.shippingAddress || {};
             const norm: OrderData = {
               id: String(o.id),
               storeId: cloudStore,
               orderNumber: String(o.order_number || prev?.orderNumber || o.id),
-              awb: o.awb_number || o.awb || prev?.awb,
+              awb: o.awb_number || o.awb || cloudMeta.awb || prev?.awb,
               customerName:
                 cloudName && cloudName.toLowerCase() !== 'customer'
                   ? cloudName
@@ -208,15 +295,17 @@ export const ordersService = {
               total: Number(o.total_amount ?? o.total ?? prev?.total ?? 0),
               currency: String(o.currency || prev?.currency || 'INR'),
               shippingAddress: {
+                ...recoveredAddr,
                 ...prevAddr,
                 ...cloudAddr,
+                email: cloudEmail || cloudAddr.email || prevAddr.email || prev?.email || '',
                 recipientName: (cloudName && cloudName.toLowerCase() !== 'customer' ? cloudName : '') || cloudAddr.recipientName || prevAddr.recipientName || prev?.customerName || '',
                 phone: cloudPhone || cloudAddr.phone || prevAddr.phone || prev?.phone || '',
-                addressLine1: cloudAddr.addressLine1 || cloudAddr.street || prevAddr.addressLine1 || prevAddr.street || o.customer_address || '',
-                street: cloudAddr.street || cloudAddr.addressLine1 || prevAddr.street || prevAddr.addressLine1 || o.customer_address || '',
-                city: o.customer_city || cloudAddr.city || prevAddr.city || '',
-                state: o.customer_state || cloudAddr.state || prevAddr.state || '',
-                postalCode: o.customer_pincode || cloudAddr.postalCode || cloudAddr.pincode || prevAddr.postalCode || '',
+                addressLine1: cloudAddr.addressLine1 || cloudAddr.street || prevAddr.addressLine1 || prevAddr.street || o.customer_address || recoveredAddr.addressLine1 || '',
+                street: cloudAddr.street || cloudAddr.addressLine1 || prevAddr.street || prevAddr.addressLine1 || o.customer_address || recoveredAddr.street || '',
+                city: o.customer_city || cloudAddr.city || prevAddr.city || recoveredAddr.city || '',
+                state: o.customer_state || cloudAddr.state || prevAddr.state || recoveredAddr.state || '',
+                postalCode: o.customer_pincode || cloudAddr.postalCode || cloudAddr.pincode || prevAddr.postalCode || recoveredAddr.postalCode || '',
                 country: cloudAddr.country || prevAddr.country || 'India',
               },
               items: cloudItems.length > 0 ? cloudItems : (prev?.items || []),
@@ -226,7 +315,9 @@ export const ordersService = {
               ...(o.invoice_number ? { invoiceNumber: o.invoice_number } : {}),
               ...(o.promo_code ? { promoCode: o.promo_code } : {}),
               ...(o.discount !== undefined && o.discount !== null ? { discount: Number(o.discount) } : {}),
-              ...(o.carrier ? { carrier: o.carrier } : {}),
+              ...(o.carrier || cloudMeta.carrier ? { carrier: o.carrier || cloudMeta.carrier } : {}),
+              ...(o.payment_method || cloudMeta.paymentMethod ? { paymentMethod: o.payment_method || cloudMeta.paymentMethod } : {}),
+              ...(o.awb_number || o.awb || cloudMeta.awb ? { awbNumber: o.awb_number || o.awb || cloudMeta.awb } : {}),
             } as OrderData;
             if (filters?.status && norm.status !== filters.status) continue;
             if (filters?.paymentStatus && norm.paymentStatus !== filters.paymentStatus) continue;
@@ -619,7 +710,6 @@ export const ordersService = {
       emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: merged.storeId, recordId: id });
       return updatedDb ? { ...merged, ...updatedDb, shippingAddress: merged.shippingAddress || updatedDb.shippingAddress } : merged;
     }
-    if (updatedDb) emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: updatedDb.storeId, recordId: id });
     if (updatedDb) {
       invalidateSupabaseHydration();
       emitRealtimeEvent({ table: 'orders', eventType: 'UPDATE', storeId: updatedDb.storeId, recordId: id });
@@ -661,7 +751,6 @@ export const ordersService = {
       deletedAny = true;
     }
 
-    if (deletedAny) emitRealtimeEvent({ table: 'orders', eventType: 'DELETE', storeId: storeId || null, recordId: id });
     if (deletedAny) {
       invalidateSupabaseHydration();
       emitRealtimeEvent({ table: 'orders', eventType: 'DELETE', storeId: storeId || null, recordId: id });
