@@ -4,6 +4,7 @@ import { ordersService } from '@/lib/data/orders';
 import { getOrderDelivery } from '@/lib/data/order-delivery-service';
 import { createBuyerWalletTransaction } from '@/lib/data/buyer-wallet-store';
 import {
+  convertPointsToRupees,
   getStoreFeedbackDashboard,
   hydrateFeedbackFromSupabase,
   listAllFeedbackReviews,
@@ -65,13 +66,33 @@ export async function GET(request: NextRequest) {
       }
       recentPublished = recentPublished.map((r) => ({ ...r, storeName: names.get(String(r.storeId || '')) || r.storeId }));
     } catch {}
-    let reward = { bonusPointsPerReview: 50, verifiedBonusPoints: 25 };
+    let reward = {
+      bonusPointsPerReview: 50,
+      verifiedBonusPoints: 25,
+      pointsPerRupee: 10,
+      minRedeemPoints: 50,
+      maxRedeemRupeesPerOrder: 500,
+      totalReviewPoints: 75,
+      totalReviewRupees: 7.5,
+    };
     try {
-      const dash = await getStoreFeedbackDashboard('artisancrafts');
-      if (dash?.settings) reward = {
-        bonusPointsPerReview: dash.settings.bonusPointsPerReview || 50,
-        verifiedBonusPoints: dash.settings.verifiedBonusPoints || 25,
-      };
+      const reqStoreId = String(new URL(request.url).searchParams.get('storeId') || '').trim();
+      const dash = await getStoreFeedbackDashboard(reqStoreId || (reviews[0]?.storeId) || 'artisancrafts');
+      if (dash?.settings) {
+        const base = Number(dash.settings.bonusPointsPerReview ?? 50);
+        const ver = Number(dash.settings.verifiedBonusPoints ?? 25);
+        const rate = Math.max(0.01, Number(dash.settings.pointsPerRupee || 10));
+        const totalPts = base + ver;
+        reward = {
+          bonusPointsPerReview: base,
+          verifiedBonusPoints: ver,
+          pointsPerRupee: rate,
+          minRedeemPoints: Number(dash.settings.minRedeemPoints ?? 50),
+          maxRedeemRupeesPerOrder: Number(dash.settings.maxRedeemRupeesPerOrder ?? 500),
+          totalReviewPoints: totalPts,
+          totalReviewRupees: convertPointsToRupees(totalPts, rate),
+        };
+      }
     } catch {}
     return NextResponse.json(
       {
@@ -156,25 +177,34 @@ export async function POST(request: NextRequest) {
       verifiedPurchase: true,
     });
 
-    // Reward points -> buyer wallet cashback (mapped with wallet system)
+    // Reward points -> converted to exact INR equivalent & credited to buyer wallet cashback
     let walletTxn = null;
-    if (result.pointsAwarded > 0) {
+    if (result.rupeesCredited > 0) {
       try {
         walletTxn = createBuyerWalletTransaction({
           email,
           storeId: order.storeId || 'artisancrafts',
           type: 'CASHBACK',
-          amount: result.pointsAwarded,
-          description: `Review reward points (+${result.pointsAwarded}) — ${result.review.productTitle}`,
+          amount: result.rupeesCredited,
+          description: `Review reward: +${result.pointsAwarded} pts = ₹${result.rupeesCredited.toFixed(2)} (${result.pointsPerRupee} pts/₹1) — ${result.review.productTitle}`,
           orderId: order.id,
           adjustBalance: true,
-          adjustCashback: result.pointsAwarded,
+          adjustCashback: result.rupeesCredited,
         });
       } catch {}
     }
 
     return NextResponse.json(
-      { success: true, review: result.review, pointsAwarded: result.pointsAwarded, totalPoints: result.totalCustomerPoints, walletTransaction: walletTxn },
+      {
+        success: true,
+        review: result.review,
+        pointsAwarded: result.pointsAwarded,
+        rupeesCredited: result.rupeesCredited,
+        pointsPerRupee: result.pointsPerRupee,
+        totalPoints: result.totalCustomerPoints,
+        totalRupees: result.totalCustomerRupees,
+        walletTransaction: walletTxn,
+      },
       { status: 201 }
     );
   } catch (err: any) {

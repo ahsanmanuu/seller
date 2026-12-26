@@ -32,6 +32,8 @@ export interface FeedbackReview {
   sellerReply?: string;
   repliedAt?: string;
   bonusPointsAwarded: number;
+  bonusRupeesCredited?: number;
+  pointsPerRupeeUsed?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,6 +62,9 @@ export interface FeedbackAutomationSettings {
   };
   bonusPointsPerReview: number;
   verifiedBonusPoints: number;
+  pointsPerRupee: number;
+  minRedeemPoints: number;
+  maxRedeemRupeesPerOrder: number;
   autoApproveMinRating: number;
 }
 
@@ -67,8 +72,15 @@ export interface CustomerBonusLedgerEntry {
   customerEmail: string;
   customerName: string;
   totalPoints: number;
+  totalRupees?: number;
   reviewsCount: number;
   lastAwardedAt: string;
+}
+
+export function convertPointsToRupees(points: number, pointsPerRupee = 10): number {
+  const safePts = Math.max(0, Number(points) || 0);
+  const safeRate = Math.max(0.01, Number(pointsPerRupee) || 10);
+  return Math.round((safePts / safeRate) * 100) / 100;
 }
 
 export interface StoreFeedbackState {
@@ -96,6 +108,7 @@ export interface FeedbackDashboardResponse {
     fiveStarPercent: number;
     verifiedCount: number;
     totalBonusPointsIssued: number;
+    totalBonusRupeesIssued: number;
     remindersSentCount: number;
     responseRatePercent: number;
     distribution: Record<1 | 2 | 3 | 4 | 5, number>;
@@ -161,6 +174,9 @@ function getOrCreateFeedbackState(rawStoreId: string): StoreFeedbackState {
       },
       bonusPointsPerReview: 50,
       verifiedBonusPoints: 25,
+      pointsPerRupee: 10,
+      minRedeemPoints: 50,
+      maxRedeemRupeesPerOrder: 500,
       autoApproveMinRating: 4,
     },
     updatedAt: now,
@@ -344,9 +360,32 @@ export async function getStoreFeedbackDashboard(
     );
   }
 
-  const customerPoints = Object.values(state.customerPoints).sort(
-    (a, b) => b.totalPoints - a.totalPoints
-  );
+  const customerPoints = Object.values(state.customerPoints)
+    .map((entry) => ({
+      ...entry,
+      totalRupees:
+        entry.totalRupees !== undefined
+          ? entry.totalRupees
+          : convertPointsToRupees(entry.totalPoints, state.settings.pointsPerRupee || 10),
+    }))
+    .sort((a, b) => b.totalPoints - a.totalPoints);
+
+  const normalizedSettings: FeedbackAutomationSettings = {
+    ...state.settings,
+    pointsPerRupee: Math.max(0.01, Number(state.settings.pointsPerRupee || 10)),
+    minRedeemPoints: Math.max(0, Number(state.settings.minRedeemPoints ?? 50)),
+    maxRedeemRupeesPerOrder: Math.max(0, Number(state.settings.maxRedeemRupeesPerOrder ?? 500)),
+  };
+  const totalBonusRupeesIssued = Math.round(
+    allReviews.reduce(
+      (sum, r) =>
+        sum +
+        (r.bonusRupeesCredited !== undefined
+          ? Number(r.bonusRupeesCredited || 0)
+          : convertPointsToRupees(r.bonusPointsAwarded, normalizedSettings.pointsPerRupee)),
+      0
+    ) * 100
+  ) / 100;
 
   return {
     storeId,
@@ -364,6 +403,7 @@ export async function getStoreFeedbackDashboard(
       fiveStarPercent,
       verifiedCount,
       totalBonusPointsIssued,
+      totalBonusRupeesIssued,
       remindersSentCount: state.reminders.length,
       responseRatePercent,
       distribution: dist,
@@ -374,7 +414,7 @@ export async function getStoreFeedbackDashboard(
     unratedDelivered: unratedDelivered.slice(0, 100),
     reminders: state.reminders.slice(0, 50),
     customerPoints,
-    settings: state.settings,
+    settings: normalizedSettings,
     lastSyncedAt: new Date().toISOString(),
   };
 }
@@ -396,7 +436,14 @@ export function submitCustomerFeedback(
     comment: string;
     verifiedPurchase?: boolean;
   }
-): { review: FeedbackReview; pointsAwarded: number; totalCustomerPoints: number } {
+): {
+  review: FeedbackReview;
+  pointsAwarded: number;
+  rupeesCredited: number;
+  pointsPerRupee: number;
+  totalCustomerPoints: number;
+  totalCustomerRupees: number;
+} {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = getOrCreateFeedbackState(storeId);
 
@@ -408,9 +455,11 @@ export function submitCustomerFeedback(
   const storeRating = Math.min(5, Math.max(1, Math.round(Number(input.storeRating ?? input.rating ?? productRating))));
   const rating = Math.min(5, Math.max(1, Math.round((productRating + storeRating) / 2)));
   const verifiedPurchase = input.verifiedPurchase !== false;
-  const basePts = state.settings.bonusPointsPerReview || 50;
-  const verifiedBonus = verifiedPurchase ? state.settings.verifiedBonusPoints || 25 : 0;
-  const pointsAwarded = basePts + verifiedBonus;
+  const basePts = state.settings.bonusPointsPerReview ?? 50;
+  const verifiedBonus = verifiedPurchase ? state.settings.verifiedBonusPoints ?? 25 : 0;
+  const pointsAwarded = Math.max(0, Math.round(basePts + verifiedBonus));
+  const pointsPerRupee = Math.max(0.01, Number(state.settings.pointsPerRupee || 10));
+  const rupeesCredited = convertPointsToRupees(pointsAwarded, pointsPerRupee);
 
   const now = new Date().toISOString();
   const review: FeedbackReview = {
@@ -431,17 +480,20 @@ export function submitCustomerFeedback(
     verifiedPurchase,
     status: rating >= (state.settings.autoApproveMinRating || 4) ? 'PUBLISHED' : 'PENDING',
     bonusPointsAwarded: pointsAwarded,
+    bonusRupeesCredited: rupeesCredited,
+    pointsPerRupeeUsed: pointsPerRupee,
     createdAt: now,
     updatedAt: now,
   };
 
   state.reviews.unshift(review);
 
-  // Award bonus points to customer ledger
+  // Award bonus points & rupee equivalent to customer ledger
   const emailKey = review.customerEmail;
   const existing = state.customerPoints[emailKey];
   if (existing) {
     existing.totalPoints += pointsAwarded;
+    existing.totalRupees = Math.round(((existing.totalRupees ?? 0) + rupeesCredited) * 100) / 100;
     existing.reviewsCount += 1;
     existing.lastAwardedAt = now;
   } else {
@@ -449,6 +501,7 @@ export function submitCustomerFeedback(
       customerEmail: emailKey,
       customerName: review.customerName,
       totalPoints: pointsAwarded,
+      totalRupees: rupeesCredited,
       reviewsCount: 1,
       lastAwardedAt: now,
     };
@@ -506,7 +559,10 @@ export function submitCustomerFeedback(
   return {
     review,
     pointsAwarded,
+    rupeesCredited,
+    pointsPerRupee,
     totalCustomerPoints: state.customerPoints[emailKey].totalPoints,
+    totalCustomerRupees: state.customerPoints[emailKey].totalRupees ?? convertPointsToRupees(state.customerPoints[emailKey].totalPoints, pointsPerRupee),
   };
 }
 
@@ -673,6 +729,15 @@ export function updateFeedbackSettings(
       : {}),
     ...(typeof patch.verifiedBonusPoints === 'number' && patch.verifiedBonusPoints >= 0
       ? { verifiedBonusPoints: Math.round(patch.verifiedBonusPoints) }
+      : {}),
+    ...(typeof patch.pointsPerRupee === 'number' && Number.isFinite(patch.pointsPerRupee) && patch.pointsPerRupee > 0
+      ? { pointsPerRupee: Math.round(patch.pointsPerRupee * 100) / 100 }
+      : {}),
+    ...(typeof patch.minRedeemPoints === 'number' && Number.isFinite(patch.minRedeemPoints) && patch.minRedeemPoints >= 0
+      ? { minRedeemPoints: Math.round(patch.minRedeemPoints) }
+      : {}),
+    ...(typeof patch.maxRedeemRupeesPerOrder === 'number' && Number.isFinite(patch.maxRedeemRupeesPerOrder) && patch.maxRedeemRupeesPerOrder >= 0
+      ? { maxRedeemRupeesPerOrder: Math.round(patch.maxRedeemRupeesPerOrder * 100) / 100 }
       : {}),
     ...(typeof patch.autoApproveMinRating === 'number'
       ? { autoApproveMinRating: Math.min(5, Math.max(1, Math.round(patch.autoApproveMinRating))) }

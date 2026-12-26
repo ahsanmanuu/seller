@@ -877,7 +877,7 @@
           </div>
           <div class="p-2.5 rounded-xl bg-surface-container border border-outline-variant/50">
             <span class="text-[10px] font-mono uppercase text-on-surface-variant block">Review Bonus</span>
-            <span class="font-bold text-amber-500 mt-0.5 block">+75 Pts / Review</span>
+            <span id="wallet-review-bonus-badge" class="font-bold text-amber-500 mt-0.5 block">+75 Pts (≈ ₹7.50) / Review</span>
           </div>
         </div>
         <p class="text-[11px] text-on-surface-variant leading-relaxed">
@@ -1888,7 +1888,7 @@
         <select id="review-modal-order-select" class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/60 text-on-surface focus:outline-none focus:border-primary transition-all font-medium">
           <option value="">Loading your delivered items…</option>
         </select>
-        <p id="review-reward-hint" class="text-[11px] text-amber-500 font-semibold mt-1">Verified delivered reviews earn reward points in your wallet.</p>
+        <p id="review-modal-reward-hint" class="text-[11px] text-amber-500 font-semibold mt-1">Verified delivered reviews earn reward points &amp; ₹ equivalent in your wallet.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -4487,10 +4487,11 @@
         if (!res.ok || !data.success) throw new Error(data.error || 'Review submission failed');
         if (typeof window.closeReviewModal === 'function') window.closeReviewModal();
         var pts = Number(data.pointsAwarded || 0);
+        var inrVal = Number(data.rupeesCredited || 0);
         if (window.showSovereignToast) {
           window.showSovereignToast(
             data.duplicate ? 'Already reviewed' : 'Review published',
-            data.duplicate ? 'You already reviewed this item.' : (pts > 0 ? '+' + pts + ' reward points credited to your wallet!' : 'Thanks for your feedback!'),
+            data.duplicate ? 'You already reviewed this item.' : (pts > 0 ? '+' + pts + ' pts (₹' + inrVal.toFixed(2) + ') credited to your wallet!' : 'Thanks for your feedback!'),
             'success'
           );
         }
@@ -4524,10 +4525,16 @@
           if (cnt) cnt.textContent = c + ' (' + pctv + '%)';
         });
       }
-      var hint = document.getElementById('review-reward-hint');
-      if (hint && reward) {
-        var pts = Number(reward.bonusPointsPerReview || 50) + Number(reward.verifiedBonusPoints || 25);
-        hint.textContent = 'Verified delivered reviews earn +' + pts + ' reward points in your wallet.';
+      if (reward) {
+        var pts = Number(reward.totalReviewPoints || (Number(reward.bonusPointsPerReview || 50) + Number(reward.verifiedBonusPoints || 25)));
+        var rate = Math.max(0.01, Number(reward.pointsPerRupee || 10));
+        var inrEq = reward.totalReviewRupees !== undefined ? Number(reward.totalReviewRupees) : Math.round((pts / rate) * 100) / 100;
+        var msg = 'Verified delivered reviews earn +' + pts + ' pts (≈ ₹' + inrEq.toFixed(2) + ' wallet credit • ' + rate + ' pts = ₹1.00).';
+        document.querySelectorAll('#review-reward-hint, #review-modal-reward-hint').forEach(function (el) {
+          el.textContent = msg;
+        });
+        var badgeW = document.getElementById('wallet-review-bonus-badge');
+        if (badgeW) badgeW.textContent = '+' + pts + ' Pts (≈ ₹' + inrEq.toFixed(2) + ') / Review';
       }
       var feed = document.getElementById('portal-reviews-feed');
       if (!feed) return;

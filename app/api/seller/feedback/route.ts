@@ -56,17 +56,17 @@ export async function POST(request: NextRequest) {
         comment: body.comment,
         verifiedPurchase: body.verifiedPurchase !== false,
       });
-      // Mirror the buyer-route reward: points land in the real buyer wallet.
+      // Mirror the buyer-route reward: convert points to exact Rupees using seller's rule.
       try {
-        if (result.pointsAwarded > 0 && body.customerEmail) {
+        if (result.rupeesCredited > 0 && body.customerEmail) {
           createBuyerWalletTransaction({
             email: String(body.customerEmail).trim().toLowerCase(),
             storeId,
             type: 'CASHBACK',
-            amount: result.pointsAwarded,
-            description: `Review reward points (+${result.pointsAwarded}) — ${result.review.productTitle}`,
+            amount: result.rupeesCredited,
+            description: `Review reward: +${result.pointsAwarded} pts = ₹${result.rupeesCredited.toFixed(2)} (${result.pointsPerRupee} pts/₹1) — ${result.review.productTitle}`,
             adjustBalance: true,
-            adjustCashback: result.pointsAwarded,
+            adjustCashback: result.rupeesCredited,
           });
         }
       } catch {}
