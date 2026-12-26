@@ -208,5 +208,26 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(buyerHtml).toContain('linear-gradient(125deg, #eff6ff 0%, #e0e7ff 48%, #d1fae5 100%)');
     expect(buyerHtml).toContain('linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0f766e 100%)');
     expect(buyerPortal).toContain('bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-700');
+
+    // Universal icon & text contrast engine (filled bold icons + dark light-mode hues + bright dark-mode hues)
+    expect(css).toContain('UNIVERSAL ICON & TEXT CONTRAST ENGINE (LIGHT + DARK MODES)');
+    expect(css).toContain("font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;");
+    expect(css).toContain('.text-slate-200, .text-slate-300, .text-slate-400, .text-slate-500');
+    expect(css).toContain('.text-indigo-200, .text-indigo-300, .text-indigo-400, .text-indigo-500');
+    expect(css).toContain('color: #e2e8f0 !important;');
+    expect(buyerHtml).toContain('text-white font-bold text-xs shadow" id="customer-nav-avatar"');
+  });
+
+  it('standardizes uniform vertical spacing across footer column items (a, button, plain li)', () => {
+    const css = read('public/static/platform_theme.css');
+    const buyerHtml = read('public/static/user_dashboard.html');
+    const globals = read('app/globals.css');
+
+    expect(buyerHtml).not.toContain('footer a { padding-top: 10px; padding-bottom: 10px; display: inline-block; }');
+    expect(css).toContain('footer:not(.sovereign-footer) ul {');
+    expect(css).toContain('gap: 0.625rem !important;');
+    expect(css).toContain('footer:not(.sovereign-footer) ul > li > a,');
+    expect(css).toContain('footer:not(.sovereign-footer) ul > li > button {');
+    expect(globals).toContain('footer:not(.sovereign-footer) ul {');
   });
 });

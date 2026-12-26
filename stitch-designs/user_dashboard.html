@@ -19,8 +19,8 @@
     html.dark body { background: linear-gradient(180deg,#0b1220 0%,#0f172a 100%) !important; color:#e2e8f0; }
     .theme-heading { color:#0f172a; }
     html.dark .theme-heading { color:#f1f5f9; }
-    .theme-muted, .text-on-surface-variant { color:#55657d !important; }
-    html.dark .theme-muted, html.dark .text-on-surface-variant { color:#a8b6c8 !important; }
+    .theme-muted, .text-on-surface-variant { color:#334155 !important; }
+    html.dark .theme-muted, html.dark .text-on-surface-variant { color:#cbd5e1 !important; }
     #current-view-breadcrumb { color:#334155 !important; font-weight:700; }
     html.dark #current-view-breadcrumb { color:#e2e8f0 !important; }
     #header-seller-home-link { color:#4f46e5 !important; font-weight:700; }
@@ -32,9 +32,9 @@
     html.dark main input:not([type="checkbox"]):not([type="radio"]), html.dark main select, html.dark main textarea { background:#0f172a; border-color:#3b4a63 !important; color:#e2e8f0; }
     main label { color:#334155; font-weight:600; }
     html.dark main label { color:#cbd5e1; }
-    .text-amber-500, .text-amber-400 { color:#b45309 !important; }
+    .text-amber-500, .text-amber-400 { color:#92400e !important; }
     html.dark .text-amber-500, html.dark .text-amber-400 { color:#fbbf24 !important; }
-    .text-indigo-400 { color:#4f46e5 !important; }
+    .text-indigo-400 { color:#3730a3 !important; }
     html.dark .text-indigo-400 { color:#a5b4fc !important; }
     #portal-tab-wallet thead th { background:#1e293b; color:#e2e8f0 !important; font-weight:700; letter-spacing:.04em; }
     html:not(.dark) footer .theme-muted { color:#475569 !important; }
@@ -90,9 +90,9 @@
     html.dark .dash-track-line{background:#26324a}
     .dash-track-fill{position:absolute;left:10%;top:24px;height:6px;border-radius:999px;max-width:80%;background:repeating-linear-gradient(45deg,#10b981 0 10px,#059669 10px 20px);background-size:200% 100%;animation:dash-flow 1.1s linear infinite;transition:width .8s cubic-bezier(.22,1,.36,1)}
     .dash-node-wrap{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;position:relative;z-index:1}
-    .dash-node{width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #cbd5e1;color:#94a3b8;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+    .dash-node{width:42px;height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #94a3b8;color:#334155;box-shadow:0 1px 4px rgba(15,23,42,.08)}
     .dash-node .material-symbols-outlined{font-size:20px}
-    html.dark .dash-node{background:#0f172a;border-color:#3b4a63;color:#64748b}
+    html.dark .dash-node{background:#0f172a;border-color:#475569;color:#cbd5e1}
     .dash-node-done{background:#10b981 !important;border-color:#059669 !important;color:#fff !important;animation:dash-pop .45s cubic-bezier(.34,1.56,.64,1)}
     .dash-node-current{background:#fff;border-color:#10b981;color:#059669;animation:dash-pulse 1.8s ease-out infinite}
     html.dark .dash-node-current{background:#0f172a;color:#34d399}
@@ -116,7 +116,9 @@
       overflow-y: auto;
     }
     #customer-ticket-thread-modal > div { max-height: 100dvh; }
-    footer a { padding-top: 10px; padding-bottom: 10px; display: inline-block; }
+    footer ul { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+    footer ul > li { margin-top: 0 !important; margin-bottom: 0 !important; line-height: 1.45; }
+    footer ul > li > a, footer ul > li > button { padding-top: 0 !important; padding-bottom: 0 !important; min-height: 0 !important; display: inline-flex; align-items: center; line-height: 1.45; }
     .dash-skel{border-radius:1rem;background:linear-gradient(100deg,rgba(148,163,184,.15) 40%,rgba(148,163,184,.32) 50%,rgba(148,163,184,.15) 60%);background-size:200% 100%;animation:dash-skel 1.4s ease-in-out infinite}
     @keyframes dash-skel{from{background-position:120% 0}to{background-position:-120% 0}}
     @media (prefers-reduced-motion: reduce){.dash-skel{animation:none !important}}
@@ -466,7 +468,7 @@
         <!-- Customer Identity Dropdown Capsule -->
         <div class="relative">
           <button onclick="window.toggleCustomerProfileDropdown(event)" id="customer-profile-trigger" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer">
-            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-black font-bold text-xs shadow" id="customer-nav-avatar">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-700 to-teal-700 flex items-center justify-center text-white font-bold text-xs shadow" id="customer-nav-avatar">
               U
             </div>
             <div class="hidden sm:block text-left">

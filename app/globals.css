@@ -57,6 +57,32 @@ html.light select option {
   color: #0f172a !important;
 }
 
+/* Uniform footer column vertical spacing across Next.js Admin / Seller / Buyer pages & sub-pages */
+footer:not(.sovereign-footer) ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer:not(.sovereign-footer) ul > li {
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.45;
+}
+
+footer:not(.sovereign-footer) ul > li > a,
+footer:not(.sovereign-footer) ul > li > button {
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 0;
+  line-height: 1.45;
+  display: inline-flex;
+  align-items: center;
+}
+
 html.dark select,
 html.dark select option {
   background-color: #0f172a !important;
@@ -74,6 +100,16 @@ html.dark select option {
     background-color: #1e293b;
     color: #f8fafc;
     border-color: rgba(148, 163, 184, 0.38);
+  }
+  /* Crisp filled bold icons & legible light/dark text across Next.js portals */
+  :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+  }
+  html:not(.dark) :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-300, .text-slate-400, .text-slate-500, .text-gray-300, .text-gray-400, .text-gray-500):not(button *) {
+    color: #1e293b;
+  }
+  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-600, .text-gray-700):not([class*="bg-white"] *) {
+    color: #e2e8f0;
   }
 }
 
