@@ -8,6 +8,7 @@ import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage
 import { safeSupabaseUpsert } from '../geo/persist-location';
 import { emitRealtimeEvent, registerRealtimeCacheInvalidator } from '../realtime/event-bus';
 import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
+import { resolveRuntimeDataFile, atomicWriteJsonFile } from './runtime-paths';
 
 export type ReminderChannel = 'NOTIFICATION' | 'EMAIL' | 'MOBILE';
 export type ReviewStatus = 'PUBLISHED' | 'PENDING' | 'FLAGGED';
@@ -132,7 +133,7 @@ export interface FeedbackDashboardResponse {
   lastSyncedAt: string;
 }
 
-const FEEDBACK_FILE = path.resolve(process.cwd(), 'data', 'seller-feedback.json');
+const FEEDBACK_FILE = resolveRuntimeDataFile('seller-feedback.json');
 
 function readAllFeedback(): Record<string, StoreFeedbackState> {
   try {
@@ -146,9 +147,9 @@ function readAllFeedback(): Record<string, StoreFeedbackState> {
 }
 
 function writeAllFeedback(map: Record<string, StoreFeedbackState>): void {
-  const dir = path.dirname(FEEDBACK_FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(FEEDBACK_FILE, JSON.stringify(map, null, 2), 'utf-8');
+  try {
+    atomicWriteJsonFile(FEEDBACK_FILE, map);
+  } catch {}
 }
 
 function getOrCreateFeedbackState(rawStoreId: string): StoreFeedbackState {

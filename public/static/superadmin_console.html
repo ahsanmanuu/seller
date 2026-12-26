@@ -1497,7 +1497,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <h2 class="font-display text-base font-extrabold text-on-surface flex items-center gap-2"><span class="material-symbols-outlined text-primary notranslate" translate="no">monitoring</span> Live Platform Overview</h2>
 <div class="flex items-center gap-2">
 <span id="admin-overview-updated" class="text-[11px] font-mono text-outline" role="status">Loading live data…</span>
-<button type="button" id="admin-overview-refresh" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span>Refresh</button>
+<button type="button" id="admin-overview-refresh" onclick="window.loadAdminOverview && window.loadAdminOverview(true); window.urLoad && window.urLoad(true);" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-surface-container hover:bg-surface-container-high border border-outline-variant cursor-pointer inline-flex items-center gap-1"><span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span>Refresh</button>
 </div>
 </div>
 <div id="admin-overview-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-500 dark:text-rose-300 flex flex-wrap items-center gap-2 justify-between" role="alert">
@@ -1603,26 +1603,34 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <div id="adm-rat-updated" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Syncing…</div>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 flex-1 max-w-3xl">
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 flex-1 max-w-4xl">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('rated')" class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 hover:border-amber-400 transition-colors">
+        <div class="text-[10px] font-mono font-bold text-amber-500 uppercase">Rated Total</div>
+        <div id="adm-rat-rated" class="text-base font-black text-amber-500">—</div>
+        <div id="adm-rat-avg" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">Avg — ★</div>
+      </div>
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_product')" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400 transition-colors">
         <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Product</div>
         <div id="adm-rat-pos-prod" class="text-base font-black text-emerald-500">—</div>
+        <div id="adm-rat-neu-prod" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">3★ Neu: —</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_product')" class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 hover:border-rose-400 transition-colors">
         <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Product</div>
         <div id="adm-rat-neg-prod" class="text-base font-black text-rose-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_store')" class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:border-teal-400 transition-colors">
         <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store</div>
         <div id="adm-rat-pos-store" class="text-base font-black text-teal-500">—</div>
+        <div id="adm-rat-neu-store" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">3★ Neu: —</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_store')" class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25 hover:border-orange-400 transition-colors">
         <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store</div>
         <div id="adm-rat-neg-store" class="text-base font-black text-orange-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('unrated')" class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30 hover:border-slate-300 transition-colors">
         <div class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-300 uppercase">Not Rated</div>
         <div id="adm-rat-unrated" class="text-base font-black text-on-surface">—</div>
+        <div id="adm-rat-pending" class="text-[9px] font-mono text-amber-500">Pending: —</div>
       </div>
     </div>
     <div class="flex items-center gap-1.5 text-xs font-bold text-amber-500 shrink-0">
@@ -6661,6 +6669,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
             window.loadAdminKycHealthStats && window.loadAdminKycHealthStats();
             window.loadAdminAgentLoadCards && window.loadAdminAgentLoadCards();
             window.loadAdminStoreApiCard && window.loadAdminStoreApiCard();
+            window.urLoad && window.urLoad(true);
           }
           var ovRank=document.getElementById('admin-view-ranking');
           if(ovRank&&!ovRank.classList.contains('hidden')&&window.loadAdminStoreRankings) window.loadAdminStoreRankings();
@@ -16310,10 +16319,13 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       <select id="ur-filter" onchange="window.urLoad(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-xs">
         <option value="all">All Rows</option>
         <option value="rated">Rated Only</option>
+        <option value="pending">Pending Moderation</option>
         <option value="unrated">Not Rated Yet</option>
         <option value="pos_product">Positive Product (4–5★)</option>
+        <option value="neu_product">Neutral Product (3★)</option>
         <option value="neg_product">Negative Product (1–2★)</option>
         <option value="pos_store">Positive Store (4–5★)</option>
+        <option value="neu_store">Neutral Store (3★)</option>
         <option value="neg_store">Negative Store (1–2★)</option>
       </select>
       <span id="ur-sel-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">0 Selected</span>
@@ -16396,20 +16408,22 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     var wrap = document.getElementById('ur-chart-wrap');
     if (!wrap) return;
     var items = [
-      { lbl: 'Pos Product', val: s.positiveProductCount || 0, col: '#10b981' },
-      { lbl: 'Neg Product', val: s.negativeProductCount || 0, col: '#f43f5e' },
+      { lbl: 'Pos Prod', val: s.positiveProductCount || 0, col: '#10b981' },
+      { lbl: '3★ Prod', val: s.neutralProductCount || 0, col: '#f59e0b' },
+      { lbl: 'Neg Prod', val: s.negativeProductCount || 0, col: '#f43f5e' },
       { lbl: 'Pos Store', val: s.positiveStoreCount || 0, col: '#14b8a6' },
+      { lbl: '3★ Store', val: s.neutralStoreCount || 0, col: '#eab308' },
       { lbl: 'Neg Store', val: s.negativeStoreCount || 0, col: '#f97316' },
       { lbl: 'Not Rated', val: s.unratedCount || 0, col: '#64748b' },
     ];
     var max = Math.max(1, Math.max.apply(null, items.map(function(i){ return i.val; })));
     var bars = items.map(function(it, idx){
-      var x = 40 + idx * 140;
+      var x = 22 + idx * 105;
       var h = Math.max(4, Math.round((it.val / max) * 90));
       var y = 108 - h;
-      return '<g><rect x="' + x + '" y="' + y + '" width="76" height="' + h + '" rx="8" fill="' + it.col + '"/><text x="' + (x+38) + '" y="' + (y-6) + '" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">' + it.val + '</text><text x="' + (x+38) + '" y="128" text-anchor="middle" fill="#94a3b8" font-size="11">' + esc(it.lbl) + '</text></g>';
+      return '<g><rect x="' + x + '" y="' + y + '" width="68" height="' + h + '" rx="8" fill="' + it.col + '"/><text x="' + (x+34) + '" y="' + (y-6) + '" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">' + it.val + '</text><text x="' + (x+34) + '" y="128" text-anchor="middle" fill="#94a3b8" font-size="10.5">' + esc(it.lbl) + '</text></g>';
     }).join('');
-    wrap.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="text-xs font-bold">Product vs Store Rating Distribution</span><span class="text-[11px] font-mono text-amber-500">Avg Product: ' + Number(s.avgProductRating||0).toFixed(2) + ' ★ &bull; Avg Store: ' + Number(s.avgStoreRating||0).toFixed(2) + ' ★</span></div><svg viewBox="0 0 760 140" class="w-full h-36">' + bars + '</svg>';
+    wrap.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="text-xs font-bold">Product vs Store Rating Distribution</span><span class="text-[11px] font-mono text-amber-500">Rated: ' + (s.ratedCount||0) + ' &bull; Pending: ' + (s.pendingCount||0) + ' &bull; Avg Product: ' + Number(s.avgProductRating||0).toFixed(2) + ' ★ &bull; Avg Store: ' + Number(s.avgStoreRating||0).toFixed(2) + ' ★</span></div><svg viewBox="0 0 760 140" class="w-full h-36">' + bars + '</svg>';
   }
 
   function renderUrRows(){
@@ -16484,13 +16498,29 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       var validIds = new Set(urState.rows.map(function(r){ return r.rowId; }));
       urState.selected.forEach(function(id){ if (!validIds.has(id)) urState.selected.delete(id); });
       var s = urState.summary;
-      var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = String(v); };
+      var set = function(id, v){
+        var el = document.getElementById(id);
+        if (!el) return;
+        var next = String(v);
+        if (el.textContent !== next && el.textContent !== '—' && el.textContent !== 'Syncing…') {
+          el.classList.remove('animate-pulse');
+          void el.offsetWidth;
+          el.classList.add('animate-pulse');
+          setTimeout(function(){ el.classList.remove('animate-pulse'); }, 900);
+        }
+        el.textContent = next;
+      };
+      set('adm-rat-rated', s.ratedCount || 0);
+      set('adm-rat-avg', s.ratedCount ? ('P ' + Number(s.avgProductRating||0).toFixed(1) + ' / S ' + Number(s.avgStoreRating||0).toFixed(1) + ' ★') : 'Avg — ★');
       set('adm-rat-pos-prod', s.positiveProductCount || 0);
+      set('adm-rat-neu-prod', '3★ Neu: ' + (s.neutralProductCount || 0));
       set('adm-rat-neg-prod', s.negativeProductCount || 0);
       set('adm-rat-pos-store', s.positiveStoreCount || 0);
+      set('adm-rat-neu-store', '3★ Neu: ' + (s.neutralStoreCount || 0));
       set('adm-rat-neg-store', s.negativeStoreCount || 0);
       set('adm-rat-unrated', s.unratedCount || 0);
-      set('adm-rat-recent', s.recentRating ? ('Recent: P ' + s.recentRating.productRating + '★ / S ' + s.recentRating.storeRating + '★ • ' + s.recentRating.userName) : 'Recent: No ratings yet');
+      set('adm-rat-pending', 'Pending: ' + (s.pendingCount || 0));
+      set('adm-rat-recent', s.recentRating ? ('Recent: P ' + s.recentRating.productRating + '★ / S ' + s.recentRating.storeRating + '★ • ' + s.recentRating.userName + (s.recentRating.storeName ? ' (' + s.recentRating.storeName + ')' : '')) : 'Recent: No ratings yet');
       var timeStr = '';
       try { timeStr = new Date(urState.lastSyncedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch(_) {}
       set('adm-rat-updated', timeStr ? ('Updated ' + timeStr + (data.supabaseConnected ? ' · Supabase' : '')) : 'Live');
@@ -16506,9 +16536,13 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       }
     }
   };
-  window.openAdminRatingsModal = function(){
+  window.openAdminRatingsModal = function(initialFilter){
     var m = document.getElementById('admin-user-ratings-modal');
     if (!m) return;
+    if (typeof initialFilter === 'string' && initialFilter) {
+      var sel = document.getElementById('ur-filter');
+      if (sel) sel.value = initialFilter;
+    }
     m.classList.remove('hidden'); m.classList.add('flex');
     window.urLoad(true);
   };

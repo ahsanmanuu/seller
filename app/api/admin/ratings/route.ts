@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       : null;
     const format = String(searchParams.get('format') || 'json').toLowerCase();
 
-    const [stores, sbStores, orders, sellerRows] = await Promise.all([
+    const [stores, sbStores, orders, sellerRows, settingsRows] = await Promise.all([
       prisma.store
         .findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } })
         .catch(() => [] as Array<{ id: string; slug: string | null; name: string | null; ownerEmail: string | null }>),
@@ -62,6 +62,11 @@ export async function GET(request: NextRequest) {
       ordersService.list().catch(() => [] as any[]),
       isSupabaseConfigured() && supabaseAdmin
         ? Promise.resolve(supabaseAdmin.from('sellers').select('store_id, email, phone'))
+            .then((r) => (Array.isArray(r.data) ? r.data : []))
+            .catch(() => [] as any[])
+        : Promise.resolve([] as any[]),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.resolve(supabaseAdmin.from('store_settings').select('store_id, settings'))
             .then((r) => (Array.isArray(r.data) ? r.data : []))
             .catch(() => [] as any[])
         : Promise.resolve([] as any[]),
@@ -104,6 +109,15 @@ export async function GET(request: NextRequest) {
         if (!existing.mobile && sr.phone) existing.mobile = String(sr.phone);
       }
     }
+    for (const stRow of settingsRows as any[]) {
+      const key = String(stRow.store_id || '').toLowerCase();
+      const owner = stRow?.settings?.kyc?.owner || stRow?.settings?.profile || null;
+      const existing = storeMetaMap.get(key);
+      if (existing && owner && typeof owner === 'object') {
+        if (!existing.email && owner.email) existing.email = String(owner.email);
+        if (!existing.mobile && (owner.phone || owner.mobile)) existing.mobile = String(owner.phone || owner.mobile);
+      }
+    }
 
     const resolveStore = (rawSid: string) => {
       const k = String(rawSid || 'artisancrafts').toLowerCase();
@@ -119,7 +133,9 @@ export async function GET(request: NextRequest) {
     };
 
     const allReviews = listAllFeedbackReviews();
-    const reviewByOrderProd = new Map<string, any>();
+    const reviewByOrderProd = new Map<string, AdminUserRatingRow>();
+    const reviewByStoreProd = new Map<string, AdminUserRatingRow[]>();
+    const reviewStatusById = new Map<string, string>();
     const rows: AdminUserRatingRow[] = [];
 
     // 1. Add all submitted reviews (rated rows)
@@ -128,10 +144,8 @@ export async function GET(request: NextRequest) {
       const sRating = Math.min(5, Math.max(1, Math.round(Number(r.storeRating ?? r.rating ?? pRating))));
       const st = resolveStore(r.storeId);
       const rowId = String(r.id);
-      if (r.orderNumber) {
-        reviewByOrderProd.set(`${r.orderNumber}|${r.productId || ''}`.toLowerCase(), r);
-      }
-      rows.push({
+      reviewStatusById.set(rowId, String(r.status || 'PUBLISHED').toUpperCase());
+      const rowObj: AdminUserRatingRow = {
         rowId,
         orderNumber: String(r.orderNumber || ''),
         productId: String(r.productId || ''),
@@ -150,10 +164,20 @@ export async function GET(request: NextRequest) {
         title: String(r.title || ''),
         comment: String(r.comment || ''),
         createdAt: String(r.createdAt || ''),
-      });
+      };
+      if (r.orderNumber) {
+        reviewByOrderProd.set(`${r.orderNumber}|${r.productId || ''}`.toLowerCase(), rowObj);
+      }
+      if (r.productId) {
+        const spKey = `${st.slug || st.id}|${r.productId}`.toLowerCase();
+        if (!reviewByStoreProd.has(spKey)) reviewByStoreProd.set(spKey, []);
+        reviewByStoreProd.get(spKey)!.push(rowObj);
+      }
+      rows.push(rowObj);
     }
 
-    // 2. Add delivered order items where buyer has NOT rated product & store yet
+    // 2. Add delivered order items where buyer has NOT rated product & store yet,
+    //    AND backfill legacy reviews missing orderNumber / productTitle / mobile / location.
     const seenUnrated = new Set<string>();
     for (const o of orders as any[]) {
       const stateStr = `${o.fulfillmentStatus || ''} ${o.status || ''}`.toLowerCase();
@@ -161,22 +185,50 @@ export async function GET(request: NextRequest) {
       const ordNo = String(o.orderNumber || o.id || '');
       const addr = typeof o.shippingAddress === 'object' && o.shippingAddress ? o.shippingAddress : {};
       const loc = [addr.city, addr.state].filter(Boolean).join(', ');
+      const ordPhone = String(o.phone || addr.phone || '');
+      const ordEmail = String(o.email || addr.email || '');
+      const ordName = String(o.customerName || addr.recipientName || 'Customer');
       const st = resolveStore(String(o.storeId || 'artisancrafts'));
       const items = Array.isArray(o.items) && o.items.length > 0 ? o.items : [{ productId: '', name: 'Order Item' }];
       for (const it of items) {
         const pid = String(it.productId || it.product?.id || it.id || '');
+        const itemTitle = String(it.name || it.title || it.product?.name || 'Order Item');
         const key = `${ordNo}|${pid}`.toLowerCase();
         const altIdKey = `${String(o.id || '')}|${pid}`.toLowerCase();
-        if (reviewByOrderProd.has(key) || reviewByOrderProd.has(altIdKey) || seenUnrated.has(key)) continue;
+        let matchedReview = reviewByOrderProd.get(key) || reviewByOrderProd.get(altIdKey) || null;
+        if (!matchedReview && pid) {
+          const spKey = `${st.slug || st.id}|${pid}`.toLowerCase();
+          const candidates = reviewByStoreProd.get(spKey) || [];
+          matchedReview =
+            candidates.find((rev) => {
+              if (rev.orderNumber && rev.orderNumber.toLowerCase() !== ordNo.toLowerCase() && rev.orderNumber.toLowerCase() !== String(o.id || '').toLowerCase()) {
+                return false;
+              }
+              const emailMatch = ordEmail && rev.userEmail && rev.userEmail.toLowerCase() === ordEmail.toLowerCase();
+              const nameMatch = ordName && rev.userName && rev.userName.toLowerCase() === ordName.toLowerCase();
+              return !ordEmail || emailMatch || nameMatch;
+            }) || null;
+        }
+        if (matchedReview) {
+          if (!matchedReview.orderNumber && ordNo) matchedReview.orderNumber = ordNo;
+          if ((!matchedReview.productTitle || matchedReview.productTitle === 'Product' || matchedReview.productTitle === matchedReview.title) && itemTitle && itemTitle !== 'Order Item') {
+            matchedReview.productTitle = itemTitle;
+          }
+          if (!matchedReview.userMobile && ordPhone) matchedReview.userMobile = ordPhone;
+          if (!matchedReview.location && loc) matchedReview.location = loc;
+          if (!matchedReview.userEmail && ordEmail) matchedReview.userEmail = ordEmail;
+          continue;
+        }
+        if (seenUnrated.has(key)) continue;
         seenUnrated.add(key);
         rows.push({
           rowId: `unrated_${ordNo}_${pid || 'item'}`,
           orderNumber: ordNo,
           productId: pid,
-          productTitle: String(it.name || it.title || it.product?.name || 'Order Item'),
-          userName: String(o.customerName || 'Customer'),
-          userMobile: String(o.phone || ''),
-          userEmail: String(o.email || ''),
+          productTitle: itemTitle,
+          userName: ordName,
+          userMobile: ordPhone,
+          userEmail: ordEmail,
           location: loc,
           storeId: st.slug || st.id,
           storeName: st.name,
@@ -198,9 +250,12 @@ export async function GET(request: NextRequest) {
     // Summary KPIs across ALL rows (pre-filter)
     const ratedRows = rows.filter((r) => r.rated);
     const positiveProductCount = ratedRows.filter((r) => (r.productRating ?? 0) >= 4).length;
+    const neutralProductCount = ratedRows.filter((r) => (r.productRating ?? 0) === 3).length;
     const negativeProductCount = ratedRows.filter((r) => (r.productRating ?? 0) <= 2).length;
     const positiveStoreCount = ratedRows.filter((r) => (r.storeRating ?? 0) >= 4).length;
+    const neutralStoreCount = ratedRows.filter((r) => (r.storeRating ?? 0) === 3).length;
     const negativeStoreCount = ratedRows.filter((r) => (r.storeRating ?? 0) <= 2).length;
+    const pendingCount = ratedRows.filter((r) => reviewStatusById.get(r.rowId) === 'PENDING').length;
     const unratedCount = rows.filter((r) => !r.rated).length;
     const avgProductRating = ratedRows.length
       ? Math.round((ratedRows.reduce((s, r) => s + (r.productRating || 0), 0) / ratedRows.length) * 100) / 100
@@ -217,9 +272,12 @@ export async function GET(request: NextRequest) {
     }
     if (filter === 'rated') filtered = filtered.filter((r) => r.rated);
     else if (filter === 'unrated') filtered = filtered.filter((r) => !r.rated);
+    else if (filter === 'pending') filtered = filtered.filter((r) => r.rated && reviewStatusById.get(r.rowId) === 'PENDING');
     else if (filter === 'pos_product') filtered = filtered.filter((r) => r.rated && (r.productRating ?? 0) >= 4);
+    else if (filter === 'neu_product') filtered = filtered.filter((r) => r.rated && (r.productRating ?? 0) === 3);
     else if (filter === 'neg_product') filtered = filtered.filter((r) => r.rated && (r.productRating ?? 0) <= 2);
     else if (filter === 'pos_store') filtered = filtered.filter((r) => r.rated && (r.storeRating ?? 0) >= 4);
+    else if (filter === 'neu_store') filtered = filtered.filter((r) => r.rated && (r.storeRating ?? 0) === 3);
     else if (filter === 'neg_store') filtered = filtered.filter((r) => r.rated && (r.storeRating ?? 0) <= 2);
     if (search) {
       filtered = filtered.filter((r) =>
@@ -260,14 +318,18 @@ export async function GET(request: NextRequest) {
           ratedCount: ratedRows.length,
           unratedCount,
           positiveProductCount,
+          neutralProductCount,
           negativeProductCount,
           positiveStoreCount,
+          neutralStoreCount,
           negativeStoreCount,
+          pendingCount,
           avgProductRating,
           avgStoreRating,
           recentRating: recentRow
             ? {
                 productTitle: recentRow.productTitle,
+                orderNumber: recentRow.orderNumber,
                 userName: recentRow.userName,
                 storeName: recentRow.storeName,
                 productRating: recentRow.productRating,

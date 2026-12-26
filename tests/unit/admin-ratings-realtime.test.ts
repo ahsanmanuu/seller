@@ -60,6 +60,11 @@ describe('SuperAdmin User Ratings Hub Realtime Sync', () => {
     const adminSt = fs.readFileSync(path.resolve(process.cwd(), 'stitch-designs/superadmin_console.html'), 'utf8');
     expect(admin).toBe(adminSt);
     expect(admin).toContain('adm-rat-live-pill');
+    expect(admin).toContain('adm-rat-rated');
+    expect(admin).toContain('adm-rat-neu-prod');
+    expect(admin).toContain('adm-rat-neu-store');
+    expect(admin).toContain('adm-rat-pending');
+    expect(admin).toContain('adm-rat-avg');
     expect(admin).toContain('ur-live-badge');
     expect(admin).toContain('ur-error-banner');
     expect(admin).toContain('ur-sync-meta');
@@ -68,7 +73,9 @@ describe('SuperAdmin User Ratings Hub Realtime Sync', () => {
     expect(admin).toContain('order_tracking_events: 1');
     expect(admin).toContain("evtType === 'RECONNECT'");
     expect(admin).toContain('sellerhub:realtime:status');
-    expect(admin).toContain("fresh=1");
+    expect(admin).toContain('fresh=1');
+    expect(admin).toContain("window.openAdminRatingsModal('unrated')");
+    expect(admin).toContain("window.loadAdminOverview(true); window.urLoad && window.urLoad(true);");
 
     const buyer = fs.readFileSync(path.resolve(process.cwd(), 'public/static/user_dashboard.html'), 'utf8');
     expect(buyer).toContain('__sellerhubBroadcastRealtime');
