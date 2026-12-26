@@ -81,7 +81,15 @@ export async function GET(request: NextRequest) {
       ordersService.list({ storeId: storeSlug }),
       prisma.product.findMany({
         where: { storeId: { in: aliases } },
-        select: { id: true, name: true, price: true, stock: true, status: true, category: true, updatedAt: true },
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          active: true,
+          category: true,
+          updatedAt: true,
+          inventory: { select: { stockQuantity: true, lowStockThreshold: true, stockStatus: true } },
+        },
       }),
       getLogisticsAggregatorHub(storeSlug),
       getPaymentGatewaysHub(storeSlug),
@@ -266,14 +274,14 @@ export async function GET(request: NextRequest) {
     let outOfStockCount = 0;
     let activeProducts = 0;
     for (const p of products) {
-      const st = String(p.status || 'active').toUpperCase();
-      if (st !== 'ARCHIVED' && st !== 'DRAFT' && st !== 'BLOCKED') activeProducts++;
-      const stock = Number(p.stock ?? 0);
+      if (p.active !== false) activeProducts++;
+      const stock = Number(p.inventory?.stockQuantity ?? p.stock ?? 0);
+      const lowThreshold = Math.max(1, Number(p.inventory?.lowStockThreshold ?? 5));
       const price = Number(p.price ?? 0);
       const priceInr = price >= 100000 && price % 100 === 0 ? price / 100 : price;
       inventoryValueInr += Math.max(0, stock) * Math.max(0, priceInr);
       if (stock <= 0) outOfStockCount++;
-      else if (stock <= 5) lowStockCount++;
+      else if (stock <= lowThreshold) lowStockCount++;
     }
     const topProducts = Array.from(skuSales.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
 

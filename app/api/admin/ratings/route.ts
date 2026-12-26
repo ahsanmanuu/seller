@@ -55,9 +55,7 @@ export async function GET(request: NextRequest) {
         .catch(() => [] as Array<{ id: string; slug: string | null; name: string | null; ownerEmail: string | null }>),
       ordersService.list().catch(() => [] as any[]),
       isSupabaseConfigured() && supabaseAdmin
-        ? supabaseAdmin
-            .from('sellers')
-            .select('store_id, email, phone')
+        ? Promise.resolve(supabaseAdmin.from('sellers').select('store_id, email, phone'))
             .then((r) => (Array.isArray(r.data) ? r.data : []))
             .catch(() => [] as any[])
         : Promise.resolve([] as any[]),
