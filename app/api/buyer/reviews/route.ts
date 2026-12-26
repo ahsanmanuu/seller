@@ -5,6 +5,7 @@ import { getOrderDelivery } from '@/lib/data/order-delivery-service';
 import { createBuyerWalletTransaction } from '@/lib/data/buyer-wallet-store';
 import {
   getStoreFeedbackDashboard,
+  hydrateFeedbackFromSupabase,
   listAllFeedbackReviews,
   listBuyerFeedbackReviews,
   submitCustomerFeedback,
@@ -16,16 +17,16 @@ function resolveEmail(request: NextRequest, body?: any): string {
   let email = String(body?.email || new URL(request.url).searchParams.get('email') || '').trim().toLowerCase();
   const authHeader = request.headers.get('authorization') || '';
   const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-  if (bearer) {
-    const verified = verifyBuyerToken(bearer);
-    if (verified?.email) email = verified.email.toLowerCase();
-  }
+  const cookieToken = request.cookies.get('sovereign_buyer_session')?.value || '';
+  const verified = (bearer ? verifyBuyerToken(bearer) : null) || (cookieToken ? verifyBuyerToken(cookieToken) : null);
+  if (verified?.email) email = verified.email.toLowerCase();
   return email;
 }
 
 // GET /api/buyer/reviews?email= — buyer's reviews + platform rating stats + reward config
 export async function GET(request: NextRequest) {
   try {
+    await hydrateFeedbackFromSupabase();
     const email = resolveEmail(request);
     const reviews = email ? listBuyerFeedbackReviews(email) : [];
     // Exclude dummy/junk seed rows (spreadsheet-injection names/titles and
@@ -133,6 +134,12 @@ export async function POST(request: NextRequest) {
     }
 
     const customerName = String(body.customerName || order.customerName || email.split('@')[0]);
+    const addr = typeof order.shippingAddress === 'object' && order.shippingAddress ? order.shippingAddress : {};
+    const customerLocation = String(
+      body.customerLocation || [addr.city, addr.state].filter(Boolean).join(', ') || ''
+    ).trim();
+    const productRating = Number(body.productRating ?? body.rating ?? 5);
+    const storeRating = Number(body.storeRating ?? body.rating ?? productRating);
     const result = submitCustomerFeedback(order.storeId || 'artisancrafts', {
       productId,
       productTitle: item.product?.name || item.name || productId,
@@ -140,7 +147,10 @@ export async function POST(request: NextRequest) {
       customerName,
       customerEmail: email,
       customerPhone: body.customerPhone || order.phone,
-      rating: Number(body.rating || 5),
+      customerLocation,
+      rating: Math.round((productRating + storeRating) / 2),
+      productRating,
+      storeRating,
       title: String(body.title || ''),
       comment: String(body.comment || ''),
       verifiedPurchase: true,

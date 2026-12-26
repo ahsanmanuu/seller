@@ -17,6 +17,7 @@ const WATCHED_TABLES = [
   'buyer_payment_transactions',
   'payment_gateways',
   'sync_app_state',
+  'store_analytics_events',
   'store_settings',
   'store_locations',
   'store_assets',

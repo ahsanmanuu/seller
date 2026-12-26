@@ -1587,6 +1587,46 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     </div>
   </div>
 </div>
+<!-- Multi-Tenant User Ratings Card (Product vs Store Ratings + Unrated Delivered Orders -> Popup Modal) -->
+<div id="admin-user-ratings-card" role="button" tabindex="0" onclick="window.openAdminRatingsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminRatingsModal();}" aria-haspopup="dialog" aria-label="User Ratings Hub — open detailed ratings popup" class="block p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-cyan-500/10 dark:via-surface-container-lowest/95 border border-amber-500/30 hover:border-amber-400 hover:shadow-lg transition-all shadow-sm mb-3 cursor-pointer">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+        <span class="material-symbols-outlined notranslate" translate="no">star_rate</span>
+      </div>
+      <div class="min-w-0">
+        <div class="font-mono text-[11px] font-bold text-amber-500 uppercase tracking-wider">User Ratings (Product &amp; Store)</div>
+        <div id="adm-rat-recent" class="text-xs font-bold text-on-surface mt-0.5 truncate max-w-[240px]">Recent: —</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 flex-1 max-w-3xl">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+        <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Product</div>
+        <div id="adm-rat-pos-prod" class="text-base font-black text-emerald-500">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+        <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Product</div>
+        <div id="adm-rat-neg-prod" class="text-base font-black text-rose-500">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25">
+        <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store</div>
+        <div id="adm-rat-pos-store" class="text-base font-black text-teal-500">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25">
+        <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store</div>
+        <div id="adm-rat-neg-store" class="text-base font-black text-orange-500">—</div>
+      </div>
+      <div class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30">
+        <div class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-300 uppercase">Not Rated</div>
+        <div id="adm-rat-unrated" class="text-base font-black text-on-surface">—</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs font-bold text-amber-500 shrink-0">
+      <span>Open Ratings Hub</span>
+      <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
+    </div>
+  </div>
+</div>
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
 <button type="button" id="ov-stores" onclick="window.adminOverviewCardAction && window.adminOverviewCardAction('ov-stores')" aria-label="Total Registered Stores" class="admin-live-card admin-kpi-card p-4 text-left bg-surface-container-lowest/95 border border-emerald-500/25 flex flex-col justify-between relative overflow-hidden w-full cursor-pointer">
 <span class="font-mono text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5"><span class="material-symbols-outlined text-sm notranslate" translate="no">storefront</span>Total Registered Stores</span>
@@ -16239,6 +16279,204 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
   window.addEventListener('sellerhub:realtime', function(ev){
     var tbl = String((ev && ev.detail && ev.detail.table) || '');
     if (!tbl || tbl === 'testimonials') window.loadAdminTestimonialsPulse(true);
+  });
+})();
+</script>
+<!-- SuperAdmin User Ratings Hub Modal (Single-line Toolbar, Graph & Dynamic 14-Column Table) -->
+<div id="admin-user-ratings-modal" class="hidden fixed inset-0 z-[10060] items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ur-modal-title">
+  <div class="w-full max-w-[1440px] max-h-[92vh] flex flex-col rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <div>
+        <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-500">Buyer → Seller → SuperAdmin Feedback Pipeline</div>
+        <h3 id="ur-modal-title" class="text-lg font-extrabold tracking-tight">User Ratings Hub (Product &amp; Store)</h3>
+      </div>
+      <button type="button" onclick="window.closeAdminRatingsModal()" aria-label="Close User Ratings modal" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer">✕</button>
+    </div>
+
+    <!-- Single-Line Action Toolbar -->
+    <div class="px-5 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 flex items-center gap-2 overflow-x-auto whitespace-nowrap shrink-0 text-xs">
+      <input id="ur-search" type="search" oninput="window.urLoad()" placeholder="Search product, user, store..." class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs min-w-[200px]" />
+      <select id="ur-filter" onchange="window.urLoad()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-xs">
+        <option value="all">All Rows</option>
+        <option value="rated">Rated Only</option>
+        <option value="unrated">Not Rated Yet</option>
+        <option value="pos_product">Positive Product (4–5★)</option>
+        <option value="neg_product">Negative Product (1–2★)</option>
+        <option value="pos_store">Positive Store (4–5★)</option>
+        <option value="neg_store">Negative Store (1–2★)</option>
+      </select>
+      <span id="ur-sel-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">0 Selected</span>
+      <div class="flex-1"></div>
+      <button type="button" onclick="window.urPrint()" class="px-3 py-1.5 rounded-lg font-bold border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">🖨 Print</button>
+      <button type="button" onclick="window.urShare()" class="px-3 py-1.5 rounded-lg font-bold border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">↗ Share</button>
+      <button type="button" onclick="window.urExportPdf()" class="px-3 py-1.5 rounded-lg font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">PDF</button>
+      <button type="button" onclick="window.urExportCsv()" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">CSV</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Related SVG Graph -->
+      <div id="ur-chart-wrap" class="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]"></div>
+
+      <!-- Dynamic 14-Column Table -->
+      <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="bg-slate-100 dark:bg-black/40 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
+            <tr>
+              <th class="p-2.5"><input type="checkbox" id="ur-select-all" onchange="window.urToggleAll(this.checked)" aria-label="Select all rows" /></th>
+              <th class="p-2.5 whitespace-nowrap">Product</th>
+              <th class="p-2.5 whitespace-nowrap">User Name</th>
+              <th class="p-2.5 whitespace-nowrap">Mobile</th>
+              <th class="p-2.5 whitespace-nowrap">Email</th>
+              <th class="p-2.5 whitespace-nowrap">Location</th>
+              <th class="p-2.5 whitespace-nowrap">Store ID</th>
+              <th class="p-2.5 whitespace-nowrap">Store Name</th>
+              <th class="p-2.5 whitespace-nowrap">Store Email</th>
+              <th class="p-2.5 whitespace-nowrap">Store Mobile</th>
+              <th class="p-2.5 whitespace-nowrap">Product Rating</th>
+              <th class="p-2.5 whitespace-nowrap">Store Rating</th>
+              <th class="p-2.5 whitespace-nowrap">Action for Seller</th>
+              <th class="p-2.5 whitespace-nowrap">Action for User</th>
+            </tr>
+          </thead>
+          <tbody id="ur-tbody" class="divide-y divide-slate-200 dark:divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var urState = { rows: [], summary: {}, selected: new Set() };
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function digits(p){ return String(p || '').replace(/\D/g, ''); }
+  function waHref(phone, text){ var d = digits(phone); return d ? ('https://wa.me/' + (d.length === 10 ? '91' + d : d) + '?text=' + encodeURIComponent(text)) : '#'; }
+  function mailHref(email, sub, body){ return email ? ('mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body)) : '#'; }
+  function smsHref(phone, text){ var d = digits(phone); return d ? ('sms:' + d + '?body=' + encodeURIComponent(text)) : '#'; }
+  function updateSelBadge(){ var el = document.getElementById('ur-sel-badge'); if (el) el.textContent = urState.selected.size + ' Selected'; }
+  function exportTargets(){ return urState.selected.size > 0 ? urState.rows.filter(function(r){ return urState.selected.has(r.rowId); }) : urState.rows; }
+
+  function renderUrChart(s){
+    var wrap = document.getElementById('ur-chart-wrap');
+    if (!wrap) return;
+    var items = [
+      { lbl: 'Pos Product', val: s.positiveProductCount || 0, col: '#10b981' },
+      { lbl: 'Neg Product', val: s.negativeProductCount || 0, col: '#f43f5e' },
+      { lbl: 'Pos Store', val: s.positiveStoreCount || 0, col: '#14b8a6' },
+      { lbl: 'Neg Store', val: s.negativeStoreCount || 0, col: '#f97316' },
+      { lbl: 'Not Rated', val: s.unratedCount || 0, col: '#64748b' },
+    ];
+    var max = Math.max(1, Math.max.apply(null, items.map(function(i){ return i.val; })));
+    var bars = items.map(function(it, idx){
+      var x = 40 + idx * 140;
+      var h = Math.max(4, Math.round((it.val / max) * 90));
+      var y = 108 - h;
+      return '<g><rect x="' + x + '" y="' + y + '" width="76" height="' + h + '" rx="8" fill="' + it.col + '"/><text x="' + (x+38) + '" y="' + (y-6) + '" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">' + it.val + '</text><text x="' + (x+38) + '" y="128" text-anchor="middle" fill="#94a3b8" font-size="11">' + esc(it.lbl) + '</text></g>';
+    }).join('');
+    wrap.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><span class="text-xs font-bold">Product vs Store Rating Distribution</span><span class="text-[11px] font-mono text-amber-500">Avg Product: ' + Number(s.avgProductRating||0).toFixed(2) + ' ★ &bull; Avg Store: ' + Number(s.avgStoreRating||0).toFixed(2) + ' ★</span></div><svg viewBox="0 0 760 140" class="w-full h-36">' + bars + '</svg>';
+  }
+
+  function renderUrRows(){
+    var tbody = document.getElementById('ur-tbody');
+    if (!tbody) return;
+    if (!urState.rows.length) {
+      tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-500">No ratings or unrated delivered orders match this filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = urState.rows.map(function(r){
+      var chk = urState.selected.has(r.rowId) ? 'checked' : '';
+      var pr = r.rated ? ('<span class="px-2 py-0.5 rounded font-mono font-bold ' + (r.productRating >= 4 ? 'bg-emerald-500/15 text-emerald-500' : (r.productRating <= 2 ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500')) + '">' + r.productRating + ' ★</span>') : '<span class="px-2 py-0.5 rounded font-mono bg-slate-500/15 text-slate-400">Not Rated</span>';
+      var sr = r.rated ? ('<span class="px-2 py-0.5 rounded font-mono font-bold ' + (r.storeRating >= 4 ? 'bg-teal-500/15 text-teal-500' : (r.storeRating <= 2 ? 'bg-orange-500/15 text-orange-500' : 'bg-amber-500/15 text-amber-500')) + '">' + r.storeRating + ' ★</span>') : '<span class="px-2 py-0.5 rounded font-mono bg-slate-500/15 text-slate-400">Not Rated</span>';
+      var msgS = 'SellerHub alert for ' + r.storeName + ': ' + (r.rated ? ('Buyer ' + r.userName + ' rated ' + r.productTitle + ' (Prod ' + r.productRating + '★, Store ' + r.storeRating + '★).') : ('Order ' + r.orderNumber + ' delivered — please follow up for rating.'));
+      var msgU = 'Hi ' + r.userName + ', regarding your order ' + r.orderNumber + ' (' + r.productTitle + ') from ' + r.storeName + '. ' + (r.rated ? 'Thank you for your feedback!' : 'Please share your Product & Store rating!');
+      var actSeller = '<div class="flex gap-1 whitespace-nowrap"><a class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold" href="' + mailHref(r.storeEmail, 'Feedback: ' + r.productTitle, msgS) + '">Email</a><a target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold" href="' + waHref(r.storeMobile, msgS) + '">WA</a><a class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold" href="' + smsHref(r.storeMobile, msgS) + '">Text</a></div>';
+      var actUser = '<div class="flex gap-1 whitespace-nowrap"><a class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold" href="' + mailHref(r.userEmail, 'Rate your order ' + r.orderNumber, msgU) + '">Email</a><a target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold" href="' + waHref(r.userMobile, msgU) + '">WA</a><a class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold" href="' + smsHref(r.userMobile, msgU) + '">Text</a></div>';
+      return '<tr class="hover:bg-slate-50 dark:hover:bg-white/[0.03]">' +
+        '<td class="p-2.5"><input type="checkbox" ' + chk + ' onchange="window.urToggleRow(\'' + esc(r.rowId) + '\', this.checked)" /></td>' +
+        '<td class="p-2.5 font-semibold max-w-[180px] truncate" title="' + esc(r.productTitle) + '">' + esc(r.productTitle) + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap">' + esc(r.userName) + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.userMobile || '—') + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.userEmail || '—') + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap">' + esc(r.location || '—') + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeId) + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap font-semibold">' + esc(r.storeName) + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeEmail || '—') + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeMobile || '—') + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap">' + pr + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap">' + sr + '</td>' +
+        '<td class="p-2.5">' + actSeller + '</td>' +
+        '<td class="p-2.5">' + actUser + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  window.urToggleRow = function(id, checked){
+    if (checked) urState.selected.add(id); else urState.selected.delete(id);
+    updateSelBadge();
+  };
+  window.urToggleAll = function(checked){
+    urState.selected.clear();
+    if (checked) urState.rows.forEach(function(r){ urState.selected.add(r.rowId); });
+    updateSelBadge();
+    renderUrRows();
+  };
+  window.urLoad = async function(){
+    var f = (document.getElementById('ur-filter') || {}).value || 'all';
+    var q = (document.getElementById('ur-search') || {}).value || '';
+    try {
+      var res = await fetch('/api/admin/ratings?filter=' + encodeURIComponent(f) + '&search=' + encodeURIComponent(q), { credentials: 'same-origin', cache: 'no-store' });
+      var data = await res.json();
+      if (!res.ok || !data.success) return;
+      urState.rows = Array.isArray(data.rows) ? data.rows : [];
+      urState.summary = data.summary || {};
+      var s = urState.summary;
+      var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = String(v); };
+      set('adm-rat-pos-prod', s.positiveProductCount || 0);
+      set('adm-rat-neg-prod', s.negativeProductCount || 0);
+      set('adm-rat-pos-store', s.positiveStoreCount || 0);
+      set('adm-rat-neg-store', s.negativeStoreCount || 0);
+      set('adm-rat-unrated', s.unratedCount || 0);
+      set('adm-rat-recent', s.recentRating ? ('Recent: P ' + s.recentRating.productRating + '★ / S ' + s.recentRating.storeRating + '★ • ' + s.recentRating.userName) : 'Recent: No ratings yet');
+      renderUrChart(s);
+      renderUrRows();
+      updateSelBadge();
+    } catch(_){}
+  };
+  window.openAdminRatingsModal = function(){
+    var m = document.getElementById('admin-user-ratings-modal');
+    if (!m) return;
+    m.classList.remove('hidden'); m.classList.add('flex');
+    window.urLoad();
+  };
+  window.closeAdminRatingsModal = function(){
+    var m = document.getElementById('admin-user-ratings-modal');
+    if (!m) return;
+    m.classList.add('hidden'); m.classList.remove('flex');
+  };
+  window.urExportCsv = function(){
+    var ids = Array.from(urState.selected);
+    var url = '/api/admin/ratings?format=csv' + (ids.length ? '&ids=' + encodeURIComponent(ids.join(',')) : '');
+    window.location.href = url;
+  };
+  window.urExportPdf = function(){
+    var rows = exportTargets();
+    var w = window.open('', '_blank', 'width=1100,height=720');
+    if (!w) return;
+    w.document.write('<html><head><title>User Ratings Report</title><style>body{font-family:system-ui,sans-serif;padding:18px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #cbd5e1;padding:5px;text-align:left}th{background:#f1f5f9}</style></head><body><h2>SellerHub — User Ratings Report (Product &amp; Store)</h2><p>' + rows.length + ' row(s) · Generated ' + new Date().toLocaleString('en-IN') + '</p><table><thead><tr><th>Product</th><th>User</th><th>Mobile</th><th>Email</th><th>Location</th><th>Store</th><th>Store Email</th><th>Store Mobile</th><th>Prod ★</th><th>Store ★</th></tr></thead><tbody>' + rows.map(function(r){ return '<tr><td>' + esc(r.productTitle) + '</td><td>' + esc(r.userName) + '</td><td>' + esc(r.userMobile) + '</td><td>' + esc(r.userEmail) + '</td><td>' + esc(r.location) + '</td><td>' + esc(r.storeName) + ' (' + esc(r.storeId) + ')</td><td>' + esc(r.storeEmail) + '</td><td>' + esc(r.storeMobile) + '</td><td>' + (r.rated ? r.productRating + '★' : 'Not Rated') + '</td><td>' + (r.rated ? r.storeRating + '★' : 'Not Rated') + '</td></tr>'; }).join('') + '</tbody></table></body></html>');
+    w.document.close(); w.focus(); setTimeout(function(){ w.print(); }, 250);
+  };
+  window.urPrint = function(){ window.urExportPdf(); };
+  window.urShare = async function(){
+    var s = urState.summary || {};
+    var text = 'SellerHub User Ratings: Pos Product ' + (s.positiveProductCount||0) + ', Neg Product ' + (s.negativeProductCount||0) + ', Pos Store ' + (s.positiveStoreCount||0) + ', Neg Store ' + (s.negativeStoreCount||0) + ', Not Rated ' + (s.unratedCount||0) + '.';
+    if (navigator.share) { try { await navigator.share({ title: 'SellerHub User Ratings', text: text }); return; } catch(_){} }
+    try { await navigator.clipboard.writeText(text); } catch(_){}
+  };
+
+  setTimeout(function(){ window.urLoad(); }, 900);
+  setInterval(function(){ if (!document.hidden) window.urLoad(); }, 30000);
+  window.addEventListener('sellerhub:realtime', function(ev){
+    var tbl = String((ev && ev.detail && ev.detail.table) || '');
+    if (!tbl || tbl === 'customer_reviews' || tbl === 'orders') window.urLoad();
   });
 })();
 </script>

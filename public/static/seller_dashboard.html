@@ -681,7 +681,7 @@
             <span class="material-symbols-outlined text-amber-600 text-lg notranslate" translate="no">storefront</span>
           </div>
           <div class="min-w-0 flex-1">
-            <div id="sidebar-store-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">dtech cart</div>
+            <div id="sidebar-store-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Loading store…</div>
             <div class="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span>Verified D2C Store</span>
@@ -713,19 +713,26 @@
           </div>
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         </a>
+        <a href="/seller/analytics" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-base text-cyan-500 notranslate" translate="no">analytics</span>
+            <span>Store Analytics</span>
+          </div>
+          <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20">360°</span>
+        </a>
         <a href="/seller/orders" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
           <div class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-base notranslate" translate="no">local_shipping</span>
             <span>Orders</span>
           </div>
-          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">14 Live</span>
+          <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">Live</span>
         </a>
         <a href="/seller/customers" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
           <div class="flex items-center gap-2.5">
             <span class="material-symbols-outlined text-base notranslate" translate="no">group</span>
             <span>Customers</span>
           </div>
-          <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20">3 Live</span>
+          <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-cyan-500/20">CRM</span>
         </a>
         <a href="/seller/wallet" class="flex items-center justify-between px-3 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all font-medium">
           <div class="flex items-center gap-2.5">
@@ -774,7 +781,7 @@
             <span class="material-symbols-outlined text-base notranslate" translate="no">inventory_2</span>
             <span>Products &amp; Catalog</span>
           </div>
-          <span class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 font-bold">18 SKU</span>
+          <span class="text-[10px] font-mono text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 font-bold">SKUs</span>
         </a>
       </div>
 
@@ -860,10 +867,10 @@
       <div class="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
         <div class="flex items-center justify-between text-[11px] font-mono">
           <span class="text-slate-400">Store Health</span>
-          <span class="text-emerald-400 font-bold">99.4% SLA</span>
+          <span id="sidebar-health-pct" class="text-emerald-400 font-bold">Live</span>
         </div>
         <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div class="w-[99.4%] h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+          <div id="sidebar-health-bar" class="w-0 h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"></div>
         </div>
       </div>
 
@@ -1153,7 +1160,7 @@
         </div>
         <div class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-[11px] sm:text-xs font-mono text-slate-800 dark:text-slate-200 flex items-center gap-1.5 sm:gap-2 min-w-0">
           <span class="material-symbols-outlined text-sm text-amber-600 dark:text-amber-400 shrink-0 notranslate" translate="no">security</span>
-          <span class="truncate">GSTIN: <strong class="text-slate-900 dark:text-white font-bold">08AAACP1234F1Z8</strong></span>
+          <span class="truncate">GSTIN: <strong class="text-slate-900 dark:text-white font-bold">—</strong></span>
         </div>
       </div>
     </div>
@@ -1474,7 +1481,7 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h3 id="google-business-name" class="font-display font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">dtech cart</h3>
+                <h3 id="google-business-name" class="font-display font-black text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">Loading store…</h3>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-500/30 flex items-center gap-1">
                   <span class="material-symbols-outlined text-[12px] notranslate" translate="no">verified</span>
                   <span>Google Verified</span>
@@ -2310,7 +2317,7 @@
             <div class="footer-card p-3 rounded-xl border flex items-center gap-2.5">
               <span class="material-symbols-outlined text-base text-emerald-500 shrink-0">verified</span>
               <div>
-                <strong class="block text-[11px]">GSTN: 08AAACP1234F1Z8</strong>
+                <strong class="block text-[11px]">GSTN: —</strong>
                 <span class="text-[10px] opacity-80">CBIC e-Invoice & IRN Active</span>
               </div>
             </div>
@@ -2994,7 +3001,7 @@
       <div class="p-4 rounded-2xl bg-slate-100 dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-2">
         <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Live Typography Preview</div>
         <div class="flex items-center justify-between">
-          <span id="preview-store-name" class="font-bold text-base text-slate-900 dark:text-white">dtech cart</span>
+          <span id="preview-store-name" class="font-bold text-base text-slate-900 dark:text-white">Loading store…</span>
           <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">₹— GMV</span>
         </div>
         <p class="text-xs text-slate-600 dark:text-slate-300">
@@ -7828,37 +7835,33 @@
     }
 
     try {
-      const endpoint = window.currentStoreId && window.currentStoreId !== 'store_artisan_01'
-        ? `/api/seller/${encodeURIComponent(window.currentStoreId)}/context`
-        : '/api/seller/context';
-      const profScope = window.currentStoreId && window.currentStoreId !== 'store_artisan_01' ? window.currentStoreId : '';
-      const [ctxResRaw, preProfRes] = await Promise.all([
-        fetch(endpoint).catch(() => null),
-        profScope ? fetch(`/api/seller/${encodeURIComponent(profScope)}/profile`).catch(() => null) : Promise.resolve(null),
-      ]);
-      let res = ctxResRaw;
-      if (!res || !res.ok) {
-        res = await fetch('/api/seller/context').catch(() => null);
-      }
+      // Always resolve authenticated seller session via cookie-wins /api/seller/context first
+      // so a previous seller's cached localStorage storeId never flashes or fetches cross-tenant data.
+      let res = await fetch('/api/seller/context', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
       const data = res && res.ok ? await res.json() : null;
       const fetchedStore = data && data.store;
       const store = fetchedStore
         ? (cachedStore && cachedStore.id === fetchedStore.id ? { ...cachedStore, ...fetchedStore } : fetchedStore)
-        : (cachedStore && cachedStore.id ? cachedStore : null);
+        : null;
       const isFresh = data ? data.isFreshStore : false;
 
       if (store && store.name) {
+        if (cachedStore && cachedStore.id && cachedStore.id !== store.id) {
+          try {
+            localStorage.removeItem('sellerhub_current_store');
+            localStorage.removeItem('sellerhub_merchant_profile');
+          } catch {}
+        }
+        window.__shVerifiedSellerStoreId = store.id;
         window.currentStoreId = store.id;
         window.currentStoreSlug = store.slug;
         localStorage.setItem('sellerhub_active_store_id', store.id);
         localStorage.setItem('sellerhub_current_store', JSON.stringify(store));
         applyStoreDom(store);
 
-        // Hydrate isolated merchant avatar & owner identity (reuses parallel profile fetch when scope matches)
+        // Hydrate isolated merchant avatar & owner identity strictly for the verified store
         try {
-          const profRes = (preProfRes && preProfRes.ok && (profScope === store.id || profScope === store.slug))
-            ? preProfRes
-            : await fetch(`/api/seller/${encodeURIComponent(store.id)}/profile`);
+          const profRes = await fetch(`/api/seller/${encodeURIComponent(store.id)}/profile`, { credentials: 'same-origin', cache: 'no-store' });
           const profData = profRes && profRes.ok ? await profRes.json() : null;
           if (profData?.success && profData.owner) {
             setProfileAvatarDOM(profData.owner.profilePhoto || '', profData.owner.name || store.name);

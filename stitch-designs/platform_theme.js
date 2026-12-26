@@ -2739,6 +2739,7 @@
     const sellerRoutes = [
       '/seller',
       '/seller/dashboard',
+      '/seller/analytics',
       '/seller/orders',
       '/seller/customers',
       '/seller/wallet',
@@ -2781,15 +2782,20 @@
     if (!aside) return;
 
     function resolveActiveStore() {
-      let slug = 'dtech-cart';
-      let name = 'SellerHub Store';
+      // Avoid flashing a different seller's cached store name before /api/seller/context resolves.
+      // Only reuse localStorage cache when the verified session store matches.
+      let slug = '';
+      let name = 'Loading store…';
       try {
+        const verifiedSid = window.__shVerifiedSellerStoreId || '';
         const raw = localStorage.getItem('sellerhub_current_store');
-        if (raw) {
+        if (raw && verifiedSid) {
           const parsed = JSON.parse(raw);
-          if (parsed?.slug) slug = parsed.slug;
-          else if (parsed?.id) slug = parsed.id;
-          if (parsed?.name) name = parsed.name;
+          const pId = String(parsed?.slug || parsed?.id || '');
+          if (pId && pId === String(verifiedSid)) {
+            slug = parsed.slug || parsed.id || '';
+            name = parsed.name || name;
+          }
         }
       } catch {}
       return { slug, name };
@@ -2819,7 +2825,7 @@
         <a href="/seller" data-seller-nav="1" class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-black text-base">S</div>
           <div class="min-w-0">
-            <div class="font-display font-bold text-slate-900 dark:text-white text-sm tracking-tight leading-none truncate">${store.name}</div>
+            <div id="unified-sidebar-store-name" class="font-display font-bold text-slate-900 dark:text-white text-sm tracking-tight leading-none truncate">${store.name}</div>
             <div class="text-[10px] text-emerald-500 dark:text-emerald-400 font-mono font-bold mt-1">Merchant Cockpit</div>
           </div>
         </a>
@@ -2843,6 +2849,13 @@
               <span class="material-symbols-outlined text-base notranslate" translate="no">dashboard</span>
               <span>Dashboard</span>
             </div>
+          </a>
+          <a href="/seller/analytics" data-seller-nav="1" class="${path === '/seller/analytics' ? activeClass : idleClass}">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-base text-cyan-500 notranslate" translate="no">analytics</span>
+              <span>Store Analytics</span>
+            </div>
+            <span class="text-[10px] font-mono text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/20">360°</span>
           </a>
           <a href="/seller/orders" data-seller-nav="1" class="${path === '/seller/orders' ? activeClass : idleClass}">
             <div class="flex items-center gap-2.5">
@@ -2997,10 +3010,10 @@
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-mono">
             <span class="text-slate-400">Store Health</span>
-            <span class="text-emerald-400 font-bold">99.4% SLA</span>
+            <span id="sidebar-health-pct" class="text-emerald-400 font-bold">Live</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-            <div class="w-[99.4%] h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+            <div id="sidebar-health-bar" class="w-0 h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"></div>
           </div>
         </div>
         <button type="button" id="unified-sidebar-profile-btn" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-slate-200 dark:border-white/5 flex items-center justify-between transition-all cursor-pointer group text-left">
@@ -3144,7 +3157,36 @@
     function refreshSidebarLiveMetrics() {
       const s = resolveActiveStore();
       const seeStoreEl = document.getElementById('unified-sidebar-see-store');
-      if (seeStoreEl) seeStoreEl.setAttribute('href', '/store/' + encodeURIComponent(s.slug));
+      if (seeStoreEl && s.slug) seeStoreEl.setAttribute('href', '/store/' + encodeURIComponent(s.slug));
+      if (!window.__shVerifiedSellerStoreId) {
+        fetch('/api/seller/context', { credentials: 'same-origin', cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((ctx) => {
+            if (!ctx || !ctx.success || !ctx.store) return;
+            const st = ctx.store;
+            const sid = String(st.id || st.slug || '');
+            const prevSid = safeGetStorage('local', 'sellerhub_active_store_id') || '';
+            if (prevSid && sid && prevSid !== sid) {
+              try {
+                localStorage.removeItem('sellerhub_current_store');
+                localStorage.removeItem('sellerhub_merchant_profile');
+              } catch {}
+            }
+            window.__shVerifiedSellerStoreId = sid;
+            window.currentStoreId = st.id || sid;
+            window.currentStoreSlug = st.slug || sid;
+            safeSetStorage('local', 'sellerhub_active_store_id', st.id || sid);
+            safeSetStorage('local', 'sellerhub_current_store', JSON.stringify(st));
+            const nameEl = document.getElementById('unified-sidebar-store-name');
+            if (nameEl && st.name) nameEl.textContent = st.name;
+            const slug = st.slug || st.id || '';
+            const href = ctx.publishedUrl || '/store/' + encodeURIComponent(slug);
+            if (seeStoreEl) seeStoreEl.setAttribute('href', href);
+            const hdrSee = document.getElementById('header-visit-store-btn');
+            if (hdrSee) hdrSee.setAttribute('href', href);
+          })
+          .catch(() => {});
+      }
       fetch('/api/seller/catalog?storeId=ALL&limit=1', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
@@ -3189,13 +3231,16 @@
     const targetHeader = targetCapsule ? targetCapsule.closest('header') : document.querySelector('header');
     if (!targetCapsule && !targetHeader) return;
 
-    let storeSlug = 'dtech-cart';
+    let storeSlug = '';
     try {
+      const verifiedSid = window.__shVerifiedSellerStoreId || '';
       const raw = safeGetStorage('local', 'sellerhub_current_store');
-      if (raw) {
+      if (raw && verifiedSid) {
         const parsed = JSON.parse(raw);
-        if (parsed?.slug) storeSlug = parsed.slug;
-        else if (parsed?.id) storeSlug = parsed.id;
+        const pId = String(parsed?.slug || parsed?.id || '');
+        if (pId && pId === String(verifiedSid)) {
+          storeSlug = parsed.slug || parsed.id || '';
+        }
       }
     } catch {}
 
@@ -3588,20 +3633,34 @@
       console.error('[SellerShell] initUnifiedSellerHeader error:', err);
     }
     try {
-      const stored = resolveMerchantProfile();
-      window.syncMerchantProfileDOM(stored);
-      let slug = 'dtech-cart';
-      try {
-        const raw = localStorage.getItem('sellerhub_current_store');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed?.slug) slug = parsed.slug;
-          else if (parsed?.id) slug = parsed.id;
-        }
-      } catch {}
-      fetch('/api/seller/' + encodeURIComponent(slug) + '/profile', { cache: 'no-store' })
+      // Cookie-wins session check before fetching or painting any cached seller profile,
+      // preventing momentary cross-tenant flashes across different seller accounts.
+      fetch('/api/seller/context', { credentials: 'same-origin', cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
+        .then((ctx) => {
+          if (!ctx || !ctx.success || !ctx.store) return null;
+          const st = ctx.store;
+          const sid = String(st.id || st.slug || '');
+          const prevSid = safeGetStorage('local', 'sellerhub_active_store_id') || '';
+          if (prevSid && sid && prevSid !== sid) {
+            try {
+              localStorage.removeItem('sellerhub_current_store');
+              localStorage.removeItem('sellerhub_merchant_profile');
+            } catch {}
+          }
+          window.__shVerifiedSellerStoreId = sid;
+          window.currentStoreId = st.id || sid;
+          window.currentStoreSlug = st.slug || sid;
+          safeSetStorage('local', 'sellerhub_active_store_id', st.id || sid);
+          safeSetStorage('local', 'sellerhub_current_store', JSON.stringify(st));
+          const nameEl = document.getElementById('unified-sidebar-store-name');
+          if (nameEl && st.name) nameEl.textContent = st.name;
+          const slug = st.slug || st.id || '';
+          return fetch('/api/seller/' + encodeURIComponent(slug) + '/profile', { credentials: 'same-origin', cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null));
+        })
         .then((data) => {
+          const stored = resolveMerchantProfile();
           if (data && data.success && data.owner) {
             const nextProfile = {
               name: data.owner.name || stored.name,

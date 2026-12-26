@@ -953,17 +953,21 @@
     modal.classList.add('flex');
 
     const storeId = getActiveCommonStoreId();
+    // Prevent momentarily flashing a different seller's cached profile details before the API confirms.
     try {
-      const saved = localStorage.getItem(getScopedProfileKey(storeId));
+      const saved = (window.__shVerifiedSellerStoreId && window.__shVerifiedSellerStoreId === storeId)
+        ? localStorage.getItem(getScopedProfileKey(storeId))
+        : null;
       if (saved) {
         window.syncMerchantProfileDOM(JSON.parse(saved));
       }
     } catch(e) {}
 
     try {
-      const res = await fetch(`/api/seller/${encodeURIComponent(storeId)}/profile`);
+      const res = await fetch(`/api/seller/${encodeURIComponent(storeId)}/profile`, { credentials: 'same-origin', cache: 'no-store' });
       const data = await res.json();
       if (data && data.success) {
+        window.__shVerifiedSellerStoreId = storeId;
         window.syncMerchantProfileDOM(data);
       }
     } catch(e) {}

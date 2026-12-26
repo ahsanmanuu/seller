@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Analytics &amp; Anomaly Radar | SellerHub Merchant Cockpit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/platform_theme.css" />
+  <script src="/static/platform_theme.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    @media print {
+      #seller-unified-sidebar, header, .no-print { display: none !important; }
+      .lg\:pl-64, .xl\:pl-72 { padding-left: 0 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+    }
+    .ana-card {
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .ana-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .chart-bar:hover { opacity: 1 !important; filter: brightness(1.12); }
+  </style>
+</head>
+<body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[9999] transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+
+  <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
+      <div class="max-w-[1720px] mx-auto relative">
+        <div class="master-header-capsule cockpit-header overflow-visible !overflow-visible relative flex flex-wrap xl:flex-nowrap items-center justify-between min-h-16 h-auto py-2 px-3 sm:px-4 rounded-2xl bg-white/95 dark:bg-[#0c101e]/85 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-lg gap-2 transition-colors duration-200"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
+      <!-- Hero / Control Strip -->
+      <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 absolute top-0 left-0"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="ana-store-pill" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Store: —</span>
+              <span id="ana-live-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">● syncing…</span>
+              <span id="ana-updated-at" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">Store Analytics &amp; Anomaly Radar</h1>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
+              Single-page real-time telemetry across Orders, Logistics, Customers, Traffic, Inventory, Finance, Ratings, Warranty, Support &amp; Account Health — strictly isolated for your store.
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-white/5 p-1 border border-slate-200 dark:border-white/10 text-xs font-bold" role="group" aria-label="Date range">
+              <button type="button" data-range="7d" class="ana-range-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer">7D</button>
+              <button type="button" data-range="30d" class="ana-range-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white cursor-pointer">30D</button>
+              <button type="button" data-range="90d" class="ana-range-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer">90D</button>
+              <button type="button" data-range="all" class="ana-range-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 cursor-pointer">All</button>
+            </div>
+            <button type="button" onclick="exportAnalyticsCsv()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
+            <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+            <button type="button" onclick="loadStoreAnalytics()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span><span>Refresh</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Executive KPI Summary (8 Cards) -->
+      <section class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Gross GMV</div>
+          <div id="kpi-gmv" class="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">—</div>
+          <div id="kpi-gmv-sub" class="text-[10px] text-slate-500 mt-0.5">—</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Orders</div>
+          <div id="kpi-orders" class="text-lg font-extrabold font-mono mt-1">—</div>
+          <div id="kpi-aov" class="text-[10px] text-slate-500 mt-0.5">AOV —</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Visitors</div>
+          <div id="kpi-visitors" class="text-lg font-extrabold font-mono text-cyan-600 dark:text-cyan-400 mt-1">—</div>
+          <div id="kpi-pageviews" class="text-[10px] text-slate-500 mt-0.5">— views</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Conversion</div>
+          <div id="kpi-conv" class="text-lg font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-1">—</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Orders / Visitors</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Customers</div>
+          <div id="kpi-customers" class="text-lg font-extrabold font-mono mt-1">—</div>
+          <div id="kpi-repeat" class="text-[10px] text-slate-500 mt-0.5">— repeat</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Inventory Val</div>
+          <div id="kpi-inv-val" class="text-lg font-extrabold font-mono text-teal-600 dark:text-teal-400 mt-1">—</div>
+          <div id="kpi-skus" class="text-[10px] text-slate-500 mt-0.5">— SKUs</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Avg Rating</div>
+          <div id="kpi-rating" class="text-lg font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-1">—</div>
+          <div id="kpi-reviews-sub" class="text-[10px] text-slate-500 mt-0.5">— reviews</div>
+        </div>
+        <div class="ana-card p-4 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Health Score</div>
+          <div id="kpi-health" class="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">—</div>
+          <div id="kpi-health-sub" class="text-[10px] text-slate-500 mt-0.5">All modules</div>
+        </div>
+      </section>
+
+      <!-- Anomaly Detection Radar -->
+      <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-500 notranslate" translate="no">radar</span>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Cross-Module Anomaly Radar</h2>
+          </div>
+          <span id="ana-anomaly-count" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">Checking…</span>
+        </div>
+        <div id="ana-anomalies-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="text-xs text-slate-500 p-3">Scanning Orders, Logistics, Inventory, Finance, Support, Warranty &amp; Ratings…</div>
+        </div>
+      </section>
+
+      <!-- Interactive Charts Row -->
+      <section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <!-- Revenue & Orders Time Series -->
+        <div class="xl:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Revenue &amp; Orders Trend</h2>
+              <p class="text-[11px] text-slate-500">Hover bars for exact daily orders &amp; INR GMV</p>
+            </div>
+            <div id="chart-rev-total" class="text-xs font-mono font-bold text-emerald-500">—</div>
+          </div>
+          <div id="chart-revenue-wrap" class="w-full h-56 flex items-center justify-center text-xs text-slate-500">Loading trend…</div>
+        </div>
+
+        <!-- Module Health Score Bar Chart -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Module Health Scores</h2>
+            <p class="text-[11px] text-slate-500">Weighted 0–100 across all 7 operational pillars</p>
+          </div>
+          <div id="chart-health-bars" class="space-y-3 text-xs">Loading scores…</div>
+        </div>
+      </section>
+
+      <!-- Secondary Charts: Order Status + Payment Mix + Device Traffic -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+          <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Order Fulfillment Breakdown</h3>
+          <div id="chart-order-status" class="space-y-2.5 text-xs">—</div>
+        </div>
+        <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+          <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Payment Method Mix</h3>
+          <div id="chart-payment-mix" class="space-y-2.5 text-xs">—</div>
+        </div>
+        <div class="p-5 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
+          <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Visitor Device &amp; Funnel</h3>
+          <div id="chart-traffic-funnel" class="space-y-2.5 text-xs">—</div>
+        </div>
+      </section>
+
+      <!-- Complete Module Summary Matrix (All Modules in One Page) -->
+      <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="ana-modules-grid">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 text-xs text-slate-500">Loading module summaries…</div>
+      </section>
+
+      <!-- Top Products & Top Pages -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Top Performing Products</h3>
+            <a href="/seller/catalog" class="text-[11px] font-bold text-indigo-500 hover:underline">Manage Catalog →</a>
+          </div>
+          <div id="ana-top-products" class="text-xs text-slate-500">Loading…</div>
+        </div>
+        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Top Storefront Pages</h3>
+            <span class="text-[10px] font-mono text-slate-500">Live telemetry</span>
+          </div>
+          <div id="ana-top-paths" class="text-xs text-slate-500">Loading…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      let currentRange = '30d';
+      let lastData = null;
+
+      function inr(v) {
+        return '₹' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val ?? '—');
+      }
+
+      function renderBars(containerId, items, colorCls, fmtVal) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const max = Math.max(1, ...items.map(i => Number(i.value || 0)));
+        el.innerHTML = items.map(i => {
+          const pct = Math.max(0, Math.min(100, (Number(i.value || 0) / max) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">${esc(i.label)}</span>
+                <span class="font-mono font-bold text-slate-900 dark:text-white">${esc(fmtVal ? fmtVal(i.value) : i.value)}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full ${i.color || colorCls}" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderRevenueChart(series) {
+        const wrap = document.getElementById('chart-revenue-wrap');
+        if (!wrap) return;
+        if (!Array.isArray(series) || series.length === 0) {
+          wrap.innerHTML = '<div class="text-xs text-slate-500 text-center">No order revenue recorded in this period yet. Live orders will chart automatically.</div>';
+          return;
+        }
+        const maxRev = Math.max(1, ...series.map(d => Number(d.revenue || 0)));
+        const w = Math.max(480, series.length * 42);
+        const h = 190;
+        const padX = 24;
+        const padB = 28;
+        const plotH = h - padB - 18;
+        const barW = Math.max(12, Math.min(34, (w - padX * 2) / series.length - 8));
+        const bars = series.map((d, i) => {
+          const x = padX + i * ((w - padX * 2) / series.length) + 4;
+          const bh = Math.max(4, (Number(d.revenue || 0) / maxRev) * plotH);
+          const y = 12 + (plotH - bh);
+          const lbl = d.date.slice(5);
+          return `<g class="chart-bar" style="opacity:0.9;cursor:pointer">
+            <title>${esc(d.date)}: ${esc(inr(d.revenue))} (${d.orders} orders)</title>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="url(#anaRevGrad)"/>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">${esc(lbl)}</text>
+          </g>`;
+        }).join('');
+        wrap.innerHTML = `<div class="w-full overflow-x-auto"><svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[360px] h-52">
+          <defs><linearGradient id="anaRevGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs>
+          <line x1="${padX}" y1="${12 + plotH}" x2="${w - padX}" y2="${12 + plotH}" stroke="rgba(148,163,184,0.25)"/>
+          ${bars}
+        </svg></div>`;
+      }
+
+      function renderAnomalies(anomalies) {
+        const grid = document.getElementById('ana-anomalies-grid');
+        const badge = document.getElementById('ana-anomaly-count');
+        if (!grid) return;
+        const list = Array.isArray(anomalies) ? anomalies : [];
+        const crit = list.filter(a => a.severity === 'CRITICAL').length;
+        if (badge) {
+          badge.textContent = list.length === 0 ? 'All Clear ✓' : `${list.length} Flagged${crit ? ' • ' + crit + ' Critical' : ''}`;
+          badge.className = list.length === 0
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+            : (crit > 0
+              ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30'
+              : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30');
+        }
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-span-full p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Zero anomalies detected across Orders, Logistics, Inventory, Finance, Support, Warranty &amp; Ratings.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(a => {
+          const cls = a.severity === 'CRITICAL'
+            ? 'border-rose-500/35 bg-rose-500/5'
+            : a.severity === 'WARNING'
+              ? 'border-amber-500/35 bg-amber-500/5'
+              : 'border-sky-500/30 bg-sky-500/5';
+          const pill = a.severity === 'CRITICAL'
+            ? 'bg-rose-500/20 text-rose-500'
+            : a.severity === 'WARNING'
+              ? 'bg-amber-500/20 text-amber-500'
+              : 'bg-sky-500/20 text-sky-500';
+          return `
+            <div class="p-4 rounded-2xl border ${cls} flex flex-col justify-between gap-2.5">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${pill}">${esc(a.severity)} • ${esc(a.module)}</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-900 dark:text-white">${esc(a.metric)}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(a.title)}</div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-400">${esc(a.detail)}</p>
+              </div>
+              <a href="${esc(a.actionUrl)}" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline self-start">${esc(a.actionLabel)} →</a>
+            </div>`;
+        }).join('');
+      }
+
+      function renderModules(d) {
+        const mods = [
+          { title: 'Orders & Fulfillment', icon: 'local_shipping', href: '/seller/orders', rows: [['Total Orders', d.orders.total], ['Fulfillment Rate', d.orders.fulfillmentRate + '%'], ['Cancellation Rate', d.orders.cancellationRate + '%'], ['RTO Rate', d.orders.rtoRate + '%']] },
+          { title: 'Logistics & COD', icon: 'hub', href: '/seller?openSettings=logistics', rows: [['Active Carriers', `${d.logistics.enabledCarriers} / ${d.logistics.totalCarriers}`], ['API/MCP Connected', d.logistics.connectedCarriers], ['Avg SLA', d.logistics.avgSlaDays ? d.logistics.avgSlaDays + 'd' : '—'], ['COD Policy', d.logistics.codEnabled ? `On (+₹${d.logistics.codFeeInr})` : 'Disabled']] },
+          { title: 'Users & Customers', icon: 'group', href: '/seller/customers', rows: [['Total Buyers', d.customers.total], ['Repeat Buyers', d.customers.repeatBuyers], ['COD Blocked', d.customers.codBlocked], ['Order Buyers', d.customers.uniqueOrderBuyers]] },
+          { title: 'Traffic & Visitors', icon: 'monitoring', href: '#', rows: [['Page Views', d.traffic.pageViews], ['Unique Visitors', d.traffic.uniqueVisitors], ['Add to Cart', d.traffic.addToCartEvents], ['Checkout Starts', d.traffic.checkoutStarts]] },
+          { title: 'Products & Inventory', icon: 'inventory_2', href: '/seller/catalog', rows: [['Total SKUs', d.catalog.totalSkus], ['Active SKUs', d.catalog.activeSkus], ['Low Stock (≤5)', d.catalog.lowStockCount], ['Out of Stock', d.catalog.outOfStockCount]] },
+          { title: 'Finance & Payouts', icon: 'account_balance_wallet', href: '/seller/wallet', rows: [['Paid Revenue', inr(d.finance.paidRevenueInr)], ['Pending COD', inr(d.finance.pendingCodInr)], ['Pending Payouts', inr(d.finance.pendingPayoutsInr)], ['Active Gateways', `${d.finance.enabledGateways} (${d.finance.connectedGateways} connected)`]] },
+          { title: 'Feedback & Ratings', icon: 'reviews', href: '/seller/testimonials', rows: [['Avg Rating', d.feedback.avgRating ? d.feedback.avgRating + ' ★' : '—'], ['Product Reviews', d.feedback.totalReviews], ['Testimonials', d.feedback.totalTestimonials], ['Pos / Neg', `${d.feedback.positiveTestimonials} / ${d.feedback.negativeTestimonials}`]] },
+          { title: 'Warranty & Support', icon: 'support_agent', href: '/seller/support', rows: [['Active Warranties', d.warranty.totalWarranties], ['Open Claims', d.warranty.openClaims], ['Open Tickets', d.warranty.openTickets], ['Urgent Tickets', d.warranty.urgentTickets]] },
+          { title: 'Account & Publishing', icon: 'verified_user', href: '/seller/kyc', rows: [['Store Name', d.account.storeName], ['Slug', d.account.storeSlug], ['Published', d.account.isPublished ? 'Live ✓' : 'Draft'], ['Category', d.account.category]] },
+        ];
+        const grid = document.getElementById('ana-modules-grid');
+        if (!grid) return;
+        grid.innerHTML = mods.map(m => `
+          <div class="ana-card p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-base text-emerald-500 notranslate" translate="no">${m.icon}</span>
+                <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">${esc(m.title)}</h3>
+              </div>
+              ${m.href !== '#' ? `<a href="${esc(m.href)}" class="text-[10px] font-bold text-indigo-500 hover:underline">Open →</a>` : ''}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              ${m.rows.map(([k, v]) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/5">
+                  <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${esc(k)}</div>
+                  <div class="font-bold font-mono text-slate-900 dark:text-white mt-0.5 truncate">${esc(v)}</div>
+                </div>`).join('')}
+            </div>
+          </div>`).join('');
+      }
+
+      function renderData(d) {
+        lastData = d;
+        setText('ana-store-pill', `Store: ${d.storeName} (${d.storeSlug})`);
+        setText('ana-live-badge', '● live');
+        const lb = document.getElementById('ana-live-badge');
+        if (lb) lb.className = 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20';
+        setText('ana-updated-at', 'Updated ' + new Date(d.generatedAt).toLocaleTimeString());
+
+        setText('kpi-gmv', inr(d.kpis.gmvInr));
+        setText('kpi-gmv-sub', `${inr(d.kpis.paidRevenueInr)} paid`);
+        setText('kpi-orders', d.kpis.totalOrders);
+        setText('kpi-aov', `AOV ${inr(d.kpis.aovInr)}`);
+        setText('kpi-visitors', d.kpis.uniqueVisitors);
+        setText('kpi-pageviews', `${d.kpis.pageViews} views`);
+        setText('kpi-conv', d.kpis.conversionRate + '%');
+        setText('kpi-customers', d.kpis.totalCustomers);
+        setText('kpi-repeat', `${d.kpis.repeatBuyers} repeat`);
+        setText('kpi-inv-val', inr(d.kpis.inventoryValueInr));
+        setText('kpi-skus', `${d.kpis.totalProducts} SKUs`);
+        setText('kpi-rating', d.kpis.avgRating ? d.kpis.avgRating + ' ★' : '—');
+        setText('kpi-reviews-sub', `${d.feedback.totalReviews + d.feedback.totalTestimonials} total`);
+        setText('kpi-health', d.overallHealthScore + '/100');
+        setText('kpi-health-sub', d.overallHealthScore >= 80 ? 'Healthy' : (d.overallHealthScore >= 60 ? 'Needs Attention' : 'At Risk'));
+
+        setText('chart-rev-total', `Total ${inr(d.kpis.gmvInr)} • ${d.kpis.totalOrders} orders`);
+        renderRevenueChart(d.orders.timeSeries);
+        renderAnomalies(d.anomalies);
+
+        const hs = d.healthScores || {};
+        renderBars('chart-health-bars', [
+          { label: 'Orders', value: hs.orders, color: 'bg-emerald-500' },
+          { label: 'Logistics', value: hs.logistics, color: 'bg-cyan-500' },
+          { label: 'Catalog', value: hs.catalog, color: 'bg-teal-500' },
+          { label: 'Finance', value: hs.finance, color: 'bg-indigo-500' },
+          { label: 'Support', value: hs.support, color: 'bg-purple-500' },
+          { label: 'Sentiment', value: hs.sentiment, color: 'bg-amber-500' },
+          { label: 'Traffic', value: hs.traffic, color: 'bg-sky-500' },
+        ], 'bg-emerald-500', v => `${v}/100`);
+
+        const sc = d.orders.statusCounts || {};
+        renderBars('chart-order-status', [
+          { label: 'Pending', value: sc.pending || 0, color: 'bg-amber-500' },
+          { label: 'Processing', value: sc.processing || 0, color: 'bg-indigo-500' },
+          { label: 'Shipped', value: sc.shipped || 0, color: 'bg-cyan-500' },
+          { label: 'Delivered', value: sc.delivered || 0, color: 'bg-emerald-500' },
+          { label: 'Cancelled', value: sc.cancelled || 0, color: 'bg-rose-500' },
+          { label: 'RTO', value: sc.rto || 0, color: 'bg-orange-500' },
+        ], 'bg-indigo-500');
+
+        const pm = d.orders.paymentMix || {};
+        renderBars('chart-payment-mix', [
+          { label: 'UPI / QR', value: pm.UPI || 0, color: 'bg-emerald-500' },
+          { label: 'Cards / PSP', value: pm.CARD || 0, color: 'bg-indigo-500' },
+          { label: 'Cash on Delivery', value: pm.COD || 0, color: 'bg-amber-500' },
+          { label: 'Other', value: pm.OTHER || 0, color: 'bg-slate-400' },
+        ], 'bg-emerald-500', inr);
+
+        const dm = d.traffic.deviceMix || {};
+        renderBars('chart-traffic-funnel', [
+          { label: 'Page Views', value: d.traffic.pageViews || 0, color: 'bg-cyan-500' },
+          { label: 'Add to Cart', value: d.traffic.addToCartEvents || 0, color: 'bg-indigo-500' },
+          { label: 'Checkout Starts', value: d.traffic.checkoutStarts || 0, color: 'bg-amber-500' },
+          { label: 'Mobile Events', value: dm.mobile || 0, color: 'bg-emerald-500' },
+          { label: 'Desktop Events', value: dm.desktop || 0, color: 'bg-sky-500' },
+        ], 'bg-cyan-500');
+
+        renderModules(d);
+
+        const tpEl = document.getElementById('ana-top-products');
+        if (tpEl) {
+          tpEl.innerHTML = d.catalog.topProducts.length === 0
+            ? '<div class="text-xs text-slate-500">No sold products recorded in this range yet.</div>'
+            : `<div class="divide-y divide-slate-200 dark:divide-white/5">${d.catalog.topProducts.map(p => `
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="font-semibold text-slate-900 dark:text-white truncate">${esc(p.name)}</span>
+                  <span class="font-mono text-emerald-500 shrink-0">${p.qty} sold • ${inr(p.revenue)}</span>
+                </div>`).join('')}</div>`;
+        }
+
+        const pthEl = document.getElementById('ana-top-paths');
+        if (pthEl) {
+          pthEl.innerHTML = d.traffic.topPaths.length === 0
+            ? '<div class="text-xs text-slate-500">No storefront visitor events tracked yet. Live visits will appear automatically.</div>'
+            : `<div class="divide-y divide-slate-200 dark:divide-white/5">${d.traffic.topPaths.map(p => `
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="font-mono text-slate-700 dark:text-slate-300 truncate">${esc(p.path)}</span>
+                  <span class="font-mono font-bold text-cyan-500 shrink-0">${p.views} views</span>
+                </div>`).join('')}</div>`;
+        }
+      }
+
+      window.loadStoreAnalytics = async function () {
+        try {
+          const res = await fetch('/api/seller/analytics?range=' + encodeURIComponent(currentRange), {
+            credentials: 'same-origin',
+            cache: 'no-store',
+          });
+          if (!res.ok) {
+            setText('ana-live-badge', '● auth error');
+            return;
+          }
+          const data = await res.json();
+          if (data && data.success) renderData(data);
+        } catch (_) {
+          setText('ana-live-badge', '● offline');
+        }
+      };
+
+      window.exportAnalyticsCsv = function () {
+        window.location.href = '/api/seller/analytics?range=' + encodeURIComponent(currentRange) + '&format=csv';
+      };
+
+      document.querySelectorAll('.ana-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentRange = btn.getAttribute('data-range') || '30d';
+          document.querySelectorAll('.ana-range-btn').forEach(b => {
+            const act = b.getAttribute('data-range') === currentRange;
+            b.className = 'ana-range-btn px-2.5 py-1.5 rounded-lg cursor-pointer ' + (act ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300');
+          });
+          window.loadStoreAnalytics();
+        });
+      });
+
+      // Real-time bidirectional auto-refresh on ANY store module change
+      let rtTimer = null;
+      window.addEventListener('sellerhub:realtime', (ev) => {
+        const tbl = ev && ev.detail && ev.detail.table;
+        if (['orders', 'products', 'customers', 'testimonials', 'customer_reviews', 'customer_tickets', 'customer_warranties', 'logistics_aggregators', 'logistics_routing', 'payment_gateways', 'wallet_transactions', 'store_analytics_events'].includes(tbl)) {
+          clearTimeout(rtTimer);
+          rtTimer = setTimeout(() => window.loadStoreAnalytics(), 600);
+        }
+      });
+
+      window.loadStoreAnalytics();
+    })();
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { safeSupabaseUpsert } from '../geo/persist-location';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
 
 export type ReminderChannel = 'NOTIFICATION' | 'EMAIL' | 'MOBILE';
 export type ReviewStatus = 'PUBLISHED' | 'PENDING' | 'FLAGGED';
@@ -20,7 +21,10 @@ export interface FeedbackReview {
   customerName: string;
   customerEmail: string;
   customerPhone?: string;
+  customerLocation?: string;
   rating: number;
+  productRating?: number;
+  storeRating?: number;
   title: string;
   comment: string;
   verifiedPurchase: boolean;
@@ -82,13 +86,32 @@ export interface FeedbackDashboardResponse {
   kpis: {
     totalReviews: number;
     avgRating: number;
+    avgProductRating: number;
+    avgStoreRating: number;
+    positiveProductCount: number;
+    negativeProductCount: number;
+    positiveStoreCount: number;
+    negativeStoreCount: number;
+    unratedDeliveredCount: number;
     fiveStarPercent: number;
     verifiedCount: number;
     totalBonusPointsIssued: number;
     remindersSentCount: number;
     responseRatePercent: number;
     distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+    productDistribution: Record<1 | 2 | 3 | 4 | 5, number>;
+    storeDistribution: Record<1 | 2 | 3 | 4 | 5, number>;
   };
+  unratedDelivered?: Array<{
+    orderNumber: string;
+    productId: string;
+    productTitle: string;
+    customerName: string;
+    customerEmail: string;
+    customerPhone: string;
+    customerLocation: string;
+    deliveredAt: string;
+  }>;
   reviews: FeedbackReview[];
   reminders: ReviewReminderLog[];
   customerPoints: CustomerBonusLedgerEntry[];
@@ -153,7 +176,52 @@ function saveFeedbackState(state: StoreFeedbackState): void {
   state.updatedAt = new Date().toISOString();
   all[state.storeId] = state;
   writeAllFeedback(all);
+  if (!process.env.VITEST) {
+    void syncAppStateRecordSilently('customer_feedback', state.storeId, state).catch(() => undefined);
+  }
   emitRealtimeEvent({ table: 'customer_reviews', eventType: 'UPDATE', storeId: state.storeId, recordId: state.storeId });
+}
+
+let lastFeedbackHydrateAt = 0;
+
+export async function hydrateFeedbackFromSupabase(targetStoreId?: string): Promise<void> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+  const now = Date.now();
+  if (!targetStoreId && now - lastFeedbackHydrateAt < 20_000) return;
+  try {
+    let q = supabaseAdmin
+      .from('sync_app_state')
+      .select('scope_key, payload, updated_at')
+      .eq('namespace', 'customer_feedback');
+    if (targetStoreId) q = q.eq('scope_key', normalizeTenantStoreId(targetStoreId, 'artisancrafts'));
+    const { data, error } = await q;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      const all = readAllFeedback();
+      let changed = false;
+      for (const row of data as Array<{ scope_key: string; payload: any; updated_at?: string }>) {
+        const sid = String(row.scope_key || '').trim();
+        const cloud = row.payload as StoreFeedbackState | undefined;
+        if (!sid || !cloud || !Array.isArray(cloud.reviews)) continue;
+        const local = all[sid];
+        const cloudTs = new Date(cloud.updatedAt || row.updated_at || 0).getTime();
+        const localTs = local ? new Date(local.updatedAt || 0).getTime() : -1;
+        if (!local || cloudTs >= localTs) {
+          all[sid] = cloud;
+          changed = true;
+        }
+      }
+      if (changed) writeAllFeedback(all);
+    }
+    if (!targetStoreId) lastFeedbackHydrateAt = now;
+  } catch {}
+}
+
+function getEffectiveProductRating(r: FeedbackReview): number {
+  return Math.min(5, Math.max(1, Math.round(Number(r.productRating ?? r.rating ?? 5))));
+}
+
+function getEffectiveStoreRating(r: FeedbackReview): number {
+  return Math.min(5, Math.max(1, Math.round(Number(r.storeRating ?? r.rating ?? 5))));
 }
 
 export async function getStoreFeedbackDashboard(
@@ -165,8 +233,12 @@ export async function getStoreFeedbackDashboard(
   }
 ): Promise<FeedbackDashboardResponse> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  await hydrateFeedbackFromSupabase(storeId);
   const state = getOrCreateFeedbackState(storeId);
-  const settings = await settingsService.get(undefined, storeId).catch(() => null);
+  const [settings, orders] = await Promise.all([
+    settingsService.get(undefined, storeId).catch(() => null),
+    ordersService.list({ storeId }).catch(() => [] as OrderData[]),
+  ]);
   const storeName =
     settings?.storeName ||
     storeId.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -176,30 +248,84 @@ export async function getStoreFeedbackDashboard(
   );
 
   const dist: Record<1 | 2 | 3 | 4 | 5, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  const prodDist: Record<1 | 2 | 3 | 4 | 5, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  const storeDist: Record<1 | 2 | 3 | 4 | 5, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   let ratingSum = 0;
+  let prodSum = 0;
+  let storeSum = 0;
+  let posProd = 0;
+  let negProd = 0;
+  let posStore = 0;
+  let negStore = 0;
   let verifiedCount = 0;
   let repliedCount = 0;
   let totalBonusPointsIssued = 0;
 
+  const reviewedKeys = new Set<string>();
   for (const r of allReviews) {
-    const star = Math.min(5, Math.max(1, Math.round(Number(r.rating || 5)))) as 1 | 2 | 3 | 4 | 5;
-    dist[star] += 1;
-    ratingSum += star;
+    const pStar = getEffectiveProductRating(r) as 1 | 2 | 3 | 4 | 5;
+    const sStar = getEffectiveStoreRating(r) as 1 | 2 | 3 | 4 | 5;
+    const avgStar = Math.min(5, Math.max(1, Math.round(Number(r.rating ?? ((pStar + sStar) / 2))))) as 1 | 2 | 3 | 4 | 5;
+    dist[avgStar] += 1;
+    prodDist[pStar] += 1;
+    storeDist[sStar] += 1;
+    ratingSum += avgStar;
+    prodSum += pStar;
+    storeSum += sStar;
+    if (pStar >= 4) posProd += 1;
+    if (pStar <= 2) negProd += 1;
+    if (sStar >= 4) posStore += 1;
+    if (sStar <= 2) negStore += 1;
     if (r.verifiedPurchase) verifiedCount += 1;
     if (r.sellerReply) repliedCount += 1;
     totalBonusPointsIssued += Number(r.bonusPointsAwarded || 0);
+    if (r.orderNumber) {
+      reviewedKeys.add(`${r.orderNumber}|${r.productId || ''}`.toLowerCase());
+      reviewedKeys.add(`${r.orderNumber}|*`.toLowerCase());
+    }
+  }
+
+  // Delivered order items awaiting buyer rating
+  const unratedDelivered: NonNullable<FeedbackDashboardResponse['unratedDelivered']> = [];
+  for (const o of orders as any[]) {
+    const st = `${o.fulfillmentStatus || ''} ${o.status || ''}`.toLowerCase();
+    if (!/delivered/.test(st) || /out_for|out for/.test(st)) continue;
+    const ordNo = String(o.orderNumber || o.id || '');
+    const addr = typeof o.shippingAddress === 'object' && o.shippingAddress ? o.shippingAddress : {};
+    const loc = [addr.city, addr.state].filter(Boolean).join(', ');
+    const items = Array.isArray(o.items) && o.items.length > 0 ? o.items : [{ productId: '', name: 'Order Item' }];
+    for (const it of items) {
+      const pid = String(it.productId || it.id || '');
+      if (reviewedKeys.has(`${ordNo}|${pid}`.toLowerCase())) continue;
+      unratedDelivered.push({
+        orderNumber: ordNo,
+        productId: pid,
+        productTitle: String(it.name || it.title || it.product?.name || 'Order Item'),
+        customerName: String(o.customerName || 'Customer'),
+        customerEmail: String(o.email || ''),
+        customerPhone: String(o.phone || ''),
+        customerLocation: loc,
+        deliveredAt: String(o.updatedAt || o.createdAt || ''),
+      });
+    }
   }
 
   const totalReviews = allReviews.length;
   const avgRating = totalReviews > 0 ? Math.round((ratingSum / totalReviews) * 100) / 100 : 0;
+  const avgProductRating = totalReviews > 0 ? Math.round((prodSum / totalReviews) * 100) / 100 : 0;
+  const avgStoreRating = totalReviews > 0 ? Math.round((storeSum / totalReviews) * 100) / 100 : 0;
   const fiveStarPercent =
-    totalReviews > 0 ? Math.round((dist[5] / totalReviews) * 1000) / 10 : 0;
+    totalReviews > 0 ? Math.round((prodDist[5] / totalReviews) * 1000) / 10 : 0;
   const responseRatePercent =
     totalReviews > 0 ? Math.round((repliedCount / totalReviews) * 1000) / 10 : 100;
 
-  let filtered = allReviews;
+  let filtered = allReviews.map((r) => ({
+    ...r,
+    productRating: getEffectiveProductRating(r),
+    storeRating: getEffectiveStoreRating(r),
+  }));
   if (filters?.rating && filters.rating >= 1 && filters.rating <= 5) {
-    filtered = filtered.filter((r) => Math.round(r.rating) === filters.rating);
+    filtered = filtered.filter((r) => Math.round(r.productRating || r.rating) === filters.rating);
   }
   if (filters?.status && filters.status !== 'ALL') {
     const st = filters.status.toUpperCase();
@@ -228,14 +354,24 @@ export async function getStoreFeedbackDashboard(
     kpis: {
       totalReviews,
       avgRating,
+      avgProductRating,
+      avgStoreRating,
+      positiveProductCount: posProd,
+      negativeProductCount: negProd,
+      positiveStoreCount: posStore,
+      negativeStoreCount: negStore,
+      unratedDeliveredCount: unratedDelivered.length,
       fiveStarPercent,
       verifiedCount,
       totalBonusPointsIssued,
       remindersSentCount: state.reminders.length,
       responseRatePercent,
       distribution: dist,
+      productDistribution: prodDist,
+      storeDistribution: storeDist,
     },
     reviews: filtered,
+    unratedDelivered: unratedDelivered.slice(0, 100),
     reminders: state.reminders.slice(0, 50),
     customerPoints,
     settings: state.settings,
@@ -252,7 +388,10 @@ export function submitCustomerFeedback(
     customerName: string;
     customerEmail: string;
     customerPhone?: string;
-    rating: number;
+    customerLocation?: string;
+    rating?: number;
+    productRating?: number;
+    storeRating?: number;
     title?: string;
     comment: string;
     verifiedPurchase?: boolean;
@@ -265,7 +404,9 @@ export function submitCustomerFeedback(
     throw new Error('Customer name, email, and review comment are required.');
   }
 
-  const rating = Math.min(5, Math.max(1, Math.round(Number(input.rating || 5))));
+  const productRating = Math.min(5, Math.max(1, Math.round(Number(input.productRating ?? input.rating ?? 5))));
+  const storeRating = Math.min(5, Math.max(1, Math.round(Number(input.storeRating ?? input.rating ?? productRating))));
+  const rating = Math.min(5, Math.max(1, Math.round((productRating + storeRating) / 2)));
   const verifiedPurchase = input.verifiedPurchase !== false;
   const basePts = state.settings.bonusPointsPerReview || 50;
   const verifiedBonus = verifiedPurchase ? state.settings.verifiedBonusPoints || 25 : 0;
@@ -281,8 +422,11 @@ export function submitCustomerFeedback(
     customerName: input.customerName.trim(),
     customerEmail: input.customerEmail.trim().toLowerCase(),
     customerPhone: input.customerPhone?.trim() || undefined,
+    customerLocation: input.customerLocation?.trim() || undefined,
     rating,
-    title: (input.title || `${rating}-Star Product Feedback`).trim(),
+    productRating,
+    storeRating,
+    title: (input.title || `${productRating}-Star Product Feedback`).trim(),
     comment: input.comment.trim(),
     verifiedPurchase,
     status: rating >= (state.settings.autoApproveMinRating || 4) ? 'PUBLISHED' : 'PENDING',
@@ -323,28 +467,41 @@ export function submitCustomerFeedback(
   saveFeedbackState(state);
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     const sbStoreId = storeId === 'artisancrafts' ? 'store_artisan_01' : storeId;
+    const baseRow = {
+      id: review.id,
+      store_id: sbStoreId,
+      product_id: review.productId || null,
+      order_id: null,
+      customer_name: review.customerName,
+      customer_email: review.customerEmail,
+      overall_rating: review.rating,
+      product_quality: review.productRating ?? review.rating,
+      delivery_time: review.storeRating ?? review.rating,
+      value_for_money: review.productRating ?? review.rating,
+      customer_support: review.storeRating ?? review.rating,
+      title: review.title,
+      comment: review.comment,
+      verified_purchase: review.verifiedPurchase,
+      status: review.status === 'PUBLISHED' ? 'APPROVED' : 'PENDING',
+      created_at: review.createdAt,
+    };
     void safeSupabaseUpsert(
       'customer_reviews',
       {
-        id: review.id,
-        store_id: sbStoreId,
-        product_id: review.productId || null,
-        order_id: null,
-        customer_name: review.customerName,
-        customer_email: review.customerEmail,
-        overall_rating: review.rating,
-        product_quality: review.rating,
-        delivery_time: review.rating,
-        value_for_money: review.rating,
-        customer_support: review.rating,
-        title: review.title,
-        comment: review.comment,
-        verified_purchase: review.verifiedPurchase,
-        status: review.status === 'PUBLISHED' ? 'APPROVED' : 'PENDING',
-        created_at: review.createdAt,
+        ...baseRow,
+        product_rating: review.productRating ?? review.rating,
+        store_rating: review.storeRating ?? review.rating,
+        customer_phone: review.customerPhone || null,
+        customer_location: review.customerLocation || null,
+        order_number: review.orderNumber || null,
+        bonus_points_awarded: review.bonusPointsAwarded,
       },
       'id'
-    );
+    ).then((ok) => {
+      if (!ok) {
+        void safeSupabaseUpsert('customer_reviews', baseRow, 'id').catch(() => undefined);
+      }
+    }).catch(() => undefined);
   }
   return {
     review,

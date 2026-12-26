@@ -81,10 +81,40 @@
     }, 1600);
   }
 
+  // 4. Lightweight privacy-safe storefront analytics page_view beacon (skips Builder)
+  function trackStorefrontView() {
+    try {
+      if (document.querySelector('[data-sovereign-editor-ui]')) return;
+      var meta = document.querySelector('meta[name="store-slug"]');
+      var slug = meta && meta.getAttribute('content') ? meta.getAttribute('content').trim() : '';
+      if (!slug) {
+        var parts = String(window.location.pathname || '').split('/').filter(Boolean);
+        if (parts.length > 1 && parts[0] === 'published') slug = parts[1];
+      }
+      if (!slug) return;
+      var p = String(window.location.pathname || '/');
+      var key = 'sh_pv_' + slug + '_' + p;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      var body = JSON.stringify({
+        storeId: slug,
+        eventType: /product\.html/i.test(p) ? 'product_view' : (/checkout\.html/i.test(p) ? 'checkout_start' : 'page_view'),
+        path: p,
+        referrer: document.referrer || '',
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/storefront/track', new Blob([body], { type: 'application/json' }));
+      } else {
+        fetch('/api/storefront/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
   function boot() {
     bindHeaderScroll();
     bindImages();
     bindReveals();
+    trackStorefrontView();
   }
 
   if (document.readyState === 'loading') {
