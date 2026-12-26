@@ -1610,21 +1610,21 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <div id="adm-rat-avg" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">Avg — ★</div>
       </div>
       <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_product')" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400 transition-colors">
-        <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Product</div>
+        <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Product <span class="opacity-75">(4–5★)</span></div>
         <div id="adm-rat-pos-prod" class="text-base font-black text-emerald-500">—</div>
-        <div id="adm-rat-neu-prod" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">3★ Neu: —</div>
+        <div id="adm-rat-neu-prod" onclick="event.stopPropagation();window.openAdminRatingsModal('neu_product')" class="text-[10px] font-mono font-bold text-amber-500 hover:underline">3★ Neu: —</div>
       </div>
       <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_product')" class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 hover:border-rose-400 transition-colors">
-        <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Product</div>
+        <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Product <span class="opacity-75">(1–2★)</span></div>
         <div id="adm-rat-neg-prod" class="text-base font-black text-rose-500">—</div>
       </div>
       <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_store')" class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:border-teal-400 transition-colors">
-        <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store</div>
+        <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store <span class="opacity-75">(4–5★)</span></div>
         <div id="adm-rat-pos-store" class="text-base font-black text-teal-500">—</div>
-        <div id="adm-rat-neu-store" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">3★ Neu: —</div>
+        <div id="adm-rat-neu-store" onclick="event.stopPropagation();window.openAdminRatingsModal('neu_store')" class="text-[10px] font-mono font-bold text-amber-500 hover:underline">3★ Neu: —</div>
       </div>
       <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_store')" class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25 hover:border-orange-400 transition-colors">
-        <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store</div>
+        <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store <span class="opacity-75">(1–2★)</span></div>
         <div id="adm-rat-neg-store" class="text-base font-black text-orange-500">—</div>
       </div>
       <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('unrated')" class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30 hover:border-slate-300 transition-colors">

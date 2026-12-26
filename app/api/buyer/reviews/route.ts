@@ -126,12 +126,15 @@ export async function POST(request: NextRequest) {
     }
 
     const orders = (await ordersService.list().catch(() => [] as any[])) as any[];
-    const order = orders.find(
-      (o) =>
-        (o.id === orderRef || o.orderNumber === orderRef) &&
-        String(o.email || '').trim().toLowerCase() === email
-    );
+    const order = orders.find((o) => {
+      if (o.id !== orderRef && o.orderNumber !== orderRef) return false;
+      const addrEmail = typeof o.shippingAddress === 'object' && o.shippingAddress ? o.shippingAddress.email : '';
+      const ordEmail = String(o.email || addrEmail || '').trim().toLowerCase();
+      return Boolean(ordEmail) && ordEmail === email;
+    });
     if (!order) return NextResponse.json({ success: false, error: 'Order not found for this buyer' }, { status: 404 });
+
+    await hydrateFeedbackFromSupabase(order.storeId || 'artisancrafts');
 
     const delivery = getOrderDelivery(order.id);
     const stateStr = `${order.fulfillmentStatus || ''} ${order.status || ''}`.toLowerCase();
