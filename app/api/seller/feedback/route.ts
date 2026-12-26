@@ -3,6 +3,7 @@ import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@
 import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/security/tenant';
 import {
   autoRemindDeliveredOrders,
+  flushFeedbackStateToSupabase,
   getStoreFeedbackDashboard,
   replyToFeedback,
   sendFeedbackReminder,
@@ -52,10 +53,13 @@ export async function POST(request: NextRequest) {
         customerEmail: body.customerEmail,
         customerPhone: body.customerPhone,
         rating: Number(body.rating || 5),
+        productRating: body.productRating !== undefined ? Number(body.productRating) : undefined,
+        storeRating: body.storeRating !== undefined ? Number(body.storeRating) : undefined,
         title: body.title,
         comment: body.comment,
         verifiedPurchase: body.verifiedPurchase !== false,
       });
+      await flushFeedbackStateToSupabase(storeId, result.review).catch(() => undefined);
       // Mirror the buyer-route reward: convert points to exact Rupees using seller's rule.
       try {
         if (result.rupeesCredited > 0 && body.customerEmail) {
@@ -80,6 +84,7 @@ export async function POST(request: NextRequest) {
         sellerReply: body.sellerReply,
         status: body.status,
       });
+      await flushFeedbackStateToSupabase(storeId, review).catch(() => undefined);
       const dashboard = await getStoreFeedbackDashboard(storeId);
       return NextResponse.json({ success: true, review, ...dashboard });
     }

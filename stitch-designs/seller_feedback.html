@@ -520,6 +520,12 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) loadFeedbackData(true);
       });
+      window.addEventListener('sellerhub:realtime', (ev) => {
+        const tbl = String((ev && ev.detail && ev.detail.table) || '');
+        if (!tbl || tbl === 'customer_reviews' || tbl === 'sync_app_state' || tbl === 'orders' || tbl === 'order_tracking_events') {
+          loadFeedbackData(true);
+        }
+      });
     }
 
     function renderFeedbackDashboard() {
@@ -778,6 +784,9 @@
         closeReviewModal();
         renderFeedbackDashboard();
         showFbToast(`Review recorded! Awarded +${data.pointsAwarded} Bonus Points!`);
+        if (typeof window.__sellerhubBroadcastRealtime === 'function') {
+          window.__sellerhubBroadcastRealtime({ table: 'customer_reviews', eventType: 'INSERT', storeId: resolveActiveStoreId() });
+        }
       } else {
         showFbToast(data.error || 'Could not submit review');
       }
@@ -809,6 +818,9 @@
         closeReplyModal();
         renderFeedbackDashboard();
         showFbToast('Merchant reply published!');
+        if (typeof window.__sellerhubBroadcastRealtime === 'function') {
+          window.__sellerhubBroadcastRealtime({ table: 'customer_reviews', eventType: 'UPDATE', storeId: resolveActiveStoreId() });
+        }
       }
     }
 

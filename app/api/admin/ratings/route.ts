@@ -39,8 +39,9 @@ export async function GET(request: NextRequest) {
   if (gate) return gate;
 
   try {
-    await hydrateFeedbackFromSupabase();
     const { searchParams } = new URL(request.url);
+    const forceFresh = searchParams.get('fresh') === '1' || searchParams.get('force') === '1';
+    await hydrateFeedbackFromSupabase(undefined, forceFresh);
     const filter = String(searchParams.get('filter') || 'all').toLowerCase();
     const search = String(searchParams.get('search') || '').trim().toLowerCase();
     const idsParam = String(searchParams.get('ids') || '').trim();
@@ -49,10 +50,15 @@ export async function GET(request: NextRequest) {
       : null;
     const format = String(searchParams.get('format') || 'json').toLowerCase();
 
-    const [stores, orders, sellerRows] = await Promise.all([
+    const [stores, sbStores, orders, sellerRows] = await Promise.all([
       prisma.store
         .findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } })
         .catch(() => [] as Array<{ id: string; slug: string | null; name: string | null; ownerEmail: string | null }>),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.resolve(supabaseAdmin.from('stores').select('id, slug, name, owner_email, phone'))
+            .then((r) => (Array.isArray(r.data) ? r.data : []))
+            .catch(() => [] as any[])
+        : Promise.resolve([] as any[]),
       ordersService.list().catch(() => [] as any[]),
       isSupabaseConfigured() && supabaseAdmin
         ? Promise.resolve(supabaseAdmin.from('sellers').select('store_id, email, phone'))
@@ -72,6 +78,23 @@ export async function GET(request: NextRequest) {
       };
       storeMetaMap.set(meta.id.toLowerCase(), meta);
       storeMetaMap.set(meta.slug.toLowerCase(), meta);
+    }
+    for (const ss of sbStores as any[]) {
+      const idKey = String(ss.id || '').toLowerCase();
+      const slugKey = String(ss.slug || ss.id || '').toLowerCase();
+      const existing = storeMetaMap.get(slugKey) || storeMetaMap.get(idKey);
+      const meta = existing || {
+        id: String(ss.id || ss.slug),
+        slug: String(ss.slug || ss.id),
+        name: String(ss.name || ss.slug || ss.id),
+        email: String(ss.owner_email || ''),
+        mobile: String(ss.phone || ''),
+      };
+      if (ss.name) meta.name = String(ss.name);
+      if (!meta.email && ss.owner_email) meta.email = String(ss.owner_email);
+      if (!meta.mobile && ss.phone) meta.mobile = String(ss.phone);
+      if (idKey) storeMetaMap.set(idKey, meta);
+      if (slugKey) storeMetaMap.set(slugKey, meta);
     }
     for (const sr of sellerRows as any[]) {
       const key = String(sr.store_id || '').toLowerCase();
@@ -141,9 +164,10 @@ export async function GET(request: NextRequest) {
       const st = resolveStore(String(o.storeId || 'artisancrafts'));
       const items = Array.isArray(o.items) && o.items.length > 0 ? o.items : [{ productId: '', name: 'Order Item' }];
       for (const it of items) {
-        const pid = String(it.productId || it.id || '');
+        const pid = String(it.productId || it.product?.id || it.id || '');
         const key = `${ordNo}|${pid}`.toLowerCase();
-        if (reviewByOrderProd.has(key) || seenUnrated.has(key)) continue;
+        const altIdKey = `${String(o.id || '')}|${pid}`.toLowerCase();
+        if (reviewByOrderProd.has(key) || reviewByOrderProd.has(altIdKey) || seenUnrated.has(key)) continue;
         seenUnrated.add(key);
         rows.push({
           rowId: `unrated_${ordNo}_${pid || 'item'}`,
@@ -253,6 +277,7 @@ export async function GET(request: NextRequest) {
             : null,
         },
         rows: filtered,
+        supabaseConnected: isSupabaseConfigured(),
         lastSyncedAt: new Date().toISOString(),
       },
       { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }

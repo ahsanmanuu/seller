@@ -6,7 +6,7 @@ import { settingsService } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
 import { isSupabaseConfigured, supabaseAdmin } from '../storage/supabase-storage';
 import { safeSupabaseUpsert } from '../geo/persist-location';
-import { emitRealtimeEvent } from '../realtime/event-bus';
+import { emitRealtimeEvent, registerRealtimeCacheInvalidator } from '../realtime/event-bus';
 import { syncAppStateRecordSilently } from '../storage/supabase-settings-sync';
 
 export type ReminderChannel = 'NOTIFICATION' | 'EMAIL' | 'MOBILE';
@@ -200,34 +200,284 @@ function saveFeedbackState(state: StoreFeedbackState): void {
 
 let lastFeedbackHydrateAt = 0;
 
-export async function hydrateFeedbackFromSupabase(targetStoreId?: string): Promise<void> {
+registerRealtimeCacheInvalidator(() => {
+  lastFeedbackHydrateAt = 0;
+});
+
+async function resolveSupabaseStoreIdForReview(rawStoreId: string): Promise<string | null> {
+  if (!isSupabaseConfigured() || !supabaseAdmin) return null;
+  const clean = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const candidates = Array.from(
+    new Set([clean, rawStoreId, clean === 'artisancrafts' ? 'store_artisan_01' : ''].filter(Boolean))
+  );
+  try {
+    const { data } = await supabaseAdmin
+      .from('stores')
+      .select('id, slug')
+      .limit(200);
+    if (Array.isArray(data) && data.length > 0) {
+      for (const c of candidates) {
+        const lower = c.toLowerCase();
+        const found = data.find(
+          (s: any) =>
+            String(s.id || '').toLowerCase() === lower ||
+            String(s.slug || '').toLowerCase() === lower
+        );
+        if (found?.id) return String(found.id);
+      }
+    }
+  } catch {}
+  return clean === 'artisancrafts' ? 'store_artisan_01' : clean;
+}
+
+function mergeFeedbackStates(local: StoreFeedbackState | undefined, cloud: StoreFeedbackState): StoreFeedbackState {
+  if (!local) return cloud;
+  const byReviewId = new Map<string, FeedbackReview>();
+  for (const r of [...(local.reviews || []), ...(cloud.reviews || [])]) {
+    if (!r?.id) continue;
+    const prev = byReviewId.get(r.id);
+    if (!prev) {
+      byReviewId.set(r.id, r);
+    } else {
+      const prevTs = new Date(prev.updatedAt || prev.createdAt || 0).getTime();
+      const nextTs = new Date(r.updatedAt || r.createdAt || 0).getTime();
+      byReviewId.set(r.id, nextTs >= prevTs ? { ...prev, ...r } : { ...r, ...prev });
+    }
+  }
+  const mergedReviews = Array.from(byReviewId.values()).sort(
+    (a, b) => (new Date(b.createdAt || 0).getTime() || 0) - (new Date(a.createdAt || 0).getTime() || 0)
+  );
+  const byRemId = new Map<string, ReviewReminderLog>();
+  for (const rem of [...(local.reminders || []), ...(cloud.reminders || [])]) {
+    if (rem?.id) byRemId.set(rem.id, rem);
+  }
+  const cloudTs = new Date(cloud.updatedAt || 0).getTime();
+  const localTs = new Date(local.updatedAt || 0).getTime();
+  const newer = cloudTs >= localTs ? cloud : local;
+  return {
+    ...newer,
+    storeId: cloud.storeId || local.storeId,
+    reviews: mergedReviews,
+    reminders: Array.from(byRemId.values()).sort(
+      (a, b) => (new Date(b.sentAt || 0).getTime() || 0) - (new Date(a.sentAt || 0).getTime() || 0)
+    ),
+    customerPoints: { ...(local.customerPoints || {}), ...(cloud.customerPoints || {}) },
+    settings: newer.settings || local.settings || cloud.settings,
+    updatedAt: new Date(Math.max(cloudTs || 0, localTs || 0) || Date.now()).toISOString(),
+  };
+}
+
+export async function syncReviewRowToSupabase(storeId: string, review: FeedbackReview): Promise<boolean> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return false;
+  try {
+    const sbStoreId = (await resolveSupabaseStoreIdForReview(storeId)) || storeId;
+    const baseRow = {
+      id: review.id,
+      store_id: sbStoreId,
+      product_id: review.productId || null,
+      order_id: null,
+      customer_name: review.customerName,
+      customer_email: review.customerEmail,
+      overall_rating: review.rating,
+      product_quality: review.productRating ?? review.rating,
+      delivery_time: review.storeRating ?? review.rating,
+      value_for_money: review.productRating ?? review.rating,
+      customer_support: review.storeRating ?? review.rating,
+      title: review.title,
+      comment: review.comment,
+      verified_purchase: review.verifiedPurchase,
+      status: review.status === 'PUBLISHED' ? 'APPROVED' : review.status === 'FLAGGED' ? 'FLAGGED' : 'PENDING',
+      created_at: review.createdAt,
+    };
+    const extendedRow = {
+      ...baseRow,
+      product_rating: review.productRating ?? review.rating,
+      store_rating: review.storeRating ?? review.rating,
+      customer_phone: review.customerPhone || null,
+      customer_location: review.customerLocation || null,
+      order_number: review.orderNumber || null,
+      seller_reply: review.sellerReply || null,
+      replied_at: review.repliedAt || null,
+      bonus_points_awarded: review.bonusPointsAwarded ?? 0,
+      bonus_rupees_credited: review.bonusRupeesCredited ?? 0,
+      points_per_rupee_used: review.pointsPerRupeeUsed ?? 10,
+      updated_at: review.updatedAt || new Date().toISOString(),
+    };
+    const okExt = await safeSupabaseUpsert('customer_reviews', extendedRow, 'id');
+    if (okExt) return true;
+    const okMid = await safeSupabaseUpsert(
+      'customer_reviews',
+      {
+        ...baseRow,
+        product_rating: review.productRating ?? review.rating,
+        store_rating: review.storeRating ?? review.rating,
+        customer_phone: review.customerPhone || null,
+        customer_location: review.customerLocation || null,
+        order_number: review.orderNumber || null,
+        bonus_points_awarded: review.bonusPointsAwarded ?? 0,
+      },
+      'id'
+    );
+    if (okMid) return true;
+    return await safeSupabaseUpsert('customer_reviews', baseRow, 'id');
+  } catch {
+    return false;
+  }
+}
+
+export async function flushFeedbackStateToSupabase(rawStoreId: string, review?: FeedbackReview): Promise<void> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+  const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  const state = getOrCreateFeedbackState(storeId);
+  await Promise.allSettled([
+    syncAppStateRecordSilently('customer_feedback', storeId, state),
+    review ? syncReviewRowToSupabase(storeId, review) : Promise.resolve(false),
+  ]);
+}
+
+export async function hydrateFeedbackFromSupabase(targetStoreId?: string, force = false): Promise<void> {
   if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
   const now = Date.now();
-  if (!targetStoreId && now - lastFeedbackHydrateAt < 20_000) return;
+  if (!force && !targetStoreId && now - lastFeedbackHydrateAt < 10_000) return;
   try {
-    let q = supabaseAdmin
+    const cleanTarget = targetStoreId ? normalizeTenantStoreId(targetStoreId, 'artisancrafts') : '';
+    let stateQuery = supabaseAdmin
       .from('sync_app_state')
       .select('scope_key, payload, updated_at')
       .eq('namespace', 'customer_feedback');
-    if (targetStoreId) q = q.eq('scope_key', normalizeTenantStoreId(targetStoreId, 'artisancrafts'));
-    const { data, error } = await q;
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const all = readAllFeedback();
-      let changed = false;
-      for (const row of data as Array<{ scope_key: string; payload: any; updated_at?: string }>) {
-        const sid = String(row.scope_key || '').trim();
+    if (cleanTarget) stateQuery = stateQuery.eq('scope_key', cleanTarget);
+
+    let reviewsQuery = supabaseAdmin
+      .from('customer_reviews')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(500);
+    if (cleanTarget) {
+      const sbTarget = (await resolveSupabaseStoreIdForReview(cleanTarget)) || cleanTarget;
+      reviewsQuery = reviewsQuery.in(
+        'store_id',
+        Array.from(new Set([cleanTarget, sbTarget, cleanTarget === 'artisancrafts' ? 'store_artisan_01' : ''].filter(Boolean)))
+      );
+    }
+
+    const [stateRes, revRes, storesRes] = await Promise.all([
+      Promise.resolve(stateQuery).catch(() => ({ data: null, error: null } as any)),
+      Promise.resolve(reviewsQuery).catch(() => ({ data: null, error: null } as any)),
+      Promise.resolve(supabaseAdmin.from('stores').select('id, slug')).catch(() => ({ data: null, error: null } as any)),
+    ]);
+
+    const slugByStoreId = new Map<string, string>();
+    if (Array.isArray(storesRes?.data)) {
+      for (const s of storesRes.data as any[]) {
+        if (s.id) slugByStoreId.set(String(s.id).toLowerCase(), normalizeTenantStoreId(String(s.slug || s.id), 'artisancrafts'));
+        if (s.slug) slugByStoreId.set(String(s.slug).toLowerCase(), normalizeTenantStoreId(String(s.slug), 'artisancrafts'));
+      }
+    }
+
+    const all = readAllFeedback();
+    let changed = false;
+
+    // 1. Merge sync_app_state blobs (union-merge reviews by id so multi-worker writes never clobber)
+    if (!stateRes?.error && Array.isArray(stateRes?.data) && stateRes.data.length > 0) {
+      for (const row of stateRes.data as Array<{ scope_key: string; payload: any; updated_at?: string }>) {
+        const sid = normalizeTenantStoreId(String(row.scope_key || '').trim(), 'artisancrafts');
         const cloud = row.payload as StoreFeedbackState | undefined;
         if (!sid || !cloud || !Array.isArray(cloud.reviews)) continue;
-        const local = all[sid];
-        const cloudTs = new Date(cloud.updatedAt || row.updated_at || 0).getTime();
-        const localTs = local ? new Date(local.updatedAt || 0).getTime() : -1;
-        if (!local || cloudTs >= localTs) {
-          all[sid] = cloud;
+        const prev = all[sid];
+        const merged = mergeFeedbackStates(prev, { ...cloud, storeId: sid });
+        const prevJson = prev ? JSON.stringify(prev.reviews.map((r) => [r.id, r.updatedAt, r.status, r.sellerReply])) : '';
+        const nextJson = JSON.stringify(merged.reviews.map((r) => [r.id, r.updatedAt, r.status, r.sellerReply]));
+        if (!prev || prevJson !== nextJson || (cloud.updatedAt && cloud.updatedAt !== prev.updatedAt)) {
+          all[sid] = merged;
           changed = true;
         }
       }
-      if (changed) writeAllFeedback(all);
     }
+
+    // 2. Also merge rows directly from public.customer_reviews (single source of truth for Supabase Realtime inserts/updates)
+    if (!revRes?.error && Array.isArray(revRes?.data) && revRes.data.length > 0) {
+      for (const row of revRes.data as any[]) {
+        if (!row?.id) continue;
+        const rawSid = String(row.store_id || 'artisancrafts').trim();
+        const sid = slugByStoreId.get(rawSid.toLowerCase()) || normalizeTenantStoreId(rawSid, 'artisancrafts');
+        if (!all[sid]) {
+          all[sid] = {
+            storeId: sid,
+            reviews: [],
+            reminders: [],
+            customerPoints: {},
+            settings: {
+              autoRemindOnDelivery: true,
+              reminderDelayHours: 24,
+              channelsEnabled: { notification: true, email: true, mobile: true },
+              bonusPointsPerReview: 50,
+              verifiedBonusPoints: 25,
+              pointsPerRupee: 10,
+              minRedeemPoints: 50,
+              maxRedeemRupeesPerOrder: 500,
+              autoApproveMinRating: 4,
+            },
+            updatedAt: String(row.updated_at || row.created_at || new Date().toISOString()),
+          };
+          changed = true;
+        }
+        const st = all[sid];
+        const rawStatus = String(row.status || 'APPROVED').toUpperCase();
+        const mappedStatus: ReviewStatus =
+          rawStatus === 'APPROVED' || rawStatus === 'PUBLISHED'
+            ? 'PUBLISHED'
+            : rawStatus === 'FLAGGED'
+              ? 'FLAGGED'
+              : 'PENDING';
+        const pRating = Math.min(5, Math.max(1, Math.round(Number(row.product_rating ?? row.product_quality ?? row.overall_rating ?? 5))));
+        const sRating = Math.min(5, Math.max(1, Math.round(Number(row.store_rating ?? row.overall_rating ?? row.delivery_time ?? pRating))));
+        const oRating = Math.min(5, Math.max(1, Math.round(Number(row.overall_rating ?? ((pRating + sRating) / 2)))));
+        const mapped: FeedbackReview = {
+          id: String(row.id),
+          storeId: sid,
+          productId: row.product_id ? String(row.product_id) : undefined,
+          productTitle: String(row.product_title || row.title || 'Store Product'),
+          orderNumber: row.order_number ? String(row.order_number) : row.order_id ? String(row.order_id) : undefined,
+          customerName: String(row.customer_name || 'Customer'),
+          customerEmail: String(row.customer_email || '').toLowerCase(),
+          customerPhone: row.customer_phone ? String(row.customer_phone) : undefined,
+          customerLocation: row.customer_location ? String(row.customer_location) : undefined,
+          rating: oRating,
+          productRating: pRating,
+          storeRating: sRating,
+          title: String(row.title || `${pRating}-Star Product Feedback`),
+          comment: String(row.comment || ''),
+          verifiedPurchase: row.verified_purchase !== false,
+          status: mappedStatus,
+          sellerReply: row.seller_reply ? String(row.seller_reply) : undefined,
+          repliedAt: row.replied_at ? String(row.replied_at) : undefined,
+          bonusPointsAwarded: Number(row.bonus_points_awarded || 0),
+          bonusRupeesCredited: row.bonus_rupees_credited !== undefined && row.bonus_rupees_credited !== null ? Number(row.bonus_rupees_credited) : undefined,
+          pointsPerRupeeUsed: row.points_per_rupee_used !== undefined && row.points_per_rupee_used !== null ? Number(row.points_per_rupee_used) : undefined,
+          createdAt: String(row.created_at || new Date().toISOString()),
+          updatedAt: String(row.updated_at || row.created_at || new Date().toISOString()),
+        };
+        const existingIdx = st.reviews.findIndex((r) => r.id === mapped.id);
+        if (existingIdx < 0) {
+          st.reviews.unshift(mapped);
+          changed = true;
+        } else {
+          const prev = st.reviews[existingIdx];
+          const prevTs = new Date(prev.updatedAt || prev.createdAt || 0).getTime();
+          const nextTs = new Date(mapped.updatedAt || mapped.createdAt || 0).getTime();
+          if (nextTs > prevTs) {
+            st.reviews[existingIdx] = {
+              ...prev,
+              ...mapped,
+              productTitle: prev.productTitle && prev.productTitle !== 'Store Product' ? prev.productTitle : mapped.productTitle,
+            };
+            changed = true;
+          }
+        }
+      }
+    }
+
+    if (changed) writeAllFeedback(all);
     if (!targetStoreId) lastFeedbackHydrateAt = now;
   } catch {}
 }
@@ -519,42 +769,7 @@ export function submitCustomerFeedback(
 
   saveFeedbackState(state);
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
-    const sbStoreId = storeId === 'artisancrafts' ? 'store_artisan_01' : storeId;
-    const baseRow = {
-      id: review.id,
-      store_id: sbStoreId,
-      product_id: review.productId || null,
-      order_id: null,
-      customer_name: review.customerName,
-      customer_email: review.customerEmail,
-      overall_rating: review.rating,
-      product_quality: review.productRating ?? review.rating,
-      delivery_time: review.storeRating ?? review.rating,
-      value_for_money: review.productRating ?? review.rating,
-      customer_support: review.storeRating ?? review.rating,
-      title: review.title,
-      comment: review.comment,
-      verified_purchase: review.verifiedPurchase,
-      status: review.status === 'PUBLISHED' ? 'APPROVED' : 'PENDING',
-      created_at: review.createdAt,
-    };
-    void safeSupabaseUpsert(
-      'customer_reviews',
-      {
-        ...baseRow,
-        product_rating: review.productRating ?? review.rating,
-        store_rating: review.storeRating ?? review.rating,
-        customer_phone: review.customerPhone || null,
-        customer_location: review.customerLocation || null,
-        order_number: review.orderNumber || null,
-        bonus_points_awarded: review.bonusPointsAwarded,
-      },
-      'id'
-    ).then((ok) => {
-      if (!ok) {
-        void safeSupabaseUpsert('customer_reviews', baseRow, 'id').catch(() => undefined);
-      }
-    }).catch(() => undefined);
+    void syncReviewRowToSupabase(storeId, review).catch(() => undefined);
   }
   return {
     review,
@@ -606,6 +821,9 @@ export function replyToFeedback(
   }
   rev.updatedAt = new Date().toISOString();
   saveFeedbackState(state);
+  if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+    void syncReviewRowToSupabase(storeId, rev).catch(() => undefined);
+  }
   return rev;
 }
 

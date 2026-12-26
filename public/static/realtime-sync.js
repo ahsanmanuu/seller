@@ -35,10 +35,18 @@
     } catch (_) {}
   }
 
+  function setRealtimeStatus(status) {
+    window.__sellerhubRealtimeStatus = status;
+    try {
+      window.dispatchEvent(new CustomEvent('sellerhub:realtime:status', { detail: { status: status, timestamp: new Date().toISOString() } }));
+    } catch (_) {}
+  }
+
+  var bc = null;
   // Cross-tab instant broadcast fallback alongside server SSE
   try {
     if (typeof BroadcastChannel !== 'undefined') {
-      var bc = new BroadcastChannel('sellerhub_realtime');
+      bc = new BroadcastChannel('sellerhub_realtime');
       bc.onmessage = function (ev) {
         if (ev && ev.data) dispatchRealtime(ev.data);
       };
@@ -50,11 +58,24 @@
     });
   } catch (_) {}
 
-  if (typeof EventSource === 'undefined') return;
+  window.__sellerhubBroadcastRealtime = function (detail) {
+    var payload = Object.assign({ timestamp: new Date().toISOString() }, detail || {});
+    try { if (bc) bc.postMessage(payload); } catch (_) {}
+    try { localStorage.setItem('sellerhub_rt_ping', JSON.stringify(payload)); } catch (_) {}
+    dispatchRealtime(payload);
+  };
+
+  if (typeof EventSource === 'undefined') {
+    setRealtimeStatus('polling');
+    return;
+  }
 
   var url = '/api/realtime/events' + (storeId ? '?storeId=' + encodeURIComponent(storeId) : '');
   var source = null;
   var reconnectTimer = null;
+  var hasConnectedOnce = false;
+
+  setRealtimeStatus('connecting');
 
   function connect() {
     if (source) {
@@ -62,13 +83,22 @@
     }
     try {
       source = new EventSource(url);
+      source.addEventListener('connected', function () {
+        setRealtimeStatus('live');
+        if (hasConnectedOnce) {
+          dispatchRealtime({ table: '', eventType: 'RECONNECT', timestamp: new Date().toISOString() });
+        }
+        hasConnectedOnce = true;
+      });
       source.addEventListener('db_change', function (ev) {
+        setRealtimeStatus('live');
         try {
           var detail = JSON.parse(ev.data);
           dispatchRealtime(detail);
         } catch (_) {}
       });
       source.onerror = function () {
+        setRealtimeStatus('reconnecting');
         if (source) {
           try { source.close(); } catch (_) {}
           source = null;
@@ -77,10 +107,12 @@
           reconnectTimer = setTimeout(function () {
             reconnectTimer = null;
             connect();
-          }, 10000);
+          }, 3000);
         }
       };
-    } catch (_) {}
+    } catch (_) {
+      setRealtimeStatus('reconnecting');
+    }
   }
 
   connect();

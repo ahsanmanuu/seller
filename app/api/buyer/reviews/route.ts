@@ -5,6 +5,7 @@ import { getOrderDelivery } from '@/lib/data/order-delivery-service';
 import { createBuyerWalletTransaction } from '@/lib/data/buyer-wallet-store';
 import {
   convertPointsToRupees,
+  flushFeedbackStateToSupabase,
   getStoreFeedbackDashboard,
   hydrateFeedbackFromSupabase,
   listAllFeedbackReviews,
@@ -176,6 +177,7 @@ export async function POST(request: NextRequest) {
       comment: String(body.comment || ''),
       verifiedPurchase: true,
     });
+    await flushFeedbackStateToSupabase(order.storeId || 'artisancrafts', result.review).catch(() => undefined);
 
     // Reward points -> converted to exact INR equivalent & credited to buyer wallet cashback
     let walletTxn = null;

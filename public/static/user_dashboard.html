@@ -4567,6 +4567,9 @@
         }
         window.refreshBuyerReviews();
         if (typeof window.refreshBuyerWallet === 'function') window.refreshBuyerWallet();
+        if (typeof window.__sellerhubBroadcastRealtime === 'function') {
+          window.__sellerhubBroadcastRealtime({ table: 'customer_reviews', eventType: 'INSERT', storeId: (data.review && data.review.storeId) || '' });
+        }
       } catch (err) {
         if (window.showSovereignToast) window.showSovereignToast('Review failed', err.message || 'Please try again.', 'warning');
       }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminApiGate } from '@/lib/auth/admin-api-guard';
 import { prisma } from '@/lib/prisma';
-import { findFeedbackReview, listAllFeedbackReviews, replyToFeedback } from '@/lib/data/feedback-service';
+import { findFeedbackReview, flushFeedbackStateToSupabase, hydrateFeedbackFromSupabase, listAllFeedbackReviews, replyToFeedback } from '@/lib/data/feedback-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +12,7 @@ const adminGate = requireAdminApiGate;
 export async function GET(request: NextRequest) {
   const gate = adminGate(request);
   if (gate) return gate;
+  await hydrateFeedbackFromSupabase();
   const names = new Map<string, string>();
   try {
     const stores = await prisma.store.findMany({ select: { id: true, slug: true, name: true } });
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest) {
     const action = String(body.action || '');
     if (action === 'reply') {
       const review = replyToFeedback(found.storeId, { reviewId: found.review.id, sellerReply: String(body.sellerReply || '') });
+      await flushFeedbackStateToSupabase(found.storeId, review);
       return NextResponse.json({ success: true, review });
     }
     if (action === 'set_status') {
@@ -46,6 +48,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 });
       }
       const review = replyToFeedback(found.storeId, { reviewId: found.review.id, status: status as any });
+      await flushFeedbackStateToSupabase(found.storeId, review);
       return NextResponse.json({ success: true, review });
     }
     return NextResponse.json({ success: false, error: 'Unsupported action' }, { status: 400 });

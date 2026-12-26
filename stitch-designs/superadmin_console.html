@@ -1595,8 +1595,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span class="material-symbols-outlined notranslate" translate="no">star_rate</span>
       </div>
       <div class="min-w-0">
-        <div class="font-mono text-[11px] font-bold text-amber-500 uppercase tracking-wider">User Ratings (Product &amp; Store)</div>
-        <div id="adm-rat-recent" class="text-xs font-bold text-on-surface mt-0.5 truncate max-w-[240px]">Recent: —</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="font-mono text-[11px] font-bold text-amber-500 uppercase tracking-wider">User Ratings (Product &amp; Store)</div>
+          <span id="adm-rat-live-pill" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>LIVE</span></span>
+        </div>
+        <div id="adm-rat-recent" class="text-xs font-bold text-on-surface mt-0.5 truncate max-w-[260px]">Recent: —</div>
+        <div id="adm-rat-updated" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Syncing…</div>
       </div>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 flex-1 max-w-3xl">
@@ -16283,20 +16287,27 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 })();
 </script>
 <!-- SuperAdmin User Ratings Hub Modal (Single-line Toolbar, Graph & Dynamic 14-Column Table) -->
-<div id="admin-user-ratings-modal" class="hidden fixed inset-0 z-[10060] items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ur-modal-title">
+<div id="admin-user-ratings-modal" class="hidden fixed inset-0 z-[10060] items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ur-modal-title" onclick="if(event.target===this)window.closeAdminRatingsModal()">
   <div class="w-full max-w-[1440px] max-h-[92vh] flex flex-col rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
-    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 flex-wrap">
       <div>
-        <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-500">Buyer → Seller → SuperAdmin Feedback Pipeline</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-500">Buyer → Seller → SuperAdmin Feedback Pipeline</div>
+          <span id="ur-live-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>LIVE</span></span>
+          <span id="ur-sync-meta" class="text-[10px] font-mono text-slate-500 dark:text-slate-400"></span>
+        </div>
         <h3 id="ur-modal-title" class="text-lg font-extrabold tracking-tight">User Ratings Hub (Product &amp; Store)</h3>
       </div>
-      <button type="button" onclick="window.closeAdminRatingsModal()" aria-label="Close User Ratings modal" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer">✕</button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.urLoad(true)" aria-label="Refresh ratings now" class="px-3 py-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold cursor-pointer">↻ Refresh</button>
+        <button type="button" onclick="window.closeAdminRatingsModal()" aria-label="Close User Ratings modal" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
     </div>
 
     <!-- Single-Line Action Toolbar -->
     <div class="px-5 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 flex items-center gap-2 overflow-x-auto whitespace-nowrap shrink-0 text-xs">
-      <input id="ur-search" type="search" oninput="window.urLoad()" placeholder="Search product, user, store..." class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs min-w-[200px]" />
-      <select id="ur-filter" onchange="window.urLoad()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-xs">
+      <input id="ur-search" type="search" oninput="window.urScheduleLoad(250)" placeholder="Search product, user, store..." class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs min-w-[200px]" />
+      <select id="ur-filter" onchange="window.urLoad(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-xs">
         <option value="all">All Rows</option>
         <option value="rated">Rated Only</option>
         <option value="unrated">Not Rated Yet</option>
@@ -16312,6 +16323,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       <button type="button" onclick="window.urExportPdf()" class="px-3 py-1.5 rounded-lg font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">PDF</button>
       <button type="button" onclick="window.urExportCsv()" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">CSV</button>
     </div>
+    <div id="ur-error-banner" class="hidden px-5 py-2 text-xs font-semibold bg-rose-500/15 text-rose-500 border-b border-rose-500/30"></div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-4">
       <!-- Related SVG Graph -->
@@ -16346,13 +16358,38 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 </div>
 <script>
 (function(){
-  var urState = { rows: [], summary: {}, selected: new Set() };
+  var urState = { rows: [], summary: {}, selected: new Set(), reqSeq: 0, timer: null, lastSyncedAt: '', pollTick: 0 };
+  var UR_WATCH_TABLES = { customer_reviews: 1, sync_app_state: 1, orders: 1, order_tracking_events: 1, stores: 1, sellers: 1 };
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function digits(p){ return String(p || '').replace(/\D/g, ''); }
   function waHref(phone, text){ var d = digits(phone); return d ? ('https://wa.me/' + (d.length === 10 ? '91' + d : d) + '?text=' + encodeURIComponent(text)) : '#'; }
   function mailHref(email, sub, body){ return email ? ('mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body)) : '#'; }
   function smsHref(phone, text){ var d = digits(phone); return d ? ('sms:' + d + '?body=' + encodeURIComponent(text)) : '#'; }
-  function updateSelBadge(){ var el = document.getElementById('ur-sel-badge'); if (el) el.textContent = urState.selected.size + ' Selected'; }
+  function setUrLiveStatus(status){
+    var isLive = status === 'live';
+    var label = isLive ? 'LIVE' : (status === 'connecting' ? 'SYNCING' : 'POLLING');
+    var cls = isLive
+      ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+      : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30';
+    var dot = isLive ? 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse' : 'w-1.5 h-1.5 rounded-full bg-amber-500';
+    ['ur-live-badge', 'adm-rat-live-pill'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.className = id === 'adm-rat-live-pill' ? cls.replace('px-2', 'px-1.5') : cls;
+      el.innerHTML = '<span class="' + dot + '"></span><span>' + label + '</span>';
+    });
+  }
+  function updateSelBadge(){
+    var el = document.getElementById('ur-sel-badge');
+    if (el) el.textContent = urState.selected.size + ' Selected';
+    var allChk = document.getElementById('ur-select-all');
+    if (allChk) {
+      var total = urState.rows.length;
+      var sel = urState.rows.filter(function(r){ return urState.selected.has(r.rowId); }).length;
+      allChk.checked = total > 0 && sel === total;
+      allChk.indeterminate = sel > 0 && sel < total;
+    }
+  }
   function exportTargets(){ return urState.selected.size > 0 ? urState.rows.filter(function(r){ return urState.selected.has(r.rowId); }) : urState.rows; }
 
   function renderUrChart(s){
@@ -16419,15 +16456,33 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     updateSelBadge();
     renderUrRows();
   };
-  window.urLoad = async function(){
+  window.urScheduleLoad = function(delayMs, forceFresh){
+    if (urState.timer) clearTimeout(urState.timer);
+    urState.timer = setTimeout(function(){ window.urLoad(Boolean(forceFresh)); }, typeof delayMs === 'number' ? delayMs : 250);
+  };
+  window.urLoad = async function(forceFresh){
+    var seq = ++urState.reqSeq;
     var f = (document.getElementById('ur-filter') || {}).value || 'all';
     var q = (document.getElementById('ur-search') || {}).value || '';
+    var errEl = document.getElementById('ur-error-banner');
     try {
-      var res = await fetch('/api/admin/ratings?filter=' + encodeURIComponent(f) + '&search=' + encodeURIComponent(q), { credentials: 'same-origin', cache: 'no-store' });
-      var data = await res.json();
-      if (!res.ok || !data.success) return;
+      var url = '/api/admin/ratings?filter=' + encodeURIComponent(f) + '&search=' + encodeURIComponent(q) + (forceFresh ? '&fresh=1' : '') + '&_ts=' + Date.now();
+      var res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+      var data = await res.json().catch(function(){ return {}; });
+      if (seq !== urState.reqSeq) return;
+      if (!res.ok || !data.success) {
+        if (errEl) {
+          errEl.textContent = data.error || ('Unable to sync live ratings (HTTP ' + res.status + ').');
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
       urState.rows = Array.isArray(data.rows) ? data.rows : [];
       urState.summary = data.summary || {};
+      urState.lastSyncedAt = data.lastSyncedAt || new Date().toISOString();
+      var validIds = new Set(urState.rows.map(function(r){ return r.rowId; }));
+      urState.selected.forEach(function(id){ if (!validIds.has(id)) urState.selected.delete(id); });
       var s = urState.summary;
       var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = String(v); };
       set('adm-rat-pos-prod', s.positiveProductCount || 0);
@@ -16436,16 +16491,26 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       set('adm-rat-neg-store', s.negativeStoreCount || 0);
       set('adm-rat-unrated', s.unratedCount || 0);
       set('adm-rat-recent', s.recentRating ? ('Recent: P ' + s.recentRating.productRating + '★ / S ' + s.recentRating.storeRating + '★ • ' + s.recentRating.userName) : 'Recent: No ratings yet');
+      var timeStr = '';
+      try { timeStr = new Date(urState.lastSyncedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch(_) {}
+      set('adm-rat-updated', timeStr ? ('Updated ' + timeStr + (data.supabaseConnected ? ' · Supabase' : '')) : 'Live');
+      set('ur-sync-meta', timeStr ? ('Synced ' + timeStr + ' · ' + (s.totalRows || 0) + ' total') : '');
       renderUrChart(s);
       renderUrRows();
       updateSelBadge();
-    } catch(_){}
+    } catch(err){
+      if (seq !== urState.reqSeq) return;
+      if (errEl) {
+        errEl.textContent = 'Realtime ratings sync error: ' + (err && err.message ? err.message : 'Network unavailable');
+        errEl.classList.remove('hidden');
+      }
+    }
   };
   window.openAdminRatingsModal = function(){
     var m = document.getElementById('admin-user-ratings-modal');
     if (!m) return;
     m.classList.remove('hidden'); m.classList.add('flex');
-    window.urLoad();
+    window.urLoad(true);
   };
   window.closeAdminRatingsModal = function(){
     var m = document.getElementById('admin-user-ratings-modal');
@@ -16472,11 +16537,32 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     try { await navigator.clipboard.writeText(text); } catch(_){}
   };
 
-  setTimeout(function(){ window.urLoad(); }, 900);
-  setInterval(function(){ if (!document.hidden) window.urLoad(); }, 30000);
+  setUrLiveStatus(window.__sellerhubRealtimeStatus || 'connecting');
+  setTimeout(function(){ window.urLoad(true); }, 600);
+  setInterval(function(){
+    if (document.hidden) return;
+    urState.pollTick++;
+    var m = document.getElementById('admin-user-ratings-modal');
+    var isOpen = m && !m.classList.contains('hidden');
+    if (isOpen || urState.pollTick % 2 === 0) window.urLoad(isOpen);
+  }, 15000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) window.urLoad(true); });
+  window.addEventListener('focus', function(){ window.urLoad(false); });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') {
+      var m = document.getElementById('admin-user-ratings-modal');
+      if (m && !m.classList.contains('hidden')) window.closeAdminRatingsModal();
+    }
+  });
+  window.addEventListener('sellerhub:realtime:status', function(ev){
+    setUrLiveStatus((ev && ev.detail && ev.detail.status) || 'connecting');
+  });
   window.addEventListener('sellerhub:realtime', function(ev){
     var tbl = String((ev && ev.detail && ev.detail.table) || '');
-    if (!tbl || tbl === 'customer_reviews' || tbl === 'orders') window.urLoad();
+    var evtType = String((ev && ev.detail && ev.detail.eventType) || '');
+    if (!tbl || evtType === 'RECONNECT' || UR_WATCH_TABLES[tbl]) {
+      window.urScheduleLoad(200, true);
+    }
   });
 })();
 </script>
