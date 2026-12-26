@@ -1,5 +1,6 @@
 import { listAllKycRecords, computeDaysRemaining, type StoreKycRecord } from './kyc-service';
 import { ordersService } from './orders';
+import { normalizeOrderTotalPaise } from './admin-overview-service';
 import {
   isPlanSubscriptionWalletTxn,
   listMergedWalletAdjustmentsForAdmin,
@@ -103,7 +104,7 @@ export function buildAdminTransactions(input: {
         status: String(kyc?.membership?.status || ''),
       },
       payment: {
-        amountPaise: Number(o.total || 0),
+        amountPaise: normalizeOrderTotalPaise(o),
         status: payStatus,
         method: String(refundTxn?.paymentMethod || ''),
         date: String(o.createdAt || ''),
@@ -113,7 +114,7 @@ export function buildAdminTransactions(input: {
       },
       refund: payStatus === 'refunded' || refundTxn
         ? {
-            amountPaise: refundTxn ? Math.round(Number(refundTxn.grossInr || 0) * 100) : Number(o.total || 0),
+            amountPaise: refundTxn ? Math.round(Number(refundTxn.grossInr || 0) * 100) : normalizeOrderTotalPaise(o),
             status: refundTxn ? refundTxn.status : 'REFUNDED',
             txnId: refundTxn?.referenceId || refundTxn?.id || '',
             date: refundTxn?.createdAt || String(o.updatedAt || o.createdAt || ''),

@@ -78,13 +78,23 @@ function normalizeOrderItemUnitPaise(item: any, order: any): number {
   const price = Number(item?.price ?? item?.unitPrice ?? item?.product?.price ?? 0);
   if (!Number.isFinite(price) || price <= 0) return 0;
   const rawTotal = Number(order?.total ?? order?.total_amount ?? 0);
+  const rawSubtotal = Number(order?.subtotal ?? 0);
   const items = Array.isArray(order?.items) ? order.items : [];
   const itemSum = items.reduce(
     (s: number, it: any) =>
       s + Number(it?.price ?? it?.unitPrice ?? it?.product?.price ?? 0) * Math.max(1, Number(it?.quantity || 1)),
     0
   );
+  // Real checkout orders store item.price in PAISE while order.total/subtotal are in RUPEES.
   if (rawTotal > 0 && itemSum > 0 && Math.abs(rawTotal * 100 - itemSum) <= Math.max(500, itemSum * 0.25)) {
+    return Math.round(price);
+  }
+  if (rawSubtotal > 0 && itemSum > 0 && Math.abs(rawSubtotal * 100 - itemSum) <= Math.max(500, itemSum * 0.15)) {
+    return Math.round(price);
+  }
+  // If sum of raw item prices exceeds the order total (e.g. ₹34 item = 3400 paise + ₹150 shipping => total 184),
+  // item.price is unambiguously already in paise (never multiply by 100 again).
+  if (rawTotal > 0 && itemSum > rawTotal * 1.05) {
     return Math.round(price);
   }
   const idHint = `${order?.storeId || ''} ${order?.id || ''} ${order?.orderNumber || ''}`;
@@ -1105,7 +1115,12 @@ export function buildTrendingStores(input: {
   const kycByAlias = new Map<string, StoreKycRecord>();
   for (const k of kycs) for (const a of getTenantStoreAliases(k.storeId)) kycByAlias.set(a.toLowerCase(), k);
   const rankByAlias = new Map<string, any>();
-  for (const r of rankings) for (const a of getTenantStoreAliases(r.slug || r.id)) rankByAlias.set(a.toLowerCase(), r);
+  for (const r of rankings) {
+    for (const key of [r.slug, r.id]) {
+      if (!key) continue;
+      for (const a of getTenantStoreAliases(key)) rankByAlias.set(a.toLowerCase(), r);
+    }
+  }
 
   interface Acc {
     storeId: string;
@@ -1219,7 +1234,7 @@ export function buildTrendingStores(input: {
       stores: rows.length,
       orders: rows.reduce((s, r) => s + r.ordersCount, 0),
       revenuePaise: totalRevenue,
-      topSharePercent: totalRevenue > 0 && rows[0] ? Math.round((rows[0].topProduct.revenuePaise / totalRevenue) * 1000) / 10 : 0,
+      topSharePercent: totalRevenue > 0 && rows[0] ? Math.min(100, Math.round((rows[0].topProduct.revenuePaise / totalRevenue) * 1000) / 10) : 0,
     },
     rows,
   };
@@ -1304,7 +1319,12 @@ export function buildLeadsOverview(input: {
   }
   const byStore = new Map<string, Acc>();
   const rankByAlias = new Map<string, any>();
-  for (const r of rankings) for (const a of getTenantStoreAliases(r.slug || r.id)) rankByAlias.set(a.toLowerCase(), r);
+  for (const r of rankings) {
+    for (const key of [r.slug, r.id]) {
+      if (!key) continue;
+      for (const a of getTenantStoreAliases(key)) rankByAlias.set(a.toLowerCase(), r);
+    }
+  }
   const resolve = (rawId: string): Acc => {
     const canonical = normalizeTenantStoreId(rawId, rawId);
     const ranking = rankByAlias.get(canonical.toLowerCase()) || rankByAlias.get(String(rawId).toLowerCase());
@@ -1486,7 +1506,10 @@ export async function getLeadsOverview(from: Date, to: Date) {
     const { listAllLeadChannelCounts } = await import('./lead-generation-service');
     for (const s of listAllLeadChannelCounts()) {
       if (isEphemeralAdminTestRecord(s?.storeId)) continue;
-      leadsByStore.set(String(s.storeId), { channels: s.channels || {}, total: Number(s.total || 0), latestLead: s.latestLead || null });
+      const channels = s.channels || {};
+      const total = Number(s.total || 0);
+      if (total <= 0 && Object.keys(channels).length === 0) continue;
+      leadsByStore.set(String(s.storeId), { channels, total, latestLead: s.latestLead || null });
     }
   } catch {}
   for (const cs of cloudLeads) {
@@ -1590,7 +1613,12 @@ export function buildAgentLoadOverview(input: {
   const kycByAlias = new Map<string, StoreKycRecord>();
   for (const k of kycs) for (const a of getTenantStoreAliases(k.storeId)) kycByAlias.set(a.toLowerCase(), k);
   const rankByAlias = new Map<string, any>();
-  for (const r of rankings) for (const a of getTenantStoreAliases(r.slug || r.id)) rankByAlias.set(a.toLowerCase(), r);
+  for (const r of rankings) {
+    for (const key of [r.slug, r.id]) {
+      if (!key) continue;
+      for (const a of getTenantStoreAliases(key)) rankByAlias.set(a.toLowerCase(), r);
+    }
+  }
 
   const labelOf = (c: string) => c.charAt(0).toUpperCase() + c.slice(1);
   const rows: AgentLoadStoreRow[] = aiStates.map((st: any) => {

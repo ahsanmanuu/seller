@@ -1033,6 +1033,469 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   main button[class*="bg-black/5"], main a[class*="bg-black/5"] { border-color: rgba(100,116,139,.5) !important; color: #1e293b !important; }
   html.dark main button[class*="bg-black/5"], html.dark main a[class*="bg-black/5"] { color: #e2e8f0 !important; }
 </style>
+<style id="admin-mobile-modal-fix">
+  /* SuperAdmin Mobile UI/UX Hardening (screenshots 2-6 + 10-screen audit) — preserves desktop layouts untouched */
+  /* Crisp, high-contrast surfaces for pulse cards over hero photo background */
+  #admin-testimonials-pulse-card,
+  #admin-user-ratings-card,
+  #admin-store-analytics-card {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+  }
+  html.dark #admin-testimonials-pulse-card,
+  html.dark #admin-user-ratings-card,
+  html.dark #admin-store-analytics-card {
+    background-color: rgba(15, 23, 42, 0.94) !important;
+  }
+  /* Crisp, high-contrast SuperAdmin footer over hero photo background */
+  footer.admin-solid-footer {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    color: #334155 !important;
+    border-top-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  footer.admin-solid-footer .theme-heading { color: #0f172a !important; }
+  footer.admin-solid-footer .theme-body,
+  footer.admin-solid-footer .theme-muted { color: #475569 !important; }
+  footer.admin-solid-footer a:hover,
+  footer.admin-solid-footer button:hover { color: #4338ca !important; }
+  html.dark footer.admin-solid-footer {
+    background: rgba(6, 9, 16, 0.96) !important;
+    color: #cbd5e1 !important;
+    border-top-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  html.dark footer.admin-solid-footer .theme-heading { color: #f8fafc !important; }
+  html.dark footer.admin-solid-footer .theme-body,
+  html.dark footer.admin-solid-footer .theme-muted { color: #94a3b8 !important; }
+  html.dark footer.admin-solid-footer a:hover,
+  html.dark footer.admin-solid-footer button:hover { color: #a5b4fc !important; }
+  @media (max-width: 1023px) {
+    #kpi-orders-hub-card .grid > div,
+    #admin-testimonials-pulse-card .grid > div,
+    #admin-user-ratings-card .grid > div,
+    #admin-store-analytics-card .grid > div {
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    #kpi-orders-hub-card .grid > div > div:first-child,
+    #admin-testimonials-pulse-card .grid > div > div:first-child,
+    #admin-user-ratings-card .grid > div > div:first-child,
+    #admin-store-analytics-card .grid > div > div:first-child {
+      overflow-wrap: break-word !important;
+      word-break: normal !important;
+      line-height: 1.2 !important;
+    }
+  }
+  @media (max-width: 639px) {
+    /* Overview pulse cards: stack header + full-width stat pill grid cleanly */
+    #kpi-orders-hub-card,
+    #admin-testimonials-pulse-card,
+    #admin-user-ratings-card,
+    #admin-store-analytics-card {
+      padding: 0.95rem !important;
+    }
+    /* All SuperAdmin analytics/registry modal headers: pin close button top-right & stack title/chart vertically */
+    #gmv-details-modal > div > div:first-child,
+    #stores-overview-modal > div > div:first-child,
+    #trending-modal > div > div:first-child,
+    #leads-modal > div > div:first-child,
+    #agent-load-modal > div > div:first-child,
+    #store-api-modal > div > div:first-child,
+    #registered-stores-modal > div > div:first-child,
+    #kyc-registry-modal > div > div:first-child,
+    #banking-registry-modal > div > div:first-child,
+    #complaints-modal > div > div:first-child,
+    #premium-membership-modal > div > div:first-child,
+    #live-chat-modal > div > div:first-child,
+    #warranty-registry-modal > div > div:first-child,
+    #users-registry-modal > div > div:first-child,
+    #transactions-modal > div > div:first-child {
+      position: relative !important;
+      padding: 0.95rem !important;
+    }
+    #gmv-details-modal > div > div:first-child > div:first-child,
+    #stores-overview-modal > div > div:first-child > div:first-child,
+    #trending-modal > div > div:first-child > div:first-child,
+    #leads-modal > div > div:first-child > div:first-child,
+    #agent-load-modal > div > div:first-child > div:first-child,
+    #store-api-modal > div > div:first-child > div:first-child,
+    #registered-stores-modal > div > div:first-child > div:first-child,
+    #kyc-registry-modal > div > div:first-child > div:first-child,
+    #banking-registry-modal > div > div:first-child > div:first-child,
+    #complaints-modal > div > div:first-child > div:first-child,
+    #premium-membership-modal > div > div:first-child > div:first-child,
+    #live-chat-modal > div > div:first-child > div:first-child,
+    #warranty-registry-modal > div > div:first-child > div:first-child,
+    #users-registry-modal > div > div:first-child > div:first-child,
+    #transactions-modal > div > div:first-child > div:first-child {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.75rem !important;
+    }
+    #gmv-details-modal h3,
+    #stores-overview-modal h3,
+    #trending-modal h3,
+    #leads-modal h3,
+    #agent-load-modal h3,
+    #store-api-modal h3,
+    #registered-stores-modal h3,
+    #kyc-registry-modal h3,
+    #banking-registry-modal h3,
+    #complaints-modal h3,
+    #premium-membership-modal h3,
+    #live-chat-modal h3,
+    #warranty-registry-modal h3,
+    #users-registry-modal h3,
+    #transactions-modal h3 {
+      padding-right: 2.75rem !important;
+      font-size: 1.15rem !important;
+      line-height: 1.25 !important;
+      overflow-wrap: break-word !important;
+      word-break: normal !important;
+    }
+    #gmv-details-modal p,
+    #stores-overview-modal p,
+    #trending-modal p,
+    #leads-modal p,
+    #agent-load-modal p,
+    #store-api-modal p,
+    #registered-stores-modal p,
+    #kyc-registry-modal p,
+    #banking-registry-modal p,
+    #complaints-modal p,
+    #premium-membership-modal p,
+    #live-chat-modal p,
+    #warranty-registry-modal p,
+    #users-registry-modal p,
+    #transactions-modal p {
+      overflow-wrap: break-word !important;
+      word-break: normal !important;
+    }
+    #gmv-close-btn,
+    #so-close-btn,
+    #ts-close-btn,
+    #ld-close-btn,
+    #al-close-btn,
+    #sa-close-btn,
+    #rs-close-btn,
+    #kr-close-btn,
+    #bk-close-btn,
+    #cp-close-btn,
+    #pm-close-btn,
+    #lc-close-btn,
+    #wr-close-btn,
+    #tu-close-btn,
+    #tx-close-btn {
+      position: absolute !important;
+      top: 0.85rem !important;
+      right: 0.85rem !important;
+      z-index: 25 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      border-radius: 0.65rem !important;
+    }
+    /* Keep header stat pill badges crisp and horizontal (never letter-wrapped!) */
+    #gmv-details-modal > div > div:first-child > div:first-child > div:first-child,
+    #stores-overview-modal > div > div:first-child > div:first-child > div:first-child,
+    #leads-modal > div > div:first-child > div:first-child > div:first-child,
+    #agent-load-modal > div > div:first-child > div:first-child > div:first-child {
+      width: 100% !important;
+      flex: 1 1 100% !important;
+      min-width: 0 !important;
+    }
+    #stores-overview-modal .rounded-full,
+    #gmv-details-modal .rounded-full,
+    #leads-modal .rounded-full,
+    #agent-load-modal .rounded-full {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    /* Active Merchant Stores donut + legend stacked cleanly below pills */
+    #so-donut {
+      width: 100% !important;
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 0.9rem !important;
+      padding: 0.7rem 0.85rem !important;
+      border-radius: 0.875rem !important;
+      background: rgba(148, 163, 184, 0.08) !important;
+      border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    }
+    #so-donut > svg {
+      width: 76px !important;
+      height: 76px !important;
+      flex-shrink: 0 !important;
+    }
+    #so-donut > div {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+    /* Responsive modal filter/search toolbars: full-width search, balanced date/select pairs, proper chevron padding */
+    #gmv-details-modal > div > div:first-child input[type="search"],
+    #stores-overview-modal > div > div:first-child input[type="search"],
+    #trending-modal > div > div:first-child input[type="search"],
+    #leads-modal > div > div:first-child input[type="search"],
+    #agent-load-modal > div > div:first-child input[type="search"],
+    #store-api-modal > div > div:first-child input[type="search"],
+    #registered-stores-modal > div > div:first-child input[type="search"],
+    #kyc-registry-modal > div > div:first-child input[type="search"],
+    #banking-registry-modal > div > div:first-child input[type="search"],
+    #complaints-modal > div > div:first-child input[type="search"],
+    #premium-membership-modal > div > div:first-child input[type="search"],
+    #live-chat-modal > div > div:first-child input[type="search"],
+    #warranty-registry-modal > div > div:first-child input[type="search"],
+    #users-registry-modal > div > div:first-child input[type="search"],
+    #transactions-modal > div > div:first-child input[type="search"] {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      order: 2;
+    }
+    #gmv-details-modal > div > div:first-child label,
+    #leads-modal > div > div:first-child label,
+    #trending-modal > div > div:first-child label,
+    #transactions-modal > div > div:first-child label {
+      flex: 1 1 calc(50% - 0.3rem) !important;
+      min-width: 132px !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.35rem !important;
+      order: 1;
+    }
+    #gmv-details-modal > div > div:first-child input[type="date"],
+    #leads-modal > div > div:first-child input[type="date"],
+    #trending-modal > div > div:first-child input[type="date"],
+    #transactions-modal > div > div:first-child input[type="date"] {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding-left: 0.45rem !important;
+      padding-right: 0.35rem !important;
+      font-size: 11px !important;
+    }
+    #gmv-details-modal > div > div:first-child select,
+    #stores-overview-modal > div > div:first-child select,
+    #leads-modal > div > div:first-child select,
+    #agent-load-modal > div > div:first-child select,
+    #store-api-modal > div > div:first-child select,
+    #registered-stores-modal > div > div:first-child select,
+    #kyc-registry-modal > div > div:first-child select,
+    #banking-registry-modal > div > div:first-child select,
+    #complaints-modal > div > div:first-child select,
+    #premium-membership-modal > div > div:first-child select,
+    #live-chat-modal > div > div:first-child select,
+    #warranty-registry-modal > div > div:first-child select,
+    #users-registry-modal > div > div:first-child select,
+    #transactions-modal > div > div:first-child select {
+      flex: 1 1 calc(50% - 0.3rem) !important;
+      min-width: 125px !important;
+      padding-right: 1.75rem !important;
+      order: 3;
+      text-overflow: ellipsis !important;
+    }
+    #gmv-download-all, #so-download-all, #ts-download, #ld-download, #al-download,
+    #sa-download, #rs-download, #kr-download, #bk-download, #cp-download,
+    #pm-download, #lc-download, #wr-download, #tu-download, #tx-download {
+      flex: 1 1 auto !important;
+      min-height: 36px !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      order: 4;
+    }
+    #gmv-refresh, #so-refresh, #ts-refresh, #ld-refresh, #al-refresh,
+    #sa-refresh, #rs-refresh, #kr-refresh, #bk-refresh, #cp-refresh,
+    #pm-refresh, #lc-refresh, #wr-refresh, #tu-refresh, #tx-refresh {
+      flex: 0 0 38px !important;
+      min-height: 36px !important;
+      width: 38px !important;
+      order: 4;
+    }
+    #transactions-modal #tx-refresh {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      order: 0 !important;
+    }
+    #gmv-scroll-area, #so-scroll-area, #ts-scroll-area, #ld-scroll-area, #al-scroll-area,
+    #sa-scroll-area, #rs-scroll-area, #kr-scroll-area, #bk-scroll-area, #cp-scroll-area,
+    #pm-scroll-area, #lc-scroll-area, #wr-scroll-area, #tu-scroll-area {
+      -webkit-overflow-scrolling: touch !important;
+      min-height: 180px !important;
+    }
+    #gmv-table-wrap, #so-table-wrap, #ts-table-wrap, #ld-table-wrap, #al-table-wrap,
+    #sa-table-wrap, #rs-table-wrap, #kr-table-wrap, #bk-table-wrap, #cp-table-wrap,
+    #pm-table-wrap, #lc-table-wrap, #wr-table-wrap, #tu-table-wrap, #tx-table-wrap {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    /* Make modal shell itself scroll smoothly on small phones when header + chart + table exceed viewport */
+    [role="dialog"] > div {
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    #so-docs-close, #kr-docs-close, #bk-docs-close {
+      position: absolute !important;
+      top: 0.75rem !important;
+      right: 0.75rem !important;
+      z-index: 30 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+    }
+    /* Pin close button top-right on newer hub modals (User Ratings, Store Analytics, Orders, Testimonials) */
+    #admin-user-ratings-modal > div > div:first-child,
+    #admin-store-analytics-modal > div > div:first-child,
+    #admin-orders-hub-modal > div > div:first-child,
+    #admin-testimonials-hub-modal > div > div:first-child {
+      position: relative !important;
+      padding: 0.9rem 1rem !important;
+      padding-right: 3.35rem !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.6rem !important;
+    }
+    #admin-user-ratings-modal button[aria-label^="Close "],
+    #admin-store-analytics-modal button[aria-label^="Close "],
+    #admin-orders-hub-modal button[aria-label^="Close "],
+    #admin-testimonials-hub-modal button[aria-label^="Close "] {
+      position: absolute !important;
+      top: 0.75rem !important;
+      right: 0.75rem !important;
+      z-index: 30 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      border-radius: 0.65rem !important;
+      margin: 0 !important;
+    }
+    /* Fix User Ratings Hub toolbar: wrap cleanly, full-width search, NO letter-by-letter pill stacking */
+    #admin-user-ratings-modal > div > div:nth-child(2) {
+      flex-wrap: wrap !important;
+      white-space: normal !important;
+      overflow-x: visible !important;
+      padding: 0.75rem 1rem !important;
+      gap: 0.5rem !important;
+    }
+    #admin-user-ratings-modal #ur-search {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      order: 1 !important;
+    }
+    #admin-user-ratings-modal #ur-filter {
+      flex: 1 1 65% !important;
+      min-width: 150px !important;
+      padding-right: 1.75rem !important;
+      order: 2 !important;
+    }
+    #admin-user-ratings-modal #ur-clear-btn {
+      order: 2 !important;
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+    }
+    #admin-user-ratings-modal #ur-count-badge,
+    #admin-user-ratings-modal #ur-sel-badge {
+      white-space: nowrap !important;
+      flex: 0 0 auto !important;
+      order: 3 !important;
+    }
+    #admin-user-ratings-modal > div > div:nth-child(2) > div.flex-1 {
+      display: none !important;
+    }
+    #admin-user-ratings-modal > div > div:nth-child(2) > button[onclick*="urPrint"],
+    #admin-user-ratings-modal > div > div:nth-child(2) > button[onclick*="urShare"],
+    #admin-user-ratings-modal > div > div:nth-child(2) > button[onclick*="urExportPdf"],
+    #admin-user-ratings-modal > div > div:nth-child(2) > button[onclick*="urExportCsv"] {
+      flex: 1 1 calc(25% - 0.4rem) !important;
+      min-width: 66px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      order: 4 !important;
+      padding-left: 0.4rem !important;
+      padding-right: 0.4rem !important;
+    }
+    /* Fix Transactions modal search wrapper & bottom footer clipping on mobile */
+    #transactions-modal div:has(> #tx-search) {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      order: 1 !important;
+    }
+    #transactions-modal #tx-range,
+    #transactions-modal #tx-f-payment,
+    #transactions-modal #tx-f-settle,
+    #transactions-modal #tx-f-cancel,
+    #transactions-modal #tx-sort {
+      flex: 1 1 calc(50% - 0.3rem) !important;
+      min-width: 125px !important;
+      order: 2 !important;
+      padding-right: 1.75rem !important;
+    }
+    #transactions-modal #tx-sel-count,
+    #transactions-modal #tx-count {
+      order: 4 !important;
+      white-space: nowrap !important;
+      margin-left: 0 !important;
+    }
+    #transactions-modal #tx-dl-csv,
+    #transactions-modal #tx-print,
+    #transactions-modal #tx-print-pdf,
+    #transactions-modal #tx-share {
+      flex: 1 1 calc(25% - 0.38rem) !important;
+      min-width: 62px !important;
+      justify-content: center !important;
+      order: 3 !important;
+    }
+    #transactions-modal > div > div:last-child {
+      flex-shrink: 0 !important;
+      padding: 0.65rem 1rem !important;
+      gap: 0.5rem !important;
+    }
+    /* Uniform Print / PDF / Share / CSV / Refresh row across all registry modals */
+    #sa-print, #sa-share,
+    #rs-print, #rs-pdf, #rs-share,
+    #kr-print, #kr-pdf, #kr-share,
+    #bk-print, #bk-pdf, #bk-share,
+    #cp-print, #cp-pdf, #cp-share,
+    #pm-print, #pm-pdf, #pm-share,
+    #lc-print, #lc-pdf, #lc-share,
+    #wr-print, #wr-pdf, #wr-share,
+    #tu-print, #tu-pdf, #tu-share {
+      flex: 1 1 calc(25% - 0.38rem) !important;
+      min-width: 64px !important;
+      min-height: 36px !important;
+      justify-content: center !important;
+      white-space: nowrap !important;
+      order: 4 !important;
+    }
+    /* Prevent modal footer truncation on narrow phones */
+    [role="dialog"] > div > div:last-child {
+      flex-shrink: 0 !important;
+    }
+    /* Fix Orders & Testimonials workspace search rows on mobile */
+    #oh-search {
+      flex: 1 1 100% !important;
+      min-width: 0 !important;
+    }
+    div:has(> #oh-search) {
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+    }
+    /* Ensure crisp modal padding on small screens so headers/footers breathe */
+    [role="dialog"] > div {
+      max-height: 94dvh !important;
+    }
+  }
+  /* Global modal table header guard: NEVER split RANK into RAN/K or RA/NK */
+  [role="dialog"] thead th {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+</style>
 <body class="bg-background text-on-surface antialiased font-body-md overflow-x-clip min-h-screen flex admin-hero-bg">
 <div id="admin-inline-auth-gate" class="fixed inset-0 z-[200000] bg-slate-50 dark:bg-[#060913] text-slate-900 dark:text-slate-100 flex flex-col justify-between p-4 sm:p-6 overflow-y-auto transition-colors duration-300" style="background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px); background-size: 24px 24px;">
   <!-- Top Bar matching Admin Login -->
@@ -1507,7 +1970,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- Multi-Tenant Orders Summary Card (clickable -> Detailed Orders Popup) -->
 <div id="kpi-orders-hub-card" role="button" tabindex="0" onclick="window.openAdminOrdersModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminOrdersModal();}" aria-haspopup="dialog" aria-label="Orders Command Card — open detailed orders popup" class="admin-kpi-card p-5 bg-surface-container-lowest/95 border border-sky-500/30 relative overflow-hidden cursor-pointer transition-all hover:border-sky-400 hover:shadow-lg">
   <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400"></div>
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
         <span class="material-symbols-outlined notranslate" translate="no">shopping_bag</span>
@@ -1520,25 +1983,25 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 max-w-xl">
-      <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:flex-1 lg:max-w-xl min-w-0">
+      <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-indigo-400 uppercase">Latest Order</div>
         <div id="ohc-latest" class="text-xs font-black text-on-surface truncate mt-0.5">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">Delivered</div>
         <div id="ohc-delivered" class="text-base font-black text-emerald-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">Cancelled</div>
         <div id="ohc-cancelled" class="text-base font-black text-rose-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">RTO</div>
         <div id="ohc-rto" class="text-base font-black text-amber-400">—</div>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 text-xs font-bold text-sky-400 shrink-0">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-sky-400 shrink-0 self-end lg:self-auto">
       <span>Open Orders Hub</span>
       <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
     </div>
@@ -1546,7 +2009,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <!-- Multi-Tenant Testimonials & Sentiment Pulse Card (clickable -> Detailed Testimonials Popup) -->
 <div id="admin-testimonials-pulse-card" role="button" tabindex="0" onclick="window.openAdminTestimonialsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminTestimonialsModal();}" aria-haspopup="dialog" aria-label="Testimonials &amp; Sentiment Pulse — open detailed testimonials popup" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-white to-purple-500/10 dark:via-surface-container-lowest/95 border border-emerald-500/30 hover:border-emerald-400 hover:shadow-lg transition-all shadow-sm mb-3 cursor-pointer">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
         <span class="material-symbols-outlined notranslate" translate="no">format_quote</span>
@@ -1559,29 +2022,29 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 flex-1 max-w-2xl">
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full lg:flex-1 lg:max-w-2xl min-w-0">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">Positive</div>
         <div id="adm-tst-pos" class="text-base font-black text-emerald-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-rose-400 uppercase">Negative</div>
         <div id="adm-tst-neg" class="text-base font-black text-rose-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25">
+      <div class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-sky-400 uppercase">By Buyers</div>
         <div id="adm-tst-buyers" class="text-base font-black text-sky-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/25">
+      <div class="px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">By Sellers</div>
         <div id="adm-tst-sellers" class="text-base font-black text-purple-400">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">Pending</div>
         <div id="adm-tst-pending" class="text-base font-black text-amber-400">—</div>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 shrink-0">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 shrink-0 self-end lg:self-auto">
       <span>Open Testimonials Hub</span>
       <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
     </div>
@@ -1589,7 +2052,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <!-- Multi-Tenant User Ratings Card (Product vs Store Ratings + Unrated Delivered Orders -> Popup Modal) -->
 <div id="admin-user-ratings-card" role="button" tabindex="0" onclick="window.openAdminRatingsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminRatingsModal();}" aria-haspopup="dialog" aria-label="User Ratings Hub — open detailed ratings popup" class="block p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-cyan-500/10 dark:via-surface-container-lowest/95 border border-amber-500/30 hover:border-amber-400 hover:shadow-lg transition-all shadow-sm mb-3 cursor-pointer">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
         <span class="material-symbols-outlined notranslate" translate="no">star_rate</span>
@@ -1599,41 +2062,41 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
           <div class="font-mono text-[11px] font-bold text-amber-500 uppercase tracking-wider">User Ratings (Product &amp; Store)</div>
           <span id="adm-rat-live-pill" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>LIVE</span></span>
         </div>
-        <div id="adm-rat-recent" class="text-xs font-bold text-on-surface mt-0.5 truncate max-w-[260px]">Recent: —</div>
+        <div id="adm-rat-recent" class="text-xs font-bold text-on-surface mt-0.5 truncate max-w-full sm:max-w-[260px]">Recent: —</div>
         <div id="adm-rat-updated" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Syncing…</div>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 flex-1 max-w-4xl">
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('rated')" class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 hover:border-amber-400 transition-colors">
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 w-full lg:flex-1 lg:max-w-4xl min-w-0">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('rated')" class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 hover:border-amber-400 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-amber-500 uppercase">Rated Total</div>
         <div id="adm-rat-rated" class="text-base font-black text-amber-500">—</div>
         <div id="adm-rat-avg" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">Avg — ★</div>
       </div>
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_product')" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400 transition-colors">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_product')" class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Product <span class="opacity-75">(4–5★)</span></div>
         <div id="adm-rat-pos-prod" class="text-base font-black text-emerald-500">—</div>
         <div id="adm-rat-neu-prod" onclick="event.stopPropagation();window.openAdminRatingsModal('neu_product')" class="text-[10px] font-mono font-bold text-amber-500 hover:underline">3★ Neu: —</div>
       </div>
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_product')" class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 hover:border-rose-400 transition-colors">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_product')" class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 hover:border-rose-400 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Product <span class="opacity-75">(1–2★)</span></div>
         <div id="adm-rat-neg-prod" class="text-base font-black text-rose-500">—</div>
       </div>
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_store')" class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:border-teal-400 transition-colors">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('pos_store')" class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 hover:border-teal-400 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store <span class="opacity-75">(4–5★)</span></div>
         <div id="adm-rat-pos-store" class="text-base font-black text-teal-500">—</div>
         <div id="adm-rat-neu-store" onclick="event.stopPropagation();window.openAdminRatingsModal('neu_store')" class="text-[10px] font-mono font-bold text-amber-500 hover:underline">3★ Neu: —</div>
       </div>
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_store')" class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25 hover:border-orange-400 transition-colors">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('neg_store')" class="px-3 py-2 rounded-xl bg-orange-500/10 border border-orange-500/25 hover:border-orange-400 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store <span class="opacity-75">(1–2★)</span></div>
         <div id="adm-rat-neg-store" class="text-base font-black text-orange-500">—</div>
       </div>
-      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('unrated')" class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30 hover:border-slate-300 transition-colors">
+      <div role="button" tabindex="0" onclick="event.stopPropagation();window.openAdminRatingsModal('unrated')" class="px-3 py-2 rounded-xl bg-slate-500/10 border border-slate-400/30 hover:border-slate-300 transition-colors min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-300 uppercase">Not Rated</div>
         <div id="adm-rat-unrated" class="text-base font-black text-on-surface">—</div>
         <div id="adm-rat-pending" class="text-[9px] font-mono text-amber-500">Pending: —</div>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 text-xs font-bold text-amber-500 shrink-0">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-amber-500 shrink-0 self-end lg:self-auto">
       <span>Open Ratings Hub</span>
       <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
     </div>
@@ -1641,7 +2104,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <!-- Multi-Tenant Store Analytics & Anomaly Radar Card (clickable -> All-Tenants Modal) -->
 <div id="admin-store-analytics-card" role="button" tabindex="0" onclick="window.openAdminAnalyticsModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAdminAnalyticsModal();}" aria-haspopup="dialog" aria-label="Store Analytics & Anomaly Radar — open all-tenant telemetry popup" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-white to-cyan-500/10 dark:via-surface-container-lowest/95 border border-emerald-500/30 hover:border-emerald-400 hover:shadow-lg transition-all shadow-sm mb-3 cursor-pointer">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shrink-0">
         <span class="material-symbols-outlined notranslate" translate="no">monitoring</span>
@@ -1654,33 +2117,33 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <div id="adm-ana-updated" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Syncing all tenants…</div>
       </div>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 flex-1 max-w-4xl">
-      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 w-full lg:flex-1 lg:max-w-4xl min-w-0">
+      <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Total GMV</div>
         <div id="adm-ana-gmv" class="text-base font-black text-emerald-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25">
+      <div class="px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-cyan-500 uppercase">Inv Value</div>
         <div id="adm-ana-inv" class="text-base font-black text-cyan-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25">
+      <div class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">OOS SKUs</div>
         <div id="adm-ana-oos" class="text-base font-black text-rose-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+      <div class="px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-indigo-500 uppercase">Visitors</div>
         <div id="adm-ana-visitors" class="text-base font-black text-indigo-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+      <div class="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-amber-500 uppercase">Anomalies</div>
         <div id="adm-ana-anomalies" class="text-base font-black text-amber-500">—</div>
       </div>
-      <div class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25">
+      <div class="px-3 py-2 rounded-xl bg-teal-500/10 border border-teal-500/25 min-w-0 overflow-hidden">
         <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Avg Health</div>
         <div id="adm-ana-health" class="text-base font-black text-teal-500">—</div>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-500 shrink-0">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-500 shrink-0 self-end lg:self-auto">
       <span>Open Radar</span>
       <span class="material-symbols-outlined text-base notranslate" translate="no">open_in_full</span>
     </div>
@@ -1836,15 +2299,19 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <p id="kyc-health-note" class="text-[10px] text-outline leading-snug w-full sm:w-auto sm:max-w-[200px]">Syncing live KYC…</p>
 </div>
 <!-- Tabular Ledger -->
-<div class="mt-space-sm overflow-x-auto custom-scrollbar">
-<table class="w-full text-left border-collapse">
+<div class="mt-space-sm flex items-center justify-between text-[10px] font-mono text-outline sm:hidden px-0.5 mb-1">
+<span>KYC Queue</span>
+<span>Swipe table →</span>
+</div>
+<div class="mt-space-sm overflow-x-auto custom-scrollbar" style="-webkit-overflow-scrolling:touch">
+<table class="w-full min-w-[680px] text-left border-collapse">
 <thead>
 <tr class="border-b border-outline-variant/60 font-label-sm text-label-sm text-outline">
-<th class="py-2.5 px-2">Store / Merchant</th>
-<th class="py-2.5 px-2">Verification / Score</th>
-<th class="py-2.5 px-2">Docs &amp; Bank</th>
-<th class="py-2.5 px-2">Status</th>
-<th class="py-2.5 px-2 text-right">Actions</th>
+<th class="py-2.5 px-2 whitespace-nowrap min-w-[160px]">Store / Merchant</th>
+<th class="py-2.5 px-2 whitespace-nowrap">Verification / Score</th>
+<th class="py-2.5 px-2 whitespace-nowrap min-w-[150px]">Docs &amp; Bank</th>
+<th class="py-2.5 px-2 whitespace-nowrap min-w-[96px]">Status</th>
+<th class="py-2.5 px-2 text-right whitespace-nowrap">Actions</th>
 </tr>
 </thead>
 <tbody id="admin-kyc-tbody" class="divide-y divide-outline-variant/30 text-body-sm font-body-sm">
@@ -1867,50 +2334,50 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 <!-- Ingestion Stream Metrics -->
 <div class="mt-space-sm space-y-space-xs font-label-sm text-label-sm">
-<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[16px] notranslate" translate="no" data-icon="chat">chat</span>
+<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0 notranslate" translate="no" data-icon="chat">chat</span>
 <span class="text-on-surface font-semibold">WhatsApp Cloud Webhook</span>
 </div>
-<div class="flex items-center gap-3">
-<span class="text-primary" id="inbound-wa-count">—</span>
+<div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap ml-auto">
+<span class="text-primary font-bold" id="inbound-wa-count">—</span>
 <span class="text-outline" id="inbound-wa-sub">WhatsApp tickets</span>
 </div>
 </div>
-<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-secondary text-[16px] notranslate" translate="no" data-icon="ads_click">ads_click</span>
+<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0 notranslate" translate="no" data-icon="ads_click">ads_click</span>
 <span class="text-on-surface font-semibold">Meta Graph Ingestion API</span>
 </div>
-<div class="flex items-center gap-3">
-<span class="text-on-surface" id="inbound-meta-count">—</span>
+<div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap ml-auto">
+<span class="text-on-surface font-bold" id="inbound-meta-count">—</span>
 <span class="text-primary font-semibold" id="inbound-meta-status">Syncing…</span>
 </div>
 </div>
-<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-outline text-[16px] notranslate" translate="no" data-icon="sync_alt">sync_alt</span>
+<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-outline text-[16px] shrink-0 notranslate" translate="no" data-icon="sync_alt">sync_alt</span>
 <span class="text-on-surface font-semibold">LinkedIn Lead Sync</span>
 </div>
-<div class="flex items-center gap-3">
-<span class="text-on-surface" id="inbound-other-count">—</span>
+<div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap ml-auto">
+<span class="text-on-surface font-bold" id="inbound-other-count">—</span>
 <span class="text-primary font-semibold" id="inbound-li-status">Syncing…</span>
 </div>
 </div>
-<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[16px] notranslate" translate="no" data-icon="memory">memory</span>
+<div class="p-space-xs px-space-sm rounded bg-surface-container-low border border-outline-variant flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0 notranslate" translate="no" data-icon="memory">memory</span>
 <span class="text-on-surface font-semibold">Redis Stream Event Bus</span>
 </div>
-<div class="flex items-center gap-3">
-<span class="text-primary" id="inbound-last-activity">—</span>
+<div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap ml-auto">
+<span class="text-primary font-bold" id="inbound-last-activity">—</span>
 <span class="text-outline" id="inbound-bus-sub">Live overview</span>
 </div>
 </div>
 </div>
 </div>
 <!-- Live Event Ticker Log -->
-</div><div id="admin-section-telemetry" class="flex-1 min-h-[240px] p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
+</div><div id="admin-section-telemetry" class="flex-1 min-h-[110px] max-h-[280px] lg:min-h-[240px] lg:max-h-[340px] p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col">
 <h4 id="tel-log-heading"><span class="material-symbols-outlined notranslate" translate="no" style="font-size:16px;color:#0284c7">terminal</span>Live Event Telemetry Log</h4>
 <div id="admin-inbound-ticker" class="flex-1 min-h-0 bg-surface-container-high/60 rounded p-2 text-on-surface-variant font-mono space-y-1 text-[11px] leading-tight overflow-y-auto custom-scrollbar">
 
@@ -4804,7 +5271,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   <!-- ========================================================================= -->
   <!-- MASTER SELLERHUB PLATFORM FOOTER                                          -->
   <!-- ========================================================================= -->
-  <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-16 pb-12 transition-colors">
+  <footer class="admin-solid-footer w-full bg-white/95 dark:bg-[#060910]/95 backdrop-blur-xl text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-white/10 pt-14 pb-10 shadow-[0_-10px_30px_-15px_rgba(15,23,42,0.18)] transition-colors">
     <div class="max-w-[1720px] mx-auto px-4 sm:px-8">
       
       <div class="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-black/10 dark:border-white/10">
@@ -6623,7 +7090,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     if(!o)return;
     window.__adminOverviewCache=o;
     var s=o.stores||{},k=o.kyc||{},b=o.banking||{},g=o.growth||{},t=o.tickets||{},m=o.membership||{},w=o.warranties||{};
-    set('ov-stores-val',inr.format(s.total||0)); set('ov-stores-sub1','+'+inr.format(s.newLast30d||0)+' new (30d)');
+    set('ov-stores-val',inr.format(s.total||0)); set('ov-stores-sub1','+'+inr.format(s.newLast30d||0)+' new (30d)'); set('ov-stores-sub2',inr.format(s.active!=null?s.active:(s.total||0))+' active');
     set('ov-kyc-val',inr.format(k.done||0)+' / '+inr.format(k.pending||0)); set('ov-kyc-sub1',inr.format(k.actionRequired||0)+' action needed'); set('ov-kyc-sub2',inr.format(k.total||0)+' total');
     set('ov-bank-val',inr.format(b.verified||0)); set('ov-bank-sub1',inr.format(b.pending||0)+' pending verify'); set('ov-bank-sub2',inr.format(b.missing||0)+' not added');
     set('ov-growth-val',(g.ordersGrowthPct>0?'+':'')+(g.ordersGrowthPct||0)+'%'); set('ov-growth-sub1',inr.format(g.ordersLast30d||0)+' orders (30d)'); set('ov-growth-sub2','GMV ₹'+inr.format(Math.round((g.gmvPaiseLast30d||0)/100)));
@@ -7404,7 +7871,7 @@ var pauseState = {};
           </div>
         </div>
         <div id="so-donut" class="shrink-0 flex items-center gap-3"></div>
-        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface_container hover:bg-surface-container_high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
+        <button type="button" id="so-close-btn" aria-label="Close stores list" class="w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center shrink-0 cursor-pointer"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-3">
         <div class="rounded-2xl border border-outline-variant bg-surface-container p-3 flex items-center gap-3">
@@ -8765,7 +9232,7 @@ var pauseState = {};
         <span>Could not load agent load.</span>
         <button type="button" id="al-retry" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer shrink-0">Retry</button>
       </div>
-      <div id="al-table-wrap" class="hidden">
+      <div id="al-table-wrap" class="hidden overflow-x-auto">
         <table class="w-full text-left border-collapse" style="table-layout:fixed;min-width:2240px">
           <colgroup id="al-colgroup"></colgroup>
           <thead id="al-thead"></thead>

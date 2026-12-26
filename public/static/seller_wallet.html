@@ -17,13 +17,27 @@
     .font-display { font-family: 'Space Grotesk', sans-serif; }
     .font-mono { font-family: 'JetBrains Mono', monospace; }
     @media print {
+      body.printing-ledger-receipts > *:not(#ledger-receipt-print-sheet) {
+        display: none !important;
+      }
+      body.printing-ledger-receipts #ledger-receipt-print-sheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
       #seller-unified-sidebar,
       header,
       .no-print,
       #wallet-toast,
       #withdraw-modal,
-      #account-modal,
-      #receipt-modal {
+      #account-modal {
+        display: none !important;
+      }
+      body:not(.printing-ledger-receipts) #receipt-modal {
         display: none !important;
       }
       .lg\:pl-64,
@@ -42,6 +56,16 @@
         background: #ffffff !important;
         color: #0f172a !important;
         box-shadow: none !important;
+      }
+      .ledger-receipt-sheet-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        padding: 18px !important;
+        margin-bottom: 16px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
       }
     }
   </style>
@@ -161,7 +185,7 @@
       </section>
 
       <!-- 4 KPI Balance Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <div class="print-card p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/5 to-white dark:to-[#0c101e] border border-emerald-500/30 shadow-sm">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
             <span class="font-bold uppercase tracking-wider">Available Balance</span>
@@ -207,48 +231,19 @@
         </div>
       </section>
 
-      <!-- Analytics Chart + Payout Destinations Grid -->
-      <section class="no-print grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <!-- 6-Month Cashflow Chart -->
-        <div class="xl:col-span-2 p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">6-Month Cashflow &amp; Settlements</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Net Order Credits vs Bank/UPI Payouts</p>
-            </div>
-            <div class="flex items-center gap-3 text-[11px] font-mono">
-              <span class="inline-flex items-center gap-1.5 text-emerald-500"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Credits</span>
-              <span class="inline-flex items-center gap-1.5 text-indigo-500"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Payouts</span>
-            </div>
+      <!-- 6-Month Cashflow Chart -->
+      <section class="no-print p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">6-Month Cashflow &amp; Settlements</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Net Order Credits vs Bank/UPI Payouts</p>
           </div>
-          <div id="wallet-cashflow-chart" class="h-48 w-full flex items-center justify-center"></div>
-        </div>
-
-        <!-- Payout Destinations & Auto-Settlement Config -->
-        <div class="p-5 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Payout Accounts</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Verified UPI &amp; Bank destinations</p>
-            </div>
-            <button type="button" onclick="openAccountModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 whitespace-nowrap cursor-pointer">
-              + Add Account
-            </button>
-          </div>
-
-          <div id="payout-accounts-list" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
-
-          <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-600 dark:text-slate-300">Settlement Cadence</span>
-              <select id="payout-cadence-select" onchange="saveSettlementCadence(this.value)" class="text-xs font-bold rounded-lg px-2.5 py-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                <option value="INSTANT_UPI">Instant UPI</option>
-                <option value="DAILY_T1">Daily (T+1)</option>
-                <option value="WEEKLY">Weekly (Every Mon)</option>
-              </select>
-            </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono">
+            <span class="inline-flex items-center gap-1.5 text-emerald-500"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Credits</span>
+            <span class="inline-flex items-center gap-1.5 text-indigo-500"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Payouts</span>
           </div>
         </div>
+        <div id="wallet-cashflow-chart" class="h-48 w-full flex items-center justify-center"></div>
       </section>
 
       <!-- Transactions Ledger Toolbar & Table -->
@@ -271,6 +266,11 @@
               </div>
               <input id="wallet-from-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="From Date" />
               <input id="wallet-to-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="To Date" />
+              <span id="txn-selected-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/25">0 Selected</span>
+              <button type="button" id="btn-print-selected-receipts" onclick="printSelectedReceipts()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+                <span id="btn-print-selected-label">Print Receipts</span>
+              </button>
             </div>
           </div>
         </div>
@@ -279,6 +279,7 @@
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-black/30 text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[11px]">
+                <th class="py-3.5 px-3 w-10 no-print"><input type="checkbox" id="txn-select-all" onchange="toggleAllTxns(this.checked)" aria-label="Select all transactions" class="accent-indigo-600 cursor-pointer" /></th>
                 <th class="py-3.5 px-4 whitespace-nowrap">Date &amp; Ref ID</th>
                 <th class="py-3.5 px-4 min-w-[210px]">Description</th>
                 <th class="py-3.5 px-4 whitespace-nowrap">Party / Destination</th>
@@ -392,7 +393,7 @@
       </div>
       <div id="receipt-body" class="space-y-2 text-xs font-mono"></div>
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-white/10">
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 inline-flex items-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="printSingleLedgerReceipt(ACTIVE_RECEIPT_TXN_ID)" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
           <span>Print Receipt</span>
         </button>
@@ -400,6 +401,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Dedicated Individual & Collective Ledger Receipt Print Sheet -->
+  <div id="ledger-receipt-print-sheet" class="hidden" aria-hidden="true"></div>
 
   <!-- Toast -->
   <div id="wallet-toast" class="fixed bottom-6 right-6 z-[100001] hidden px-4 py-3 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 shadow-2xl text-xs font-bold">
@@ -409,6 +413,8 @@
   <script>
     let WALLET_STATE = null;
     let ACTIVE_STORE_ID = '';
+    let ACTIVE_RECEIPT_TXN_ID = '';
+    let selectedTxnIds = new Set();
     let currentTypeFilter = 'ALL';
     let currentSearch = '';
     let walletSyncCountdown = 20;
@@ -564,6 +570,13 @@
         if (!document.hidden) loadWalletData(true);
       });
       window.addEventListener('focus', () => loadWalletData(true));
+      window.addEventListener('sellerhub:realtime', (ev) => {
+        const tbl = String((ev && ev.detail && ev.detail.table) || '');
+        const evtType = String((ev && ev.detail && ev.detail.eventType) || '');
+        if (!tbl || evtType === 'RECONNECT' || ['orders', 'wallet_transactions', 'buyer_payment_transactions', 'sync_app_state'].includes(tbl)) {
+          loadWalletData(true);
+        }
+      });
     }
 
     function renderWalletDashboard() {
@@ -653,6 +666,37 @@
       `).join('');
     }
 
+    function updateTxnSelectionUi() {
+      const txns = WALLET_STATE?.transactions || [];
+      const validIds = new Set(txns.map(t => t.id));
+      selectedTxnIds.forEach(id => { if (!validIds.has(id)) selectedTxnIds.delete(id); });
+      const selCount = selectedTxnIds.size;
+      const badge = document.getElementById('txn-selected-badge');
+      if (badge) badge.textContent = `${selCount} Selected`;
+      const lbl = document.getElementById('btn-print-selected-label');
+      if (lbl) lbl.textContent = selCount > 0 ? `Print Receipts (${selCount})` : 'Print Receipts';
+      const allChk = document.getElementById('txn-select-all');
+      if (allChk) {
+        allChk.checked = txns.length > 0 && selCount === txns.length;
+        allChk.indeterminate = selCount > 0 && selCount < txns.length;
+      }
+    }
+
+    function toggleTxnSelection(txnId, checked) {
+      if (checked) selectedTxnIds.add(txnId);
+      else selectedTxnIds.delete(txnId);
+      updateTxnSelectionUi();
+    }
+
+    function toggleAllTxns(checked) {
+      selectedTxnIds.clear();
+      if (checked) {
+        (WALLET_STATE?.transactions || []).forEach(t => selectedTxnIds.add(t.id));
+      }
+      updateTxnSelectionUi();
+      renderTransactionsTable(WALLET_STATE?.transactions || []);
+    }
+
     function renderTransactionsTable(txns) {
       const tbody = document.getElementById('wallet-transactions-tbody');
       const empty = document.getElementById('wallet-empty-state');
@@ -660,11 +704,13 @@
       if (!txns.length) {
         tbody.innerHTML = '';
         if (empty) empty.classList.remove('hidden');
+        updateTxnSelectionUi();
         return;
       }
       if (empty) empty.classList.add('hidden');
       tbody.innerHTML = txns.map(t => {
         const isCredit = t.direction === 'CREDIT';
+        const isSelected = selectedTxnIds.has(t.id);
         const statusTone =
           t.status === 'SETTLED'
             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
@@ -673,6 +719,9 @@
               : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
         return `
           <tr onclick="openReceiptModal('${escapeHtml(t.id)}')" class="hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer">
+            <td class="py-3.5 px-3 no-print" onclick="event.stopPropagation()">
+              <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleTxnSelection('${escapeHtml(t.id)}', this.checked)" aria-label="Select ${escapeHtml(t.referenceId)}" class="accent-indigo-600 cursor-pointer" />
+            </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               <div class="font-mono font-bold text-slate-900 dark:text-white">${escapeHtml(t.referenceId)}</div>
               <div class="text-[10px] font-mono text-slate-500">${escapeHtml((t.createdAt || '').slice(0, 16).replace('T', ' '))}</div>
@@ -693,13 +742,19 @@
               ${isCredit ? '+' : '-'}${formatInr(t.netInr)}
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap no-print" onclick="event.stopPropagation()">
-              <button type="button" onclick="openReceiptModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 whitespace-nowrap cursor-pointer">
-                Receipt
-              </button>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openReceiptModal('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 whitespace-nowrap cursor-pointer">
+                  Receipt
+                </button>
+                <button type="button" onclick="printSingleLedgerReceipt('${escapeHtml(t.id)}')" title="Print this Ledger Receipt" aria-label="Print ${escapeHtml(t.referenceId)}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 inline-flex items-center cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
+      updateTxnSelectionUi();
     }
 
     function setTxnTypeFilter(type) {
@@ -723,7 +778,107 @@
       showWalletToast(`Downloading ${format.toUpperCase()} statement...`);
     }
 
+    function buildLedgerReceiptCardHtml(txn, storeName, storeId, generatedStr) {
+      const isCredit = txn.direction === 'CREDIT';
+      const dt = txn.createdAt ? new Date(txn.createdAt).toLocaleString('en-IN') : '--';
+      return `
+        <div class="ledger-receipt-sheet-card" style="border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin-bottom:16px;background:#ffffff;color:#0f172a;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px;gap:12px;">
+            <div>
+              <div style="font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;color:#4f46e5;font-weight:700;">SellerHub Verified Ledger Receipt</div>
+              <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(txn.referenceId)} &bull; ${escapeHtml(txn.title)}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(txn.subtitle || '')}</div>
+            </div>
+            <div style="text-align:right;font-size:11px;color:#475569;">
+              <div style="font-weight:700;color:#0f172a;">${escapeHtml(storeName)}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;">Store ID: ${escapeHtml(storeId)}</div>
+              <div style="font-size:10px;">0% Commission Ledger</div>
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;font-family:'JetBrains Mono',monospace;">
+            <tbody>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Date &amp; Time</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(dt)}</td></tr>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Type / Direction</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(txn.type)} (${escapeHtml(txn.direction)})</td></tr>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Status</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(txn.status)}</td></tr>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Party / Bank</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(txn.customerOrBank || '--')}</td></tr>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Method</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(txn.paymentMethod || '--')}</td></tr>
+              ${txn.utr ? `<tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">UTR / Reference</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${escapeHtml(txn.utr)}</td></tr>` : ''}
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Gross Amount</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${formatInr(txn.grossInr)}</td></tr>
+              <tr><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;color:#475569;">Platform Fee</td><td style="padding:5px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">₹0 (0%)</td></tr>
+              <tr><td style="padding:8px 0 2px;font-size:13px;font-weight:800;color:#0f172a;">Net Amount</td><td style="padding:8px 0 2px;text-align:right;font-size:14px;font-weight:800;color:${isCredit ? '#059669' : '#e11d48'};">${isCredit ? '+' : '-'}${formatInr(txn.netInr)}</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:9px;color:#64748b;font-family:'JetBrains Mono',monospace;">
+            <span>Txn ID: ${escapeHtml(txn.id)}</span>
+            <span>Generated: ${escapeHtml(generatedStr)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function printLedgerReceipts(txns, heading) {
+      if (!Array.isArray(txns) || !txns.length) {
+        showWalletToast('No transactions available to print');
+        return;
+      }
+      const sheet = document.getElementById('ledger-receipt-print-sheet');
+      if (!sheet) { window.print(); return; }
+      const storeName = WALLET_STATE?.storeName || resolveActiveStoreId() || 'SellerHub Store';
+      const storeId = WALLET_STATE?.storeId || resolveActiveStoreId() || '--';
+      const generatedStr = new Date().toLocaleString('en-IN');
+      const totalCredits = txns.filter(t => t.direction === 'CREDIT').reduce((s, t) => s + Number(t.netInr || 0), 0);
+      const totalDebits = txns.filter(t => t.direction !== 'CREDIT').reduce((s, t) => s + Number(t.netInr || 0), 0);
+      const summaryBanner = txns.length > 1 ? `
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">
+          <h1 style="font-size:20px;font-weight:800;margin:0;color:#0f172a;">${escapeHtml(heading || 'Collective Ledger Receipts')}</h1>
+          <div style="font-size:11px;color:#475569;margin-top:4px;font-family:'JetBrains Mono',monospace;">
+            Store: ${escapeHtml(storeName)} (${escapeHtml(storeId)}) &bull; ${txns.length} receipt(s) &bull; Credits: +${formatInr(totalCredits)} &bull; Debits/Payouts: -${formatInr(totalDebits)} &bull; Net: ${formatInr(totalCredits - totalDebits)}
+          </div>
+        </div>
+      ` : '';
+      sheet.innerHTML = summaryBanner + txns.map(t => buildLedgerReceiptCardHtml(t, storeName, storeId, generatedStr)).join('');
+      sheet.classList.remove('hidden');
+      document.body.classList.add('printing-ledger-receipts');
+      const cleanup = () => {
+        document.body.classList.remove('printing-ledger-receipts');
+        sheet.classList.add('hidden');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => {
+        try { window.print(); } finally { setTimeout(cleanup, 1200); }
+      }, 60);
+    }
+
+    function printSingleLedgerReceipt(txnId) {
+      const targetId = txnId || ACTIVE_RECEIPT_TXN_ID;
+      const txn = (WALLET_STATE?.transactions || []).find(t => t.id === targetId);
+      if (!txn) {
+        showWalletToast('Receipt not found for printing');
+        return;
+      }
+      printLedgerReceipts([txn], `Ledger Receipt — ${txn.referenceId}`);
+    }
+
+    function printSelectedReceipts() {
+      const all = WALLET_STATE?.transactions || [];
+      const targets = selectedTxnIds.size > 0
+        ? all.filter(t => selectedTxnIds.has(t.id))
+        : all;
+      printLedgerReceipts(
+        targets,
+        selectedTxnIds.size > 0
+          ? `Selected Ledger Receipts (${targets.length})`
+          : `All Ledger Receipts (${targets.length})`
+      );
+    }
+
     function printWalletStatement() {
+      if (selectedTxnIds.size > 0) {
+        printSelectedReceipts();
+        return;
+      }
+      document.body.classList.remove('printing-ledger-receipts');
       window.print();
     }
 
@@ -853,6 +1008,7 @@
     function openReceiptModal(txnId) {
       const txn = (WALLET_STATE?.transactions || []).find(t => t.id === txnId);
       if (!txn) return;
+      ACTIVE_RECEIPT_TXN_ID = txn.id;
       document.getElementById('receipt-title').textContent = `${txn.referenceId} • ${txn.title}`;
       document.getElementById('receipt-body').innerHTML = `
         <div class="flex justify-between py-1 border-b border-slate-100 dark:border-white/5"><span>Type</span><strong>${escapeHtml(txn.type)} (${escapeHtml(txn.direction)})</strong></div>

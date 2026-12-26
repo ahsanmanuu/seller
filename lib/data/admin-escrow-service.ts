@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { ordersService } from './orders';
 import { emitRealtimeEvent } from '../realtime/event-bus';
+import { normalizeOrderTotalPaise } from './admin-overview-service';
 import {
   isPlanSubscriptionWalletTxn,
   listMergedWalletAdjustmentsForAdmin,
@@ -98,9 +99,9 @@ export function buildEscrowLedger(input: {
 
   const win = input.orders.filter((o) => inWin(o, fromMs, nowMs));
   const prev = input.orders.filter((o) => inWin(o, prevFromMs, fromMs - 1));
-  const grossPaise = win.reduce((s, o) => s + Number(o.total || 0), 0);
-  const prevGrossPaise = prev.reduce((s, o) => s + Number(o.total || 0), 0);
-  const refundPaise = win.filter((o) => String(o.paymentStatus || '').toLowerCase() === 'refunded').reduce((s, o) => s + Number(o.total || 0), 0);
+  const grossPaise = win.reduce((s, o) => s + normalizeOrderTotalPaise(o), 0);
+  const prevGrossPaise = prev.reduce((s, o) => s + normalizeOrderTotalPaise(o), 0);
+  const refundPaise = win.filter((o) => String(o.paymentStatus || '').toLowerCase() === 'refunded').reduce((s, o) => s + normalizeOrderTotalPaise(o), 0);
   const cancelled = win.filter((o) => String(o.status || '').toLowerCase() === 'cancelled').length;
 
   const commissionPaise = Math.round((grossPaise * cfg.commissionPercent) / 100);
@@ -125,7 +126,7 @@ export function buildEscrowLedger(input: {
   const bucketOf = (t: number) => Math.min(bucketCount - 1, Math.max(0, Math.floor((t - (nowMs - bucketCount * DAY)) / DAY)));
   for (const o of win) {
     const b = bucketOf(ts(o));
-    const amt = Number(o.total || 0);
+    const amt = normalizeOrderTotalPaise(o);
     const comm = Math.round((amt * cfg.commissionPercent) / 100);
     const tcs = Math.round((amt * cfg.tcsPercent) / 100);
     const tds = Math.round((amt * cfg.tdsPercent) / 100);

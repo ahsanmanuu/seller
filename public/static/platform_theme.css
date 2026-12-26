@@ -3086,3 +3086,22 @@ html, body { overflow-x: clip !important; }
   [class*="min-h-[320px]"] { min-height: 0 !important; }
   #seller-toast { max-width: calc(100vw - 2rem) !important; }
 }
+
+/* Seller Notification Popover: prevent left/right viewport clipping on mobile & narrow tablets */
+@media (max-width: 639px) {
+  #seller-notifications-popover {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: min(72dvh, 460px) !important;
+    overflow-y: auto !important;
+    margin-top: 0 !important;
+    z-index: 10050 !important;
+    transform: none !important;
+  }
+  #seller-notifications-popover button {
+    min-height: 36px;
+  }
+}

@@ -929,7 +929,13 @@
 
       window.toggleNotificationsPopover = function () {
         const pop = document.getElementById('seller-notifications-popover');
-        if (pop) pop.classList.toggle('hidden');
+        if (!pop) return;
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden');
+        if (willOpen) {
+          if (typeof window.positionSellerNotifPopover === 'function') window.positionSellerNotifPopover(pop);
+          if (typeof window.refreshSellerNotificationsFeed === 'function') window.refreshSellerNotificationsFeed();
+        }
       };
 
       window.toggleDarkMode = function () {

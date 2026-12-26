@@ -3492,13 +3492,102 @@
       } catch {}
     };
 
+    function restoreSellerNotifPopover(pop) {
+      if (!pop || !pop.__origParent) return;
+      if (pop.parentNode === document.body) {
+        if (pop.__origNext && pop.__origNext.parentNode === pop.__origParent) {
+          pop.__origParent.insertBefore(pop, pop.__origNext);
+        } else {
+          pop.__origParent.appendChild(pop);
+        }
+      }
+    }
+
+    function positionSellerNotifPopover(pop) {
+      if (!pop) return;
+      if (!pop.__origParent && pop.parentNode && pop.parentNode !== document.body) {
+        pop.__origParent = pop.parentNode;
+        pop.__origNext = pop.nextSibling;
+      }
+      const btn = document.getElementById('seller-notif-btn');
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+      // Clear previous dynamic overrides first
+      pop.style.position = '';
+      pop.style.top = '';
+      pop.style.left = '';
+      pop.style.right = '';
+      pop.style.width = '';
+      pop.style.maxWidth = '';
+      pop.style.maxHeight = '';
+      pop.style.overflowY = '';
+      pop.style.marginTop = '';
+      pop.style.zIndex = '';
+      if (!btn) {
+        restoreSellerNotifPopover(pop);
+        return;
+      }
+      const rect = btn.getBoundingClientRect();
+      const topPx = Math.max(12, Math.min(Math.round(rect.bottom + 8), Math.max(12, vh - 180)));
+      const estWidth = Math.min(384, vw - 24);
+      const needsFixedViewport = vw < 640 || (rect.right - estWidth < 12);
+      if (needsFixedViewport) {
+        // Portal to document.body so backdrop-filter/transform on header capsule cannot trap position:fixed
+        if (pop.parentNode !== document.body) document.body.appendChild(pop);
+        pop.style.position = 'fixed';
+        pop.style.top = topPx + 'px';
+        pop.style.overflowY = 'auto';
+        pop.style.marginTop = '0';
+        pop.style.zIndex = '10050';
+        if (vw < 640) {
+          pop.style.left = '12px';
+          pop.style.right = '12px';
+          pop.style.width = 'auto';
+          pop.style.maxWidth = 'calc(100vw - 24px)';
+          pop.style.maxHeight = Math.max(220, vh - topPx - 16) + 'px';
+        } else {
+          pop.style.left = '12px';
+          pop.style.right = 'auto';
+          pop.style.width = estWidth + 'px';
+          pop.style.maxWidth = 'calc(100vw - 24px)';
+          pop.style.maxHeight = Math.max(240, vh - topPx - 16) + 'px';
+        }
+      } else {
+        restoreSellerNotifPopover(pop);
+      }
+    }
+    window.positionSellerNotifPopover = positionSellerNotifPopover;
+
     window.toggleNotificationsPopover = function () {
       const pop = document.getElementById('seller-notifications-popover');
       if (!pop) return;
       const willOpen = pop.classList.contains('hidden');
       pop.classList.toggle('hidden');
-      if (willOpen) window.refreshSellerNotificationsFeed();
+      if (willOpen) {
+        positionSellerNotifPopover(pop);
+        requestAnimationFrame(() => positionSellerNotifPopover(pop));
+        window.refreshSellerNotificationsFeed();
+      }
     };
+    if (!window.__sellerNotifViewportBound) {
+      window.__sellerNotifViewportBound = true;
+      window.addEventListener('resize', function () {
+        const pop = document.getElementById('seller-notifications-popover');
+        if (pop && !pop.classList.contains('hidden')) positionSellerNotifPopover(pop);
+      });
+      window.addEventListener('scroll', function () {
+        const pop = document.getElementById('seller-notifications-popover');
+        if (pop && !pop.classList.contains('hidden') && (window.innerWidth || 1024) < 640) positionSellerNotifPopover(pop);
+      }, { passive: true });
+      document.addEventListener('click', function (e) {
+        const pop = document.getElementById('seller-notifications-popover');
+        const btn = document.getElementById('seller-notif-btn');
+        if (!pop || pop.classList.contains('hidden')) return;
+        const target = e.target;
+        if (pop.contains(target) || (btn && btn.contains(target))) return;
+        pop.classList.add('hidden');
+      });
+    }
 
     bind('seller-notif-btn', function (e) {
       if (e) e.stopPropagation();
