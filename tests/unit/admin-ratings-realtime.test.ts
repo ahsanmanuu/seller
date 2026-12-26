@@ -74,8 +74,20 @@ describe('SuperAdmin User Ratings Hub Realtime Sync', () => {
     expect(admin).toContain("evtType === 'RECONNECT'");
     expect(admin).toContain('sellerhub:realtime:status');
     expect(admin).toContain('fresh=1');
+    expect(admin).toContain('ur-kpi-strip');
+    expect(admin).toContain('ur-kpi-rated');
+    expect(admin).toContain('ur-count-badge');
+    expect(admin).toContain('ur-clear-btn');
+    expect(admin).toContain('urClearFilters');
+    expect(admin).toContain('autocomplete="off"');
     expect(admin).toContain("window.openAdminRatingsModal('unrated')");
     expect(admin).toContain("window.loadAdminOverview(true); window.urLoad && window.urLoad(true);");
+
+    const svc = fs.readFileSync(path.resolve(process.cwd(), 'lib/data/feedback-service.ts'), 'utf8');
+    expect(svc).toContain('__sellerhubFeedbackMemory');
+
+    const api = fs.readFileSync(path.resolve(process.cwd(), 'app/api/admin/ratings/route.ts'), 'utf8');
+    expect(api).toContain('const hydratedReviews = await hydrateFeedbackFromSupabase');
 
     const buyer = fs.readFileSync(path.resolve(process.cwd(), 'public/static/user_dashboard.html'), 'utf8');
     expect(buyer).toContain('__sellerhubBroadcastRealtime');

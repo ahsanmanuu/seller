@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const forceFresh = searchParams.get('fresh') === '1' || searchParams.get('force') === '1';
-    await hydrateFeedbackFromSupabase(undefined, forceFresh);
+    const hydratedReviews = await hydrateFeedbackFromSupabase(undefined, forceFresh);
     const filter = String(searchParams.get('filter') || 'all').toLowerCase();
     const search = String(searchParams.get('search') || '').trim().toLowerCase();
     const idsParam = String(searchParams.get('ids') || '').trim();
@@ -132,7 +132,10 @@ export async function GET(request: NextRequest) {
       );
     };
 
-    const allReviews = listAllFeedbackReviews();
+    const allReviews =
+      Array.isArray(hydratedReviews) && hydratedReviews.length > 0
+        ? hydratedReviews
+        : listAllFeedbackReviews();
     const reviewByOrderProd = new Map<string, AdminUserRatingRow>();
     const reviewByStoreProd = new Map<string, AdminUserRatingRow[]>();
     const reviewStatusById = new Map<string, string>();
@@ -339,6 +342,9 @@ export async function GET(request: NextRequest) {
             : null,
         },
         rows: filtered,
+        totalReviewsCount: allReviews.length,
+        activeFilter: filter,
+        activeSearch: search,
         supabaseConnected: isSupabaseConfigured(),
         lastSyncedAt: new Date().toISOString(),
       },

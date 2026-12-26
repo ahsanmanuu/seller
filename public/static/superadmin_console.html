@@ -16315,7 +16315,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 
     <!-- Single-Line Action Toolbar -->
     <div class="px-5 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 flex items-center gap-2 overflow-x-auto whitespace-nowrap shrink-0 text-xs">
-      <input id="ur-search" type="search" oninput="window.urScheduleLoad(250)" placeholder="Search product, user, store..." class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs min-w-[200px]" />
+      <input id="ur-search" name="ur_ratings_filter_q" type="search" autocomplete="off" data-lpignore="true" data-1p-ignore="true" spellcheck="false" oninput="window.urScheduleLoad(250)" placeholder="Search product, user, store..." class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 text-xs min-w-[200px]" />
       <select id="ur-filter" onchange="window.urLoad(true)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-slate-900 text-xs">
         <option value="all">All Rows</option>
         <option value="rated">Rated Only</option>
@@ -16328,6 +16328,8 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
         <option value="neu_store">Neutral Store (3★)</option>
         <option value="neg_store">Negative Store (1–2★)</option>
       </select>
+      <button type="button" id="ur-clear-btn" onclick="window.urClearFilters()" class="hidden px-2.5 py-1.5 rounded-lg font-bold border border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 cursor-pointer">Clear</button>
+      <span id="ur-count-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-400/30">0 / 0 shown</span>
       <span id="ur-sel-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">0 Selected</span>
       <div class="flex-1"></div>
       <button type="button" onclick="window.urPrint()" class="px-3 py-1.5 rounded-lg font-bold border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">🖨 Print</button>
@@ -16338,11 +16340,43 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     <div id="ur-error-banner" class="hidden px-5 py-2 text-xs font-semibold bg-rose-500/15 text-rose-500 border-b border-rose-500/30"></div>
 
     <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Live Modal KPI Strip (mirrors Overview Card in real time) -->
+      <div id="ur-kpi-strip" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+        <button type="button" onclick="window.urSetFilter('rated')" class="p-3 rounded-xl text-left bg-amber-500/10 border border-amber-500/25 hover:border-amber-400 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-amber-500 uppercase">Rated Total</div>
+          <div id="ur-kpi-rated" class="text-lg font-black text-amber-500">—</div>
+          <div id="ur-kpi-avg" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Avg — ★</div>
+        </button>
+        <button type="button" onclick="window.urSetFilter('pos_product')" class="p-3 rounded-xl text-left bg-emerald-500/10 border border-emerald-500/25 hover:border-emerald-400 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-emerald-500 uppercase">Pos Prod (4–5★)</div>
+          <div id="ur-kpi-pos-prod" class="text-lg font-black text-emerald-500">—</div>
+          <div id="ur-kpi-neu-prod" class="text-[10px] font-mono font-bold text-amber-500">3★ Neu: —</div>
+        </button>
+        <button type="button" onclick="window.urSetFilter('neg_product')" class="p-3 rounded-xl text-left bg-rose-500/10 border border-rose-500/25 hover:border-rose-400 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-rose-500 uppercase">Neg Prod (1–2★)</div>
+          <div id="ur-kpi-neg-prod" class="text-lg font-black text-rose-500">—</div>
+        </button>
+        <button type="button" onclick="window.urSetFilter('pos_store')" class="p-3 rounded-xl text-left bg-teal-500/10 border border-teal-500/25 hover:border-teal-400 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-teal-500 uppercase">Pos Store (4–5★)</div>
+          <div id="ur-kpi-pos-store" class="text-lg font-black text-teal-500">—</div>
+          <div id="ur-kpi-neu-store" class="text-[10px] font-mono font-bold text-amber-500">3★ Neu: —</div>
+        </button>
+        <button type="button" onclick="window.urSetFilter('neg_store')" class="p-3 rounded-xl text-left bg-orange-500/10 border border-orange-500/25 hover:border-orange-400 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-orange-500 uppercase">Neg Store (1–2★)</div>
+          <div id="ur-kpi-neg-store" class="text-lg font-black text-orange-500">—</div>
+        </button>
+        <button type="button" onclick="window.urSetFilter('unrated')" class="p-3 rounded-xl text-left bg-slate-500/10 border border-slate-400/30 hover:border-slate-300 cursor-pointer">
+          <div class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-300 uppercase">Not Rated</div>
+          <div id="ur-kpi-unrated" class="text-lg font-black text-slate-800 dark:text-slate-100">—</div>
+          <div id="ur-kpi-pending" class="text-[10px] font-mono text-amber-500">Pending: —</div>
+        </button>
+      </div>
+
       <!-- Related SVG Graph -->
       <div id="ur-chart-wrap" class="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]"></div>
 
       <!-- Dynamic 14-Column Table -->
-      <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-x-auto">
+      <div class="rounded-xl border border-slate-200 dark:border-white/10 overflow-x-auto min-h-[120px]">
         <table class="w-full text-left border-collapse text-[11px]">
           <thead class="bg-slate-100 dark:bg-black/40 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider">
             <tr>
@@ -16429,8 +16463,13 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
   function renderUrRows(){
     var tbody = document.getElementById('ur-tbody');
     if (!tbody) return;
+    var totalAll = Number((urState.summary && urState.summary.totalRows) || 0);
     if (!urState.rows.length) {
-      tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-500">No ratings or unrated delivered orders match this filter.</td></tr>';
+      if (totalAll > 0) {
+        tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-500">0 of ' + totalAll + ' row(s) match the current filter/search. <button type="button" onclick="window.urClearFilters()" class="ml-2 px-3 py-1 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/30 font-bold cursor-pointer">Clear Filters &amp; Show All</button></td></tr>';
+      } else {
+        tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-500">No ratings or unrated delivered orders yet.</td></tr>';
+      }
       return;
     }
     tbody.innerHTML = urState.rows.map(function(r){
@@ -16470,14 +16509,30 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     updateSelBadge();
     renderUrRows();
   };
+  window.urClearFilters = function(){
+    var sel = document.getElementById('ur-filter');
+    var qEl = document.getElementById('ur-search');
+    if (sel) sel.value = 'all';
+    if (qEl) qEl.value = '';
+    window.urLoad(true);
+  };
+  window.urSetFilter = function(f){
+    var sel = document.getElementById('ur-filter');
+    if (sel) sel.value = f || 'all';
+    window.urLoad(true);
+  };
   window.urScheduleLoad = function(delayMs, forceFresh){
     if (urState.timer) clearTimeout(urState.timer);
     urState.timer = setTimeout(function(){ window.urLoad(Boolean(forceFresh)); }, typeof delayMs === 'number' ? delayMs : 250);
   };
   window.urLoad = async function(forceFresh){
     var seq = ++urState.reqSeq;
-    var f = (document.getElementById('ur-filter') || {}).value || 'all';
-    var q = (document.getElementById('ur-search') || {}).value || '';
+    var fEl = document.getElementById('ur-filter');
+    var qEl = document.getElementById('ur-search');
+    var f = (fEl && fEl.value) || 'all';
+    var q = (qEl && qEl.value) || '';
+    var clrBtn = document.getElementById('ur-clear-btn');
+    if (clrBtn) clrBtn.classList.toggle('hidden', f === 'all' && !String(q).trim());
     var errEl = document.getElementById('ur-error-banner');
     try {
       var url = '/api/admin/ratings?filter=' + encodeURIComponent(f) + '&search=' + encodeURIComponent(q) + (forceFresh ? '&fresh=1' : '') + '&_ts=' + Date.now();
@@ -16501,26 +16556,36 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       var set = function(id, v){
         var el = document.getElementById(id);
         if (!el) return;
-        var next = String(v);
-        if (el.textContent !== next && el.textContent !== '—' && el.textContent !== 'Syncing…') {
-          el.classList.remove('animate-pulse');
-          void el.offsetWidth;
-          el.classList.add('animate-pulse');
-          setTimeout(function(){ el.classList.remove('animate-pulse'); }, 900);
-        }
-        el.textContent = next;
+        el.textContent = String(v);
       };
+      var avgTxt = s.ratedCount ? ('P ' + Number(s.avgProductRating||0).toFixed(1) + ' / S ' + Number(s.avgStoreRating||0).toFixed(1) + ' ★') : 'Avg — ★';
+      var neuProdTxt = '3★ Neu: ' + (s.neutralProductCount || 0);
+      var neuStoreTxt = '3★ Neu: ' + (s.neutralStoreCount || 0);
+      var pendingTxt = 'Pending: ' + (s.pendingCount || 0);
+      // Overview card counters
       set('adm-rat-rated', s.ratedCount || 0);
-      set('adm-rat-avg', s.ratedCount ? ('P ' + Number(s.avgProductRating||0).toFixed(1) + ' / S ' + Number(s.avgStoreRating||0).toFixed(1) + ' ★') : 'Avg — ★');
+      set('adm-rat-avg', avgTxt);
       set('adm-rat-pos-prod', s.positiveProductCount || 0);
-      set('adm-rat-neu-prod', '3★ Neu: ' + (s.neutralProductCount || 0));
+      set('adm-rat-neu-prod', neuProdTxt);
       set('adm-rat-neg-prod', s.negativeProductCount || 0);
       set('adm-rat-pos-store', s.positiveStoreCount || 0);
-      set('adm-rat-neu-store', '3★ Neu: ' + (s.neutralStoreCount || 0));
+      set('adm-rat-neu-store', neuStoreTxt);
       set('adm-rat-neg-store', s.negativeStoreCount || 0);
       set('adm-rat-unrated', s.unratedCount || 0);
-      set('adm-rat-pending', 'Pending: ' + (s.pendingCount || 0));
+      set('adm-rat-pending', pendingTxt);
       set('adm-rat-recent', s.recentRating ? ('Recent: P ' + s.recentRating.productRating + '★ / S ' + s.recentRating.storeRating + '★ • ' + s.recentRating.userName + (s.recentRating.storeName ? ' (' + s.recentRating.storeName + ')' : '')) : 'Recent: No ratings yet');
+      // Modal live KPI strip counters
+      set('ur-kpi-rated', s.ratedCount || 0);
+      set('ur-kpi-avg', avgTxt);
+      set('ur-kpi-pos-prod', s.positiveProductCount || 0);
+      set('ur-kpi-neu-prod', neuProdTxt);
+      set('ur-kpi-neg-prod', s.negativeProductCount || 0);
+      set('ur-kpi-pos-store', s.positiveStoreCount || 0);
+      set('ur-kpi-neu-store', neuStoreTxt);
+      set('ur-kpi-neg-store', s.negativeStoreCount || 0);
+      set('ur-kpi-unrated', s.unratedCount || 0);
+      set('ur-kpi-pending', pendingTxt);
+      set('ur-count-badge', urState.rows.length + ' / ' + (s.totalRows || 0) + ' shown');
       var timeStr = '';
       try { timeStr = new Date(urState.lastSyncedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch(_) {}
       set('adm-rat-updated', timeStr ? ('Updated ' + timeStr + (data.supabaseConnected ? ' · Supabase' : '')) : 'Live');
@@ -16539,10 +16604,14 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
   window.openAdminRatingsModal = function(initialFilter){
     var m = document.getElementById('admin-user-ratings-modal');
     if (!m) return;
+    var sel = document.getElementById('ur-filter');
+    var qEl = document.getElementById('ur-search');
     if (typeof initialFilter === 'string' && initialFilter) {
-      var sel = document.getElementById('ur-filter');
       if (sel) sel.value = initialFilter;
+    } else {
+      if (sel) sel.value = 'all';
     }
+    if (qEl) qEl.value = '';
     m.classList.remove('hidden'); m.classList.add('flex');
     window.urLoad(true);
   };

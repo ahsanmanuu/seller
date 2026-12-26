@@ -134,19 +134,35 @@ export interface FeedbackDashboardResponse {
 }
 
 const FEEDBACK_FILE = resolveRuntimeDataFile('seller-feedback.json');
+const FEEDBACK_MEM_KEY = '__sellerhubFeedbackMemory';
+
+function getFeedbackMem(): Record<string, StoreFeedbackState> | null {
+  const g = globalThis as unknown as Record<string, Record<string, StoreFeedbackState> | undefined>;
+  return g[FEEDBACK_MEM_KEY] || null;
+}
+
+function setFeedbackMem(map: Record<string, StoreFeedbackState>): void {
+  const g = globalThis as unknown as Record<string, Record<string, StoreFeedbackState> | undefined>;
+  g[FEEDBACK_MEM_KEY] = map;
+}
 
 function readAllFeedback(): Record<string, StoreFeedbackState> {
+  const mem = getFeedbackMem();
+  if (mem && Object.keys(mem).length > 0) return mem;
   try {
-    if (!fs.existsSync(FEEDBACK_FILE)) return {};
+    if (!fs.existsSync(FEEDBACK_FILE)) return mem || {};
     const raw = fs.readFileSync(FEEDBACK_FILE, 'utf-8');
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    const out = parsed && typeof parsed === 'object' ? (parsed as Record<string, StoreFeedbackState>) : {};
+    setFeedbackMem(out);
+    return out;
   } catch {
-    return {};
+    return mem || {};
   }
 }
 
 function writeAllFeedback(map: Record<string, StoreFeedbackState>): void {
+  setFeedbackMem(map);
   try {
     atomicWriteJsonFile(FEEDBACK_FILE, map);
   } catch {}
@@ -336,10 +352,10 @@ export async function flushFeedbackStateToSupabase(rawStoreId: string, review?: 
   ]);
 }
 
-export async function hydrateFeedbackFromSupabase(targetStoreId?: string, force = false): Promise<void> {
-  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return;
+export async function hydrateFeedbackFromSupabase(targetStoreId?: string, force = false): Promise<FeedbackReview[]> {
+  if (process.env.VITEST || !isSupabaseConfigured() || !supabaseAdmin) return listAllFeedbackReviews();
   const now = Date.now();
-  if (!force && !targetStoreId && now - lastFeedbackHydrateAt < 10_000) return;
+  if (!force && !targetStoreId && now - lastFeedbackHydrateAt < 10_000) return listAllFeedbackReviews();
   try {
     const cleanTarget = targetStoreId ? normalizeTenantStoreId(targetStoreId, 'artisancrafts') : '';
     let stateQuery = supabaseAdmin
@@ -361,10 +377,16 @@ export async function hydrateFeedbackFromSupabase(targetStoreId?: string, force 
       );
     }
 
+    const withTimeout = <T,>(p: PromiseLike<T>, ms = 6000) =>
+      Promise.race([
+        Promise.resolve(p).catch(() => ({ data: null, error: null } as any)),
+        new Promise<any>((r) => setTimeout(() => r({ data: null, error: null }), ms)),
+      ]);
+
     const [stateRes, revRes, storesRes] = await Promise.all([
-      Promise.resolve(stateQuery).catch(() => ({ data: null, error: null } as any)),
-      Promise.resolve(reviewsQuery).catch(() => ({ data: null, error: null } as any)),
-      Promise.resolve(supabaseAdmin.from('stores').select('id, slug')).catch(() => ({ data: null, error: null } as any)),
+      withTimeout(stateQuery, 6000),
+      withTimeout(reviewsQuery, 6000),
+      withTimeout(supabaseAdmin.from('stores').select('id, slug'), 4000),
     ]);
 
     const slugByStoreId = new Map<string, string>();
@@ -481,6 +503,7 @@ export async function hydrateFeedbackFromSupabase(targetStoreId?: string, force 
     if (changed) writeAllFeedback(all);
     if (!targetStoreId) lastFeedbackHydrateAt = now;
   } catch {}
+  return listAllFeedbackReviews();
 }
 
 function getEffectiveProductRating(r: FeedbackReview): number {
