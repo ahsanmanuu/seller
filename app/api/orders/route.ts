@@ -380,6 +380,24 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Track real-time conversion event in Supabase store_analytics_events (non-blocking)
+    try {
+      const { isSupabaseConfigured, supabaseAdmin } = await import('@/lib/storage/supabase-storage');
+      if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
+        void Promise.resolve(
+          supabaseAdmin.from('store_analytics_events').insert({
+            store_id: storeId,
+            event_type: 'order_placed',
+            path: `/published/${storeId}/checkout.html`,
+            device_type: 'desktop',
+            city: city || null,
+            state: state || null,
+            metadata: { orderNumber: order.orderNumber || order.id, total },
+          })
+        ).catch(() => undefined);
+      }
+    } catch {}
+
     return NextResponse.json(
       { success: true, data: order, savedAddress },
       { status: 201 }

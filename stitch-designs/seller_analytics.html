@@ -313,7 +313,7 @@
           { title: 'Traffic & Visitors', icon: 'monitoring', href: '#', rows: [['Page Views', d.traffic.pageViews], ['Unique Visitors', d.traffic.uniqueVisitors], ['Add to Cart', d.traffic.addToCartEvents], ['Checkout Starts', d.traffic.checkoutStarts]] },
           { title: 'Products & Inventory', icon: 'inventory_2', href: '/seller/catalog', rows: [['Total SKUs', d.catalog.totalSkus], ['Active SKUs', d.catalog.activeSkus], ['Low Stock (≤5)', d.catalog.lowStockCount], ['Out of Stock', d.catalog.outOfStockCount]] },
           { title: 'Finance & Payouts', icon: 'account_balance_wallet', href: '/seller/wallet', rows: [['Paid Revenue', inr(d.finance.paidRevenueInr)], ['Pending COD', inr(d.finance.pendingCodInr)], ['Pending Payouts', inr(d.finance.pendingPayoutsInr)], ['Active Gateways', `${d.finance.enabledGateways} (${d.finance.connectedGateways} connected)`]] },
-          { title: 'Feedback & Ratings', icon: 'reviews', href: '/seller/testimonials', rows: [['Avg Rating', d.feedback.avgRating ? d.feedback.avgRating + ' ★' : '—'], ['Product Reviews', d.feedback.totalReviews], ['Testimonials', d.feedback.totalTestimonials], ['Pos / Neg', `${d.feedback.positiveTestimonials} / ${d.feedback.negativeTestimonials}`]] },
+          { title: 'Feedback & Ratings', icon: 'reviews', href: '/seller/testimonials', rows: [['Avg Rating', d.feedback.avgRating ? d.feedback.avgRating + ' ★' : '—'], ['Product Reviews', d.feedback.totalReviews], ['Testimonials', d.feedback.totalTestimonials], ['Pos / Neg', `${(d.feedback.positiveTestimonials || 0) + (d.feedback.positiveReviews || 0)} / ${(d.feedback.negativeTestimonials || 0) + (d.feedback.negativeReviews || 0)}`]] },
           { title: 'Warranty & Support', icon: 'support_agent', href: '/seller/support', rows: [['Active Warranties', d.warranty.totalWarranties], ['Open Claims', d.warranty.openClaims], ['Open Tickets', d.warranty.openTickets], ['Urgent Tickets', d.warranty.urgentTickets]] },
           { title: 'Account & Publishing', icon: 'verified_user', href: '/seller/kyc', rows: [['Store Name', d.account.storeName], ['Slug', d.account.storeSlug], ['Published', d.account.isPublished ? 'Live ✓' : 'Draft'], ['Category', d.account.category]] },
         ];
@@ -429,20 +429,29 @@
         }
       }
 
+      let anaReqSeq = 0;
+      let activeStoreSlug = '';
+
       window.loadStoreAnalytics = async function () {
+        const seq = ++anaReqSeq;
         try {
-          const res = await fetch('/api/seller/analytics?range=' + encodeURIComponent(currentRange), {
+          const res = await fetch('/api/seller/analytics?range=' + encodeURIComponent(currentRange) + '&_ts=' + Date.now(), {
             credentials: 'same-origin',
             cache: 'no-store',
           });
+          if (seq !== anaReqSeq) return;
           if (!res.ok) {
             setText('ana-live-badge', '● auth error');
             return;
           }
           const data = await res.json();
-          if (data && data.success) renderData(data);
+          if (seq !== anaReqSeq) return;
+          if (data && data.success) {
+            activeStoreSlug = String(data.storeSlug || '').toLowerCase();
+            renderData(data);
+          }
         } catch (_) {
-          setText('ana-live-badge', '● offline');
+          if (seq === anaReqSeq) setText('ana-live-badge', '● offline');
         }
       };
 
@@ -461,15 +470,32 @@
         });
       });
 
-      // Real-time bidirectional auto-refresh on ANY store module change
+      // Real-time bidirectional auto-refresh on ANY store module change (tenant-scoped)
+      const WATCH_TABLES = new Set([
+        'orders', 'order_tracking_events', 'products', 'customers', 'testimonials',
+        'customer_reviews', 'customer_tickets', 'customer_warranties',
+        'logistics_aggregators', 'logistics_routing', 'payment_gateways',
+        'wallet_transactions', 'store_analytics_events', 'sync_app_state',
+        'store_settings', 'stores', 'sellers',
+      ]);
       let rtTimer = null;
+      window.addEventListener('sellerhub:realtime:status', (ev) => {
+        const st = (ev && ev.detail && ev.detail.status) || 'connecting';
+        setText('ana-live-badge', st === 'live' ? '● live' : (st === 'connecting' ? '● syncing' : '● polling'));
+      });
       window.addEventListener('sellerhub:realtime', (ev) => {
-        const tbl = ev && ev.detail && ev.detail.table;
-        if (['orders', 'products', 'customers', 'testimonials', 'customer_reviews', 'customer_tickets', 'customer_warranties', 'logistics_aggregators', 'logistics_routing', 'payment_gateways', 'wallet_transactions', 'store_analytics_events'].includes(tbl)) {
+        const tbl = String((ev && ev.detail && ev.detail.table) || '');
+        const evtType = String((ev && ev.detail && ev.detail.eventType) || '');
+        const evStore = String((ev && ev.detail && ev.detail.storeId) || '').toLowerCase();
+        if (evStore && activeStoreSlug && evStore !== activeStoreSlug && !evStore.includes(activeStoreSlug)) return;
+        if (!tbl || evtType === 'RECONNECT' || WATCH_TABLES.has(tbl)) {
           clearTimeout(rtTimer);
-          rtTimer = setTimeout(() => window.loadStoreAnalytics(), 600);
+          rtTimer = setTimeout(() => window.loadStoreAnalytics(), 400);
         }
       });
+      setInterval(() => { if (!document.hidden) window.loadStoreAnalytics(); }, 20000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) window.loadStoreAnalytics(); });
+      window.addEventListener('focus', () => window.loadStoreAnalytics());
 
       window.loadStoreAnalytics();
     })();

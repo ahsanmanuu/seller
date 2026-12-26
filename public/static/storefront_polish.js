@@ -81,27 +81,29 @@
     }, 1600);
   }
 
-  // 4. Lightweight privacy-safe storefront analytics page_view beacon (skips Builder)
-  function trackStorefrontView() {
+  // 4. Lightweight privacy-safe storefront analytics beacon (skips Builder)
+  function resolveStoreSlug() {
+    var meta = document.querySelector('meta[name="store-slug"]');
+    var slug = meta && meta.getAttribute('content') ? meta.getAttribute('content').trim() : '';
+    if (!slug) {
+      var parts = String(window.location.pathname || '').split('/').filter(Boolean);
+      if (parts.length > 1 && parts[0] === 'published') slug = parts[1];
+    }
+    return slug;
+  }
+
+  function sendTrackEvent(eventType, extra) {
     try {
       if (document.querySelector('[data-sovereign-editor-ui]')) return;
-      var meta = document.querySelector('meta[name="store-slug"]');
-      var slug = meta && meta.getAttribute('content') ? meta.getAttribute('content').trim() : '';
-      if (!slug) {
-        var parts = String(window.location.pathname || '').split('/').filter(Boolean);
-        if (parts.length > 1 && parts[0] === 'published') slug = parts[1];
-      }
+      var slug = resolveStoreSlug();
       if (!slug) return;
-      var p = String(window.location.pathname || '/');
-      var key = 'sh_pv_' + slug + '_' + p;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
-      var body = JSON.stringify({
+      var payload = Object.assign({
         storeId: slug,
-        eventType: /product\.html/i.test(p) ? 'product_view' : (/checkout\.html/i.test(p) ? 'checkout_start' : 'page_view'),
-        path: p,
+        eventType: eventType,
+        path: String(window.location.pathname || '/'),
         referrer: document.referrer || '',
-      });
+      }, extra || {});
+      var body = JSON.stringify(payload);
       if (navigator.sendBeacon) {
         navigator.sendBeacon('/api/storefront/track', new Blob([body], { type: 'application/json' }));
       } else {
@@ -110,11 +112,44 @@
     } catch (_) {}
   }
 
+  function trackStorefrontView() {
+    try {
+      if (document.querySelector('[data-sovereign-editor-ui]')) return;
+      var slug = resolveStoreSlug();
+      if (!slug) return;
+      var p = String(window.location.pathname || '/');
+      var key = 'sh_pv_' + slug + '_' + p;
+      var lastTs = Number(sessionStorage.getItem(key) || 0);
+      if (lastTs && Date.now() - lastTs < 30 * 60 * 1000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+      sendTrackEvent(/product\.html/i.test(p) ? 'product_view' : (/checkout\.html/i.test(p) ? 'checkout_start' : 'page_view'));
+    } catch (_) {}
+  }
+
+  function bindFunnelTracking() {
+    if (document.querySelector('[data-sovereign-editor-ui]')) return;
+    document.addEventListener('click', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null;
+      if (!target) return;
+      var txt = String(target.textContent || '').trim().toLowerCase();
+      var idCls = String((target.id || '') + ' ' + (target.className || '')).toLowerCase();
+      var href = String(target.getAttribute('href') || '').toLowerCase();
+      if (/add[\s_-]*to[\s_-]*cart|buy[\s_-]*now/.test(txt) || /add-to-cart|addtocart/.test(idCls)) {
+        sendTrackEvent('add_to_cart', { productId: target.getAttribute('data-product-id') || undefined });
+      } else if (/wishlist|save for later/.test(txt) || /wishlist-btn|add-wishlist/.test(idCls)) {
+        sendTrackEvent('wishlist_add', { productId: target.getAttribute('data-product-id') || undefined });
+      } else if (/checkout\.html/.test(href) || /proceed to checkout|go to checkout/.test(txt)) {
+        sendTrackEvent('checkout_start');
+      }
+    }, { passive: true, capture: true });
+  }
+
   function boot() {
     bindHeaderScroll();
     bindImages();
     bindReveals();
     trackStorefrontView();
+    bindFunnelTracking();
   }
 
   if (document.readyState === 'loading') {

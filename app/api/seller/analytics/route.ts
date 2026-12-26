@@ -54,20 +54,34 @@ export async function GET(request: NextRequest) {
     const cutoff = getRangeCutoff(range);
     const cutoffMs = cutoff ? cutoff.getTime() : 0;
 
-    // Resolve canonical store record strictly scoped to this seller
-    const dbStore = await prisma.store
-      .findFirst({ where: { OR: [{ id: targetStoreId }, { slug: targetStoreId }] } })
-      .catch(() => null);
+    // Resolve canonical store record strictly scoped to this seller (SQLite + live Supabase)
+    const [dbStore, sbStoreRes] = await Promise.all([
+      prisma.store
+        .findFirst({ where: { OR: [{ id: targetStoreId }, { slug: targetStoreId }] } })
+        .catch(() => null),
+      isSupabaseConfigured() && supabaseAdmin
+        ? Promise.resolve(
+            supabaseAdmin
+              .from('stores')
+              .select('id, slug, name, category, status, is_published')
+              .or(`id.eq.${targetStoreId},slug.eq.${targetStoreId}`)
+              .limit(1)
+              .maybeSingle()
+          ).catch(() => ({ data: null } as any))
+        : Promise.resolve({ data: null } as any),
+    ]);
+    const sbStore: any = sbStoreRes?.data || null;
 
-    const storeId = dbStore?.id || targetStoreId;
-    const storeSlug = normalizeTenantStoreId(dbStore?.slug || targetStoreId, targetStoreId);
-    const storeName = dbStore?.name || storeSlug;
+    const storeId = dbStore?.id || sbStore?.id || targetStoreId;
+    const storeSlug = normalizeTenantStoreId(dbStore?.slug || sbStore?.slug || targetStoreId, targetStoreId);
+    const storeName = dbStore?.name || sbStore?.name || storeSlug;
     const aliases = Array.from(new Set([storeId, storeSlug, ...getTenantStoreAliases(storeSlug)])).filter(Boolean);
 
     // Parallel real-time tenant-isolated fetches (zero cross-tenant mixing)
     const [
       ordersRes,
       productsRes,
+      sbProductsRes,
       logisticsRes,
       gatewaysRes,
       sbAnalyticsRes,
@@ -91,6 +105,12 @@ export async function GET(request: NextRequest) {
           inventory: { select: { stockQuantity: true, lowStockThreshold: true, stockStatus: true } },
         },
       }),
+      isSupabaseConfigured() && supabaseAdmin
+        ? supabaseAdmin
+            .from('products')
+            .select('id, store_id, title, base_price, stock_quantity, low_stock_threshold, status, category, updated_at')
+            .in('store_id', aliases)
+        : Promise.resolve({ data: [] }),
       getLogisticsAggregatorHub(storeSlug),
       getPaymentGatewaysHub(storeSlug),
       isSupabaseConfigured() && supabaseAdmin
@@ -110,7 +130,7 @@ export async function GET(request: NextRequest) {
       isSupabaseConfigured() && supabaseAdmin
         ? supabaseAdmin
             .from('customer_reviews')
-            .select('rating, created_at')
+            .select('overall_rating, product_rating, store_rating, status, created_at')
             .in('store_id', aliases)
         : Promise.resolve({ data: [] }),
       isSupabaseConfigured() && supabaseAdmin
@@ -122,13 +142,13 @@ export async function GET(request: NextRequest) {
       isSupabaseConfigured() && supabaseAdmin
         ? supabaseAdmin
             .from('customer_warranties')
-            .select('claim_status, status, created_at')
+            .select('*')
             .in('store_id', aliases)
         : Promise.resolve({ data: [] }),
       isSupabaseConfigured() && supabaseAdmin
         ? supabaseAdmin
             .from('customers')
-            .select('id, email, cod_blocked, created_at')
+            .select('id, email, name, total_spent, orders_count, created_at')
             .in('store_id', aliases)
         : Promise.resolve({ data: [] }),
       isSupabaseConfigured() && supabaseAdmin
@@ -146,7 +166,35 @@ export async function GET(request: NextRequest) {
       return !t || t >= cutoffMs;
     });
 
-    const products: any[] = productsRes.status === 'fulfilled' && Array.isArray(productsRes.value) ? productsRes.value : [];
+    // Merge live Supabase public.products with Prisma SQLite (Supabase wins on stock/price after Render spin-down)
+    const prismaProducts: any[] = productsRes.status === 'fulfilled' && Array.isArray(productsRes.value) ? productsRes.value : [];
+    const sbProducts: any[] =
+      sbProductsRes.status === 'fulfilled' && Array.isArray((sbProductsRes.value as any)?.data)
+        ? (sbProductsRes.value as any).data
+        : [];
+    const productMap = new Map<string, any>();
+    for (const p of prismaProducts) {
+      if (p?.id) productMap.set(String(p.id), p);
+    }
+    for (const sp of sbProducts) {
+      if (!sp?.id) continue;
+      const pid = String(sp.id);
+      const prev = productMap.get(pid);
+      productMap.set(pid, {
+        ...(prev || {}),
+        id: pid,
+        name: String(sp.title || prev?.name || pid),
+        price: sp.base_price !== undefined && sp.base_price !== null ? Number(sp.base_price) : Number(prev?.price ?? 0),
+        active: String(sp.status || 'ACTIVE').toUpperCase() !== 'INACTIVE' && String(sp.status || 'ACTIVE').toUpperCase() !== 'ARCHIVED',
+        category: String(sp.category || prev?.category || 'General'),
+        inventory: {
+          stockQuantity: sp.stock_quantity !== undefined && sp.stock_quantity !== null ? Number(sp.stock_quantity) : Number(prev?.inventory?.stockQuantity ?? 0),
+          lowStockThreshold: sp.low_stock_threshold !== undefined && sp.low_stock_threshold !== null ? Number(sp.low_stock_threshold) : Number(prev?.inventory?.lowStockThreshold ?? 5),
+        },
+        updatedAt: sp.updated_at || prev?.updatedAt,
+      });
+    }
+    const products: any[] = Array.from(productMap.values());
     const logHub: any = logisticsRes.status === 'fulfilled' ? logisticsRes.value : null;
     const gwHub: any = gatewaysRes.status === 'fulfilled' ? gatewaysRes.value : null;
 
@@ -201,7 +249,7 @@ export async function GET(request: NextRequest) {
       const amt = round2(Number(o.total ?? o.totalAmount ?? 0));
       const st = String(o.status || 'pending').toLowerCase();
       const pst = String(o.paymentStatus || 'pending').toLowerCase();
-      const method = String(o.paymentMethod || '').toUpperCase();
+      const method = String(o.paymentMethod || o.deliveryMeta?.paymentMethod || (pst === 'pending' ? 'COD' : 'UPI')).toUpperCase();
       const dateKey = new Date(o.createdAt || Date.now()).toISOString().slice(0, 10);
 
       if (st.includes('cancel')) {
@@ -309,9 +357,11 @@ export async function GET(request: NextRequest) {
     const buyerTestimonials = testimonialRows.filter((t) => String(t.author_type || '').toUpperCase() === 'BUYER').length;
     const sellerTestimonials = testimonialRows.filter((t) => String(t.author_type || '').toUpperCase() === 'SELLER').length;
     const allRatings = [
-      ...reviewRows.map((r) => Number(r.rating || 0)),
+      ...reviewRows.map((r) => Number(r.product_rating ?? r.overall_rating ?? r.rating ?? 0)),
       ...testimonialRows.map((t) => Number(t.rating || 0)),
     ].filter((r) => r >= 1 && r <= 5);
+    const positiveReviews = reviewRows.filter((r) => Number(r.product_rating ?? r.overall_rating ?? 0) >= 4).length;
+    const negativeReviews = reviewRows.filter((r) => Number(r.product_rating ?? r.overall_rating ?? 0) > 0 && Number(r.product_rating ?? r.overall_rating ?? 0) <= 2).length;
     const avgRating = allRatings.length > 0 ? round2(allRatings.reduce((a, b) => a + b, 0) / allRatings.length) : 0;
 
     // 6. Warranty & Support
@@ -561,6 +611,8 @@ export async function GET(request: NextRequest) {
       feedback: {
         avgRating,
         totalReviews: reviewRows.length,
+        positiveReviews,
+        negativeReviews,
         totalTestimonials: testimonialRows.length,
         positiveTestimonials,
         negativeTestimonials,
@@ -577,11 +629,12 @@ export async function GET(request: NextRequest) {
         storeName,
         storeSlug,
         storeId,
-        isPublished,
-        category: dbStore?.category || 'D2C Store',
+        isPublished: isPublished || Boolean(sbStore?.is_published),
+        category: dbStore?.category || sbStore?.category || 'D2C Store',
         enabledGateways,
         connectedGateways,
       },
+      supabaseConnected: isSupabaseConfigured(),
       healthScores,
       anomalies,
     };
