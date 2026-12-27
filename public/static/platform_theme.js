@@ -3370,6 +3370,8 @@
       const isOpen = !(aside.classList.contains('open') || !aside.classList.contains('-translate-x-full'));
       aside.classList.toggle('open', isOpen);
       aside.classList.toggle('-translate-x-full', !isOpen);
+      aside.style.zIndex = isOpen ? '10010' : '';
+      aside.style.pointerEvents = isOpen ? 'auto' : '';
       document.body.classList.toggle('sidebar-open', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
       let backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
@@ -3381,12 +3383,14 @@
           backdrop.addEventListener('click', function () {
             aside.classList.remove('open');
             aside.classList.add('-translate-x-full');
+            aside.style.zIndex = '';
             document.body.classList.remove('sidebar-open');
             document.body.style.overflow = '';
             backdrop.style.display = 'none';
           });
           document.body.appendChild(backdrop);
         }
+        backdrop.style.zIndex = '9990';
         backdrop.style.display = 'block';
       } else if (backdrop) {
         backdrop.style.display = 'none';

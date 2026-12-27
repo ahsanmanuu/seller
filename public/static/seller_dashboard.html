@@ -655,7 +655,7 @@
 <!-- ========================================================================= -->
 <!-- SIDE NAVIGATION BAR (PRO, MINIMAL, CATEGORIZED)                           -->
 <!-- ========================================================================= -->
-<aside id="seller-parent-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-40 transition-colors duration-200">
+<aside id="seller-parent-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-[10010] lg:z-40 transition-colors duration-200">
   <div class="h-full flex flex-col justify-between p-4 z-40 custom-scroll overflow-y-auto space-y-4">
     
     <!-- Brand & Active Merchant Card -->
@@ -1322,7 +1322,7 @@
 
     <!-- Real-Time Testimonials Pulse Card (Seller + Buyer Counts) -->
     <a href="/seller/testimonials" id="seller-testimonials-pulse-card" class="block p-4 rounded-2xl bg-gradient-to-br from-emerald-50/70 via-white to-indigo-50/50 dark:from-emerald-950/25 dark:via-[#0c101e] dark:to-indigo-950/20 border border-emerald-400/40 dark:border-emerald-500/30 hover:border-emerald-500 transition-all shadow-sm group">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined notranslate" translate="no">format_quote</span>
@@ -1335,25 +1335,25 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 max-w-xl text-center">
-          <div class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <div class="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">Positive</div>
-            <div id="sd-tst-pos" class="text-sm font-black text-emerald-700 dark:text-emerald-400">0</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:flex-1 lg:max-w-xl min-w-0 text-center">
+          <div class="px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 min-w-0 overflow-hidden">
+            <div class="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 font-bold whitespace-nowrap">Positive</div>
+            <div id="sd-tst-pos" class="text-sm font-black text-emerald-800 dark:text-emerald-300">0</div>
           </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <div class="text-[10px] font-mono text-rose-700 dark:text-rose-400 font-bold">Negative</div>
-            <div id="sd-tst-neg" class="text-sm font-black text-rose-700 dark:text-rose-400">0</div>
+          <div class="px-2.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 min-w-0 overflow-hidden">
+            <div class="text-[10px] font-mono text-rose-800 dark:text-rose-300 font-bold whitespace-nowrap">Negative</div>
+            <div id="sd-tst-neg" class="text-sm font-black text-rose-800 dark:text-rose-300">0</div>
           </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/20">
-            <div class="text-[10px] font-mono text-sky-700 dark:text-sky-400 font-bold">By Buyers</div>
-            <div id="sd-tst-buyers" class="text-sm font-black text-sky-700 dark:text-sky-400">0</div>
+          <div class="px-2.5 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 min-w-0 overflow-hidden">
+            <div class="text-[10px] font-mono text-sky-800 dark:text-sky-300 font-bold whitespace-nowrap">By Buyers</div>
+            <div id="sd-tst-buyers" class="text-sm font-black text-sky-800 dark:text-sky-300">0</div>
           </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
-            <div class="text-[10px] font-mono text-purple-700 dark:text-purple-400 font-bold">By Seller</div>
-            <div id="sd-tst-sellers" class="text-sm font-black text-purple-700 dark:text-purple-400">0</div>
+          <div class="px-2.5 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20 min-w-0 overflow-hidden">
+            <div class="text-[10px] font-mono text-purple-800 dark:text-purple-300 font-bold whitespace-nowrap">By Seller</div>
+            <div id="sd-tst-sellers" class="text-sm font-black text-purple-800 dark:text-purple-300">0</div>
           </div>
         </div>
-        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform shrink-0">Manage Testimonials →</div>
+        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform shrink-0 self-end lg:self-auto">Manage Testimonials →</div>
       </div>
     </a>
 
@@ -1381,8 +1381,8 @@
               <div class="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <span>Store ID:</span>
                 <code id="membership-store-id" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-200">—</code>
-                <button type="button" onclick="window.copyStoreId()" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors p-0.5" title="Copy Store ID">
-                  <span class="material-symbols-outlined text-xs notranslate" translate="no">content_copy</span>
+                <button type="button" onclick="window.copyStoreId()" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors shrink-0 cursor-pointer align-middle" title="Copy Store ID" aria-label="Copy Store ID">
+                  <span class="material-symbols-outlined text-[14px] notranslate" translate="no">content_copy</span>
                 </button>
               </div>
             </div>
@@ -2231,17 +2231,21 @@
       </div>
 
       <!-- Orders Table Container with Clean Subtle Hover (NO UGLY BLACK HOVER) -->
-      <div class="overflow-x-auto custom-scroll">
-        <table class="w-full text-left border-collapse text-xs">
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 sm:hidden px-0.5">
+        <span>Recent Orders</span>
+        <span>Swipe table →</span>
+      </div>
+      <div class="overflow-x-auto custom-scroll" style="-webkit-overflow-scrolling:touch">
+        <table class="w-full min-w-[760px] text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-200 dark:border-white/10 text-[11px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold">
-              <th class="py-3 px-3">Order ID</th>
-              <th class="py-3 px-3">Customer &amp; City</th>
-              <th class="py-3 px-3">Items Summary</th>
-              <th class="py-3 px-3">Payment Method</th>
-              <th class="py-3 px-3">Courier &amp; AWB Tracking</th>
-              <th class="py-3 px-3">Order Status</th>
-              <th class="py-3 px-3 text-right">Tax &amp; Action</th>
+            <tr class="border-b border-slate-200 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 uppercase tracking-wider font-bold">
+              <th class="py-3 px-3 whitespace-nowrap">Order ID</th>
+              <th class="py-3 px-3 whitespace-nowrap">Customer &amp; City</th>
+              <th class="py-3 px-3 whitespace-nowrap">Items Summary</th>
+              <th class="py-3 px-3 whitespace-nowrap">Payment Method</th>
+              <th class="py-3 px-3 whitespace-nowrap">Courier &amp; AWB Tracking</th>
+              <th class="py-3 px-3 whitespace-nowrap">Order Status</th>
+              <th class="py-3 px-3 text-right whitespace-nowrap">Tax &amp; Action</th>
             </tr>
           </thead>
           <tbody id="orders-table-body" class="divide-y divide-slate-200 dark:divide-white/5">
@@ -8835,9 +8839,13 @@
     const rows = pgwGateways
       .sort((a, b) => (a.priorityRank || 99) - (b.priorityRank || 99))
       .map(function(g) {
-        const statusColor = g.connectionStatus === 'CONNECTED' ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/20 bg-emerald-500/10' : g.connectionStatus === 'SANDBOX' ? 'text-indigo-600 dark:text-indigo-400 border-indigo-500/20 bg-indigo-500/10' : 'text-slate-500 dark:text-slate-400 border-slate-200/50 bg-slate-50/50';
-        const enabledBadge = g.enabled ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Enabled</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">Disabled</span>';
-        const modeBadge = g.mode === 'LIVE' ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">LIVE</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">SANDBOX</span>';
+        const statusColor = g.connectionStatus === 'CONNECTED'
+          ? 'text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/35 bg-emerald-100 dark:bg-emerald-500/15'
+          : g.connectionStatus === 'SANDBOX'
+            ? 'text-indigo-800 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/35 bg-indigo-100 dark:bg-indigo-500/15'
+            : 'text-slate-700 dark:text-slate-300 border-slate-300 dark:border-white/20 bg-slate-100 dark:bg-white/10';
+        const enabledBadge = g.enabled ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">Enabled</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-white/15">Disabled</span>';
+        const modeBadge = g.mode === 'LIVE' ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30">LIVE</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">SANDBOX</span>';
         const upiBadge = g.supportsUpi ? '<span class="text-[9px] font-mono text-emerald-500 dark:text-emerald-400 font-bold">UPI ✓</span>' : '';
         const cardBadge = g.supportsCards ? '<span class="text-[9px] font-mono text-indigo-500 dark:text-indigo-400 font-bold">Cards ✓</span>' : '';
         const netBadge = g.supportsNetbanking ? '<span class="text-[9px] font-mono text-purple-500 dark:text-purple-400 font-bold">NetBanking ✓</span>' : '';
@@ -8858,17 +8866,17 @@
           + '</div>'
           + '</div>'
           + '</div>'
-          + '<div class="flex items-center gap-2 sm:shrink-0">'
+          + '<div class="flex flex-wrap items-center gap-2 sm:shrink-0">'
           + '<div class="flex items-center gap-1.5">' + enabledBadge + ' ' + modeBadge + '</div>'
-          + '<span class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold border ' + statusColor.replace('bg-', 'text-') + '">' + (g.connectionStatus || '—') + '</span>'
+          + '<span class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold border whitespace-nowrap ' + statusColor + '">' + (g.connectionStatus || '—') + '</span>'
           + '<div class="flex items-center gap-1.5">'
-          + '<button type="button" onclick="window.configureGateway(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-all flex items-center justify-center cursor-pointer" title="Configure">'
+          + '<button type="button" onclick="window.configureGateway(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-500/15 transition-all flex items-center justify-center cursor-pointer" title="Configure" aria-label="Configure gateway">'
           + '<span class="material-symbols-outlined text-sm notranslate" translate="no">edit</span>'
           + '</button>'
-          + '<button type="button" onclick="window.toggleGateway(\'' + (g.id || '') + '\', ' + (g.enabled === true ? 'false' : 'true') + ')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-' + (g.enabled === true ? 'rose-600' : 'emerald-600') + ' dark:hover:text-' + (g.enabled === true ? 'rose-400' : 'emerald-400') + ' hover:bg-' + (g.enabled === true ? 'rose-50' : 'emerald-50') + ' dark:hover:bg-' + (g.enabled === true ? 'rose-500/10' : 'emerald-500/10') + ' transition-all flex items-center justify-center cursor-pointer" title="' + (g.enabled === true ? 'Disable' : 'Enable') + '">'
+          + '<button type="button" onclick="window.toggleGateway(\'' + (g.id || '') + '\', ' + (g.enabled === true ? 'false' : 'true') + ')" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-' + (g.enabled === true ? 'rose-700' : 'emerald-700') + ' dark:hover:text-' + (g.enabled === true ? 'rose-300' : 'emerald-300') + ' hover:bg-' + (g.enabled === true ? 'rose-50' : 'emerald-50') + ' dark:hover:bg-' + (g.enabled === true ? 'rose-500/15' : 'emerald-500/15') + ' transition-all flex items-center justify-center cursor-pointer" title="' + (g.enabled === true ? 'Disable' : 'Enable') + '" aria-label="' + (g.enabled === true ? 'Disable gateway' : 'Enable gateway') + '">'
           + '<span class="material-symbols-outlined text-sm notranslate" translate="no">' + (g.enabled === true ? 'block' : 'check_circle') + '</span>'
           + '</button>'
-          + '<button type="button" onclick="window.testGatewayConnection(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-all flex items-center justify-center cursor-pointer" title="Test Connection">'
+          + '<button type="button" onclick="window.testGatewayConnection(\'' + (g.id || '') + '\')" class="w-8 h-8 rounded-lg border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-all flex items-center justify-center cursor-pointer" title="Test Connection" aria-label="Test gateway connection">'
           + '<span class="material-symbols-outlined text-sm notranslate" translate="no">lab_profile</span>'
           + '</button>'
           + '</div>'
@@ -9187,6 +9195,8 @@
     if (!sidebar || !body) return;
     const nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
     sidebar.classList.toggle('open', nextOpen);
+    sidebar.style.zIndex = nextOpen ? '10010' : '';
+    sidebar.style.pointerEvents = nextOpen ? 'auto' : '';
     body.classList.toggle('sidebar-open', nextOpen);
     document.body.style.overflow = nextOpen ? 'hidden' : '';
     let backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
@@ -9198,6 +9208,7 @@
         backdrop.addEventListener('click', function() { window.toggleMobileSidebar(false); });
         document.body.appendChild(backdrop);
       }
+      backdrop.style.zIndex = '9990';
       backdrop.style.display = 'block';
     } else if (backdrop) {
       backdrop.style.display = 'none';

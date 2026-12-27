@@ -57,12 +57,12 @@ class SyncEngine {
 
     const hud = document.createElement('div');
     hud.id = 'sellerhub-sync-hud';
-    hud.className = 'fixed bottom-4 right-4 z-50 transition-all duration-300';
+    hud.className = 'fixed bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 z-40 transition-all duration-300 pointer-events-auto';
     hud.innerHTML = `
-      <div id="sync-pill-inner" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/60 shadow-xl backdrop-blur-md text-xs font-mono select-none">
-        <span id="sync-status-indicator" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="sync-status-text" class="text-slate-300">Online</span>
-        <button id="sync-now-btn" class="hidden ml-1 px-2 py-0.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] uppercase transition-all">
+      <div id="sync-pill-inner" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-900/92 border border-slate-600/70 shadow-lg backdrop-blur-md text-[10px] sm:text-xs font-mono select-none" style="background:rgba(15,23,42,.92)!important;color:#f8fafc!important;">
+        <span id="sync-status-indicator" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="sync-status-text" class="text-white font-semibold" style="color:#f8fafc!important;">Online</span>
+        <button id="sync-now-btn" class="hidden ml-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] uppercase transition-all" style="color:#ffffff!important;">
           Sync Now
         </button>
       </div>

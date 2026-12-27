@@ -89,26 +89,28 @@ html.dark select option {
   color: #f8fafc !important;
 }
 
-/* Unified high-contrast dark buttons for Next.js Admin / Seller / Buyer portals (excludes storefront canvas) */
+/* Clean theme-aware table headers, buttons & icons for Next.js Admin / Seller / Buyer portals (excludes storefront canvas) */
 @media screen {
-  :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) button:not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn) {
-    background-color: #0f172a;
-    color: #f8fafc;
-    border-color: #334155;
+  html:not(.dark) :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) thead th {
+    background-color: #eef2f7;
+    color: #0f172a;
   }
-  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) button:not([role="checkbox"]):not([role="switch"]):not([data-color-swatch]):not(.no-dark-btn) {
+  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) thead th {
     background-color: #1e293b;
-    color: #f8fafc;
-    border-color: rgba(148, 163, 184, 0.38);
+    color: #f1f5f9;
   }
-  /* Crisp filled bold icons & legible light/dark text across Next.js portals */
+  :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) thead th button {
+    background: transparent;
+    color: inherit;
+    border-color: transparent;
+  }
   :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) .material-symbols-outlined {
     font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
   }
-  html:not(.dark) :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-300, .text-slate-400, .text-slate-500, .text-gray-300, .text-gray-400, .text-gray-500):not(button *) {
-    color: #1e293b;
+  html:not(.dark) :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-300, .text-slate-400, .text-slate-500, .text-gray-300, .text-gray-400, .text-gray-500):not(button.text-white *) {
+    color: #334155;
   }
-  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-600, .text-gray-700):not([class*="bg-white"] *) {
+  html.dark :is(.admin-portal, .seller-portal, .buyer-portal, [data-portal="admin"], [data-portal="seller"], [data-portal="buyer"]) :where(.text-slate-600, .text-slate-700, .text-slate-800, .text-slate-900, .text-gray-600, .text-gray-700):not(.bg-white *):not(.bg-slate-100 *) {
     color: #e2e8f0;
   }
 }

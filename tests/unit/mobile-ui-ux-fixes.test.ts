@@ -186,35 +186,33 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(html).toContain('overflow-wrap: normal !important;');
   });
 
-  it('applies unified dark button contrast engine across portals and replaces buyer black top banner', () => {
+  it('uses clean theme-aware buttons, table headers & contrast engine (no global black button boxes) and replaces buyer black top banner', () => {
     const css = read('public/static/platform_theme.css');
     const buyerHtml = read('public/static/user_dashboard.html');
     const buyerPortal = read('components/preview/LiveUserAccountPortal.tsx');
     const globals = read('app/globals.css');
 
-    // Global screen-only dark button engine with semantic deep colors & :where() specificity guard
-    expect(css).toContain('UNIFIED DARK BUTTON & HIGH-CONTRAST TEXT ENGINE (SCREEN ONLY)');
-    expect(css).toContain(':where(button:not(.admin-kpi-card)');
-    expect(css).toContain('background-color: #0f172a !important;');
-    expect(css).toContain('background-color: #1e293b !important;');
-    expect(css).toContain('background-color: #065f46 !important;');
-    expect(css).toContain('background-color: #312e81 !important;');
-    expect(css).toContain('background-color: #881337 !important;');
-    expect(css).toContain(':not(.theme-body)');
-    expect(globals).toContain('Unified high-contrast dark buttons for Next.js Admin / Seller / Buyer portals');
+    // Removed blunt global black button hammer & substring [class*="bg-white"] dark-mode bug
+    expect(css).not.toContain('UNIFIED DARK BUTTON & HIGH-CONTRAST TEXT ENGINE (SCREEN ONLY)');
+    expect(css).not.toContain(':not([class*="bg-white"] *)');
+    expect(css).toContain('UNIFIED THEME-AWARE BUTTON, TABLE HEADER & CONTRAST ENGINE (SCREEN ONLY)');
+    expect(css).toContain('thead th button');
+    expect(css).toContain('background-color: #eef2f7 !important;');
+    expect(css).toContain('background-color: #059669 !important;');
+    expect(css).toContain('background-color: #4f46e5 !important;');
+    expect(css).toContain('background-color: #e11d48 !important;');
+    expect(css).toContain("font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;");
+    expect(globals).toContain('Clean theme-aware table headers, buttons & icons for Next.js Admin / Seller / Buyer portals');
+
+    // Wallet table header in buyer dashboard is now light in Light Mode & dark in Dark Mode
+    expect(buyerHtml).toContain('#portal-tab-wallet thead th { background:#eef2f7; color:#0f172a !important;');
+    expect(buyerHtml).toContain('html.dark #portal-tab-wallet thead th { background:#1e293b; color:#f1f5f9 !important; }');
 
     // Buyer top banner no longer black (#0b1220 / bg-slate-900/90)
     expect(buyerHtml).not.toContain('linear-gradient(120deg, #0b1220 0%, #101a2c 55%, #0a2620 100%)');
     expect(buyerHtml).toContain('linear-gradient(125deg, #eff6ff 0%, #e0e7ff 48%, #d1fae5 100%)');
     expect(buyerHtml).toContain('linear-gradient(125deg, #1d4ed8 0%, #4338ca 52%, #0f766e 100%)');
     expect(buyerPortal).toContain('bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-700');
-
-    // Universal icon & text contrast engine (filled bold icons + dark light-mode hues + bright dark-mode hues)
-    expect(css).toContain('UNIVERSAL ICON & TEXT CONTRAST ENGINE (LIGHT + DARK MODES)');
-    expect(css).toContain("font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;");
-    expect(css).toContain('.text-slate-200, .text-slate-300, .text-slate-400, .text-slate-500');
-    expect(css).toContain('.text-indigo-200, .text-indigo-300, .text-indigo-400, .text-indigo-500');
-    expect(css).toContain('color: #e2e8f0 !important;');
     expect(buyerHtml).toContain('text-white font-bold text-xs shadow" id="customer-nav-avatar"');
   });
 
@@ -229,5 +227,45 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(css).toContain('footer:not(.sovereign-footer) ul > li > a,');
     expect(css).toContain('footer:not(.sovereign-footer) ul > li > button {');
     expect(globals).toContain('footer:not(.sovereign-footer) ul {');
+  });
+
+  it('fixes Seller mobile Testimonials Pulse overlap, Payment Gateway CONNECTED/SANDBOX opacity bug, Copy Store ID sizing, Orders scroll, and Online pill contrast', () => {
+    const dash = read('public/static/seller_dashboard.html');
+    const syncJs = read('public/static/sync_engine.js');
+    const css = read('public/static/platform_theme.css');
+
+    // Testimonials Pulse stacks vertically below lg with zero pill overlap
+    const tpIdx = dash.indexOf('id="seller-testimonials-pulse-card"');
+    expect(tpIdx).toBeGreaterThan(-1);
+    const tpSnippet = dash.slice(tpIdx, tpIdx + 3600);
+    expect(tpSnippet).toContain('flex flex-col lg:flex-row');
+    expect(tpSnippet).toContain('w-full lg:flex-1');
+    expect(tpSnippet).toContain('min-w-0 overflow-hidden');
+    expect(tpSnippet).toContain('self-end lg:self-auto');
+
+    // Removed .replace('bg-', 'text-') bug that turned bg-emerald-500/10 into text-emerald-500/10 (10% opacity invisible text!)
+    expect(dash).not.toContain("statusColor.replace('bg-', 'text-')");
+    expect(dash).toContain('min-w-[760px]');
+    expect(dash).toContain('aria-label="Copy Store ID"');
+
+    // Floating Online pill stays crisp white-on-dark with footer bottom clearance
+    expect(syncJs).toContain('id="sync-status-text" class="text-white font-semibold"');
+    expect(css).toContain('#sellerhub-sync-hud #sync-status-text');
+    expect(css).toContain('button[title="Copy Store ID"]');
+    expect(css).toContain('button[title="Copy AWB"]');
+  });
+
+  it('keeps ALL Seller mobile sidebars strictly above #seller-mobile-sidebar-backdrop so links remain clickable', () => {
+    const css = read('public/static/platform_theme.css');
+    const orders = read('public/static/seller_orders.html');
+    const dash = read('public/static/seller_dashboard.html');
+
+    expect(css).toContain('body > aside:first-of-type');
+    expect(css).toContain('aside.fixed.top-0.left-0');
+    expect(css).toContain('z-index: 10010 !important;');
+    expect(css).toContain('pointer-events: auto !important;');
+    expect(orders).toContain('id="seller-parent-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-[10010] lg:z-40');
+    expect(orders).toContain('aria-label="Copy AWB"');
+    expect(dash).toContain('z-[10010] lg:z-40');
   });
 });
