@@ -855,19 +855,19 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.14), transparent 34%),
       radial-gradient(circle at 50% 96%, rgba(236, 72, 153, 0.1), transparent 42%);
   }
-  /* Keep main content above the overlay without altering fixed auth gate / sidebar */
-  body.admin-hero-bg > div.flex-1 { position: relative; z-index: 1; }
+  /* Keep main content in root stacking context so ALL fixed modals, popovers & loaders overlay the entire viewport */
+  body.admin-hero-bg > div.flex-1 { position: relative; z-index: auto; }
 
-  /* Translucent panels so the photo shows through */
+  /* Translucent glass backdrop via fixed ::before (NEVER put backdrop-filter on .admin-mesh-bg — it traps position:fixed children!) */
   body.admin-hero-bg .admin-mesh-bg {
-    background: rgba(248, 250, 252, 0.55) !important;
-    backdrop-filter: blur(18px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    background: rgba(248, 250, 252, 0.68) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   html.dark body.admin-hero-bg .admin-mesh-bg {
-    background: rgba(10, 15, 28, 0.62) !important;
-    backdrop-filter: blur(20px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+    background: rgba(10, 15, 28, 0.74) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   /* The header sits directly above the main panel — give it a seamless glass */
   body.admin-hero-bg header.bg-transparent { background: transparent !important; }
@@ -1847,6 +1847,12 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span id="header-currency-label" class="whitespace-nowrap notranslate" translate="no" >INR ₹</span>
       </button>
 
+      <!-- Notification Bell (visible on mobile, tablet & desktop) -->
+      <button type="button" onclick="window.toggleAdminNotifications()" id="admin-notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="admin-notif-popover" class="relative w-8 h-8 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-base notranslate" translate="no">notifications</span>
+        <span id="admin-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-mono font-extrabold flex items-center justify-center leading-none border border-white dark:border-slate-900">0</span>
+      </button>
+
       <!-- Theme Toggle -->
       <button onclick="window.toggleDarkMode()" id="mode-toggle-btn" aria-label="Toggle Theme Mode" class="w-8 h-8 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 hover:border-indigo-500/50 transition-all cursor-pointer shadow-sm flex items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-base notranslate" translate="no" id="mode-icon">light_mode</span>
@@ -1868,6 +1874,89 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
   </div>
 </header>
+
+<div id="admin-notif-popover" role="dialog" aria-label="Admin Notifications" class="hidden rounded-2xl border border-slate-200 dark:border-indigo-500/30 bg-white/95 dark:bg-[#0d1326]/95 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col">
+  <div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="material-symbols-outlined text-base text-indigo-500 notranslate" translate="no">notifications_active</span>
+      <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">Live Admin Alerts</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true); window.renderAdminNotifPopover && window.renderAdminNotifPopover();" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 cursor-pointer">Refresh</button>
+      <button type="button" aria-label="Close notifications" onclick="window.toggleAdminNotifications(false)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-sm notranslate" translate="no">close</span></button>
+    </div>
+  </div>
+  <div id="admin-notif-list" class="p-3 space-y-2 overflow-y-auto text-xs">
+    <div class="text-center py-4 text-slate-500 dark:text-slate-400">Checking live alerts…</div>
+  </div>
+</div>
+<script>
+(function(){
+  function escN(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function buildItems(){
+    var o = window.__adminOverviewCache || {};
+    var k = o.kyc || {}, t = o.tickets || {}, m = o.membership || {}, w = o.warranties || {}, b = o.banking || {};
+    var items = [];
+    if ((k.pending||0) > 0) items.push({ tone:'amber', icon:'verified_user', title: k.pending + ' Vendor KYC pending review', sub:'Open Vendor KYC queue', action:"window.openAdminGuardedSection && window.openAdminGuardedSection('kyc')" });
+    if ((b.pending||0) > 0) items.push({ tone:'sky', icon:'account_balance', title: b.pending + ' Bank account(s) pending verify', sub:'Review Banking Registry', action:"window.openBankingRegistry && window.openBankingRegistry()" });
+    if ((t.urgent||0) > 0) items.push({ tone:'rose', icon:'priority_high', title: t.urgent + ' Urgent support ticket(s)', sub:'Jump to Ops & Support', action:"window.openAdminGuardedSection && window.openAdminGuardedSection('operations')" });
+    else if ((t.pending||0) > 0) items.push({ tone:'indigo', icon:'support_agent', title: t.pending + ' Open customer ticket(s)', sub:'Jump to Ops & Support', action:"window.openAdminGuardedSection && window.openAdminGuardedSection('operations')" });
+    if ((w.claimPending||0) > 0) items.push({ tone:'orange', icon:'shield', title: w.claimPending + ' Warranty claim(s) pending', sub:'Open Warranty Registry', action:"window.openWarrantyRegistry && window.openWarrantyRegistry()" });
+    if ((m.expiringSoon30d||0) > 0) items.push({ tone:'violet', icon:'schedule', title: m.expiringSoon30d + ' Membership(s) expiring ≤30d', sub:'Open Premium Memberships', action:"window.openPremiumMembership && window.openPremiumMembership()" });
+    return items;
+  }
+  window.renderAdminNotifPopover = function(){
+    var badge = document.getElementById('admin-notif-badge');
+    var list = document.getElementById('admin-notif-list');
+    var items = buildItems();
+    var total = items.length;
+    if (badge) {
+      badge.textContent = total > 99 ? '99+' : String(total);
+      badge.classList.toggle('hidden', total === 0);
+    }
+    if (!list) return;
+    if (!total) {
+      list.innerHTML = '<div class="py-6 text-center text-slate-500 dark:text-slate-400"><span class="material-symbols-outlined text-2xl text-emerald-500 block mb-1 notranslate" translate="no">check_circle</span>All clear — no pending admin alerts.</div>';
+      return;
+    }
+    var toneCls = {
+      amber:'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+      sky:'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+      rose:'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+      indigo:'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+      orange:'border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300',
+      violet:'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300'
+    };
+    list.innerHTML = items.map(function(it){
+      return '<button type="button" onclick="window.toggleAdminNotifications(false); ' + it.action + ';" class="w-full text-left p-2.5 rounded-xl border ' + (toneCls[it.tone]||toneCls.indigo) + ' flex items-center gap-2.5 cursor-pointer hover:brightness-105 transition">'
+        + '<span class="material-symbols-outlined text-base shrink-0 notranslate" translate="no">' + escN(it.icon) + '</span>'
+        + '<div class="min-w-0 flex-1"><div class="font-bold text-[11.5px] leading-snug">' + escN(it.title) + '</div><div class="text-[10px] opacity-80 truncate">' + escN(it.sub) + '</div></div>'
+        + '<span class="material-symbols-outlined text-sm opacity-60 shrink-0 notranslate" translate="no">chevron_right</span>'
+        + '</button>';
+    }).join('');
+  };
+  window.toggleAdminNotifications = function(force){
+    var pop = document.getElementById('admin-notif-popover');
+    var btn = document.getElementById('admin-notif-btn');
+    if (!pop) return;
+    var open = typeof force === 'boolean' ? force : pop.classList.contains('hidden');
+    pop.classList.toggle('hidden', !open);
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    if (open) window.renderAdminNotifPopover();
+  };
+  document.addEventListener('click', function(e){
+    var pop = document.getElementById('admin-notif-popover');
+    var btn = document.getElementById('admin-notif-btn');
+    if (!pop || pop.classList.contains('hidden')) return;
+    if (!pop.contains(e.target) && (!btn || !btn.contains(e.target))) window.toggleAdminNotifications(false);
+  });
+  document.addEventListener('DOMContentLoaded', function(){
+    window.renderAdminNotifPopover();
+    setInterval(function(){ if (!document.hidden) window.renderAdminNotifPopover(); }, 15000);
+  });
+  window.addEventListener('sellerhub:realtime', function(){ setTimeout(window.renderAdminNotifPopover, 500); });
+})();
+</script>
 <!-- MAIN BODY CONTENT CANVAS -->
 <main class="p-3 sm:p-5 lg:p-gutter-desktop space-y-space-lg min-w-0 w-full">
 <!-- TAB VIEW 1: PLATFORM OVERVIEW -->
@@ -1981,7 +2070,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 </div>
 </div>
 <div id="admin-overview-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-500 dark:text-rose-300 flex flex-wrap items-center gap-2 justify-between" role="alert">
-<span>Live overview could not be loaded. Numbers below may be stale.</span>
+<span id="admin-overview-error-text">Live overview could not be loaded. Numbers below may be stale.</span>
 <button type="button" onclick="window.loadAdminOverview && window.loadAdminOverview(true)" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer">Retry</button>
 </div>
 <!-- Multi-Tenant Orders Summary Card (clickable -> Detailed Orders Popup) -->
@@ -5611,6 +5700,10 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       syncAdminSessionBadge(data.admin);
       document.getElementById('admin-auth-preload-style')?.remove();
       document.getElementById('admin-inline-auth-gate')?.classList.add('hidden');
+      window.loadAdminOverview && window.loadAdminOverview(true);
+      window.hydrateAdminDashboardOverview && window.hydrateAdminDashboardOverview();
+      window.urLoad && window.urLoad(true);
+      window.asaLoad && window.asaLoad();
     } catch (err) {
       const safeMsg = window.safeErrorMessage ? window.safeErrorMessage(err) : (err?.message || 'Sign in failed');
       if (errEl) {
@@ -5646,9 +5739,11 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       const data = await res.json();
       clearTimeout(authSafetyTimeout);
       if (res.ok && data && data.authenticated) {
+        window.__adminAuthVerified = true;
         syncAdminSessionBadge(data.admin);
         document.getElementById('admin-auth-preload-style')?.remove();
         document.getElementById('admin-inline-auth-gate')?.classList.add('hidden');
+        window.loadAdminOverview && window.loadAdminOverview(true);
         return;
       }
     } catch (e) {
@@ -7124,6 +7219,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   function render(o){
     if(!o)return;
     window.__adminOverviewCache=o;
+    var __ovErr=document.getElementById('admin-overview-error'); if(__ovErr)__ovErr.classList.add('hidden');
     var s=o.stores||{},k=o.kyc||{},b=o.banking||{},g=o.growth||{},t=o.tickets||{},m=o.membership||{},w=o.warranties||{};
     set('ov-stores-val',inr.format(s.total||0)); set('ov-stores-sub1','+'+inr.format(s.newLast30d||0)+' new (30d)'); set('ov-stores-sub2',inr.format(s.active!=null?s.active:(s.total||0))+' active');
     set('ov-kyc-val',inr.format(k.done||0)+' / '+inr.format(k.pending||0)); set('ov-kyc-sub1',inr.format(k.actionRequired||0)+' action needed'); set('ov-kyc-sub2',inr.format(k.total||0)+' total');
@@ -7156,29 +7252,71 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       }).join(''):'<p class="text-xs theme-muted">No warranty records yet. Delivered warranty-bearing products register here automatically.</p>';
     }
     if (window.__renderAdminUxFixes) window.__renderAdminUxFixes(o);
+    if (window.renderAdminNotifPopover) window.renderAdminNotifPopover();
     var upd=document.getElementById('admin-overview-updated');
     if(upd)upd.textContent='Updated '+new Date(o.generatedAt||Date.now()).toLocaleTimeString('en-IN')+' • auto-refresh 30s • UI r74';
   }
-  window.loadAdminOverview=async function(manual){
-    var sec=document.getElementById('admin-live-overview'); var err=document.getElementById('admin-overview-error');
+  window.loadAdminOverview=async function(manual, __attempt){
+    var attempt = Number(__attempt || 0);
+    var __seq = attempt === 0 ? (window.__adminOverviewReqSeq = (window.__adminOverviewReqSeq || 0) + 1) : (window.__adminOverviewReqSeq || 1);
+    var sec=document.getElementById('admin-live-overview');
+    var err=document.getElementById('admin-overview-error');
+    var errTxt=document.getElementById('admin-overview-error-text');
     if(sec && !window.__adminOverviewCache)sec.setAttribute('aria-busy','true');
     var rb=document.getElementById('admin-overview-refresh'); if(rb)rb.classList.add('is-refreshing');
+    var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var to = ac ? setTimeout(function(){ try{ ac.abort(); }catch(_){} }, 25000) : null;
     try{
-      var res=await fetch('/api/admin/overview',manual?{cache:'no-store'}:{});
+      var fetchUrl = manual ? ('/api/admin/overview?_ts=' + Date.now()) : '/api/admin/overview';
+      var res=await fetch(fetchUrl,{cache:'no-store',credentials:'same-origin',signal:ac?ac.signal:undefined});
+      if(to)clearTimeout(to);
+      if(__seq !== window.__adminOverviewReqSeq) return;
       var data=await res.json().catch(function(){return{};});
-      if(!res.ok||!data.success)throw new Error(data.error||'Overview unavailable');
+      if(res.status === 401){
+        if(err && !window.__adminOverviewCache){
+          if(errTxt)errTxt.textContent='Admin session expired. Please sign in to load the live overview.';
+          err.classList.remove('hidden');
+        }
+        return;
+      }
+      if(!res.ok||!data.success||!data.overview){
+        if((res.status >= 500 || res.status === 429) && attempt < 1){
+          setTimeout(function(){ if(__seq === window.__adminOverviewReqSeq) window.loadAdminOverview(manual, attempt + 1); }, 1200);
+          return;
+        }
+        var msg = (data && data.error) || ('HTTP ' + res.status + ' — Overview unavailable');
+        throw new Error(msg);
+      }
       if(err)err.classList.add('hidden');
-      try{ sessionStorage.setItem('sh_admin_overview_v1', JSON.stringify(data.overview)); }catch(_){}
+      try{
+        var rawSnap = JSON.stringify(data.overview);
+        sessionStorage.setItem('sh_admin_overview_v1', rawSnap);
+        localStorage.setItem('sh_admin_overview_v1', rawSnap);
+      }catch(_){}
       render(data.overview);
     }catch(e){
-      if(err && !window.__adminOverviewCache)err.classList.remove('hidden');
-      var upd=document.getElementById('admin-overview-updated'); if(upd)upd.textContent='Update failed — showing last known values';
-      if(window.showSovereignToast&&manual)window.showSovereignToast('Overview refresh failed','Please retry in a moment.','warning');
-    }finally{ if(sec)sec.setAttribute('aria-busy','false'); var rb2=document.getElementById('admin-overview-refresh'); if(rb2)rb2.classList.remove('is-refreshing'); }
+      if(to)clearTimeout(to);
+      if(__seq !== window.__adminOverviewReqSeq) return;
+      if(attempt < 1){
+        setTimeout(function(){ if(__seq === window.__adminOverviewReqSeq) window.loadAdminOverview(manual, attempt + 1); }, 1200);
+        return;
+      }
+      var isTimeout = e && e.name === 'AbortError';
+      var detail = isTimeout ? 'Live overview request timed out (server waking up). Click Retry.' : ('Live overview could not be loaded' + (e && e.message && e.message !== 'Failed to fetch' ? ' (' + String(e.message).slice(0, 90) + ')' : '') + '. Numbers below may be stale.');
+      if(errTxt)errTxt.textContent=detail;
+      if(err && (!window.__adminOverviewCache || manual))err.classList.remove('hidden');
+      var upd=document.getElementById('admin-overview-updated'); if(upd)upd.textContent='Update delayed — showing last known values';
+      if(window.showSovereignToast&&manual)window.showSovereignToast('Overview refresh failed', isTimeout ? 'Server is waking up — please retry.' : 'Please retry in a moment.', 'warning');
+    }finally{
+      if(__seq === window.__adminOverviewReqSeq){
+        if(sec)sec.setAttribute('aria-busy','false');
+        var rb2=document.getElementById('admin-overview-refresh'); if(rb2)rb2.classList.remove('is-refreshing');
+      }
+    }
   };
   function startAdminOverviewLive(){
     try{
-      var cachedRaw=sessionStorage.getItem('sh_admin_overview_v1');
+      var cachedRaw=sessionStorage.getItem('sh_admin_overview_v1')||localStorage.getItem('sh_admin_overview_v1');
       if(cachedRaw){ var cachedObj=JSON.parse(cachedRaw); if(cachedObj && cachedObj.stores) render(cachedObj); }
     }catch(_){}
     window.loadAdminOverview(false);
@@ -14610,13 +14748,23 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
     try{
       var url=typeof input==='string'?input:(input&&input.url)||'';
       var method=(((init&&init.method)||(input&&input.method)||'GET')+'').toUpperCase();
-      if(method==='GET'&&url.indexOf('/api/admin/')>-1){
-        if(inflight[url])return inflight[url].then(function(r){return r.clone();});
-        var p=origFetch(input,init);
+      var bypassDedupe=!!(init&&(init.cache==='no-store'||init.signal))||url.indexOf('_ts=')>-1;
+      if(method==='GET'&&!bypassDedupe&&url.indexOf('/api/admin/')>-1){
+        var makeResp=function(snap){
+          try{return new Response(snap.bodyText,{status:snap.status,statusText:snap.statusText,headers:snap.headers});}
+          catch(_){return origFetch(input,init);}
+        };
+        if(inflight[url])return inflight[url].then(makeResp);
+        var p=origFetch(input,init).then(function(r){
+          var hdrs=[]; try{r.headers.forEach(function(v,k){hdrs.push([k,v]);});}catch(_){}
+          return r.text().then(function(bodyText){
+            return {status:r.status,statusText:r.statusText,headers:hdrs,bodyText:bodyText};
+          });
+        });
         inflight[url]=p;
         var done=function(){if(inflight[url]===p)delete inflight[url];};
         p.then(done,done);
-        return p.then(function(r){return r.clone();});
+        return p.then(makeResp);
       }
     }catch(e){}
     return origFetch(input,init);
@@ -14652,20 +14800,20 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
   }
   getAnim(); // preload so the first show is instant
   function ensureZone(container,compact){
-    var z=container.querySelector(':scope > .adm-zone-loader');
+    var z=container.querySelector(':scope > .adm-zone-loader') || (container.id ? document.querySelector('.adm-zone-loader.is-page[data-adm-zone-view="'+container.id+'"]') : null);
     if(z)return z;
     container.classList.add('adm-zone-host');
     z=document.createElement('div');
     z.className='adm-zone-loader'+(compact?' compact':' is-page');
     z.setAttribute('role','status');
     z.innerHTML='<div class="adm-zone-card"><div class="adm-zone-lottie"><span class="material-symbols-outlined adm-zone-icon notranslate" translate="no">hourglass_empty</span><div class="adm-zone-fallback-ring"></div></div><div class="adm-zone-label">Loading…</div><div class="adm-load-bar"><i></i></div></div>';
-    container.appendChild(z);
+    if(!compact && document.body){ z.dataset.admZoneView=container.id||''; document.body.appendChild(z); } else { container.appendChild(z); }
     return z;
   }
   function hideZone(key){
     var viewId=VIEW_FOR[key]; if(!viewId)return;
     var container=document.getElementById(viewId); if(!container)return;
-    var z=container.querySelector(':scope > .adm-zone-loader'); if(!z)return;
+    var z=container.querySelector(':scope > .adm-zone-loader') || (container.id ? document.querySelector('.adm-zone-loader.is-page[data-adm-zone-view="'+container.id+'"]') : null); if(!z)return;
     if(z._cycle){clearInterval(z._cycle);z._cycle=null;}
     z.classList.remove('on');
     if(timers[key]){clearTimeout(timers[key]);delete timers[key];}
@@ -15948,7 +16096,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 .oh-st-cancelled { background: rgba(225,29,72,0.14) !important; color: var(--oh-rose) !important; border-color: rgba(225,29,72,0.35) !important; }
 .oh-st-rto { background: rgba(245,158,11,0.16) !important; color: var(--oh-amber) !important; border-color: rgba(245,158,11,0.38) !important; }
 </style>
-<div id="admin-orders-hub-modal" class="hidden fixed inset-0 z-[10060] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="oh-modal-title">
+<div id="admin-orders-hub-modal" class="hidden fixed inset-0 z-[100001] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="oh-modal-title">
   <div class="oh-shell w-full max-w-[1440px] max-h-[94vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
     <div class="oh-hdr px-4 py-3 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -16330,7 +16478,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
   window.addEventListener('sellerhub:realtime', function(){ window.ohLoad(true); });
 })();
 </script>
-<div id="admin-testimonials-hub-modal" class="hidden fixed inset-0 z-[10065] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="th-modal-title" onclick="if(event.target===this)window.closeAdminTestimonialsModal()">
+<div id="admin-testimonials-hub-modal" class="hidden fixed inset-0 z-[100001] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="th-modal-title" onclick="if(event.target===this)window.closeAdminTestimonialsModal()">
   <div class="oh-shell w-full max-w-[1440px] max-h-[94vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
     <div class="oh-hdr px-4 py-3 flex items-center justify-between gap-2 shrink-0 flex-wrap">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -16881,7 +17029,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 })();
 </script>
 <!-- SuperAdmin User Ratings Hub Modal (Single-line Toolbar, Graph & Dynamic 14-Column Table) -->
-<div id="admin-user-ratings-modal" class="hidden fixed inset-0 z-[10060] items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ur-modal-title" onclick="if(event.target===this)window.closeAdminRatingsModal()">
+<div id="admin-user-ratings-modal" class="hidden fixed inset-0 z-[100001] items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ur-modal-title" onclick="if(event.target===this)window.closeAdminRatingsModal()">
   <div class="w-full max-w-[1440px] max-h-[92vh] flex flex-col rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
     <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 flex-wrap">
       <div>
@@ -17255,7 +17403,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 })();
 </script>
 <!-- SuperAdmin All-Tenant Store Analytics & Anomaly Radar Modal -->
-<div id="admin-store-analytics-modal" class="hidden fixed inset-0 z-[10062] items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="asa-modal-title" onclick="if(event.target===this)window.closeAdminAnalyticsModal()">
+<div id="admin-store-analytics-modal" class="hidden fixed inset-0 z-[100001] items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="asa-modal-title" onclick="if(event.target===this)window.closeAdminAnalyticsModal()">
   <div class="w-full max-w-[1440px] max-h-[92vh] flex flex-col rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c101e] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
     <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 shrink-0 flex-wrap">
       <div>

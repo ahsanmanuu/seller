@@ -374,7 +374,10 @@ const pct = (cur: number, prev: number) =>
 export function buildAdminOverview(input: AdminOverviewInput) {
   const now = input.now || new Date();
   const nowMs = now.getTime();
-  const { kycs, tickets, warranties, orders } = input;
+  const kycs = (Array.isArray(input.kycs) ? input.kycs : []).filter(Boolean);
+  const tickets = (Array.isArray(input.tickets) ? input.tickets : []).filter(Boolean);
+  const warranties = (Array.isArray(input.warranties) ? input.warranties : []).filter(Boolean);
+  const orders = (Array.isArray(input.orders) ? input.orders : []).filter(Boolean);
 
   // --- Stores (union of registered ids + KYC store ids, tenant-normalised upstream) ---
   const storeIds = new Set<string>([...input.registeredStoreIds, ...kycs.map((k) => k.storeId)].filter(Boolean));
@@ -435,13 +438,13 @@ export function buildAdminOverview(input: AdminOverviewInput) {
       buyerName: s.customerName, buyerEmail: s.customerEmail,
       orderNumber: s.orderNumber, displayStatus: s.displayStatus,
       expiresAt: s.expiresAt, warrantyText: s.warrantyText,
-      pricePaid: s.pricePaid, openClaims: (s.claims || []).filter((c) => c.status === 'REQUESTED').length,
+      pricePaid: s.pricePaid, openClaims: (Array.isArray(s.claims) ? s.claims : []).filter((c) => c?.status === 'REQUESTED').length,
       updatedAt: s.updatedAt,
     };
   });
-  const claimPending = warranties.reduce((s, w) => s + (w.claims || []).filter((c) => c.status === 'REQUESTED').length, 0);
+  const claimPending = warranties.reduce((s, w) => s + (Array.isArray(w.claims) ? w.claims : []).filter((c) => c?.status === 'REQUESTED').length, 0);
 
-  const statesCovered = new Set(kycs.flatMap((k) => (k.locations || []).map((l) => String(l.state || '').trim()).filter(Boolean))).size;
+  const statesCovered = new Set(kycs.flatMap((k) => (Array.isArray(k.locations) ? k.locations : []).map((l) => String(l?.state || '').trim()).filter(Boolean))).size;
   const leads = input.leads || { total: 0, hot: 0, converted: 0, newCount: 0, pipelineValueInr: 0, byChannel: {} };
 
   return {
@@ -3372,7 +3375,14 @@ export async function getAdminOverview() {
     }
   }
   if (!process.env.VITEST && overviewInFlight) return overviewInFlight;
-  return refreshAdminOverview();
+  try {
+    return await refreshAdminOverview();
+  } catch (err) {
+    if (overviewCache?.data) {
+      return { ...overviewCache.data, stale: true };
+    }
+    throw err;
+  }
 }
 
 async function refreshAdminOverview() {
@@ -3403,7 +3413,8 @@ async function refreshAdminOverview() {
   const countedLeadStoreAliases = new Set<string>();
   try {
     const { listAllLeadOverviews, getLeadGenerationHub } = await import('./lead-generation-service');
-    const overviews = listAllLeadOverviews().filter((s: any) => !isEphemeralAdminTestRecord(s?.storeId));
+    const rawOverviews = listAllLeadOverviews();
+    const overviews = (Array.isArray(rawOverviews) ? rawOverviews : []).filter((s: any) => s && !isEphemeralAdminTestRecord(s?.storeId));
     leads = overviews.reduce((acc: typeof leads, s: any) => ({
       total: acc.total + (s.totalLeads || 0), hot: acc.hot + (s.hotLeadsCount || 0),
       converted: acc.converted + (s.convertedCount || 0), newCount: acc.newCount + (s.newCount || 0),

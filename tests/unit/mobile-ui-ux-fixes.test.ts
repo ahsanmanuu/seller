@@ -365,8 +365,8 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(read('public/static/store_ranking.html')).toContain('smj-row-3');
     expect(read('public/static/seller_dashboard.html')).toContain('smj-row-2');
 
-    // Universal auto-justified mobile button-bar engine for ALL cards, drawers & popups
-    expect(css).toContain('UNIVERSAL AUTO-JUSTIFIED MOBILE BUTTON-BAR ENGINE');
+    // Strict pure button-bar auto-justified mobile engine (never stretches icon boxes!)
+    expect(css).toContain('STRICT PURE BUTTON-BAR AUTO-JUSTIFIED ENGINE');
     expect(css).toContain(':has(> :is(button, a):nth-child(2):last-child)');
     expect(css).toContain(':has(> :is(button, a):nth-child(5):last-child)');
     expect(css).toContain(':has(> :is(button, a):nth-child(7):last-child)');

@@ -110,4 +110,51 @@ describe('SuperAdmin stability, race guards, dash fallbacks & mobile button just
     expect(buyerPortal).toContain('sh-loader-overlay');
     expect(globalsCss).toContain('.sh-spinner');
   });
+
+  it('hardens SuperAdmin Live overview against fetch-dedupe body reuse, auth races, cold starts & malformed DB rows', () => {
+    const overviewSvc = read('lib/data/admin-overview-service.ts');
+    const overviewRoute = read('app/api/admin/overview/route.ts');
+
+    // Buffered immutable response snapshot in __admFetchDedupe
+    expect(superAdmin).toContain('var bypassDedupe=');
+    expect(superAdmin).toContain('new Response(snap.bodyText');
+    expect(superAdmin).not.toContain('return p.then(function(r){return r.clone();});');
+
+    // Auth-sync reloads after verifyAdminSessionOnLoad & handleInlineAdminSignIn
+    expect(superAdmin).toContain('window.__adminAuthVerified = true;');
+    expect(superAdmin).toContain('window.__adminOverviewReqSeq');
+    expect(superAdmin).toContain("localStorage.getItem('sh_admin_overview_v1')");
+    expect(superAdmin).toContain('id="admin-overview-error-text"');
+
+    // Backend guards
+    expect(overviewSvc).toContain('Array.isArray(s.claims)');
+    expect(overviewSvc).toContain('Array.isArray(k.locations)');
+    expect(overviewSvc).toContain('return { ...overviewCache.data, stale: true };');
+    expect(overviewRoute).toContain('OVERVIEW_LOAD_ERROR');
+  });
+
+  it('prevents icon stretching, unlocks root stacking context for fixed overlays, and renders mobile notification bell', () => {
+    // Strict pure button-bar selector (no blanket width:100% on flex icon boxes!)
+    expect(themeCss).toContain(':not(:has(> :not(button):not(a)))');
+    expect(themeCss).toContain('body.admin-hero-bg [id$="-modal"]:not(.hidden)');
+    expect(themeCss).toContain('body.admin-hero-bg #admin-notif-popover');
+
+    // No backdrop-filter trap on .admin-mesh-bg
+    expect(superAdmin).toContain('backdrop-filter: none !important;');
+    expect(superAdmin).toContain('body.admin-hero-bg > div.flex-1 { position: relative; z-index: auto; }');
+
+    // Body-mounted full-page loaders for true viewport centering
+    expect(superAdmin).toContain('document.body.appendChild(z)');
+
+    // Header notification bell & popover
+    expect(superAdmin).toContain('id="admin-notif-btn"');
+    expect(superAdmin).toContain('id="admin-notif-popover"');
+    expect(superAdmin).toContain('window.toggleAdminNotifications = function');
+    expect(superAdmin).toContain('window.renderAdminNotifPopover = function');
+
+    // All 4 newer modals standardized to z-[100001] parent overlay design
+    for (const id of ['admin-orders-hub-modal', 'admin-testimonials-hub-modal', 'admin-user-ratings-modal', 'admin-store-analytics-modal']) {
+      expect(superAdmin).toMatch(new RegExp(`id="${id}"[^>]*z-\\[100001\\]`));
+    }
+  });
 });

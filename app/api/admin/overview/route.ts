@@ -16,8 +16,13 @@ export async function GET(request: NextRequest) {
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (err: any) {
+    console.error('[api/admin/overview] failed:', err?.message || err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'Failed to load admin overview' },
+      {
+        success: false,
+        error: err?.message || 'Failed to load admin overview',
+        code: 'OVERVIEW_LOAD_ERROR',
+      },
       { status: 500, headers: { 'Cache-Control': 'no-store' } }
     );
   }
