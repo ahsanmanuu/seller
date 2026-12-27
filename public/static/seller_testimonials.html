@@ -329,13 +329,15 @@
               ${t.title ? `<div class="font-semibold text-xs">${esc(t.title)}</div>` : ''}
               <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">"${esc(t.statement)}"</p>
               ${t.sellerReply ? `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300"><strong>Reply:</strong> ${esc(t.sellerReply)}</div>` : ''}
-              <div class="no-print flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/10 text-[11px]">
-                ${t.authorType === 'BUYER' ? `<button type="button" onclick="tstAction('${esc(t.id)}','toggle_featured',{featuredStorefront:${!t.featuredStorefront}})" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer ${t.featuredStorefront ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-white/10'}">${t.featuredStorefront ? '★ Storefront Featured' : 'Feature on Store'}</button>` : `<span class="px-2 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 font-semibold">${t.featuredLanding ? '✓ Featured on Landing' : 'Sent to SuperAdmin'}</span>`}
-                <button type="button" onclick="tstAction('${esc(t.id)}','set_status',{status:'${t.status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED'}'})" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/10 font-bold cursor-pointer">${t.status === 'PUBLISHED' ? 'Hide' : 'Publish'}</button>
-                <button type="button" onclick="if(confirm('Delete this testimonial?')) tstAction('${esc(t.id)}','delete')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold cursor-pointer">Delete</button>
-                <div class="flex-1 min-w-[160px] flex gap-1.5 ml-auto">
-                  <input id="reply-input-${esc(t.id)}" value="${esc(t.sellerReply || '')}" placeholder="Write reply..." class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-                  <button type="button" onclick="submitReply('${esc(t.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">Reply</button>
+              <div class="no-print space-y-2 pt-2 border-t border-slate-200 dark:border-white/10 text-[11px]">
+                <div class="smj-row-3 flex flex-wrap items-center gap-2">
+                  ${t.authorType === 'BUYER' ? `<button type="button" onclick="tstAction('${esc(t.id)}','toggle_featured',{featuredStorefront:${!t.featuredStorefront}})" class="px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${t.featuredStorefront ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-white/10'}">${t.featuredStorefront ? '★ Featured' : 'Feature'}</button>` : `<span class="px-2 py-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-300 font-semibold">${t.featuredLanding ? '✓ Featured' : 'SuperAdmin'}</span>`}
+                  <button type="button" onclick="tstAction('${esc(t.id)}','set_status',{status:'${t.status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED'}'})" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-white/10 font-bold cursor-pointer">${t.status === 'PUBLISHED' ? 'Hide' : 'Publish'}</button>
+                  <button type="button" onclick="if(confirm('Delete this testimonial?')) tstAction('${esc(t.id)}','delete')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold cursor-pointer">Delete</button>
+                </div>
+                <div class="w-full flex gap-1.5">
+                  <input id="reply-input-${esc(t.id)}" value="${esc(t.sellerReply || '')}" placeholder="Write reply..." class="flex-1 min-w-0 h-9 px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+                  <button type="button" onclick="submitReply('${esc(t.id)}')" class="h-9 px-3.5 py-1 rounded-lg bg-indigo-600 text-white font-bold whitespace-nowrap shrink-0 cursor-pointer">Reply</button>
                 </div>
               </div>
             </article>

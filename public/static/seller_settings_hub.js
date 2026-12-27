@@ -2725,38 +2725,39 @@
               Add, edit, test, save, and delete 22+ Indian &amp; global shipping partners (Shiprocket, Delhivery, eShipz, ClickPost, Shipmozo, Shyplite, RapidShyp, Shipyaari, Vamaship, BigShip, Pickrr, NimbusPost, iThink, BlueDart, DTDC, Xpressbees, DHL, FedEx &amp; custom APIs) with Sandbox &amp; Production credentials.
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="window.openAddLogisticsAggregator()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+          <div class="smj-row-6 flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
+            <button type="button" onclick="window.openAddLogisticsAggregator()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">add</span>
-              <span>Add Partner</span>
+              <span>Add<span class="hidden sm:inline"> Partner</span></span>
             </button>
-            <button type="button" id="log-restore-defaults-btn" onclick="window.restoreDefaultLogisticsAggregators()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+            <button type="button" id="log-restore-defaults-btn" onclick="window.restoreDefaultLogisticsAggregators()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">restore</span>
-              <span>Restore Defaults</span>
+              <span>Restore</span>
             </button>
-            <button type="button" onclick="window.loadLogisticsAggregatorsHub()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-emerald-500 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer" title="Refresh live data">
+            <button type="button" onclick="window.loadLogisticsAggregatorsHub()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-emerald-500 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer" title="Refresh live data">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">refresh</span>
+              <span class="sm:hidden">Sync</span>
             </button>
-            <button type="button" onclick="window.printLogisticsReport()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="window.printLogisticsReport()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
               <span>Print</span>
             </button>
-            <button type="button" onclick="window.exportLogisticsHub('pdf')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="window.exportLogisticsHub('pdf')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
-              <span>Export PDF</span>
+              <span><span class="hidden sm:inline">Export </span>PDF</span>
             </button>
-            <button type="button" onclick="window.exportLogisticsHub('xlsx')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="window.exportLogisticsHub('xlsx')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
-              <span>Export Excel</span>
+              <span><span class="hidden sm:inline">Export </span>Excel</span>
             </button>
-            <button type="button" onclick="window.exportLogisticsHub('csv')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="window.exportLogisticsHub('csv')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer">
               <span>CSV</span>
             </button>
           </div>
         </div>
 
         <!-- Aggregator Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div class="smj-row-5 flex flex-wrap items-center gap-1.5 text-[11px]">
           <button type="button" onclick="window.filterLogisticsAggregators('ALL')" id="log-agg-filter-ALL" class="log-agg-filter px-3 py-1 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer" data-cat="ALL">All Partners (22)</button>
           <button type="button" onclick="window.filterLogisticsAggregators('AGGREGATOR')" id="log-agg-filter-AGGREGATOR" class="log-agg-filter px-3 py-1 rounded-xl font-semibold bg-indigo-500/10 text-indigo-500 cursor-pointer" data-cat="AGGREGATOR">Aggregators (MCP/API)</button>
           <button type="button" onclick="window.filterLogisticsAggregators('COURIER')" id="log-agg-filter-COURIER" class="log-agg-filter px-3 py-1 rounded-xl font-semibold bg-emerald-500/10 text-emerald-500 cursor-pointer" data-cat="COURIER">Direct Couriers</button>

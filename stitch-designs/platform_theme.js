@@ -4386,3 +4386,229 @@
     };
   }
 })();
+
+/* ========================================================================= */
+/* UNIVERSAL SELLERHUB LOADER ENGINE (Seller, Admin, Storefront, Checkout)   */
+/* Centered frosted-glass dual-arc spinner + top progress shimmer bar        */
+/* ========================================================================= */
+(function () {
+  if (typeof window === 'undefined' || window.shLoader) return;
+
+  var pageEl = null;
+  var pageTimer = null;
+  var topBar = null;
+  var inflight = 0;
+
+  function ensureTopBar() {
+    if (topBar && topBar.isConnected) return topBar;
+    if (!document.body) return null;
+    topBar = document.getElementById('sh-top-progress');
+    if (!topBar) {
+      topBar = document.createElement('div');
+      topBar.id = 'sh-top-progress';
+      topBar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(topBar);
+    }
+    return topBar;
+  }
+
+  function setProgressActive(on) {
+    var bar = ensureTopBar();
+    if (!bar) return;
+    bar.classList.toggle('on', !!on);
+  }
+
+  function buildCard(label) {
+    var safe = String(label || 'Loading…')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return (
+      '<div class="sh-loader-card">' +
+      '<div class="sh-spinner" aria-hidden="true"></div>' +
+      '<div class="sh-loader-label">' + safe + '</div>' +
+      '<div class="sh-load-bar"><i></i></div>' +
+      '</div>'
+    );
+  }
+
+  function ensurePageOverlay() {
+    if (pageEl && pageEl.isConnected) return pageEl;
+    if (!document.body) return null;
+    pageEl = document.getElementById('sh-global-page-loader');
+    if (!pageEl) {
+      pageEl = document.createElement('div');
+      pageEl.id = 'sh-global-page-loader';
+      pageEl.className = 'sh-loader-overlay is-page';
+      pageEl.setAttribute('role', 'status');
+      pageEl.setAttribute('aria-live', 'polite');
+      pageEl.innerHTML = buildCard('Loading…');
+      document.body.appendChild(pageEl);
+    }
+    return pageEl;
+  }
+
+  function showPage(label, holdMs) {
+    var el = ensurePageOverlay();
+    if (!el) return;
+    var lbl = el.querySelector('.sh-loader-label');
+    if (lbl && label) lbl.textContent = label;
+    el.classList.add('on');
+    setProgressActive(true);
+    if (pageTimer) clearTimeout(pageTimer);
+    pageTimer = setTimeout(hidePage, holdMs || 6500);
+  }
+
+  function hidePage() {
+    if (pageTimer) { clearTimeout(pageTimer); pageTimer = null; }
+    if (pageEl) pageEl.classList.remove('on');
+    if (inflight <= 0) setProgressActive(false);
+  }
+
+  function show(target, label) {
+    if (typeof target === 'string' && !document.querySelector(target)) {
+      showPage(target);
+      return;
+    }
+    var el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el) { showPage(label || 'Loading…'); return; }
+    if (getComputedStyle(el).position === 'static') {
+      el.style.position = 'relative';
+    }
+    var ov = el.querySelector(':scope > .sh-loader-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.className = 'sh-loader-overlay';
+      ov.setAttribute('role', 'status');
+      ov.innerHTML = buildCard(label || 'Loading…');
+      el.appendChild(ov);
+    } else if (label) {
+      var l = ov.querySelector('.sh-loader-label');
+      if (l) l.textContent = label;
+    }
+    ov.classList.add('on');
+  }
+
+  function hide(target) {
+    if (!target) { hidePage(); return; }
+    var el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el) return;
+    var ov = el.querySelector(':scope > .sh-loader-overlay');
+    if (ov) ov.classList.remove('on');
+  }
+
+  // Upgrade raw plain-text "Loading…" cells/placeholders into sleek centered spinners
+  var LOADING_TEXT_RE = /^(loading|fetching|syncing)(\s+[a-z0-9 &/'_-]{1,36})?(\s*\.\.\.|\s*…)$/i;
+  function upgradePlaceholder(node) {
+    if (!node || node.nodeType !== 1) return;
+    if (node.dataset && node.dataset.shUpgraded) return;
+    var tag = node.tagName;
+    if (tag !== 'TD' && tag !== 'DIV' && tag !== 'P') return;
+    if (node.children && node.children.length > 0) return;
+    if (node.closest && (node.closest('header') || node.closest('aside') || node.closest('nav') || node.closest('button') || node.closest('.sh-loader-overlay') || node.closest('.adm-zone-loader'))) return;
+    var txt = (node.textContent || '').trim();
+    if (!txt || txt.length > 48 || !LOADING_TEXT_RE.test(txt)) return;
+    // Skip tiny single-line card titles like h1-h6 or #sidebar-store-name / #membership-plan-name
+    if (node.id && /store-name|plan-name|business-name|badge|pill|label|title|status|updated|sync-status/i.test(node.id)) return;
+    if (node.dataset) node.dataset.shUpgraded = '1';
+    var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    node.innerHTML =
+      '<div class="sh-inline-loader" role="status">' +
+      '<div class="sh-spinner" aria-hidden="true"></div>' +
+      '<div class="sh-loader-label">' + safe + '</div>' +
+      '</div>';
+  }
+
+  function scanPlaceholders(root) {
+    try {
+      var scope = root || document.body;
+      if (!scope) return;
+      scope.querySelectorAll('td, div, p').forEach(upgradePlaceholder);
+    } catch (e) {}
+  }
+
+  // Non-intrusive global fetch progress shimmer bar for /api/ requests
+  if (typeof window.fetch === 'function' && !window.__shFetchTracked) {
+    window.__shFetchTracked = true;
+    var _origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = '';
+      try { url = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) {}
+      var track = /\/api\//.test(url) && !/stream|events|heartbeat/i.test(url);
+      if (track) {
+        inflight++;
+        setProgressActive(true);
+      }
+      var p;
+      try { p = _origFetch(input, init); } catch (err) {
+        if (track) { inflight = Math.max(0, inflight - 1); if (inflight === 0) setProgressActive(false); }
+        throw err;
+      }
+      if (track && p && typeof p.then === 'function') {
+        var done = function () {
+          inflight = Math.max(0, inflight - 1);
+          if (inflight === 0 && !(pageEl && pageEl.classList.contains('on'))) {
+            setProgressActive(false);
+          }
+        };
+        p.then(done, done);
+      }
+      return p;
+    };
+  }
+
+  // Clear page loader immediately on load / back-forward cache restore
+  window.addEventListener('load', hidePage);
+  window.addEventListener('pageshow', hidePage);
+
+  // Smooth centered page transition loader when navigating between Seller/Admin/Storefront links
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+    try {
+      var dest = new URL(href, window.location.href);
+      if (dest.origin !== window.location.origin) return;
+      if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
+      if (/^\/(seller|admin|published|store)/.test(dest.pathname) || /\/static\/(seller_|store_ranking)/.test(dest.pathname)) {
+        var label = (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 26);
+        showPage(label ? 'Opening ' + label + '…' : 'Loading…', 7000);
+      }
+    } catch (err) {}
+  }, false);
+
+  function boot() {
+    ensureTopBar();
+    scanPlaceholders(document.body);
+    if (window.MutationObserver && document.body) {
+      var obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            var n = added[j];
+            if (n.nodeType === 1) {
+              upgradePlaceholder(n);
+              if (n.querySelectorAll && n.children && n.children.length > 0 && n.children.length < 24) {
+                n.querySelectorAll('td, div, p').forEach(upgradePlaceholder);
+              }
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.shLoader = {
+    show: show,
+    hide: hide,
+    showPage: showPage,
+    hidePage: hidePage,
+    scan: scanPlaceholders
+  };
+})();
+

@@ -1715,3 +1715,91 @@ html, body { overflow-x: clip !important; }
   [class*="min-h-[320px]"] { min-height: 0 !important; }
   #seller-toast { max-width: calc(100vw - 2rem) !important; }
 }
+
+/* Unified SellerHub Centered Loader System (Buyer, Preview & Next.js Admin) */
+@keyframes shArcSpin { to { transform: rotate(360deg); } }
+@keyframes shArcSpinRev { to { transform: rotate(-360deg); } }
+@keyframes shBarSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(310%); } }
+.sh-loader-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: inherit;
+  background: rgba(248, 250, 252, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.dark .sh-loader-overlay { background: rgba(7, 11, 22, 0.68); }
+.sh-loader-overlay.is-page {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  background: rgba(248, 250, 252, 0.36);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.dark .sh-loader-overlay.is-page { background: rgba(5, 9, 20, 0.42); }
+.sh-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 168px;
+  max-width: min(86vw, 260px);
+  padding: 18px 24px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  box-shadow: 0 20px 44px -14px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  text-align: center;
+}
+.dark .sh-loader-card {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(129, 140, 248, 0.32);
+  box-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.72), 0 0 28px -8px rgba(99, 102, 241, 0.35);
+}
+.sh-spinner { position: relative; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sh-spinner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid rgba(99, 102, 241, 0.18);
+  border-top-color: #6366f1;
+  border-right-color: #8b5cf6;
+  animation: shArcSpin 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.sh-spinner::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  border-bottom-color: #06b6d4;
+  border-left-color: rgba(6, 182, 212, 0.35);
+  animation: shArcSpinRev 1.15s linear infinite;
+}
+.sh-loader-label { font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.25; }
+.dark .sh-loader-label { color: #f1f5f9; }
+.sh-load-bar { position: relative; width: 112px; height: 3px; border-radius: 999px; overflow: hidden; background: rgba(99, 102, 241, 0.16); }
+.sh-load-bar > i {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4);
+  animation: shBarSweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-spinner::before, .sh-spinner::after, .sh-load-bar > i { animation: none !important; }
+}

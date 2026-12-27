@@ -394,7 +394,7 @@ export const LiveUserAccountPortal: React.FC<LiveUserAccountPortalProps> = ({
         className="py-10 px-4 max-w-md mx-auto min-h-[70vh] flex flex-col justify-center"
       >
         <div
-          className="rounded-3xl border p-6 sm:p-8 shadow-2xl space-y-5"
+          className="relative overflow-hidden rounded-3xl border p-6 sm:p-8 shadow-2xl space-y-5"
           style={{
             backgroundColor: 'var(--color-surface, #0F172A)',
             borderColor: 'var(--color-border, #1E293B)',
@@ -483,11 +483,22 @@ export const LiveUserAccountPortal: React.FC<LiveUserAccountPortalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer transition disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer transition disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              {isLoading ? 'Please wait...' : authMode === 'signin' ? 'Sign In' : 'Create Account'}
+              {isLoading && <span className="sh-spinner" style={{ width: 16, height: 16 }} aria-hidden="true" />}
+              <span>{isLoading ? 'Please wait…' : authMode === 'signin' ? 'Sign In' : 'Create Account'}</span>
             </button>
           </form>
+
+          {isLoading && (
+            <div className="sh-loader-overlay" role="status" aria-live="polite">
+              <div className="sh-loader-card">
+                <div className="sh-spinner" aria-hidden="true" />
+                <div className="sh-loader-label">{authMode === 'signin' ? 'Signing you in…' : 'Creating your account…'}</div>
+                <div className="sh-load-bar"><i /></div>
+              </div>
+            </div>
+          )}
 
           <button
             type="button"

@@ -364,6 +364,16 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(read('public/static/seller_policies.html')).toContain('smj-row-3-cta');
     expect(read('public/static/store_ranking.html')).toContain('smj-row-3');
     expect(read('public/static/seller_dashboard.html')).toContain('smj-row-2');
+
+    // Universal auto-justified mobile button-bar engine for ALL cards, drawers & popups
+    expect(css).toContain('UNIVERSAL AUTO-JUSTIFIED MOBILE BUTTON-BAR ENGINE');
+    expect(css).toContain(':has(> :is(button, a):nth-child(2):last-child)');
+    expect(css).toContain(':has(> :is(button, a):nth-child(5):last-child)');
+    expect(css).toContain(':has(> :is(button, a):nth-child(7):last-child)');
+    expect(css).toContain('#seller-settings-overlay');
+    expect(read('public/static/seller_settings_hub.js')).toContain('smj-row-6 flex flex-wrap items-center gap-2');
+    expect(read('public/static/seller_settings_hub.js')).toContain('smj-row-5 flex flex-wrap items-center gap-1.5');
+    expect(read('public/static/seller_testimonials.html')).toContain('<div class="smj-row-3 flex flex-wrap items-center gap-2">');
   });
 
   it('never crushes scrollable min-w tables into 1-letter vertical columns on mobile/tablet', () => {

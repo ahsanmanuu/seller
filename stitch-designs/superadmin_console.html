@@ -1607,8 +1607,8 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   <div class="py-2 text-center text-[11px] text-slate-500 font-mono">SellerHub SuperAdmin Security Gateway • Session protected by HMAC-SHA256</div>
 </div>
 <!-- LEFT SIDEBAR (Colorful Pro Responsive SideNavBar) -->
-<div id="admin-sidebar-backdrop" onclick="window.toggleAdminMobileSidebar(false)" class="fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-sm hidden md:hidden"></div>
-<aside id="admin-sidebar" aria-label="Admin navigation" class="fixed top-0 left-0 bottom-0 z-40 flex flex-col justify-between w-64 h-screen shrink-0 -translate-x-full md:translate-x-0 transition-transform duration-200">
+<div id="admin-sidebar-backdrop" onclick="window.toggleAdminMobileSidebar(false)" class="fixed inset-0 z-[9990] bg-slate-950/70 backdrop-blur-sm hidden md:hidden"></div>
+<aside id="admin-sidebar" aria-label="Admin navigation" class="fixed top-0 left-0 bottom-0 z-[10020] flex flex-col justify-between w-64 h-screen shrink-0 -translate-x-full md:translate-x-0 transition-transform duration-200">
 <div class="flex flex-col min-h-0 flex-1">
 <!-- Sidebar Header -->
 <div class="adm-side-hdr h-16 px-4 flex items-center justify-between">
@@ -3117,14 +3117,14 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
       var mStat = String(m.status || '').toUpperCase();
       var mColor = mStat === 'ACTIVE' ? 'text-emerald-400' : mStat === 'EXPIRING_SOON' ? 'text-amber-400' : 'text-rose-400';
       return '<tr style="animation-delay:' + Math.min(idx * 20, 240) + 'ms" class="tw-row transition-colors">' +
-        '<td class="py-3 px-3.5 align-middle"><div class="font-bold text-on-surface truncate" title="' + esc(r.storeName || r.slug || r.storeId) + '">' + esc(r.storeName || r.slug || r.storeId) + '</div><div class="text-[10px] font-mono text-on-surface-variant truncate">' + esc(r.storeId) + ' · #' + esc(r.orderNumber || r.txnId || '') + '</div></td>' +
+        '<td class="py-3 px-3.5 align-middle"><div class="font-bold text-on-surface truncate" title="' + esc(r.storeName || r.slug || r.storeId || '—') + '">' + esc(r.storeName || r.slug || r.storeId || '—') + '</div><div class="text-[10px] font-mono text-on-surface-variant truncate">' + esc(r.storeId || '—') + ' · #' + esc(r.orderNumber || r.txnId || '—') + '</div></td>' +
         '<td class="py-3 px-3 align-middle text-on-surface-variant truncate" title="' + esc(r.location || '—') + '">' + esc(r.location || '—') + '</td>' +
         '<td class="py-3 px-3 align-middle text-on-surface font-medium truncate" title="' + esc(o.name || '—') + '">' + esc(o.name || '—') + '</td>' +
         '<td class="py-3 px-3 align-middle font-mono text-on-surface-variant whitespace-nowrap tabular-nums">' + esc(o.phone || '—') + '</td>' +
         '<td class="py-3 px-3 align-middle"><span class="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-outline-variant bg-surface-container-low text-on-surface" title="' + esc(m.label || m.type || '—') + '">' + esc(m.label || m.type || '—') + '</span></td>' +
         '<td class="py-3 px-3 align-middle text-on-surface-variant whitespace-nowrap tabular-nums">' + fmtDate(m.start) + '</td>' +
-        '<td class="py-3 px-3 align-middle whitespace-nowrap tabular-nums"><div class="' + mColor + ' font-semibold">' + fmtDate(m.expiry) + '</div><div class="text-[10px] font-mono ' + mColor + ' truncate">' + esc(m.status || '') + (m.remainingDays != null ? ' · ' + m.remainingDays + 'd' : '') + '</div></td>' +
-        '<td class="py-3 px-3 align-middle text-right tabular-nums"><div class="font-mono font-bold text-on-surface">' + inr(p.amountPaise) + '</div><div class="mt-0.5 flex items-center justify-end gap-1.5"><span class="tw-badge ' + (chip[type] || chip.CREDIT) + '">' + esc(type) + '</span></div><div class="text-[10px] text-on-surface-variant truncate">' + esc(p.method || '') + '</div></td>' +
+        '<td class="py-3 px-3 align-middle whitespace-nowrap tabular-nums"><div class="' + mColor + ' font-semibold">' + fmtDate(m.expiry) + '</div><div class="text-[10px] font-mono ' + mColor + ' truncate">' + esc(m.status || '—') + (m.remainingDays != null ? ' · ' + m.remainingDays + 'd' : '') + '</div></td>' +
+        '<td class="py-3 px-3 align-middle text-right tabular-nums"><div class="font-mono font-bold text-on-surface">' + inr(p.amountPaise) + '</div><div class="mt-0.5 flex items-center justify-end gap-1.5"><span class="tw-badge ' + (chip[type] || chip.CREDIT) + '">' + esc(type) + '</span></div><div class="text-[10px] text-on-surface-variant truncate">' + esc(p.method || '—') + '</div></td>' +
         '<td class="py-3 px-3 align-middle text-right font-mono tabular-nums whitespace-nowrap ' + (r.refund ? 'text-amber-400 font-bold' : 'text-on-surface-variant') + '">' + (r.refund ? inr(r.refund.amountPaise) : '—') + '</td>' +
         '<td class="py-3 px-3 align-middle text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-mono border border-outline-variant bg-surface-container-low text-on-surface-variant uppercase">' + esc(r.cancelStatus || 'active') + '</span></td>' +
         '<td class="py-3 px-3.5 align-middle text-right whitespace-nowrap">' +
@@ -3140,17 +3140,20 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 
   window.loadAdminWalletView = async function (silent) {
     var errEl = $('tw-error');
+    var __seq = (st.reqSeq = (st.reqSeq || 0) + 1);
     try {
       var res = await fetch('/api/admin/transactions?days=' + st.days, { cache: 'no-store' });
       var data = await res.json();
-      if (!data || data.success === false) throw new Error((data && data.error) || 'load failed');
+      if (__seq !== st.reqSeq) return;
+      if (!res.ok || !data || data.success === false) throw new Error((data && data.error) || 'load failed');
       st.rows = data.rows || []; st.series = data.series || []; st.stats = data.stats || {};
       if (errEl) errEl.classList.add('hidden');
       twRenderKpis(); twRenderChart(); twRenderTable();
       var up = $('tw-updated'); if (up) up.textContent = 'Updated ' + new Date(data.generatedAt || Date.now()).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' · ' + st.days + 'd';
     } catch (e) {
+      if (__seq !== st.reqSeq) return;
       if (errEl) errEl.classList.remove('hidden');
-      var tb = $('tw-tbody'); if (tb && !silent) tb.innerHTML = '';
+      var tb = $('tw-tbody'); if (tb && !silent && (!st.rows || !st.rows.length)) tb.innerHTML = '<tr><td colspan="11" class="py-8 text-center text-on-surface-variant text-xs">Could not load ledger — use Refresh to retry.</td></tr>';
       if (!silent) toast('Ledger load failed', e.message || 'Try again', 'warning');
     }
   };
@@ -5374,11 +5377,15 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   window.toggleAdminMobileSidebar = function(forceOpen) {
     const aside = document.getElementById('admin-sidebar');
     const backdrop = document.getElementById('admin-sidebar-backdrop');
+    const btn = document.getElementById('admin-mobile-menu-btn');
     if (!aside) return;
-    const isClosed = aside.classList.contains('-translate-x-full');
+    const isClosed = aside.classList.contains('-translate-x-full') && !aside.classList.contains('open');
     const open = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
     aside.classList.toggle('-translate-x-full', !open);
+    aside.classList.toggle('open', open);
+    document.body.classList.toggle('sidebar-open', open);
     if (backdrop) backdrop.classList.toggle('hidden', !open);
+    if (btn) btn.setAttribute('aria-expanded', String(open));
   };
 
   window.updateAgentMatrixCount = function() {
@@ -5462,12 +5469,14 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       const policyLabel = document.getElementById('admin-routing-policy-label');
       if (savedPolicy && policyLabel) policyLabel.textContent = savedPolicy;
 
+      const __kycSeq = (window.__kycQueueSeq = (window.__kycQueueSeq || 0) + 1);
       const [rankRes, kycRes] = await Promise.all([
         fetch('/api/stores/rankings', { cache: 'no-store' }),
         fetch('/api/admin/kyc', { cache: 'no-store' }),
       ]);
       const rankData = await rankRes.json().catch(() => ({}));
       const kycData = await kycRes.json().catch(() => ({}));
+      if (__kycSeq !== window.__kycQueueSeq) return;
 
       const totalStores = Array.isArray(rankData?.rankings) ? rankData.rankings.length : (window.__adminOverviewCache?.stores?.total ?? null);
       const kycList = Array.isArray(kycData?.kycs) ? kycData.kycs : [];
@@ -5489,8 +5498,9 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       if (kycQueueBadge && kycOk && !window.__kycRegistryStats) kycQueueBadge.textContent = `${pendingKyc} Pending • ${kycList.length} Total`;
 
       const tbody = document.getElementById('admin-kyc-tbody');
-      if (tbody && kycList.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">No KYC records yet. New seller submissions appear here automatically.</td></tr>'; }
+      if (tbody && kycOk && kycList.length === 0 && !tbody.dataset.hasLiveRows) { tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">No KYC records yet. New seller submissions appear here automatically.</td></tr>'; }
       if (tbody && kycList.length > 0) {
+        tbody.dataset.hasLiveRows = '1';
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         tbody.innerHTML = kycList.slice(0, 6).map((k) => {
           const st = String(k.verificationStatus || k.reviewStatus || 'PENDING').toUpperCase();
@@ -5498,7 +5508,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
             ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
             : (st.includes('REJECT') ? 'text-rose-400 bg-rose-500/15 border-rose-500/30' : 'text-amber-300 bg-amber-500/15 border-amber-500/30');
           return `<tr>
-            <td class="py-3 px-2"><div class="flex items-center gap-2">${k.ownerPhotoUrl ? '<img src="'+esc(k.ownerPhotoUrl)+'" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : ''}<div class="min-w-0"><div class="font-semibold text-on-surface truncate">${esc(k.storeName || k.storeId)}</div><div class="text-label-sm font-label-sm text-outline truncate">${esc(k.ownerName || '')} ${esc(k.storeId)}</div></div></div></td>
+            <td class="py-3 px-2"><div class="flex items-center gap-2">${k.ownerPhotoUrl ? '<img src="'+esc(k.ownerPhotoUrl)+'" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : ''}<div class="min-w-0"><div class="font-semibold text-on-surface truncate">${esc(k.storeName || k.storeId)}</div><div class="text-label-sm font-label-sm text-outline truncate">${esc(k.ownerName || '—')} · ${esc(k.storeId || '—')}</div></div></div></td>
             <td class="py-3 px-2 font-mono text-xs text-primary">Score ${Number(k.readinessScore || 0)}%</td>
             <td class="py-3 px-2 font-mono text-xs text-on-surface-variant">${Number(k.documentsCount || 0)} docs<br><span class="text-[10px]">${esc(k.bankName || 'Bank not added')}${k.bankMasked ? ' • ' + esc(k.bankMasked) : ''} • ${k.bankVerified ? '<span class="text-emerald-400 font-bold">Verified</span>' : '<span class="text-amber-300 font-bold">Pending</span>'}</span></td>
             <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${stColor}">${esc(st)}</span></td>
@@ -5506,7 +5516,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           </tr>`;
         }).join('') + (kycList.length > 6 ? '<tr><td colspan="5" class="py-2 text-center"><button type="button" onclick="window.openAdminGuardedSection(\'ranking\')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer">View all ' + kycList.length + ' stores in Ranking</button></td></tr>' : '');
       }
-    } catch { const tb=document.getElementById('admin-kyc-tbody'); if(tb) tb.innerHTML='<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Could not load KYC queue. Use Refresh on the live overview above.</td></tr>'; }
+    } catch { const tb=document.getElementById('admin-kyc-tbody'); if(tb && !tb.dataset.hasLiveRows && !tb.querySelector('button[onclick*="openAdminStoreInsightsModal"]')) tb.innerHTML='<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Could not load KYC queue. Use Refresh on the live overview above.</td></tr>'; }
   };
 </script>
   <!-- Universal Real-Time DOM Translator -->
@@ -6132,16 +6142,20 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
 
   // Fetch Store Rankings from Backend API
   async function loadAdminStoreRankings() {
+    const __seq = (window.__adminStoresReqSeq = (window.__adminStoresReqSeq || 0) + 1);
     try {
-      const res = await fetch('/api/stores/rankings');
+      const res = await fetch('/api/stores/rankings', { cache: 'no-store' });
       const data = await res.json();
-      if (data && data.rankings && data.rankings.length > 0) {
+      if (__seq !== window.__adminStoresReqSeq) return;
+      if (res.ok && data && Array.isArray(data.rankings) && data.rankings.length > 0) {
         ADMIN_STORES = data.rankings;
-      } else {
+        window.__adminStoresLoadFailed = false;
+      } else if (!Array.isArray(ADMIN_STORES) || ADMIN_STORES.length === 0) {
         fallbackAdminStores();
       }
     } catch (e) {
-      console.warn('API error, using fallback data:', e);
+      if (__seq !== window.__adminStoresReqSeq) return;
+      console.warn('API error, keeping last live stores:', e);
       fallbackAdminStores();
     }
     renderAdminStoresTable();
@@ -6150,8 +6164,12 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   window.loadAdminStoreRankings = loadAdminStoreRankings;
 
   function fallbackAdminStores() {
-    ADMIN_STORES = [];
     window.__adminStoresLoadFailed = true;
+    if (Array.isArray(ADMIN_STORES) && ADMIN_STORES.length > 0) {
+      if (window.showSovereignToast) window.showSovereignToast('Store ranking refresh delayed', 'Keeping last synced live stores on screen — retrying automatically.', 'warning');
+      return;
+    }
+    ADMIN_STORES = [];
     if (window.showSovereignToast) window.showSovereignToast('Store ranking unavailable', 'Could not load live stores. Showing an empty list instead of sample data — use Refresh in the toolbar.', 'warning');
   }
 
@@ -7622,17 +7640,20 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
   };
   function setLoading(on){
     var sk = $('gmv-skeleton'), tw = $('gmv-table-wrap'), er = $('gmv-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('gmv-details-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadGmv(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('gmv-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/gmv-details?from=' + state.from + '&to=' + state.to, { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error((res.data && res.data.error) || 'Failed to load');
         var d = res.data;
         state.rows = d.rows || [];
@@ -7651,9 +7672,10 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         if (scG) scG.scrollTop = scGT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('gmv-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('gmv-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('gmv-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function setPreset(p){
@@ -8169,17 +8191,20 @@ var pauseState = {};
   };
   function setLoading(on){
     var sk = $('so-skeleton'), tw = $('so-table-wrap'), er = $('so-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('stores-overview-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadStores(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('so-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/stores-overview', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error((res.data && res.data.error) || 'Failed to load');
         state.rows = res.data.rows || [];
         $('so-subtitle').textContent = res.data.stats.total + ' registered stores • ' + res.data.stats.active + ' active • ' + res.data.stats.suspended + ' suspended';
@@ -8196,9 +8221,10 @@ var pauseState = {};
         if (scS) scS.scrollTop = scST;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('so-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('so-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('so-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function renderSoCards(data){
@@ -8648,17 +8674,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('ts-skeleton'), tw = $('ts-table-wrap'), er = $('ts-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('trending-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadTrending(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('ts-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/trending-stores?from=' + state.from + '&to=' + state.to, { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         state.rows = d.rows || [];
@@ -8680,9 +8709,10 @@ var pauseState = {};
         state.loaded = true;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('ts-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        if (!state.loaded) { var tw = $('ts-table-wrap'); if (tw) tw.classList.add('hidden'); }
+        if (!state.loaded && (!state.rows || !state.rows.length)) { var tw = $('ts-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function setPreset(p){
@@ -9041,17 +9071,20 @@ var pauseState = {};
   };
   function setLoading(on){
     var sk = $('ld-skeleton'), tw = $('ld-table-wrap'), er = $('ld-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('leads-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadLeads(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('ld-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/leads-overview?from=' + state.from + '&to=' + state.to, { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -9073,9 +9106,10 @@ var pauseState = {};
         if (scL) scL.scrollTop = scLT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('ld-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('ld-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('ld-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function setPreset(p){
@@ -9492,17 +9526,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('al-skeleton'), tw = $('al-table-wrap'), er = $('al-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('agent-load-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadAgentLoad(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('al-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/agent-load', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -9525,9 +9562,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('al-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('al-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('al-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openAgentLoad = function(){
@@ -9995,8 +10033,9 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('sa-skeleton'), tw = $('sa-table-wrap'), er = $('sa-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('store-api-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
@@ -10004,12 +10043,14 @@ var pauseState = {};
   function loadStoreApi(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('sa-scroll-area')) return;
     if (!state.from) { var t = today(); var f = new Date(t); f.setDate(t.getDate() - 29); state.from = isoDate(f); state.to = isoDate(t); }
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var to = ac ? setTimeout(function(){ try { ac.abort(); } catch(e){} }, 15000) : null;
     fetch('/api/admin/store-api-status?from=' + state.from + '&to=' + state.to, { cache: 'no-store', credentials: 'include', signal: ac ? ac.signal : undefined })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (to) clearTimeout(to);
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
@@ -10034,11 +10075,12 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         if (to) clearTimeout(to);
         setLoading(false);
         renderChart(state.series || []);
         var er = $('sa-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('sa-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('sa-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function loadApiCard(){
@@ -10536,8 +10578,9 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('rs-skeleton'), tw = $('rs-table-wrap'), er = $('rs-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('registered-stores-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
@@ -10547,11 +10590,13 @@ var pauseState = {};
   }
   function loadRegistered(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('rs-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     var qs = state.from ? '?from=' + state.from + '&to=' + state.to : '';
     fetch('/api/admin/registered-stores' + qs, { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -10576,9 +10621,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('rs-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('rs-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('rs-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   function setPreset(p){
@@ -11047,17 +11093,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('kr-skeleton'), tw = $('kr-table-wrap'), er = $('kr-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('kyc-registry-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadKyc(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('kr-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/kyc-registry', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -11079,9 +11128,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('kr-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('kr-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('kr-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openKycRegistry = function(){
@@ -11544,17 +11594,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('bk-skeleton'), tw = $('bk-table-wrap'), er = $('bk-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('banking-registry-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadBanking(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('bk-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/banking-registry', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -11576,9 +11629,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('bk-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('bk-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('bk-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openBankingRegistry = function(){
@@ -11966,17 +12020,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('cp-skeleton'), tw = $('cp-table-wrap'), er = $('cp-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('complaints-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadComplaints(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('cp-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/complaints', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -11998,9 +12055,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('cp-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('cp-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('cp-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openComplaints = function(){
@@ -12383,13 +12441,15 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('pm-skeleton'), tw = $('pm-table-wrap'), er = $('pm-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('premium-membership-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadPremium(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('pm-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var to = ac ? setTimeout(function(){ try { ac.abort(); } catch(e){} }, 15000) : null;
@@ -12397,6 +12457,7 @@ var pauseState = {};
     fetch(url, { cache: 'no-store', credentials: 'include', signal: ac ? ac.signal : undefined })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok && d && d.success, status: r.status, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (to) clearTimeout(to);
         if (!res.ok) throw new Error((res.data && res.data.error) || 'load failed (' + res.status + ')');
         var d = res.data;
@@ -12420,6 +12481,7 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(err){
+        if (__reqSeq !== state.reqSeq) return;
         if (to) clearTimeout(to);
         setLoading(false);
         renderChart(state.stats || { byPlan: {} });
@@ -12429,7 +12491,7 @@ var pauseState = {};
           if (span) span.textContent = (err && err.name === 'AbortError') ? 'Premium membership request timed out. Please retry.' : 'Could not load premium memberships.';
           er.classList.remove('hidden'); er.classList.add('flex');
         }
-        var tw = $('pm-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('pm-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openPremiumMembership = function(){
@@ -12787,17 +12849,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('lc-skeleton'), tw = $('lc-table-wrap'), er = $('lc-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('live-chat-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadLiveChat(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('lc-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/live-chat', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -12819,9 +12884,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('lc-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('lc-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('lc-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openLiveChat = function(){
@@ -13200,17 +13266,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('wr-skeleton'), tw = $('wr-table-wrap'), er = $('wr-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('warranty-registry-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadWarranty(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('wr-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/warranty-registry', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -13232,9 +13301,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('wr-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('wr-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('wr-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openWarrantyRegistry = function(){
@@ -13645,17 +13715,20 @@ var pauseState = {};
   }
   function setLoading(on){
     var sk = $('tu-skeleton'), tw = $('tu-table-wrap'), er = $('tu-error');
-    if (sk) sk.classList.toggle('hidden', !on);
-    if (tw) tw.classList.toggle('hidden', on);
+    var _hasRows = !!(state && state.rows && state.rows.length > 0);
+    if (sk) sk.classList.toggle('hidden', !on || _hasRows);
+    if (tw) tw.classList.toggle('hidden', on && !_hasRows);
     if (er) { er.classList.toggle('hidden', true); er.classList.toggle('flex', false); }
     var m = $('users-registry-modal'); if (m) m.setAttribute('aria-busy', String(on));
   }
   function loadUsers(silent){
     if (silent && window.__adminRefreshPaused && window.__adminRefreshPaused('tu-scroll-area')) return;
+    var __reqSeq = (state.reqSeq = (state.reqSeq || 0) + 1);
     setLoading(true);
     fetch('/api/admin/users-registry', { cache: 'no-store' })
       .then(function(r){ return r.json().then(function(d){ return { ok: r.ok && d && d.success, data: d }; }); })
       .then(function(res){
+        if (__reqSeq !== state.reqSeq) return;
         if (!res.ok) throw new Error('load failed');
         var d = res.data;
         var s = d.stats || {};
@@ -13677,9 +13750,10 @@ var pauseState = {};
         if (scA) scA.scrollTop = scAT;
       })
       .catch(function(){
+        if (__reqSeq !== state.reqSeq) return;
         setLoading(false);
         var er = $('tu-error'); if (er) { er.classList.remove('hidden'); er.classList.add('flex'); }
-        var tw = $('tu-table-wrap'); if (tw) tw.classList.add('hidden');
+        if (!state.rows || !state.rows.length) { var tw = $('tu-table-wrap'); if (tw) tw.classList.add('hidden'); }
       });
   }
   window.openUsersRegistry = function(){
@@ -13916,8 +13990,8 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       + '<td class="py-3 px-3"><div class="font-mono font-bold text-on-surface whitespace-nowrap">'+esc(r.storeId)+'</div><div class="text-outline text-[9px] font-mono">'+esc(r.orderNumber)+'</div></td>'
       + '<td class="py-3 px-3"><div class="font-bold text-on-surface whitespace-nowrap">'+esc(r.storeName)+'</div></td>'
       + '<td class="py-3 px-3"><div class="text-on-surface-variant whitespace-nowrap">'+esc(r.location||'—')+'</div></td>'
-      + '<td class="py-3 px-3"><div class="font-semibold text-on-surface whitespace-nowrap">'+esc(r.owner.name||'—')+'</div><div class="text-outline text-[10px] whitespace-nowrap">'+esc(r.owner.phone||'')+'</div><div class="text-outline text-[10px] truncate" title="'+esc(r.owner.email)+'">'+esc(r.owner.email||'—')+'</div></td>'
-      + '<td class="py-3 px-3"><div class="whitespace-nowrap">'+esc(r.membership.label||r.membership.type||'—')+'</div><div class="text-outline text-[9px]">'+esc(r.membership.status||'')+'</div></td>'
+      + '<td class="py-3 px-3"><div class="font-semibold text-on-surface whitespace-nowrap">'+esc(r.owner.name||'—')+'</div><div class="text-outline text-[10px] whitespace-nowrap">'+esc(r.owner.phone||'—')+'</div><div class="text-outline text-[10px] truncate" title="'+esc(r.owner.email)+'">'+esc(r.owner.email||'—')+'</div></td>'
+      + '<td class="py-3 px-3"><div class="whitespace-nowrap">'+esc(r.membership.label||r.membership.type||'—')+'</div><div class="text-outline text-[9px]">'+esc(r.membership.status||'—')+'</div></td>'
       + '<td class="py-3 px-3 whitespace-nowrap">'+fmtDate(r.membership.start)+'</td>'
       + '<td class="py-3 px-3 whitespace-nowrap">'+fmtDate(r.membership.expiry)+'</td>'
       + '<td class="py-3 px-3 text-center"><div class="font-mono font-bold '+remCls+'">'+esc(remTxt)+'</div></td>'
@@ -13927,7 +14001,7 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       + '<td class="py-3 px-3"><div class="text-on-surface-variant truncate" title="'+esc(r.refund?r.refund.destination:'')+'">'+esc(r.refund?(r.refund.destination||'—'):'—')+'</div></td>'
       + '<td class="py-3 px-3"><div class="whitespace-nowrap"><span class="text-outline">'+(r.entryType==='PLAN_SUBSCRIPTION'?'Plan Sub':'Order')+'</span> <span class="font-mono font-bold text-on-surface">'+esc(r.orderNumber)+'</span></div><div class="text-outline text-[10px] whitespace-nowrap">'+esc(r.payment.buyerName||'Buyer')+' · '+esc(r.payment.method||'—')+'</div><div class="text-outline text-[10px] truncate" title="'+esc(r.payment.buyerEmail)+'">'+esc(r.payment.buyerEmail||'')+'</div></td>'
       + '<td class="py-3 px-3">'+(r.cancelStatus==='Cancelled'?pill('Cancelled','bg-rose-500/15 text-rose-400 border-rose-500/30'):pill(r.cancelStatus||'Active','bg-surface-container text-on-surface-variant border-outline-variant'))+'</td>'
-      + '<td class="py-3 px-3">'+settlePill(r.bankSettle.status)+'<div class="text-outline text-[9px] whitespace-nowrap mt-1">'+(r.bankSettle.method?esc(r.bankSettle.method)+' · ':'')+(r.bankSettle.amountInr?('₹'+inr.format(r.bankSettle.amountInr)):'')+'</div><div class="text-outline text-[9px] font-mono truncate" title="'+esc(r.bankSettle.destination)+'">'+esc(r.bankSettle.destination||'')+(r.bankSettle.utr?' · UTR '+esc(r.bankSettle.utr):'')+'</div></td>'
+      + '<td class="py-3 px-3">'+settlePill(r.bankSettle.status)+'<div class="text-outline text-[9px] whitespace-nowrap mt-1">'+(r.bankSettle.method?esc(r.bankSettle.method)+' · ':'')+(r.bankSettle.amountInr?('₹'+inr.format(r.bankSettle.amountInr)):'')+'</div><div class="text-outline text-[9px] font-mono truncate" title="'+esc(r.bankSettle.destination)+'">'+esc(r.bankSettle.destination||'—')+(r.bankSettle.utr?' · UTR '+esc(r.bankSettle.utr):'')+'</div></td>'
       + '<td class="py-3 px-3"><div class="admin-act-grid" role="group" aria-label="Remind seller">'+notifyBtn('sms','SMS','ld-act-sms',!!r.owner.phone)+notifyBtn('whatsapp','Wtsp','ld-act-wa',!!r.owner.phone)+notifyBtn('email','Email','ld-act-mail',!!r.owner.email)+'</div><div>'+settleBtn+'</div></td>'
       + '</tr>';
     }).join('');
@@ -14010,17 +14084,18 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
   function setLoading(on){
     var sk=$('tx-skeleton'), tw=$('tx-table-wrap'), er=$('tx-error');
     if(window.__admChartLoader){var _txc=$('tx-chart'); if(_txc){ if(on)window.__admChartLoader(_txc,'escrow',true); else window.__admHideChartLoader(_txc); }}
-    if(sk)sk.classList.toggle('hidden',!on);
-    if(tw)tw.classList.toggle('hidden',on);
+    var _hasRows=!!(state&&state.rows&&state.rows.length>0);
+    if(sk)sk.classList.toggle('hidden',!on||_hasRows);
+    if(tw)tw.classList.toggle('hidden',on&&!_hasRows);
     if(er){er.classList.toggle('hidden',true);er.classList.toggle('flex',false);}
     var m=$('transactions-modal'); if(m)m.setAttribute('aria-busy',String(on));
   }
   function loadTx(silent){
     if(silent&&window.__adminRefreshPaused&&window.__adminRefreshPaused('tx-scroll-area'))return;
-    setLoading(true);
+    var __reqSeq=(state.reqSeq=(state.reqSeq||0)+1);setLoading(true);
     fetch('/api/admin/transactions?days='+encodeURIComponent(state.days),{cache:'no-store'})
       .then(function(r){return r.json().then(function(d){return {ok:r.ok&&d&&d.success,data:d};});})
-      .then(function(res){
+      .then(function(res){ if(__reqSeq!==state.reqSeq)return;
         if(!res.ok)throw new Error('load failed');
         var d=res.data; state.stats=d.stats||{}; state.rows=d.rows||[]; state.series=d.series||[];
         var s=state.stats;
@@ -14041,10 +14116,10 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
         renderRows();
         if(wrap)wrap.scrollTop=st;
       })
-      .catch(function(){
+      .catch(function(){ if(__reqSeq!==state.reqSeq)return;
         setLoading(false);
         var er=$('tx-error'); if(er){er.classList.remove('hidden');er.classList.add('flex');}
-        var tw=$('tx-table-wrap'); if(tw)tw.classList.add('hidden');
+        if(!state.rows||!state.rows.length){var tw=$('tx-table-wrap'); if(tw)tw.classList.add('hidden');}
       });
   }
   window.openTransactions=function(){
@@ -14581,23 +14656,10 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
     if(z)return z;
     container.classList.add('adm-zone-host');
     z=document.createElement('div');
-    z.className='adm-zone-loader'+(compact?' compact':'');
+    z.className='adm-zone-loader'+(compact?' compact':' is-page');
     z.setAttribute('role','status');
-    z.innerHTML='<div class="adm-zone-card"><div class="adm-zone-lottie"><span class="material-symbols-outlined adm-zone-icon notranslate" translate="no">hourglass_empty</span><div class="adm-zone-fallback-ring"><i></i><i></i><i></i></div></div><div class="adm-zone-label">Loading…</div><div class="adm-load-bar"><i></i></div></div>';
+    z.innerHTML='<div class="adm-zone-card"><div class="adm-zone-lottie"><span class="material-symbols-outlined adm-zone-icon notranslate" translate="no">hourglass_empty</span><div class="adm-zone-fallback-ring"></div></div><div class="adm-zone-label">Loading…</div><div class="adm-load-bar"><i></i></div></div>';
     container.appendChild(z);
-    getAnim().then(function(data){
-      var slot=z.querySelector('.adm-zone-lottie');
-      if(!slot||!z.isConnected)return;
-      if(data&&window.lottie){
-        try{
-          var fb=slot.querySelector('.adm-zone-fallback-ring');
-          if(fb)fb.remove();
-          var clone=JSON.parse(JSON.stringify(data));
-          z._anim=window.lottie.loadAnimation({container:slot,renderer:'svg',loop:true,autoplay:true,animationData:clone});
-          return;
-        }catch(e){}
-      }
-    });
     return z;
   }
   function hideZone(key){
@@ -14719,7 +14781,7 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
     z.setAttribute('role','status');
     z._prevMin=prevMin;
     z._hold=!!hold;
-    z.innerHTML='<div class="adm-zone-card"><div class="adm-zone-lottie"><span class="material-symbols-outlined adm-zone-icon notranslate" translate="no">hourglass_empty</span><div class="adm-zone-fallback-ring"><i></i><i></i><i></i></div></div><div class="adm-zone-label">Loading '+(LABELS[key]||'Chart')+'</div><div class="adm-load-bar"><i></i></div></div>';
+    z.innerHTML='<div class="adm-zone-card"><div class="adm-zone-lottie"><span class="material-symbols-outlined adm-zone-icon notranslate" translate="no">hourglass_empty</span><div class="adm-zone-fallback-ring"></div></div><div class="adm-zone-label">Loading '+(LABELS[key]||'Chart')+'</div><div class="adm-load-bar"><i></i></div></div>';
     el.appendChild(z);
     var cycle=ICON_CYCLES[key]||['hourglass_empty'];
     var idx=0;
@@ -14730,17 +14792,6 @@ html.dark #transactions-modal #tx-tbody tr.tx-row:hover,html.dark #transactions-
       idx=(idx+1)%cycle.length;
       if(ico){ico.classList.add('swap');setTimeout(function(){ico.textContent=cycle[idx];ico.classList.remove('swap');},160);}
     },650);
-    getAnim().then(function(data){
-      var slot=z.querySelector('.adm-zone-lottie');
-      if(!slot||!z.isConnected)return;
-      if(data&&window.lottie){
-        try{
-          var fb=slot.querySelector('.adm-zone-fallback-ring');
-          if(fb)fb.remove();
-          z._anim=window.lottie.loadAnimation({container:slot,renderer:'svg',loop:true,autoplay:true,animationData:JSON.parse(JSON.stringify(data))});
-        }catch(e){}
-      }
-    });
     return z;
   }
   function unmount(el){
@@ -16153,9 +16204,11 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 
   window.ohLoad = async function(force){
     if (!force && state.loadedAt && Date.now() - state.loadedAt < 15000) { render(); return; }
+    var __seq = (state.reqSeq = (state.reqSeq || 0) + 1);
     try {
       var res = await fetch('/api/admin/orders', { cache: 'no-store', credentials: 'same-origin' });
       var d = await res.json().catch(function(){ return {}; });
+      if (__seq !== state.reqSeq) return;
       if (res.ok && d.success) {
         state.orders = d.orders || [];
         state.summary = d.summary || {};
@@ -16643,11 +16696,12 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
 
   window.loadAdminTestimonialsPulse = async function(force){
     if (!force && state.loadedAt && Date.now() - state.loadedAt < 10000) { render(); return; }
+    var __seq = (state.reqSeq = (state.reqSeq || 0) + 1);
     try {
       var res = await fetch('/api/admin/testimonials', { cache: 'no-store', credentials: 'same-origin' });
-      if (!res.ok) return;
+      if (__seq !== state.reqSeq || !res.ok) return;
       var data = await res.json();
-      if (!data || !data.success) return;
+      if (__seq !== state.reqSeq || !data || !data.success) return;
       state.rows = Array.isArray(data.testimonials) ? data.testimonials : [];
       state.summary = data.summary || {};
       state.loadedAt = Date.now();
@@ -17013,13 +17067,13 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
       var actUser = '<div class="flex gap-1 whitespace-nowrap"><a class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold" href="' + mailHref(r.userEmail, 'Rate your order ' + r.orderNumber, msgU) + '">Email</a><a target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold" href="' + waHref(r.userMobile, msgU) + '">WA</a><a class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold" href="' + smsHref(r.userMobile, msgU) + '">Text</a></div>';
       return '<tr class="hover:bg-slate-50 dark:hover:bg-white/[0.03]">' +
         '<td class="p-2.5"><input type="checkbox" ' + chk + ' onchange="window.urToggleRow(\'' + esc(r.rowId) + '\', this.checked)" /></td>' +
-        '<td class="p-2.5 font-semibold max-w-[180px] truncate" title="' + esc(r.productTitle) + '">' + esc(r.productTitle) + '</td>' +
-        '<td class="p-2.5 whitespace-nowrap">' + esc(r.userName) + '</td>' +
+        '<td class="p-2.5 font-semibold max-w-[180px] truncate" title="' + esc(r.productTitle || '—') + '">' + esc(r.productTitle || '—') + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap">' + esc(r.userName || '—') + '</td>' +
         '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.userMobile || '—') + '</td>' +
         '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.userEmail || '—') + '</td>' +
         '<td class="p-2.5 whitespace-nowrap">' + esc(r.location || '—') + '</td>' +
-        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeId) + '</td>' +
-        '<td class="p-2.5 whitespace-nowrap font-semibold">' + esc(r.storeName) + '</td>' +
+        '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeId || '—') + '</td>' +
+        '<td class="p-2.5 whitespace-nowrap font-semibold">' + esc(r.storeName || '—') + '</td>' +
         '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeEmail || '—') + '</td>' +
         '<td class="p-2.5 font-mono whitespace-nowrap">' + esc(r.storeMobile || '—') + '</td>' +
         '<td class="p-2.5 whitespace-nowrap">' + pr + '</td>' +
@@ -17248,11 +17302,13 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
   function set(id, v){ var el = document.getElementById(id); if (el) el.textContent = String(v); }
   var ASA_TABLES = { orders:1, products:1, store_analytics_events:1, customer_reviews:1, testimonials:1, customer_tickets:1, customer_warranties:1, stores:1, sync_app_state:1 };
   var asaTimer = null;
+  var asaReqSeq = 0;
   window.asaLoad = async function(){
+    var __seq = ++asaReqSeq;
     try {
       var res = await fetch('/api/admin/store-analytics?_ts=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
       var data = await res.json().catch(function(){ return {}; });
-      if (!res.ok || !data.success) return;
+      if (__seq !== asaReqSeq || !res.ok || !data.success) return;
       var s = data.summary || {};
       set('adm-ana-gmv', inr(s.totalGmvInr));
       set('adm-ana-inv', inr(s.totalInventoryValueInr));
@@ -17270,7 +17326,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
         tb.innerHTML = rows.length ? rows.map(function(st){
           var hCls = st.healthScore >= 80 ? 'text-emerald-500 bg-emerald-500/15' : (st.healthScore >= 60 ? 'text-amber-500 bg-amber-500/15' : 'text-rose-500 bg-rose-500/15');
           return '<tr class="hover:bg-slate-50 dark:hover:bg-white/[0.03]">' +
-            '<td class="p-2.5 font-bold whitespace-nowrap">' + esc(st.storeName) + ' <span class="font-mono text-[10px] text-slate-400">(' + esc(st.storeSlug) + ')</span></td>' +
+            '<td class="p-2.5 font-bold whitespace-nowrap">' + esc(st.storeName || '—') + ' <span class="font-mono text-[10px] text-slate-400">(' + esc(st.storeSlug || '—') + ')</span></td>' +
             '<td class="p-2.5 font-mono font-bold text-emerald-500 whitespace-nowrap">' + inr(st.gmvInr) + '</td>' +
             '<td class="p-2.5 font-mono whitespace-nowrap">' + st.ordersCount + '</td>' +
             '<td class="p-2.5 font-mono whitespace-nowrap">' + st.uniqueVisitors + ' / ' + st.pageViews + '</td>' +

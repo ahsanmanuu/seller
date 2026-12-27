@@ -10,6 +10,13 @@ export default function PreviewLoading() {
       data-testid="preview-route-skeleton"
     >
       <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
+        <div className="sh-loader-overlay is-page pointer-events-none" role="status" aria-live="polite">
+          <div className="sh-loader-card">
+            <div className="sh-spinner" aria-hidden="true" />
+            <div className="sh-loader-label">Loading Storefront…</div>
+            <div className="sh-load-bar"><i /></div>
+          </div>
+        </div>
         <div className="space-y-2 border-b border-slate-800 pb-4">
           <SkeletonTextLine width="1/3" height="h-3" />
           <SkeletonTextLine width="1/2" height="h-6" />
