@@ -72,20 +72,22 @@
 </style>
 
 <style>
-  /* Promo/Feedback pro polish: balanced header, unified secondary actions, muted top rule. */
-  section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
-  section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  /* Promo/Feedback pro polish: balanced header on desktop (zero 420px mobile gap!), keep solid colored CTAs readable. */
+  @media (min-width: 1024px) {
+    section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
+    section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  }
   div.h-1[class*="bg-gradient-to-r"] { background: #e2e8f0 !important; }
   html.dark div.h-1[class*="bg-gradient-to-r"] { background: rgba(255,255,255,.14) !important; }
-  html:not(.dark) .no-print.shrink-0 button { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  html:not(.dark) .no-print.shrink-0 button:not([class*="bg-gradient-to-r"]):not([class*="bg-cyan-600"]):not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-amber-500"]) { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
   html:not(.dark) .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
-  html.dark .no-print.shrink-0 button { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
+  html.dark .no-print.shrink-0 button:not([class*="bg-gradient-to-r"]):not([class*="bg-cyan-600"]):not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-amber-500"]) { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
   html.dark .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
   #ps-default-pts { min-width: 0; }
 </style>
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
@@ -125,37 +127,37 @@
             <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
               Offers, Promos &amp; Customer Reminders
             </h1>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p class="text-left text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               Launch store promo codes, notify customers via Notification, Email &amp; Mobile, and credit instant Bonus Points upon redemption/submission.
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="manualRefreshPromos()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+          <div class="no-print flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
+            <button type="button" onclick="manualRefreshPromos()" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="promo-sync-label">Live Sync 20s</span>
             </button>
-            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="window.print()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
               <span>Print</span>
             </button>
-            <button type="button" onclick="exportPromos('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportPromos('pdf')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
               <span>Export PDF</span>
             </button>
-            <button type="button" onclick="exportPromos('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportPromos('xlsx')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="exportPromos('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportPromos('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
               <span>CSV</span>
             </button>
-            <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('offer')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('offer')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">edit_note</span>
               <span>Templates &amp; Preview</span>
             </button>
-            <button type="button" onclick="openPromoModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 shadow-md shadow-fuchsia-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="openPromoModal()" class="h-9 px-4 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 shadow-md shadow-fuchsia-600/25 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">add</span>
               <span>Create Offer</span>
             </button>
@@ -232,9 +234,9 @@
             <span class="font-bold">Mobile / SMS</span>
             <input id="ps-ch-mobile" type="checkbox" checked class="rounded text-cyan-600" />
           </label>
-          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
-            <span class="font-bold whitespace-nowrap">Default Pts:</span>
-            <input id="ps-default-pts" type="number" min="0" value="100" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+            <label for="ps-default-pts" class="font-bold whitespace-nowrap shrink-0">Default Pts:</label>
+            <input id="ps-default-pts" type="number" min="0" value="100" class="w-24 sm:flex-1 sm:min-w-0 px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold text-right sm:text-left" />
           </div>
         </div>
       </section>
@@ -247,7 +249,7 @@
             <button type="button" onclick="setStatusFilter('ACTIVE')" id="pf-ACTIVE" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-emerald-500/10 text-emerald-500 cursor-pointer">Active</button>
             <button type="button" onclick="setStatusFilter('PAUSED')" id="pf-PAUSED" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">Paused</button>
           </div>
-          <input id="promo-search-input" type="text" placeholder="Search promo code or title..." oninput="handlePromoSearch(this.value)" class="px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input id="promo-search-input" type="text" placeholder="Search promo code or title..." oninput="handlePromoSearch(this.value)" class="w-full sm:w-64 h-9 px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
         </div>
 
         <div class="overflow-x-auto">

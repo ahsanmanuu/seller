@@ -157,7 +157,19 @@ form p,
   hyphens: auto;
 }
 
-/* Preserve explicit Tailwind alignment utilities inside centered/right-aligned blocks */
+/* Preserve explicit Tailwind alignment utilities inside left/centered/right-aligned blocks */
+.text-left,
+.text-left p,
+p.text-left,
+.print-card h1 + p,
+.print-card h2 + p,
+.print-card h3 + p,
+.print-card h4 + p {
+  text-align: left !important;
+  text-justify: auto !important;
+  hyphens: none !important;
+}
+
 .text-center,
 .text-center p,
 .text-center .theme-body,
@@ -1036,12 +1048,12 @@ article h4 {
   line-height: 1.25 !important;
 }
 
-/* Prevent prices, currency symbols, and numbers from breaking or wrapping awkwardly */
+/* Prevent prices, currency symbols, and inline numeric badges from breaking awkwardly */
 .currency-price,
 [data-price],
 .price-tag,
-.font-mono.font-bold,
-.font-mono.font-semibold {
+span.font-mono.font-bold,
+span.font-mono.font-semibold {
   white-space: nowrap !important;
   word-break: keep-all !important;
   flex-shrink: 0 !important;
@@ -2974,6 +2986,7 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
 @media (max-width: 1023px) {
   #seller-mobile-sidebar-backdrop {
     z-index: 9990 !important;
+    pointer-events: auto !important;
   }
   #seller-unified-sidebar,
   #seller-parent-sidebar,
@@ -2985,7 +2998,7 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
     height: 100dvh !important;
     max-height: 100dvh !important;
     width: min(84vw, 18rem) !important;
-    z-index: 10010 !important;
+    z-index: 10020 !important;
     pointer-events: auto !important;
     overflow-y: auto !important;
     transform: translateX(-100%) !important;
@@ -2999,8 +3012,18 @@ body.sf-pro-ready #fest-tab-content-seasonal > #seasonal-pro-panel-mount { margi
   body.sidebar-open > aside:first-of-type,
   body.sidebar-open aside.fixed.top-0.left-0 {
     transform: translateX(0) !important;
-    z-index: 10010 !important;
+    z-index: 10020 !important;
     pointer-events: auto !important;
+  }
+  #seller-unified-sidebar a,
+  #seller-unified-sidebar button,
+  #seller-parent-sidebar a,
+  #seller-parent-sidebar button,
+  body.sidebar-open > aside:first-of-type a,
+  body.sidebar-open > aside:first-of-type button {
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 10021 !important;
   }
   body.sidebar-open #seller-telemetry-bar,
   body.sidebar-open #sellerhub-sync-hud {
@@ -3106,8 +3129,22 @@ span:has(> img[src*="sellerz-logo"]) {
 /* Responsive hardening (mobile/tablet) — layout only, no workflow changes */
 html, body { overflow-x: clip !important; }
 @media (max-width: 1023px) {
-  table[class*="min-w-"] { min-width: 0 !important; }
-  table[class*="min-w-"] th, table[class*="min-w-"] td { white-space: normal !important; overflow-wrap: anywhere; }
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  table thead th {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+  table tbody td {
+    word-break: normal !important;
+    overflow-wrap: break-word;
+  }
+  #orders-table-body td:last-child button,
+  #orders-table-body td:last-child a {
+    white-space: nowrap !important;
+  }
   .header-action-cluster { flex-wrap: wrap !important; }
   .master-header-capsule { flex-wrap: wrap !important; }
 }

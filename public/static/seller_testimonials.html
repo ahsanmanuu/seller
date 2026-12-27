@@ -22,7 +22,7 @@
   </style>
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[9999] transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
@@ -130,25 +130,27 @@
 
       <!-- Filters & Ledger -->
       <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 space-y-4">
-        <div class="no-print flex flex-wrap items-center gap-2 text-xs">
-          <input id="tst-search" oninput="renderTestimonials()" placeholder="Search author, statement, city..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
-          <select id="tst-filter-role" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-            <option value="ALL">All Roles</option>
-            <option value="BUYER">Buyers (Storefront)</option>
-            <option value="SELLER">Seller (Landing)</option>
-          </select>
-          <select id="tst-filter-sentiment" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-            <option value="ALL">All Sentiment</option>
-            <option value="POSITIVE">Positive</option>
-            <option value="NEUTRAL">Neutral</option>
-            <option value="NEGATIVE">Negative</option>
-          </select>
-          <select id="tst-filter-status" onchange="renderTestimonials()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-            <option value="ALL">All Statuses</option>
-            <option value="PUBLISHED">Published</option>
-            <option value="PENDING">Pending</option>
-            <option value="HIDDEN">Hidden</option>
-          </select>
+        <div class="no-print flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs">
+          <input id="tst-search" oninput="renderTestimonials()" placeholder="Search author, statement, city..." class="w-full sm:flex-1 sm:min-w-[200px] h-9 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+            <select id="tst-filter-role" onchange="renderTestimonials()" class="w-full sm:w-auto h-9 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+              <option value="ALL">All Roles</option>
+              <option value="BUYER">Buyers (Storefront)</option>
+              <option value="SELLER">Seller (Landing)</option>
+            </select>
+            <select id="tst-filter-sentiment" onchange="renderTestimonials()" class="w-full sm:w-auto h-9 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+              <option value="ALL">All Sentiment</option>
+              <option value="POSITIVE">Positive</option>
+              <option value="NEUTRAL">Neutral</option>
+              <option value="NEGATIVE">Negative</option>
+            </select>
+            <select id="tst-filter-status" onchange="renderTestimonials()" class="col-span-2 sm:col-span-1 w-full sm:w-auto h-9 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+              <option value="ALL">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="PENDING">Pending</option>
+              <option value="HIDDEN">Hidden</option>
+            </select>
+          </div>
         </div>
         <div id="tst-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="col-span-full py-10 text-center text-xs text-slate-500">Loading real-time testimonials...</div>
@@ -309,19 +311,19 @@
           const stars = '★'.repeat(Math.max(1, Math.min(5, t.rating || 5))) + '☆'.repeat(Math.max(0, 5 - (t.rating || 5)));
           return `
             <article class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] flex flex-col gap-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
                   ${avatar}
-                  <div class="min-w-0">
-                    <div class="font-bold text-sm truncate">${esc(t.authorName)}</div>
-                    <div class="text-[11px] text-slate-500 truncate">${esc(t.authorRole || '')}${t.authorLocation ? ' • ' + esc(t.authorLocation) : ''}</div>
-                    <div class="text-amber-500 text-xs mt-0.5">${stars}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-sm text-slate-900 dark:text-white break-words">${esc(t.authorName)}</div>
+                    <div class="text-[11px] text-slate-500 break-words">${esc(t.authorRole || '')}${t.authorLocation ? ' • ' + esc(t.authorLocation) : ''}</div>
+                    <div class="text-amber-500 text-xs mt-0.5 whitespace-nowrap tracking-wide">${stars}</div>
                   </div>
                 </div>
-                <div class="flex flex-wrap justify-end gap-1 shrink-0">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${roleBadge}">${esc(t.authorType)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${sentBadge}">${esc(t.sentiment)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 dark:bg-white/10">${esc(t.status)}</span>
+                <div class="flex flex-wrap sm:justify-end gap-1.5 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap ${roleBadge}">${esc(t.authorType)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap ${sentBadge}">${esc(t.sentiment)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap bg-slate-200 dark:bg-white/10">${esc(t.status)}</span>
                 </div>
               </div>
               ${t.title ? `<div class="font-semibold text-xs">${esc(t.title)}</div>` : ''}

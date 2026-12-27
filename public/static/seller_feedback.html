@@ -71,20 +71,22 @@
 </style>
 
 <style>
-  /* Promo/Feedback pro polish: balanced header, unified secondary actions, muted top rule. */
-  section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
-  section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  /* Promo/Feedback pro polish: balanced header on desktop (zero 420px mobile gap!), keep solid colored CTAs readable. */
+  @media (min-width: 1024px) {
+    section div.flex-col.lg\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }
+    section div.flex-col.lg\:flex-row > div:last-child { max-width: 660px; justify-content: flex-end; }
+  }
   div.h-1[class*="bg-gradient-to-r"] { background: #e2e8f0 !important; }
   html.dark div.h-1[class*="bg-gradient-to-r"] { background: rgba(255,255,255,.14) !important; }
-  html:not(.dark) .no-print.shrink-0 button { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  html:not(.dark) .no-print.shrink-0 button:not([class*="bg-gradient-to-r"]):not([class*="bg-cyan-600"]):not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-amber-500"]) { background: #ffffff !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
   html:not(.dark) .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
-  html.dark .no-print.shrink-0 button { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
+  html.dark .no-print.shrink-0 button:not([class*="bg-gradient-to-r"]):not([class*="bg-cyan-600"]):not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-amber-500"]) { background: rgba(255,255,255,.06) !important; color: #cbd5e1 !important; border-color: rgba(255,255,255,.12) !important; }
   html.dark .no-print.shrink-0 button:last-child { background: linear-gradient(90deg, #0891b2, #4f46e5) !important; color: #ffffff !important; border-color: transparent !important; }
   #ps-default-pts { min-width: 0; }
 </style>
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5 transition-all duration-300">
@@ -124,12 +126,12 @@
             <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
               Feedback, Product Ratings &amp; Reminders
             </h1>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p class="text-left text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               Collect verified product ratings, send automated reminders via Notification, Email &amp; Mobile, and reward customers with instant Bonus Points on submission.
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+          <div class="no-print flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
             <button type="button" onclick="manualRefreshFeedback()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="fb-sync-label">Live Sync 20s</span>
@@ -292,7 +294,7 @@
               <input id="rule-max-redeem-inr" type="number" min="0" value="500" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 font-mono font-bold" />
             </div>
           </div>
-          <div id="rule-conversion-preview" class="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+          <div id="rule-conversion-preview" class="w-full min-w-0 max-w-full whitespace-normal break-words leading-relaxed px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
             10 pts = ₹1.00 • Per verified review: 75 pts = ₹7.50 credited to buyer wallet
           </div>
         </div>
@@ -309,7 +311,7 @@
             <button type="button" onclick="setRatingFilter(2)" id="rf-2" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-rose-500/10 text-rose-500 cursor-pointer">2 ★</button>
             <button type="button" onclick="setRatingFilter(1)" id="rf-1" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-rose-500/10 text-rose-500 cursor-pointer">1 ★</button>
           </div>
-          <input id="fb-search-input" type="text" placeholder="Search customer, product, order #..." oninput="handleFbSearch(this.value)" class="px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+          <input id="fb-search-input" type="text" placeholder="Search customer, product, order #..." oninput="handleFbSearch(this.value)" class="w-full sm:w-64 h-9 px-3.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
         </div>
 
         <div class="overflow-x-auto">

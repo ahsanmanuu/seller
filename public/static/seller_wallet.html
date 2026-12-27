@@ -96,7 +96,7 @@
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
   <!-- Unified Scrollable Parent Seller Sidebar -->
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <!-- Main Shell (Offset for fixed sidebar) -->
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
@@ -139,43 +139,43 @@
             <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
               Transactions &amp; Wallet
             </h1>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p class="text-left text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               Real-time merchant settlements, order credits, UPI/Bank payouts, GST-ready financial statements, and instant exports.
             </p>
           </div>
 
           <!-- Action Toolbar -->
-          <div class="no-print flex flex-col items-stretch lg:items-end gap-2 shrink-0">
+          <div class="no-print flex flex-col items-stretch lg:items-end gap-2 w-full lg:w-auto lg:shrink-0">
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-              <span id="wallet-kyc-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950">
+              <span id="wallet-kyc-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap">
                 KYC: --
               </span>
-              <span id="wallet-account-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950">
+              <span id="wallet-account-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 max-w-full break-words">
                 Payout Account: --
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-            <button type="button" onclick="manualRefreshWallet()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="manualRefreshWallet()" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="wallet-sync-label">Live Sync 20s</span>
             </button>
-            <button type="button" onclick="printWalletStatement()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="printWalletStatement()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
               <span>Print</span>
             </button>
-            <button type="button" onclick="exportWallet('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportWallet('pdf')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
               <span>Export PDF</span>
             </button>
-            <button type="button" onclick="exportWallet('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportWallet('xlsx')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="exportWallet('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportWallet('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
               <span>CSV</span>
             </button>
-            <button type="button" onclick="openWithdrawModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 shadow-md shadow-emerald-600/25 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="openWithdrawModal()" class="h-9 px-4 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 shadow-md shadow-emerald-600/25 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">account_balance_wallet</span>
               <span>Withdraw Funds</span>
             </button>
@@ -259,18 +259,22 @@
             </div>
 
             <!-- Search & Date Range -->
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <div class="relative w-full sm:w-56">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 notranslate" translate="no">search</span>
-                <input id="wallet-search-input" type="text" placeholder="Search Ref ID, Order #, UTR..." oninput="handleWalletSearch(this.value)" class="pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <input id="wallet-search-input" type="text" placeholder="Search Ref ID, Order #, UTR..." oninput="handleWalletSearch(this.value)" class="w-full h-9 pl-9 pr-3 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
               </div>
-              <input id="wallet-from-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="From Date" />
-              <input id="wallet-to-date" type="date" onchange="loadWalletData()" class="px-2.5 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="To Date" />
-              <span id="txn-selected-badge" class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/25">0 Selected</span>
-              <button type="button" id="btn-print-selected-receipts" onclick="printSelectedReceipts()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
-                <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
-                <span id="btn-print-selected-label">Print Receipts</span>
-              </button>
+              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                <input id="wallet-from-date" type="date" onchange="loadWalletData()" class="w-full sm:w-auto h-9 px-2.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="From Date" />
+                <input id="wallet-to-date" type="date" onchange="loadWalletData()" class="w-full sm:w-auto h-9 px-2.5 rounded-xl text-xs bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10" title="To Date" />
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+                <span id="txn-selected-badge" class="px-2.5 py-1.5 rounded-full font-mono text-[10px] font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/25 whitespace-nowrap">0 Selected</span>
+                <button type="button" id="btn-print-selected-receipts" onclick="printSelectedReceipts()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+                  <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
+                  <span id="btn-print-selected-label">Print Receipts</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

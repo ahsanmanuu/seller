@@ -71,7 +71,7 @@
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
   <!-- Unified Scrollable Parent Seller Sidebar -->
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <!-- Main Shell (Offset for fixed sidebar) -->
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
@@ -112,38 +112,38 @@
             <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">
               KYC, Bank Settlement &amp; Membership
             </h1>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p class="text-left text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
               Configure merchant bank account for direct store settlements, owner profile &amp; photo, lossless KYC document vault, store locations, and membership validity.
             </p>
           </div>
 
-          <div class="no-print flex flex-col items-stretch lg:items-end gap-2 shrink-0">
+          <div class="no-print flex flex-col items-stretch lg:items-end gap-2 w-full lg:w-auto lg:shrink-0">
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-              <span id="kyc-status-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950">
+              <span id="kyc-status-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap">
                 KYC: ACTION REQUIRED
               </span>
-              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950" aria-live="polite">
+              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap" aria-live="polite">
                 Bank Account: --
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-            <button type="button" onclick="manualRefreshKyc()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="manualRefreshKyc()" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="kyc-sync-label">Live Sync 20s</span>
             </button>
-            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="window.print()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
               <span>Print</span>
             </button>
-            <button type="button" onclick="exportKyc('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportKyc('pdf')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
               <span>Export PDF</span>
             </button>
-            <button type="button" onclick="exportKyc('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportKyc('xlsx')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="exportKyc('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+            <button type="button" onclick="exportKyc('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
               <span>CSV</span>
             </button>
@@ -222,17 +222,17 @@
       <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <!-- Owner Info Card -->
         <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined notranslate" translate="no">person</span>
               </span>
-              <div>
+              <div class="min-w-0 flex-1">
                 <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Owner Information &amp; Photo</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Auto lossless WebP compression on upload</p>
+                <p class="text-left text-xs text-slate-500 dark:text-slate-400">Auto lossless WebP compression on upload</p>
               </div>
             </div>
-            <button type="button" onclick="saveOwnerDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer whitespace-nowrap">Save Owner</button>
+            <button type="button" onclick="saveOwnerDetails()" class="no-print self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 cursor-pointer whitespace-nowrap shrink-0">Save Owner</button>
           </div>
 
           <!-- Owner Photo Upload Row -->
@@ -285,21 +285,21 @@
 
         <!-- Bank Account Setting for Store Own Amount Transaction -->
         <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined notranslate" translate="no">account_balance</span>
               </span>
-              <div>
-                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Bank Account for Store Transactions</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Direct settlement destination for store revenue</p>
+              <div class="min-w-0 flex-1">
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white break-words">Bank Account for Store Transactions</h2>
+                <p class="text-left text-xs text-slate-500 dark:text-slate-400 break-words">Direct settlement destination for store revenue</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-2 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950" aria-live="polite">
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
+              <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap" aria-live="polite">
                 Bank Account: --
               </span>
-              <button type="button" onclick="saveBankDetails()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer whitespace-nowrap">Save &amp; Verify Bank</button>
+              <button type="button" onclick="saveBankDetails()" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 cursor-pointer whitespace-nowrap shrink-0">Save &amp; Verify Bank</button>
             </div>
           </div>
 
@@ -351,19 +351,19 @@
 
       <!-- Auto KYC Document Upload Vault (Lossless Compression) -->
       <section class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+          <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined notranslate" translate="no">upload_file</span>
             </span>
-            <div>
+            <div class="min-w-0 flex-1">
               <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Auto KYC Document Vault</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Uploading any image automatically runs lossless WebP compression &amp; verification</p>
+              <p class="text-left text-xs text-slate-500 dark:text-slate-400">Uploading any image automatically runs lossless WebP compression &amp; verification</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="kyc-vault-mandatory-status" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">0/4 Mandatory Docs</span>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-purple-500/10 text-purple-500 border border-purple-500/20">Lossless Vault</span>
+          <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
+            <span id="kyc-vault-mandatory-status" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap">0/4 Mandatory Docs</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-purple-500/10 text-purple-500 border border-purple-500/20 whitespace-nowrap">Lossless Vault</span>
             <button id="submit-kyc-btn" type="button" disabled onclick="submitKycVerification()" class="no-print px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-slate-400 cursor-not-allowed opacity-70 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition" title="Upload Aadhaar (Front & Back), PAN Card, and Cancelled Cheque to activate">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">verified_user</span>
               <span>Submit KYC</span>
@@ -378,34 +378,34 @@
       <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <!-- Store Locations -->
         <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined notranslate" translate="no">store_mall_directory</span>
               </span>
-              <div>
+              <div class="min-w-0 flex-1">
                 <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Store &amp; Warehouse Locations</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Registered dispatch hubs &amp; physical stores</p>
+                <p class="text-left text-xs text-slate-500 dark:text-slate-400">Registered dispatch hubs &amp; physical stores</p>
               </div>
             </div>
-            <button type="button" onclick="openLocationModal()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 cursor-pointer whitespace-nowrap">+ Add Location</button>
+            <button type="button" onclick="openLocationModal()" class="no-print self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 cursor-pointer whitespace-nowrap shrink-0">+ Add Location</button>
           </div>
           <div id="kyc-locations-list" class="space-y-2.5"></div>
         </div>
 
         <!-- Membership Type, Duration & Expiry -->
         <div class="print-card p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+              <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined notranslate" translate="no">workspace_premium</span>
               </span>
-              <div>
+              <div class="min-w-0 flex-1">
                 <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Membership Type, Duration &amp; Expiry</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Plan tier, validity timeline &amp; renewal controls</p>
+                <p class="text-left text-xs text-slate-500 dark:text-slate-400">Plan tier, validity timeline &amp; renewal controls</p>
               </div>
             </div>
-            <button type="button" onclick="openMembershipPlanPopup()" class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 cursor-pointer whitespace-nowrap">Renew / Update</button>
+            <button type="button" onclick="openMembershipPlanPopup()" class="no-print self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 cursor-pointer whitespace-nowrap shrink-0">Renew / Update</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -841,18 +841,18 @@
         return `
           <div class="p-4 rounded-2xl border ${isRejected && !slot.optional ? 'border-rose-500/40 bg-rose-500/5' : uploaded ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
                 <span class="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined ${slot.color} text-lg notranslate" translate="no">${slot.icon}</span>
                 </span>
-                <div>
-                  <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(slot.label)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-slate-900 dark:text-white break-words">${escapeHtml(slot.label)}</div>
                   <div class="text-[10px] font-mono ${uploaded ? 'text-emerald-500' : 'text-slate-400'}">
                     ${uploaded ? `${uploaded.originalSizeKb} KB → ${uploaded.compressedSizeKb} KB (-${uploaded.savedPercent}% Lossless)` : (slot.optional ? 'Optional — upload if applicable' : 'Not uploaded yet')}
                   </div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${statusCls}">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold whitespace-nowrap shrink-0 ${statusCls}">
                 ${statusText}
               </span>
             </div>
@@ -887,15 +887,15 @@
         return;
       }
       list.innerHTML = locs.map(l => `
-        <div class="p-3.5 rounded-xl border ${l.isDefault ? 'border-cyan-500/40 bg-cyan-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex items-center justify-between gap-3 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>${escapeHtml(l.label)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/15 text-cyan-500">${escapeHtml(l.type.replace(/_/g, ' '))}</span>
+        <div class="p-3.5 rounded-xl border ${l.isDefault ? 'border-cyan-500/40 bg-cyan-500/5' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+              <span class="break-words">${escapeHtml(l.label)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-cyan-500/15 text-cyan-500 whitespace-nowrap">${escapeHtml(l.type.replace(/_/g, ' '))}</span>
             </div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml([l.addressLine1, l.city, l.state, l.pincode].filter(Boolean).join(', ') || 'Address pending')}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 break-words mt-0.5">${escapeHtml([l.addressLine1, l.city, l.state, l.pincode].filter(Boolean).join(', ') || 'Address pending')}</div>
           </div>
-          <div class="no-print flex items-center gap-1.5 shrink-0">
+          <div class="no-print flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" onclick="openLocationModal('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 cursor-pointer">Edit</button>
             ${!l.isDefault ? `<button type="button" onclick="setDefaultLocation('${escapeHtml(l.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/10 text-cyan-500 cursor-pointer">Primary</button>` : '<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">Default</span>'}
             <button type="button" onclick="deleteLocation('${escapeHtml(l.id)}')" class="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"><span class="material-symbols-outlined text-sm notranslate" translate="no">delete</span></button>

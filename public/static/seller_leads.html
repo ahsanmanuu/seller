@@ -47,7 +47,7 @@
 </style>
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5">
@@ -57,28 +57,28 @@
     </header>
 
     <main class="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-4 lg:px-6 py-5 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 text-xs font-mono text-teal-500 font-bold uppercase tracking-wider">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">ads_click</span>
-            <span>AI Lead Generation Agent &amp; Competitor Intelligence</span>
+      <div class="flex flex-wrap items-center justify-between gap-4 min-w-0">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-mono text-teal-600 dark:text-teal-400 font-bold uppercase tracking-wider min-w-0 max-w-full">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">ads_click</span>
+            <span class="break-words whitespace-normal min-w-0">AI Lead Generation Agent &amp; Competitor Intelligence</span>
           </div>
-          <h1 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">Leads, Conversions, Reminders, Q&amp;A &amp; Competitor Tracking</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Track leads, messages, competitor pricing, date/time schedules, reminders, questions, and conversion potential via your AI Lead Generation Agent.</p>
+          <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">Leads, Conversions, Reminders, Q&amp;A &amp; Competitor Tracking</h1>
+          <p class="text-left text-xs text-slate-500 dark:text-slate-400">Track leads, messages, competitor pricing, date/time schedules, reminders, questions, and conversion potential via your AI Lead Generation Agent.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
-          <button type="button" onclick="runAiLeadAnalysisNow()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
+          <button type="button" onclick="runAiLeadAnalysisNow()" class="h-9 px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
             <span>Run AI Lead Analysis</span>
           </button>
-          <button type="button" onclick="syncLeadsPublishedNow()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Sync Published</button>
-          <span id="ld-live-badge" class="px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">● connecting…</span>
+          <button type="button" onclick="syncLeadsPublishedNow()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync Published</button>
+          <span id="ld-live-badge" class="h-9 inline-flex items-center px-2.5 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 whitespace-nowrap shrink-0">● connecting…</span>
           <input type="file" id="ld-import-file" accept=".csv" class="hidden" onchange="importLeadsCsvFile(event)" />
-          <button type="button" onclick="document.getElementById('ld-import-file')?.click()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Import CSV</button>
-          <button type="button" onclick="exportLeadsReport('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
-          <button type="button" onclick="exportLeadsReport('xlsx')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Excel</button>
-          <button type="button" onclick="exportLeadsReport('pdf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">PDF</button>
-          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+          <button type="button" onclick="document.getElementById('ld-import-file')?.click()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Import CSV</button>
+          <button type="button" onclick="exportLeadsReport('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">CSV</button>
+          <button type="button" onclick="exportLeadsReport('xlsx')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Excel</button>
+          <button type="button" onclick="exportLeadsReport('pdf')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">PDF</button>
+          <button type="button" onclick="window.print()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Print</button>
         </div>
       </div>
 

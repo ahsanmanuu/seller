@@ -1700,8 +1700,9 @@ span:has(> img[src*="sellerz-logo"]) {
 /* Responsive hardening (mobile/tablet) — layout only, no workflow changes */
 html, body { overflow-x: clip !important; }
 @media (max-width: 1023px) {
-  table[class*="min-w-"] { min-width: 0 !important; }
-  table[class*="min-w-"] th, table[class*="min-w-"] td { white-space: normal !important; overflow-wrap: anywhere; }
+  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+  table thead th { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  table tbody td { word-break: normal !important; overflow-wrap: break-word; }
   .sovereign-mobile-drawer .sovereign-desktop-nav-link,
   .sovereign-nav-links .sovereign-desktop-nav-link { white-space: normal !important; word-break: break-word !important; }
   .header-action-cluster { flex-wrap: wrap !important; }

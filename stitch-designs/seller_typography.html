@@ -179,7 +179,7 @@
   <!-- MASTER SELLER COCKPIT SIDEBAR (MATCHING DASHBOARD & ORDERS)             -->
   <!-- ======================================================================= -->
   
-<aside class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-40 transition-colors duration-200">
+<aside class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-[10020] lg:z-40 transition-colors duration-200">
   <div class="h-full flex flex-col justify-between p-4 z-40 custom-scroll overflow-y-auto space-y-4">
     
     <!-- Brand & Active Merchant Card -->
@@ -2354,6 +2354,8 @@
     if (!sidebar || !document.body) return;
     var nextOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
     sidebar.classList.toggle('open', nextOpen);
+    sidebar.style.zIndex = nextOpen ? '10020' : '';
+    sidebar.style.pointerEvents = nextOpen ? 'auto' : '';
     document.body.classList.toggle('sidebar-open', nextOpen);
     document.body.style.overflow = nextOpen ? 'hidden' : '';
     var backdrop = document.getElementById('seller-mobile-sidebar-backdrop');
@@ -2361,11 +2363,11 @@
       if (!backdrop) {
         backdrop = document.createElement('div');
         backdrop.id = 'seller-mobile-sidebar-backdrop';
-        backdrop.className = 'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs lg:hidden';
+        backdrop.className = 'fixed inset-0 z-[9990] bg-slate-950/60 backdrop-blur-xs lg:hidden';
         backdrop.addEventListener('click', function() { window.toggleMobileSidebar(false); });
         document.body.appendChild(backdrop);
       }
-      backdrop.style.display = 'block';
+      backdrop.style.zIndex = '9990'; backdrop.style.display = 'block';
     } else if (backdrop) {
       backdrop.style.display = 'none';
     }

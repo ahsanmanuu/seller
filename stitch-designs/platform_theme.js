@@ -3370,7 +3370,7 @@
       const isOpen = !(aside.classList.contains('open') || !aside.classList.contains('-translate-x-full'));
       aside.classList.toggle('open', isOpen);
       aside.classList.toggle('-translate-x-full', !isOpen);
-      aside.style.zIndex = isOpen ? '10010' : '';
+      aside.style.zIndex = isOpen ? '10020' : '';
       aside.style.pointerEvents = isOpen ? 'auto' : '';
       document.body.classList.toggle('sidebar-open', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -3384,6 +3384,7 @@
             aside.classList.remove('open');
             aside.classList.add('-translate-x-full');
             aside.style.zIndex = '';
+            aside.style.pointerEvents = '';
             document.body.classList.remove('sidebar-open');
             document.body.style.overflow = '';
             backdrop.style.display = 'none';

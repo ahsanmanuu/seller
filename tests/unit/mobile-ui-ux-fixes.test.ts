@@ -259,13 +259,127 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     const css = read('public/static/platform_theme.css');
     const orders = read('public/static/seller_orders.html');
     const dash = read('public/static/seller_dashboard.html');
+    const analytics = read('public/static/seller_analytics.html');
+    const testimonials = read('public/static/seller_testimonials.html');
+    const support = read('public/static/seller_support.html');
+    const feedback = read('public/static/seller_feedback.html');
 
     expect(css).toContain('body > aside:first-of-type');
     expect(css).toContain('aside.fixed.top-0.left-0');
-    expect(css).toContain('z-index: 10010 !important;');
+    expect(css).toContain('z-index: 10020 !important;');
+    expect(css).toContain('z-index: 10021 !important;');
     expect(css).toContain('pointer-events: auto !important;');
-    expect(orders).toContain('id="seller-parent-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-[10010] lg:z-40');
+    expect(orders).toContain('id="seller-parent-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c101d]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-white/[0.08] shadow-2xl z-[10020] lg:z-40');
     expect(orders).toContain('aria-label="Copy AWB"');
-    expect(dash).toContain('z-[10010] lg:z-40');
+    expect(dash).toContain('z-[10020] lg:z-40');
+    expect(dash).not.toContain('position: relative !important; top: 0 !important; left: 0 !important; width: 100% !important; height: auto !important; max-height: 82dvh');
+    expect(analytics).toContain('z-[10020] lg:z-50');
+    expect(testimonials).toContain('z-[10020] lg:z-50');
+    expect(support).toContain('z-[10020] lg:z-50');
+    expect(feedback).toContain('z-[10020] lg:z-50');
+  });
+
+  it('fixes Support/Feedback/Promotions 420px mobile gap, blank Send Reminder button, clipped conversion banner & Testimonials mobile layout', () => {
+    const css = read('public/static/platform_theme.css');
+    const support = read('public/static/seller_support.html');
+    const feedback = read('public/static/seller_feedback.html');
+    const promos = read('public/static/seller_promotions.html');
+    const testimonials = read('public/static/seller_testimonials.html');
+
+    // flex: 1 1 420px is scoped to desktop (>=1024px) so mobile never gets a 420px empty gap
+    for (const html of [support, feedback, promos]) {
+      expect(html).toContain('@media (min-width: 1024px) {\n    section div.flex-col.lg\\:flex-row > div:first-child { flex: 1 1 420px; min-width: 280px; }');
+    }
+
+    // Send Reminder & colored CTA buttons are NOT overridden with white background
+    expect(feedback).toContain('button:not([class*="bg-gradient-to-r"]):not([class*="bg-cyan-600"])');
+    // Global nowrap rule applies to inline span.font-mono, not block banner divs like #rule-conversion-preview
+    expect(css).toContain('span.font-mono.font-bold,');
+    expect(css).not.toMatch(/^\.font-mono\.font-bold,/m);
+    expect(feedback).toContain('id="rule-conversion-preview" class="w-full min-w-0 max-w-full whitespace-normal break-words');
+
+    // Testimonials search bar gets full width on mobile & stars stay on one line
+    expect(testimonials).toContain('w-full sm:flex-1 sm:min-w-[200px]');
+    expect(testimonials).toContain('text-amber-500 text-xs mt-0.5 whitespace-nowrap tracking-wide');
+
+    // Promotions Default Pts label never crushes to "D" & Social Media filters wrap cleanly
+    const social = read('public/static/seller_social_media.html');
+    expect(promos).toContain('<label for="ps-default-pts" class="font-bold whitespace-nowrap shrink-0">Default Pts:</label>');
+    expect(promos).toContain('id="promo-search-input"');
+    expect(social).toContain("String(a.platform || '').replace(/_/g, ' ')");
+    expect(social).toContain('grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto');
+  });
+
+  it('fixes Leads eyebrow wrap & Catalog header clipping, missing rule select, URL import header, breadcrumb & floating pills', () => {
+    const leads = read('public/static/seller_leads.html');
+    const catalog = read('public/static/seller_catalog.html');
+
+    expect(leads).toContain('AI Lead Generation Agent &amp; Competitor Intelligence');
+    expect(leads).toContain('break-words whitespace-normal min-w-0');
+
+    // Unclosed <select> bug in renderConditionRows is fixed!
+    expect(catalog).toContain('aria-label="Rule field" onchange="window.updateConditionRow');
+    expect(catalog).toMatch(/\$\{window\.buildSmartRuleColumnOptions\(r\.column\)\}\s+<\/select>/);
+    expect(catalog).toContain('aria-label="Close URL Import modal"');
+    expect(catalog).toContain('.Seller-Seller-AiDock .CatalogAiTrigger');
+    expect(catalog).toMatch(/#catalog-live-badge\s*\{\s*display:\s*none\s*!important;/);
+    expect(catalog).toContain('<span>Quick Search</span>');
+    expect(catalog).toContain('class="hover:text-emerald-500 transition font-medium whitespace-nowrap shrink-0">Collections</a>');
+  });
+
+  it('prevents Policies Hub tab/badge overlap & Store Ranking mobile header/sort/footer wrapping', () => {
+    const policies = read('public/static/seller_policies.html');
+    const ranking = read('public/static/store_ranking.html');
+
+    expect(policies).toContain('flex items-center gap-2 text-xs font-semibold w-max min-w-full');
+    expect(policies).toContain('hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer');
+    expect(policies).toContain('Privacy Policy Clauses');
+    expect(policies).toContain('+ Add Privacy Clause');
+
+    expect(ranking).toContain('text-xs theme-muted whitespace-nowrap">• Sub-400ms Bharat UPI Checkout');
+    expect(ranking).toContain('text-left text-xs sm:text-sm theme-muted max-w-2xl leading-relaxed');
+    expect(ranking).toContain('<span class="whitespace-nowrap shrink-0">Sort:</span>');
+    expect(ranking).toContain('<span class="whitespace-nowrap">• 0% Platform Commission</span>');
+  });
+
+  it('never crushes scrollable min-w tables into 1-letter vertical columns on mobile/tablet', () => {
+    const css = read('public/static/platform_theme.css');
+    const globals = read('app/globals.css');
+
+    expect(css).not.toContain('table[class*="min-w-"] { min-width: 0 !important; }');
+    expect(globals).not.toContain('table[class*="min-w-"] { min-width: 0 !important; }');
+    expect(css).toContain('table thead th {');
+    expect(css).toContain('#orders-table-body td:last-child button');
+  });
+
+  it('prevents clipping/vertical stacking in Seller CRM, KYC Bank Account, and Wallet mobile headers & left-aligns card subtitles', () => {
+    const css = read('public/static/platform_theme.css');
+    const crm = read('public/static/seller_customers.html');
+    const kyc = read('public/static/seller_kyc.html');
+    const wallet = read('public/static/seller_wallet.html');
+
+    // Left-alignment preserved against global justify rule
+    expect(css).toContain('.text-left,');
+    expect(css).toContain('.print-card h2 + p,');
+
+    // Customers CRM header wraps cleanly & buttons never split mid-word
+    expect(crm).toContain('flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0 max-w-full');
+    expect(crm).toContain('id="btn-add-customer"');
+    expect(crm).toContain('h-9 px-3.5 rounded-xl bg-emerald-600');
+    expect(crm).toContain('window.openSeasonalFestivalModal = function (type)');
+
+    // KYC Bank Account & sibling section headers stack on mobile (no 1-letter vertical columns)
+    const bankIdx = kyc.indexOf('Bank Account for Store Transactions');
+    expect(bankIdx).toBeGreaterThan(-1);
+    const bankBlock = kyc.slice(Math.max(0, bankIdx - 750), bankIdx + 500);
+    expect(bankBlock).toContain('flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3');
+    expect(bankBlock).toContain('min-w-0 flex-1');
+    expect(bankBlock).toContain('text-left text-xs text-slate-500');
+    expect(kyc).toContain('id="kyc-documents-grid"');
+    expect(kyc).toContain('Uploading any image automatically runs lossless WebP compression');
+
+    // Wallet toolbar date inputs stack in 2-col grid on mobile
+    expect(wallet).toContain('grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto');
+    expect(wallet).toContain('id="btn-print-selected-receipts"');
   });
 });

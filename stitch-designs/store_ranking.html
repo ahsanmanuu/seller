@@ -327,32 +327,32 @@
         <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-purple-500 via-pink-500 to-amber-500 absolute top-0 left-0"></div>
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0"></span>
                 <span>Verified SellerHub Leaderboard</span>
               </span>
-              <span class="text-xs theme-muted">• Sub-400ms Bharat UPI Checkout</span>
+              <span class="text-xs theme-muted whitespace-nowrap">• Sub-400ms Bharat UPI Checkout</span>
             </div>
             <h1 class="font-display font-black text-2xl sm:text-4xl theme-heading tracking-tight">
               Store Ranking
             </h1>
-            <p class="text-xs sm:text-sm theme-muted max-w-2xl leading-relaxed">
+            <p class="text-left text-xs sm:text-sm theme-muted max-w-2xl leading-relaxed">
               Realtime performance rankings across all registered direct-to-consumer storefronts. Ranked by composite Product Quality, On-Time Delivery SLA, Gross Sales, Revenue Growth, and Customer Sentiment. Click on any store card or row to view interactive stats, charts, and growth telemetry.
             </p>
           </div>
 
           <!-- Quick Actions & Live Sync -->
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button onclick="manualRefreshRanking()" id="ranking-sync-btn" class="px-3 py-2 rounded-xl text-xs font-bold theme-card border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer" title="Auto-syncs every 20s">
+            <button onclick="manualRefreshRanking()" id="ranking-sync-btn" class="h-9 px-3 rounded-xl text-xs font-bold theme-card border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer" title="Auto-syncs every 20s">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
               <span id="ranking-sync-label">Live Sync 20s</span>
             </button>
-            <button onclick="exportRankingToCsv()" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-card border border-slate-300 dark:border-slate-700 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer">
+            <button onclick="exportRankingToCsv()" class="h-9 px-3.5 rounded-xl text-xs font-bold theme-card border border-slate-300 dark:border-slate-700 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">download</span>
               <span>Export CSV</span>
             </button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-card border border-slate-300 dark:border-slate-700 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer">
+            <button onclick="window.print()" class="h-9 px-3.5 rounded-xl text-xs font-bold theme-card border border-slate-300 dark:border-slate-700 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">print</span>
               <span>Print</span>
             </button>
@@ -364,22 +364,22 @@
           <div>
             <span class="text-[11px] font-bold theme-muted uppercase tracking-wider block">Total Active Stores</span>
             <span id="kpi-ranking-stores" class="font-display font-black text-xl theme-heading">--</span>
-            <span id="kpi-ranking-stores-sub" class="text-[10px] font-mono text-emerald-500">Syncing...</span>
+            <span id="kpi-ranking-stores-sub" class="block text-[10px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">Syncing...</span>
           </div>
           <div>
             <span class="text-[11px] font-bold theme-muted uppercase tracking-wider block">Network Revenue</span>
             <span id="kpi-ranking-revenue" class="font-display font-black text-xl theme-heading">--</span>
-            <span id="kpi-ranking-revenue-sub" class="text-[10px] font-mono text-emerald-500">Syncing...</span>
+            <span id="kpi-ranking-revenue-sub" class="block text-[10px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">Syncing...</span>
           </div>
           <div>
             <span class="text-[11px] font-bold theme-muted uppercase tracking-wider block">Average Quality</span>
             <span id="kpi-ranking-quality" class="font-display font-black text-xl theme-heading">--</span>
-            <span id="kpi-ranking-quality-sub" class="text-[10px] font-mono text-indigo-400">Syncing...</span>
+            <span id="kpi-ranking-quality-sub" class="block text-[10px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Syncing...</span>
           </div>
           <div>
             <span class="text-[11px] font-bold theme-muted uppercase tracking-wider block">Average Delivery SLA</span>
             <span id="kpi-ranking-sla" class="font-display font-black text-xl theme-heading">--</span>
-            <span id="kpi-ranking-sla-sub" class="text-[10px] font-mono text-emerald-500">Syncing...</span>
+            <span id="kpi-ranking-sla-sub" class="block text-[10px] font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">Syncing...</span>
           </div>
         </div>
 
@@ -420,10 +420,10 @@
           </div>
 
           <!-- Sort Select & View Toggle -->
-          <div class="flex items-center gap-2.5 shrink-0">
-            <div class="flex items-center gap-1.5 text-xs font-semibold theme-muted">
-              <span>Sort:</span>
-              <select id="ranking-sort-select" onchange="handleRankingSort(this.value)" class="text-xs font-bold theme-card theme-body rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
+            <div class="flex items-center gap-1.5 text-xs font-semibold theme-muted flex-1 sm:flex-none min-w-0">
+              <span class="whitespace-nowrap shrink-0">Sort:</span>
+              <select id="ranking-sort-select" onchange="handleRankingSort(this.value)" class="w-full sm:w-auto h-9 text-xs font-bold theme-card theme-body rounded-xl px-3 py-1.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="rank">Rank # (Composite SLA)</option>
                 <option value="rating">Highest Rating (Quality)</option>
                 <option value="sales">Gross Sales (Revenue)</option>
@@ -729,13 +729,13 @@
 
   <!-- Master SellerHub Footer -->
   <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-12 pb-8 mt-12 transition-colors">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div class="flex items-center gap-2">
-        <img alt="Sellerz Logo" class="h-6 w-6 object-contain" src="/static/sellerz-logo.png">
-        <span class="font-display font-bold theme-heading">SellerHub Leaderboard</span>
-        <span>• 0% Platform Commission</span>
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-left">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <img alt="Sellerz Logo" class="h-6 w-6 object-contain shrink-0" src="/static/sellerz-logo.png">
+        <span class="font-display font-bold theme-heading whitespace-nowrap">SellerHub Leaderboard</span>
+        <span class="whitespace-nowrap">• 0% Platform Commission</span>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
         <a href="/registered-stores" class="hover:text-indigo-500 transition-colors">Registered Stores</a>
         <a href="/features" class="hover:text-indigo-500 transition-colors">Features</a>
         <a href="/themes" class="hover:text-indigo-500 transition-colors">Themes</a>

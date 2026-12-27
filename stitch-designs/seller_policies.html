@@ -75,7 +75,7 @@
 
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
   <!-- Unified Scrollable Parent Seller Sidebar (fixed left, populated by platform_theme.js) -->
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <!-- Main Shell (Offset for fixed sidebar) -->
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
@@ -171,11 +171,11 @@
               <span class="material-symbols-outlined notranslate" translate="no">gavel</span>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Policies &amp; Legal Hub</h1>
-                <span id="active-tab-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">Live</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Policies &amp; Legal Hub</h1>
+                <span id="active-tab-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 whitespace-nowrap shrink-0">Live</span>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Edit, add, update &amp; delete legal pages. Auto-synced with Store Builder, Published Store &amp; Supabase.</p>
+              <p class="text-left text-xs text-slate-500 dark:text-slate-400">Edit, add, update &amp; delete legal pages. Auto-synced with Store Builder, Published Store &amp; Supabase.</p>
             </div>
           </div>
 
@@ -198,31 +198,31 @@
 
       <!-- Section Tab Bar -->
       <div class="border-b border-slate-200 dark:border-white/5 bg-white dark:bg-[#080C15] px-4 sm:px-6 py-2.5 overflow-x-auto">
-        <div class="max-w-6xl mx-auto flex items-center gap-2 text-xs font-semibold">
-          <button type="button" data-hub-tab="privacy" onclick="window.switchPoliciesTab('privacy')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">shield</span>
-            <span>Privacy Policy</span>
-            <span id="tab-privacy-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+        <div class="max-w-6xl mx-auto flex items-center gap-2 text-xs font-semibold w-max min-w-full">
+          <button type="button" data-hub-tab="privacy" onclick="window.switchPoliciesTab('privacy')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">shield</span>
+            <span class="whitespace-nowrap">Privacy Policy</span>
+            <span id="tab-privacy-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 shrink-0 whitespace-nowrap">Live</span>
           </button>
-          <button type="button" data-hub-tab="transit" onclick="window.switchPoliciesTab('transit')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">flight_takeoff</span>
-            <span>Transit Insurance</span>
-            <span id="tab-transit-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          <button type="button" data-hub-tab="transit" onclick="window.switchPoliciesTab('transit')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">flight_takeoff</span>
+            <span class="whitespace-nowrap">Transit Insurance</span>
+            <span id="tab-transit-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 shrink-0 whitespace-nowrap">Live</span>
           </button>
-          <button type="button" data-hub-tab="faq" onclick="window.switchPoliciesTab('faq')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">help</span>
-            <span>FAQ</span>
-            <span id="tab-faq-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          <button type="button" data-hub-tab="faq" onclick="window.switchPoliciesTab('faq')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">help</span>
+            <span class="whitespace-nowrap">FAQ</span>
+            <span id="tab-faq-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 shrink-0 whitespace-nowrap">Live</span>
           </button>
-          <button type="button" data-hub-tab="terms" onclick="window.switchPoliciesTab('terms')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">article</span>
-            <span>Terms of Services</span>
-            <span id="tab-terms-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">Live</span>
+          <button type="button" data-hub-tab="terms" onclick="window.switchPoliciesTab('terms')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">article</span>
+            <span class="whitespace-nowrap">Terms of Services</span>
+            <span id="tab-terms-status" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 shrink-0 whitespace-nowrap">Live</span>
           </button>
-          <button type="button" data-hub-tab="custom" onclick="window.switchPoliciesTab('custom')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
-            <span class="material-symbols-outlined text-sm notranslate" translate="no">auto_awesome</span>
-            <span>+ Customize Section</span>
-            <span id="tab-custom-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">0</span>
+          <button type="button" data-hub-tab="custom" onclick="window.switchPoliciesTab('custom')" class="hub-tab-btn px-3.5 py-2 rounded-xl transition inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+            <span class="material-symbols-outlined text-sm shrink-0 notranslate" translate="no">auto_awesome</span>
+            <span class="whitespace-nowrap">+ Customize Section</span>
+            <span id="tab-custom-count" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 shrink-0 whitespace-nowrap">0</span>
           </button>
         </div>
       </div>
@@ -277,12 +277,12 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="min-w-0">
                   <h3 class="text-sm font-bold">Privacy Policy Clauses</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete individual policy clauses.</p>
+                  <p class="text-left text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete individual policy clauses.</p>
                 </div>
-                <button type="button" onclick="window.addClauseRow('privacy')" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                <button type="button" onclick="window.addClauseRow('privacy')" class="self-start sm:self-auto h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
                   + Add Privacy Clause
                 </button>
               </div>
@@ -366,12 +366,12 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="min-w-0">
                   <h3 class="text-sm font-bold">Questions &amp; Answers</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete FAQ entries shown to shoppers.</p>
+                  <p class="text-left text-xs text-slate-500 dark:text-slate-400">Add, edit, or delete FAQ entries shown to shoppers.</p>
                 </div>
-                <button type="button" onclick="window.addFaqRow()" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                <button type="button" onclick="window.addFaqRow()" class="self-start sm:self-auto h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
                   + Add FAQ Item
                 </button>
               </div>
@@ -415,12 +415,12 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0E1422] p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <div>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="min-w-0">
                   <h3 class="text-sm font-bold">Terms &amp; Conditions Clauses</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or remove legal terms clauses.</p>
+                  <p class="text-left text-xs text-slate-500 dark:text-slate-400">Add, edit, or remove legal terms clauses.</p>
                 </div>
-                <button type="button" onclick="window.addClauseRow('terms')" class="h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+                <button type="button" onclick="window.addClauseRow('terms')" class="self-start sm:self-auto h-9 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
                   + Add Terms Clause
                 </button>
               </div>
@@ -929,7 +929,12 @@
 
       window.toggleNotificationsPopover = function () {
         const pop = document.getElementById('seller-notifications-popover');
-        if (pop) pop.classList.toggle('hidden');
+        if (!pop) return;
+        pop.classList.toggle('hidden');
+        if (!pop.classList.contains('hidden')) {
+          if (typeof window.positionSellerNotifPopover === 'function') window.positionSellerNotifPopover(pop);
+          if (typeof window.refreshSellerNotificationsFeed === 'function') window.refreshSellerNotificationsFeed();
+        }
       };
 
       window.toggleDarkMode = function () {

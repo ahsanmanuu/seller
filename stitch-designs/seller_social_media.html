@@ -47,7 +47,7 @@
 </style>
 </head>
 <body class="seller-dashboard-body bg-slate-50 dark:bg-[#050811] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
-  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
+  <aside id="seller-unified-sidebar" class="fixed top-0 left-0 h-screen w-64 xl:w-72 flex flex-col bg-white/95 dark:bg-[#0c0e17]/95 backdrop-blur-xl border-r border-slate-200 dark:border-white/10 z-[10020] lg:z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0 p-3.5 gap-3 overflow-hidden"></aside>
 
   <div class="lg:pl-64 xl:pl-72 min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 w-full px-3 sm:px-4 lg:px-6 py-2.5">
@@ -64,19 +64,19 @@
             <span>AI Social Media Studio &amp; Commerce Attribution</span>
           </div>
           <h1 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">Social Media Posts, AI Generator, Trends &amp; Purchase Links</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Create photo, video, text &amp; product posts using your Social Media AI Agent, track likes/dislikes, demand, and direct purchase-through-link conversions.</p>
+          <p class="text-left text-xs text-slate-500 dark:text-slate-400">Create photo, video, text &amp; product posts using your Social Media AI Agent, track likes/dislikes, demand, and direct purchase-through-link conversions.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
-          <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('social')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
+          <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('social')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">settings</span>
             <span>Social Settings &amp; API/MCP</span>
           </button>
-          <span id="sm-live-badge" class="px-2.5 py-2 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">● connecting…</span>
-          <button type="button" onclick="syncSocialStudioPublished()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Sync to Storefront</button>
-          <button type="button" onclick="exportSocialStudio('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">CSV</button>
-          <button type="button" onclick="exportSocialStudio('xlsx')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Excel</button>
-          <button type="button" onclick="exportSocialStudio('pdf')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">PDF</button>
-          <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Print</button>
+          <span id="sm-live-badge" class="h-9 inline-flex items-center px-2.5 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 whitespace-nowrap shrink-0">● connecting…</span>
+          <button type="button" onclick="syncSocialStudioPublished()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync to Storefront</button>
+          <button type="button" onclick="exportSocialStudio('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">CSV</button>
+          <button type="button" onclick="exportSocialStudio('xlsx')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Excel</button>
+          <button type="button" onclick="exportSocialStudio('pdf')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">PDF</button>
+          <button type="button" onclick="window.print()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Print</button>
         </div>
       </div>
 
@@ -168,24 +168,26 @@
       <!-- Filters + Posts Feed + Direct Messages -->
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div class="xl:col-span-2 p-6 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
             <h2 class="text-sm font-bold">Posts Analytics, Trend, Demand, Likes/Dislikes &amp; Purchase Links</h2>
-            <div class="flex items-center gap-2 text-xs">
-              <select id="sm-flt-plat" onchange="loadSocialStudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-                <option value="all">All Channels</option>
-                <option value="instagram">Instagram</option>
-                <option value="facebook">Facebook</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="youtube">YouTube</option>
-                <option value="google_business">Google Business</option>
-              </select>
-              <select id="sm-flt-status" onchange="loadSocialStudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
-                <option value="all">All Statuses</option>
-                <option value="PUBLISHED">Published</option>
-                <option value="SCHEDULED">Scheduled</option>
-                <option value="DRAFT">Drafts</option>
-              </select>
-              <input type="text" id="sm-flt-search" oninput="debounceSocialSearch()" placeholder="Search posts..." class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs w-full sm:w-auto">
+              <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                <select id="sm-flt-plat" onchange="loadSocialStudio()" class="w-full sm:w-auto h-9 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                  <option value="all">All Channels</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="google_business">Google Business</option>
+                </select>
+                <select id="sm-flt-status" onchange="loadSocialStudio()" class="w-full sm:w-auto h-9 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                  <option value="all">All Statuses</option>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="SCHEDULED">Scheduled</option>
+                  <option value="DRAFT">Drafts</option>
+                </select>
+              </div>
+              <input type="text" id="sm-flt-search" oninput="debounceSocialSearch()" placeholder="Search posts..." class="w-full sm:w-48 h-9 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10" />
             </div>
           </div>
           <div id="sm-posts-feed" class="space-y-3 text-xs">Loading social media studio...</div>
@@ -574,7 +576,7 @@
       if (strip) {
         strip.innerHTML = (SM_DATA.state.accounts || []).map(function (a) {
           return `<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
-            <span class="font-bold capitalize">${esc(a.platform)}</span>
+            <span class="font-bold capitalize">${esc(String(a.platform || '').replace(/_/g, ' '))}</span>
             <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${esc(a.handleOrUrl || '—')} • ${a.followerCount || 0} followers</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${a.connected ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/15 text-slate-400'}">${a.connected ? 'Connected' : 'Not connected'}${a.hasToken ? ' • token ✓' : ''}</span>
           </div>`;
