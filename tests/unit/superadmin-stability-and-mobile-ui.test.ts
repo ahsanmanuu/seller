@@ -156,5 +156,19 @@ describe('SuperAdmin stability, race guards, dash fallbacks & mobile button just
     for (const id of ['admin-orders-hub-modal', 'admin-testimonials-hub-modal', 'admin-user-ratings-modal', 'admin-store-analytics-modal']) {
       expect(superAdmin).toMatch(new RegExp(`id="${id}"[^>]*z-\\[100001\\]`));
     }
+
+    // Store Insights modal: pinned top-right close + smj-row-3-cta justified footer
+    expect(superAdmin).toContain('aria-label="Close Store Details modal"');
+    expect(superAdmin).toContain('smj-row-3-cta flex items-center gap-2 w-full sm:w-auto');
+
+    // Store Analytics modal: parent hub design with toolbar (Print/Share/PDF/CSV/Refresh), KPI strip, 2 charts, collective/individual selection
+    expect(superAdmin).toContain('id="asa-sel-badge"');
+    expect(superAdmin).toContain('id="asa-select-all"');
+    expect(superAdmin).toContain('id="asa-chart-gmv"');
+    expect(superAdmin).toContain('id="asa-chart-health"');
+    expect(superAdmin).toContain('window.asaPrint = function');
+    expect(superAdmin).toContain('window.asaDownloadPdf = function');
+    expect(superAdmin).toContain('window.asaExportCsv = function');
+    expect(superAdmin).toContain('window.asaShare = async function');
   });
 });

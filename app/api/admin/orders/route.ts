@@ -37,10 +37,13 @@ export async function GET(request: NextRequest) {
   if (gate) return gate;
 
   try {
-    const [localOrders, prismaStores, sbOrdersRes, sbStoresRes, sbSellersRes, sbSettingsRes] = await Promise.all([
+    const [localOrders, prismaStores, prismaSettings, sbOrdersRes, sbStoresRes, sbSellersRes, sbSettingsRes] = await Promise.all([
       ordersService.list().catch(() => [] as any[]),
       prisma.store
-        .findMany({ select: { id: true, slug: true, name: true, ownerEmail: true, phone: true } } as any)
+        .findMany({ select: { id: true, slug: true, name: true, ownerEmail: true } })
+        .catch(() => [] as any[]),
+      prisma.storeSettings
+        .findMany({ select: { storeId: true, phone: true, email: true } })
         .catch(() => [] as any[]),
       isSupabaseConfigured() && supabaseAdmin
         ? Promise.race([
@@ -86,6 +89,14 @@ export async function GET(request: NextRequest) {
       if (s.id) storeMeta.set(String(s.id).toLowerCase(), meta);
     };
     for (const s of prismaStores || []) registerStore(s);
+    for (const ps of prismaSettings || []) {
+      const k = String(ps?.storeId || '').toLowerCase();
+      const prev = storeMeta.get(k);
+      if (prev) {
+        if (!prev.email && ps.email) prev.email = String(ps.email);
+        if (!prev.phone && ps.phone) prev.phone = String(ps.phone);
+      }
+    }
     for (const s of ((sbStoresRes as any)?.data || [])) registerStore(s);
     for (const sr of ((sbSellersRes as any)?.data || [])) {
       const k = String(sr.store_id || '').toLowerCase();

@@ -463,12 +463,19 @@ async function resolveStoreMetaFromSupabase(storeId: string): Promise<{ name: st
   try {
     const row = await prisma.store.findFirst({
       where: { OR: [{ id: storeId }, { slug: storeId }] },
-      select: { name: true, phone: true, ownerEmail: true } as any,
+      select: { id: true, slug: true, name: true, ownerEmail: true },
     });
     if (row) {
-      meta.name = String((row as any).name || storeId);
-      meta.phone = String((row as any).phone || '');
-      meta.email = String((row as any).ownerEmail || '');
+      meta.name = String(row.name || storeId);
+      meta.email = String(row.ownerEmail || '');
+      const st = await prisma.storeSettings
+        .findFirst({
+          where: { storeId: { in: Array.from(new Set([storeId, row.id, row.slug].filter(Boolean))) } },
+          select: { phone: true, email: true },
+        })
+        .catch(() => null);
+      if (st?.phone) meta.phone = String(st.phone);
+      if (!meta.email && st?.email) meta.email = String(st.email);
     }
   } catch {}
   return meta;
