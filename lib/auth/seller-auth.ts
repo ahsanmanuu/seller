@@ -992,39 +992,59 @@ export async function registerSellerAndStore(body: Record<string, any>) {
         }
 
         // Step B: Resiliently upsert public.stores FIRST so FK stores(id) exists before sellers/store_members/store_settings
-        await safeSupabaseUpsert(
-          'stores',
-          {
-            id: storeId,
-            name: userStoreName,
-            slug,
-            ...(authUserId ? { owner_id: authUserId } : {}),
-            owner_email: userEmail,
-            phone: rawMobile,
-            gst_number: gstin || null,
-            category: catMeta.value,
-            theme_config: blueprint.theme || {},
-            preferences: sellerPreferences,
-            settings: mergedSettings,
-            ...locFields,
-            updated_at: nowIso,
-          },
-          'id'
-        );
-
-        // Step C: Resiliently upsert public.sellers + dedicated seller_credentials_vault
-        await persistSellerCredentialMirror({
-          email: userEmail,
-          storeId,
-          storeSlug: slug,
-          storeName: userStoreName,
+        const storePayload = {
+          id: storeId,
+          name: userStoreName,
+          slug,
+          ...(authUserId ? { owner_id: authUserId } : {}),
+          owner_email: userEmail,
           phone: rawMobile,
-          passwordHash: hash,
-          passwordSalt: salt,
-          authUserId,
-          onboardingStatus: 'IN_PROGRESS',
-          onboardingStep: 1,
-        });
+          gst_number: gstin || null,
+          category: catMeta.value,
+          theme_config: blueprint.theme || {},
+          preferences: sellerPreferences,
+          settings: mergedSettings,
+          ...locFields,
+          updated_at: nowIso,
+        };
+        let storeSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
+        if (!storeSaved) {
+          console.warn('[SellerAuth] Retrying public.stores upsert for', storeId);
+          storeSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
+        }
+        if (!storeSaved) {
+          console.error('[SellerAuth] FAILED to persist public.stores row for', storeId);
+        }
+
+        // Step C: Resiliently upsert dedicated seller_credentials_vault + public.sellers (retry once on failure)
+        try {
+          await persistSellerCredentialMirror({
+            email: userEmail,
+            storeId,
+            storeSlug: slug,
+            storeName: userStoreName,
+            phone: rawMobile,
+            passwordHash: hash,
+            passwordSalt: salt,
+            authUserId,
+            onboardingStatus: 'IN_PROGRESS',
+            onboardingStep: 1,
+          });
+        } catch (mirrorErr: any) {
+          console.warn('[SellerAuth] Retrying persistSellerCredentialMirror for', storeId, mirrorErr?.message);
+          await persistSellerCredentialMirror({
+            email: userEmail,
+            storeId,
+            storeSlug: slug,
+            storeName: userStoreName,
+            phone: rawMobile,
+            passwordHash: hash,
+            passwordSalt: salt,
+            authUserId,
+            onboardingStatus: 'IN_PROGRESS',
+            onboardingStep: 1,
+          }).catch((e: any) => console.error('[SellerAuth] Vault mirror retry failed:', e?.message));
+        }
         await safeSupabaseUpsert(
           'sellers',
           {
@@ -1194,7 +1214,7 @@ async function persistSellerCredentialMirror(params: {
   const cleanEmail = params.email.trim().toLowerCase();
 
   // Dedicated tamper-proof credential vault (never overwritten by store/branding/location updates)
-  await safeSupabaseUpsert(
+  const vaultSaved = await safeSupabaseUpsert(
     'seller_credentials_vault',
     {
       email: cleanEmail,
@@ -1210,7 +1230,13 @@ async function persistSellerCredentialMirror(params: {
       updated_at: nowIso,
     },
     'email'
-  ).catch(() => false);
+  ).catch((err: any) => {
+    console.warn('[SellerAuth] seller_credentials_vault upsert error:', err?.message || err);
+    return false;
+  });
+  if (!vaultSaved) {
+    console.warn('[SellerAuth] seller_credentials_vault upsert returned false for', params.storeId);
+  }
 
   // Also ensure `public.sellers` row has hash/salt even if `onConflict: 'email'` fails due to functional lower(email) index
   const sellerPayload: Record<string, any> = {
@@ -1450,7 +1476,9 @@ export async function loginSeller(body: Record<string, any>) {
   // 3. Authoritative Supabase check (vault -> sellers -> stores -> store_settings -> isolated Auth)
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     try {
-      const finishSupabaseLogin = (storeObj: {
+      let supabaseErrorCount = 0;
+      const escapeLike = (v: string) => v.replace(/[%_\\]/g, (ch) => '\\' + ch);
+      const finishSupabaseLogin = async (storeObj: {
         id: string;
         slug: string;
         name: string;
@@ -1458,18 +1486,21 @@ export async function loginSeller(body: Record<string, any>) {
         owner_email: string;
         phone: string;
       }, hash?: string, salt?: string) => {
-        // Silently heal local + vault caches so future logins work immediately even offline
-        void healLocalSellerCredentialCache({
-          email,
-          password,
-          storeId: storeObj.id,
-          storeSlug: storeObj.slug,
-          storeName: storeObj.name,
-          phone: storeObj.phone,
-          category: storeObj.category,
-          passwordHash: hash,
-          passwordSalt: salt,
-        }).catch(() => {});
+        // Heal local cache synchronously (bounded to 2.5s) so the immediate /seller redirect sees the store row
+        await Promise.race([
+          healLocalSellerCredentialCache({
+            email,
+            password,
+            storeId: storeObj.id,
+            storeSlug: storeObj.slug,
+            storeName: storeObj.name,
+            phone: storeObj.phone,
+            category: storeObj.category,
+            passwordHash: hash,
+            passwordSalt: salt,
+          }).catch(() => {}),
+          new Promise<void>((r) => setTimeout(r, 2500)),
+        ]);
         const creds = hash && salt ? { hash, salt } : hashSellerPassword(password);
         void persistSellerCredentialMirror({
           email,
@@ -1480,6 +1511,27 @@ export async function loginSeller(body: Record<string, any>) {
           passwordHash: creds.hash,
           passwordSalt: creds.salt,
         }).catch(() => {});
+        // Self-heal public.stores.owner_email + preferences._sellerAuth if wiped earlier
+        void (async () => {
+          try {
+            const { data: curSt } = await supabaseAdmin!
+              .from('stores')
+              .select('id, owner_email, preferences')
+              .eq('id', storeObj.id)
+              .limit(1)
+              .maybeSingle();
+            if (curSt?.id) {
+              const curPrefs = parseJsonSafe(curSt.preferences);
+              if (!curSt.owner_email || !curPrefs?._sellerAuth?.passwordHash) {
+                curPrefs._sellerAuth = { email, passwordHash: creds.hash, salt: creds.salt };
+                await supabaseAdmin!
+                  .from('stores')
+                  .update({ owner_email: curSt.owner_email || email, preferences: curPrefs })
+                  .eq('id', curSt.id);
+              }
+            }
+          } catch {}
+        })();
         const token = signSellerToken({ email, storeId: storeObj.slug });
         return {
           status: 200,
@@ -1492,21 +1544,39 @@ export async function loginSeller(body: Record<string, any>) {
 
       // 3a. Check dedicated seller_credentials_vault first (never wiped by settings/location updates)
       try {
-        const vaultRes = await Promise.race([
+        let vaultRes: any = await Promise.race([
           supabaseAdmin
             .from('seller_credentials_vault')
             .select('store_id, store_slug, store_name, phone, password_hash, password_salt')
-            .ilike('email', email)
+            .eq('email', email)
             .limit(1)
             .maybeSingle(),
-          new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
+          new Promise<{ data: null; error: { message: string } }>((resolve) =>
+            setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 12000)
+          ),
         ]);
+        if (vaultRes?.error) {
+          console.warn('[loginSeller] vault lookup error:', vaultRes.error.message || vaultRes.error);
+          if (/timeout|fetch/i.test(String(vaultRes.error.message || ''))) supabaseErrorCount++;
+        }
+        if (!vaultRes?.data) {
+          const fallbackVault: any = await Promise.race([
+            supabaseAdmin
+              .from('seller_credentials_vault')
+              .select('store_id, store_slug, store_name, phone, password_hash, password_salt')
+              .ilike('email', escapeLike(email))
+              .limit(1)
+              .maybeSingle(),
+            new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
+          ]);
+          if (fallbackVault?.data) vaultRes = fallbackVault;
+        }
         const vRow = (vaultRes as any)?.data;
         if (vRow?.password_hash && vRow?.password_salt) {
           if (!requestedStoreId || isTenantMatch(requestedStoreId, vRow.store_slug || vRow.store_id || '')) {
             if (verifySellerPassword(password, vRow.password_hash, vRow.password_salt)) {
               const sid = vRow.store_id || vRow.store_slug || requestedStoreId || 'artisancrafts';
-              return finishSupabaseLogin(
+              return await finishSupabaseLogin(
                 {
                   id: sid,
                   slug: vRow.store_slug || sid,
@@ -1524,22 +1594,40 @@ export async function loginSeller(body: Record<string, any>) {
       } catch {}
 
       // 3b. Check public.sellers
-      const sbSeller = await Promise.race([
+      let sbSeller: any = await Promise.race([
         supabaseAdmin
           .from('sellers')
           .select('store_id, store_name, email, phone, password_hash, password_salt')
-          .ilike('email', email)
+          .eq('email', email)
           .limit(1)
           .maybeSingle(),
-        new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
+        new Promise<{ data: null; error: { message: string } }>((resolve) =>
+          setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 12000)
+        ),
       ]);
+      if (sbSeller?.error) {
+        console.warn('[loginSeller] sellers lookup error:', sbSeller.error.message || sbSeller.error);
+        if (/timeout|fetch/i.test(String(sbSeller.error.message || ''))) supabaseErrorCount++;
+      }
+      if (!sbSeller?.data) {
+        const fbSeller: any = await Promise.race([
+          supabaseAdmin
+            .from('sellers')
+            .select('store_id, store_name, email, phone, password_hash, password_salt')
+            .ilike('email', escapeLike(email))
+            .limit(1)
+            .maybeSingle(),
+          new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 8000)),
+        ]);
+        if (fbSeller?.data) sbSeller = fbSeller;
+      }
       const sellerRow = (sbSeller as any)?.data;
 
       if (sellerRow?.password_hash && sellerRow?.password_salt) {
         if (!requestedStoreId || isTenantMatch(requestedStoreId, sellerRow.store_id || '')) {
           if (verifySellerPassword(password, sellerRow.password_hash, sellerRow.password_salt)) {
             const sid = sellerRow.store_id || requestedStoreId || 'artisancrafts';
-            return finishSupabaseLogin(
+            return await finishSupabaseLogin(
               {
                 id: sid,
                 slug: sid,
@@ -1573,7 +1661,7 @@ export async function loginSeller(body: Record<string, any>) {
         const auth = prefs._sellerAuth || stSettings._sellerAuth || stSocial._sellerAuth;
         if (auth && String(auth.email || '').trim().toLowerCase() === email && auth.passwordHash && auth.salt) {
           if (verifySellerPassword(password, auth.passwordHash, auth.salt)) {
-            return finishSupabaseLogin(
+            return await finishSupabaseLogin(
               {
                 id: st.id,
                 slug: st.slug || st.id,
@@ -1604,7 +1692,7 @@ export async function loginSeller(body: Record<string, any>) {
         const ssQuery =
           candidateStoreIds.length > 0
             ? supabaseAdmin.from('store_settings').select('store_id, settings').in('store_id', candidateStoreIds).limit(10)
-            : supabaseAdmin.from('store_settings').select('store_id, settings').limit(200);
+            : supabaseAdmin.from('store_settings').select('store_id, settings').limit(500);
         const ssRes = await Promise.race([
           ssQuery,
           new Promise<{ data: null }>((resolve) => setTimeout(() => resolve({ data: null }), 12000)),
@@ -1617,7 +1705,7 @@ export async function loginSeller(body: Record<string, any>) {
           const auth = sObj._sellerAuth || sSocial._sellerAuth;
           if (auth && String(auth.email || '').trim().toLowerCase() === email && auth.passwordHash && auth.salt) {
             if (verifySellerPassword(password, auth.passwordHash, auth.salt)) {
-              return finishSupabaseLogin(
+              return await finishSupabaseLogin(
                 {
                   id: row.store_id,
                   slug: row.store_id,
@@ -1639,7 +1727,7 @@ export async function loginSeller(body: Record<string, any>) {
       if (authUser) {
         const metaStoreId = authUser.user_metadata?.store_id || sellerRow?.store_id || sbStores[0]?.slug || sbStores[0]?.id || requestedStoreId || 'artisancrafts';
         if (!requestedStoreId || isTenantMatch(requestedStoreId, metaStoreId)) {
-          return finishSupabaseLogin({
+          return await finishSupabaseLogin({
             id: metaStoreId,
             slug: metaStoreId,
             name: authUser.user_metadata?.store_name || sellerRow?.store_name || sbStores[0]?.name || metaStoreId,
@@ -1649,7 +1737,16 @@ export async function loginSeller(body: Record<string, any>) {
           });
         }
       }
-    } catch {}
+      if (supabaseErrorCount >= 2 && !localMatchedWrongPassword) {
+        return {
+          status: 503,
+          success: false,
+          error: 'Authentication service is waking up. Please try signing in again in a moment.',
+        };
+      }
+    } catch (sbEx: any) {
+      console.warn('[loginSeller] Supabase auth error:', sbEx?.message || sbEx);
+    }
   }
 
   void localMatchedWrongPassword;
