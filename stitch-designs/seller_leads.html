@@ -66,15 +66,15 @@
           <h1 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">Leads, Conversions, Reminders, Q&amp;A &amp; Competitor Tracking</h1>
           <p class="text-left text-xs text-slate-500 dark:text-slate-400">Track leads, messages, competitor pricing, date/time schedules, reminders, questions, and conversion potential via your AI Lead Generation Agent.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
+        <div class="smj-row-8 flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
           <button type="button" onclick="runAiLeadAnalysisNow()" class="h-9 px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">smart_toy</span>
-            <span>Run AI Lead Analysis</span>
+            <span>AI<span class="hidden sm:inline"> Lead</span> Analysis</span>
           </button>
-          <button type="button" onclick="syncLeadsPublishedNow()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync Published</button>
+          <button type="button" onclick="syncLeadsPublishedNow()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync<span class="hidden sm:inline"> Published</span></button>
           <span id="ld-live-badge" class="h-9 inline-flex items-center px-2.5 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 whitespace-nowrap shrink-0">● connecting…</span>
           <input type="file" id="ld-import-file" accept=".csv" class="hidden" onchange="importLeadsCsvFile(event)" />
-          <button type="button" onclick="document.getElementById('ld-import-file')?.click()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Import CSV</button>
+          <button type="button" onclick="document.getElementById('ld-import-file')?.click()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Import<span class="hidden sm:inline"> CSV</span></button>
           <button type="button" onclick="exportLeadsReport('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">CSV</button>
           <button type="button" onclick="exportLeadsReport('xlsx')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Excel</button>
           <button type="button" onclick="exportLeadsReport('pdf')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">PDF</button>

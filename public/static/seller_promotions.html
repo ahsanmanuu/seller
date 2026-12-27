@@ -132,10 +132,10 @@
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
+          <div class="no-print smj-row-7 flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
             <button type="button" onclick="manualRefreshPromos()" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="promo-sync-label">Live Sync 20s</span>
+              <span id="promo-sync-label">Sync 20s</span>
             </button>
             <button type="button" onclick="window.print()" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
@@ -143,11 +143,11 @@
             </button>
             <button type="button" onclick="exportPromos('pdf')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
-              <span>Export PDF</span>
+              <span><span class="hidden sm:inline">Export </span>PDF</span>
             </button>
             <button type="button" onclick="exportPromos('xlsx')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
-              <span>Export Excel</span>
+              <span><span class="hidden sm:inline">Export </span>Excel</span>
             </button>
             <button type="button" onclick="exportPromos('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
@@ -155,7 +155,7 @@
             </button>
             <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('offer')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">edit_note</span>
-              <span>Templates &amp; Preview</span>
+              <span>Templates</span>
             </button>
             <button type="button" onclick="openPromoModal()" class="h-9 px-4 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 shadow-md shadow-fuchsia-600/25 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">add</span>
@@ -244,7 +244,7 @@
       <!-- Offers & Promos Table -->
       <section class="print-card rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
         <div class="no-print p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <div class="smj-row-3 flex flex-wrap items-center gap-1.5 text-xs w-full sm:w-auto">
             <button type="button" onclick="setStatusFilter('ALL')" id="pf-ALL" class="pf-pill px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer">All Offers</button>
             <button type="button" onclick="setStatusFilter('ACTIVE')" id="pf-ACTIVE" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-emerald-500/10 text-emerald-500 cursor-pointer">Active</button>
             <button type="button" onclick="setStatusFilter('PAUSED')" id="pf-PAUSED" class="pf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">Paused</button>

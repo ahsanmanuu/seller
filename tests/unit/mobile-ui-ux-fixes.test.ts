@@ -342,6 +342,30 @@ describe('Seller mobile notification popover & SuperAdmin mobile UI/UX fixes', (
     expect(ranking).toContain('<span class="whitespace-nowrap">• 0% Platform Commission</span>');
   });
 
+  it('justifies mobile card button bars into 1 row or balanced 2 rows across all Seller pages (zero orphans)', () => {
+    const css = read('public/static/platform_theme.css');
+    for (const cls of ['.smj-seg-4', '.smj-row-2', '.smj-row-3', '.smj-row-3-cta', '.smj-row-4', '.smj-row-5', '.smj-row-6', '.smj-row-7', '.smj-row-8', '.smj-analytics-toolbar']) {
+      expect(css).toContain(cls);
+    }
+    expect(read('public/static/seller_analytics.html')).toContain('smj-analytics-toolbar');
+    expect(read('public/static/seller_analytics.html')).toContain('smj-seg-4');
+    expect(read('public/static/seller_testimonials.html')).toContain('smj-row-4');
+    expect(read('public/static/seller_payments.html')).toContain('smj-row-4');
+    expect(read('public/static/seller_customers.html')).toContain('smj-row-4');
+    expect(read('public/static/seller_catalog.html')).toContain('smj-row-4');
+    expect(read('public/static/seller_kyc.html')).toContain('smj-row-5');
+    expect(read('public/static/seller_wallet.html')).toContain('smj-row-6');
+    expect(read('public/static/seller_support.html')).toContain('smj-row-8');
+    expect(read('public/static/seller_feedback.html')).toContain('smj-row-7');
+    expect(read('public/static/seller_promotions.html')).toContain('smj-row-7');
+    expect(read('public/static/seller_leads.html')).toContain('smj-row-8');
+    expect(read('public/static/seller_social_media.html')).toContain('smj-row-7');
+    expect(read('public/static/seller_orders.html')).toContain('smj-row-3-cta');
+    expect(read('public/static/seller_policies.html')).toContain('smj-row-3-cta');
+    expect(read('public/static/store_ranking.html')).toContain('smj-row-3');
+    expect(read('public/static/seller_dashboard.html')).toContain('smj-row-2');
+  });
+
   it('never crushes scrollable min-w tables into 1-letter vertical columns on mobile/tablet', () => {
     const css = read('public/static/platform_theme.css');
     const globals = read('app/globals.css');

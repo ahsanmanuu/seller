@@ -118,7 +118,7 @@
           </div>
 
           <div class="no-print flex flex-col items-stretch lg:items-end gap-2 w-full lg:w-auto lg:shrink-0">
-            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+            <div class="smj-row-2 flex flex-wrap items-center gap-2 lg:justify-end">
               <span id="kyc-status-badge" aria-live="polite" class="inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap">
                 KYC: ACTION REQUIRED
               </span>
@@ -126,7 +126,7 @@
                 Bank Account: --
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+            <div class="smj-row-5 flex flex-wrap items-center gap-2 lg:justify-end">
             <button type="button" onclick="manualRefreshKyc()" class="h-9 px-3 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span id="kyc-sync-label">Live Sync 20s</span>
@@ -295,7 +295,7 @@
                 <p class="text-left text-xs text-slate-500 dark:text-slate-400 break-words">Direct settlement destination for store revenue</p>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
+            <div class="smj-row-2 flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
               <span class="bank-account-status-badge inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider shadow-md bg-amber-400 border-amber-200 text-slate-950 whitespace-nowrap" aria-live="polite">
                 Bank Account: --
               </span>
@@ -361,7 +361,7 @@
               <p class="text-left text-xs text-slate-500 dark:text-slate-400">Uploading any image automatically runs lossless WebP compression &amp; verification</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
+          <div class="smj-row-3-cta flex flex-wrap items-center gap-2 sm:justify-end sm:shrink-0">
             <span id="kyc-vault-mandatory-status" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 whitespace-nowrap">0/4 Mandatory Docs</span>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-purple-500/10 text-purple-500 border border-purple-500/20 whitespace-nowrap">Lossless Vault</span>
             <button id="submit-kyc-btn" type="button" disabled onclick="submitKycVerification()" class="no-print px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-slate-400 cursor-not-allowed opacity-70 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition" title="Upload Aadhaar (Front & Back), PAN Card, and Cancelled Cheque to activate">

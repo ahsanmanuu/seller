@@ -66,13 +66,13 @@
           <h1 class="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-0.5">Social Media Posts, AI Generator, Trends &amp; Purchase Links</h1>
           <p class="text-left text-xs text-slate-500 dark:text-slate-400">Create photo, video, text &amp; product posts using your Social Media AI Agent, track likes/dislikes, demand, and direct purchase-through-link conversions.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
+        <div class="smj-row-7 flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end no-print">
           <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('social')" class="h-9 px-3.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
             <span class="material-symbols-outlined text-sm notranslate" translate="no">settings</span>
-            <span>Social Settings &amp; API/MCP</span>
+            <span>Settings<span class="hidden sm:inline"> &amp; API/MCP</span></span>
           </button>
           <span id="sm-live-badge" class="h-9 inline-flex items-center px-2.5 rounded-xl text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 whitespace-nowrap shrink-0">● connecting…</span>
-          <button type="button" onclick="syncSocialStudioPublished()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync to Storefront</button>
+          <button type="button" onclick="syncSocialStudioPublished()" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Sync<span class="hidden sm:inline"> to Storefront</span></button>
           <button type="button" onclick="exportSocialStudio('csv')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">CSV</button>
           <button type="button" onclick="exportSocialStudio('xlsx')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">Excel</button>
           <button type="button" onclick="exportSocialStudio('pdf')" class="h-9 px-3 rounded-xl text-xs font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 inline-flex items-center justify-center whitespace-nowrap shrink-0 cursor-pointer">PDF</button>
@@ -137,7 +137,7 @@
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="youtube" /><span>YouTube</span></label>
             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="sm-plat" value="google_business" checked /><span>Google Business</span></label>
           </div>
-          <span class="flex items-center gap-2">
+          <span class="smj-row-2 flex items-center gap-2 w-full sm:w-auto">
             <button type="button" onclick="publishSocialStudioPost('DRAFT')" class="px-4 py-2 rounded-xl font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 cursor-pointer">Save Draft</button>
             <button type="button" id="sm-publish-btn" onclick="publishSocialStudioPost()" class="px-5 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Publish / Schedule Post</button>
           </span>

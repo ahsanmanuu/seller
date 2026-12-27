@@ -137,10 +137,10 @@
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
+          <div class="no-print smj-row-8 flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
             <button type="button" onclick="manualRefreshSupport()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="support-sync-label">Live Sync 10s</span>
+              <span id="support-sync-label">Sync 10s</span>
             </button>
             <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
@@ -148,15 +148,15 @@
             </button>
             <button type="button" onclick="exportSupport('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
-              <span>Export PDF</span>
+              <span><span class="hidden sm:inline">Export </span>PDF</span>
             </button>
             <button type="button" onclick="exportSupport('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
-              <span>Export Excel</span>
+              <span><span class="hidden sm:inline">Export </span>Excel</span>
             </button>
             <button type="button" onclick="window.openSellerSettingsOverlay && window.openSellerSettingsOverlay('support')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">edit_note</span>
-              <span>Templates &amp; Settings</span>
+              <span>Templates<span class="hidden sm:inline"> &amp; Settings</span></span>
             </button>
             <button type="button" onclick="exportSupport('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>

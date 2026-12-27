@@ -131,10 +131,10 @@
             </p>
           </div>
 
-          <div class="no-print flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
+          <div class="no-print smj-row-7 flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 lg:justify-end">
             <button type="button" onclick="manualRefreshFeedback()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:border-emerald-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="fb-sync-label">Live Sync 20s</span>
+              <span id="fb-sync-label">Sync 20s</span>
             </button>
             <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
@@ -142,11 +142,11 @@
             </button>
             <button type="button" onclick="exportFeedback('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">picture_as_pdf</span>
-              <span>Export PDF</span>
+              <span><span class="hidden sm:inline">Export </span>PDF</span>
             </button>
             <button type="button" onclick="exportFeedback('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">table_view</span>
-              <span>Export Excel</span>
+              <span><span class="hidden sm:inline">Export </span>Excel</span>
             </button>
             <button type="button" onclick="exportFeedback('csv')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-indigo-500 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
               <span class="material-symbols-outlined text-sm notranslate" translate="no">download</span>
@@ -240,7 +240,7 @@
               <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Multi-Channel Reminder &amp; Bonus Points Rules</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Automatically notify customers after delivery &amp; credit bonus points when they submit ratings</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="smj-row-2 flex items-center gap-2 w-full sm:w-auto">
               <button type="button" onclick="triggerAutoRemindDelivered()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 cursor-pointer whitespace-nowrap">
                 Auto-Remind Delivered Orders
               </button>
@@ -303,7 +303,7 @@
       <!-- Reviews & Ratings Ledger -->
       <section class="print-card rounded-2xl bg-white dark:bg-[#0c101e] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
         <div class="no-print p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <div class="smj-row-6 flex flex-wrap items-center gap-1.5 text-xs w-full sm:w-auto">
             <button type="button" onclick="setRatingFilter(0)" id="rf-0" class="rf-pill px-3 py-1.5 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer">All Ratings</button>
             <button type="button" onclick="setRatingFilter(5)" id="rf-5" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">5 ★</button>
             <button type="button" onclick="setRatingFilter(4)" id="rf-4" class="rf-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/10 text-amber-500 cursor-pointer">4 ★</button>

@@ -665,7 +665,7 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto md:justify-end shrink-0">
+          <div class="smj-row-4 flex flex-wrap items-center gap-2 w-full md:w-auto md:justify-end shrink-0">
             <button id="btn-add-customer" onclick="window.openAddCustomerModal()"
               class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-all inline-flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer shadow-xs whitespace-nowrap shrink-0">
               <span class="material-symbols-outlined text-base notranslate" translate="no">person_add</span>
@@ -673,9 +673,9 @@
             </button>
 
             <button id="btn-manual-sync" onclick="window.fetchCustomersSilently(true)" aria-label="Refresh customer data" title="Refresh Data"
-              class="h-9 w-9 sm:w-auto sm:px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shadow-xs whitespace-nowrap shrink-0">
+              class="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer shadow-xs whitespace-nowrap shrink-0">
               <span class="material-symbols-outlined text-base notranslate" translate="no">refresh</span>
-              <span class="hidden sm:inline">Refresh Data</span>
+              <span>Refresh<span class="hidden sm:inline"> Data</span></span>
             </button>
 
             <!-- Export Dropdown Button -->
@@ -1233,7 +1233,7 @@
                 Detected burner VoIP numbers, multiple OTP bypass attempts and repeat COD delivery refusals. Protect
                 your merchant logistics margin.
               </p>
-              <div class="pt-1.5 flex flex-wrap items-center gap-2">
+              <div class="pt-1.5 smj-row-2 flex flex-wrap items-center gap-2">
                 <button onclick="window.blockAllSuspiciousCod()"
                   class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs whitespace-nowrap">
                   <span class="material-symbols-outlined text-xs notranslate" translate="no">block</span>
