@@ -51,6 +51,118 @@ const SESSION_COOKIE_NAMES = [
 const CSRF_SECRET = process.env.CSRF_SECRET || 'sellerhub-csrf-secret-2026';
 const CSRF_TTL_MS = 60 * 60 * 1000; // 1 hour
 
+// Static built-in custom domain -> published store slug mappings (apex lowercase, no "www.")
+const STATIC_CUSTOM_DOMAIN_MAP: Record<string, string> = {
+  'dtechcart.in': 'tkart',
+};
+
+const CUSTOM_DOMAIN_CACHE_TTL_MS = 60_000;
+let customDomainCacheAt = 0;
+let customDomainCache = new Map<string, string>();
+
+const RESERVED_PLATFORM_PREFIXES = [
+  '/api/',
+  '/_next/',
+  '/static/',
+  '/uploads/',
+  '/published/',
+  '/store/',
+  '/seller',
+  '/admin',
+  '/builder',
+  '/preview',
+  '/user',
+  '/login',
+  '/onboarding',
+  '/health',
+  '/track',
+];
+
+function isPlatformHost(bareHost: string): boolean {
+  if (!bareHost) return true;
+  if (bareHost === 'localhost' || bareHost === '127.0.0.1' || bareHost === '0.0.0.0') return true;
+  if (bareHost.endsWith('.onrender.com') || bareHost.endsWith('.vercel.app')) return true;
+  if (bareHost === 'sellerhub.in' || bareHost.endsWith('.sellerhub.in')) return true;
+  return false;
+}
+
+function parseEnvDomainMap(): Record<string, string> {
+  const raw = String(process.env.CUSTOM_DOMAIN_MAP || '').trim();
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        const hostKey = String(k || '').trim().toLowerCase().replace(/^www\./, '');
+        const slugVal = String(v || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (hostKey && slugVal) out[hostKey] = slugVal;
+      }
+      return out;
+    }
+  } catch {
+    const out: Record<string, string> = {};
+    for (const pair of raw.split(',')) {
+      const [k, v] = pair.split('=');
+      const hostKey = String(k || '').trim().toLowerCase().replace(/^www\./, '');
+      const slugVal = String(v || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (hostKey && slugVal) out[hostKey] = slugVal;
+    }
+    return out;
+  }
+  return {};
+}
+
+async function resolveCustomDomainSlug(effectiveHost: string): Promise<string | null> {
+  const bareHost = String(effectiveHost || '')
+    .split(',')[0]
+    .trim()
+    .split(':')[0]
+    .toLowerCase()
+    .replace(/^www\./, '');
+  if (isPlatformHost(bareHost)) return null;
+
+  const envMap = parseEnvDomainMap();
+  if (envMap[bareHost]) return envMap[bareHost];
+  if (STATIC_CUSTOM_DOMAIN_MAP[bareHost]) return STATIC_CUSTOM_DOMAIN_MAP[bareHost];
+
+  const now = Date.now();
+  if (now - customDomainCacheAt < CUSTOM_DOMAIN_CACHE_TTL_MS && customDomainCache.has(bareHost)) {
+    return customDomainCache.get(bareHost) || null;
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey) return null;
+
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 1500);
+    const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/store_domains?select=domain_name,store_id&domain_type=eq.CUSTOM`;
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+      },
+      signal: ac.signal,
+    }).finally(() => clearTimeout(timer));
+
+    if (!res.ok) return customDomainCache.get(bareHost) || null;
+    const rows = (await res.json()) as Array<{ domain_name?: string; store_id?: string }>;
+    const next = new Map<string, string>();
+    for (const r of rows || []) {
+      const dom = String(r?.domain_name || '').trim().toLowerCase().replace(/^www\./, '');
+      const slug = String(r?.store_id || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (dom && slug) next.set(dom, slug);
+    }
+    customDomainCache = next;
+    customDomainCacheAt = now;
+    return customDomainCache.get(bareHost) || null;
+  } catch {
+    return customDomainCache.get(bareHost) || null;
+  }
+}
+
 // Web Crypto API helpers for edge runtime compatibility
 async function getHmacKey(secret: string): Promise<CryptoKey> {
   const encoder = new TextEncoder();
@@ -298,6 +410,28 @@ export async function middleware(request: NextRequest) {
     }
     if (pathname === '/admin/security/audit') {
       return NextResponse.redirect(new URL('/admin?tab=security&section=audit', request.url));
+    }
+  }
+
+  // Multi-tenant custom domain routing (e.g. dtechcart.in -> /published/tkart/index.html)
+  const effectivePageHost = request.headers.get('x-forwarded-host') || host;
+  const isReservedPlatformPath = RESERVED_PLATFORM_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix)
+  );
+  if (!isReservedPlatformPath) {
+    const mappedSlug = await resolveCustomDomainSlug(effectivePageHost);
+    if (mappedSlug) {
+      let targetPath = '';
+      if (pathname === '/' || pathname === '/index' || pathname === '/index.html') {
+        targetPath = `/published/${mappedSlug}/index.html`;
+      } else if (pathname.startsWith('/product/') || pathname === '/collections' || pathname.startsWith('/collections/')) {
+        targetPath = `/store/${mappedSlug}${pathname}`;
+      } else {
+        const cleanSub = pathname.replace(/^\/+/, '');
+        targetPath = `/published/${mappedSlug}/${cleanSub}`;
+      }
+      const targetUrl = new URL(`${targetPath}${search || ''}`, request.url);
+      return await ensureCsrfCookie(NextResponse.rewrite(targetUrl));
     }
   }
 
