@@ -144,7 +144,7 @@
         <!-- Left: Brand Logo -->
         <div class="flex items-center gap-2.5 shrink-0">
           <a href="/" class="flex items-center gap-2 group">
-            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+            <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
             
             <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
           </a>
@@ -391,7 +391,7 @@
       <!-- Live Iframe Home Canvas Stage -->
       <div id="modal-live-stage" class="flex-1 min-h-[480px] rounded-2xl relative overflow-hidden bg-slate-950 border border-black/10 dark:border-white/10 flex items-center justify-center p-2">
         <iframe id="modal-live-iframe" src="about:blank" title="Live Theme Home Canvas" class="w-full h-full min-h-[480px] rounded-xl border border-white/10 bg-slate-950 transition-all duration-300"></iframe>
-        <img id="modal-tpl-img" src="" alt="Template View" class="hidden w-full h-full object-cover">
+        <img loading="lazy" decoding="async" id="modal-tpl-img" src="" alt="Template View" class="hidden w-full h-full object-cover">
       </div>
 
       <!-- All Predesigned Images & Sample Store Assets Stage -->
@@ -430,7 +430,7 @@
         <div class="col-span-2 space-y-4">
           <div class="flex items-center gap-2.5">
             <a href="/" class="flex items-center gap-2.5 group">
-              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+              <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
               
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
             </a>
@@ -589,7 +589,7 @@
 
               <!-- Predesigned Hero Canvas Image -->
               <div class="relative h-36 rounded-xl overflow-hidden border" style="border-color:${c.border};">
-                <img src="${escapeHtml(s.heroImage)}" alt="${escapeHtml(s.name)} Hero" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                <img decoding="async" src="${escapeHtml(s.heroImage)}" alt="${escapeHtml(s.name)} Hero" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 flex flex-col justify-end">
                   <span class="inline-block w-fit px-2 py-0.5 rounded-full text-[8px] font-mono font-bold uppercase mb-1" style="background:${c.primary}; color:${btnText};">${escapeHtml(s.tagLabels[0])}</span>
                   <div class="text-xs font-bold text-white leading-tight line-clamp-1">${escapeHtml(s.heroTitle)}</div>
@@ -601,12 +601,12 @@
               <div class="grid grid-cols-4 gap-1.5">
                 ${s.carouselImages.map((img, i) => `
                   <div class="relative h-14 rounded-lg overflow-hidden border" style="border-color:${c.border};">
-                    <img src="${escapeHtml(img)}" alt="${escapeHtml(s.collectionTitles[i] || 'Collection')}" class="w-full h-full object-cover" loading="lazy">
+                    <img decoding="async" src="${escapeHtml(img)}" alt="${escapeHtml(s.collectionTitles[i] || 'Collection')}" class="w-full h-full object-cover" loading="lazy">
                     <div class="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-[8px] font-semibold text-white truncate">${escapeHtml(s.collectionTitles[i])}</div>
                   </div>
                 `).join('')}
                 <div class="relative h-14 rounded-lg overflow-hidden border" style="border-color:${c.border};">
-                  <img src="${escapeHtml(s.storyImage)}" alt="Brand Story" class="w-full h-full object-cover" loading="lazy">
+                  <img decoding="async" src="${escapeHtml(s.storyImage)}" alt="Brand Story" class="w-full h-full object-cover" loading="lazy">
                   <div class="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-0.5 text-[8px] font-semibold text-amber-300 truncate">Brand Story</div>
                 </div>
               </div>
@@ -616,7 +616,7 @@
                 ${(s.products || []).slice(0, 4).map((p) => `
                   <div class="rounded-lg overflow-hidden border flex flex-col" style="background:${c.surface}; border-color:${c.border};">
                     <div class="h-10 w-full overflow-hidden">
-                      <img src="${escapeHtml(p.images?.[0] || s.heroImage)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" loading="lazy">
+                      <img decoding="async" src="${escapeHtml(p.images?.[0] || s.heroImage)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" loading="lazy">
                     </div>
                     <div class="p-1 space-y-0.5">
                       <div class="text-[8px] font-semibold truncate" style="color:${c.headingColor};">${escapeHtml(p.name)}</div>
@@ -792,7 +792,7 @@
         assetsGrid.innerHTML = assetItems.map((a) => `
           <div class="rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden bg-black/5 dark:bg-white/[0.03] flex flex-col">
             <div class="h-32 overflow-hidden bg-slate-900 relative">
-              <img src="${escapeHtml(a.img)}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover">
+              <img loading="lazy" decoding="async" src="${escapeHtml(a.img)}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover">
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-[9px] font-mono text-white">${escapeHtml(a.badge)}</span>
             </div>
             <div class="p-2.5 space-y-0.5">

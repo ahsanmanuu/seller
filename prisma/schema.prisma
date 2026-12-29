@@ -30,6 +30,8 @@ model Store {
   publishedDeployments PublishedDeployment[]
 
   @@index([ownerEmail])
+  @@index([category])
+  @@index([createdAt])
 }
 
 model Product {
@@ -52,6 +54,10 @@ model Product {
   orderItems   OrderItem[]
 
   @@index([storeId])
+  @@index([storeId, active, featured])
+  @@index([storeId, category])
+  @@index([storeId, createdAt])
+  @@index([price])
 }
 
 model InventoryItem {
@@ -88,6 +94,12 @@ model Order {
   items             OrderItem[]
 
   @@index([storeId])
+  @@index([storeId, createdAt])
+  @@index([email])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([fulfillmentStatus])
+  @@index([orderNumber])
 }
 
 model BuyerAddress {
@@ -112,6 +124,8 @@ model BuyerAddress {
 
   @@index([customerEmail])
   @@index([storeId])
+  @@index([storeId, customerEmail])
+  @@index([updatedAt])
 }
 
 model OrderItem {
@@ -122,6 +136,9 @@ model OrderItem {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   quantity  Int     @default(1)
   price     Int     // price per unit at purchase
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model LogisticsMethod {
@@ -207,6 +224,9 @@ model BuyerAccount {
   isVerified   Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@index([storeId])
+  @@index([createdAt])
 }
 
 model CustomHtmlComponent {
@@ -223,6 +243,8 @@ model CustomHtmlComponent {
   customAttributes String   @default("{}") // JSON string of attributes
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+
+  @@index([storeId, category])
 }
 
 model PincodeDirectory {
@@ -256,6 +278,7 @@ model StoreMediaAsset {
   updatedAt    DateTime @default(now()) @updatedAt
 
   @@index([storeId, assetType])
+  @@index([storeId, createdAt])
 }
 
 model WishlistItem {
@@ -272,6 +295,7 @@ model WishlistItem {
 
   @@unique([storeId, userEmail, productId])
   @@index([storeId, userEmail])
+  @@index([userEmail, createdAt])
 }
 
 model SellerDomainConfig {
@@ -297,6 +321,9 @@ model SellerKycProfile {
   locationsJson      String   @default("[]")
   membershipJson     String   @default("{}")
   updatedAt          DateTime @updatedAt
+
+  @@index([verificationStatus])
+  @@index([updatedAt])
 }
 
 model BuyerWallet {
@@ -327,6 +354,9 @@ model BuyerWalletTransaction {
 
   @@index([customerEmail])
   @@index([storeId])
+  @@index([customerEmail, createdAt])
+  @@index([storeId, createdAt])
+  @@index([orderId])
 }
 
 model AppStateRecord {
@@ -338,6 +368,7 @@ model AppStateRecord {
 
   @@unique([namespace, scopeKey])
   @@index([namespace])
+  @@index([updatedAt])
 }
 
 model PublishedArtifact {
@@ -351,4 +382,5 @@ model PublishedArtifact {
 
   @@unique([storeId, relativePath])
   @@index([storeId])
+  @@index([updatedAt])
 }

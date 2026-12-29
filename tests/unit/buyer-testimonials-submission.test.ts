@@ -28,6 +28,19 @@ describe('Buyer Portal Testimonial Submission (Mapped to Seller & SuperAdmin)', 
     expect(pub).toContain('uploadBuyerTestimonialAvatar');
     expect(pub).toContain('submitBuyerTestimonial');
     expect(pub).toContain('deleteBuyerTestimonial');
-    expect(pub).toContain("tbl === 'testimonials'");
+    expect(pub).toContain("tbl === 'testimonials' || tbl === 'orders'");
+    expect(pub).toContain('No purchased stores yet — place an order first');
+    expect(pub).not.toContain("storeId: get('btst-store') || 'artisancrafts'");
+  });
+
+  it('restricts Share a Store Testimonial strictly to stores the buyer has purchased from', () => {
+    const route = fs.readFileSync(
+      path.resolve(process.cwd(), 'app/api/buyer/testimonials/route.ts'),
+      'utf8'
+    );
+    expect(route).toContain('const purchasedStoreMap = new Map');
+    expect(route).toContain("code: 'PURCHASE_REQUIRED'");
+    expect(route).toContain('status: 403');
+    expect(route).not.toContain('const availableStores = Array.from(storeMap.values()).sort');
   });
 });

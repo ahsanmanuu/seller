@@ -1,0 +1,238 @@
+/* ========================================================================= */
+/* SELLERHUB UNIVERSAL MOTION ENGINE — 10 TACTILE MICRO-INTERACTIONS         */
+/* SuperAdmin, Seller, Buyer, Published & Future Published Stores            */
+/* Fully customizable via window.__SH_MOTION_CONFIG__ & Seller Builder       */
+/* ========================================================================= */
+
+:root {
+  --sh-motion-intensity: 1;
+  --sh-motion-speed: 1;
+  --sh-motion-hold-ms: 900ms;
+  --sh-motion-heart-color: #f43f5e;
+  --sh-spring-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sh-fluid-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. TOGGLE SQUASH — elastic squash & stretch on checkboxes & switches */
+@keyframes shToggleSquash {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(calc(1 + 0.16 * var(--sh-motion-intensity)), calc(1 - 0.14 * var(--sh-motion-intensity))); }
+  62% { transform: scale(calc(1 - 0.08 * var(--sh-motion-intensity)), calc(1 + 0.1 * var(--sh-motion-intensity))); }
+  100% { transform: scale(1, 1); }
+}
+html[data-sh-fx-toggle-squash="on"] input[type="checkbox"].sh-squashed,
+html[data-sh-fx-toggle-squash="on"] [role="switch"].sh-squashed,
+html[data-sh-fx-toggle-squash="on"] .sh-toggle.sh-squashed {
+  animation: shToggleSquash calc(380ms / var(--sh-motion-speed)) var(--sh-fluid-ease);
+}
+html[data-sh-fx-toggle-squash="on"] input[type="checkbox"],
+html[data-sh-fx-toggle-squash="on"] [role="switch"] {
+  transition: transform calc(180ms / var(--sh-motion-speed)) var(--sh-spring-ease);
+  transform-origin: center;
+}
+
+/* 2. HOLD TO CONFIRM — linear progress fill for destructive/high-stakes actions */
+[data-hold-confirm] {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+[data-hold-confirm]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(244, 63, 94, 0.28);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: transform calc(140ms / var(--sh-motion-speed)) ease-out;
+}
+html[data-sh-fx-hold-confirm="on"] [data-hold-confirm].sh-holding::after {
+  transform: scaleX(1);
+  transition: transform var(--sh-motion-hold-ms) linear;
+}
+html[data-sh-fx-hold-confirm="on"] [data-hold-confirm].sh-hold-done {
+  transform: scale(0.96);
+  transition: transform 140ms var(--sh-spring-ease);
+}
+
+/* 3. MAGNETIC BUTTONS — smooth GPU translate toward pointer */
+html[data-sh-fx-magnetic="on"] [data-magnetic],
+html[data-sh-fx-magnetic="on"] .sh-magnetic {
+  will-change: transform;
+  transition: transform calc(260ms / var(--sh-motion-speed)) var(--sh-spring-ease),
+              box-shadow calc(220ms / var(--sh-motion-speed)) ease;
+}
+
+/* 4. TAP PILL GLIDE — spring sliding indicator behind active tab/filter pill */
+[data-pill-glide] {
+  position: relative;
+}
+.sh-glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.75rem;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform calc(340ms / var(--sh-motion-speed)) var(--sh-spring-ease),
+    width calc(340ms / var(--sh-motion-speed)) var(--sh-spring-ease),
+    height calc(340ms / var(--sh-motion-speed)) var(--sh-spring-ease),
+    opacity 180ms ease;
+}
+html.dark .sh-glide-pill {
+  background: rgba(129, 140, 248, 0.22);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+[data-pill-glide] > button,
+[data-pill-glide] > a {
+  position: relative;
+  z-index: 1;
+}
+
+/* 5. SKELETON HANDOFF — smooth cross-fade + lift when content replaces skeleton */
+@keyframes shHandoffIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(6px * var(--sh-motion-intensity)));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+html[data-sh-fx-skeleton-handoff="on"] .sh-handoff-in {
+  animation: shHandoffIn calc(340ms / var(--sh-motion-speed)) var(--sh-fluid-ease) both;
+}
+
+/* 6. BUTTON TO PROGRESS — smooth inline progress bar & spinner morph */
+@keyframes shBtnProgSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+html[data-sh-fx-btn-progress="on"] button.sh-btn-loading,
+html[data-sh-fx-btn-progress="on"] a.sh-btn-loading {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: transform 180ms var(--sh-fluid-ease), opacity 180ms ease;
+}
+html[data-sh-fx-btn-progress="on"] button.sh-btn-loading::before,
+html[data-sh-fx-btn-progress="on"] a.sh-btn-loading::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 45%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.2), #ffffff, rgba(255,255,255,0.2));
+  animation: shBtnProgSweep calc(1.05s / var(--sh-motion-speed)) ease-in-out infinite;
+}
+
+/* 7. ORIGIN-AWARE MENUS — popovers & modals scale smoothly from exact trigger coords */
+@keyframes shOriginPop {
+  from {
+    opacity: 0;
+    transform: scale(calc(1 - 0.08 * var(--sh-motion-intensity))) translateY(calc(-4px * var(--sh-motion-intensity)));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+html[data-sh-fx-origin-menus="on"] .sh-origin-open {
+  transform-origin: var(--sh-origin-x, 50%) var(--sh-origin-y, 50%);
+  animation: shOriginPop calc(260ms / var(--sh-motion-speed)) var(--sh-spring-ease) both;
+}
+
+/* 8. SEARCH EXPAND — fluid width & halo expansion on focus */
+html[data-sh-fx-search-expand="on"] input[type="search"],
+html[data-sh-fx-search-expand="on"] input[data-search-expand],
+html[data-sh-fx-search-expand="on"] input[id*="search-input"],
+html[data-sh-fx-search-expand="on"] input[id$="-search"] {
+  transition:
+    box-shadow calc(240ms / var(--sh-motion-speed)) var(--sh-fluid-ease),
+    transform calc(220ms / var(--sh-motion-speed)) var(--sh-spring-ease),
+    border-color calc(200ms / var(--sh-motion-speed)) ease;
+}
+html[data-sh-fx-search-expand="on"] input[type="search"]:focus,
+html[data-sh-fx-search-expand="on"] input[data-search-expand]:focus,
+html[data-sh-fx-search-expand="on"] input[id*="search-input"]:focus,
+html[data-sh-fx-search-expand="on"] input[id$="-search"]:focus {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22), 0 8px 24px -10px rgba(99, 102, 241, 0.35);
+  transform: scale(calc(1 + 0.015 * var(--sh-motion-intensity)));
+}
+@media (min-width: 768px) {
+  html[data-sh-fx-search-expand="on"] .sh-search-expand-wrap {
+    transition: width calc(320ms / var(--sh-motion-speed)) var(--sh-spring-ease), max-width calc(320ms / var(--sh-motion-speed)) var(--sh-spring-ease);
+  }
+  html[data-sh-fx-search-expand="on"] .sh-search-expand-wrap:focus-within {
+    max-width: 26rem;
+    width: 100%;
+  }
+}
+
+/* 9. VELOCITY TILT — smooth 3D perspective card tilt */
+html[data-sh-fx-velocity-tilt="on"] [data-tilt],
+html[data-sh-fx-velocity-tilt="on"] .sh-tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform calc(260ms / var(--sh-motion-speed)) var(--sh-fluid-ease);
+}
+
+/* 10. LIQUID HEARTS — gooey splash burst particles & elastic heart scale */
+@keyframes shHeartPop {
+  0% { transform: scale(1); }
+  28% { transform: scale(calc(1 + 0.38 * var(--sh-motion-intensity))); }
+  58% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes shHeartDrop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -30px))) scale(0.25);
+  }
+}
+html[data-sh-fx-liquid-hearts="on"] .sh-heart-pop {
+  animation: shHeartPop calc(460ms / var(--sh-motion-speed)) var(--sh-spring-ease);
+  color: var(--sh-motion-heart-color) !important;
+}
+.sh-heart-particle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--sh-motion-heart-color);
+  pointer-events: none;
+  z-index: 2147483000;
+  animation: shHeartDrop calc(560ms / var(--sh-motion-speed)) var(--sh-fluid-ease) forwards;
+}
+
+/* Full accessibility support: disable motion cleanly when reduced-motion requested */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-sh-ignore-reduced-motion="1"]) [data-magnetic],
+  html:not([data-sh-ignore-reduced-motion="1"]) [data-tilt],
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-glide-pill,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-origin-open,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-handoff-in,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-heart-pop,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-heart-particle,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-squashed,
+  html:not([data-sh-ignore-reduced-motion="1"]) .sh-btn-loading::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

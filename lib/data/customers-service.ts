@@ -324,13 +324,20 @@ export async function getStoreCustomersTelemetry(rawStoreId?: string | null): Pr
     }
   } catch {}
 
-  // 2. Load Orders for this store (union across slug + DB-id keys)
-  let orders = await ordersService.list({ storeId }).catch(() => [] as any[]);
-  for (const altKey of altStoreKeys) {
-    const extra = await ordersService.list({ storeId: altKey }).catch(() => [] as any[]);
-    if (Array.isArray(extra) && extra.length > 0) {
-      const seen = new Set(orders.map((o: any) => String(o.id)));
-      orders = [...orders, ...extra.filter((o: any) => !seen.has(String(o.id)))];
+  // 2. Load Orders for this store in parallel (union across slug + DB-id keys, zero serial N+1)
+  const orderBatches = await Promise.all([
+    ordersService.list({ storeId }).catch(() => [] as any[]),
+    ...altStoreKeys.map((altKey) => ordersService.list({ storeId: altKey }).catch(() => [] as any[])),
+  ]);
+  const seenOrderIds = new Set<string>();
+  let orders: any[] = [];
+  for (const batch of orderBatches) {
+    if (!Array.isArray(batch)) continue;
+    for (const o of batch) {
+      const oid = String(o.id);
+      if (seenOrderIds.has(oid)) continue;
+      seenOrderIds.add(oid);
+      orders.push(o);
     }
   }
 

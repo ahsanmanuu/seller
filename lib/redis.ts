@@ -157,12 +157,142 @@ class LocalRedisClient implements RedisLike {
 }
 
 let singletonClient: LocalRedisClient | null = null;
+let realRedisClient: any = null;
+let realRedisUnavailableUntil = 0;
 
-export function getRedis(): LocalRedisClient {
+function getRealRedisClient(): any | null {
+  const url = String(process.env.REDIS_URL || '').trim();
+  if (!url || process.env.VITEST || Date.now() < realRedisUnavailableUntil) return null;
+  if (realRedisClient) return realRedisClient;
+  try {
+    // Dynamic require avoids bundler edge issues and works seamlessly in Node runtime
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const IORedis = require('ioredis');
+    const client = new IORedis(url, {
+      maxRetriesPerRequest: 2,
+      enableOfflineQueue: false,
+      lazyConnect: true,
+      connectTimeout: 2500,
+    });
+    client.on('error', () => {
+      realRedisUnavailableUntil = Date.now() + 30_000;
+    });
+    realRedisClient = client;
+    return realRedisClient;
+  } catch {
+    realRedisUnavailableUntil = Date.now() + 30_000;
+    return null;
+  }
+}
+
+export function getRedisMode(): 'redis' | 'local-memory' {
+  return getRealRedisClient() ? 'redis' : 'local-memory';
+}
+
+function getLocalRedis(): LocalRedisClient {
   if (!singletonClient) {
     singletonClient = new LocalRedisClient();
   }
   return singletonClient;
+}
+
+class HybridRedisClient implements RedisLike {
+  async get(key: string): Promise<string | null> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        const val = await remote.get(key);
+        if (val !== undefined) return val;
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().get(key);
+  }
+
+  async set(key: string, value: string, mode?: string, ttlMs?: number): Promise<'OK'> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        if (mode && typeof ttlMs === 'number' && ttlMs > 0) {
+          await remote.set(key, String(value), mode.toUpperCase(), Math.round(ttlMs));
+        } else {
+          await remote.set(key, String(value));
+        }
+        return 'OK';
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().set(key, value, mode, ttlMs);
+  }
+
+  async del(key: string): Promise<number> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        return await remote.del(key);
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().del(key);
+  }
+
+  async incr(key: string): Promise<number> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        return await remote.incr(key);
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().incr(key);
+  }
+
+  async ttl(key: string): Promise<number> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        return await remote.ttl(key);
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().ttl(key);
+  }
+
+  async publish(channel: string, message: string): Promise<number> {
+    const remote = getRealRedisClient();
+    if (remote) {
+      try {
+        if (remote.status === 'wait') await remote.connect().catch(() => undefined);
+        return await remote.publish(channel, message);
+      } catch {
+        realRedisUnavailableUntil = Date.now() + 30_000;
+      }
+    }
+    return getLocalRedis().publish(channel, message);
+  }
+
+  duplicate() {
+    return getLocalRedis().duplicate();
+  }
+}
+
+let hybridClient: HybridRedisClient | null = null;
+
+export function getRedis(): RedisLike {
+  if (!hybridClient) {
+    hybridClient = new HybridRedisClient();
+  }
+  return hybridClient;
 }
 
 export const redis = getRedis();

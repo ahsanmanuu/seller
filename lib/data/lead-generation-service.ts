@@ -622,24 +622,56 @@ async function saveLeadSettingsToSupabase(state: StoreLeadGenState): Promise<voi
 
 async function loadStateFromSupabase(storeId: string): Promise<StoreLeadGenState | null> {
   if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return null;
-  const [leads, competitors, settings] = await Promise.all([
+  const [leads, competitors, settings, allMsgsRes, allQsRes, allAttsRes] = await Promise.all([
     loadLeadsFromSupabase(storeId),
     loadCompetitorsFromSupabase(storeId),
     loadLeadSettingsFromSupabase(storeId),
+    supabaseAdmin!.from('lead_generation_messages').select('*').eq('store_id', storeId).order('timestamp', { ascending: true }),
+    supabaseAdmin!.from('lead_generation_questions').select('*').eq('store_id', storeId).order('created_at', { ascending: true }),
+    supabaseAdmin!.from('lead_generation_attachments').select('*').eq('store_id', storeId).order('uploaded_at', { ascending: true }),
   ]);
   if (leads.length === 0 && competitors.length === 0 && !settings) return null;
-  await Promise.all(
-    leads.map(async (l) => {
-      const [msgs, qs, atts] = await Promise.all([
-        loadMessagesFromSupabase(storeId, l.id),
-        loadQuestionsFromSupabase(storeId, l.id),
-        loadAttachmentsFromSupabase(storeId, l.id),
-      ]);
-      l.messages = msgs;
-      l.questions = qs;
-      l.attachments = atts;
-    })
-  );
+
+  // Group child rows by lead_id in O(N) — eliminates 3*N per-lead Supabase queries!
+  const msgsByLead = new Map<string, LeadMessageEntry[]>();
+  for (const m of (allMsgsRes?.data || []) as any[]) {
+    const lid = String(m.lead_id || '');
+    const arr = msgsByLead.get(lid) || [];
+    arr.push({ id: m.message_id, sender: m.sender, text: m.text, timestamp: m.timestamp });
+    msgsByLead.set(lid, arr);
+  }
+  const qsByLead = new Map<string, LeadQuestionEntry[]>();
+  for (const q of (allQsRes?.data || []) as any[]) {
+    const lid = String(q.lead_id || '');
+    const arr = qsByLead.get(lid) || [];
+    arr.push({
+      id: q.question_id,
+      question: q.question,
+      answer: q.answer || undefined,
+      answeredBy: q.answered_by || undefined,
+      createdAt: q.created_at,
+      answeredAt: q.answered_at || undefined,
+    });
+    qsByLead.set(lid, arr);
+  }
+  const attsByLead = new Map<string, LeadAttachment[]>();
+  for (const a of (allAttsRes?.data || []) as any[]) {
+    const lid = String(a.lead_id || '');
+    const arr = attsByLead.get(lid) || [];
+    arr.push({
+      id: a.attachment_id,
+      name: a.name,
+      url: a.url,
+      mimeType: a.mime_type || undefined,
+      uploadedAt: a.uploaded_at,
+    });
+    attsByLead.set(lid, arr);
+  }
+  for (const l of leads) {
+    l.messages = msgsByLead.get(l.id) || [];
+    l.questions = qsByLead.get(l.id) || [];
+    l.attachments = attsByLead.get(l.id) || [];
+  }
   return {
     storeId,
     config: {
@@ -663,15 +695,52 @@ async function loadStateFromSupabase(storeId: string): Promise<StoreLeadGenState
 
 async function saveStateToSupabase(state: StoreLeadGenState): Promise<void> {
   if (process.env.VITEST || !(await ensureSupabaseLeadReady())) return;
+  const allMessages = state.leads.flatMap((l) =>
+    (l.messages || []).map((m) => ({
+      store_id: state.storeId,
+      lead_id: l.id,
+      message_id: m.id,
+      sender: m.sender,
+      text: m.text,
+      timestamp: m.timestamp,
+    }))
+  );
+  const allQuestions = state.leads.flatMap((l) =>
+    (l.questions || []).map((q) => ({
+      store_id: state.storeId,
+      lead_id: l.id,
+      question_id: q.id,
+      question: q.question,
+      answer: q.answer || null,
+      answered_by: q.answeredBy || null,
+      created_at: q.createdAt,
+      answered_at: q.answeredAt || null,
+    }))
+  );
+  const allAttachments = state.leads.flatMap((l) =>
+    (l.attachments || []).map((a) => ({
+      store_id: state.storeId,
+      lead_id: l.id,
+      attachment_id: a.id,
+      name: a.name,
+      url: a.url,
+      mime_type: a.mimeType || null,
+      uploaded_at: a.uploadedAt,
+    }))
+  );
   await Promise.all([
     saveLeadSettingsToSupabase(state),
     saveLeadsToSupabase(state.storeId, state.leads),
     saveCompetitorsToSupabase(state.storeId, state.competitors),
-    ...state.leads.map((l) => Promise.all([
-      saveMessagesToSupabase(state.storeId, l.id, l.messages),
-      saveQuestionsToSupabase(state.storeId, l.id, l.questions),
-      saveAttachmentsToSupabase(state.storeId, l.id, l.attachments),
-    ])),
+    allMessages.length > 0
+      ? supabaseAdmin!.from('lead_generation_messages').upsert(allMessages, { onConflict: 'store_id,message_id' })
+      : Promise.resolve(),
+    allQuestions.length > 0
+      ? supabaseAdmin!.from('lead_generation_questions').upsert(allQuestions, { onConflict: 'store_id,question_id' })
+      : Promise.resolve(),
+    allAttachments.length > 0
+      ? supabaseAdmin!.from('lead_generation_attachments').upsert(allAttachments, { onConflict: 'store_id,attachment_id' })
+      : Promise.resolve(),
   ]);
 }
 

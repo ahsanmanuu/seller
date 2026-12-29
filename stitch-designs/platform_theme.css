@@ -4155,3 +4155,86 @@ body.admin-hero-bg .admin-kpi-card .w-9.h-9 {
   }
 }
 
+/* ========================================================================= */
+/* UNIVERSAL SKELETON LOADERS, EMPTY STATES, CLS GUARDS & RESPONSIVE UTILS   */
+/* ========================================================================= */
+@keyframes shShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sh-skeleton {
+  display: block;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(148, 163, 184, 0.28) 50%, rgba(148, 163, 184, 0.14) 75%);
+  background-size: 200% 100%;
+  animation: shShimmer 1.35s ease-in-out infinite;
+  min-height: 1rem;
+}
+html.dark .sh-skeleton {
+  background: linear-gradient(90deg, rgba(51, 65, 85, 0.45) 25%, rgba(100, 116, 139, 0.52) 50%, rgba(51, 65, 85, 0.45) 75%);
+  background-size: 200% 100%;
+}
+.sh-skeleton-line { height: 0.875rem; margin-bottom: 0.5rem; }
+.sh-skeleton-card { height: 112px; border-radius: 1rem; }
+
+.sh-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2.25rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(248, 250, 252, 0.65);
+  color: #475569;
+  min-height: 160px;
+}
+html.dark .sh-empty-state {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.45);
+  color: #cbd5e1;
+}
+.sh-empty-state .sh-empty-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.12);
+  color: #6366f1;
+}
+.sh-empty-state .sh-empty-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+html.dark .sh-empty-state .sh-empty-title { color: #f8fafc; }
+.sh-empty-state .sh-empty-sub {
+  font-size: 0.78rem;
+  max-width: 28rem;
+  opacity: 0.85;
+}
+
+/* CLS & Offscreen Rendering Guards */
+img:not([height]):not([class*="h-"]) {
+  height: auto;
+}
+.sh-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.sh-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  .sh-empty-state { padding: 1.5rem 1rem; min-height: 132px; }
+}
+
+

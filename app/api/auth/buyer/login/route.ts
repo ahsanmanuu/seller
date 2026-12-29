@@ -3,6 +3,7 @@ import { loginBuyer } from '@/lib/auth/buyer-auth';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { successCompat, error, withApiHandler } from '@/lib/api/response';
 import { authRateLimit } from '@/lib/api/rate-limit-middleware';
+import { buildSecureCookieOptions } from '@/lib/security/cookies';
 
 const handler = async (request: NextRequest, _requestId: string) => {
   // Ensure local data is hydrated from Supabase after Render sleep/restart
@@ -34,12 +35,11 @@ const handler = async (request: NextRequest, _requestId: string) => {
     token: result.token,
   }, { requestId: _requestId });
   if (result.token) {
-    response.cookies.set('sovereign_buyer_session', result.token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 30,
-    });
+    response.cookies.set(
+      'sovereign_buyer_session',
+      result.token,
+      buildSecureCookieOptions(request, 60 * 60 * 24 * 30)
+    );
   }
   return response;
 };

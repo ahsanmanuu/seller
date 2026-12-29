@@ -51,6 +51,25 @@ const SESSION_COOKIE_NAMES = [
 const CSRF_SECRET = process.env.CSRF_SECRET || 'sellerhub-csrf-secret-2026';
 const CSRF_TTL_MS = 60 * 60 * 1000; // 1 hour
 
+// Lightweight Edge-safe bot/exploit-scanner shield (allows search engines, health probes, webhooks)
+const ABUSIVE_BOT_UA_RE = /\b(sqlmap|nikto|acunetix|nessus|masscan|zgrab|dirbuster|gobuster|wpscan|havij|nmap)\b/i;
+const EDGE_RATE_BUCKETS = new Map<string, { count: number; resetAt: number }>();
+const EDGE_API_LIMIT_PER_MIN = 240;
+
+function checkEdgeRateLimit(ip: string): boolean {
+  const now = Date.now();
+  if (EDGE_RATE_BUCKETS.size > 2000) {
+    EDGE_RATE_BUCKETS.forEach((v, k) => { if (v.resetAt <= now) EDGE_RATE_BUCKETS.delete(k); });
+  }
+  const cur = EDGE_RATE_BUCKETS.get(ip);
+  if (!cur || cur.resetAt <= now) {
+    EDGE_RATE_BUCKETS.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  cur.count++;
+  return cur.count <= EDGE_API_LIMIT_PER_MIN;
+}
+
 // Static built-in custom domain -> published store slug mappings (apex lowercase, no "www.")
 const STATIC_CUSTOM_DOMAIN_MAP: Record<string, string> = {
   'dtechcart.in': 'tkart',
@@ -298,6 +317,29 @@ export async function middleware(request: NextRequest) {
     pathname.match(/\.(ico|png|jpg|jpeg|gif|svg|webp|avif|css|js|woff|woff2|ttf|eot)$/)
   ) {
     return NextResponse.next();
+  }
+
+  // Block known exploit/vulnerability scanners & burst-limit abusive IPs on /api/*
+  const userAgent = request.headers.get('user-agent') || '';
+  if (userAgent && ABUSIVE_BOT_UA_RE.test(userAgent)) {
+    return new NextResponse('Forbidden', { status: 403 });
+  }
+  if (
+    pathname.startsWith('/api/') &&
+    !pathname.startsWith('/api/health') &&
+    !pathname.startsWith('/api/ready') &&
+    !pathname.startsWith('/api/webhooks/') &&
+    !pathname.startsWith('/api/realtime/')
+  ) {
+    const clientIp = String(request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'local')
+      .split(',')[0]
+      .trim();
+    if (!checkEdgeRateLimit(clientIp)) {
+      return NextResponse.json(
+        { success: false, error: 'Too many requests. Please slow down.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
   }
 
   // Robust HTTPS detection for production (Render, Vercel, etc.)

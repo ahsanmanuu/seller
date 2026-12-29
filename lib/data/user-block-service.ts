@@ -20,20 +20,7 @@ function slugKey(raw: string): string {
 
 const keyOf = (slug: string) => `admin:user-block:${slug}`;
 
-export async function getUserBlockOverride(
-  ...ids: Array<string | undefined | null>
-): Promise<UserBlockOverride | null> {
-  for (const raw of ids) {
-    if (!raw) continue;
-    try {
-      const value = await redis.get(keyOf(slugKey(raw)));
-      if (value) {
-        const parsed = JSON.parse(value);
-        if (parsed && typeof parsed.blocked === 'boolean') return parsed as UserBlockOverride;
-      }
-    } catch {}
-  }
-  await ensureHydratedFromSupabase().catch(() => false);
+async function readUserBlockLocal(...ids: Array<string | undefined | null>): Promise<UserBlockOverride | null> {
   for (const raw of ids) {
     if (!raw) continue;
     try {
@@ -45,6 +32,49 @@ export async function getUserBlockOverride(
     } catch {}
   }
   return null;
+}
+
+export async function getUserBlockOverride(
+  ...ids: Array<string | undefined | null>
+): Promise<UserBlockOverride | null> {
+  const localHit = await readUserBlockLocal(...ids);
+  if (localHit) return localHit;
+  await ensureHydratedFromSupabase().catch(() => false);
+  return await readUserBlockLocal(...ids);
+}
+
+/**
+ * Batch lookup for multiple buyers (avoids N+1 hydration calls in admin users registry).
+ */
+export async function getUserBlockOverridesBatch(
+  buyers: Array<{ id?: string | null; email?: string | null }>
+): Promise<Map<string, UserBlockOverride>> {
+  const out = new Map<string, UserBlockOverride>();
+  if (!buyers.length) return out;
+  let needHydrate = false;
+  for (const b of buyers) {
+    const hit = await readUserBlockLocal(b.id, b.email);
+    if (hit) {
+      if (b.id) out.set(String(b.id).toLowerCase(), hit);
+      if (b.email) out.set(String(b.email).trim().toLowerCase(), hit);
+    } else {
+      needHydrate = true;
+    }
+  }
+  if (needHydrate) {
+    await ensureHydratedFromSupabase().catch(() => false);
+    for (const b of buyers) {
+      const idKey = b.id ? String(b.id).toLowerCase() : '';
+      const emKey = b.email ? String(b.email).trim().toLowerCase() : '';
+      if ((idKey && out.has(idKey)) || (emKey && out.has(emKey))) continue;
+      const hit = await readUserBlockLocal(b.id, b.email);
+      if (hit) {
+        if (idKey) out.set(idKey, hit);
+        if (emKey) out.set(emKey, hit);
+      }
+    }
+  }
+  return out;
 }
 
 export async function setUserBlockOverride(

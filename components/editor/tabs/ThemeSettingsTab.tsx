@@ -9,6 +9,7 @@ import { normalizeTenantStoreId } from '@/lib/security/tenant';
 import { THEME_PRESETS_CATALOG, buildModeSwitchedColors } from '@/lib/theme/presets';
 import { PRO_STUDIO_THEMES } from '@/lib/theme/studio-themes';
 import { AccordionGroup, useExclusiveAccordion } from '../AccordionGroup';
+import { MotionStudioPanel } from './MotionStudioPanel';
 
 interface ThemeSettingsTabProps {
   theme: Theme;
@@ -812,6 +813,17 @@ export const ThemeSettingsTab: React.FC<ThemeSettingsTabProps> = ({
             </div>
           </div>
         </div>
+      </AccordionGroup>
+
+      <AccordionGroup
+        id="theme_motion_studio"
+        title="Motion & Micro-Interactions"
+        subtitle="10 tactile effects synced to published & future stores"
+        icon="animation"
+        openKey={themeAccordion.openKey}
+        onToggle={themeAccordion.toggle}
+      >
+        <MotionStudioPanel storeId={storeSlug} />
       </AccordionGroup>
     </div>
   );

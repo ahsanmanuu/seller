@@ -1,0 +1,32 @@
+# Render Blueprint for SellerHub horizontal scaling + managed Redis
+services:
+  - type: web
+    name: sellerhub-web
+    env: node
+    plan: standard
+    numInstances: 2
+    buildCommand: npm install && npx prisma generate && npx prisma db push && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    scaling:
+      minInstances: 2
+      maxInstances: 6
+      targetMemoryPercent: 75
+      targetCPUPercent: 70
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: sellerhub-redis
+          property: connectionString
+
+  - type: redis
+    name: sellerhub-redis
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # internal Render private network only

@@ -1802,6 +1802,7 @@
     renderLiveStoresCards();
   };
 
+  let __liveStoreSearchTimer = null;
   window.handleLiveStoreSearch = function (query) {
     liveStoresSearchQuery = query;
     const clearBtn = document.getElementById('modal-search-clear-btn');
@@ -1809,7 +1810,10 @@
       if (query.trim().length > 0) clearBtn.classList.remove('hidden');
       else clearBtn.classList.add('hidden');
     }
-    renderLiveStoresCards();
+    if (__liveStoreSearchTimer) clearTimeout(__liveStoreSearchTimer);
+    __liveStoreSearchTimer = setTimeout(function () {
+      renderLiveStoresCards();
+    }, 180);
   };
 
   window.clearLiveStoreSearch = function () {
@@ -4677,6 +4681,79 @@
     showPage: showPage,
     hidePage: hidePage,
     scan: scanPlaceholders
+  };
+
+  /**
+   * Reusable Debounce, Skeleton Loader & Empty State helpers.
+   */
+  window.shDebounce = function (fn, waitMs) {
+    var timer = null;
+    var delay = Number(waitMs) || 200;
+    return function () {
+      var ctx = this;
+      var args = arguments;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        fn.apply(ctx, args);
+      }, delay);
+    };
+  };
+
+  window.shSkeletonRows = function (rows, cols) {
+    var r = Math.max(1, Number(rows) || 3);
+    var c = Math.max(1, Number(cols) || 4);
+    var html = '';
+    for (var i = 0; i < r; i++) {
+      html += '<tr>';
+      for (var j = 0; j < c; j++) {
+        html += '<td style="padding:10px 8px"><div class="sh-skeleton sh-skeleton-line" style="width:' + (65 + ((i * 7 + j * 13) % 30)) + '%;margin:0"></div></td>';
+      }
+      html += '</tr>';
+    }
+    return html;
+  };
+
+  window.shEmptyState = function (opts) {
+    var o = opts || {};
+    var esc = function (v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var icon = esc(o.icon || 'inbox');
+    var title = esc(o.title || 'Nothing here yet');
+    var sub = esc(o.subtitle || 'Data will appear here automatically once available.');
+    var btn = o.actionLabel && o.actionHref
+      ? '<a href="' + esc(o.actionHref) + '" class="mt-2 inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">' + esc(o.actionLabel) + '</a>'
+      : '';
+    return '<div class="sh-empty-state" role="status"><div class="sh-empty-icon"><span class="material-symbols-outlined notranslate" translate="no">' + icon + '</span></div><div class="sh-empty-title">' + title + '</div><div class="sh-empty-sub">' + sub + '</div>' + btn + '</div>';
+  };
+
+  /**
+   * Reusable Optimistic UI helper: applies instant UI mutation, runs async request,
+   * reconciles on success, or automatically rolls back to snapshot on failure.
+   */
+  window.shOptimistic = function (opts) {
+    if (!opts || typeof opts.request !== 'function') return Promise.resolve(null);
+    var snapshot;
+    try {
+      snapshot = typeof opts.snapshot === 'function' ? opts.snapshot() : undefined;
+      if (typeof opts.apply === 'function') opts.apply();
+    } catch (_) {}
+    return Promise.resolve()
+      .then(function () { return opts.request(); })
+      .then(function (result) {
+        if (opts.isFailure && opts.isFailure(result)) {
+          if (typeof opts.rollback === 'function') opts.rollback(snapshot, result);
+          if (typeof opts.onError === 'function') opts.onError(result);
+          return result;
+        }
+        if (typeof opts.onSuccess === 'function') opts.onSuccess(result);
+        return result;
+      })
+      .catch(function (err) {
+        try { if (typeof opts.rollback === 'function') opts.rollback(snapshot, err); } catch (_) {}
+        try { if (typeof opts.onError === 'function') opts.onError(err); } catch (_) {}
+        return null;
+      });
   };
 })();
 

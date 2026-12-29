@@ -6,8 +6,17 @@ import {
   getGalleryThemeSampleProducts,
 } from '@/lib/theme/themes-gallery';
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-storage';
+import { getOrSetCache } from '@/lib/cache/redis-cache';
+import { getCircuitBreaker } from '@/lib/resilience/circuit-breaker';
 
 export const dynamic = 'force-dynamic';
+
+const GALLERY_CACHE_TTL_MS = 300_000; // 5 min for mostly-static themes catalog
+const themeCountBreaker = getCircuitBreaker('supabase-theme-count', {
+  failureThreshold: 3,
+  resetTimeoutMs: 30_000,
+  requestTimeoutMs: 1_500,
+});
 
 export async function GET(request: NextRequest) {
   try {
@@ -24,39 +33,47 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      return NextResponse.json({
-        success: true,
-        theme: entry,
-        products: getGalleryThemeSampleProducts(themeId),
-        ...(includeBlueprint
-          ? { blueprint: buildGalleryThemePreviewBlueprint(themeId) }
-          : {}),
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          theme: entry,
+          products: getGalleryThemeSampleProducts(themeId),
+          ...(includeBlueprint
+            ? { blueprint: buildGalleryThemePreviewBlueprint(themeId) }
+            : {}),
+        },
+        { headers: { 'Cache-Control': 'public, max-age=120, stale-while-revalidate=600' } }
+      );
     }
 
-    const catalog = buildBuilderThemesGalleryCatalog();
-
-    // Best-effort non-blocking check of custom active themes saved in Supabase store_themes
-    let dbActiveThemeCount = 0;
-    if (isSupabaseConfigured() && supabaseAdmin) {
-      try {
-        const res = await Promise.race([
-          supabaseAdmin.from('store_themes').select('id', { count: 'exact', head: true }),
-          new Promise<{ count: null }>((resolve) => setTimeout(() => resolve({ count: null }), 800)),
-        ]);
-        if (typeof (res as any)?.count === 'number') {
-          dbActiveThemeCount = (res as any).count;
+    const payload = await getOrSetCache(
+      'themes:gallery:v1',
+      async () => {
+        const catalog = buildBuilderThemesGalleryCatalog();
+        let dbActiveThemeCount = 0;
+        if (isSupabaseConfigured() && supabaseAdmin) {
+          dbActiveThemeCount = await themeCountBreaker.execute(
+            async () => {
+              const res = await supabaseAdmin!.from('store_themes').select('id', { count: 'exact', head: true });
+              return typeof res?.count === 'number' ? res.count : 0;
+            },
+            () => 0
+          );
         }
-      } catch {}
-    }
+        return {
+          success: true,
+          total: catalog.length,
+          proCount: catalog.filter((t) => t.tier === 'pro').length,
+          studioCount: catalog.filter((t) => t.tier === 'studio').length,
+          dbActiveThemeCount,
+          themes: catalog,
+        };
+      },
+      { ttlMs: GALLERY_CACHE_TTL_MS }
+    );
 
-    return NextResponse.json({
-      success: true,
-      total: catalog.length,
-      proCount: catalog.filter((t) => t.tier === 'pro').length,
-      studioCount: catalog.filter((t) => t.tier === 'studio').length,
-      dbActiveThemeCount,
-      themes: catalog,
+    return NextResponse.json(payload, {
+      headers: { 'Cache-Control': 'public, max-age=120, stale-while-revalidate=600' },
     });
   } catch (error: any) {
     return NextResponse.json(

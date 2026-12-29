@@ -68,7 +68,7 @@
         <!-- Left: Brand Logo -->
         <div class="flex items-center gap-2.5 shrink-0">
           <a href="/" class="flex items-center gap-2 group">
-            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+            <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
             
             <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
           </a>
@@ -731,7 +731,7 @@
   <footer class="w-full bg-black/5 dark:bg-[#060910] theme-muted border-t border-black/10 dark:border-white/10 pt-12 pb-8 mt-12 transition-colors">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-left">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-        <img alt="Sellerz Logo" class="h-6 w-6 object-contain shrink-0" src="/static/sellerz-logo.png">
+        <img decoding="async" alt="Sellerz Logo" class="h-6 w-6 object-contain shrink-0" src="/static/sellerz-logo.png">
         <span class="font-display font-bold theme-heading whitespace-nowrap">SellerHub Leaderboard</span>
         <span class="whitespace-nowrap">• 0% Platform Commission</span>
       </div>
@@ -1024,6 +1024,25 @@
 
     window.voteStore = async function(storeSlug, event) {
       if (event) event.stopPropagation();
+      const applyOptimisticVote = () => {
+        const idx = STORES_DATA.findIndex(s => s.slug === storeSlug);
+        if (idx === -1) return null;
+        const prevLikes = Number(STORES_DATA[idx].metrics?.likes || 0);
+        const clone = STORES_DATA.map((s, i) => i === idx ? { ...s, metrics: { ...s.metrics, likes: prevLikes + 1 } } : s);
+        const snapshot = { data: STORES_DATA, summary: RANKING_SUMMARY, counts: CATEGORY_COUNTS };
+        STORES_DATA = clone;
+        renderLeaderboard();
+        return snapshot;
+      };
+      const snapshot = applyOptimisticVote();
+      const rollback = (snap) => {
+        if (!snap) return;
+        STORES_DATA = snap.data;
+        RANKING_SUMMARY = snap.summary;
+        CATEGORY_COUNTS = snap.counts;
+        updateBenchmarkKpis();
+        renderLeaderboard();
+      };
       try {
         const res = await fetch('/api/stores/rankings', {
           method: 'POST',
@@ -1031,7 +1050,7 @@
           body: JSON.stringify({ storeSlug, action: 'like' })
         });
         const data = await res.json();
-        if (data && data.success && Array.isArray(data.rankings)) {
+        if (res.ok && data && data.success && Array.isArray(data.rankings)) {
           STORES_DATA = data.rankings;
           RANKING_SUMMARY = data.summary || RANKING_SUMMARY;
           CATEGORY_COUNTS = data.categoryCounts || CATEGORY_COUNTS;
@@ -1041,8 +1060,12 @@
             window.openStoreAnalyticsModal(storeSlug);
           }
           showRankingToast(data.likedStore?.alreadyVoted ? `Your upvote for ${storeSlug} was already counted ✓` : `Upvoted ${storeSlug}!`);
+        } else {
+          rollback(snapshot);
+          showRankingToast((data && data.error) || 'Unable to save upvote right now.');
         }
       } catch {
+        rollback(snapshot);
         showRankingToast('Unable to save upvote right now.');
       }
     };
@@ -1058,6 +1081,7 @@
       renderLeaderboard();
     }
 
+    let __rankSearchTimer = null;
     function handleRankingSearch(val) {
       currentSearch = (val || '').trim().toLowerCase();
       const clearBtn = document.getElementById('ranking-search-clear-btn');
@@ -1065,7 +1089,8 @@
         if (currentSearch) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
       }
-      renderLeaderboard();
+      if (__rankSearchTimer) clearTimeout(__rankSearchTimer);
+      __rankSearchTimer = setTimeout(function() { renderLeaderboard(); }, 180);
     }
 
     function clearRankingSearch() {

@@ -330,6 +330,16 @@ export async function GET(
         html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${assetShim}\n</head>`) : `${assetShim}\n${html}`;
       }
 
+      // Universal 10-effect Motion Engine for all already-published & future stores
+      if (!html.includes('sh_motion.css')) {
+        const motionHead = `<link rel="stylesheet" href="/static/sh_motion.css" />`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${motionHead}\n</head>`) : `${motionHead}\n${html}`;
+      }
+      if (!html.includes('sh_motion.js')) {
+        const motionTail = `<script src="/static/sh_motion.js" defer></script>`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${motionTail}\n</body>`) : `${html}\n${motionTail}`;
+      }
+
       return new NextResponse(new Uint8Array(Buffer.from(html, 'utf-8')), {
         status: 200,
         headers: {

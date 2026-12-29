@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { prisma } from '@/lib/prisma';
 import { ordersService } from '@/lib/data/orders';
-import { normalizeTenantStoreId } from '@/lib/security/tenant';
+import { getTenantStoreAliases, normalizeTenantStoreId } from '@/lib/security/tenant';
 import {
   createTestimonial,
   deleteTestimonial,
@@ -44,26 +44,57 @@ export async function GET(request: NextRequest) {
       (t) => String(t.authorEmail || '').trim().toLowerCase() === buyerEmail
     );
 
-    const storeMap = new Map<string, { id: string; slug: string; name: string }>();
+    const storeByKey = new Map<string, { id: string; slug: string; name: string }>();
     for (const s of stores) {
       const slug = String(s.slug || s.id);
       if (/^(test[-_]|vitest|fb_iso|ord_test|polstore|kyc_guard)/i.test(slug)) continue;
-      storeMap.set(slug.toLowerCase(), { id: String(s.id), slug, name: String(s.name || slug) });
+      const entry = { id: String(s.id), slug, name: String(s.name || slug) };
+      storeByKey.set(String(s.id).toLowerCase(), entry);
+      storeByKey.set(slug.toLowerCase(), entry);
     }
 
-    // Prioritize stores the buyer has ordered from
+    // Include ONLY stores from which this buyer actually made a (non-cancelled) purchase.
+    const purchasedStoreMap = new Map<string, { id: string; slug: string; name: string }>();
     const orderedSlugs = new Set<string>();
     for (const o of orders as any[]) {
-      if (String(o.email || '').trim().toLowerCase() === buyerEmail && o.storeId) {
-        orderedSlugs.add(normalizeTenantStoreId(String(o.storeId), '').toLowerCase());
+      if (String(o.email || '').trim().toLowerCase() !== buyerEmail) continue;
+      const statusLower = String(o.status || '').trim().toLowerCase();
+      if (statusLower === 'cancelled' || statusLower === 'canceled') continue;
+      const rawOrderStore = String(o.storeId || '').trim();
+      if (!rawOrderStore) continue;
+
+      const normOrderStore = normalizeTenantStoreId(rawOrderStore, rawOrderStore).toLowerCase();
+      const aliases = Array.from(
+        new Set([rawOrderStore.toLowerCase(), normOrderStore, ...getTenantStoreAliases(normOrderStore).map((a) => a.toLowerCase())])
+      );
+      let matched: { id: string; slug: string; name: string } | undefined;
+      for (const a of aliases) {
+        if (storeByKey.has(a)) {
+          matched = storeByKey.get(a);
+          break;
+        }
+      }
+      if (!matched) {
+        // Safe fallback when order exists in cloud/orders snapshot before store metadata hydrates
+        const fallbackSlug = normalizeTenantStoreId(rawOrderStore, rawOrderStore);
+        if (!/^(test[-_]|vitest|fb_iso|ord_test|polstore|kyc_guard)/i.test(fallbackSlug)) {
+          matched = {
+            id: rawOrderStore,
+            slug: fallbackSlug,
+            name: String(o.storeName || fallbackSlug),
+          };
+        }
+      }
+      if (matched) {
+        const key = matched.slug.toLowerCase();
+        purchasedStoreMap.set(key, matched);
+        orderedSlugs.add(key);
       }
     }
 
-    const availableStores = Array.from(storeMap.values()).sort((a, b) => {
-      const ao = orderedSlugs.has(a.slug.toLowerCase()) ? 0 : 1;
-      const bo = orderedSlugs.has(b.slug.toLowerCase()) ? 0 : 1;
-      return ao - bo;
-    });
+    const availableStores = Array.from(purchasedStoreMap.values()).sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
 
     return NextResponse.json(
       {
@@ -105,16 +136,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const storeId = normalizeTenantStoreId(String(body.storeId || 'artisancrafts'), 'artisancrafts');
+    const rawStoreId = String(body.storeId || '').trim();
+    if (!rawStoreId) {
+      return NextResponse.json(
+        { success: false, error: 'Please select a store you have purchased from.' },
+        { status: 400 }
+      );
+    }
+    const storeId = normalizeTenantStoreId(rawStoreId, rawStoreId);
     const dbStore = await prisma.store
-      .findFirst({ where: { OR: [{ id: storeId }, { slug: storeId }] }, select: { id: true, slug: true, name: true } })
+      .findFirst({ where: { OR: [{ id: rawStoreId }, { id: storeId }, { slug: rawStoreId }, { slug: storeId }] }, select: { id: true, slug: true, name: true } })
       .catch(() => null);
 
-    // Verify purchase automatically if buyer has any order with this store
-    const orders = (await ordersService.list({ storeId }).catch(() => [] as any[])) as any[];
-    const matchingOrder = orders.find(
-      (o) => String(o.email || '').trim().toLowerCase() === buyerEmail
+    // Enforce that buyers can only submit testimonials for stores they have actually purchased from.
+    const candidateAliases = Array.from(
+      new Set([
+        rawStoreId.toLowerCase(),
+        storeId.toLowerCase(),
+        ...(dbStore?.id ? [String(dbStore.id).toLowerCase()] : []),
+        ...(dbStore?.slug ? [String(dbStore.slug).toLowerCase()] : []),
+        ...getTenantStoreAliases(storeId).map((a) => a.toLowerCase()),
+      ])
     );
+    const allOrders = (await ordersService.list().catch(() => [] as any[])) as any[];
+    const matchingOrder = allOrders.find((o) => {
+      if (String(o.email || '').trim().toLowerCase() !== buyerEmail) return false;
+      const statusLower = String(o.status || '').trim().toLowerCase();
+      if (statusLower === 'cancelled' || statusLower === 'canceled') return false;
+      const oStore = String(o.storeId || '').trim().toLowerCase();
+      const oNorm = normalizeTenantStoreId(oStore, oStore).toLowerCase();
+      return candidateAliases.includes(oStore) || candidateAliases.includes(oNorm);
+    });
+
+    if (!matchingOrder) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'PURCHASE_REQUIRED',
+          error: 'You can only submit a testimonial for a store you have purchased from.',
+        },
+        { status: 403 }
+      );
+    }
 
     const created = await createTestimonial({
       storeId: dbStore?.slug || storeId,

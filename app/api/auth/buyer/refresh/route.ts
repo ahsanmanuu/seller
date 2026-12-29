@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { generateBuyerToken, getBuyerUserByEmail, verifyBuyerToken } from '@/lib/auth/buyer-auth';
 import { error, successCompat, withApiHandler } from '@/lib/api/response';
+import { buildSecureCookieOptions } from '@/lib/security/cookies';
 
 async function handlePost(request: NextRequest, requestId: string) {
   const authHeader = request.headers.get('Authorization') || '';
@@ -29,12 +30,11 @@ async function handlePost(request: NextRequest, requestId: string) {
     { requestId }
   );
 
-  response.cookies.set('sovereign_buyer_session', nextToken, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30,
-  });
+  response.cookies.set(
+    'sovereign_buyer_session',
+    nextToken,
+    buildSecureCookieOptions(request, 60 * 60 * 24 * 30)
+  );
 
   return response;
 }

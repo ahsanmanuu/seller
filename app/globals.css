@@ -1803,3 +1803,42 @@ html, body { overflow-x: clip !important; }
 @media (prefers-reduced-motion: reduce) {
   .sh-spinner::before, .sh-spinner::after, .sh-load-bar > i { animation: none !important; }
 }
+
+/* Universal Skeleton Loaders, Empty States & CLS Guards (React/Storefront) */
+@keyframes shShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sh-skeleton {
+  display: block;
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(148, 163, 184, 0.28) 50%, rgba(148, 163, 184, 0.14) 75%);
+  background-size: 200% 100%;
+  animation: shShimmer 1.35s ease-in-out infinite;
+}
+.dark .sh-skeleton {
+  background: linear-gradient(90deg, rgba(51, 65, 85, 0.45) 25%, rgba(100, 116, 139, 0.52) 50%, rgba(51, 65, 85, 0.45) 75%);
+  background-size: 200% 100%;
+}
+.sh-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border-radius: 1rem;
+  border: 1px dashed rgba(148, 163, 184, 0.4);
+  min-height: 150px;
+}
+.sh-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.sh-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

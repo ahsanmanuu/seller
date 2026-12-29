@@ -5,7 +5,7 @@ import { ordersService, OrderData } from './orders';
 import { getCatalogProducts, CatalogProduct } from './catalog-service';
 import { settingsService, StoreSettingsData } from './settings';
 import { normalizeTenantStoreId } from '../security/tenant';
-import { getStoreStatusOverride } from './store-status-service';
+import { getStoreStatusOverridesBatch } from './store-status-service';
 import { fetchSupabaseStoresAndSettings } from '../storage/supabase-settings-sync';
 import { resolvePublishedStoreUrl } from '../branding/store-url';
 
@@ -835,21 +835,25 @@ export async function getStoreRankings(options?: {
     });
   }
 
-  // Apply SuperAdmin activate/deactivate overrides (persisted KV, additive).
-  await Promise.all(
-    filtered.map(async (item: any) => {
-      try {
-        const override = await getStoreStatusOverride(item.id, item.slug);
-        if (override) {
-          item.isActive = override.isActive;
-          item.status = override.isActive ? 'ACTIVE' : 'SUSPENDED';
-        } else if (item.isActive === undefined) {
-          item.isActive = true;
-          item.status = item.status || 'ACTIVE';
-        }
-      } catch {}
-    })
-  );
+  // Apply SuperAdmin activate/deactivate overrides in a single batched pass (zero N+1).
+  try {
+    const overrideMap = await getStoreStatusOverridesBatch(
+      filtered.map((item: any) => ({ id: item.id, slug: item.slug }))
+    );
+    for (const item of filtered as any[]) {
+      const override =
+        overrideMap.get(String(item.id || '').toLowerCase()) ||
+        overrideMap.get(String(item.slug || '').toLowerCase()) ||
+        null;
+      if (override) {
+        item.isActive = override.isActive;
+        item.status = override.isActive ? 'ACTIVE' : 'SUSPENDED';
+      } else if (item.isActive === undefined) {
+        item.isActive = true;
+        item.status = item.status || 'ACTIVE';
+      }
+    }
+  } catch {}
 
   const responsePayload: StoreRankingsResponse = {
     rankings: filtered,

@@ -667,14 +667,13 @@ export async function getAdminStoresOverview() {
   } catch {}
   const overrides = new Map<string, boolean>();
   try {
-    const { getStoreStatusOverride } = await import('./store-status-service');
-    await Promise.all(
-      [...rankings.map((r) => [r.id, r.slug] as const), ...kycs.map((k) => [k.storeId] as const)].flat().map(async (key) => {
-        if (!key) return;
-        const o = await getStoreStatusOverride(key);
-        if (o) overrides.set(String(key).toLowerCase(), o.isActive);
-      })
-    );
+    const { getStoreStatusOverridesBatch } = await import('./store-status-service');
+    const entries = [
+      ...rankings.map((r) => ({ id: r.id, slug: r.slug })),
+      ...kycs.map((k) => ({ id: k.storeId, slug: k.storeId })),
+    ];
+    const batch = await getStoreStatusOverridesBatch(entries);
+    batch.forEach((v, k) => overrides.set(k, v.isActive));
   } catch {}
   return buildAdminStoresOverview({ rankings, kycs, overrides });
 }
@@ -3332,17 +3331,20 @@ export async function getUsersRegistry() {
   const storeNames = new Map<string, string>(mergedStores.storeNames);
   const blockedByKey = new Map<string, { blocked: boolean; updatedAt: string }>();
   try {
-    const { getUserBlockOverride } = await import('./user-block-service');
-    await Promise.all(
-      buyers.map(async (b: any) => {
-        const o = await getUserBlockOverride(b.id, b.email);
-        if (o) {
-          blockedByKey.set(String(b.id || '').toLowerCase(), o);
-          blockedByKey.set(String(b.email || '').trim().toLowerCase(), o);
-          blockedByKey.set(slugifyUserKey(String(b.email || '')), o);
+    const { getUserBlockOverridesBatch } = await import('./user-block-service');
+    const batch = await getUserBlockOverridesBatch(buyers);
+    buyers.forEach((b: any) => {
+      const idKey = String(b.id || '').toLowerCase();
+      const emKey = String(b.email || '').trim().toLowerCase();
+      const o = (idKey && batch.get(idKey)) || (emKey && batch.get(emKey)) || null;
+      if (o) {
+        if (idKey) blockedByKey.set(idKey, o);
+        if (emKey) {
+          blockedByKey.set(emKey, o);
+          blockedByKey.set(slugifyUserKey(emKey), o);
         }
-      })
-    );
+      }
+    });
   } catch {}
   const data = buildUsersRegistry({ buyers, orders, wishlistItems, storeNames, blockedByKey });
   usersCache = { at: Date.now(), data };

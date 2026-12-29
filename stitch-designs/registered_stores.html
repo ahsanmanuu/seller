@@ -176,7 +176,7 @@
         <!-- Left: Brand Logo -->
         <div class="flex items-center gap-2.5 shrink-0">
           <a href="/" class="flex items-center gap-2 group">
-            <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+            <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
             
             <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no" >v2.5</span>
           </a>
@@ -752,7 +752,7 @@
         <div class="col-span-2 space-y-4">
           <div class="flex items-center gap-2.5">
             <a href="/" class="flex items-center gap-2.5 group">
-              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+              <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
               
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
             </a>
@@ -1006,7 +1006,8 @@
       renderStoresDirectory();
     };
 
-    // Live Search Handler
+    // Live Search Handler (debounced 180ms to avoid thrashing DOM on fast typing)
+    let __dirSearchTimer = null;
     window.handleStoreSearch = function(query) {
       currentSearchQuery = query;
       const clearBtn = document.getElementById('search-clear-btn');
@@ -1014,7 +1015,8 @@
         if (query.trim().length > 0) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
       }
-      renderStoresDirectory();
+      if (__dirSearchTimer) clearTimeout(__dirSearchTimer);
+      __dirSearchTimer = setTimeout(function() { renderStoresDirectory(); }, 180);
     };
 
     window.clearStoreSearch = function() {
@@ -1143,7 +1145,7 @@
             
             <!-- Store Image & Top Action Header -->
             <div class="relative h-48 sm:h-56 w-full overflow-hidden bg-slate-900 shrink-0">
-              <img src="${store.image}" alt="${store.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=800&q=80'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <img loading="lazy" decoding="async" src="${store.image}" alt="${store.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fm=webp&fit=crop&w=800&q=80'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/35"></div>
               
               <!-- TOP BAR ON CARD: LIVE BADGE (LEFT) + VISIT STORE BUTTON (RIGHT, OPENS IN NEW TAB) -->
@@ -1366,7 +1368,7 @@
         themeName: s.themeId || 'SellerHub Classic',
         tagline: s.tagline || s.categoryDisplayName || 'SellerHub Registered Store',
         desc: s.desc || s.description || 'Registered SellerHub merchant store.',
-        image: s.image || s.logoUrl || 'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=600&q=80',
+        image: s.image || s.logoUrl || 'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fm=webp&fit=crop&w=600&q=80',
         price: s.price || '₹999 – ₹2,499',
         rating: s.rating || '4.9 ★',
         edgeSpeed: s.edgeSpeed || '320ms',

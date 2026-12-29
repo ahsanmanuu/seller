@@ -5,8 +5,15 @@ import {
   toPublicTestimonialDTO,
 } from '@/lib/data/testimonials-service';
 import { normalizeTenantStoreId } from '@/lib/security/tenant';
+import { registerRealtimeCacheInvalidator } from '@/lib/realtime/event-bus';
 
 export const dynamic = 'force-dynamic';
+
+const TESTIMONIALS_CACHE_TTL_MS = 30_000;
+const testimonialsCache = new Map<string, { at: number; payload: Record<string, unknown> }>();
+registerRealtimeCacheInvalidator(() => {
+  testimonialsCache.clear();
+});
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,20 +26,36 @@ export async function GET(request: NextRequest) {
       rawScope === 'store' || (rawScope !== 'platform' && rawScope !== 'landing' && Boolean(storeId))
         ? 'store'
         : 'platform';
+    const resolvedStoreId = scope === 'store' ? normalizeTenantStoreId(storeId || 'artisancrafts') : 'platform';
+    const resolvedLimit = Number.isFinite(limit) ? limit : 12;
+    const cacheKey = `${scope}|${resolvedStoreId}|${resolvedLimit}`;
+
+    if (!process.env.VITEST) {
+      const hit = testimonialsCache.get(cacheKey);
+      if (hit && Date.now() - hit.at < TESTIMONIALS_CACHE_TTL_MS) {
+        return NextResponse.json(hit.payload, {
+          status: 200,
+          headers: { 'Cache-Control': 'public, max-age=15, stale-while-revalidate=120' },
+        });
+      }
+    }
 
     const data = await getPublicTestimonials({
       scope,
-      storeId: scope === 'store' ? normalizeTenantStoreId(storeId || 'artisancrafts') : 'platform',
-      limit: Number.isFinite(limit) ? limit : 12,
+      storeId: resolvedStoreId,
+      limit: resolvedLimit,
     });
 
-    return NextResponse.json(
-      { success: true, ...data },
-      {
-        status: 200,
-        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
-      }
-    );
+    const payload = { success: true, ...data };
+    if (!process.env.VITEST) {
+      if (testimonialsCache.size > 50) testimonialsCache.clear();
+      testimonialsCache.set(cacheKey, { at: Date.now(), payload });
+    }
+
+    return NextResponse.json(payload, {
+      status: 200,
+      headers: { 'Cache-Control': 'public, max-age=15, stale-while-revalidate=120' },
+    });
   } catch (err: any) {
     console.error('[GET /api/public/testimonials] Error:', err);
     return NextResponse.json(
@@ -87,6 +110,7 @@ export async function POST(request: NextRequest) {
       source: String(body.source || (authorType === 'SELLER' ? 'LANDING_SELLER' : 'STOREFRONT_BUYER')),
     });
 
+    testimonialsCache.clear();
     return NextResponse.json(
       { success: true, testimonial: toPublicTestimonialDTO(created) },
       { status: 201 }

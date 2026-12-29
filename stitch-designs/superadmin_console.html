@@ -1518,7 +1518,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   <div class="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
     <a href="/" class="flex items-center gap-2.5 group rounded-xl p-1">
       <div class="w-10 h-10 rounded-2xl bg-white/90 dark:bg-white/10 border border-slate-200 dark:border-white/15 flex items-center justify-center shadow-lg shadow-indigo-500/15 p-1.5">
-        <img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="w-full h-full object-contain" />
+        <img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz Logo" class="w-full h-full object-contain" />
       </div>
       <div class="flex items-center gap-2">
         
@@ -1546,7 +1546,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         </div>
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600/15 via-violet-500/15 to-amber-500/15 border border-indigo-500/30 flex items-center justify-center shadow-lg shadow-indigo-500/15 shrink-0 p-2">
-            <img src="/static/sellerz-logo.png" alt="Sellerz Brand" class="w-full h-full object-contain" />
+            <img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz Brand" class="w-full h-full object-contain" />
           </div>
           <div>
             <h2 class="font-display font-bold text-xl text-slate-900 dark:text-white tracking-tight">SuperAdmin</h2>
@@ -1612,7 +1612,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
 <!-- Sidebar Header -->
 <div class="adm-side-hdr h-16 px-4 flex items-center justify-between">
 <div class="flex items-center gap-2.5">
-<img src="/static/sellerz-logo.png" alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0"/>
+<img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0"/>
 <div class="flex flex-col">
 
 <span class="adm-brand-sub font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-300">OS v2.5 • ADMIN</span>
@@ -1802,7 +1802,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
         <span class="material-symbols-outlined text-lg notranslate" translate="no">menu</span>
       </button>
       <a href="/admin" class="flex items-center gap-2.5 group">
-        <img alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0 transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+        <img decoding="async" alt="Sellerz Logo" class="h-11 w-auto max-w-[190px] object-contain shrink-0 transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
         <div id="admin-brand-text" class="hidden sm:flex flex-col leading-none">
           <span class="font-display text-base font-extrabold theme-heading tracking-tight">Master Admin</span>
           <span class="text-[10px] font-mono font-bold text-indigo-400 mt-0.5">Root Authority • Zero-Trust</span>
@@ -3305,7 +3305,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
   function twInvoiceHtml(inv) {
     var buyer = inv.buyer || {}; var addr = inv.address || {}; var items = inv.items || [];
     return '<div class="space-y-4">' +
-      '<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><img src="/static/sellerz-logo.png" alt="Sellerz" class="w-9 h-9 object-contain"><div><div class="text-[10px] theme-muted">Tax Invoice / Receipt</div></div></div><div class="text-right"><div class="font-mono font-bold text-on-surface">' + esc(inv.invoiceNumber || '—') + '</div><div class="text-[10px] theme-muted">' + fmtDate(inv.invoiceGeneratedAt || inv.placedAt) + '</div></div></div>' +
+      '<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz" class="w-9 h-9 object-contain"><div><div class="text-[10px] theme-muted">Tax Invoice / Receipt</div></div></div><div class="text-right"><div class="font-mono font-bold text-on-surface">' + esc(inv.invoiceNumber || '—') + '</div><div class="text-[10px] theme-muted">' + fmtDate(inv.invoiceGeneratedAt || inv.placedAt) + '</div></div></div>' +
       '<div class="grid grid-cols-2 gap-3 text-[11px]"><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Billed To</div><div class="font-semibold text-on-surface">' + esc(buyer.name || '—') + '</div><div class="theme-muted">' + esc(buyer.email || '') + '</div><div class="theme-muted">' + esc(buyer.phone || '') + '</div></div><div class="p-3 rounded-xl bg-surface-container border border-outline-variant"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Store / Seller</div><div class="font-semibold text-on-surface">' + esc(inv.storeName || '—') + '</div><div class="theme-muted">Order ' + esc(inv.orderNumber || inv.orderId || '') + '</div></div></div>' +
       (addr.lines || addr.city ? '<div class="p-3 rounded-xl bg-surface-container border border-outline-variant text-[11px]"><div class="theme-muted font-bold uppercase text-[9px] mb-1">Delivery Address</div><div class="text-on-surface">' + esc([addr.recipientName,].concat(addr.lines || [], [addr.city, addr.state, addr.postalCode, addr.country]).filter(Boolean).join(', ')) + '</div></div>' : '') +
       '<table class="w-full text-[11px]"><thead><tr class="border-b border-outline-variant text-outline uppercase text-[9px]"><th class="py-2 text-left">Item</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Price</th><th class="py-2 text-right">Amount</th></tr></thead><tbody>' + (items.map(function (it) { return '<tr class="border-b border-outline-variant/50"><td class="py-2">' + esc(it.title) + '</td><td class="py-2 text-center">' + esc(it.quantity) + '</td><td class="py-2 text-right font-mono">' + inr(it.price) + '</td><td class="py-2 text-right font-mono">' + inr(it.amount) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="py-3 text-center theme-muted">No line items</td></tr>') + '</tbody></table>' +
@@ -4418,7 +4418,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
       <div id="dash-2fa-setup-box" class="hidden space-y-3 p-4 rounded-xl bg-surface-container border border-outline-variant">
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <div class="p-2.5 bg-white rounded-xl shrink-0">
-            <img id="dash-2fa-qr" src="" alt="2FA QR Code" class="w-36 h-36" />
+            <img loading="lazy" decoding="async" id="dash-2fa-qr" src="" alt="2FA QR Code" class="w-36 h-36" />
           </div>
           <div class="space-y-2 flex-1 min-w-0">
             <p class="text-xs text-on-surface-variant">Scan with your authenticator app or copy manual secret:</p>
@@ -5381,7 +5381,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         <div class="col-span-2 space-y-4">
           <div class="flex items-center gap-2.5">
             <a href="/" class="flex items-center gap-2.5 group">
-              <img alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
+              <img decoding="async" alt="Sellerz Logo" class="h-9 w-auto max-w-[170px] object-contain transition-transform group-hover:scale-105" src="/static/sellerz-logo.png">
               
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 uppercase tracking-wide notranslate" translate="no">v2.5</span>
             </a>
@@ -5589,7 +5589,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
             ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
             : (st.includes('REJECT') ? 'text-rose-400 bg-rose-500/15 border-rose-500/30' : 'text-amber-300 bg-amber-500/15 border-amber-500/30');
           return `<tr>
-            <td class="py-3 px-2"><div class="flex items-center gap-2">${k.ownerPhotoUrl ? '<img src="'+esc(k.ownerPhotoUrl)+'" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : ''}<div class="min-w-0"><div class="font-semibold text-on-surface truncate">${esc(k.storeName || k.storeId)}</div><div class="text-label-sm font-label-sm text-outline truncate">${esc(k.ownerName || '—')} · ${esc(k.storeId || '—')}</div></div></div></td>
+            <td class="py-3 px-2"><div class="flex items-center gap-2">${k.ownerPhotoUrl ? '<img decoding="async" src="'+esc(k.ownerPhotoUrl)+'" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : ''}<div class="min-w-0"><div class="font-semibold text-on-surface truncate">${esc(k.storeName || k.storeId)}</div><div class="text-label-sm font-label-sm text-outline truncate">${esc(k.ownerName || '—')} · ${esc(k.storeId || '—')}</div></div></div></td>
             <td class="py-3 px-2 font-mono text-xs text-primary">Score ${Number(k.readinessScore || 0)}%</td>
             <td class="py-3 px-2 font-mono text-xs text-on-surface-variant">${Number(k.documentsCount || 0)} docs<br><span class="text-[10px]">${esc(k.bankName || 'Bank not added')}${k.bankMasked ? ' • ' + esc(k.bankMasked) : ''} • ${k.bankVerified ? '<span class="text-emerald-400 font-bold">Verified</span>' : '<span class="text-amber-300 font-bold">Pending</span>'}</span></td>
             <td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${stColor}">${esc(st)}</span></td>
@@ -6736,7 +6736,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
                     </div>
                     <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="block rounded-lg overflow-hidden border border-outline-variant bg-black/20 h-24 flex items-center justify-center">
                       ${isImg
-                        ? `<img src="${d.url}" alt="${d.label || d.docType}" class="w-full h-full object-cover" />`
+                        ? `<img loading="lazy" decoding="async" src="${d.url}" alt="${d.label || d.docType}" class="w-full h-full object-cover" />`
                         : `<span class="text-[10px] font-mono text-outline">${d.fileName || 'PDF Document'}</span>`}
                     </a>
                   </div>
@@ -7051,7 +7051,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
           '<div class="text-[11px] theme-muted mt-1"><span class="font-bold theme-body">' + esc(c.serviceType) + '</span> • ' + esc(c.status) + ' • ' + esc(c.requestedAt ? new Date(c.requestedAt).toLocaleDateString('en-IN') : '') + (c.resolution ? ' • ' + esc(c.resolution) : '') + '</div>'
         ).join('');
         return '<div class="theme-card rounded-xl border border-black/10 dark:border-white/10 p-3.5 flex flex-wrap items-center gap-3">'
-          + (w.productImage && /^https?:\/\//i.test(w.productImage) ? '<img src="' + esc(w.productImage) + '" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : '')
+          + (w.productImage && /^https?:\/\//i.test(w.productImage) ? '<img decoding="async" src="' + esc(w.productImage) + '" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">' : '')
           + '<div class="min-w-0 flex-1"><div class="text-xs font-bold theme-heading truncate" title="' + esc(w.productTitle) + '">' + esc(w.productTitle) + ' — ' + esc(w.serialNumber || '') + '</div>'
           + '<div class="text-[11px] theme-muted">Seller: ' + esc(w.storeId) + ' • Buyer: ' + esc(w.customerName) + ' (' + esc(w.customerEmail) + ') • ' + esc(w.displayStatus || '') + ' • Expires ' + esc(w.expiresAt ? new Date(w.expiresAt).toLocaleDateString('en-IN') : 'Lifetime') + '</div>'
           + claimHtml + '</div>'
@@ -7233,7 +7233,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     if(list){
       var rows=w.recentMapped||[];
       list.innerHTML=rows.length?rows.map(function(x){
-        var img=(x.productImage&&(/^https?:\/\//i.test(x.productImage)||x.productImage.charAt(0)==='/'))?'<img src="'+esc(x.productImage)+'" alt="" loading="lazy" class="w-10 h-10 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">':'';
+        var img=(x.productImage&&(/^https?:\/\//i.test(x.productImage)||x.productImage.charAt(0)==='/'))?'<img decoding="async" src="'+esc(x.productImage)+'" alt="" loading="lazy" class="w-10 h-10 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">':'';
         return '<div class="theme-card rounded-xl border border-black/10 dark:border-white/10 p-3 flex flex-wrap items-center gap-3">'+img
         +'<div class="min-w-0 flex-1"><div class="text-xs font-bold theme-heading truncate">'+esc(x.productTitle)+' <span class="theme-muted font-mono font-normal">'+esc(x.serialNumber||'')+'</span></div>'
         +'<div class="text-[11px] theme-muted truncate">'+esc(x.sellerName)+' ('+esc(x.storeId)+') → '+esc(x.buyerName||'Buyer')+' &lt;'+esc(x.buyerEmail||'')+'&gt; • Order '+esc(x.orderNumber||'')+'</div>'
@@ -7653,7 +7653,7 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
         expiryTxt = fmtDate(r.membershipExpiry) + (days < 0 ? ' (expired)' : days <= 30 ? ' (' + days + 'd left)' : '');
       }
       var avatar = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       return '<tr style="animation-delay:' + Math.min(i * 30, 300) + 'ms"><td class="py-3 px-2 text-center">' + rankBadge(rankMap[r.storeId] || 0) + '</td>'
         + '<td class="py-3 px-2"><div class="flex items-center gap-2.5 min-w-0">' + avatar + '<div class="min-w-0"><div class="font-bold text-on-surface truncate">' + esc(r.name) + '</div><div class="font-mono text-[10px] text-outline truncate">' + esc(r.storeId) + '</div>' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-400 hover:underline truncate block">' + esc(r.url) + '</a>' : '') + '</div></div></td>'
@@ -7703,17 +7703,17 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     var addr = r.address || (r.locations || []).join('; ') || '—';
     var locs = (r.locations || []).join('; ') || '—';
     var storeLogo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-      ? '<img src="' + esc(r.logoUrl) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #c7d2fe">'
+      ? '<img loading="lazy" decoding="async" src="' + esc(r.logoUrl) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #c7d2fe">'
       : '<div style="width:64px;height:64px;border-radius:12px;background:#eef2ff;color:#4f46e5;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;border:1px solid #c7d2fe">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</div>';
     var ownerPhoto = r.ownerPhotoUrl && /^https?:\/\//i.test(r.ownerPhotoUrl)
-      ? '<img src="' + esc(r.ownerPhotoUrl) + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">'
+      ? '<img loading="lazy" decoding="async" src="' + esc(r.ownerPhotoUrl) + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">'
       : '';
     function row(label, value){
       return '<tr><td style="border:1px solid #e2e8f0;background:#eef2ff;color:#3730a3;font-weight:700;padding:8px 12px;width:190px">' + esc(label) + '</td><td style="border:1px solid #e2e8f0;padding:8px 12px">' + value + '</td></tr>';
     }
     var html = '<div style="font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:800px;margin:0 auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #4f46e5;padding-bottom:12px">'
-      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Store Earnings Report</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px"><img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Store Earnings Report</div></div></div>'
       + '<div style="text-align:right;font-size:11px;color:#64748b">Period<br><b style="color:#0f172a;font-size:12px">' + esc(state.from) + ' to ' + esc(state.to) + '</b><br>Generated ' + new Date().toLocaleString('en-IN') + '</div>'
       + '</div>'
       + '<div style="display:flex;gap:16px;align-items:center;margin:18px 0 6px">'
@@ -8189,10 +8189,10 @@ var pauseState = {};
       if (r.daysRemaining != null) remainTxt = r.daysRemaining < 0 ? 'Expired ' + Math.abs(r.daysRemaining) + 'd ago' : r.daysRemaining + ' days left';
       var remainCls = r.daysRemaining == null ? 'bg-slate-500/15 text-slate-400 border-slate-500/30' : (r.daysRemaining < 0 ? 'bg-rose-500/15 text-rose-500 border-rose-500/30' : (r.daysRemaining <= 30 ? 'bg-amber-500/15 text-amber-500 border-amber-500/30' : 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'));
       var avatar = r.ownerPhotoUrl && /^https?:\/\//i.test(r.ownerPhotoUrl)
-        ? '<img src="' + esc(r.ownerPhotoUrl) + '" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.ownerPhotoUrl) + '" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '';
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var toggle = '<button type="button" role="switch" aria-checked="' + active + '" aria-label="' + (active ? 'Deactivate' : 'Activate') + ' ' + esc(r.name) + '" onclick="window.soToggleStore(' + i + ', event)" class="min-h-[36px] inline-flex items-center gap-2 cursor-pointer bg-transparent border-0">'
         + '<span class="relative inline-flex w-11 h-6 rounded-full transition-colors duration-200 ' + (active ? 'bg-emerald-500' : 'bg-rose-500') + '"><span class="absolute top-0.5 ' + (active ? 'left-0.5' : 'right-0.5') + ' w-5 h-5 rounded-full bg-white shadow"></span></span>'
@@ -8240,10 +8240,10 @@ var pauseState = {};
     if (!r) return;
     function row(label, value){ return '<tr><td style="border:1px solid #e2e8f0;background:#eef2ff;color:#3730a3;font-weight:700;padding:8px 12px;width:190px">' + esc(label) + '</td><td style="border:1px solid #e2e8f0;padding:8px 12px">' + value + '</td></tr>'; }
     var docsList = (r.documents || []).length ? (r.documents || []).map(function(d){ return '<a href="' + esc(d.url) + '" style="color:#4f46e5">' + esc(d.label || d.fileName || 'Document') + '</a>'; }).join('<br>') : 'No documents uploaded';
-    var storeLogo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl) ? '<img src="' + esc(r.logoUrl) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #fde68a">' : '<div style="width:64px;height:64px;border-radius:12px;background:#fffbeb;color:#d97706;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;border:1px solid #fde68a">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</div>';
+    var storeLogo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl) ? '<img loading="lazy" decoding="async" src="' + esc(r.logoUrl) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #fde68a">' : '<div style="width:64px;height:64px;border-radius:12px;background:#fffbeb;color:#d97706;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;border:1px solid #fde68a">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</div>';
     var html = '<div style="font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:800px;margin:0 auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #4f46e5;padding-bottom:12px">'
-      + '<div style="display:flex;align-items:center;gap:12px"><img src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Merchant Store Report</div></div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px"><img decoding="async" src="/static/sellerz-logo.png" alt="Sellerz" style="width:46px;height:46px;object-fit:contain"><div><div style="font-size:11px;color:#64748b">Super Admin — Merchant Store Report</div></div></div>'
       + '<div style="text-align:right;font-size:11px;color:#64748b">Generated<br><b style="color:#0f172a;font-size:12px">' + new Date().toLocaleString('en-IN') + '</b></div>'
       + '</div>'
       + '<div style="display:flex;gap:16px;align-items:center;margin:18px 0 6px">' + storeLogo
@@ -8390,7 +8390,7 @@ var pauseState = {};
       var isImg = String(d.mimeType || '').indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif)$/i.test(d.url || '');
       var isPdf = String(d.mimeType || '') === 'application/pdf' || /\.pdf$/i.test(d.url || d.fileName || '');
       var preview = isImg
-        ? '<img src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
+        ? '<img decoding="async" src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
         : isPdf
           ? '<iframe src="' + esc(d.url) + '" title="' + esc(d.label || 'Document') + '" class="w-full rounded-2xl border border-outline-variant" style="height:55vh"></iframe>'
           : '<div class="rounded-2xl border border-outline-variant bg-surface-container py-10 flex flex-col items-center gap-2 text-outline"><span class="material-symbols-outlined text-4xl notranslate" translate="no">description</span><span class="text-xs">No inline preview for this file type.</span></div>';
@@ -8534,7 +8534,7 @@ var pauseState = {};
     if (tl) {
       tl.innerHTML = trend.length ? trend.map(function(p, i){
         var avatar = p.image
-          ? '<img src="' + esc(p.image) + '" referrerpolicy="no-referrer" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" /><span style="display:none" class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black items-center justify-center shrink-0">' + esc(String(p.title || 'P').charAt(0).toUpperCase()) + '</span>'
+          ? '<img loading="lazy" decoding="async" src="' + esc(p.image) + '" referrerpolicy="no-referrer" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" /><span style="display:none" class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black items-center justify-center shrink-0">' + esc(String(p.title || 'P').charAt(0).toUpperCase()) + '</span>'
           : '<span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black flex items-center justify-center shrink-0">' + esc(String(p.title || 'P').charAt(0).toUpperCase()) + '</span>';
         return '<div class="flex items-center gap-3 p-2.5 rounded-xl border border-outline-variant/50">'
           + '<span class="gmv-rank ' + (i === 0 ? 'gmv-rank-1' : i === 1 ? 'gmv-rank-2' : i === 2 ? 'gmv-rank-3' : 'gmv-rank-n') + '">#' + (i + 1) + '</span>'
@@ -8766,7 +8766,7 @@ var pauseState = {};
     $('ts-empty').classList.toggle('hidden', rows.length > 0);
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var share = r.revenuePaise > 0 ? Math.round((r.topProduct.revenuePaise / r.revenuePaise) * 100) : 0;
       var mo = r.mostRecentOrder;
@@ -9092,7 +9092,7 @@ var pauseState = {};
         return '<span class="ld-chip ' + (n > 0 ? c.cls : 'bg-slate-500/10 text-outline border-slate-500/25 ld-chip-zero') + '" title="' + esc(c.label) + ' leads">' + esc(c.short) + ' ' + inr.format(n) + '</span>';
       }).join('');
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-500 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var successCls = !r.ordersTotal ? 'text-outline' : r.checkoutSuccessPct >= 80 ? 'text-emerald-500' : r.checkoutSuccessPct >= 50 ? 'text-amber-500' : 'text-rose-500';
       var successTxt = !r.ordersTotal ? '—' : r.checkoutSuccessPct + '% success';
@@ -9535,7 +9535,7 @@ var pauseState = {};
     var maxReq = rows.reduce(function(m, r){ return Math.max(m, r.requests); }, 0) || 1;
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-violet-500/15 text-violet-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var agentById = {};
       (r.agents || []).forEach(function(a){ agentById[a.id] = a; });
@@ -10054,7 +10054,7 @@ var pauseState = {};
     $('sa-empty').classList.toggle('hidden', rows.length > 0);
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var sellerHtml = (!r.seller.ownerName && !r.seller.phone && !r.seller.email && !r.seller.location)
         ? '<span class="text-outline">—</span>'
@@ -10598,7 +10598,7 @@ var pauseState = {};
     $('rs-empty').classList.toggle('hidden', rows.length > 0);
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var rem = remainLabel(r);
       var daysCls = r.daysRemaining === null ? 'text-outline' : r.daysRemaining < 0 ? 'text-rose-500 font-bold' : r.daysRemaining <= 30 ? 'text-amber-500 font-bold' : 'text-emerald-500';
@@ -11068,7 +11068,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var locs = (r.locations || []).join('; ');
       var docPills = DOC_TYPES.map(function(d){
@@ -11141,7 +11141,7 @@ var pauseState = {};
       var isImg = String(d.mimeType || '').indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif)$/i.test(d.url || '');
       var isPdf = String(d.mimeType || '') === 'application/pdf' || /\.pdf$/i.test(d.url || d.fileName || '');
       var preview = isImg
-        ? '<img src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
+        ? '<img decoding="async" src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
         : isPdf
           ? '<iframe src="' + esc(d.url) + '" title="' + esc(d.label || 'Document') + '" class="w-full rounded-2xl border border-outline-variant" style="height:55vh"></iframe>'
           : '<div class="rounded-2xl border border-outline-variant bg-surface-container py-10 flex flex-col items-center gap-2 text-outline"><span class="material-symbols-outlined text-4xl notranslate" translate="no">description</span><span class="text-xs">No inline preview for this file type.</span></div>';
@@ -11559,7 +11559,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-teal-500/15 text-teal-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var locs = (r.locations || []).join('; ');
       var docPills = [['aadhaar','Aadhaar'],['pan','PAN'],['cheque','Cheque'],['gst','GST'],['licence','Licence']].map(function(d){
@@ -11642,7 +11642,7 @@ var pauseState = {};
       var isImg = String(d.mimeType || '').indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif)$/i.test(d.url || '');
       var isPdf = String(d.mimeType || '') === 'application/pdf' || /\.pdf$/i.test(d.url || d.fileName || '');
       var preview = isImg
-        ? '<img src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
+        ? '<img decoding="async" src="' + esc(d.url) + '" alt="' + esc(d.label || 'Document') + '" loading="lazy" class="w-full max-h-[55vh] object-contain rounded-2xl border border-outline-variant bg-surface-container">'
         : isPdf
           ? '<iframe src="' + esc(d.url) + '" title="' + esc(d.label || 'Document') + '" class="w-full rounded-2xl border border-outline-variant" style="height:55vh"></iframe>'
           : '<div class="rounded-2xl border border-outline-variant bg-surface-container py-10 flex flex-col items-center gap-2 text-outline"><span class="material-symbols-outlined text-4xl notranslate" translate="no">description</span><span class="text-xs">No inline preview for this file type.</span></div>';
@@ -12033,7 +12033,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var sm = STATUS_META[r.latestStatus] || STATUS_META.OPEN;
       var notifyBtn = function(channel, label, cls, ok){
@@ -12454,7 +12454,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-violet-500/15 text-violet-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var pm = PAY_META[r.payment.status] || PAY_META.NONE;
       var notifyBtn = function(channel, label, cls, ok){
@@ -12862,7 +12862,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var servedPct = r.liveSessions > 0 ? Math.round((r.servedBySeller / r.liveSessions) * 100) : 0;
       var notifyBtn = function(channel, label, cls, ok){
@@ -13271,7 +13271,7 @@ var pauseState = {};
     if (selAll) selAll.checked = rows.length > 0 && rows.every(function(r){ return state.selected[r.storeId]; });
     tb.innerHTML = rows.map(function(r, i){
       var logo = r.logoUrl && /^https?:\/\//i.test(r.logoUrl)
-        ? '<img src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
+        ? '<img decoding="async" src="' + esc(r.logoUrl) + '" alt="" loading="lazy" class="w-9 h-9 rounded-lg object-cover border border-outline-variant shrink-0" onerror="this.remove()">'
         : '<span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-300 font-black flex items-center justify-center shrink-0">' + esc(String(r.name || 'S').charAt(0).toUpperCase()) + '</span>';
       var sm = STATUS_META[r.warrantyStatus] || STATUS_META.ACTIVE;
       var expirySub = r.warrantyExpiry === null ? 'Lifetime' : r.expiryDaysRemaining === null ? '' : r.expiryDaysRemaining < 0 ? 'Expired ' + (-r.expiryDaysRemaining) + 'd ago' : r.expiryDaysRemaining + 'd left';
@@ -16303,7 +16303,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     tb.innerHTML = list.map(function(o){
       var sm = STATUS_META[o.status] || STATUS_META.IN_PROCESS;
       var thumb = o.productImage
-        ? '<img src="' + esc(o.productImage) + '" referrerpolicy="no-referrer" alt="" style="width:30px;height:30px;border-radius:7px;object-fit:cover;border:1px solid var(--oh-border);flex-shrink:0" />'
+        ? '<img loading="lazy" decoding="async" src="' + esc(o.productImage) + '" referrerpolicy="no-referrer" alt="" style="width:30px;height:30px;border-radius:7px;object-fit:cover;border:1px solid var(--oh-border);flex-shrink:0" />'
         : '<div style="width:30px;height:30px;border-radius:7px;background:rgba(2,132,199,0.14);color:var(--oh-accent);font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + esc((o.productName || 'P').charAt(0).toUpperCase()) + '</div>';
       var rowHtml = '<tr>'
         + '<td style="text-align:center"><input type="checkbox" ' + (state.selected[o.id]?'checked':'') + ' onchange="window.ohToggleOne(\'' + esc(o.id) + '\', this.checked)" /></td>'
@@ -16790,7 +16790,7 @@ html.dark #admin-testimonials-hub-modal .th-st-hid, html.dark #admin-view-testim
     tb.innerHTML = list.map(function(t){
       var initials = String(t.authorName || 'U').split(/\s+/).map(function(x){ return x[0] || ''; }).join('').slice(0, 2).toUpperCase();
       var avatar = t.authorAvatarUrl
-        ? '<img src="' + esc(t.authorAvatarUrl) + '" referrerpolicy="no-referrer" alt="" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid var(--oh-border);flex-shrink:0" />'
+        ? '<img loading="lazy" decoding="async" src="' + esc(t.authorAvatarUrl) + '" referrerpolicy="no-referrer" alt="" style="width:32px;height:32px;border-radius:9999px;object-fit:cover;border:1px solid var(--oh-border);flex-shrink:0" />'
         : '<div style="width:32px;height:32px;border-radius:9999px;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + esc(initials) + '</div>';
       var roleCls = t.authorType === 'SELLER' ? 'th-seller' : 'th-buyer';
       var sentCls = t.sentiment === 'POSITIVE' ? 'th-pos' : t.sentiment === 'NEGATIVE' ? 'th-neg' : 'th-neu';

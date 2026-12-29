@@ -76,6 +76,7 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
         />
+        <link rel="stylesheet" href="/static/sh_motion.css" />
 
         {/* Bootstrap CSS removed from global root layout to prevent `!important` `.bg-white` and `.flex-wrap` overrides on Tailwind light/dark builder and admin panels; storefront `.sovereign-bootstrap-component` elements are styled via scoped rules in globals.css */}
 
@@ -156,6 +157,7 @@ export default function RootLayout({
           <AgentationFeedback />
         </PlatformThemeProvider>
         <script src="/static/realtime-sync.js" defer />
+        <script src="/static/sh_motion.js" defer />
       </body>
     </html>
   );

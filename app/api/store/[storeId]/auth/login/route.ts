@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loginBuyer } from '@/lib/auth/buyer-auth';
+import { buildSecureCookieOptions } from '@/lib/security/cookies';
 
 export async function POST(
   request: NextRequest,
@@ -33,12 +34,11 @@ export async function POST(
       { status: 200 }
     );
     if (result.token) {
-      res.cookies.set('sovereign_buyer_session', result.token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30,
-      });
+      res.cookies.set(
+        'sovereign_buyer_session',
+        result.token,
+        buildSecureCookieOptions(request, 60 * 60 * 24 * 30)
+      );
     }
     return res;
   } catch (error: any) {

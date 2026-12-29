@@ -94,6 +94,16 @@ export function renderStitchHtml(
     if (!html.includes('realtime-sync.js')) {
       html = injectBeforeBodyEnd('<script src="/static/realtime-sync.js" defer></script>');
     }
+    if (!html.includes('sh_motion.css')) {
+      const headIdxM = html.toLowerCase().indexOf('</head>');
+      const motionCssTag = '<link rel="stylesheet" href="/static/sh_motion.css">';
+      html = headIdxM >= 0
+        ? html.slice(0, headIdxM) + motionCssTag + '\n' + html.slice(headIdxM)
+        : motionCssTag + '\n' + html;
+    }
+    if (!html.includes('sh_motion.js')) {
+      html = injectBeforeBodyEnd('<script src="/static/sh_motion.js" defer></script>');
+    }
 
     if (options?.embedAdmin) {
       const embedHeadCss = `

@@ -7,8 +7,15 @@ import {
   validatePlatformPromo,
 } from '@/lib/data/platform-plans-promos-service';
 import { listPlatformSubscriptionPaymentGateways } from '@/lib/data/payment-gateways-service';
+import { registerRealtimeCacheInvalidator } from '@/lib/realtime/event-bus';
 
 export const dynamic = 'force-dynamic';
+
+const PROMOS_CACHE_TTL_MS = 30_000;
+const promosCache = new Map<string, { at: number; payload: Record<string, unknown> }>();
+registerRealtimeCacheInvalidator(() => {
+  promosCache.clear();
+});
 
 // GET /api/public/promos-plans
 // Public/buyer/seller read endpoint for active Membership Plans and mapped non-expired Promo Codes.
@@ -20,6 +27,16 @@ export async function GET(req: NextRequest) {
     const scopeParam = String(searchParams.get('scope') || '').toUpperCase();
     const landingOnly = searchParams.get('landingOnly') === '1';
     const forSeller = searchParams.get('forSeller') === '1';
+
+    const cacheKey = `${storeId || ''}|${scopeParam}|${landingOnly ? 1 : 0}|${forSeller ? 1 : 0}`;
+    if (!process.env.VITEST) {
+      const hit = promosCache.get(cacheKey);
+      if (hit && Date.now() - hit.at < PROMOS_CACHE_TTL_MS) {
+        return NextResponse.json(hit.payload, {
+          headers: { 'Cache-Control': 'public, max-age=15, stale-while-revalidate=120' },
+        });
+      }
+    }
 
     const scope: PromoScopeType | undefined =
       scopeParam === 'LANDING_SUBSCRIPTION'
@@ -39,7 +56,7 @@ export async function GET(req: NextRequest) {
       listPlatformSubscriptionPaymentGateways().catch(() => []),
     ]);
 
-    return NextResponse.json({
+    const payload = {
       success: true,
       plans,
       paymentGateways,
@@ -54,6 +71,14 @@ export async function GET(req: NextRequest) {
         sellerCanApply: false,
         readOnlyForSeller: forSeller,
       },
+    };
+    if (!process.env.VITEST) {
+      if (promosCache.size > 50) promosCache.clear();
+      promosCache.set(cacheKey, { at: Date.now(), payload });
+    }
+
+    return NextResponse.json(payload, {
+      headers: { 'Cache-Control': 'public, max-age=15, stale-while-revalidate=120' },
     });
   } catch (err: any) {
     return NextResponse.json(

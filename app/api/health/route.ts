@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isSupabaseConfigured, supabaseAdmin } from '@/lib/storage/supabase-storage';
-import { redis } from '@/lib/redis';
+import { redis, getRedisMode } from '@/lib/redis';
+import { getAllCircuitBreakerSnapshots } from '@/lib/resilience/circuit-breaker';
 
 export const dynamic = 'force-dynamic';
 
@@ -95,7 +96,11 @@ export async function GET() {
       ...supabase,
       configured: isSupabaseConfigured(),
     },
-    redis: redisCheck,
+    redis: {
+      ...redisCheck,
+      mode: getRedisMode(),
+    },
+    circuitBreakers: getAllCircuitBreakerSnapshots(),
     checks,
     nodeEnv: process.env.NODE_ENV,
     version: process.env.npm_package_version ?? '1.0.0',

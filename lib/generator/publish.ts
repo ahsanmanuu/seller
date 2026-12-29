@@ -14,6 +14,7 @@ import { blueprintStorage } from '../data/blueprint-storage';
 import { supabaseAdmin, isSupabaseConfigured, syncPublishedBundleToCloud } from '../storage/supabase-storage';
 import { getPaymentGatewaysHub, writePaymentGatewaysToPublishedDir } from '../data/payment-gateways-service';
 import { writeDomainConfigToPublishedDir } from '../data/domain-service';
+import { getStoreMotionConfig, writeMotionConfigToPublishedDir } from '../motion/motion-config';
 import { writeNotificationsToPublishedDir } from '../data/notification-service';
 import { writeOfferSettingsToPublishedDir } from '../data/offer-settings-service';
 import { writeSupportSettingsToPublishedDir } from '../data/support-settings-service';
@@ -297,6 +298,8 @@ export async function publishStorefront(params: {
     await writeLogisticsConfigToPublishedDir(storeId, outputDir);
     writeSecuritySettingsToPublishedDir(storeId, outputDir);
     writeKycToPublishedDir(storeId, outputDir);
+    const motionCfg = await getStoreMotionConfig(storeId).catch(() => undefined);
+    writeMotionConfigToPublishedDir(storeId, outputDir, motionCfg);
 
     // Sync published files & manifest to Prisma PublishedArtifact + Supabase Storage cleanly
     try {
