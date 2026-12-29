@@ -917,8 +917,15 @@ export async function registerSellerAndStore(body: Record<string, any>) {
     : {};
 
   // 5. Bounded Supabase sync (sequential stores -> sellers -> store_members & store_settings)
+  // On cloud deployments where Supabase is configured, NEVER return 201 if neither
+  // auth.users nor seller_credentials_vault nor sellers persisted — otherwise the
+  // merchant would build a store that locks them out on the next Render restart!
   if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
     const sbAdmin = supabaseAdmin;
+    let cloudStoreSaved = false;
+    let cloudAuthCreated = false;
+    let cloudVaultSaved = false;
+    let cloudSellerSaved = false;
     try {
       const syncSellerRegistration = async () => {
         const nowIso = new Date().toISOString();
@@ -965,6 +972,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           });
           if (!authErr && createdAuth?.user?.id) {
             authUserId = createdAuth.user.id;
+            cloudAuthCreated = true;
           } else if (authErr && /already|exists|registered/i.test(authErr.message || '')) {
             let existingAuth: any = null;
             for (let pg = 1; pg <= 10 && !existingAuth; pg++) {
@@ -977,7 +985,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
               const existingMetaStore = String(existingAuth.user_metadata?.store_id || '').trim();
               if (!existingMetaStore || isTenantMatch(existingMetaStore, storeId)) {
                 authUserId = existingAuth.id;
-                await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
+                const { error: updErr } = await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
                   password: pwd,
                   user_metadata: {
                     ...(existingAuth.user_metadata || {}),
@@ -988,6 +996,7 @@ export async function registerSellerAndStore(body: Record<string, any>) {
                     role: 'SELLER',
                   },
                 });
+                if (!updErr) cloudAuthCreated = true;
               }
             }
           } else if (authErr) {
@@ -1013,18 +1022,18 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           ...locFields,
           updated_at: nowIso,
         };
-        let storeSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
-        if (!storeSaved) {
+        cloudStoreSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
+        if (!cloudStoreSaved) {
           console.warn('[SellerAuth] Retrying public.stores upsert for', storeId);
-          storeSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
+          cloudStoreSaved = await safeSupabaseUpsert('stores', storePayload, 'id');
         }
-        if (!storeSaved) {
+        if (!cloudStoreSaved) {
           console.error('[SellerAuth] FAILED to persist public.stores row for', storeId);
         }
 
         // Step C: Resiliently upsert dedicated seller_credentials_vault + public.sellers (retry once on failure)
         try {
-          await persistSellerCredentialMirror({
+          const mirrorOk = await persistSellerCredentialMirror({
             email: userEmail,
             storeId,
             storeSlug: slug,
@@ -1036,9 +1045,11 @@ export async function registerSellerAndStore(body: Record<string, any>) {
             onboardingStatus: 'IN_PROGRESS',
             onboardingStep: 1,
           });
+          cloudVaultSaved = Boolean(mirrorOk?.vaultSaved);
+          cloudSellerSaved = Boolean(mirrorOk?.sellerSaved);
         } catch (mirrorErr: any) {
           console.warn('[SellerAuth] Retrying persistSellerCredentialMirror for', storeId, mirrorErr?.message);
-          await persistSellerCredentialMirror({
+          const retryMirror = await persistSellerCredentialMirror({
             email: userEmail,
             storeId,
             storeSlug: slug,
@@ -1049,31 +1060,38 @@ export async function registerSellerAndStore(body: Record<string, any>) {
             authUserId,
             onboardingStatus: 'IN_PROGRESS',
             onboardingStep: 1,
-          }).catch((e: any) => console.error('[SellerAuth] Vault mirror retry failed:', e?.message));
+          }).catch((e: any) => {
+            console.error('[SellerAuth] Vault mirror retry failed:', e?.message);
+            return { vaultSaved: false, sellerSaved: false };
+          });
+          cloudVaultSaved = Boolean(retryMirror?.vaultSaved);
+          cloudSellerSaved = Boolean(retryMirror?.sellerSaved);
         }
-        await safeSupabaseUpsert(
-          'sellers',
-          {
-            ...(authUserId ? { user_id: authUserId } : {}),
-            store_id: storeId,
-            email: userEmail,
-            phone: rawMobile,
-            full_name: userStoreName,
-            store_name: userStoreName,
-            role: 'SELLER',
-            agreement_accepted: true,
-            agreement_accepted_at: acceptedAt,
-            onboarding_status: 'IN_PROGRESS',
-            onboarding_step: 1,
-            theme_id: themeId,
-            gstin: gstin || null,
-            password_hash: hash,
-            password_salt: salt,
-            ...locFields,
-            updated_at: nowIso,
-          },
-          'email'
-        );
+        if (!cloudSellerSaved) {
+          cloudSellerSaved = await safeSupabaseUpsert(
+            'sellers',
+            {
+              ...(authUserId ? { user_id: authUserId } : {}),
+              store_id: storeId,
+              email: userEmail,
+              phone: rawMobile,
+              full_name: userStoreName,
+              store_name: userStoreName,
+              role: 'SELLER',
+              agreement_accepted: true,
+              agreement_accepted_at: acceptedAt,
+              onboarding_status: 'IN_PROGRESS',
+              onboarding_step: 1,
+              theme_id: themeId,
+              gstin: gstin || null,
+              password_hash: hash,
+              password_salt: salt,
+              ...locFields,
+              updated_at: nowIso,
+            },
+            'email'
+          );
+        }
 
         // Step D: Resiliently upsert public.store_members & public.store_settings
         const ops: Array<PromiseLike<any>> = [
@@ -1112,6 +1130,20 @@ export async function registerSellerAndStore(body: Record<string, any>) {
       ]);
     } catch (syncEx: any) {
       console.warn('[SellerAuth] Supabase sync error:', syncEx?.message || syncEx);
+    }
+
+    if (!cloudAuthCreated && !cloudVaultSaved && !cloudSellerSaved) {
+      console.error('[SellerAuth] Registration cloud durability check failed for', storeId, {
+        cloudStoreSaved,
+        cloudAuthCreated,
+        cloudVaultSaved,
+        cloudSellerSaved,
+      });
+      return {
+        status: 503,
+        success: false,
+        error: 'Cloud authentication service is temporarily busy and could not save your merchant credentials. Please retry in a moment.',
+      };
     }
   }
 
@@ -1214,8 +1246,10 @@ async function persistSellerCredentialMirror(params: {
   authUserId?: string | null;
   onboardingStatus?: string;
   onboardingStep?: number;
-}): Promise<void> {
-  if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) return;
+}): Promise<{ vaultSaved: boolean; sellerSaved: boolean }> {
+  if (!isSupabaseConfigured() || !supabaseAdmin || process.env.VITEST) {
+    return { vaultSaved: false, sellerSaved: false };
+  }
   const nowIso = new Date().toISOString();
   const cleanEmail = params.email.trim().toLowerCase();
 
@@ -1257,8 +1291,8 @@ async function persistSellerCredentialMirror(params: {
     password_salt: params.passwordSalt,
     updated_at: nowIso,
   };
-  const ok = await safeSupabaseUpsert('sellers', sellerPayload, 'email').catch(() => false);
-  if (!ok) {
+  let sellerSaved = await safeSupabaseUpsert('sellers', sellerPayload, 'email').catch(() => false);
+  if (!sellerSaved) {
     try {
       const { data: existing } = await supabaseAdmin
         .from('sellers')
@@ -1267,7 +1301,7 @@ async function persistSellerCredentialMirror(params: {
         .limit(1)
         .maybeSingle();
       if (existing?.id) {
-        await supabaseAdmin
+        const { error: updErr } = await supabaseAdmin
           .from('sellers')
           .update({
             store_id: params.storeId,
@@ -1276,11 +1310,14 @@ async function persistSellerCredentialMirror(params: {
             updated_at: nowIso,
           })
           .eq('id', existing.id);
+        sellerSaved = !updErr;
       } else {
-        await supabaseAdmin.from('sellers').insert(sellerPayload);
+        const { error: insErr } = await supabaseAdmin.from('sellers').insert(sellerPayload);
+        sellerSaved = !insErr;
       }
     } catch {}
   }
+  return { vaultSaved: Boolean(vaultSaved), sellerSaved: Boolean(sellerSaved) };
 }
 
 /**
@@ -1898,8 +1935,17 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
         socialLinks: JSON.stringify(social),
       });
     } else {
+      const isArtisan = isTenantMatch(targetStoreId, 'artisancrafts');
       await settingsService.create({
-        ...sampleSettings,
+        ...(isArtisan
+          ? sampleSettings
+          : {
+              currency: 'INR',
+              locale: 'en-IN',
+              paymentMethods: '["upi","cards","netbanking","cod"]',
+              policies: '{}',
+              version: 1,
+            }),
         id: `settings_${targetStoreId}`,
         storeId: targetStoreId,
         storeName: resolvedName || targetStoreId,
@@ -1909,7 +1955,7 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
         phone: resolvedPhone || '',
         address: '',
         socialLinks: JSON.stringify(social),
-      });
+      } as any);
     }
   } catch (err: any) {
     console.warn('[completeOrUpdateOnboarding] StoreSettings warning:', err?.message);

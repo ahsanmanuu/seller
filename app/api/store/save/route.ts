@@ -8,7 +8,7 @@ import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-storage';
 import { syncPublishedStoreDirectoryBranding } from '@/lib/branding/server-branding-sync';
-import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import { isGenericFaviconPlaceholder, isPlaceholderArtisanBrand, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
 import { success, error, withApiHandler } from '@/lib/api/response';
 
 async function handleSave(request: NextRequest, _requestId: string) {
@@ -75,6 +75,20 @@ async function handleSave(request: NextRequest, _requestId: string) {
     const storeMeta = blueprint?.store || {};
     const themeMeta = blueprint?.theme || {};
 
+    const safeStoreName =
+      storeMeta.name && !isPlaceholderArtisanBrand(storeMeta.name, targetStoreId)
+        ? String(storeMeta.name).trim()
+        : undefined;
+    const isArtisanTenant = isTenantMatch(targetStoreId, 'artisancrafts');
+    const safeContactEmail =
+      storeMeta.contactEmail && (isArtisanTenant || !/artisancrafts\.in$/i.test(String(storeMeta.contactEmail).trim()))
+        ? String(storeMeta.contactEmail).trim()
+        : undefined;
+    const safeContactPhone =
+      storeMeta.contactPhone && (isArtisanTenant || String(storeMeta.contactPhone).trim() !== '+91 98765 43210')
+        ? String(storeMeta.contactPhone).trim()
+        : undefined;
+
     try {
       await prisma.store.updateMany({
         where: {
@@ -84,7 +98,7 @@ async function handleSave(request: NextRequest, _requestId: string) {
           ],
         },
         data: {
-          ...(storeMeta.name ? { name: storeMeta.name } : {}),
+          ...(safeStoreName ? { name: safeStoreName } : {}),
           ...(storeMeta.description ? { description: storeMeta.description } : {}),
           ...(storeMeta.category ? { category: storeMeta.category } : {}),
         },
@@ -93,14 +107,13 @@ async function handleSave(request: NextRequest, _requestId: string) {
 
     const settingsPatch: Record<string, any> = {
       storeId: targetStoreId,
-      ...(storeMeta.name ? { storeName: storeMeta.name } : {}),
+      ...(safeStoreName ? { storeName: safeStoreName } : {}),
       ...(rawLogo !== undefined ? { logoUrl } : {}),
       ...(rawFav !== undefined ? { faviconUrl } : {}),
       ...(storeMeta.currency ? { currency: storeMeta.currency } : {}),
       ...(storeMeta.locale ? { locale: storeMeta.locale } : {}),
-      ...(storeMeta.contactEmail ? { email: storeMeta.contactEmail } : {}),
-      ...(storeMeta.contactPhone ? { phone: storeMeta.contactPhone } : {}),
-      ...(storeMeta.socialLinks ? { socialLinks: JSON.stringify(storeMeta.socialLinks) } : {}),
+      ...(safeContactEmail ? { email: safeContactEmail } : {}),
+      ...(safeContactPhone ? { phone: safeContactPhone } : {}),
     };
 
     const existingSettings = await settingsService.get(undefined, targetStoreId);
@@ -109,13 +122,23 @@ async function handleSave(request: NextRequest, _requestId: string) {
       syncedSettings = await settingsService.update(existingSettings.id, settingsPatch);
     } else {
       syncedSettings = await settingsService.create({
-        ...sampleSettings,
+        ...(isArtisanTenant ? sampleSettings : {
+          currency: 'INR',
+          locale: 'en-IN',
+          address: '',
+          email: '',
+          phone: '',
+          socialLinks: '{}',
+          paymentMethods: '["upi","cards","netbanking","cod"]',
+          policies: '{}',
+          version: 1,
+        }),
         id: `settings_${targetStoreId}`,
         ...settingsPatch,
-        storeName: storeMeta.name || targetStoreId,
-        logoUrl: logoUrl || (isTenantMatch(targetStoreId, 'artisancrafts') ? sampleSettings.logoUrl : ''),
+        storeName: safeStoreName || targetStoreId,
+        logoUrl: logoUrl || (isArtisanTenant ? sampleSettings.logoUrl : ''),
         faviconUrl: faviconUrl || '',
-      });
+      } as any);
     }
 
     if (supabaseAdmin && isSupabaseConfigured()) {
@@ -177,54 +200,133 @@ async function handleSave(request: NextRequest, _requestId: string) {
         footer_styles: masterFooter?.styles || {},
       };
 
-      const mergedSettingsPayload = {
-        ...(syncedSettings || settingsPatch || {}),
-        storeName: storeMeta.name || targetStoreId,
-        ...(rawLogo !== undefined ? { logoUrl: logoUrl || '' } : {}),
-        ...(rawFav !== undefined ? { faviconUrl: faviconUrl || '' } : {}),
-        blueprint,
-        updatedAt: nowIso,
+      const parseObj = (v: any): Record<string, any> => {
+        if (!v) return {};
+        if (typeof v === 'object' && !Array.isArray(v)) return v;
+        if (typeof v === 'string') {
+          try {
+            const p = JSON.parse(v);
+            return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+          } catch { return {}; }
+        }
+        return {};
       };
 
+      const mergeSettingsForCloud = (prevRaw: any, incomingRaw: any) => {
+        const prev = parseObj(prevRaw);
+        const prevSocial = parseObj(prev.socialLinks);
+        const inc = parseObj(incomingRaw);
+        const incSocial = parseObj(inc.socialLinks);
+        const safePrevName =
+          prev.storeName && !isPlaceholderArtisanBrand(prev.storeName, targetStoreId)
+            ? prev.storeName
+            : undefined;
+        const safeIncName =
+          safeStoreName ||
+          (inc.storeName && !isPlaceholderArtisanBrand(inc.storeName, targetStoreId) ? inc.storeName : undefined);
+        const resolvedEmail =
+          safeContactEmail ||
+          (prev.email && (isArtisanTenant || !/artisancrafts\.in$/i.test(String(prev.email))) ? prev.email : undefined) ||
+          (inc.email && (isArtisanTenant || !/artisancrafts\.in$/i.test(String(inc.email))) ? inc.email : undefined) ||
+          '';
+        const resolvedPhone =
+          safeContactPhone ||
+          (prev.phone && (isArtisanTenant || String(prev.phone).trim() !== '+91 98765 43210') ? prev.phone : undefined) ||
+          (inc.phone && (isArtisanTenant || String(inc.phone).trim() !== '+91 98765 43210') ? inc.phone : undefined) ||
+          '';
+        const mergedSocial = {
+          ...prevSocial,
+          ...incSocial,
+          ...(prevSocial._sellerAuth?.passwordHash ? { _sellerAuth: prevSocial._sellerAuth } : {}),
+        };
+        const preservedAuth = prev._sellerAuth?.passwordHash ? prev._sellerAuth : prevSocial._sellerAuth;
+        return {
+          ...prev,
+          ...(safeIncName || safePrevName ? { storeName: safeIncName || safePrevName } : { storeName: targetStoreId }),
+          ...(rawLogo !== undefined ? { logoUrl: logoUrl || '' } : {}),
+          ...(rawFav !== undefined ? { faviconUrl: faviconUrl || '' } : {}),
+          email: resolvedEmail,
+          phone: resolvedPhone,
+          socialLinks: mergedSocial,
+          ...(preservedAuth ? { _sellerAuth: preservedAuth } : {}),
+          blueprint,
+          updatedAt: nowIso,
+        };
+      };
+
+      const cloudStoreId = result.storeId || targetStoreId;
       await Promise.race([
-        Promise.allSettled([
-          supabaseAdmin
-            .from('stores')
-            .upsert(
-              {
-                id: result.storeId || targetStoreId,
-                slug: storeMeta.slug || targetStoreId,
-                name: storeMeta.name || targetStoreId,
-                ...(storeMeta.category ? { category: storeMeta.category } : {}),
-                theme_config: themeMeta,
-                settings: mergedSettingsPayload,
-              },
-              { onConflict: 'id' }
-            )
-            .then((r) => {
-              if (r.error) console.warn('[api/store/save] stores upsert error:', r.error.message);
-            }),
-          supabaseAdmin
-            .from('store_settings')
-            .upsert(
-              {
-                store_id: targetStoreId,
-                settings: mergedSettingsPayload,
-                updated_at: nowIso,
-              },
-              { onConflict: 'store_id' }
-            )
-            .then((r) => {
-              if (r.error) console.warn('[api/store/save] store_settings upsert error:', r.error.message);
-            }),
-          supabaseAdmin
-            .from('store_themes')
-            .upsert(coreThemeRow, { onConflict: 'id' })
-            .then((r) => {
-              if (r.error) console.warn('[api/store/save] store_themes upsert error:', r.error.message);
-            }),
-        ]),
-        new Promise((resolve) => setTimeout(resolve, 3500)),
+        (async () => {
+          const [prevStRes, prevSsRes] = await Promise.all([
+            supabaseAdmin!
+              .from('stores')
+              .select('id, name, owner_email, settings')
+              .or(`id.eq.${cloudStoreId},slug.eq.${targetStoreId}`)
+              .limit(1)
+              .maybeSingle(),
+            supabaseAdmin!
+              .from('store_settings')
+              .select('settings')
+              .eq('store_id', targetStoreId)
+              .limit(1)
+              .maybeSingle(),
+          ]);
+          const canonicalCloudId = prevStRes?.data?.id || cloudStoreId;
+          const canonicalCloudName =
+            safeStoreName ||
+            (prevStRes?.data?.name && !isPlaceholderArtisanBrand(prevStRes.data.name, targetStoreId)
+              ? prevStRes.data.name
+              : targetStoreId);
+          const mergedStoreSettings = mergeSettingsForCloud(prevStRes?.data?.settings, syncedSettings || settingsPatch);
+          const mergedSsSettings = mergeSettingsForCloud(prevSsRes?.data?.settings, syncedSettings || settingsPatch);
+          // Preserve real owner_email inside settings if missing
+          if (prevStRes?.data?.owner_email && !mergedStoreSettings.email) {
+            mergedStoreSettings.email = prevStRes.data.owner_email;
+          }
+          if (prevStRes?.data?.owner_email && !mergedSsSettings.email) {
+            mergedSsSettings.email = prevStRes.data.owner_email;
+          }
+
+          await Promise.allSettled([
+            supabaseAdmin!
+              .from('stores')
+              .upsert(
+                {
+                  id: canonicalCloudId,
+                  slug: storeMeta.slug || targetStoreId,
+                  name: canonicalCloudName,
+                  ...(storeMeta.category ? { category: storeMeta.category } : {}),
+                  theme_config: themeMeta,
+                  settings: mergedStoreSettings,
+                  updated_at: nowIso,
+                },
+                { onConflict: 'id' }
+              )
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] stores upsert error:', r.error.message);
+              }),
+            supabaseAdmin!
+              .from('store_settings')
+              .upsert(
+                {
+                  store_id: targetStoreId,
+                  settings: mergedSsSettings,
+                  updated_at: nowIso,
+                },
+                { onConflict: 'store_id' }
+              )
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] store_settings upsert error:', r.error.message);
+              }),
+            supabaseAdmin!
+              .from('store_themes')
+              .upsert(coreThemeRow, { onConflict: 'id' })
+              .then((r) => {
+                if (r.error) console.warn('[api/store/save] store_themes upsert error:', r.error.message);
+              }),
+          ]);
+        })(),
+        new Promise((resolve) => setTimeout(resolve, 4500)),
       ]);
     }
 

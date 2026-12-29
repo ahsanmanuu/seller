@@ -418,14 +418,27 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
     if (existingSettings?.id) {
       syncedSettings = await settingsService.update(existingSettings.id, patch);
     } else if (Object.keys(patch).length > 1) {
+      const isArtisan = isLegacyArtisanStore(targetSlug);
       syncedSettings = await settingsService.create({
-        ...sampleSettings,
+        ...(isArtisan
+          ? sampleSettings
+          : {
+              currency: 'INR',
+              locale: 'en-IN',
+              email: '',
+              phone: '',
+              address: '',
+              socialLinks: '{}',
+              paymentMethods: '["upi","cards","netbanking","cod"]',
+              policies: '{}',
+              version: 1,
+            }),
         id: `settings_${targetSlug}`,
         ...patch,
         storeName: safeInputStoreName || targetSlug,
         logoUrl: input.logoUrl || '',
         faviconUrl: input.faviconUrl || '',
-      });
+      } as any);
     }
   } catch {}
 

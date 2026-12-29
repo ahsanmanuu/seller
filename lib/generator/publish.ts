@@ -225,28 +225,49 @@ export async function publishStorefront(params: {
     if (isSupabaseConfigured() && supabaseAdmin && !process.env.VITEST) {
       try {
         await Promise.race([
-          Promise.allSettled([
-            supabaseAdmin
+          (async () => {
+            const { data: existingStore } = await supabaseAdmin!
               .from('stores')
-              .upsert(
-                {
-                  id: storeId,
-                  name: storeName,
-                  slug: storeId,
-                  theme_config: blueprint.theme,
-                  preferences: {
-                    logoUrl: effectiveLogoUrl || '',
-                    faviconUrl: effectiveFaviconUrl || effectiveLogoUrl || '',
-                    isPublished: true,
-                    publishedUrl: localUrl,
-                    lastPublishedAt: publishedAt,
+              .select('id, name, preferences')
+              .or(`id.eq.${storeId},slug.eq.${storeId}`)
+              .limit(1)
+              .maybeSingle();
+            const prevPrefs =
+              existingStore?.preferences &&
+              typeof existingStore.preferences === 'object' &&
+              !Array.isArray(existingStore.preferences)
+                ? existingStore.preferences
+                : {};
+            const isLegacyArtisan = /^(artisancrafts|store_artisan_01)$/i.test(storeId);
+            const safePublishName =
+              storeName && (isLegacyArtisan || !/artisancrafts\s*by\s*priya/i.test(String(storeName)))
+                ? storeName
+                : existingStore?.name && (isLegacyArtisan || !/artisancrafts\s*by\s*priya/i.test(String(existingStore.name)))
+                  ? existingStore.name
+                  : storeId;
+            await Promise.allSettled([
+              supabaseAdmin!
+                .from('stores')
+                .upsert(
+                  {
+                    id: existingStore?.id || storeId,
+                    name: safePublishName,
+                    slug: storeId,
+                    theme_config: blueprint.theme,
+                    preferences: {
+                      ...prevPrefs,
+                      logoUrl: effectiveLogoUrl || prevPrefs.logoUrl || '',
+                      faviconUrl: effectiveFaviconUrl || effectiveLogoUrl || prevPrefs.faviconUrl || '',
+                      isPublished: true,
+                      publishedUrl: localUrl,
+                      lastPublishedAt: publishedAt,
+                    },
                   },
-                },
-                { onConflict: 'id' }
-              ),
-            supabaseAdmin
-              .from('store_themes')
-              .upsert(
+                  { onConflict: 'id' }
+                ),
+              supabaseAdmin!
+                .from('store_themes')
+                .upsert(
                 {
                   id: `theme_${storeId}_${String(blueprint.theme?.preset || 'custom')}`,
                   store_id: storeId,
@@ -264,7 +285,8 @@ export async function publishStorefront(params: {
                 },
                 { onConflict: 'id' }
               ),
-          ]),
+            ]);
+          })(),
           new Promise((resolve) => setTimeout(resolve, 3500)),
         ]);
       } catch { }

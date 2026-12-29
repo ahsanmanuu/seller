@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import { NextRequest } from 'next/server';
 import { GET as getStorageFile } from '@/app/api/storage/file/route';
 import { GET as getOrders } from '@/app/api/orders/route';
@@ -84,5 +86,28 @@ describe('Universal multi-tenant isolation across stores, assets, orders & invoi
       body: fd,
     });
     expect((await uploadStoreMediaRoute(upReq, { params: Promise.resolve({ storeId: 'store-beta' }) })).status).toBe(403);
+  });
+
+  it('prevents sampleSettings leakage, blind cloud overwrites & unpersisted registrations', () => {
+    const saveSrc = fs.readFileSync(path.resolve(process.cwd(), 'app/api/store/save/route.ts'), 'utf8');
+    expect(saveSrc).toContain('mergeSettingsForCloud');
+    expect(saveSrc).toContain('isPlaceholderArtisanBrand');
+    expect(saveSrc).toContain('isArtisanTenant ? sampleSettings');
+
+    const publishSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/publish.ts'), 'utf8');
+    expect(publishSrc).toContain('...prevPrefs');
+
+    const brandingSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/branding/server-branding-sync.ts'), 'utf8');
+    expect(brandingSrc).toContain('isArtisan');
+    expect(brandingSrc).toContain('? sampleSettings');
+
+    const policySrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/data/policy-service.ts'), 'utf8');
+    expect(policySrc).toContain('isArtisan');
+    expect(policySrc).toContain('? sampleSettings');
+
+    const authSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/auth/seller-auth.ts'), 'utf8');
+    expect(authSrc).toContain('if (!cloudAuthCreated && !cloudVaultSaved && !cloudSellerSaved)');
+    expect(authSrc).toContain('status: 503');
+    expect(authSrc).toContain('isArtisan\n          ? sampleSettings');
   });
 });

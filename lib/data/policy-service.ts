@@ -745,8 +745,23 @@ export const policyService = {
     if (currentSettings) {
       await settingsService.update(currentSettings.id, { policies: policiesJson });
     } else {
+      const isArtisan = /^(artisancrafts|store_artisan_01)$/i.test(scopedStoreId);
       await settingsService.create({
-        ...sampleSettings,
+        ...(isArtisan
+          ? sampleSettings
+          : {
+              storeName: scopedStoreId,
+              logoUrl: '',
+              faviconUrl: '',
+              currency: 'INR',
+              locale: 'en-IN',
+              email: '',
+              phone: '',
+              address: '',
+              socialLinks: '{}',
+              paymentMethods: '["upi","cards","netbanking","cod"]',
+              version: 1,
+            }),
         id: `settings_${scopedStoreId}`,
         storeId: scopedStoreId,
         policies: policiesJson,
