@@ -2,6 +2,20 @@ export function isLocalHostname(hostname: string): boolean {
   return /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/i.test(String(hostname || '').trim());
 }
 
+export function isPlatformStoreHostname(hostname: string): boolean {
+  const bare = String(hostname || '').trim().toLowerCase().split(':')[0].replace(/^www\./, '');
+  if (!bare || isLocalHostname(bare)) return true;
+  if (bare.endsWith('.onrender.com') || bare.endsWith('.vercel.app')) return true;
+  if (bare === 'sellerhub.in' || bare.endsWith('.sellerhub.in')) return true;
+  return false;
+}
+
+function cleanCustomPagePath(rawPage?: string): string {
+  const p = cleanPage(rawPage).replace(/\.html?$/i, '');
+  if (!p || p.toLowerCase() === 'index') return '/';
+  return `/${p}`;
+}
+
 function cleanSlug(rawSlug: string): string {
   return String(rawSlug || 'artisancrafts')
     .trim()
@@ -54,10 +68,9 @@ function normalizeExplicitCloudBase(): string {
 
 /**
  * Resolves the browser-accessible live storefront URL for a store slug:
- * - Always routes through the running Next.js app's unified `/published/<slug>/<page>`
- *   endpoint on the current origin (both locally, e.g. `http://localhost:3000/published/<slug>/index.html`,
- *   and on Render, e.g. `https://seller-j37x.onrender.com/published/<slug>/index.html`),
- *   so published & future-published stores never hit an unstarted `localhost:4100` server (`ERR_CONNECTION_REFUSED`).
+ * - On a custom domain (explicit `options.customDomain`, browser origin, or request host),
+ *   ALWAYS returns clean root URLs (`https://dtechcart.in/` or `https://dtechcart.in/shop`).
+ * - On platform hosts (localhost / Render), routes through `/published/<slug>/<page>`.
  */
 export function resolvePublishedStoreUrl(
   storeSlug: string,
@@ -65,22 +78,35 @@ export function resolvePublishedStoreUrl(
     request?: { headers?: { get(name: string): string | null }; url?: string } | null;
     page?: string;
     port?: number;
+    customDomain?: string | null;
   }
 ): string {
   const slug = cleanSlug(storeSlug);
   const page = options?.page ? cleanPage(options.page) : 'index.html';
   const relativePublished = `/published/${slug}/${page}`;
 
-  // Browser context: always bind to the active origin (works on localhost:3000, 127.0.0.1, Render, custom domains)
+  // Explicit custom domain configured for this store
+  const explicitCustom = String(options?.customDomain || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (explicitCustom && !isPlatformStoreHostname(explicitCustom)) {
+    return `https://${explicitCustom}${cleanCustomPagePath(page)}`;
+  }
+
+  // Browser context: clean root path on custom domains, /published/<slug>/<page> on platform hosts
   if (typeof window !== 'undefined' && window.location) {
+    if (!isPlatformStoreHostname(window.location.hostname)) {
+      return `${window.location.origin}${cleanCustomPagePath(page)}`;
+    }
     return `${window.location.origin}${relativePublished}`;
   }
 
-  // Server request origin context (e.g. Render https://seller-j37x.onrender.com or local http://localhost:3000)
+  // Server request origin context (e.g. Render https://seller-j37x.onrender.com or custom domain https://dtechcart.in)
   const reqOrigin = getRequestOrigin(options?.request);
   if (reqOrigin) {
     try {
       const u = new URL(reqOrigin);
+      if (!isPlatformStoreHostname(u.hostname)) {
+        return `${u.origin}${cleanCustomPagePath(page)}`;
+      }
       const isInternalRenderLoopback =
         isLocalHostname(u.hostname) &&
         (process.env.RENDER === 'true' || Boolean(process.env.RENDER_SERVICE_ID) || u.port === '10000' || u.port === '4100');

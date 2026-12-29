@@ -82,6 +82,63 @@ async function readCandidateBuffer(
   return null;
 }
 
+function isCustomDomainHost(rawHost?: string | null): boolean {
+  const bare = String(rawHost || '')
+    .split(',')[0]
+    .trim()
+    .split(':')[0]
+    .toLowerCase()
+    .replace(/^www\./, '');
+  if (!bare) return false;
+  if (bare === 'localhost' || bare === '127.0.0.1' || bare === '0.0.0.0') return false;
+  if (bare.endsWith('.onrender.com') || bare.endsWith('.vercel.app')) return false;
+  if (bare === 'sellerhub.in' || bare.endsWith('.sellerhub.in')) return false;
+  return true;
+}
+
+function rewriteHtmlLinksForCustomDomain(html: string, storeSlug: string): string {
+  const escSlug = storeSlug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pubPrefixRe = new RegExp(`^\\/(?:published|store)\\/${escSlug}(?:\\/(.*))?$`, 'i');
+  return html.replace(/(<a\b[^>]*?\bhref=)(["'])([^"']*)(\2)/gi, (match, prefix, quote, rawHref, closeQuote) => {
+    const href = String(rawHref || '').trim();
+    if (!href || href.startsWith('#') || href.startsWith('?') || /^(mailto:|tel:|javascript:|data:|blob:|https?:|\/\/)/i.test(href)) {
+      return match;
+    }
+    const hashIdx = href.indexOf('#');
+    const hashPart = hashIdx >= 0 ? href.slice(hashIdx) : '';
+    const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+    const qIdx = withoutHash.indexOf('?');
+    const queryPart = qIdx >= 0 ? withoutHash.slice(qIdx) : '';
+    const pathPart = (qIdx >= 0 ? withoutHash.slice(0, qIdx) : withoutHash).trim();
+    if (!pathPart || /^(?:\/?(?:api|static|uploads|_next)\/|(?:\.\/)?(?:assets|data)\/)/i.test(pathPart)) {
+      return match;
+    }
+    let clean = pathPart;
+    const pm = clean.match(pubPrefixRe);
+    if (pm) {
+      clean = String(pm[1] || '');
+    } else if (/^\.\//.test(clean)) {
+      clean = clean.slice(2);
+    } else if (clean.startsWith('/')) {
+      clean = clean.slice(1);
+    }
+    clean = clean.replace(/^\/+|\/+$/g, '');
+    if (!clean || /^index(?:\.html?)?$/i.test(clean)) {
+      return `${prefix}${quote}/${queryPart}${hashPart}${closeQuote}`;
+    }
+    // Convert sibling HTML files (shop.html, about.html, cart.html, checkout.html) to clean paths (/shop, /about, /cart)
+    if (/\.html?$/i.test(clean)) {
+      const noExt = clean.replace(/\.html?$/i, '');
+      return `${prefix}${quote}/${noExt}${queryPart}${hashPart}${closeQuote}`;
+    }
+    // Ensure relative clean slugs become root-relative (/shop, /product/123)
+    if (!pathPart.startsWith('/')) {
+      return `${prefix}${quote}/${clean}${queryPart}${hashPart}${closeQuote}`;
+    }
+    return match;
+  });
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string[] }> | { slug: string[] } }
@@ -93,12 +150,20 @@ export async function GET(
       return new NextResponse('Store Not Found', { status: 404 });
     }
 
+    const effectiveHost =
+      request.headers.get('x-sh-custom-domain-host') ||
+      request.headers.get('x-forwarded-host') ||
+      request.headers.get('host') ||
+      '';
+    const isCustomDomain =
+      Boolean(request.headers.get('x-sh-custom-domain-host')) || isCustomDomainHost(effectiveHost);
+
     const baseDir = path.resolve(process.cwd(), 'published');
     const rawStoreSegment = slugParts[0];
 
     // Redirect bare `/published/<slug>` (no trailing file) to `/published/<slug>/index.html`
-    // so relative CSS/JS/asset URLs and HTML MIME types resolve identically on local disk and Render cloud storage.
-    if (slugParts.length === 1 && !path.extname(rawStoreSegment)) {
+    // ONLY on platform hosts. On custom domains (e.g. dtechcart.in), serve index.html directly at "/".
+    if (slugParts.length === 1 && !path.extname(rawStoreSegment) && !isCustomDomain) {
       const targetUrl = new URL(`/published/${rawStoreSegment}/index.html`, 'http://localhost');
       request.nextUrl.searchParams.forEach((val, key) => {
         targetUrl.searchParams.set(key, val);
@@ -114,8 +179,9 @@ export async function GET(
 
     // If this is a page request without `.html` (e.g. `/published/<slug>/shop`, `/published/<slug>/story`,
     // `/published/<slug>/about`, `/published/<slug>/contact`, `/published/<slug>/product/123`)
-    // OR has a trailing slash (`/published/<slug>/shop/`), redirect 307 to the canonical `.html` file
-    // so relative `assets/css/store.css`, `assets/js/store.js`, and store.js pathname checks all succeed.
+    // OR has a trailing slash (`/published/<slug>/shop/`):
+    // - On platform hosts: redirect 307 to the canonical `.html` file.
+    // - On custom domains: NEVER expose `/published/<slug>/...` — serve the resolved HTML directly with HTTP 200!
     if (!isStaticAssetRequest(relInsideStore)) {
       const userPortalView = resolveUnifiedUserPortalRoute(relInsideStore);
       const lastRawSeg = slugParts[slugParts.length - 1] || '';
@@ -134,7 +200,7 @@ export async function GET(
       const hasHtmlExt = /\.html?$/i.test(lastSeg);
       const hasTrailingSlash = request.nextUrl.pathname.endsWith('/');
 
-      if (!hasHtmlExt || hasTrailingSlash) {
+      if ((!hasHtmlExt || hasTrailingSlash) && !isCustomDomain) {
         const targetUrl = new URL(`/published/${rawStoreSegment}/${resolvedTarget.fileName}`, 'http://localhost');
         request.nextUrl.searchParams.forEach((val, key) => {
           targetUrl.searchParams.set(key, val);
@@ -321,12 +387,20 @@ export async function GET(
 
       // Ensure relative assets/ and data/ URLs resolve on custom domains (e.g. https://dtechcart.in/)
       // where the browser base path is "/" instead of "/published/<slug>/".
-      const assetBasePrefix = `/published/${encodeURIComponent(String(found.matchedSlug || rawStoreSegment))}/`;
+      const matchedSlugFinal = String(found.matchedSlug || rawStoreSegment);
+      const assetBasePrefix = `/published/${encodeURIComponent(matchedSlugFinal)}/`;
       html = html
         .replace(/(\b(?:src|href|poster|data-src)=["'])(?:\.\/)?(assets\/|data\/)/gi, `$1${assetBasePrefix}$2`)
         .replace(/(url\(\s*['"]?)(?:\.\/)?(assets\/)/gi, `$1${assetBasePrefix}$2`);
+
+      // On custom domains, rewrite all internal <a href> links to spotless clean URLs (/, /shop, /about, /cart, etc.)
+      if (isCustomDomain) {
+        html = rewriteHtmlLinksForCustomDomain(html, matchedSlugFinal);
+      }
+
       if (!html.includes('sellerhub-custom-domain-base')) {
-        const assetShim = `<script id="sellerhub-custom-domain-base">(function(){if(location.pathname.indexOf('/published/')===0)return;var base=${JSON.stringify(assetBasePrefix)};var origFetch=window.fetch;if(typeof origFetch==='function'){window.fetch=function(input,init){try{if(typeof input==='string'&&/^(?:\\.\\/)?(?:assets|data)\\//.test(input)){input=base+input.replace(/^\\.\\//,'');}}catch(_){}return origFetch.call(this,input,init);};}})();</script>`;
+        const slugJson = JSON.stringify(matchedSlugFinal);
+        const assetShim = `<script id="sellerhub-custom-domain-base">(function(){var h=String(location.hostname||'').toLowerCase().replace(/^www\\./,'');var isPlatform=!h||h==='localhost'||h==='127.0.0.1'||h==='0.0.0.0'||/\\.(onrender\\.com|vercel\\.app)$/.test(h)||h==='sellerhub.in'||h.endsWith('.sellerhub.in');if(isPlatform)return;var slug=${slugJson};var base=${JSON.stringify(assetBasePrefix)};try{var m=location.pathname.match(new RegExp('^/(?:published|store)/'+slug.replace(/[.*+?^$\{\}()|[\\]\\\\]/g,'\\\\$&')+'(?:/(.*))?$','i'));if(m){var rest=String(m[1]||'').replace(/^\\/+|\\/+$/g,'');if(!/^(assets|data)\\//i.test(rest)){var clean=(!rest||/^index(?:\\.html?)?$/i.test(rest))?'/':('/'+rest.replace(/\\.html?$/i,''));history.replaceState(null,'',clean+location.search+location.hash);}}else if(/^\\/index(?:\\.html?)?$/i.test(location.pathname)){history.replaceState(null,'','/'+location.search+location.hash);}}catch(_){}var origFetch=window.fetch;if(typeof origFetch==='function'){window.fetch=function(input,init){try{if(typeof input==='string'&&/^(?:\\.\\/)?(?:assets|data)\\//.test(input)){input=base+input.replace(/^\\.\\//,'');}}catch(_){}return origFetch.call(this,input,init);};}document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var rh=a.getAttribute('href')||'';if(!rh||rh.startsWith('#')||rh.startsWith('?')||/^(mailto:|tel:|javascript:|data:|blob:|https?:|\\/\\/)/i.test(rh))return;if(/^(?:\\/?(?:api|static|uploads|_next)\\/|(?:\\.\\/)?(?:assets|data)\\/)/i.test(rh))return;var hi=rh.indexOf('#');var hp=hi>=0?rh.slice(hi):'';var wh=hi>=0?rh.slice(0,hi):rh;var qi=wh.indexOf('?');var qp=qi>=0?wh.slice(qi):'';var pp=(qi>=0?wh.slice(0,qi):wh).replace(/^\\.\\//,'').replace(/^\\/+|\\/+$/g,'');var pubRe=new RegExp('^(?:published|store)/'+slug.replace(/[.*+?^$\{\}()|[\\]\\\\]/g,'\\\\$&')+'(?:/(.*))?$','i');var pm=pp.match(pubRe);if(pm)pp=String(pm[1]||'').replace(/^\\/+|\\/+$/g,'');if(!pp||/^index(?:\\.html?)?$/i.test(pp)){e.preventDefault();location.href='/'+qp+hp;}else if(/\\.html?$/i.test(pp)){e.preventDefault();location.href='/'+pp.replace(/\\.html?$/i,'')+qp+hp;}}catch(_){}},true);})();</script>`;
         html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${assetShim}\n</head>`) : `${assetShim}\n${html}`;
       }
 

@@ -7,12 +7,14 @@ import { extractStoreIdFromRequest, normalizeTenantStoreId } from '@/lib/securit
 import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@/lib/auth/seller-auth';
 import { settingsService } from '@/lib/data/settings';
 import { listStoreMedia, fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
+import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+  try { await ensureHydratedFromSupabase(false); } catch {}
   const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
   const targetStoreId = resolveSellerTargetStoreId(request, undefined, 'artisancrafts');
 
@@ -99,32 +101,35 @@ export async function GET(request: NextRequest) {
 
   const builderUrl = `/builder?store=${encodeURIComponent(storeSlug)}`;
 
-  return NextResponse.json({
-    success: true,
-    // Top-level aliases (additive): ranking page + other clients read these directly.
-    storeId,
-    slug: storeSlug,
-    activeStoreId: storeId,
-    store: {
-      id: storeId,
-      name: storeName,
+  return NextResponse.json(
+    {
+      success: true,
+      // Top-level aliases (additive): ranking page + other clients read these directly.
+      storeId,
       slug: storeSlug,
-      category,
-      email,
-      phone,
-      logoUrl,
-      faviconUrl,
+      activeStoreId: storeId,
+      store: {
+        id: storeId,
+        name: storeName,
+        slug: storeSlug,
+        category,
+        email,
+        phone,
+        logoUrl,
+        faviconUrl,
+        localStoreUrl,
+        publishedUrl,
+        builderUrl,
+        isPublished,
+      },
+      authenticated: Boolean(cookieStoreId),
+      cookieStoreId: cookieStoreId || null,
+      isFreshStore: false,
       localStoreUrl,
       publishedUrl,
       builderUrl,
-      isPublished,
     },
-    authenticated: Boolean(cookieStoreId),
-    cookieStoreId: cookieStoreId || null,
-    isFreshStore: false,
-    localStoreUrl,
-    publishedUrl,
-    builderUrl,
-  });
+    { headers: { 'Cache-Control': 'no-store, private' } }
+  );
 }
 

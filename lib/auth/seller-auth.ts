@@ -966,23 +966,29 @@ export async function registerSellerAndStore(body: Record<string, any>) {
           if (!authErr && createdAuth?.user?.id) {
             authUserId = createdAuth.user.id;
           } else if (authErr && /already|exists|registered/i.test(authErr.message || '')) {
-            const { data: listData } = await sbAdmin.auth.admin.listUsers();
-            const existingAuth = (listData?.users || []).find(
-              (u: any) => String(u.email || '').toLowerCase() === userEmail
-            );
+            let existingAuth: any = null;
+            for (let pg = 1; pg <= 10 && !existingAuth; pg++) {
+              const { data: listData } = await sbAdmin.auth.admin.listUsers({ page: pg, perPage: 100 });
+              const users = Array.isArray(listData?.users) ? listData.users : [];
+              existingAuth = users.find((u: any) => String(u.email || '').toLowerCase() === userEmail) || null;
+              if (users.length < 100) break;
+            }
             if (existingAuth) {
-              authUserId = existingAuth.id;
-              await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
-                password: pwd,
-                user_metadata: {
-                  ...(existingAuth.user_metadata || {}),
-                  full_name: userStoreName,
-                  phone: rawMobile,
-                  store_id: storeId,
-                  store_name: userStoreName,
-                  role: 'SELLER',
-                },
-              });
+              const existingMetaStore = String(existingAuth.user_metadata?.store_id || '').trim();
+              if (!existingMetaStore || isTenantMatch(existingMetaStore, storeId)) {
+                authUserId = existingAuth.id;
+                await sbAdmin.auth.admin.updateUserById(existingAuth.id, {
+                  password: pwd,
+                  user_metadata: {
+                    ...(existingAuth.user_metadata || {}),
+                    full_name: userStoreName,
+                    phone: rawMobile,
+                    store_id: storeId,
+                    store_name: userStoreName,
+                    role: 'SELLER',
+                  },
+                });
+              }
             }
           } else if (authErr) {
             console.warn('[SellerAuth] auth.admin.createUser notice:', authErr.message);
@@ -1478,7 +1484,7 @@ export async function loginSeller(body: Record<string, any>) {
     try {
       let supabaseErrorCount = 0;
       const escapeLike = (v: string) => v.replace(/[%_\\]/g, (ch) => '\\' + ch);
-      const finishSupabaseLogin = async (storeObj: {
+      const finishSupabaseLogin = async (rawStoreObj: {
         id: string;
         slug: string;
         name: string;
@@ -1486,6 +1492,26 @@ export async function loginSeller(body: Record<string, any>) {
         owner_email: string;
         phone: string;
       }, hash?: string, salt?: string) => {
+        // Resolve canonical id/slug/name from public.stores so mismatched store_id vs slug never opens a wrong tenant
+        let storeObj = { ...rawStoreObj };
+        try {
+          const { data: canonicalStore } = await supabaseAdmin!
+            .from('stores')
+            .select('id, slug, name, category, owner_email, phone')
+            .or(`id.eq.${rawStoreObj.id},slug.eq.${rawStoreObj.slug},slug.eq.${rawStoreObj.id}`)
+            .limit(1)
+            .maybeSingle();
+          if (canonicalStore?.id) {
+            storeObj = {
+              id: String(canonicalStore.id),
+              slug: String(canonicalStore.slug || canonicalStore.id),
+              name: String(canonicalStore.name || rawStoreObj.name || canonicalStore.slug),
+              category: String(canonicalStore.category || rawStoreObj.category || 'general'),
+              owner_email: email,
+              phone: String(canonicalStore.phone || rawStoreObj.phone || ''),
+            };
+          }
+        } catch {}
         // Heal local cache synchronously (bounded to 2.5s) so the immediate /seller redirect sees the store row
         await Promise.race([
           healLocalSellerCredentialCache({
@@ -1725,8 +1751,10 @@ export async function loginSeller(body: Record<string, any>) {
       // 3e. Isolated Supabase Auth password verification (ephemeral client — NEVER mutates supabaseAdmin!)
       const authUser = await verifySupabaseAuthPasswordIsolated(email, password);
       if (authUser) {
-        const metaStoreId = authUser.user_metadata?.store_id || sellerRow?.store_id || sbStores[0]?.slug || sbStores[0]?.id || requestedStoreId || 'artisancrafts';
-        if (!requestedStoreId || isTenantMatch(requestedStoreId, metaStoreId)) {
+        const metaStoreId = String(
+          authUser.user_metadata?.store_id || sellerRow?.store_id || sbStores[0]?.slug || sbStores[0]?.id || ''
+        ).trim();
+        if (metaStoreId && (!requestedStoreId || isTenantMatch(requestedStoreId, metaStoreId))) {
           return await finishSupabaseLogin({
             id: metaStoreId,
             slug: metaStoreId,
@@ -2066,6 +2094,19 @@ export async function completeOrUpdateOnboarding(body: Record<string, any>, fall
             { onConflict: 'email' }
           );
           if (slErr) console.warn('[SellerAuth.onboarding] sellers upsert error:', slErr.message);
+          // Keep seller_credentials_vault slug/name/onboarding metadata synced strictly for this owner email
+          await sbAdmin
+            .from('seller_credentials_vault')
+            .update({
+              store_id: targetStoreId,
+              store_slug: finalSlug,
+              store_name: updatedStore.name,
+              onboarding_status: status,
+              onboarding_step: step,
+              updated_at: nowIso,
+            })
+            .eq('email', resolvedEmail)
+            .eq('store_id', targetStoreId);
         }
 
         await Promise.allSettled([

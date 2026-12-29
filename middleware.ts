@@ -455,25 +455,83 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Multi-tenant custom domain routing (e.g. dtechcart.in -> /published/tkart/index.html)
+  // Multi-tenant custom domain routing (e.g. dtechcart.in -> clean root "/" with internal rewrite to /published/tkart/index.html)
   const effectivePageHost = request.headers.get('x-forwarded-host') || host;
-  const isReservedPlatformPath = RESERVED_PLATFORM_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix)
-  );
-  if (!isReservedPlatformPath) {
+  const barePageHost = String(effectivePageHost || '')
+    .split(',')[0]
+    .trim()
+    .split(':')[0]
+    .toLowerCase();
+  const isCustomHost = !isPlatformHost(barePageHost.replace(/^www\./, ''));
+  if (isCustomHost) {
     const mappedSlug = await resolveCustomDomainSlug(effectivePageHost);
     if (mappedSlug) {
-      let targetPath = '';
-      if (pathname === '/' || pathname === '/index' || pathname === '/index.html') {
-        targetPath = `/published/${mappedSlug}/index.html`;
-      } else if (pathname.startsWith('/product/') || pathname === '/collections' || pathname.startsWith('/collections/')) {
-        targetPath = `/store/${mappedSlug}${pathname}`;
-      } else {
-        const cleanSub = pathname.replace(/^\/+/, '');
-        targetPath = `/published/${mappedSlug}/${cleanSub}`;
+      const originProto = isHttps ? 'https' : 'http';
+      const canonicalHost = barePageHost || host;
+      const toCleanCustomPath = (rawSub: string): string => {
+        const cleaned = String(rawSub || '').replace(/^\/+|\/+$/g, '');
+        if (!cleaned || /^index(?:\.html?)?$/i.test(cleaned)) return '/';
+        return `/${cleaned.replace(/\.html?$/i, '')}`;
+      };
+
+      // 1. Permanently redirect ugly /published/<slug>/... HTML URLs to clean custom-domain paths (keep assets/data untouched!)
+      const pubMatch = pathname.match(/^\/published\/([^/]+)(?:\/(.*))?$/i);
+      if (pubMatch) {
+        const urlSlug = pubMatch[1];
+        const rest = String(pubMatch[2] || '').replace(/^\/+/, '');
+        const isAssetOrData =
+          rest.toLowerCase().startsWith('assets/') ||
+          rest.toLowerCase().startsWith('data/') ||
+          Boolean(rest.match(/\.(css|js|mjs|json|webmanifest|xml|txt|svg|png|jpg|jpeg|webp|gif|avif|ico|mp4|webm|mov|woff|woff2|ttf)$/i));
+        if (!isAssetOrData && urlSlug.toLowerCase() === mappedSlug.toLowerCase()) {
+          const cleanPath = toCleanCustomPath(rest);
+          return NextResponse.redirect(
+            new URL(`${cleanPath}${search || ''}`, `${originProto}://${canonicalHost}`),
+            308
+          );
+        }
       }
-      const targetUrl = new URL(`${targetPath}${search || ''}`, request.url);
-      return await ensureCsrfCookie(NextResponse.rewrite(targetUrl));
+
+      // 2. Permanently redirect ugly /store/<slug>/... URLs on the custom domain to clean paths
+      const storeMatch = pathname.match(/^\/store\/([^/]+)(?:\/(.*))?$/i);
+      if (storeMatch && storeMatch[1].toLowerCase() === mappedSlug.toLowerCase()) {
+        const cleanPath = toCleanCustomPath(storeMatch[2] || '');
+        return NextResponse.redirect(
+          new URL(`${cleanPath}${search || ''}`, `${originProto}://${canonicalHost}`),
+          308
+        );
+      }
+
+      // 3. Redirect /index or /index.html on custom domain to clean "/"
+      if (pathname === '/index' || pathname === '/index.html') {
+        return NextResponse.redirect(
+          new URL(`/${search || ''}`, `${originProto}://${canonicalHost}`),
+          308
+        );
+      }
+
+      // 4. Rewrite clean custom-domain page routes internally while keeping the browser URL spotless
+      const isReservedPlatformPath = RESERVED_PLATFORM_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(prefix)
+      );
+      if (!isReservedPlatformPath) {
+        let targetPath = '';
+        if (pathname === '/') {
+          targetPath = `/published/${mappedSlug}/index.html`;
+        } else if (pathname.startsWith('/product/') || pathname === '/collections' || pathname.startsWith('/collections/')) {
+          targetPath = `/store/${mappedSlug}${pathname}`;
+        } else {
+          const cleanSub = pathname.replace(/^\/+/, '');
+          targetPath = `/published/${mappedSlug}/${cleanSub}`;
+        }
+        const targetUrl = new URL(`${targetPath}${search || ''}`, request.url);
+        const reqHeaders = new Headers(request.headers);
+        reqHeaders.set('x-sh-custom-domain-host', canonicalHost);
+        reqHeaders.set('x-sh-custom-domain-slug', mappedSlug);
+        return await ensureCsrfCookie(
+          NextResponse.rewrite(targetUrl, { request: { headers: reqHeaders } })
+        );
+      }
     }
   }
 

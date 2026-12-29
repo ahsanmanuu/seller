@@ -21,6 +21,7 @@ import {
   resolveAuthenticatedSellerStoreId,
   resolveSellerTargetStoreId,
 } from '@/lib/auth/seller-auth';
+import { buildSecureCookieOptions, isHttpsRequest } from '@/lib/security/cookies';
 import { successCompat, error, created, withApiHandler } from '@/lib/api/response';
 
 export const dynamic = 'force-dynamic';
@@ -192,6 +193,7 @@ export async function GET(
 
   // 1. Context: /api/seller/context OR /api/seller/[storeId]/context
   if (fullPath === 'context' || parts[parts.length - 1] === 'context') {
+    await ensureSellerHydration(request);
     const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
     const requestedStoreId = resolveSellerTargetStoreId(
       request,
@@ -200,7 +202,10 @@ export async function GET(
     );
     const authenticated = Boolean(cookieStoreId);
     const ctx = await getActiveStoreContext(requestedStoreId, cookieStoreId);
-    return NextResponse.json({ ...ctx, authenticated, cookieStoreId: cookieStoreId || null });
+    return NextResponse.json(
+      { ...ctx, authenticated, cookieStoreId: cookieStoreId || null },
+      { headers: { 'Cache-Control': 'no-store, private' } }
+    );
   }
 
   // 2b. Merchant Profile: /api/seller/[storeId]/profile
@@ -785,14 +790,12 @@ export async function POST(
     try {
       const body = await request.json().catch(() => ({}));
       const resPayload = await registerSellerAndStore(body);
-      const response = NextResponse.json(resPayload, { status: resPayload.status || 200 });
+      const response = NextResponse.json(resPayload, {
+        status: resPayload.status || 200,
+        headers: { 'Cache-Control': 'no-store, private' },
+      });
       if (resPayload.success && resPayload.token) {
-        response.cookies.set(SELLER_SESSION_COOKIE, resPayload.token, {
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 7 * 24 * 60 * 60,
-        });
+        response.cookies.set(SELLER_SESSION_COOKIE, resPayload.token, buildSecureCookieOptions(request, 7 * 24 * 60 * 60));
       }
       return response;
     } catch (err: any) {
@@ -807,14 +810,12 @@ export async function POST(
     try {
       const body = await request.json().catch(() => ({}));
       const resPayload = await loginSeller(body);
-      const response = NextResponse.json(resPayload, { status: resPayload.status || 200 });
+      const response = NextResponse.json(resPayload, {
+        status: resPayload.status || 200,
+        headers: { 'Cache-Control': 'no-store, private' },
+      });
       if (resPayload.success && resPayload.token) {
-        response.cookies.set(SELLER_SESSION_COOKIE, resPayload.token, {
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 7 * 24 * 60 * 60,
-        });
+        response.cookies.set(SELLER_SESSION_COOKIE, resPayload.token, buildSecureCookieOptions(request, 7 * 24 * 60 * 60));
       }
       return response;
     } catch (err: any) {
@@ -929,14 +930,12 @@ export async function POST(
           }
         } catch { }
       }
-      const response = NextResponse.json(result, { status: result.status || 200 });
+      const response = NextResponse.json(result, {
+        status: result.status || 200,
+        headers: { 'Cache-Control': 'no-store, private' },
+      });
       if (result?.success && result?.token) {
-        response.cookies.set(SELLER_SESSION_COOKIE, result.token, {
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: 7 * 24 * 60 * 60,
-        });
+        response.cookies.set(SELLER_SESSION_COOKIE, result.token, buildSecureCookieOptions(request, 7 * 24 * 60 * 60));
       }
       return response;
     } catch (e: any) {
@@ -1124,11 +1123,17 @@ export async function POST(
   }
 
   if (fullPath.includes('auth/logout')) {
-    const response = NextResponse.json({
-      success: true,
-      message: 'Logged out successfully.',
+    const response = NextResponse.json(
+      { success: true, message: 'Logged out successfully.' },
+      { headers: { 'Cache-Control': 'no-store, private' } }
+    );
+    response.cookies.set(SELLER_SESSION_COOKIE, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isHttpsRequest(request),
+      path: '/',
+      maxAge: 0,
     });
-    response.cookies.delete(SELLER_SESSION_COOKIE);
     return response;
   }
 

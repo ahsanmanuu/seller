@@ -7233,13 +7233,27 @@
       await fetch('/api/seller/auth/logout', { method: 'POST' });
     } catch(err) {}
 
-    // Purge all credentials & local session
-    localStorage.removeItem('sellerhub_active_store_id');
-    localStorage.removeItem('sellerhub_current_store');
-    localStorage.removeItem('sellerhub_local_store_url');
-    localStorage.removeItem('sellerhub_auth_token');
-    localStorage.removeItem('sellerhub_auth_user');
-    localStorage.removeItem('sellerhub_onboarding_pending');
+    // Purge all credentials & local cross-tenant session keys
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (
+          k === 'sellerhub_active_store_id' ||
+          k === 'sellerhub_store_id' ||
+          k === 'sellerhub_cached_store' ||
+          k === 'sellerhub_current_store' ||
+          k === 'sellerhub_local_store_url' ||
+          k === 'sellerhub_auth_token' ||
+          k === 'sellerhub_auth_user' ||
+          k === 'sellerhub_merchant_profile' ||
+          k === 'sellerhub_onboarding_pending' ||
+          k.startsWith('sellerhub_merchant_profile_')
+        ) {
+          localStorage.removeItem(k);
+        }
+      });
+      sessionStorage.removeItem('sellerhub_seller_login_event');
+      sessionStorage.removeItem('sellerhub_seller_nav_ctx');
+    } catch {}
 
     setTimeout(() => {
       window.location.href = '/';
@@ -7833,8 +7847,14 @@
       if (googleName) googleName.textContent = store.name;
     };
 
-    // Instant first paint from cachedStore before network responds
-    if (cachedStore && cachedStore.name && (!paramStoreId || cachedStore.id === paramStoreId || cachedStore.slug === paramStoreId)) {
+    // Never paint a potentially stale cross-tenant store from localStorage before
+    // /api/seller/context confirms the authenticated seller cookie on this session.
+    if (
+      window.__shVerifiedSellerStoreId &&
+      cachedStore &&
+      cachedStore.name &&
+      (cachedStore.id === window.__shVerifiedSellerStoreId || cachedStore.slug === window.__shVerifiedSellerStoreId)
+    ) {
       applyStoreDom(cachedStore);
     }
 
@@ -7845,21 +7865,31 @@
       const data = res && res.ok ? await res.json() : null;
       const fetchedStore = data && data.store;
       const store = fetchedStore
-        ? (cachedStore && cachedStore.id === fetchedStore.id ? { ...cachedStore, ...fetchedStore } : fetchedStore)
+        ? (cachedStore && (cachedStore.id === fetchedStore.id || cachedStore.slug === fetchedStore.slug) ? { ...cachedStore, ...fetchedStore } : fetchedStore)
         : null;
       const isFresh = data ? data.isFreshStore : false;
 
       if (store && store.name) {
-        if (cachedStore && cachedStore.id && cachedStore.id !== store.id) {
+        if (cachedStore && cachedStore.id && cachedStore.id !== store.id && cachedStore.slug !== store.slug) {
           try {
-            localStorage.removeItem('sellerhub_current_store');
-            localStorage.removeItem('sellerhub_merchant_profile');
+            Object.keys(localStorage).forEach((k) => {
+              if (
+                k === 'sellerhub_current_store' ||
+                k === 'sellerhub_cached_store' ||
+                k === 'sellerhub_merchant_profile' ||
+                k === 'sellerhub_store_id' ||
+                k.startsWith('sellerhub_merchant_profile_')
+              ) {
+                localStorage.removeItem(k);
+              }
+            });
           } catch {}
         }
-        window.__shVerifiedSellerStoreId = store.id;
+        window.__shVerifiedSellerStoreId = store.slug || store.id;
         window.currentStoreId = store.id;
         window.currentStoreSlug = store.slug;
-        localStorage.setItem('sellerhub_active_store_id', store.id);
+        localStorage.setItem('sellerhub_active_store_id', store.slug || store.id);
+        localStorage.setItem('sellerhub_store_id', store.slug || store.id);
         localStorage.setItem('sellerhub_current_store', JSON.stringify(store));
         applyStoreDom(store);
 

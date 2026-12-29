@@ -126,6 +126,22 @@ export function buildManifestSlipPdfBuffer(input: ManifestSlipInput): Buffer {
   return buildSimplePdfBuffer(`SHIPPING MANIFEST SLIP - ${input.orderNumber}`, lines);
 }
 
+async function resolveSupabaseStoreFkId(rawStoreId: string): Promise<string> {
+  const clean = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+  if (clean === 'artisancrafts') return 'store_artisan_01';
+  if (!supabaseAdmin) return clean;
+  try {
+    const { data } = await supabaseAdmin
+      .from('stores')
+      .select('id')
+      .or(`id.eq.${clean},slug.eq.${clean}`)
+      .limit(1)
+      .maybeSingle();
+    if (data?.id) return String(data.id);
+  } catch {}
+  return clean;
+}
+
 /**
  * Generates and persists a GST invoice PDF + DB row (`order_invoices`) in Supabase.
  */
@@ -174,7 +190,7 @@ export async function persistOrderInvoiceToSupabase(
       const cgst = Math.round((totalTax / 2) * 100) / 100;
       const sgst = Math.round((totalTax - cgst) * 100) / 100;
 
-      const sbStoreId = storeId === 'artisancrafts' ? 'store_artisan_01' : storeId;
+      const sbStoreId = await resolveSupabaseStoreFkId(storeId);
       const irnHash = crypto
         .createHash('sha256')
         .update(`${orderId}:${invoice.invoiceNumber}:${total}`)
@@ -192,7 +208,7 @@ export async function persistOrderInvoiceToSupabase(
         igst_amount: 0,
         total_tax: totalTax,
         total_amount: total,
-        pdf_storage_url: pdfUrl || null,
+        pdf_storage_url: pdfUrl || `/api/seller/orders/invoice?orderId=${encodeURIComponent(orderId)}&storeId=${encodeURIComponent(storeId)}`,
         invoice_date: invoice.invoiceGeneratedAt || new Date().toISOString(),
       };
 
@@ -251,13 +267,14 @@ export async function persistManifestSlipToSupabase(input: ManifestSlipInput): P
   }
 
   if (isSupabaseConfigured() && supabaseAdmin && orderId) {
+    const fkStoreId = await resolveSupabaseStoreFkId(storeId);
     try {
       await safeSupabaseUpsert(
         'order_tracking_events',
         {
           id: slipId,
           order_id: orderId,
-          store_id: storeId,
+          store_id: fkStoreId,
           status: slipType,
           location: input.address?.city ? `${input.address.city}, ${input.address.state || ''}`.trim() : 'Dispatch Hub',
           description: `Manifest generated (${input.carrier || 'BlueDart Air'} · AWB ${input.awb || 'PENDING'})${manifestUrl ? ` · ${manifestUrl}` : ''}`,
@@ -273,7 +290,7 @@ export async function persistManifestSlipToSupabase(input: ManifestSlipInput): P
           id: slipId,
           order_id: orderId,
           order_number: orderNumber,
-          store_id: storeId,
+          store_id: fkStoreId,
           carrier: input.carrier || 'BlueDart Air',
           awb_number: input.awb || 'PENDING',
           slip_type: slipType,

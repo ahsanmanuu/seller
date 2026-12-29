@@ -3201,18 +3201,28 @@
           .then((ctx) => {
             if (!ctx || !ctx.success || !ctx.store) return;
             const st = ctx.store;
-            const sid = String(st.id || st.slug || '');
+            const sid = String(st.slug || st.id || '');
             const prevSid = safeGetStorage('local', 'sellerhub_active_store_id') || '';
-            if (prevSid && sid && prevSid !== sid) {
+            if (prevSid && sid && prevSid !== sid && prevSid !== String(st.id || '')) {
               try {
-                localStorage.removeItem('sellerhub_current_store');
-                localStorage.removeItem('sellerhub_merchant_profile');
+                Object.keys(localStorage).forEach((k) => {
+                  if (
+                    k === 'sellerhub_current_store' ||
+                    k === 'sellerhub_cached_store' ||
+                    k === 'sellerhub_merchant_profile' ||
+                    k === 'sellerhub_store_id' ||
+                    k.startsWith('sellerhub_merchant_profile_')
+                  ) {
+                    localStorage.removeItem(k);
+                  }
+                });
               } catch {}
             }
             window.__shVerifiedSellerStoreId = sid;
             window.currentStoreId = st.id || sid;
             window.currentStoreSlug = st.slug || sid;
-            safeSetStorage('local', 'sellerhub_active_store_id', st.id || sid);
+            safeSetStorage('local', 'sellerhub_active_store_id', st.slug || st.id || sid);
+            safeSetStorage('local', 'sellerhub_store_id', st.slug || st.id || sid);
             safeSetStorage('local', 'sellerhub_current_store', JSON.stringify(st));
             const nameEl = document.getElementById('unified-sidebar-store-name');
             if (nameEl && st.name) nameEl.textContent = st.name;
@@ -3224,7 +3234,7 @@
           })
           .catch(() => {});
       }
-      fetch('/api/seller/catalog?storeId=ALL&limit=1', { cache: 'no-store' })
+      fetch('/api/seller/catalog?limit=1', { credentials: 'same-origin', cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           const total = data?.summary?.totalProducts ?? data?.total;

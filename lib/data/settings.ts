@@ -12,35 +12,77 @@ function loadFallbackSettings(): StoreSettingsData | null {
 }
 
 // Best-effort write-back so settings survive Render restarts (Supabase is the
-// durable store; local Prisma SQLite is ephemeral). Fire-and-forget: callers and
-// return values are unchanged, failures only warn.
+// durable store; local Prisma SQLite is ephemeral). ALWAYS merges with existing
+// cloud `settings` JSONB so _sellerAuth, kyc, membership, invoice, blueprint &
+// domain configs are never wiped by a partial settings/branding/profile update.
 async function syncStoreSettingsToSupabase(row: any): Promise<void> {
   try {
     if (!row?.storeId || process.env.VITEST) return;
     const { supabaseAdmin, isSupabaseConfigured } = await import('../storage/supabase-storage');
     if (!supabaseAdmin || !isSupabaseConfigured()) return;
+    const { safeSupabaseUpsert } = await import('../geo/persist-location');
     const parse = (v: any, d: any) => { try { return typeof v === 'string' ? JSON.parse(v) : (v ?? d); } catch { return d; } };
-    const settings = {
-      storeName: row.storeName || '',
-      logoUrl: row.logoUrl || '',
-      faviconUrl: row.faviconUrl || '',
-      email: row.email || '',
-      phone: row.phone || '',
-      address: row.address || '',
-      city: row.city || null,
-      state: row.state || null,
-      pincode: row.pincode || null,
-      country: row.country || 'India',
-      latitude: row.latitude ?? null,
-      longitude: row.longitude ?? null,
-      socialLinks: parse(row.socialLinks, {}),
-      paymentMethods: parse(row.paymentMethods, []),
-      policies: parse(row.policies, {}),
-    };
-    const { error } = await supabaseAdmin
+    const parsedSocial = parse(row.socialLinks, {});
+    const { data: existingRow } = await supabaseAdmin
       .from('store_settings')
-      .upsert({ store_id: row.storeId, settings, address: settings.address, city: settings.city, state: settings.state, pincode: settings.pincode, country: settings.country, latitude: settings.latitude, longitude: settings.longitude, updated_at: new Date().toISOString() }, { onConflict: 'store_id' });
-    if (error) console.warn('[SettingsService] Supabase sync warning:', error.message);
+      .select('settings')
+      .eq('store_id', row.storeId)
+      .maybeSingle();
+    const prevSettings =
+      existingRow?.settings && typeof existingRow.settings === 'object' && !Array.isArray(existingRow.settings)
+        ? existingRow.settings
+        : {};
+    const prevSocial =
+      prevSettings.socialLinks && typeof prevSettings.socialLinks === 'object' && !Array.isArray(prevSettings.socialLinks)
+        ? prevSettings.socialLinks
+        : {};
+    const mergedSocial = {
+      ...prevSocial,
+      ...(parsedSocial && typeof parsedSocial === 'object' && !Array.isArray(parsedSocial) ? parsedSocial : {}),
+    };
+    // Preserve _sellerAuth if the incoming update omitted passwordHash/salt
+    if (!mergedSocial._sellerAuth?.passwordHash && prevSocial._sellerAuth?.passwordHash) {
+      mergedSocial._sellerAuth = { ...prevSocial._sellerAuth, ...(mergedSocial._sellerAuth || {}) };
+    }
+    const preservedTopAuth =
+      mergedSocial._sellerAuth?.passwordHash
+        ? mergedSocial._sellerAuth
+        : prevSettings._sellerAuth;
+    const settings: Record<string, any> = {
+      ...prevSettings,
+      storeName: row.storeName || prevSettings.storeName || '',
+      logoUrl: row.logoUrl ?? prevSettings.logoUrl ?? '',
+      faviconUrl: row.faviconUrl ?? prevSettings.faviconUrl ?? '',
+      email: row.email || prevSettings.email || '',
+      phone: row.phone || prevSettings.phone || '',
+      address: row.address || prevSettings.address || '',
+      city: row.city ?? prevSettings.city ?? null,
+      state: row.state ?? prevSettings.state ?? null,
+      pincode: row.pincode ?? prevSettings.pincode ?? null,
+      country: row.country || prevSettings.country || 'India',
+      latitude: row.latitude ?? prevSettings.latitude ?? null,
+      longitude: row.longitude ?? prevSettings.longitude ?? null,
+      socialLinks: mergedSocial,
+      paymentMethods: parse(row.paymentMethods, prevSettings.paymentMethods || []),
+      policies: parse(row.policies, prevSettings.policies || {}),
+      ...(preservedTopAuth ? { _sellerAuth: preservedTopAuth } : {}),
+    };
+    await safeSupabaseUpsert(
+      'store_settings',
+      {
+        store_id: row.storeId,
+        settings,
+        address: settings.address,
+        city: settings.city,
+        state: settings.state,
+        pincode: settings.pincode,
+        country: settings.country,
+        latitude: settings.latitude,
+        longitude: settings.longitude,
+        updated_at: new Date().toISOString(),
+      },
+      'store_id'
+    );
   } catch (e: any) {
     console.warn('[SettingsService] Supabase sync warning:', e?.message || e);
   }

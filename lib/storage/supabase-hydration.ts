@@ -100,8 +100,10 @@ function updateCursor(table: string, lastSyncedAt: string, lastId?: string): voi
 }
 
 const TABLE_CURSOR_COLUMN: Record<string, string | null> = {
-  stores: 'created_at',
+  stores: 'updated_at',
   store_settings: 'updated_at',
+  seller_credentials_vault: 'updated_at',
+  sellers: 'updated_at',
   buyer_accounts: 'updated_at',
   orders: 'created_at',
   order_items: null,
@@ -229,10 +231,12 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
       const existingBuyerEmails = new Set(existingBuyerRows.map((r) => String(r.email).toLowerCase()));
       const existingProductIds = new Set(existingProductRows.map((r) => String(r.id)));
 
-      // Fetch incrementally from all 13 tables
+      // Fetch incrementally from all tables (incl. seller_credentials_vault & sellers for zero-lockout redeploy survival)
       const [
         cloudStores,
         cloudSettings,
+        cloudSellerVault,
+        cloudSellers,
         cloudBuyers,
         cloudOrders,
         cloudOrderItems,
@@ -247,6 +251,8 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
       ] = await Promise.all([
         fetchAllIncremental('stores'),
         fetchAllIncremental('store_settings'),
+        fetchAllIncremental('seller_credentials_vault').catch(() => []),
+        fetchAllIncremental('sellers').catch(() => []),
         fetchAllIncremental('buyer_accounts'),
         fetchAllIncremental('orders', '*').then(rows => rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 500)),
         fetchAllIncremental('order_items').then(rows => rows.slice(0, 1500)),
@@ -259,6 +265,30 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
         fetchAllIncremental('products').then(rows => rows.slice(0, 1000)),
         fetchAllIncremental('seller_wallet_states'),
       ]);
+
+      // Build authoritative per-store seller credential map (vault wins over sellers)
+      const authoritativeSellerAuthByStore = new Map<string, { email: string; passwordHash: string; salt: string }>();
+      for (const sRow of cloudSellers) {
+        const sid = String(sRow?.store_id || '').trim();
+        const em = String(sRow?.email || '').trim().toLowerCase();
+        if (sid && em && sRow?.password_hash && sRow?.password_salt) {
+          authoritativeSellerAuthByStore.set(sid.toLowerCase(), {
+            email: em,
+            passwordHash: String(sRow.password_hash),
+            salt: String(sRow.password_salt),
+          });
+        }
+      }
+      for (const vRow of cloudSellerVault) {
+        const sid = String(vRow?.store_slug || vRow?.store_id || '').trim();
+        const idKey = String(vRow?.store_id || '').trim();
+        const em = String(vRow?.email || '').trim().toLowerCase();
+        if (em && vRow?.password_hash && vRow?.password_salt) {
+          const authObj = { email: em, passwordHash: String(vRow.password_hash), salt: String(vRow.password_salt) };
+          if (sid) authoritativeSellerAuthByStore.set(sid.toLowerCase(), authObj);
+          if (idKey) authoritativeSellerAuthByStore.set(idKey.toLowerCase(), authObj);
+        }
+      }
 
       // 1. Hydrate Stores -> Prisma Store
       const missingStores = cloudStores.filter((s: any) => s?.id && s?.slug); // upsert all: refreshes stale local rows too
@@ -361,9 +391,16 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
             }
             return {};
           })();
+          const vaultAuth =
+            authoritativeSellerAuthByStore.get(sid.toLowerCase()) ||
+            (matchedStore?.slug ? authoritativeSellerAuthByStore.get(String(matchedStore.slug).toLowerCase()) : undefined);
+          const resolvedAuth =
+            vaultAuth ||
+            (sObj._sellerAuth?.passwordHash && sObj._sellerAuth?.salt ? sObj._sellerAuth : undefined) ||
+            (parsedSocial._sellerAuth?.passwordHash && parsedSocial._sellerAuth?.salt ? parsedSocial._sellerAuth : undefined);
           const mergedSocial = {
             ...parsedSocial,
-            ...(sObj._sellerAuth ? { _sellerAuth: sObj._sellerAuth } : {}),
+            ...(resolvedAuth ? { _sellerAuth: { ...(parsedSocial._sellerAuth || {}), ...resolvedAuth } } : {}),
           };
           const settingsFields = {
             storeName: String(sObj.storeName || matchedStore?.name || sid),

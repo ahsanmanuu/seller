@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { NextRequest } from 'next/server';
 import { middleware } from '@/middleware';
+import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 describe('Custom domain routing middleware (dtechcart.in -> tkart)', () => {
   it('rewrites apex dtechcart.in root to /published/tkart/index.html', async () => {
@@ -17,6 +18,51 @@ describe('Custom domain routing middleware (dtechcart.in -> tkart)', () => {
     });
     const res = await middleware(req);
     expect(res.headers.get('x-middleware-rewrite')).toContain('/published/tkart/index.html');
+  });
+
+  it('redirects ugly /published/<slug>/index.html and /store/<slug> URLs cleanly on custom domains', async () => {
+    const uglyHome = new NextRequest('https://dtechcart.in/published/tkart/index.html', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const homeRes = await middleware(uglyHome);
+    expect(homeRes.status).toBe(308);
+    expect(homeRes.headers.get('location')).toBe('https://dtechcart.in/');
+
+    const uglyBare = new NextRequest('https://dtechcart.in/published/tkart', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const bareRes = await middleware(uglyBare);
+    expect(bareRes.status).toBe(308);
+    expect(bareRes.headers.get('location')).toBe('https://dtechcart.in/');
+
+    const uglyShop = new NextRequest('https://dtechcart.in/published/tkart/shop.html?cat=tech', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const shopRes = await middleware(uglyShop);
+    expect(shopRes.status).toBe(308);
+    expect(shopRes.headers.get('location')).toBe('https://dtechcart.in/shop?cat=tech');
+
+    const uglyIndex = new NextRequest('https://dtechcart.in/index.html', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const idxRes = await middleware(uglyIndex);
+    expect(idxRes.status).toBe(308);
+    expect(idxRes.headers.get('location')).toBe('https://dtechcart.in/');
+
+    const uglyStore = new NextRequest('https://dtechcart.in/store/tkart/cart', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const storeRes = await middleware(uglyStore);
+    expect(storeRes.status).toBe(308);
+    expect(storeRes.headers.get('location')).toBe('https://dtechcart.in/cart');
+
+    // Assets under /published/tkart/assets/ must NOT redirect
+    const assetReq = new NextRequest('https://dtechcart.in/published/tkart/assets/css/store.css', {
+      headers: { host: 'dtechcart.in' },
+    });
+    const assetRes = await middleware(assetReq);
+    expect(assetRes.status).not.toBe(308);
+    expect(assetRes.headers.get('location')).toBeNull();
   });
 
   it('rewrites subpages, product routes, and collections cleanly', async () => {
@@ -65,9 +111,26 @@ describe('Custom domain routing middleware (dtechcart.in -> tkart)', () => {
       });
       const res = await middleware(req);
       expect(res.headers.get('x-middleware-rewrite')).toContain('/published/lko/index.html');
+
+      const uglyFuture = new NextRequest('https://mybrand.in/published/lko/index.html', {
+        headers: { host: 'mybrand.in' },
+      });
+      const futureRes = await middleware(uglyFuture);
+      expect(futureRes.status).toBe(308);
+      expect(futureRes.headers.get('location')).toBe('https://mybrand.in/');
     } finally {
       if (prev === undefined) delete process.env.CUSTOM_DOMAIN_MAP;
       else process.env.CUSTOM_DOMAIN_MAP = prev;
     }
+  });
+
+  it('resolves clean URLs on custom domains and /published/<slug>/ on platform hosts', () => {
+    const customReq = new NextRequest('https://dtechcart.in/', { headers: { host: 'dtechcart.in' } });
+    expect(resolvePublishedStoreUrl('tkart', { request: customReq })).toBe('https://dtechcart.in/');
+    expect(resolvePublishedStoreUrl('tkart', { request: customReq, page: 'shop.html' })).toBe('https://dtechcart.in/shop');
+    expect(resolvePublishedStoreUrl('tkart', { customDomain: 'myshop.in' })).toBe('https://myshop.in/');
+
+    const renderReq = new NextRequest('https://seller-j37x.onrender.com/', { headers: { host: 'seller-j37x.onrender.com' } });
+    expect(resolvePublishedStoreUrl('tkart', { request: renderReq })).toBe('https://seller-j37x.onrender.com/published/tkart/index.html');
   });
 });

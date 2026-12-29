@@ -577,50 +577,73 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
     } catch {}
   }
 
-  // 5. Supabase dual-write (non-fatal bounded timeout)
+  // 5. Supabase dual-write (non-fatal bounded timeout, STRICT merge so _sellerAuth/kyc/membership/domains are never wiped)
   if (isSupabaseConfigured() && supabaseAdmin) {
     try {
+      const { safeSupabaseUpsert } = await import('../geo/persist-location');
       await Promise.race([
-        Promise.allSettled([
-          supabaseAdmin
-            .from('stores')
-            .upsert(
+        (async () => {
+          const [stRowRes, ssRowRes] = await Promise.all([
+            supabaseAdmin!.from('stores').select('id, settings').or(`id.eq.${targetSlug},slug.eq.${targetSlug}`).limit(1).maybeSingle(),
+            supabaseAdmin!.from('store_settings').select('settings').eq('store_id', targetSlug).limit(1).maybeSingle(),
+          ]);
+          const cloudStoreId = stRowRes?.data?.id || targetSlug;
+          const prevStoreSettings =
+            stRowRes?.data?.settings && typeof stRowRes.data.settings === 'object' ? stRowRes.data.settings : {};
+          const prevSsSettings =
+            ssRowRes?.data?.settings && typeof ssRowRes.data.settings === 'object' ? ssRowRes.data.settings : {};
+          const incomingPatch: Record<string, any> = {};
+          if (input.storeName !== undefined) incomingPatch.storeName = input.storeName;
+          if (input.logoUrl !== undefined) incomingPatch.logoUrl = input.logoUrl || '';
+          if (input.faviconUrl !== undefined) incomingPatch.faviconUrl = input.faviconUrl || '';
+          if (input.category !== undefined) incomingPatch.category = input.category;
+          const mergedStoreJson = {
+            ...prevStoreSettings,
+            ...incomingPatch,
+            ...(prevStoreSettings._sellerAuth ? { _sellerAuth: prevStoreSettings._sellerAuth } : {}),
+            updatedAt: nowIso,
+          };
+          const mergedSsJson = {
+            ...prevSsSettings,
+            ...incomingPatch,
+            ...(prevSsSettings._sellerAuth ? { _sellerAuth: prevSsSettings._sellerAuth } : {}),
+            updatedAt: nowIso,
+          };
+          await Promise.allSettled([
+            safeSupabaseUpsert(
+              'stores',
               {
-                id: targetSlug,
+                id: cloudStoreId,
                 slug: targetSlug,
                 name: input.storeName || targetSlug,
                 ...(input.category ? { category: input.category } : {}),
                 ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
                 ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),
-                ...(syncedSettings ? { settings: syncedSettings } : {}),
+                settings: mergedStoreJson,
                 updated_at: nowIso,
               },
-              { onConflict: 'id' }
+              'id'
             ),
-          supabaseAdmin
-            .from('store_settings')
-            .upsert(
+            safeSupabaseUpsert(
+              'store_settings',
               {
-                id: `settings_${targetSlug}`,
                 store_id: targetSlug,
-                ...(input.storeName !== undefined ? { store_name: input.storeName } : {}),
+                settings: mergedSsJson,
+                updated_at: nowIso,
+              },
+              'store_id'
+            ),
+            supabaseAdmin!
+              .from('store_themes')
+              .update({
                 ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
                 ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),
-                ...(syncedSettings ? { settings: syncedSettings } : {}),
                 updated_at: nowIso,
-              },
-              { onConflict: 'store_id' }
-            ),
-          supabaseAdmin
-            .from('store_themes')
-            .update({
-              ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
-              ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),
-              updated_at: nowIso,
-            })
-            .eq('store_id', targetSlug),
-        ]),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
+              })
+              .eq('store_id', cloudStoreId),
+          ]);
+        })(),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
       ]);
     } catch {}
   }

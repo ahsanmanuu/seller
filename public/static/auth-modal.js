@@ -1021,6 +1021,20 @@
             throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Registration failed. Please try again.");
           }
 
+          // Purge ALL stale cross-tenant seller keys before writing newly registered store
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (
+                k === "sellerhub_store_id" ||
+                k === "sellerhub_cached_store" ||
+                k === "sellerhub_merchant_profile" ||
+                k === "sellerhub_local_store_url" ||
+                k.startsWith("sellerhub_merchant_profile_")
+              ) {
+                localStorage.removeItem(k);
+              }
+            });
+          } catch {}
           // Save auth and session (enrich with full registration context so Onboarding NEVER re-asks it)
           if (data.token) localStorage.setItem("sellerhub_auth_token", data.token);
           if (data.user) localStorage.setItem("sellerhub_auth_user", JSON.stringify(data.user));
@@ -1039,8 +1053,8 @@
               registrationPrefilled: true
             };
             localStorage.setItem("sellerhub_current_store", JSON.stringify(enrichedStore));
-            localStorage.setItem("sellerhub_active_store_id", enrichedStore.id);
-            localStorage.removeItem("sellerhub_merchant_profile");
+            localStorage.setItem("sellerhub_active_store_id", enrichedStore.slug || enrichedStore.id);
+            localStorage.setItem("sellerhub_store_id", enrichedStore.slug || enrichedStore.id);
             if (data.localStoreUrl) localStorage.setItem("sellerhub_local_store_url", data.localStoreUrl);
           }
           localStorage.setItem("sellerhub_onboarding_pending", "true");
@@ -1590,15 +1604,31 @@
           if (!res.ok || !data.success) {
             throw new Error((typeof data?.error === "string" && data.error !== "[object Object]" ? data.error : "") || data?.error?.message || data?.message || "Invalid email or password.");
           }
+          // Purge ALL previous seller's cached keys so a different store never flashes or leaks
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (
+                k === "sellerhub_store_id" ||
+                k === "sellerhub_cached_store" ||
+                k === "sellerhub_merchant_profile" ||
+                k === "sellerhub_local_store_url" ||
+                k === "sellerhub_onboarding_pending" ||
+                k.startsWith("sellerhub_merchant_profile_")
+              ) {
+                localStorage.removeItem(k);
+              }
+            });
+          } catch {}
           if (data.token) localStorage.setItem("sellerhub_auth_token", data.token);
           if (data.user) localStorage.setItem("sellerhub_auth_user", JSON.stringify(data.user));
           const pinnedThemeAfterLogin = window.__PINNED_GALLERY_THEME_ID__ || new URLSearchParams(window.location.search).get("selectedTheme");
           const postNextAfterLogin = window.__POST_ONBOARD_NEXT__ || new URLSearchParams(window.location.search).get("next");
           if (data.store) {
             const storePayload = pinnedThemeAfterLogin ? { ...data.store, themeId: pinnedThemeAfterLogin } : data.store;
+            const canonicalKey = storePayload.slug || storePayload.id;
             localStorage.setItem("sellerhub_current_store", JSON.stringify(storePayload));
-            localStorage.setItem("sellerhub_active_store_id", storePayload.id);
-            localStorage.removeItem("sellerhub_merchant_profile");
+            localStorage.setItem("sellerhub_active_store_id", canonicalKey);
+            localStorage.setItem("sellerhub_store_id", canonicalKey);
           }
           localStorage.removeItem("sellerhub_festive_minimized");
           sessionStorage.setItem("sellerhub_seller_login_event", "true");
