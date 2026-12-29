@@ -21,7 +21,8 @@ const CSRF_EXEMPT_PATHS = new Set([
   '/api/seller/onboarding/update',
   '/api/seller/onboarding/discard',
   '/api/onboarding/store',
-  // Buyer auth & checkout endpoints - called by public/static storefronts where HttpOnly CSRF cookie cannot be read
+  // Buyer auth, checkout & storefront telemetry endpoints - called by public/static storefronts where HttpOnly CSRF cookie cannot be read
+  '/api/storefront/track',
   '/api/buyer/auth/login',
   '/api/buyer/auth/register',
   '/api/auth/buyer/login',

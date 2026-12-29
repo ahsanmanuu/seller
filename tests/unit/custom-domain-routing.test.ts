@@ -133,4 +133,22 @@ describe('Custom domain routing middleware (dtechcart.in -> tkart)', () => {
     const renderReq = new NextRequest('https://seller-j37x.onrender.com/', { headers: { host: 'seller-j37x.onrender.com' } });
     expect(resolvePublishedStoreUrl('tkart', { request: renderReq })).toBe('https://seller-j37x.onrender.com/published/tkart/index.html');
   });
+
+  it('exempts /api/storefront/track from CSRF blocking so public beacon analytics never 403', async () => {
+    const trackReq = new NextRequest('https://dtechcart.in/api/storefront/track', {
+      method: 'POST',
+      headers: { host: 'dtechcart.in', 'content-type': 'application/json', origin: 'https://dtechcart.in' },
+      body: JSON.stringify({ storeId: 'tkart', event: 'page_view' }),
+    });
+    const res = await middleware(trackReq);
+    expect(res.status).not.toBe(403);
+  });
+
+  it('uses callback replacers when injecting assetShim into </head> so $\' never corrupts HTML', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'app/published/[...slug]/route.ts'), 'utf-8');
+    expect(src).toContain('html.replace(/<\\/head>/i, () => `${assetShim}\\n</head>`)');
+    expect(src).not.toContain('html.replace(/<\\/head>/i, `${assetShim}\\n</head>`)');
+  });
 });

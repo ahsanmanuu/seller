@@ -252,7 +252,7 @@ export async function GET(
       // Inject universal theme-aware storefront design system CSS into <head> for ALL already-published stores
       if (!html.includes('storefront_polish.css')) {
         const polishLink = '<link rel="stylesheet" href="/static/storefront_polish.css" data-sh-polish="1">';
-        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `  ${polishLink}\n</head>`) : `${polishLink}\n${html}`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `  ${polishLink}\n</head>`) : `${polishLink}\n${html}`;
       }
       const snippets: string[] = [];
       if (!html.includes('cookie-consent.js')) {
@@ -266,7 +266,7 @@ export async function GET(
       }
       if (snippets.length > 0) {
         const block = `${snippets.join('\n  ')}\n</body>`;
-        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, block) : `${html}\n${snippets.join('\n')}`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => block) : `${html}\n${snippets.join('\n')}`;
       }
 
       // Live fix for ALL already-published stores (e.g. /published/lko/checkout.html):
@@ -346,7 +346,7 @@ export async function GET(
   setTimeout(boot, 600);
 })();
 </script>`;
-        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${modalFixBlock}\n</body>`) : `${html}\n${modalFixBlock}`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => `${modalFixBlock}\n</body>`) : `${html}\n${modalFixBlock}`;
       }
 
       // Live real-time logistics rate hydration for older already-published checkout pages
@@ -382,7 +382,7 @@ export async function GET(
   else setTimeout(hydrate, 300);
 })();
 </script>`;
-        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${logScript}\n</body>`) : `${html}\n${logScript}`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => `${logScript}\n</body>`) : `${html}\n${logScript}`;
       }
 
       // Ensure relative assets/ and data/ URLs resolve on custom domains (e.g. https://dtechcart.in/)
@@ -391,7 +391,18 @@ export async function GET(
       const assetBasePrefix = `/published/${encodeURIComponent(matchedSlugFinal)}/`;
       html = html
         .replace(/(\b(?:src|href|poster|data-src)=["'])(?:\.\/)?(assets\/|data\/)/gi, `$1${assetBasePrefix}$2`)
-        .replace(/(url\(\s*['"]?)(?:\.\/)?(assets\/)/gi, `$1${assetBasePrefix}$2`);
+        .replace(/(url\(\s*['"]?)(?:\.\/)?(assets\/)/gi, `$1${assetBasePrefix}$2`)
+        .replace(/((?:this\.)?src\s*=\s*['"])(?:\.\/)?assets\/images\/placeholder\.svg(['"])/gi, `$1${assetBasePrefix}assets/images/placeholder.svg$2`);
+
+      // Clean repeated legacy "by Priya" suffix inside <title> on non-ArtisanCrafts stores
+      if (matchedSlugFinal.toLowerCase() !== 'artisancrafts') {
+        html = html.replace(/<title[^>]*>([\s\S]*?)<\/title>/i, (_full, inner) => {
+          const cleaned = String(inner || '')
+            .replace(/(?:\s+by\s+Priya){2,}/gi, '')
+            .replace(/^\s*ArtisanCrafts(?:\s+by\s+Priya)?\s*[—–-]\s*/i, '');
+          return `<title>${cleaned}</title>`;
+        });
+      }
 
       // On custom domains, rewrite all internal <a href> links to spotless clean URLs (/, /shop, /about, /cart, etc.)
       if (isCustomDomain) {
@@ -401,17 +412,18 @@ export async function GET(
       if (!html.includes('sellerhub-custom-domain-base')) {
         const slugJson = JSON.stringify(matchedSlugFinal);
         const assetShim = `<script id="sellerhub-custom-domain-base">(function(){var h=String(location.hostname||'').toLowerCase().replace(/^www\\./,'');var isPlatform=!h||h==='localhost'||h==='127.0.0.1'||h==='0.0.0.0'||/\\.(onrender\\.com|vercel\\.app)$/.test(h)||h==='sellerhub.in'||h.endsWith('.sellerhub.in');if(isPlatform)return;var slug=${slugJson};var base=${JSON.stringify(assetBasePrefix)};try{var m=location.pathname.match(new RegExp('^/(?:published|store)/'+slug.replace(/[.*+?^$\{\}()|[\\]\\\\]/g,'\\\\$&')+'(?:/(.*))?$','i'));if(m){var rest=String(m[1]||'').replace(/^\\/+|\\/+$/g,'');if(!/^(assets|data)\\//i.test(rest)){var clean=(!rest||/^index(?:\\.html?)?$/i.test(rest))?'/':('/'+rest.replace(/\\.html?$/i,''));history.replaceState(null,'',clean+location.search+location.hash);}}else if(/^\\/index(?:\\.html?)?$/i.test(location.pathname)){history.replaceState(null,'','/'+location.search+location.hash);}}catch(_){}var origFetch=window.fetch;if(typeof origFetch==='function'){window.fetch=function(input,init){try{if(typeof input==='string'&&/^(?:\\.\\/)?(?:assets|data)\\//.test(input)){input=base+input.replace(/^\\.\\//,'');}}catch(_){}return origFetch.call(this,input,init);};}document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var rh=a.getAttribute('href')||'';if(!rh||rh.startsWith('#')||rh.startsWith('?')||/^(mailto:|tel:|javascript:|data:|blob:|https?:|\\/\\/)/i.test(rh))return;if(/^(?:\\/?(?:api|static|uploads|_next)\\/|(?:\\.\\/)?(?:assets|data)\\/)/i.test(rh))return;var hi=rh.indexOf('#');var hp=hi>=0?rh.slice(hi):'';var wh=hi>=0?rh.slice(0,hi):rh;var qi=wh.indexOf('?');var qp=qi>=0?wh.slice(qi):'';var pp=(qi>=0?wh.slice(0,qi):wh).replace(/^\\.\\//,'').replace(/^\\/+|\\/+$/g,'');var pubRe=new RegExp('^(?:published|store)/'+slug.replace(/[.*+?^$\{\}()|[\\]\\\\]/g,'\\\\$&')+'(?:/(.*))?$','i');var pm=pp.match(pubRe);if(pm)pp=String(pm[1]||'').replace(/^\\/+|\\/+$/g,'');if(!pp||/^index(?:\\.html?)?$/i.test(pp)){e.preventDefault();location.href='/'+qp+hp;}else if(/\\.html?$/i.test(pp)){e.preventDefault();location.href='/'+pp.replace(/\\.html?$/i,'')+qp+hp;}}catch(_){}},true);})();</script>`;
-        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${assetShim}\n</head>`) : `${assetShim}\n${html}`;
+        // MUST use a replacement callback so regex special token ($' / $&) inside assetShim is NEVER expanded by String.replace!
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `${assetShim}\n</head>`) : `${assetShim}\n${html}`;
       }
 
       // Universal 10-effect Motion Engine for all already-published & future stores
       if (!html.includes('sh_motion.css')) {
         const motionHead = `<link rel="stylesheet" href="/static/sh_motion.css" />`;
-        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${motionHead}\n</head>`) : `${motionHead}\n${html}`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `${motionHead}\n</head>`) : `${motionHead}\n${html}`;
       }
       if (!html.includes('sh_motion.js')) {
         const motionTail = `<script src="/static/sh_motion.js" defer></script>`;
-        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${motionTail}\n</body>`) : `${html}\n${motionTail}`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => `${motionTail}\n</body>`) : `${html}\n${motionTail}`;
       }
 
       return new NextResponse(new Uint8Array(Buffer.from(html, 'utf-8')), {
@@ -457,13 +469,19 @@ export async function GET(
     // (unescaped apostrophe in COD shield text + unescaped placeholder quote inside onerror)
     // so Add to Cart, Wishlist, and Checkout run cleanly without forcing a republish.
     if (/assets\/js\/store\.js$/i.test(foundAsset.matchedRel || relInsideStore)) {
+      const matchedJsSlug = encodeURIComponent(String(foundAsset.matchedSlug || rawStoreSegment));
       const rawJs = responseBuf.toString('utf-8');
       const healedJs = rawJs
         .replaceAll("by the seller's High-RTO Shield.", 'by the seller’s High-RTO Shield.')
         .replaceAll(
           `onerror="this.onerror=null;this.src='assets/images/placeholder.svg';"`,
-          `onerror="this.onerror=null;this.src=\\'assets/images/placeholder.svg\\';"`
+          `onerror="this.onerror=null;this.src=\\'/published/${matchedJsSlug}/assets/images/placeholder.svg\\';"`
         )
+        .replaceAll(
+          `this.src=\\'assets/images/placeholder.svg\\'`,
+          `this.src=\\'/published/${matchedJsSlug}/assets/images/placeholder.svg\\'`
+        )
+        .replaceAll("'assets/images/placeholder.svg'", `'/published/${matchedJsSlug}/assets/images/placeholder.svg'`)
         .replaceAll("'/api/admin/csrf'", "'/api/csrf-token'")
         // Self-heal TDZ ReferenceError in already-published stores (lko, tkart, etc.) where
         // renderCheckoutTotals() read `cachedCheckoutProducts` before `let cachedCheckoutProducts = [];`
