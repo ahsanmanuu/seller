@@ -7,7 +7,7 @@ import {
   MOTION_PRESETS,
   type MotionConfig,
   type MotionEffectsMap,
-} from '@/lib/motion/motion-config';
+} from '@/lib/motion/motion-shared';
 
 interface MotionStudioPanelProps {
   storeId: string;
