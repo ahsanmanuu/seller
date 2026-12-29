@@ -223,8 +223,10 @@ button {
   padding: 6px 16px;
   min-height: 36px;
   height: auto !important;
-  width: 100%;
-  max-width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   overflow: hidden;
   box-sizing: border-box;
   text-align: center;
@@ -236,6 +238,13 @@ button {
   justify-content: center;
   flex-wrap: nowrap;
   gap: 8px;
+}
+.sovereign-announcement-bar[data-bar-placement="floating-top"],
+.sovereign-announcement-bar[data-bar-placement="floating-bottom"] {
+  width: calc(100% - 24px) !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 .sovereign-ticker-viewport {
   flex: 1 1 0%;

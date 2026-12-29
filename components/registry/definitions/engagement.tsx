@@ -2,6 +2,7 @@
 import React from 'react';
 import { ComponentDefinition } from '../types';
 import { convertStylesToCss, stripOuterLayoutStyles } from '../helpers';
+import { buildScopedTypographyCss } from '@/lib/editor/scoped-typography-css';
 
 function useSafeState<T>(initial: T | (() => T)): [T, (val: T | ((prev: T) => T)) => void] {
   if (typeof window === 'undefined') {
@@ -812,13 +813,33 @@ export const contactFormDefinition: ComponentDefinition = {
       node.props.recipientEmail ||
       dataContext?.settings?.email ||
       dataContext?.store?.email ||
+      dataContext?.store?.contactEmail ||
       'concierge@store.in';
     const showPhone = node.props.showPhone !== false;
     const showMap = node.props.showMap !== false;
-    const mapTitle = node.props.mapTitle || 'Atelier Flagship';
-    const mapAddress = dataContext?.settings?.address || node.props.mapLocation || '';
-    const mapLat = parseFloat(node.props.mapLat) || undefined;
-    const mapLng = parseFloat(node.props.mapLng) || undefined;
+    const stObj = (dataContext?.settings || {}) as Record<string, any>;
+    const storeObj = (dataContext?.store || {}) as Record<string, any>;
+    const storeAddrObj = typeof storeObj.address === 'object' && storeObj.address ? storeObj.address : {};
+    const sellerCity = stObj.city || storeObj.city || storeAddrObj.city || '';
+    const sellerState = stObj.state || storeObj.state || storeAddrObj.state || '';
+    const sellerPincode = stObj.pincode || storeObj.pincode || storeAddrObj.pincode || '';
+    const sellerCountry = stObj.country || storeObj.country || storeAddrObj.country || 'India';
+    const sellerStreetAddr =
+      (typeof stObj.address === 'string' && stObj.address.trim()) ||
+      (typeof storeObj.address === 'string' && storeObj.address.trim()) ||
+      storeAddrObj.street ||
+      [sellerCity, sellerState, sellerPincode, sellerCountry].filter(Boolean).join(', ');
+    const sellerLat = Number(stObj.latitude ?? storeObj.latitude ?? storeAddrObj.lat ?? storeAddrObj.coordinates?.lat);
+    const sellerLng = Number(stObj.longitude ?? storeObj.longitude ?? storeAddrObj.lng ?? storeAddrObj.coordinates?.lng);
+    const hasSellerCoords = Number.isFinite(sellerLat) && Number.isFinite(sellerLng) && (sellerLat !== 0 || sellerLng !== 0);
+
+    const mapTitle = node.props.mapTitle || (storeObj.name ? `${storeObj.name} Store` : 'Store Location');
+    const autoMapAddress = [sellerStreetAddr, sellerCity && !String(sellerStreetAddr).includes(sellerCity) ? sellerCity : '', sellerState && !String(sellerStreetAddr).includes(sellerState) ? sellerState : '', sellerPincode && !String(sellerStreetAddr).includes(sellerPincode) ? sellerPincode : ''].filter(Boolean).join(', ');
+    const mapAddress = String(node.props.mapLocation || '').trim() || autoMapAddress || '';
+    const rawLat = node.props.mapLat !== undefined && node.props.mapLat !== '' ? parseFloat(String(node.props.mapLat)) : NaN;
+    const rawLng = node.props.mapLng !== undefined && node.props.mapLng !== '' ? parseFloat(String(node.props.mapLng)) : NaN;
+    const mapLat = Number.isFinite(rawLat) && rawLat !== 0 ? rawLat : (hasSellerCoords ? sellerLat : undefined);
+    const mapLng = Number.isFinite(rawLng) && rawLng !== 0 ? rawLng : (hasSellerCoords ? sellerLng : undefined);
     const mapZoom = Math.min(18, Math.max(1, parseInt(node.props.mapZoom, 10) || 14));
     const mapHeight = parseInt(node.props.mapHeight, 10) || 260;
 
@@ -826,7 +847,17 @@ export const contactFormDefinition: ComponentDefinition = {
     const safeLng = mapLng ?? 0;
     const bboxDelta = Math.max(0.002, Math.min(0.4, 180 / Math.pow(2, mapZoom)));
     const bbox = `${safeLng - bboxDelta}%2C${safeLat - bboxDelta}%2C${safeLng + bboxDelta}%2C${safeLat + bboxDelta}`;
-    const mapEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeLat}%2C${safeLng}`;
+    const mapEmbedUrl =
+      mapLat !== undefined && mapLng !== undefined
+        ? `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeLat}%2C${safeLng}`
+        : '';
+    const mapExternalUrl =
+      mapLat !== undefined && mapLng !== undefined
+        ? `https://www.openstreetmap.org/?mlat=${safeLat}&mlon=${safeLng}#map=${mapZoom}/${safeLat}/${safeLng}`
+        : mapAddress
+          ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(mapAddress)}`
+          : 'https://www.openstreetmap.org/';
+    const scopedTypoCss = buildScopedTypographyCss(node.id, node.styles);
 
     // Ensure container is wide enough for 2-column layout and doesn't get restricted by legacy 720px width
     const sanitizedStyles = { ...node.styles };
@@ -852,6 +883,7 @@ export const contactFormDefinition: ComponentDefinition = {
         style={customStyles}
         className="w-full max-w-5xl mx-auto my-8 sm:my-14 p-4 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl space-y-6 overflow-hidden"
       >
+        {scopedTypoCss && <style dangerouslySetInnerHTML={{ __html: scopedTypoCss }} />}
         <div className="space-y-2 text-center sm:text-left">
           <span className="sh-eyebrow">Concierge &amp; Support</span>
           <h1
@@ -990,7 +1022,7 @@ export const contactFormDefinition: ComponentDefinition = {
                     <span>{mapTitle}</span>
                   </div>
                   <a
-                    href={`https://www.openstreetmap.org/?mlat=${mapLat}&mlon=${mapLng}#map=${mapZoom}/${mapLat}/${mapLng}`}
+                    href={mapExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[10px] text-emerald-400 hover:underline flex items-center gap-0.5"
@@ -998,21 +1030,33 @@ export const contactFormDefinition: ComponentDefinition = {
                     Open Map ↗
                   </a>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">{mapAddress}</p>
+                <p className="text-[11px] text-slate-400 leading-snug">{mapAddress || 'Auto-sync seller location from right panel'}</p>
                 <div className="text-[10px] font-mono text-slate-500">
-                  Coords: {(mapLat ?? 0).toFixed(4)}, {(mapLng ?? 0).toFixed(4)} | Zoom: {mapZoom}x
+                  {mapLat !== undefined && mapLng !== undefined
+                    ? `Coords: ${safeLat.toFixed(4)}, ${safeLng.toFixed(4)} | Zoom: ${mapZoom}x`
+                    : 'Coords: Not set — click Fetch GPS or Auto-Map Seller Location'}
                 </div>
               </div>
 
               <div className="rounded-xl overflow-hidden border border-slate-800 shadow-lg relative bg-slate-950">
-                <iframe
-                  title={mapTitle}
-                  width="100%"
-                  height={mapHeight}
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  src={mapEmbedUrl}
-                />
+                {mapEmbedUrl ? (
+                  <iframe
+                    title={mapTitle}
+                    width="100%"
+                    height={mapHeight}
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    src={mapEmbedUrl}
+                  />
+                ) : (
+                  <div
+                    style={{ height: mapHeight }}
+                    className="flex flex-col items-center justify-center p-4 text-center text-slate-500 text-xs gap-2"
+                  >
+                    <span className="material-symbols-outlined text-2xl text-emerald-500/70">location_searching</span>
+                    <span>No coordinates mapped yet. Use Auto-Map Seller Location or Fetch GPS in the Contact panel.</span>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -1026,20 +1070,38 @@ export const contactFormDefinition: ComponentDefinition = {
       </div>
     );
   },
-  exportTemplate: (node) => {
+  exportTemplate: (node, dataContext) => {
     const showMap = node.props.showMap !== false;
-    const mapLat = parseFloat(node.props.mapLat) || undefined;
-    const mapLng = parseFloat(node.props.mapLng) || undefined;
-    const mapZoom = parseInt(node.props.mapZoom, 10) || 14;
-    const mapAddress = node.props.mapLocation || '';
-    const mapTitle = node.props.mapTitle || 'Our Location';
+    const stObj = (dataContext?.settings || {}) as Record<string, any>;
+    const storeObj = (dataContext?.store || {}) as Record<string, any>;
+    const storeAddrObj = typeof storeObj.address === 'object' && storeObj.address ? storeObj.address : {};
+    const sellerLat = Number(stObj.latitude ?? storeObj.latitude ?? storeAddrObj.lat ?? storeAddrObj.coordinates?.lat);
+    const sellerLng = Number(stObj.longitude ?? storeObj.longitude ?? storeAddrObj.lng ?? storeAddrObj.coordinates?.lng);
+    const hasSellerCoords = Number.isFinite(sellerLat) && Number.isFinite(sellerLng) && (sellerLat !== 0 || sellerLng !== 0);
+    const rawLat = node.props.mapLat !== undefined && node.props.mapLat !== '' ? parseFloat(String(node.props.mapLat)) : NaN;
+    const rawLng = node.props.mapLng !== undefined && node.props.mapLng !== '' ? parseFloat(String(node.props.mapLng)) : NaN;
+    const mapLat = Number.isFinite(rawLat) && rawLat !== 0 ? rawLat : (hasSellerCoords ? sellerLat : undefined);
+    const mapLng = Number.isFinite(rawLng) && rawLng !== 0 ? rawLng : (hasSellerCoords ? sellerLng : undefined);
+    const mapZoom = Math.min(18, Math.max(1, parseInt(node.props.mapZoom, 10) || 14));
+    const mapHeight = parseInt(node.props.mapHeight, 10) || 260;
+    const sellerAddr =
+      (typeof stObj.address === 'string' && stObj.address.trim()) ||
+      [stObj.city || storeObj.city, stObj.state || storeObj.state, stObj.pincode || storeObj.pincode, stObj.country || 'India'].filter(Boolean).join(', ');
+    const mapAddress = String(node.props.mapLocation || '').trim() || sellerAddr || '';
+    const mapTitle = node.props.mapTitle || (storeObj.name ? `${storeObj.name} Location` : 'Our Location');
     const submitLabel = node.props.submitButtonText || 'Send Inquiry';
+    const scopedTypoCss = buildScopedTypographyCss(node.id, node.styles);
 
-    const bboxDelta = 0.012;
+    const bboxDelta = Math.max(0.002, Math.min(0.4, 180 / Math.pow(2, mapZoom)));
     const safeMapLat = mapLat ?? 0;
     const safeMapLng = mapLng ?? 0;
     const bbox = `${safeMapLng - bboxDelta}%2C${safeMapLat - bboxDelta}%2C${safeMapLng + bboxDelta}%2C${safeMapLat + bboxDelta}`;
-    const mapUrl = "https://www.openstreetmap.org/?mlat=" + safeMapLat + "&mlon=" + safeMapLng + "#map=" + mapZoom + "/" + safeMapLat + "/" + safeMapLng;
+    const mapUrl =
+      mapLat !== undefined && mapLng !== undefined
+        ? `https://www.openstreetmap.org/?mlat=${safeMapLat}&mlon=${safeMapLng}#map=${mapZoom}/${safeMapLat}/${safeMapLng}`
+        : mapAddress
+          ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(mapAddress)}`
+          : 'https://www.openstreetmap.org/';
 
     const formHtml = `
       <form id="contact-form-${node.id}" class="sovereign-contact-form rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-4">
@@ -1062,21 +1124,23 @@ export const contactFormDefinition: ComponentDefinition = {
       </form>
     `;
 
-    const mapHtml = showMap
-      ? `
+    const mapHtml =
+      showMap && (mapLat !== undefined && mapLng !== undefined || mapAddress)
+        ? `
         <div class="mt-6 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60 p-4 space-y-3">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-white">📍 ${mapTitle}</span>
-            <a href={mapUrl} target="_blank" rel="noopener noreferrer" class="text-emerald-400 text-xs">Open Map ↗</a>
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 text-xs">Open Map ↗</a>
           </div>
-          <p class="text-xs text-slate-400">${mapAddress}</p>
-          <iframe title="${mapTitle}" width="100%" height="260" style="border:0;border-radius:12px;" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeMapLat}%2C${safeMapLng}"></iframe>
+          ${mapAddress ? `<p class="text-xs text-slate-400">${mapAddress}</p>` : ''}
+          ${mapLat !== undefined && mapLng !== undefined ? `<iframe title="${mapTitle}" width="100%" height="${mapHeight}" style="border:0;border-radius:12px;" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${safeMapLat}%2C${safeMapLng}"></iframe>` : ''}
         </div>
       `
-      : '';
+        : '';
 
     return `
-      <section id="contact-form-section" class="py-12 px-4 max-w-4xl mx-auto">
+      <section id="contact-form-section" data-component-id="${node.id}" data-component-type="${node.type}" class="py-12 px-4 max-w-4xl mx-auto">
+        ${scopedTypoCss ? `<style>${scopedTypoCss}</style>` : ''}
         <h2 class="text-2xl sm:text-3xl font-heading font-bold text-white mb-2">${node.props.title || 'Contact Us'}</h2>
         <p class="text-slate-400 text-xs sm:text-sm mb-6">${node.props.subtitle || 'Send us a message and our team will respond promptly.'}</p>
         ${formHtml}

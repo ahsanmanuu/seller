@@ -6,6 +6,7 @@ import { ComponentNode, StyleOverride } from '@/lib/schemas/blueprint';
 import { getComponentDefinition } from '@/components/registry';
 import { MediaUploadZone } from '../MediaUploadZone';
 import { AnnouncementBarStudio } from './AnnouncementBarStudio';
+import { SellerLocationStudio } from './SellerLocationStudio';
 import { useBuilderStore } from '@/stores/builder-store';
 import { useEditorStore } from '@/stores/editor-store';
 import { StoreAssetType } from '@/lib/storage/supabase-storage';
@@ -439,6 +440,7 @@ export const ContentTab: React.FC<ContentTabProps> = ({
   };
 
   const FOOTER_DEDICATED_KEYS = new Set([
+    'logoUrl',
     'brandName',
     'col1Hidden', 'col1Heading', 'col1Subheading', 'tagline',
     'col2Hidden', 'col2Heading', 'col2Subheading',
@@ -546,26 +548,182 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                 </label>
               </div>
               {!props.col1Hidden && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[10px] text-slate-400 block mb-0.5">Store / Brand Name</label>
-                    <input
-                      type="text"
-                      value={props.col1Heading && String(props.col1Heading).trim() !== '' ? props.col1Heading : (props.brandName ?? '')}
-                      onChange={(e) => handlePropChange('col1Heading', e.target.value)}
-                      placeholder="e.g. SellerHub Atelier"
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
+                <div className="space-y-2.5">
+                  {/* Footer Logo Upload & Full Customization */}
+                  <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        Footer Logo &amp; Customization
+                      </span>
+                      {props.logoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handlePropChange('logoUrl', '')}
+                          className="text-[10px] text-rose-500 hover:underline cursor-pointer"
+                        >
+                          Remove Logo
+                        </button>
+                      )}
+                    </div>
+                    <MediaUploadZone
+                      label="Footer Logo Image"
+                      value={props.logoUrl || ''}
+                      onChange={(url) => handlePropChange('logoUrl', url)}
+                      assetType="logos"
+                      storeId={storeSlug}
+                      accept="image/*"
                     />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Height (px)</label>
+                        <input
+                          type="number"
+                          min={16}
+                          max={160}
+                          value={Number(props.footerLogoHeight) || 36}
+                          onChange={(e) => handlePropChange('footerLogoHeight', Number(e.target.value) || 36)}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] font-mono outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Width</label>
+                        <input
+                          type="text"
+                          value={props.footerLogoWidth || 'auto'}
+                          onChange={(e) => handlePropChange('footerLogoWidth', e.target.value)}
+                          placeholder="auto or 120px"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] font-mono outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Fit</label>
+                        <select
+                          value={props.footerLogoFit || 'contain'}
+                          onChange={(e) => handlePropChange('footerLogoFit', e.target.value)}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] outline-none"
+                        >
+                          <option value="contain">Contain</option>
+                          <option value="cover">Cover</option>
+                          <option value="fill">Fill</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Shape</label>
+                        <select
+                          value={props.footerLogoShape || 'rounded'}
+                          onChange={(e) => handlePropChange('footerLogoShape', e.target.value)}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] outline-none"
+                        >
+                          <option value="rounded">Rounded</option>
+                          <option value="square">Square</option>
+                          <option value="circle">Circle</option>
+                          <option value="pill">Pill</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Alignment</label>
+                        <select
+                          value={props.footerLogoAlign || 'left'}
+                          onChange={(e) => handlePropChange('footerLogoAlign', e.target.value)}
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] outline-none"
+                        >
+                          <option value="left">Left</option>
+                          <option value="center">Center</option>
+                          <option value="right">Right</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Link</label>
+                        <input
+                          type="text"
+                          value={props.footerLogoLink || 'index.html'}
+                          onChange={(e) => handlePropChange('footerLogoLink', e.target.value)}
+                          placeholder="index.html"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-[11px] font-mono outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo BG Fill</label>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="color"
+                            value={String(props.footerLogoBg || '').startsWith('#') ? props.footerLogoBg : '#ffffff'}
+                            onChange={(e) => handlePropChange('footerLogoBg', e.target.value)}
+                            className="w-6 h-6 rounded border border-slate-700 bg-transparent cursor-pointer shrink-0"
+                          />
+                          <input
+                            type="text"
+                            value={props.footerLogoBg || ''}
+                            onChange={(e) => handlePropChange('footerLogoBg', e.target.value)}
+                            placeholder="None"
+                            className="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1.5 py-1 text-[10px] font-mono outline-none"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-[10px] text-slate-400 block mb-0.5">Logo Border</label>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="color"
+                            value={String(props.footerLogoBorder || '').startsWith('#') ? props.footerLogoBorder : '#334155'}
+                            onChange={(e) => handlePropChange('footerLogoBorder', e.target.value)}
+                            className="w-6 h-6 rounded border border-slate-700 bg-transparent cursor-pointer shrink-0"
+                          />
+                          <input
+                            type="text"
+                            value={props.footerLogoBorder || ''}
+                            onChange={(e) => handlePropChange('footerLogoBorder', e.target.value)}
+                            placeholder="None"
+                            className="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1.5 py-1 text-[10px] font-mono outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <label className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={props.footerLogoShowText !== false}
+                          onChange={(e) => handlePropChange('footerLogoShowText', e.target.checked)}
+                          className="accent-emerald-500"
+                        />
+                        <span>Show Brand Text Next to Logo</span>
+                      </label>
+                      <div className="flex items-center gap-1 text-[10px]">
+                        <span className="text-slate-400">Opacity</span>
+                        <input
+                          type="range"
+                          min={0.1}
+                          max={1}
+                          step={0.05}
+                          value={props.footerLogoOpacity !== undefined ? Number(props.footerLogoOpacity) : 1}
+                          onChange={(e) => handlePropChange('footerLogoOpacity', parseFloat(e.target.value))}
+                          className="w-16 accent-emerald-500"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-[10px] text-slate-400 block mb-0.5">Tagline / Mission</label>
-                    <input
-                      type="text"
-                      value={props.col1Subheading ?? props.tagline ?? ''}
-                      onChange={(e) => handlePropChange('col1Subheading', e.target.value)}
-                      placeholder="e.g. Generational craft direct from artisans"
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-0.5">Store / Brand Name</label>
+                      <input
+                        type="text"
+                        value={props.col1Heading && String(props.col1Heading).trim() !== '' ? props.col1Heading : (props.brandName ?? '')}
+                        onChange={(e) => handlePropChange('col1Heading', e.target.value)}
+                        placeholder="e.g. SellerHub Atelier"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-0.5">Tagline / Mission</label>
+                      <input
+                        type="text"
+                        value={props.col1Subheading ?? props.tagline ?? ''}
+                        onChange={(e) => handlePropChange('col1Subheading', e.target.value)}
+                        placeholder="e.g. Generational craft direct from artisans"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-900 dark:text-slate-100 outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -780,6 +938,11 @@ export const ContentTab: React.FC<ContentTabProps> = ({
             </AccordionGroup>
           </div>
         </AccordionGroup>
+      )}
+
+      {/* Dedicated Seller Location, Auto GPS & Reverse Geocode Studio */}
+      {(node.type === 'contact-form' || node.type === 'map' || node.type === 'store-locator' || props.showMap !== undefined) && (
+        <SellerLocationStudio node={node} storeSlug={storeSlug} onUpdateProps={onUpdateProps} />
       )}
 
       {/* Dedicated Multi-Element Announcement Bar Studio */}

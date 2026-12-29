@@ -9,6 +9,7 @@ import { useEditorStore } from '@/stores/editor-store';
 import { usePreviewCommerceStore } from '@/stores/preview-commerce-store';
 import { sanitizeCustomHtml } from '@/lib/security/sanitize';
 import { interpolateDataPlaceholders } from '@/lib/editor/data-binding';
+import { buildScopedTypographyCss } from '@/lib/editor/scoped-typography-css';
 
 // Helper to sanitize links so they don't produce double .html extensions
 function formatStoreLink(rawHref: string | undefined): string {
@@ -788,7 +789,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Ticker"
           style={barStyle}
-          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 overflow-hidden flex items-center justify-between gap-2 flex-wrap ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full ${barPlacement === 'floating-top' || barPlacement === 'floating-bottom' ? 'max-w-5xl mx-auto' : 'max-w-full'} ${barSizeClass} py-2 px-3 sm:px-4 overflow-hidden flex items-center justify-between gap-2 flex-wrap ${placementClasses}`}
         >
           <div className="sovereign-ticker-viewport w-full max-w-full min-w-0 overflow-hidden whitespace-nowrap flex items-center gap-2 px-2" style={innerMaxWidth ? { maxWidth: innerMaxWidth, margin: '0 auto' } : undefined}>
             {renderPinnedMedia('left')}
@@ -840,7 +841,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Slider"
           style={barStyle}
-          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full ${barPlacement === 'floating-top' || barPlacement === 'floating-bottom' ? 'max-w-5xl mx-auto' : 'max-w-full'} ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
         >
           <div
             className="w-full mx-auto flex items-center justify-between gap-3"
@@ -907,7 +908,7 @@ export const announcementBarDefinition: ComponentDefinition = {
           role="region"
           aria-label="Store Announcement Split Bar"
           style={barStyle}
-          className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
+          className={`sovereign-announcement-bar announcement-bar w-full ${barPlacement === 'floating-top' || barPlacement === 'floating-bottom' ? 'max-w-5xl mx-auto' : 'max-w-full'} ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
         >
           <div
             className="w-full mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-2 sm:gap-4"
@@ -943,7 +944,7 @@ export const announcementBarDefinition: ComponentDefinition = {
         role="region"
         aria-label="Store Announcement"
         style={barStyle}
-        className={`sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
+        className={`sovereign-announcement-bar announcement-bar w-full ${barPlacement === 'floating-top' || barPlacement === 'floating-bottom' ? 'max-w-5xl mx-auto' : 'max-w-full'} ${barSizeClass} py-2 px-3 sm:px-4 transition-colors flex-wrap ${placementClasses}`}
       >
         <div
           className={`w-full mx-auto flex ${
@@ -1041,12 +1042,13 @@ export const announcementBarDefinition: ComponentDefinition = {
       ? `<button type="button" data-announcement-dismiss="true" aria-label="Dismiss announcement" class="ml-2 p-1 rounded-full hover:bg-black/15 transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center"><span class="material-symbols-outlined text-sm leading-none">close</span></button>`
       : '';
 
+    const widthCls = barPlacement === 'floating-top' || barPlacement === 'floating-bottom' ? 'w-[calc(100%-24px)] max-w-5xl mx-auto' : 'w-full max-w-full';
     if (scrollMode) {
       const marqueeItems = itemHtmlList.length === 1 ? [itemHtmlList[0], itemHtmlList[0], itemHtmlList[0], itemHtmlList[0]] : [...itemHtmlList, ...itemHtmlList];
       const inner = marqueeItems
         .map((h) => `${h}${separatorChar ? ` <span class="opacity-40">${separatorChar}</span>` : ''}`)
         .join(' ');
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="marquee" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar w-full max-w-[240px] sm:max-w-2xl py-2 px-3 sm:px-4 text-sm font-semibold overflow-hidden flex items-center justify-between gap-2 flex-wrap" style="${styleStr}">
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="marquee" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar ${widthCls} py-2 px-3 sm:px-4 text-sm font-semibold overflow-hidden flex items-center justify-between gap-2 flex-wrap" style="${styleStr}">
         ${leftStaticHtml}
         <div class="sovereign-ticker-viewport flex-1 min-w-0 overflow-hidden">
           <div class="sovereign-ticker-track ${pauseClass}" style="animation-duration:${speed}s;animation-direction:${dir};">
@@ -1069,14 +1071,14 @@ export const announcementBarDefinition: ComponentDefinition = {
       const nextBtn = node.props.showArrows !== false && itemHtmlList.length > 1
         ? `<button type="button" data-ann-next="true" aria-label="Next announcement" class="p-1 rounded hover:bg-black/15 cursor-pointer shrink-0 inline-flex items-center"><span class="material-symbols-outlined text-sm">chevron_right</span></button>`
         : '';
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="rotator" data-announcement-rotator="true" data-rotator-interval="${intervalSec}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-sm font-semibold flex items-center justify-center gap-3 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${prevBtn}<div class="flex-1 flex items-center justify-center min-w-0">${slidesHtml}</div>${nextBtn}${dismissBtnHtml}</aside>`;
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="rotator" data-announcement-rotator="true" data-rotator-interval="${intervalSec}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar ${widthCls} py-2 px-3 sm:px-4 text-sm font-semibold flex items-center justify-center gap-3 flex-wrap" style="${styleStr}">${prevBtn}<div class="flex-1 flex items-center justify-center min-w-0">${slidesHtml}</div>${nextBtn}${dismissBtnHtml}</aside>`;
     }
 
     if (displayMode === 'stacked') {
-      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="stacked" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-sm font-semibold flex flex-col items-center justify-center gap-1.5 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${itemHtmlList.join('')}${dismissBtnHtml}</aside>`;
+      return `<aside role="banner" data-component-id="${node.id}" data-display-mode="stacked" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar ${widthCls} py-2 px-3 sm:px-4 text-sm font-semibold flex flex-col items-center justify-center gap-1.5 flex-wrap" style="${styleStr}">${itemHtmlList.join('')}${dismissBtnHtml}</aside>`;
     }
 
-    return `<aside role="banner" data-component-id="${node.id}" data-display-mode="${displayMode}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar py-2 px-3 sm:px-4 text-center text-sm font-semibold flex items-center ${displayMode === 'split' ? 'justify-between' : 'justify-center'} gap-4 flex-wrap max-w-[240px] sm:max-w-2xl" style="${styleStr}">${itemHtmlList.join(separatorChar ? ` <span class="opacity-40">${separatorChar}</span> ` : ' ')}${dismissBtnHtml}</aside>`;
+    return `<aside role="banner" data-component-id="${node.id}" data-display-mode="${displayMode}" data-bar-placement="${barPlacement}" data-dismiss-persistence="${dismissPersistence}" class="sovereign-announcement-bar announcement-bar ${widthCls} py-2 px-3 sm:px-4 text-center text-sm font-semibold flex items-center ${displayMode === 'split' ? 'justify-between' : 'justify-center'} gap-4 flex-wrap" style="${styleStr}">${itemHtmlList.join(separatorChar ? ` <span class="opacity-40">${separatorChar}</span> ` : ' ')}${dismissBtnHtml}</aside>`;
   },
 };
 
@@ -3405,19 +3407,64 @@ export const footerDefinition: ComponentDefinition = {
           style={{ maxWidth: footerLayout === 'centered' ? '42rem' : 'var(--max-width, 1280px)' }}
         >
           {/* Column 1: Brand Info & Logo */}
-          {!col1Hidden && (
+          {!col1Hidden && (() => {
+            const fLogoHeight = Number(node.props.footerLogoHeight) || 36;
+            const fLogoWidth = node.props.footerLogoWidth ? String(node.props.footerLogoWidth) : 'auto';
+            const fLogoFit = (node.props.footerLogoFit || 'contain') as 'contain' | 'cover' | 'fill';
+            const fLogoShapeCls =
+              node.props.footerLogoShape === 'circle'
+                ? 'rounded-full'
+                : node.props.footerLogoShape === 'pill'
+                  ? 'rounded-full'
+                  : node.props.footerLogoShape === 'square'
+                    ? 'rounded-none'
+                    : 'rounded-lg';
+            const fLogoAlign = node.props.footerLogoAlign || (sectionAlign === 'center' ? 'center' : sectionAlign === 'right' ? 'right' : 'left');
+            const fLogoAlignCls = fLogoAlign === 'center' ? 'justify-center' : fLogoAlign === 'right' ? 'justify-end' : 'justify-start';
+            const fLogoBg = node.props.footerLogoBg || '';
+            const fLogoPad = node.props.footerLogoPadding || (fLogoBg ? '6px 10px' : '0px');
+            const fLogoBorder = node.props.footerLogoBorder ? `1px solid ${node.props.footerLogoBorder}` : undefined;
+            const fLogoOpacity = node.props.footerLogoOpacity !== undefined ? Number(node.props.footerLogoOpacity) : 1;
+            const fLogoShowText = node.props.footerLogoShowText !== false;
+            const fLogoLink = formatStoreLink(node.props.footerLogoLink || 'index.html');
+            const scopedFooterTypoCss = buildScopedTypographyCss(node.id, node.styles);
+            return (
             <div className="h-full space-y-3">
+              {scopedFooterTypoCss && <style dangerouslySetInnerHTML={{ __html: scopedFooterTypoCss }} />}
               {logoUrl && (
-                <a href="index.html" className="inline-block">
-                  <img src={logoUrl} alt={brandName} className="h-8 w-auto object-contain mb-1" />
-                </a>
+                <div className={`flex ${fLogoAlignCls}`}>
+                  <a
+                    href={fLogoLink}
+                    className={`inline-flex items-center overflow-hidden mb-1 ${fLogoShapeCls}`}
+                    style={{
+                      backgroundColor: fLogoBg || undefined,
+                      padding: fLogoPad,
+                      border: fLogoBorder,
+                      opacity: Number.isFinite(fLogoOpacity) ? fLogoOpacity : 1,
+                    }}
+                  >
+                    <img
+                      src={logoUrl}
+                      alt={brandName}
+                      style={{
+                        height: `${fLogoHeight}px`,
+                        width: fLogoWidth,
+                        maxWidth: '220px',
+                        objectFit: fLogoFit,
+                      }}
+                      className={fLogoShapeCls}
+                    />
+                  </a>
+                </div>
               )}
-              <h3
-                className="sovereign-footer-brand-name font-heading font-bold text-lg text-white"
-                style={{ color: fHeadingColor || undefined }}
-              >
-                {col1Heading}
-              </h3>
+              {fLogoShowText && (
+                <h3
+                  className="sovereign-footer-brand-name font-heading font-bold text-lg text-white"
+                  style={{ color: fHeadingColor || undefined }}
+                >
+                  {col1Heading}
+                </h3>
+              )}
               <p
                 className="text-slate-400 text-xs leading-relaxed max-w-md break-words"
                 style={{ color: fTextColor || undefined }}
@@ -3509,7 +3556,8 @@ export const footerDefinition: ComponentDefinition = {
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* Column 2: Explore Navigation */}
           {!col2Hidden && (
@@ -3704,7 +3752,29 @@ export const footerDefinition: ComponentDefinition = {
   },
   exportTemplate: (node) => {
     const brand = node.props.col1Heading || node.props.brandName || 'Online Store';
-    const logoImg = node.props.logoUrl ? `<img src="${node.props.logoUrl}" alt="${brand}" class="h-8 w-auto mb-2" />` : '';
+    const fLogoHeight = Number(node.props.footerLogoHeight) || 36;
+    const fLogoWidth = node.props.footerLogoWidth ? String(node.props.footerLogoWidth) : 'auto';
+    const fLogoFit = node.props.footerLogoFit || 'contain';
+    const fLogoShapeCls =
+      node.props.footerLogoShape === 'circle'
+        ? 'rounded-full'
+        : node.props.footerLogoShape === 'pill'
+          ? 'rounded-full'
+          : node.props.footerLogoShape === 'square'
+            ? 'rounded-none'
+            : 'rounded-lg';
+    const fLogoAlign = node.props.footerLogoAlign || (node.props.sectionAlign === 'center' ? 'center' : node.props.sectionAlign === 'right' ? 'right' : 'left');
+    const fLogoAlignCls = fLogoAlign === 'center' ? 'justify-center' : fLogoAlign === 'right' ? 'justify-end' : 'justify-start';
+    const fLogoBg = node.props.footerLogoBg || '';
+    const fLogoPad = node.props.footerLogoPadding || (fLogoBg ? '6px 10px' : '0px');
+    const fLogoBorder = node.props.footerLogoBorder ? `border:1px solid ${node.props.footerLogoBorder};` : '';
+    const fLogoOpacity = node.props.footerLogoOpacity !== undefined ? Number(node.props.footerLogoOpacity) : 1;
+    const fLogoShowText = node.props.footerLogoShowText !== false;
+    const fLogoLink = formatStoreLink(node.props.footerLogoLink || 'index.html');
+    const logoImg = node.props.logoUrl
+      ? `<div class="flex ${fLogoAlignCls}"><a href="${fLogoLink}" class="inline-flex items-center overflow-hidden mb-1 ${fLogoShapeCls}" style="${fLogoBg ? `background-color:${fLogoBg};` : ''}padding:${fLogoPad};${fLogoBorder}opacity:${Number.isFinite(fLogoOpacity) ? fLogoOpacity : 1};"><img src="${node.props.logoUrl}" alt="${brand}" class="${fLogoShapeCls}" style="height:${fLogoHeight}px;width:${fLogoWidth};max-width:220px;object-fit:${fLogoFit};" /></a></div>`
+      : '';
+    const scopedFooterTypoCss = buildScopedTypographyCss(node.id, node.styles);
     const tagline =
       node.props.col1Subheading !== undefined
         ? node.props.col1Subheading
@@ -3800,7 +3870,7 @@ export const footerDefinition: ComponentDefinition = {
       ? 'sm:w-auto shrink-0 px-4 py-2 rounded-xl font-bold text-xs shadow-xs transition-opacity hover:opacity-90 cursor-pointer'
       : 'w-full px-3.5 py-2 rounded-xl font-bold text-xs shadow-xs transition-opacity hover:opacity-90 cursor-pointer';
 
-    const col1Html = !col1Hidden ? `<div class="h-full space-y-3">${logoImg}<p class="sovereign-footer-brand-name font-bold text-base" style="color:${fHeading};">${col1Heading}</p><p class="text-xs leading-relaxed" style="color:${fText};">${tagline}</p>${socialLinksHtml}</div>` : '';
+    const col1Html = !col1Hidden ? `<div class="h-full space-y-3">${logoImg}${fLogoShowText ? `<p class="sovereign-footer-brand-name font-bold text-base" style="color:${fHeading};">${col1Heading}</p>` : ''}<p class="text-xs leading-relaxed" style="color:${fText};">${tagline}</p>${socialLinksHtml}</div>` : '';
     const col2Html = !col2Hidden ? `<div class="h-full space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col2Heading}</h4>${col2Subheading ? `<p class="text-[11px]" style="color:${fText};">${col2Subheading}</p>` : ''}<ul class="space-y-1.5 text-xs">${col2LinksHtml}</ul></div>` : '';
     const col3Html = !col3Hidden ? `<div class="h-full space-y-2"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col3Heading}</h4>${col3Subheading ? `<p class="text-[11px]" style="color:${fText};">${col3Subheading}</p>` : ''}${contactEmail ? `<p class="text-xs break-words"><a href="mailto:${contactEmail}" class="footer-link transition-colors" style="color:${fLink};">${contactEmail}</a></p>` : ''}${contactPhone ? `<p class="text-xs"><a href="tel:${String(contactPhone).replace(/[^0-9+]/g, '')}" class="footer-link transition-colors" style="color:${fLink};">${contactPhone}</a></p>` : ''}</div>` : '';
     const col4Html = !col4Hidden ? `<div class="h-full space-y-2.5"><h4 class="font-semibold uppercase tracking-wider text-[11px]" style="color:${fHeading};">${col4Heading}</h4>${col4Subheading ? `<p class="text-[11px]" style="color:${fText};">${col4Subheading}</p>` : ''}${showNewsletter ? `<form class="${newsletterFormClass}" onsubmit="event.preventDefault();"><input type="email" required aria-label="Email address" placeholder="Enter email for VIP updates..." class="w-full min-w-0 flex-1 rounded-xl px-3 py-2 text-xs outline-none border transition-colors focus:border-emerald-500" style="background:rgba(15,23,42,0.08);border-color:${fBorder};color:${fHeading};" /><button type="submit" style="background-color:${fCtaBg};color:${fCtaFg};" class="${newsletterBtnClass}">Subscribe</button></form><p class="newsletter-success-msg text-[11px] text-emerald-400 font-semibold hidden pt-1">✓ Thank you for subscribing! Your updates are confirmed.</p>` : ''}</div>` : '';
@@ -3811,6 +3881,6 @@ export const footerDefinition: ComponentDefinition = {
 
     const legalHtml = showLegal ? `<div class="flex justify-center sm:justify-start flex-wrap gap-4 text-xs"><a href="privacy.html" class="footer-link transition-colors" style="color:${fLink};">Privacy Policy</a><a href="terms.html" class="footer-link transition-colors" style="color:${fLink};">Terms of Service</a><a href="transit-insurance.html" class="footer-link transition-colors" style="color:${fLink};">Transit Insurance</a><a href="faq.html" class="footer-link transition-colors" style="color:${fLink};">FAQ</a></div>` : '';
 
-    return `<footer data-component-id="${node.id}" data-align="${fAlign}" data-footer-layout="${footerLayout}" class="sovereign-footer border-t px-4 sm:px-8 py-10 text-xs" style="${fGrad}background-color:${fBg};border-top-color:${fBorder};color:${fText};${fPad}${fFont}"><style>.sovereign-footer[data-component-id="${node.id}"] .footer-link:hover{color:${fAccent} !important;}</style><div class="mx-auto w-full grid ${fGridCols} gap-8 mb-8 ${fAlignClass}" style="max-width:var(--max-width, 1280px);">${col1Html}${col2Html}${col3Html}${col4Html}</div><div class="mx-auto w-full pt-6 border-t flex flex-col ${footerLayout === 'centered' ? '' : 'sm:flex-row'} justify-between items-center gap-4 text-center sm:text-left footer-bottom" style="max-width:var(--max-width, 1280px);border-top-color:${fBorder};"><div class="flex flex-col sm:flex-row items-center gap-3"><div>${copyright}</div>${paymentBadgesHtml}</div>${legalHtml}</div></footer>`;
+    return `<footer data-component-id="${node.id}" data-align="${fAlign}" data-footer-layout="${footerLayout}" class="sovereign-footer border-t px-4 sm:px-8 py-10 text-xs" style="${fGrad}background-color:${fBg};border-top-color:${fBorder};color:${fText};${fPad}${fFont}"><style>.sovereign-footer[data-component-id="${node.id}"] .footer-link:hover{color:${fAccent} !important;}${scopedFooterTypoCss}</style><div class="mx-auto w-full grid ${fGridCols} gap-8 mb-8 ${fAlignClass}" style="max-width:var(--max-width, 1280px);">${col1Html}${col2Html}${col3Html}${col4Html}</div><div class="mx-auto w-full pt-6 border-t flex flex-col ${footerLayout === 'centered' ? '' : 'sm:flex-row'} justify-between items-center gap-4 text-center sm:text-left footer-bottom" style="max-width:var(--max-width, 1280px);border-top-color:${fBorder};"><div class="flex flex-col sm:flex-row items-center gap-3"><div>${copyright}</div>${paymentBadgesHtml}</div>${legalHtml}</div></footer>`;
   },
 };

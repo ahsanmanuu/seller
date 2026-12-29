@@ -4,6 +4,7 @@ import React from 'react';
 import { useBuilderStore, findNodeParentAndIndex } from '@/stores/builder-store';
 import { useEditorStore, SidePanelTab } from '@/stores/editor-store';
 import { getComponentDefinition } from '@/components/registry';
+import { getComponentInspectorCapabilities } from '@/lib/editor/inspector-capabilities';
 import { ContentTab } from './tabs/ContentTab';
 import { DesignTab } from './tabs/DesignTab';
 import { LayoutTab } from './tabs/LayoutTab';
@@ -288,13 +289,14 @@ export const RightSidePanel: React.FC = () => {
   }
 
   // 2. Component Inspector (When Component Selected)
+  const selectedCaps = getComponentInspectorCapabilities(selectedNode);
   const COMPONENT_TABS = [
-    { id: 'content' as SidePanelTab, label: 'Content', icon: 'edit_note' },
-    { id: 'design' as SidePanelTab, label: 'Design', icon: 'palette' },
-    { id: 'layout' as SidePanelTab, label: 'Layout', icon: 'space_dashboard' },
-    { id: 'data' as SidePanelTab, label: 'Data', icon: 'database' },
-    { id: 'code' as SidePanelTab, label: 'HTML', icon: 'code' },
-    { id: 'advanced' as SidePanelTab, label: 'Advanced', icon: 'tune' },
+    { id: 'content' as SidePanelTab, label: 'Content', icon: 'edit_note', applicable: !selectedCaps.isStructuralSpacer },
+    { id: 'design' as SidePanelTab, label: 'Design', icon: 'palette', applicable: true },
+    { id: 'layout' as SidePanelTab, label: 'Layout', icon: 'space_dashboard', applicable: true },
+    { id: 'data' as SidePanelTab, label: 'Data', icon: 'database', applicable: selectedCaps.canEditDataBinding },
+    { id: 'code' as SidePanelTab, label: 'HTML', icon: 'code', applicable: selectedCaps.hasHtmlStudioSupport },
+    { id: 'advanced' as SidePanelTab, label: 'Advanced', icon: 'tune', applicable: true },
   ];
 
   const activeComponentTab: SidePanelTab = ['content', 'design', 'layout', 'data', 'code', 'advanced'].includes(sidePanelTab)
@@ -417,17 +419,25 @@ export const RightSidePanel: React.FC = () => {
         <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 p-1.5 gap-1">
           {COMPONENT_TABS.map((tab) => {
             const isActive = activeComponentTab === tab.id;
+            const isInactive = !tab.applicable;
             return (
               <button
                 key={tab.id}
                 data-tab={tab.id}
+                data-applicable={tab.applicable ? 'true' : 'false'}
                 type="button"
                 onClick={() => setSidePanelTab(tab.id)}
-                title={`${tab.label} Settings`}
+                title={
+                  isInactive
+                    ? `${tab.label} is not applicable to ${selectedNode.type}`
+                    : `${tab.label} Settings`
+                }
                 className={`flex-1 min-w-0 overflow-hidden py-2 px-1 rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer ${
                   isActive
                     ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-bold shadow-xs border border-slate-200 dark:border-slate-700'
-                    : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
+                    : isInactive
+                      ? 'text-slate-400 dark:text-slate-600 opacity-45 hover:opacity-75'
+                      : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60'
                 }`}
               >
                 <span className="material-symbols-outlined text-base leading-none notranslate w-5 h-5 overflow-hidden flex items-center justify-center" translate="no">{tab.icon}</span>

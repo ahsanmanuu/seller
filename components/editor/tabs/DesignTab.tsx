@@ -718,6 +718,122 @@ export const DesignTab: React.FC<DesignTabProps> = ({
             })()}
           </div>
 
+          {/* Individual Paragraph (P) Customization — Header, Footer, Cards, Slider, All Sections */}
+          {caps.canEditParagraph && (
+            <div className="space-y-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  Individual Paragraph (&lt;p&gt;) Style
+                </label>
+                {(Boolean((styles as any).pSize) || Boolean((styles as any).pColor)) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateStyles({
+                        ...styles,
+                        pSize: '',
+                        pColor: '',
+                        pFontWeight: '',
+                        pFontFamily: '',
+                        pLineHeight: '',
+                        pTextDecoration: '',
+                      } as any)
+                    }
+                    className="text-[9px] text-rose-500 hover:underline cursor-pointer"
+                  >
+                    Reset P
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Size</span>
+                  <input
+                    type="text"
+                    value={String((styles as any).pSize || '')}
+                    onChange={(e) => handleStyleChange('pSize' as any, e.target.value)}
+                    placeholder="14px"
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1.5 py-1 text-[10px] font-mono outline-none"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Color</span>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="color"
+                      value={String((styles as any).pColor || '').startsWith('#') ? (styles as any).pColor : '#94A3B8'}
+                      onChange={(e) => handleStyleChange('pColor' as any, e.target.value)}
+                      className="w-6 h-6 rounded border border-slate-700 bg-transparent cursor-pointer shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={String((styles as any).pColor || '')}
+                      onChange={(e) => handleStyleChange('pColor' as any, e.target.value)}
+                      placeholder="#94A3B8"
+                      className="flex-1 min-w-0 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1 py-1 text-[10px] font-mono outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Weight</span>
+                  <select
+                    value={String((styles as any).pFontWeight || '')}
+                    onChange={(e) => handleStyleChange('pFontWeight' as any, e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1 py-1 text-[10px] outline-none"
+                  >
+                    <option value="">Auto</option>
+                    <option value="400">400</option>
+                    <option value="500">500</option>
+                    <option value="600">600</option>
+                    <option value="700">700</option>
+                  </select>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Line H.</span>
+                  <select
+                    value={String((styles as any).pLineHeight || '')}
+                    onChange={(e) => handleStyleChange('pLineHeight' as any, e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1 py-1 text-[10px] outline-none"
+                  >
+                    <option value="">Auto</option>
+                    <option value="1.2">1.2</option>
+                    <option value="1.4">1.4</option>
+                    <option value="1.6">1.6</option>
+                    <option value="1.8">1.8</option>
+                    <option value="2">2.0</option>
+                  </select>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Line</span>
+                  <select
+                    value={String((styles as any).pTextDecoration || 'none')}
+                    onChange={(e) => handleStyleChange('pTextDecoration' as any, e.target.value === 'none' ? '' : e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1 py-1 text-[10px] outline-none"
+                  >
+                    <option value="none">None</option>
+                    <option value="underline">Underline</option>
+                    <option value="line-through">Strike</option>
+                  </select>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">P Font</span>
+                  <select
+                    value={String((styles as any).pFontFamily || '')}
+                    onChange={(e) => handleStyleChange('pFontFamily' as any, e.target.value)}
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-1 py-1 text-[10px] outline-none"
+                  >
+                    <option value="">Inherit</option>
+                    <option value="'Inter', sans-serif">Inter</option>
+                    <option value="'Outfit', sans-serif">Outfit</option>
+                    <option value="'Plus Jakarta Sans', sans-serif">Jakarta</option>
+                    <option value="'Playfair Display', serif">Playfair</option>
+                    <option value="'Cormorant Garamond', serif">Cormorant</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Individual Card Text Customization (Title, Price, Subtitle) */}
           {(node.type === 'product-card' ||
             node.type === 'product-grid' ||

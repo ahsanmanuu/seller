@@ -6,6 +6,7 @@ import { sanitizeCustomHtml } from '@/lib/security/sanitize';
 import { convertStylesToCss, parseInlineCss, getSafeCustomAttributes, detectSurfaceTone } from '../registry/helpers';
 import { resolveEffectiveNode } from '@/lib/theme/inheritance';
 import { resolveDataBoundNode } from '@/lib/editor/data-binding';
+import { buildScopedTypographyCss } from '@/lib/editor/scoped-typography-css';
 import { hasCanvasDragPayload, handleCanvasDropEvent } from '@/lib/editor/canvas-dnd';
 
 export interface ComponentRendererProps {
@@ -448,6 +449,8 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
     (node.type === 'announcement-bar' &&
       (['sticky', 'sticky-top', 'floating-top'].includes(barPlacement) || node.props?.sticky === true));
 
+  const scopedTypoCss = buildScopedTypographyCss(node.id, resolvedNode.styles);
+
   return (
     <div
       data-component-id={node.id}
@@ -478,6 +481,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       {isSelected && typeof CanvasComponentToolbar === 'function' && (
         <CanvasComponentToolbar node={node} label={definition.label} />
       )}
+      {scopedTypoCss && <style dangerouslySetInnerHTML={{ __html: scopedTypoCss }} />}
       {isSelected && interactive && !node.locked && (
         <>
           <div
