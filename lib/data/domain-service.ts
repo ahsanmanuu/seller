@@ -173,20 +173,42 @@ function buildVerificationToken(storeId: string): string {
   return `slr-verify-${clean}-${String(hash % 90000 + 10000)}`;
 }
 
+export function resolvePlatformHost(): string {
+  const renderHost = String(process.env.RENDER_EXTERNAL_HOSTNAME || '').trim().toLowerCase();
+  if (renderHost) return renderHost.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+  const appUrl = String(process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || '').trim();
+  if (appUrl) {
+    try {
+      const h = new URL(appUrl.startsWith('http') ? appUrl : `https://${appUrl}`).hostname.toLowerCase();
+      if (h && h !== 'localhost' && h !== '127.0.0.1') return h;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return 'seller-j37x.onrender.com';
+}
+
+export function resolveRenderApexIp(): string {
+  return String(process.env.RENDER_A_RECORD_IP || '216.24.57.1').trim() || '216.24.57.1';
+}
+
 function buildDefaultDnsRecords(customDomain: string, token: string): DomainDnsRecord[] {
-  const isWww = customDomain.startsWith('www.');
+  const renderHost = resolvePlatformHost();
+  const renderIp = resolveRenderApexIp();
+  const bare = String(customDomain || '').replace(/^www\./i, '');
+  const isCustomSubdomain = bare.split('.').length > 2;
   return [
     {
-      type: 'CNAME',
-      host: isWww ? 'www' : 'shop',
-      target: 'cname.sellerhub.in',
+      type: 'A',
+      host: '@',
+      target: renderIp,
       ttl: 300,
       verified: false,
     },
     {
-      type: 'A',
-      host: '@',
-      target: '76.76.21.21',
+      type: 'CNAME',
+      host: isCustomSubdomain ? bare.split('.')[0] : 'www',
+      target: renderHost,
       ttl: 300,
       verified: false,
     },
@@ -203,12 +225,13 @@ function buildDefaultDnsRecords(customDomain: string, token: string): DomainDnsR
 function buildDefaultState(storeId: string): StoreDomainState {
   const safeSub = sanitizeSubdomain(storeId, 'artisancrafts');
   const token = buildVerificationToken(storeId);
+  const renderHost = resolvePlatformHost();
   return {
     storeId,
     subdomain: safeSub,
-    platformDomain: `${safeSub}.sellerhub.in`,
+    platformDomain: `${renderHost}/store/${safeSub}`,
     customDomain: '',
-    registrarId: 'cloudflare',
+    registrarId: 'hostinger',
     connectionStatus: 'DISCONNECTED',
     sslStatus: 'ACTIVE_TLS_1_3',
     verificationToken: token,
@@ -249,13 +272,30 @@ function getOrCreateState(rawStoreId: string): StoreDomainState {
   const existing = all[storeId];
   if (existing) {
     const def = buildDefaultState(storeId);
+    const renderHost = resolvePlatformHost();
+    const renderIp = resolveRenderApexIp();
+    const normalizedPlatformDomain =
+      !existing.platformDomain || existing.platformDomain.endsWith('.sellerhub.in')
+        ? `${renderHost}/store/${existing.subdomain || def.subdomain}`
+        : existing.platformDomain;
+    const rawRecords = Array.isArray(existing.dnsRecords) && existing.dnsRecords.length > 0
+      ? existing.dnsRecords
+      : def.dnsRecords;
+    const upgradedRecords = rawRecords.map((rec) => {
+      if (rec.type === 'CNAME' && (!rec.target || rec.target.toLowerCase().includes('sellerhub.in'))) {
+        return { ...rec, host: rec.host === 'shop' ? 'www' : rec.host, target: renderHost };
+      }
+      if (rec.type === 'A' && (!rec.target || rec.target === '76.76.21.21')) {
+        return { ...rec, target: renderIp };
+      }
+      return rec;
+    });
     return {
       ...def,
       ...existing,
       storeId,
-      dnsRecords: Array.isArray(existing.dnsRecords) && existing.dnsRecords.length > 0
-        ? existing.dnsRecords
-        : def.dnsRecords,
+      platformDomain: normalizedPlatformDomain,
+      dnsRecords: upgradedRecords,
     };
   }
   const initial = buildDefaultState(storeId);
@@ -628,7 +668,7 @@ export async function updateDomainConfiguration(
 
   if (patch.subdomain !== undefined) {
     state.subdomain = sanitizeSubdomain(patch.subdomain, state.subdomain || storeId);
-    state.platformDomain = `${state.subdomain}.sellerhub.in`;
+    state.platformDomain = `${resolvePlatformHost()}/store/${state.subdomain}`;
   }
 
   if (patch.customDomain !== undefined) {
@@ -710,11 +750,22 @@ export async function verifyCustomDomainDns(
   let aMatched = false;
   let txtMatched = false;
   const notes: string[] = [];
+  const renderHost = resolvePlatformHost().toLowerCase();
+  const renderIp = resolveRenderApexIp();
+  const bareDomain = targetDomain.replace(/^www\./i, '');
+  const wwwDomain = `www.${bareDomain}`;
 
-  // Run real-time DNS lookups with short timeout tolerance
+  // Run real-time DNS lookups against Render targets (not dead sellerhub.in / Vercel IPs)
   try {
-    const cnames = await dns.promises.resolveCname(targetDomain).catch(() => [] as string[]);
-    if (cnames.some((c) => c.toLowerCase().includes('sellerhub.in'))) {
+    const [targetCnames, wwwCnames] = await Promise.all([
+      dns.promises.resolveCname(targetDomain).catch(() => [] as string[]),
+      targetDomain !== wwwDomain ? dns.promises.resolveCname(wwwDomain).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+    ]);
+    const cnames = [...targetCnames, ...wwwCnames];
+    if (cnames.some((c) => {
+      const lc = c.toLowerCase().replace(/\.$/, '');
+      return lc === renderHost || lc.endsWith('.onrender.com');
+    })) {
       cnameMatched = true;
       notes.push(`CNAME -> ${cnames.join(', ')}`);
     }
@@ -723,17 +774,21 @@ export async function verifyCustomDomainDns(
   }
 
   try {
-    const addrs = await dns.promises.resolve4(targetDomain).catch(() => [] as string[]);
-    if (addrs.includes('76.76.21.21') || addrs.includes('127.0.0.1')) {
+    const [apexAddrs, targetAddrs] = await Promise.all([
+      dns.promises.resolve4(bareDomain).catch(() => [] as string[]),
+      targetDomain !== bareDomain ? dns.promises.resolve4(targetDomain).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+    ]);
+    const addrs = [...apexAddrs, ...targetAddrs];
+    if (addrs.includes(renderIp) || addrs.includes('216.24.57.1') || addrs.includes('127.0.0.1')) {
       aMatched = true;
-      notes.push(`A -> ${addrs.join(', ')}`);
+      notes.push(`A -> ${Array.from(new Set(addrs)).join(', ')}`);
     }
   } catch {
     // ignore
   }
 
   try {
-    const txtHost = `_sellerhub-verify.${targetDomain.replace(/^www\./, '')}`;
+    const txtHost = `_sellerhub-verify.${bareDomain}`;
     const txtRecords = await dns.promises.resolveTxt(txtHost).catch(() => [] as string[][]);
     const flatTxt = txtRecords.flat().join(' ');
     if (flatTxt.includes(state.verificationToken)) {
@@ -747,22 +802,23 @@ export async function verifyCustomDomainDns(
   const isLocalLike = targetDomain.endsWith('.localhost') || targetDomain.endsWith('.local');
   const verified = cnameMatched || aMatched || txtMatched || isLocalLike;
   const now = new Date().toISOString();
+  const isCustomSubdomain = bareDomain.split('.').length > 2;
 
   state.dnsRecords = [
     {
-      type: 'CNAME',
-      host: targetDomain.startsWith('www.') ? 'www' : 'shop',
-      target: 'cname.sellerhub.in',
+      type: 'A',
+      host: '@',
+      target: renderIp,
       ttl: 300,
-      verified: cnameMatched || isLocalLike,
+      verified: aMatched || isLocalLike,
       checkedAt: now,
     },
     {
-      type: 'A',
-      host: '@',
-      target: '76.76.21.21',
+      type: 'CNAME',
+      host: isCustomSubdomain ? bareDomain.split('.')[0] : 'www',
+      target: renderHost,
       ttl: 300,
-      verified: aMatched || isLocalLike,
+      verified: cnameMatched || isLocalLike,
       checkedAt: now,
     },
     {

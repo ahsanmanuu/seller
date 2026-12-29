@@ -3647,9 +3647,9 @@
       <!-- Telemetry KPI Cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
-          <div class="text-[11px] font-mono text-slate-400">Platform Subdomain</div>
+          <div class="text-[11px] font-mono text-slate-400">Live Platform URL</div>
           <div id="dom-kpi-sub-status" class="text-base font-bold text-emerald-500 mt-1">Active &amp; Live</div>
-          <div id="dom-kpi-sub-host" class="text-[10px] text-slate-400 mt-1 truncate">${sub}.sellerhub.in</div>
+          <div id="dom-kpi-sub-host" class="text-[10px] text-slate-400 mt-1 truncate">${DOMAIN_HUB_DATA?.domain?.platformDomain || `${window.location.host}/store/${sub}`}</div>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-xs">
           <div class="text-[11px] font-mono text-slate-400">Custom Domain</div>
@@ -3707,15 +3707,15 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Free Platform Subdomain</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Store URL Slug (on Render)</label>
             <div class="flex items-center">
-              <input type="text" id="set-dom-subdomain" value="${sub}" oninput="window.handleSettingInputChanged('domain')" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-l-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
-              <span class="px-2.5 py-2 text-[11px] font-mono font-bold bg-slate-200 dark:bg-white/10 border-y border-r border-slate-200 dark:border-white/10 rounded-r-xl text-slate-600 dark:text-slate-400">.sellerhub.in</span>
+              <span class="px-2.5 py-2 text-[11px] font-mono font-bold bg-slate-200 dark:bg-white/10 border-y border-l border-slate-200 dark:border-white/10 rounded-l-xl text-slate-600 dark:text-slate-400">/store/</span>
+              <input type="text" id="set-dom-subdomain" value="${sub}" oninput="window.handleSettingInputChanged('domain')" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-r-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
             </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Custom Apex / Subdomain</label>
-            <input type="text" id="set-dom-custom" value="${custom}" placeholder="shop.yourbrand.com" oninput="window.handleSettingInputChanged('domain')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
+            <input type="text" id="set-dom-custom" value="${custom}" placeholder="dtechcart.in or yourbrand.in" oninput="window.handleSettingInputChanged('domain')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">DNS Provider / Registrar</label>
@@ -3771,11 +3771,18 @@
               </thead>
               <tbody id="dom-dns-records-body" class="divide-y divide-slate-200 dark:divide-white/5">
                 <tr>
-                  <td class="py-2 text-indigo-500 font-bold">CNAME</td>
-                  <td class="py-2 text-slate-700 dark:text-slate-300">shop</td>
-                  <td class="py-2 text-slate-900 dark:text-white font-bold">cname.sellerhub.in</td>
+                  <td class="py-2 text-indigo-500 font-bold">A</td>
+                  <td class="py-2 text-slate-700 dark:text-slate-300">@</td>
+                  <td class="py-2 text-slate-900 dark:text-white font-bold">216.24.57.1</td>
                   <td class="py-2 text-amber-500 font-bold">Pending</td>
-                  <td class="py-2 text-right"><button onclick="window.copyDomainText('cname.sellerhub.in')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-[10px]">Copy</button></td>
+                  <td class="py-2 text-right"><button onclick="window.copyDomainText('216.24.57.1')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-[10px]">Copy</button></td>
+                </tr>
+                <tr>
+                  <td class="py-2 text-indigo-500 font-bold">CNAME</td>
+                  <td class="py-2 text-slate-700 dark:text-slate-300">www</td>
+                  <td class="py-2 text-slate-900 dark:text-white font-bold">seller-j37x.onrender.com</td>
+                  <td class="py-2 text-amber-500 font-bold">Pending</td>
+                  <td class="py-2 text-right"><button onclick="window.copyDomainText('seller-j37x.onrender.com')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-[10px]">Copy</button></td>
                 </tr>
               </tbody>
             </table>
@@ -6917,7 +6924,7 @@
     setChk('set-dom-force-https', d.forceHttps !== false);
     setChk('set-dom-hsts', d.hstsEnabled !== false);
 
-    setTxt('dom-kpi-sub-host', d.platformDomain || `${d.subdomain}.sellerhub.in`);
+    setTxt('dom-kpi-sub-host', d.platformDomain || `${window.location.host}/store/${d.subdomain}`);
     setTxt('dom-kpi-custom-status', data.kpis?.customDomainStatus || 'Not Linked');
     setTxt('dom-kpi-custom-host', d.customDomain || 'Connect apex or subdomain');
     setTxt('dom-kpi-local-status', d.enableLocalOverride ? 'Override Active' : 'Disabled');

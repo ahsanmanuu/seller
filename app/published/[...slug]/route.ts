@@ -319,6 +319,17 @@ export async function GET(
         html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${logScript}\n</body>`) : `${html}\n${logScript}`;
       }
 
+      // Ensure relative assets/ and data/ URLs resolve on custom domains (e.g. https://dtechcart.in/)
+      // where the browser base path is "/" instead of "/published/<slug>/".
+      const assetBasePrefix = `/published/${encodeURIComponent(String(found.matchedSlug || rawStoreSegment))}/`;
+      html = html
+        .replace(/(\b(?:src|href|poster|data-src)=["'])(?:\.\/)?(assets\/|data\/)/gi, `$1${assetBasePrefix}$2`)
+        .replace(/(url\(\s*['"]?)(?:\.\/)?(assets\/)/gi, `$1${assetBasePrefix}$2`);
+      if (!html.includes('sellerhub-custom-domain-base')) {
+        const assetShim = `<script id="sellerhub-custom-domain-base">(function(){if(location.pathname.indexOf('/published/')===0)return;var base=${JSON.stringify(assetBasePrefix)};var origFetch=window.fetch;if(typeof origFetch==='function'){window.fetch=function(input,init){try{if(typeof input==='string'&&/^(?:\\.\\/)?(?:assets|data)\\//.test(input)){input=base+input.replace(/^\\.\\//,'');}}catch(_){}return origFetch.call(this,input,init);};}})();</script>`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${assetShim}\n</head>`) : `${assetShim}\n${html}`;
+      }
+
       return new NextResponse(new Uint8Array(Buffer.from(html, 'utf-8')), {
         status: 200,
         headers: {
