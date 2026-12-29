@@ -4098,21 +4098,30 @@ body.admin-hero-bg #admin-notif-popover {
   max-height: min(72vh, 520px) !important;
   z-index: 100010 !important;
 }
-/* Protect SuperAdmin icon boxes & KPI cards from flex-squish on mobile */
-body.admin-hero-bg .admin-kpi-card {
+/* Protect SuperAdmin icon boxes & KPI/overview pulse cards from flex-squish on mobile */
+body.admin-hero-bg :is(.admin-kpi-card, #kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) {
   min-width: 0 !important;
   overflow: hidden !important;
 }
-body.admin-hero-bg .admin-kpi-card > .flex > :first-child {
+body.admin-hero-bg :is(.admin-kpi-card, #kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) > .flex > :first-child {
   min-width: 0 !important;
 }
-body.admin-hero-bg .admin-kpi-card .w-10.h-10,
-body.admin-hero-bg .admin-kpi-card .w-11.h-11,
-body.admin-hero-bg .admin-kpi-card .w-9.h-9 {
+body.admin-hero-bg :is(.admin-kpi-card, #kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) .w-10.h-10,
+body.admin-hero-bg :is(.admin-kpi-card, #kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) .w-11.h-11,
+body.admin-hero-bg :is(.admin-kpi-card, #kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) .w-9.h-9 {
   flex-shrink: 0 !important;
   width: 2.5rem !important;
   height: 2.5rem !important;
   max-width: 2.75rem !important;
+}
+@media (max-width: 639px) {
+  body.admin-hero-bg :is(#kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) > .flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  body.admin-hero-bg :is(#kpi-orders-hub-card, #admin-testimonials-pulse-card, #admin-user-ratings-card, #admin-store-analytics-card) > .flex > :first-child {
+    width: 100% !important;
+  }
 }
 /* Mobile header compactness so Bell + Language + Mode + Sign Out all fit cleanly on 390px */
 @media (max-width: 639px) {

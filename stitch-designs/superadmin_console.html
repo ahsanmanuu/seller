@@ -1362,7 +1362,7 @@ main h3{font-size:.92rem!important;line-height:1.35!important;font-weight:800!im
     }
     /* Pin close button top-right on newer hub modals (User Ratings, Store Analytics, Orders, Testimonials) */
     #admin-user-ratings-modal > div > div:first-child,
-    #admin-store-analytics-modal > div > div:first-child,
+    #admin-store-analytics-modal > div > div:nth-child(2),
     #admin-orders-hub-modal > div > div:first-child,
     #admin-testimonials-hub-modal > div > div:first-child {
       position: relative !important;
@@ -6649,7 +6649,11 @@ html.light #admin-view-promos-plans .pp-tab-pill { color: #334155; background: #
     document.getElementById('admin-modal-cat-badge').textContent = store.categoryDisplayName || store.category || 'D2C Merchant';
     document.getElementById('admin-modal-cat-icon').textContent = getCategoryEmoji(store.category || store.categorySlug);
     document.getElementById('admin-modal-since-badge').textContent = `Since ${store.storeSince || 'Oct 2021'}`;
-    document.getElementById('admin-modal-slug-line').textContent = `Slug: /store/${store.slug} • Domain: direct.${store.slug}.in • Theme: ${store.themeName || 'SellerHub D2C'}`;
+    const realDomain = String(store.customDomain || store.domain || '').trim();
+    const slugMetaParts = [`Slug: /store/${store.slug}`];
+    if (realDomain) slugMetaParts.push(`Domain: ${realDomain}`);
+    slugMetaParts.push(`Theme: ${store.themeName || 'SellerHub D2C'}`);
+    document.getElementById('admin-modal-slug-line').textContent = slugMetaParts.join(' • ');
 
     const kycBadge = document.getElementById('admin-modal-kyc-badge');
     if (kyc.status === 'VERIFIED' || store.status === 'VERIFIED') {

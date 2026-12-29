@@ -166,7 +166,6 @@ function getRealRedisClient(): any | null {
   if (realRedisClient) return realRedisClient;
   try {
     // Dynamic require avoids bundler edge issues and works seamlessly in Node runtime
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const IORedis = require('ioredis');
     const client = new IORedis(url, {
       maxRetriesPerRequest: 2,
