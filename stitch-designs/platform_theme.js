@@ -166,21 +166,53 @@
 
     const badFrames = document.querySelectorAll('.goog-te-banner-frame, iframe.goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcb, .VIpgJd-ZVi9od-l4eHX-hSRGPd');
     badFrames.forEach(frame => {
-      frame.style.display = 'none';
-      frame.style.visibility = 'hidden';
-      frame.style.height = '0px';
-      frame.style.opacity = '0';
-      frame.style.pointerEvents = 'none';
+      if (frame.style.display !== 'none') frame.style.display = 'none';
+      if (frame.style.visibility !== 'hidden') frame.style.visibility = 'hidden';
+      if (frame.style.height !== '0px') frame.style.height = '0px';
+      if (frame.style.opacity !== '0') frame.style.opacity = '0';
+      if (frame.style.pointerEvents !== 'none') frame.style.pointerEvents = 'none';
     });
   }
 
-  // Run on load and observe mutations
+  // Run on load and observe mutations (coalesced per frame to prevent main-thread storms)
   document.addEventListener('DOMContentLoaded', function () {
     const currentIsDark = document.documentElement.classList.contains('dark');
     updateModeIcons(currentIsDark ? 'light_mode' : 'dark_mode');
     enforceZeroGoogleBar();
 
-    const observer = new MutationObserver(enforceZeroGoogleBar);
+    let gbarRafPending = false;
+    const scheduleGoogleBarCheck = (muts) => {
+      if (gbarRafPending) return;
+      let relevant = false;
+      for (let i = 0; i < muts.length; i++) {
+        const m = muts[i];
+        if (m.type === 'attributes' && (m.target === document.body || m.target === document.documentElement)) {
+          relevant = true;
+          break;
+        }
+        if (m.type === 'childList' && m.addedNodes && m.addedNodes.length) {
+          for (let j = 0; j < m.addedNodes.length; j++) {
+            const n = m.addedNodes[j];
+            if (n.nodeType !== 1) continue;
+            if (n.id === 'sh-top-progress' || n.id === 'sh-global-page-loader') continue;
+            if (n.classList && (n.classList.contains('sh-inline-loader') || n.classList.contains('sh-loader-overlay') || n.classList.contains('sh-loader-card'))) continue;
+            relevant = true;
+            break;
+          }
+          if (relevant) break;
+        }
+      }
+      if (!relevant) return;
+      gbarRafPending = true;
+      const run = () => {
+        gbarRafPending = false;
+        enforceZeroGoogleBar();
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+      else setTimeout(run, 16);
+    };
+
+    const observer = new MutationObserver(scheduleGoogleBarCheck);
     observer.observe(document.documentElement, {
       attributes: true,
       childList: true,
@@ -1249,6 +1281,7 @@
   let feedbackPollingInterval = null;
 
   async function syncRegisteredStoresFeedback() {
+    if (typeof document !== 'undefined' && document.hidden) return;
     try {
       const res = await fetch('/api/stores/feedback');
       if (!res.ok) return;
@@ -4499,24 +4532,39 @@
 
   // Upgrade raw plain-text "Loading…" cells/placeholders into sleek centered spinners
   var LOADING_TEXT_RE = /^(loading|fetching|syncing)(\s+[a-z0-9 &/'_-]{1,36})?(\s*\.\.\.|\s*…)$/i;
+  var isUpgrading = false;
+  function isOwnLoaderNode(node) {
+    if (!node || node.nodeType !== 1) return true;
+    var id = node.id || '';
+    if (id === 'sh-top-progress' || id === 'sh-global-page-loader') return true;
+    var cl = node.classList;
+    if (cl && (cl.contains('sh-inline-loader') || cl.contains('sh-loader-label') || cl.contains('sh-loader-card') || cl.contains('sh-loader-overlay') || cl.contains('sh-spinner') || cl.contains('adm-zone-loader'))) return true;
+    return !!(node.closest && node.closest('.sh-inline-loader, .sh-loader-overlay, .sh-loader-card, .adm-zone-loader, #sh-global-page-loader'));
+  }
   function upgradePlaceholder(node) {
-    if (!node || node.nodeType !== 1) return;
+    if (isUpgrading || !node || node.nodeType !== 1) return;
     if (node.dataset && node.dataset.shUpgraded) return;
     var tag = node.tagName;
     if (tag !== 'TD' && tag !== 'DIV' && tag !== 'P') return;
     if (node.children && node.children.length > 0) return;
-    if (node.closest && (node.closest('header') || node.closest('aside') || node.closest('nav') || node.closest('button') || node.closest('.sh-loader-overlay') || node.closest('.adm-zone-loader'))) return;
+    if (isOwnLoaderNode(node)) return;
+    if (node.closest && (node.closest('header') || node.closest('aside') || node.closest('nav') || node.closest('button'))) return;
     var txt = (node.textContent || '').trim();
     if (!txt || txt.length > 48 || !LOADING_TEXT_RE.test(txt)) return;
     // Skip tiny single-line card titles like h1-h6 or #sidebar-store-name / #membership-plan-name
     if (node.id && /store-name|plan-name|business-name|badge|pill|label|title|status|updated|sync-status/i.test(node.id)) return;
-    if (node.dataset) node.dataset.shUpgraded = '1';
-    var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    node.innerHTML =
-      '<div class="sh-inline-loader" role="status">' +
-      '<div class="sh-spinner" aria-hidden="true"></div>' +
-      '<div class="sh-loader-label">' + safe + '</div>' +
-      '</div>';
+    isUpgrading = true;
+    try {
+      if (node.dataset) node.dataset.shUpgraded = '1';
+      var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      node.innerHTML =
+        '<div class="sh-inline-loader" role="status" data-sh-upgraded="1">' +
+        '<div class="sh-spinner" aria-hidden="true"></div>' +
+        '<div class="sh-loader-label" data-sh-upgraded="1">' + safe + '</div>' +
+        '</div>';
+    } finally {
+      isUpgrading = false;
+    }
   }
 
   function scanPlaceholders(root) {
@@ -4583,18 +4631,38 @@
     ensureTopBar();
     scanPlaceholders(document.body);
     if (window.MutationObserver && document.body) {
+      var pending = new Set();
+      var scheduled = false;
+      var flush = function () {
+        scheduled = false;
+        if (!pending.size) return;
+        var batch = Array.from(pending);
+        pending.clear();
+        for (var i = 0; i < batch.length; i++) {
+          var n = batch[i];
+          if (!n || !n.isConnected || isOwnLoaderNode(n)) continue;
+          if (!n.children || n.children.length === 0) {
+            upgradePlaceholder(n);
+          } else if (n.querySelectorAll && n.children.length < 24) {
+            n.querySelectorAll('td, div, p').forEach(upgradePlaceholder);
+          }
+        }
+      };
       var obs = new MutationObserver(function (muts) {
+        if (isUpgrading) return;
         for (var i = 0; i < muts.length; i++) {
           var added = muts[i].addedNodes;
           for (var j = 0; j < added.length; j++) {
             var n = added[j];
-            if (n.nodeType === 1) {
-              upgradePlaceholder(n);
-              if (n.querySelectorAll && n.children && n.children.length > 0 && n.children.length < 24) {
-                n.querySelectorAll('td, div, p').forEach(upgradePlaceholder);
-              }
+            if (n.nodeType === 1 && !isOwnLoaderNode(n) && !(n.dataset && n.dataset.shUpgraded)) {
+              pending.add(n);
             }
           }
+        }
+        if (pending.size && !scheduled) {
+          scheduled = true;
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush);
+          else setTimeout(flush, 16);
         }
       });
       obs.observe(document.body, { childList: true, subtree: true });

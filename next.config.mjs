@@ -56,7 +56,13 @@ const nextConfig = {
       {
         source: '/static/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/static/:path*.(png|jpg|jpeg|webp|avif|gif|ico|svg|woff|woff2|ttf|otf)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
       {

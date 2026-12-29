@@ -84,14 +84,14 @@ class LocalRedisClient implements RedisLike {
       expiresAt = Date.now() + (upper === 'EX' ? ttlMs * 1000 : ttlMs);
     }
     memStore.set(key, { value: String(value), ...(expiresAt ? { expiresAt } : {}) });
-    persistStore();
+    if (key !== 'health:check') persistStore();
     return 'OK';
   }
 
   async del(key: string): Promise<number> {
     hydrateStore();
     const existed = memStore.delete(key) ? 1 : 0;
-    if (existed) persistStore();
+    if (existed && key !== 'health:check') persistStore();
     return existed;
   }
 

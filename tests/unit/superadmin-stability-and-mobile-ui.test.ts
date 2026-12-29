@@ -171,4 +171,14 @@ describe('SuperAdmin stability, race guards, dash fallbacks & mobile button just
     expect(superAdmin).toContain('window.asaExportCsv = function');
     expect(superAdmin).toContain('window.asaShare = async function');
   });
+
+  it('prevents infinite MutationObserver recursion in platform_theme.js shLoader & coalesces Google bar observer', () => {
+    const themeJs = read('public/static/platform_theme.js');
+    expect(themeJs).toContain('function isOwnLoaderNode(node)');
+    expect(themeJs).toContain('.sh-inline-loader, .sh-loader-overlay, .sh-loader-card, .adm-zone-loader, #sh-global-page-loader');
+    expect(themeJs).toContain('<div class="sh-loader-label" data-sh-upgraded="1">');
+    expect(themeJs).toContain('if (isUpgrading || !node || node.nodeType !== 1) return;');
+    expect(themeJs).toContain('const scheduleGoogleBarCheck = (muts) => {');
+    expect(themeJs).toContain('if (frame.style.display !== \'none\') frame.style.display = \'none\';');
+  });
 });

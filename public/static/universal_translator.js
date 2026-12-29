@@ -1800,9 +1800,11 @@
   /**
    * Protect ligature-based icons, code, SVGs from being translated into raw text
    */
-  function protectIconsAndCodes() {
+  function protectIconsAndCodes(root) {
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
     const selector = '.material-symbols-outlined, .material-icons, [data-icon], svg, code, pre, .notranslate';
-    document.querySelectorAll(selector).forEach(el => {
+    const mark = (el) => {
+      if (!el || el.nodeType !== 1) return;
       if (!el.hasAttribute('translate')) el.setAttribute('translate', 'no');
       if (!el.classList.contains('notranslate')) el.classList.add('notranslate');
       if (!el.classList.contains('skiptranslate')) el.classList.add('skiptranslate');
@@ -1814,7 +1816,11 @@
           el.textContent = fontChild.textContent.trim();
         }
       }
-    });
+    };
+    if (root && root.nodeType === 1 && root.matches && root.matches(selector)) {
+      mark(root);
+    }
+    scope.querySelectorAll(selector).forEach(mark);
   }
 
   // In-Memory Bundle Cache
@@ -1970,21 +1976,50 @@
    * Universal DOM MutationObserver - Real-time auto-translation of dynamically inserted content
    */
   if (typeof MutationObserver !== 'undefined') {
+    let protectPending = new Set();
+    let protectScheduled = false;
+    let translatePending = new Set();
     let debounceTimer = null;
+
+    const flushProtect = () => {
+      protectScheduled = false;
+      if (!protectPending.size) return;
+      const nodes = Array.from(protectPending);
+      protectPending.clear();
+      for (const n of nodes) {
+        if (n && n.isConnected) protectIconsAndCodes(n);
+      }
+    };
+
     const domObserver = new MutationObserver((mutations) => {
-      protectIconsAndCodes();
-      if (!currentLang || currentLang === 'en') return;
+      for (const m of mutations) {
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== Node.ELEMENT_NODE) continue;
+          if (n.id === 'sh-top-progress' || n.id === 'sh-global-page-loader') continue;
+          if (n.classList && (n.classList.contains('sh-inline-loader') || n.classList.contains('sh-loader-overlay'))) continue;
+          protectPending.add(n);
+          if (currentLang && currentLang !== 'en') {
+            if (n.id === 'language-modal' || n.classList.contains('lang-modal-item')) continue;
+            translatePending.add(n);
+          }
+        }
+      }
+
+      if (protectPending.size && !protectScheduled) {
+        protectScheduled = true;
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flushProtect);
+        else setTimeout(flushProtect, 16);
+      }
+
+      if (!currentLang || currentLang === 'en' || !translatePending.size) return;
 
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(async () => {
+        const batch = Array.from(translatePending);
+        translatePending.clear();
         const bundle = await loadLanguageBundle(currentLang);
-        for (const m of mutations) {
-          for (const n of m.addedNodes) {
-            if (n.nodeType === Node.ELEMENT_NODE) {
-              if (n.id === 'language-modal' || n.classList.contains('lang-modal-item')) continue;
-              translateSubtree(n, currentLang, bundle);
-            }
-          }
+        for (const n of batch) {
+          if (n && n.isConnected) translateSubtree(n, currentLang, bundle);
         }
       }, 30);
     });

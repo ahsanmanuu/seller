@@ -3,8 +3,6 @@ import './globals.css';
 import { AgentationFeedback } from '@/components/feedback/AgentationWrapper';
 import { PlatformThemeProvider } from '@/components/theme/PlatformThemeProvider';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { fetchUploadAssetFromCloud } from '@/lib/storage/supabase-storage';
-import { fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 
 // One-time app initialization: hydrate from Supabase after Render sleep/restart
 let appInitialized = false;
@@ -69,19 +67,14 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
 
-        {/* Optimized Google Fonts loading with font-display: swap */}
-        <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap"
-        />
+        {/* Optimized Google Fonts loading with font-display: swap (single stylesheet, no duplicate preload) */}
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap"
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
         />
 
         {/* Bootstrap CSS removed from global root layout to prevent `!important` `.bg-white` and `.flex-wrap` overrides on Tailwind light/dark builder and admin panels; storefront `.sovereign-bootstrap-component` elements are styled via scoped rules in globals.css */}

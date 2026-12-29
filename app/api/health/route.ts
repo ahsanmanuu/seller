@@ -61,7 +61,14 @@ async function checkRedis(): Promise<{ name: string; status: 'healthy' | 'degrad
   }
 }
 
+const HEALTH_CACHE_TTL_MS = 10_000;
+let cachedHealthResponse: { at: number; body: Record<string, unknown>; status: number } | null = null;
+
 export async function GET() {
+  if (cachedHealthResponse && Date.now() - cachedHealthResponse.at < HEALTH_CACHE_TTL_MS) {
+    return NextResponse.json(cachedHealthResponse.body, { status: cachedHealthResponse.status });
+  }
+
   const [database, supabase, redisCheck] = await Promise.all([
     checkDatabase(),
     checkSupabase(),
@@ -94,5 +101,7 @@ export async function GET() {
     version: process.env.npm_package_version ?? '1.0.0',
   };
 
-  return NextResponse.json(response, { status: dbHealthy ? 200 : 503 });
+  const status = dbHealthy ? 200 : 503;
+  cachedHealthResponse = { at: Date.now(), body: response, status };
+  return NextResponse.json(response, { status });
 }
