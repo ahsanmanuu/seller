@@ -1762,3 +1762,41 @@ export function listAllNotificationStates(): Array<{
     updatedAt: state.updatedAt,
   }));
 }
+
+/**
+ * Propagates a store logo uploaded in the Builder (Header or Footer)
+ * into Email & WhatsApp notification templates as default `headerImageUrl`
+ * so outgoing messages & previews carry the seller's brand logo universally.
+ */
+export async function syncStoreLogoToNotificationTemplates(
+  rawStoreId: string,
+  logoUrl: string,
+  options?: { force?: boolean }
+): Promise<boolean> {
+  const cleanLogo = String(logoUrl || '').trim();
+  if (!cleanLogo) return false;
+  try {
+    const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+    const all = readAllStates();
+    const state = all[storeId];
+    if (!state || !Array.isArray(state.templates)) return false;
+    let changed = false;
+    for (const tpl of state.templates) {
+      if (options?.force || !tpl.headerImageUrl || !String(tpl.headerImageUrl).trim()) {
+        if (tpl.headerImageUrl !== cleanLogo) {
+          tpl.headerImageUrl = cleanLogo;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      state.updatedAt = new Date().toISOString();
+      all[storeId] = state;
+      writeAllStates(all);
+      void syncNotificationsToSellerPublishedStores(storeId).catch(() => {});
+    }
+    return changed;
+  } catch {
+    return false;
+  }
+}

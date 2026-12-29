@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-storage';
 import { syncPublishedStoreDirectoryBranding } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isPlaceholderArtisanBrand, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import { resolveBlueprintBrandLogo } from '@/lib/branding/resolve-blueprint-logo';
 import { success, error, withApiHandler } from '@/lib/api/response';
 
 async function handleSave(request: NextRequest, _requestId: string) {
@@ -68,8 +69,16 @@ async function handleSave(request: NextRequest, _requestId: string) {
     const headerWithLogo = (blueprint?.pages || [])
       .flatMap((p: any) => p?.sections || [])
       .find((s: any) => s?.type === 'header');
-    const rawLogo = headerWithLogo?.props?.logoUrl !== undefined ? headerWithLogo.props.logoUrl : blueprint?.store?.logoUrl;
-    const logoUrl = !isSampleArtisanLogoPlaceholder(rawLogo, targetStoreId) ? String(rawLogo || '').trim() : '';
+    const footerWithLogo = (blueprint?.pages || [])
+      .flatMap((p: any) => p?.sections || [])
+      .find((s: any) => s?.type === 'footer');
+    const resolvedBpLogo = resolveBlueprintBrandLogo(blueprint, targetStoreId);
+    const rawLogo =
+      headerWithLogo?.props?.logoUrl ||
+      footerWithLogo?.props?.logoUrl ||
+      blueprint?.store?.logoUrl ||
+      (headerWithLogo?.props?.logoUrl !== undefined ? headerWithLogo.props.logoUrl : undefined);
+    const logoUrl = resolvedBpLogo || (!isSampleArtisanLogoPlaceholder(rawLogo, targetStoreId) ? String(rawLogo || '').trim() : '');
     const rawFav = blueprint?.store?.faviconUrl;
     const faviconUrl = !isGenericFaviconPlaceholder(rawFav) ? String(rawFav || '').trim() : '';
     const storeMeta = blueprint?.store || {};
@@ -139,6 +148,22 @@ async function handleSave(request: NextRequest, _requestId: string) {
         logoUrl: logoUrl || (isArtisanTenant ? sampleSettings.logoUrl : ''),
         faviconUrl: faviconUrl || '',
       } as any);
+    }
+
+    if (logoUrl) {
+      // Silently propagate builder logo (header or footer) to Invoice, Shipping Label, Email & WhatsApp templates
+      void (async () => {
+        try {
+          const [{ syncStoreLogoToInvoiceSettings }, { syncStoreLogoToNotificationTemplates }] = await Promise.all([
+            import('@/lib/data/invoice-settings-service'),
+            import('@/lib/data/notification-service'),
+          ]);
+          await Promise.allSettled([
+            syncStoreLogoToInvoiceSettings(targetStoreId, logoUrl),
+            syncStoreLogoToNotificationTemplates(targetStoreId, logoUrl),
+          ]);
+        } catch {}
+      })();
     }
 
     if (supabaseAdmin && isSupabaseConfigured()) {

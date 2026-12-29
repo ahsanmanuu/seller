@@ -254,6 +254,11 @@ export async function GET(
         const polishLink = '<link rel="stylesheet" href="/static/storefront_polish.css" data-sh-polish="1">';
         html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `  ${polishLink}\n</head>`) : `${polishLink}\n${html}`;
       }
+      // Guarantee full-screen announcement bar width even on already-published legacy bundles
+      if (!html.includes('sh-universal-bar-fullwidth')) {
+        const barCss = `<style id="sh-universal-bar-fullwidth">[data-section-type="announcement-bar"],[data-component-type="announcement-bar"],.sovereign-announcement-bar:not([data-bar-placement="floating-top"]):not([data-bar-placement="floating-bottom"]){width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;}.sovereign-announcement-bar .sovereign-ticker-viewport{flex:1 1 0%!important;width:100%!important;max-width:100%!important;min-width:0!important;}</style>`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `  ${barCss}\n</head>`) : `${barCss}\n${html}`;
+      }
       const snippets: string[] = [];
       if (!html.includes('cookie-consent.js')) {
         snippets.push('<script src="/static/cookie-consent.js" defer></script>');

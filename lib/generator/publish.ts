@@ -123,11 +123,14 @@ export async function publishStorefront(params: {
 
     // 6. Copy assets, bespoke store favicon/logo & referenced uploaded media
     const { normalizeStoreLogoHref } = await import('../branding/store-branding');
-    const masterHeaderLogo = (blueprint.pages || [])
-      .flatMap((p: any) => p?.sections || [])
+    const allPublishSections = (blueprint.pages || []).flatMap((p: any) => p?.sections || []);
+    const masterHeaderLogo = allPublishSections
       .find((s: any) => s?.type === 'header' && normalizeStoreLogoHref(s?.props?.logoUrl, storeId))?.props?.logoUrl;
+    const masterFooterLogo = allPublishSections
+      .find((s: any) => s?.type === 'footer' && normalizeStoreLogoHref(s?.props?.logoUrl, storeId))?.props?.logoUrl;
     const effectiveLogoUrl =
       normalizeStoreLogoHref(masterHeaderLogo, storeId) ||
+      normalizeStoreLogoHref(masterFooterLogo, storeId) ||
       normalizeStoreLogoHref(blueprint.store.logoUrl, storeId) ||
       normalizeStoreLogoHref(dataSnapshot.settings?.logoUrl, storeId) ||
       normalizeStoreLogoHref(dataSnapshot.store?.logoUrl, storeId) ||

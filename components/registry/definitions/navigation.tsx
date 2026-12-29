@@ -490,8 +490,10 @@ export const announcementBarDefinition: ComponentDefinition = {
           : String(rawTextSize).trim()
         : '';
     const barSizeClass = barFontSize ? '' : 'text-xs md:text-sm';
+    const isFloatingBar = barPlacement === 'floating-top' || barPlacement === 'floating-bottom';
     const barStyle: React.CSSProperties = {
       ...customStyles,
+      ...(!isFloatingBar ? { width: '100%', maxWidth: '100%', marginLeft: 0, marginRight: 0 } : {}),
       ...(barFontSize ? { fontSize: barFontSize, ['--ann-font-size' as any]: barFontSize } : {}),
       ...(barHeight ? { minHeight: barHeight } : {}),
       ...(node.props.backgroundGradient ? { background: node.props.backgroundGradient } : {}),
@@ -993,6 +995,9 @@ export const announcementBarDefinition: ComponentDefinition = {
       color: autoText,
       ...(node.props.barHeight && node.props.barHeight !== 'auto' ? { minHeight: node.props.barHeight } : {}),
       ...cssObj,
+      ...(barPlacement !== 'floating-top' && barPlacement !== 'floating-bottom'
+        ? { width: '100%', maxWidth: '100%', marginLeft: '0', marginRight: '0' }
+        : {}),
     })
       .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '')
       .map(([k, v]) => `${k.startsWith('--') ? k : k.replace(/([A-Z])/g, '-$1').toLowerCase()}:${v}`)
@@ -3750,8 +3755,13 @@ export const footerDefinition: ComponentDefinition = {
       </footer>
     );
   },
-  exportTemplate: (node) => {
-    const brand = node.props.col1Heading || node.props.brandName || 'Online Store';
+  exportTemplate: (node, dataContext) => {
+    const brand = node.props.col1Heading || node.props.brandName || dataContext?.store?.name || dataContext?.settings?.storeName || 'Online Store';
+    const resolvedFooterExportLogo =
+      node.props.logoUrl ||
+      dataContext?.settings?.logoUrl ||
+      dataContext?.store?.logoUrl ||
+      '';
     const fLogoHeight = Number(node.props.footerLogoHeight) || 36;
     const fLogoWidth = node.props.footerLogoWidth ? String(node.props.footerLogoWidth) : 'auto';
     const fLogoFit = node.props.footerLogoFit || 'contain';
@@ -3771,8 +3781,8 @@ export const footerDefinition: ComponentDefinition = {
     const fLogoOpacity = node.props.footerLogoOpacity !== undefined ? Number(node.props.footerLogoOpacity) : 1;
     const fLogoShowText = node.props.footerLogoShowText !== false;
     const fLogoLink = formatStoreLink(node.props.footerLogoLink || 'index.html');
-    const logoImg = node.props.logoUrl
-      ? `<div class="flex ${fLogoAlignCls}"><a href="${fLogoLink}" class="inline-flex items-center overflow-hidden mb-1 ${fLogoShapeCls}" style="${fLogoBg ? `background-color:${fLogoBg};` : ''}padding:${fLogoPad};${fLogoBorder}opacity:${Number.isFinite(fLogoOpacity) ? fLogoOpacity : 1};"><img src="${node.props.logoUrl}" alt="${brand}" class="${fLogoShapeCls}" style="height:${fLogoHeight}px;width:${fLogoWidth};max-width:220px;object-fit:${fLogoFit};" /></a></div>`
+    const logoImg = resolvedFooterExportLogo
+      ? `<div class="flex ${fLogoAlignCls}"><a href="${fLogoLink}" class="inline-flex items-center overflow-hidden mb-1 ${fLogoShapeCls}" style="${fLogoBg ? `background-color:${fLogoBg};` : ''}padding:${fLogoPad};${fLogoBorder}opacity:${Number.isFinite(fLogoOpacity) ? fLogoOpacity : 1};"><img src="${resolvedFooterExportLogo}" alt="${brand}" class="${fLogoShapeCls}" style="height:${fLogoHeight}px;width:${fLogoWidth};max-width:220px;object-fit:${fLogoFit};" /></a></div>`
       : '';
     const scopedFooterTypoCss = buildScopedTypographyCss(node.id, node.styles);
     const tagline =

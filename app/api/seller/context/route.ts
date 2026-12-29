@@ -62,10 +62,10 @@ export async function GET(request: NextRequest) {
       category = res.data.blueprint?.store?.category || category;
       email = res.data.blueprint?.store?.contactEmail || email;
       phone = res.data.blueprint?.store?.contactPhone || phone;
-      const hdrLogo = (res.data.blueprint?.pages || [])
-        .flatMap((p: any) => p?.sections || [])
-        .find((s: any) => s?.type === 'header' && s?.props?.logoUrl)?.props?.logoUrl;
-      const candLogo = hdrLogo || res.data.blueprint?.store?.logoUrl || '';
+      const allBpSections = (res.data.blueprint?.pages || []).flatMap((p: any) => p?.sections || []);
+      const hdrLogo = allBpSections.find((s: any) => s?.type === 'header' && s?.props?.logoUrl)?.props?.logoUrl;
+      const ftrLogo = allBpSections.find((s: any) => s?.type === 'footer' && s?.props?.logoUrl)?.props?.logoUrl;
+      const candLogo = hdrLogo || ftrLogo || res.data.blueprint?.store?.logoUrl || '';
       if (candLogo && !isSampleArtisanLogoPlaceholder(candLogo, storeSlug)) {
         logoUrl = candLogo;
       }

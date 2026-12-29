@@ -162,4 +162,29 @@ describe('Builder tools audit, footer logo, scoped typography, full-width bar & 
     expect(toolbarSrc).toContain('disabled={!caps.hasIconSupport}');
     expect(toolbarSrc).toContain('Location / GPS');
   });
+
+  it('propagates footer logo universally to save, context, publish, snapshot, invoices, labels & notifications', () => {
+    const saveSrc = fs.readFileSync(path.resolve(process.cwd(), 'app/api/store/save/route.ts'), 'utf8');
+    expect(saveSrc).toContain('resolveBlueprintBrandLogo');
+    expect(saveSrc).toContain('syncStoreLogoToInvoiceSettings');
+    expect(saveSrc).toContain('syncStoreLogoToNotificationTemplates');
+
+    const ctxSrc = fs.readFileSync(path.resolve(process.cwd(), 'app/api/seller/context/route.ts'), 'utf8');
+    expect(ctxSrc).toContain('ftrLogo');
+
+    const pubSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/publish.ts'), 'utf8');
+    expect(pubSrc).toContain('masterFooterLogo');
+
+    const snapSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/generator/data-snapshot.ts'), 'utf8');
+    expect(snapSrc).toContain('masterFooterLogo');
+
+    const invSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/data/invoice-settings-service.ts'), 'utf8');
+    expect(invSrc).toContain('export async function syncStoreLogoToInvoiceSettings');
+
+    const notifSrc = fs.readFileSync(path.resolve(process.cwd(), 'lib/data/notification-service.ts'), 'utf8');
+    expect(notifSrc).toContain('export async function syncStoreLogoToNotificationTemplates');
+
+    const publishedRouteSrc = fs.readFileSync(path.resolve(process.cwd(), 'app/published/[...slug]/route.ts'), 'utf8');
+    expect(publishedRouteSrc).toContain('sh-universal-bar-fullwidth');
+  });
 });

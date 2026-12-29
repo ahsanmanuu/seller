@@ -568,11 +568,105 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                     <MediaUploadZone
                       label="Footer Logo Image"
                       value={props.logoUrl || ''}
-                      onChange={(url) => handlePropChange('logoUrl', url)}
+                      onChange={(url) => {
+                        handlePropChange('logoUrl', url);
+                        try {
+                          const bState = useBuilderStore.getState();
+                          const nextBp = bState.blueprint;
+                          if (nextBp && url) {
+                            const updatedPages = (nextBp.pages || []).map((p: any) => ({
+                              ...p,
+                              sections: (p.sections || []).map((sec: any) => {
+                                if (sec.type === 'footer' || (sec.type === 'header' && !sec.props?.logoUrl)) {
+                                  return { ...sec, props: { ...(sec.props || {}), logoUrl: url } };
+                                }
+                                return sec;
+                              }),
+                            }));
+                            useBuilderStore.setState({
+                              blueprint: {
+                                ...nextBp,
+                                store: { ...nextBp.store, logoUrl: url, faviconUrl: nextBp.store?.faviconUrl || url },
+                                pages: updatedPages,
+                              },
+                              dirty: true,
+                            });
+                            if (typeof window !== 'undefined') {
+                              try {
+                                localStorage.setItem('sovereign_branding_sync_ts', String(Date.now()));
+                              } catch {}
+                            }
+                            void fetch(`/api/seller/invoice-settings?storeId=${encodeURIComponent(storeSlug)}`, {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                storeId: storeSlug,
+                                logoUrl: url,
+                                showLogoOnInvoice: true,
+                                showStoreLogoOnLabel: true,
+                              }),
+                            }).catch(() => {});
+                          }
+                        } catch {}
+                      }}
                       assetType="logos"
                       storeId={storeSlug}
                       accept="image/*"
                     />
+                    {props.logoUrl && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const url = String(props.logoUrl || '').trim();
+                          if (!url) return;
+                          try {
+                            const bState = useBuilderStore.getState();
+                            const bp = bState.blueprint;
+                            if (bp) {
+                              const syncedPages = (bp.pages || []).map((p: any) => ({
+                                ...p,
+                                sections: (p.sections || []).map((sec: any) =>
+                                  sec.type === 'header' || sec.type === 'footer'
+                                    ? { ...sec, props: { ...(sec.props || {}), logoUrl: url } }
+                                    : sec
+                                ),
+                              }));
+                              const syncedBp = {
+                                ...bp,
+                                store: { ...bp.store, logoUrl: url, faviconUrl: url },
+                                pages: syncedPages,
+                              };
+                              useBuilderStore.setState({ blueprint: syncedBp, dirty: true });
+                              await Promise.allSettled([
+                                fetch('/api/store/save', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ storeId: storeSlug, blueprint: syncedBp }),
+                                }),
+                                fetch(`/api/seller/invoice-settings?storeId=${encodeURIComponent(storeSlug)}`, {
+                                  method: 'PUT',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    storeId: storeSlug,
+                                    logoUrl: url,
+                                    showLogoOnInvoice: true,
+                                    showStoreLogoOnLabel: true,
+                                  }),
+                                }),
+                              ]);
+                              try {
+                                localStorage.setItem('sovereign_branding_sync_ts', String(Date.now()));
+                              } catch {}
+                            }
+                          } catch {}
+                        }}
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                        title="Sync this logo to Header, Side Menu Bar, Invoice, Shipping Label, Email & WhatsApp"
+                      >
+                        <span className="material-symbols-outlined text-xs notranslate" translate="no">sync</span>
+                        <span>Sync to Header, Sidebar, Invoice, Label, Email &amp; WhatsApp</span>
+                      </button>
+                    )}
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="text-[10px] text-slate-400 block mb-0.5">Logo Height (px)</label>

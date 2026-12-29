@@ -216,7 +216,9 @@ button {
   padding-bottom: var(--spacing-section-y, 64px);
 }
 
-/* Announcement Bar */
+/* Announcement Bar — Universal Full-Screen Width */
+[data-section-type="announcement-bar"],
+[data-component-type="announcement-bar"],
 .sovereign-announcement-bar {
   background: var(--color-primary, #D4AF37);
   color: #090D16;
@@ -228,7 +230,7 @@ button {
   margin-left: 0 !important;
   margin-right: 0 !important;
   overflow: hidden;
-  box-sizing: border-box;
+  box-sizing: border-box !important;
   text-align: center;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -238,6 +240,13 @@ button {
   justify-content: center;
   flex-wrap: nowrap;
   gap: 8px;
+}
+[data-section-type="announcement-bar"],
+[data-component-type="announcement-bar"] {
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  display: block;
 }
 .sovereign-announcement-bar[data-bar-placement="floating-top"],
 .sovereign-announcement-bar[data-bar-placement="floating-bottom"] {

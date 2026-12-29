@@ -961,3 +961,40 @@ export function buildInvoiceSettingsPdfBuffer(hub: InvoiceSettingsHubResponse): 
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(pdf, 'utf-8');
 }
+
+/**
+ * Silently propagates a store logo uploaded in the Builder (Header or Footer)
+ * into Tax Invoice & Shipping Label settings (local state, published JSON, blueprint & Supabase).
+ * Preserves custom invoice-specific logo overrides unless `force` is true.
+ */
+export async function syncStoreLogoToInvoiceSettings(
+  rawStoreId: string,
+  logoUrl: string,
+  options?: { force?: boolean }
+): Promise<boolean> {
+  const cleanLogo = String(logoUrl || '').trim();
+  if (!cleanLogo) return false;
+  try {
+    const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
+    const state = getOrCreateState(storeId);
+    if (!options?.force && state.logoUrl && state.logoUrl.trim() && state.logoUrl !== cleanLogo) {
+      return false;
+    }
+    if (state.logoUrl === cleanLogo) return true;
+    state.logoUrl = cleanLogo;
+    state.showLogoOnInvoice = true;
+    state.showStoreLogoOnLabel = true;
+    saveState(state);
+    syncInvoiceSettingsToBuilderBlueprintSilently(state);
+    const slugs = listPublishedFoldersForStore(storeId);
+    for (const slug of slugs) {
+      try {
+        writeInvoiceSettingsToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
+      } catch {}
+    }
+    await syncInvoiceSettingsToSupabaseSilently(state);
+    return true;
+  } catch {
+    return false;
+  }
+}

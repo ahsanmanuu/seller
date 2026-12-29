@@ -110,9 +110,12 @@ export async function syncPublishedStoreDirectoryBranding(
   const secondaryColor = bp?.theme?.colors?.secondary || '#0F172A';
   const backgroundColor = overrides?.backgroundColor || bp?.theme?.colors?.background || '#090D16';
 
-  const headerLogo = bp?.pages
-    ?.flatMap((p) => p?.sections || [])
-    ?.find((s) => s?.type === 'header' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, safeSlug))
+  const allSyncSections = bp?.pages?.flatMap((p) => p?.sections || []) || [];
+  const headerLogo = allSyncSections
+    .find((s) => s?.type === 'header' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, safeSlug))
+    ?.props?.logoUrl;
+  const footerLogo = allSyncSections
+    .find((s) => s?.type === 'footer' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, safeSlug))
     ?.props?.logoUrl;
 
   let resolvedLogo =
@@ -120,6 +123,7 @@ export async function syncPublishedStoreDirectoryBranding(
       ? overrides.logoUrl
       : String(
           headerLogo ||
+          footerLogo ||
           (!isSampleArtisanLogoPlaceholder(bp?.store?.logoUrl, safeSlug) ? bp?.store?.logoUrl : '') ||
           (!isSampleArtisanLogoPlaceholder(diskSettings.logoUrl, safeSlug) ? diskSettings.logoUrl : '') ||
           (!isSampleArtisanLogoPlaceholder(diskStore.logoUrl, safeSlug) ? diskStore.logoUrl : '') ||
@@ -731,14 +735,17 @@ export async function repairAllPublishedStoresBranding(): Promise<Array<{ storeS
         settings?.storeName ||
         slug;
 
-      const headerLogo = bp?.pages
-        ?.flatMap((p) => p?.sections || [])
-        ?.find((s) => s?.type === 'header' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, slug))
+      const allSlugSecs = bp?.pages?.flatMap((p) => p?.sections || []) || [];
+      const headerLogo = allSlugSecs
+        .find((s) => s?.type === 'header' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, slug))
+        ?.props?.logoUrl as string | undefined;
+      const footerLogo = allSlugSecs
+        .find((s) => s?.type === 'footer' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, slug))
         ?.props?.logoUrl as string | undefined;
 
       const syncRes = await syncPublishedStoreDirectoryBranding(slug, {
         storeName,
-        logoUrl: headerLogo || settings?.logoUrl || bp?.store?.logoUrl || undefined,
+        logoUrl: headerLogo || footerLogo || settings?.logoUrl || bp?.store?.logoUrl || undefined,
         faviconUrl: (!isGenericFaviconPlaceholder(settings?.faviconUrl) ? settings?.faviconUrl : undefined) || (!isGenericFaviconPlaceholder(bp?.store?.faviconUrl) ? bp?.store?.faviconUrl : undefined),
         category: dbStore?.category || bp?.store?.category,
         primaryColor: bp?.theme?.colors?.primary,

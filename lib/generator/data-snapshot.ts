@@ -113,13 +113,17 @@ export async function createDataSnapshot(
     'artisancrafts'
   );
 
-  const masterHeaderLogo = (blueprint.pages || [])
-    .flatMap((p: any) => p?.sections || [])
+  const allSnapSections = (blueprint.pages || []).flatMap((p: any) => p?.sections || []);
+  const masterHeaderLogo = allSnapSections
     .find((s: any) => s?.type === 'header' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, storeId))
+    ?.props?.logoUrl;
+  const masterFooterLogo = allSnapSections
+    .find((s: any) => s?.type === 'footer' && s?.props?.logoUrl && !isSampleArtisanLogoPlaceholder(s.props.logoUrl, storeId))
     ?.props?.logoUrl;
 
   let resolvedLogoUrl = String(
     masterHeaderLogo ||
+    masterFooterLogo ||
     (!isSampleArtisanLogoPlaceholder(blueprint.store.logoUrl, storeId) ? blueprint.store.logoUrl : '') ||
     ''
   ).trim();
