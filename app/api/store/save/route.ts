@@ -4,6 +4,7 @@ import { settingsService } from '@/lib/data/settings';
 import { sampleSettings } from '@/lib/data/binding';
 import { normalizeTenantStoreId, extractStoreIdFromRequest, ARTISAN_LEGACY_ALIASES, isTenantMatch } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { prisma } from '@/lib/prisma';
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-storage';
 import { syncPublishedStoreDirectoryBranding } from '@/lib/branding/server-branding-sync';
@@ -21,15 +22,27 @@ async function handleSave(request: NextRequest, _requestId: string) {
   const explicitQuery = request.nextUrl?.searchParams?.get('storeId') || request.nextUrl?.searchParams?.get('store');
   const explicitOrBody = extractStoreIdFromRequest(request, { storeId: rawStoreId });
   const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+  const isAdmin = Boolean(resolveAdminSession(request));
+
+  // Strict tenant boundary: a signed-in non-admin seller can NEVER save into another seller's store
+  if (cookieStoreId && !isAdmin) {
+    const requestedTarget = explicitQuery?.trim() || explicitOrBody;
+    if (requestedTarget && !(ARTISAN_LEGACY_ALIASES as string[]).includes(requestedTarget.toLowerCase()) && !isTenantMatch(requestedTarget, cookieStoreId)) {
+      return error('FORBIDDEN', 'Forbidden: cannot save blueprint for another store.', 403);
+    }
+  }
+
   const inferredStoreId =
-    explicitQuery && explicitQuery.trim()
-      ? explicitQuery.trim()
-      : explicitOrBody && (explicitOrBody && !(ARTISAN_LEGACY_ALIASES as string[]).includes(explicitOrBody.toLowerCase()) || !cookieStoreId)
-        ? explicitOrBody
-        : cookieStoreId ||
-          (blueprint?.store?.slug && !(ARTISAN_LEGACY_ALIASES as string[]).includes(blueprint.store.slug.toLowerCase()) ? blueprint.store.slug : undefined) ||
-          blueprint?.store?.id ||
-          blueprint?.store?.slug;
+    cookieStoreId && !isAdmin
+      ? cookieStoreId
+      : explicitQuery && explicitQuery.trim()
+        ? explicitQuery.trim()
+        : explicitOrBody && (explicitOrBody && !(ARTISAN_LEGACY_ALIASES as string[]).includes(explicitOrBody.toLowerCase()) || !cookieStoreId)
+          ? explicitOrBody
+          : cookieStoreId ||
+            (blueprint?.store?.slug && !(ARTISAN_LEGACY_ALIASES as string[]).includes(blueprint.store.slug.toLowerCase()) ? blueprint.store.slug : undefined) ||
+            blueprint?.store?.id ||
+            blueprint?.store?.slug;
   const storeId = inferredStoreId ? normalizeTenantStoreId(inferredStoreId) : undefined;
 
   const result = await blueprintStorage.save({

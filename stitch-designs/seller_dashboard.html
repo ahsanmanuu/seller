@@ -7522,10 +7522,6 @@
       const phone = document.getElementById('onboard-phone-input')?.value.trim() || '';
       const gstMode = document.querySelector('input[name="onboard-gst-opt"]:checked')?.value || 'exempt';
       const gstin = document.getElementById('onboard-gstin')?.value.trim().toUpperCase() || '';
-      const msmeUdyam = document.getElementById('onboard-msme-udyam')?.value.trim().toUpperCase() || '';
-      const upiId = document.getElementById('onboard-upi-input')?.value.trim() || 'merchant@upi';
-      const bankAccount = document.getElementById('onboard-bank-acc')?.value.trim() || '';
-      const ifsc = document.getElementById('onboard-bank-ifsc')?.value.trim().toUpperCase() || '';
       const storeObj = JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}');
       const activeId = storeObj.id || window.currentStoreId || slugVal;
       const logoUrl = document.getElementById('onboard-logo-url')?.value.trim() || storeObj.logoUrl || '';
@@ -7863,6 +7859,14 @@
       // so a previous seller's cached localStorage storeId never flashes or fetches cross-tenant data.
       let res = await fetch('/api/seller/context', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
       const data = res && res.ok ? await res.json() : null;
+      // Never accept the unauthenticated fallback store (ArtisanCrafts by Priya) as a logged-in seller session.
+      if (data && data.authenticated === false) {
+        const sidebarName = document.getElementById('sidebar-store-name');
+        if (sidebarName && /loading|artisancrafts/i.test(sidebarName.textContent || '')) {
+          sidebarName.textContent = 'Seller Cockpit';
+        }
+        return;
+      }
       const fetchedStore = data && data.store;
       const store = fetchedStore
         ? (cachedStore && (cachedStore.id === fetchedStore.id || cachedStore.slug === fetchedStore.slug) ? { ...cachedStore, ...fetchedStore } : fetchedStore)

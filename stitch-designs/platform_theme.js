@@ -3200,6 +3200,11 @@
           .then((r) => (r.ok ? r.json() : null))
           .then((ctx) => {
             if (!ctx || !ctx.success || !ctx.store) return;
+            if (ctx.authenticated === false) {
+              const nameEl = document.getElementById('unified-sidebar-store-name');
+              if (nameEl && /loading/i.test(nameEl.textContent || '')) nameEl.textContent = 'Seller Cockpit';
+              return;
+            }
             const st = ctx.store;
             const sid = String(st.slug || st.id || '');
             const prevSid = safeGetStorage('local', 'sellerhub_active_store_id') || '';
@@ -3780,6 +3785,11 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((ctx) => {
           if (!ctx || !ctx.success || !ctx.store) return null;
+          if (ctx.authenticated === false) {
+            const nameEl = document.getElementById('unified-sidebar-store-name');
+            if (nameEl && /loading/i.test(nameEl.textContent || '')) nameEl.textContent = 'Seller Cockpit';
+            return null;
+          }
           const st = ctx.store;
           const sid = String(st.id || st.slug || '');
           const prevSid = safeGetStorage('local', 'sellerhub_active_store_id') || '';

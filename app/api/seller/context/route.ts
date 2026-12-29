@@ -8,7 +8,12 @@ import { resolveAuthenticatedSellerStoreId, resolveSellerTargetStoreId } from '@
 import { settingsService } from '@/lib/data/settings';
 import { listStoreMedia, fetchPublishedArtifactFromCloud } from '@/lib/storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
-import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import {
+  isGenericFaviconPlaceholder,
+  isPlaceholderArtisanBrand,
+  isSampleArtisanLogoPlaceholder,
+  formatStoreSlugAsName,
+} from '@/lib/branding/store-branding';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +24,7 @@ export async function GET(request: NextRequest) {
   const targetStoreId = resolveSellerTargetStoreId(request, undefined, 'artisancrafts');
 
   let storeId = targetStoreId;
-  let storeName = targetStoreId;
+  let storeName = targetStoreId === 'artisancrafts' ? 'ArtisanCrafts by Priya' : formatStoreSlugAsName(targetStoreId);
   let storeSlug = targetStoreId;
   let category = 'Handicrafts & Decor';
   let email = '';
@@ -27,14 +32,21 @@ export async function GET(request: NextRequest) {
   let logoUrl = '';
   let faviconUrl = '';
 
+  const acceptName = (cand: unknown, slugForCheck: string): string => {
+    const s = String(cand || '').trim();
+    if (!s) return '';
+    if (isPlaceholderArtisanBrand(s, slugForCheck)) return '';
+    return s;
+  };
+
   try {
     const dbStore = await prisma.store.findFirst({
       where: { OR: [{ id: targetStoreId }, { slug: targetStoreId }] },
     });
     if (dbStore) {
       storeId = dbStore.id;
-      storeName = dbStore.name || storeName;
       storeSlug = dbStore.slug || storeSlug;
+      storeName = acceptName(dbStore.name, storeSlug) || storeName;
       category = dbStore.category || category;
       email = dbStore.ownerEmail || email;
     }
@@ -42,8 +54,11 @@ export async function GET(request: NextRequest) {
     const res = await blueprintStorage.load({ storeId: targetStoreId });
     if (res.success && res.data) {
       storeId = dbStore?.id || res.data.storeId || storeId;
-      storeName = res.data.blueprint?.store?.name || res.data.storeName || storeName;
       storeSlug = dbStore?.slug || res.data.blueprint?.store?.slug || storeSlug;
+      storeName =
+        acceptName(res.data.blueprint?.store?.name, storeSlug) ||
+        acceptName(res.data.storeName, storeSlug) ||
+        storeName;
       category = res.data.blueprint?.store?.category || category;
       email = res.data.blueprint?.store?.contactEmail || email;
       phone = res.data.blueprint?.store?.contactPhone || phone;
@@ -62,7 +77,7 @@ export async function GET(request: NextRequest) {
 
     const settings = await settingsService.get(undefined, storeSlug || targetStoreId);
     if (settings) {
-      if (settings.storeName) storeName = settings.storeName;
+      storeName = acceptName(settings.storeName, storeSlug) || storeName;
       if (!logoUrl && settings.logoUrl && !isSampleArtisanLogoPlaceholder(settings.logoUrl, storeSlug)) {
         logoUrl = settings.logoUrl;
       }

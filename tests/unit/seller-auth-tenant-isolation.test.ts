@@ -72,4 +72,25 @@ describe('Seller auth tenant isolation & bidirectional Supabase persistence', ()
     expect(src).toContain("pdf_storage_url: pdfUrl || `/api/seller/orders/invoice");
     expect(src).not.toContain('pdf_storage_url: pdfUrl || null');
   });
+
+  it('prevents leaked ArtisanCrafts by Priya placeholder from hijacking non-Artisan tenant sidebars', () => {
+    const ctx = read('app/api/seller/context/route.ts');
+    expect(ctx).toContain('isPlaceholderArtisanBrand');
+
+    const slug = read('app/api/seller/[...slug]/route.ts');
+    expect(slug).toContain('acceptStoreName');
+    expect(slug).toContain('isPlaceholderArtisanBrand');
+
+    const branding = read('lib/branding/server-branding-sync.ts');
+    expect(branding).toContain('safeInputStoreName');
+
+    const hydration = read('lib/storage/supabase-hydration.ts');
+    expect(hydration).toContain('isPlaceholderBrand');
+
+    const theme = read('public/static/platform_theme.js');
+    expect(theme).toContain('if (ctx.authenticated === false)');
+
+    const dash = read('public/static/seller_dashboard.html');
+    expect(dash).toContain('if (data && data.authenticated === false)');
+  });
 });

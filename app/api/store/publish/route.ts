@@ -4,6 +4,7 @@ import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId, ARTISAN_LEGACY_ALIASES } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 import { invalidateRegisteredStoresCache } from '@/lib/data/registered-stores';
 import { invalidateStoreRankingsCache } from '@/lib/data/store-ranking-service';
@@ -20,20 +21,29 @@ async function handlePublish(request: NextRequest, _requestId: string) {
   const explicitQuery = request.nextUrl?.searchParams?.get('storeId') || request.nextUrl?.searchParams?.get('store');
   const explicitStoreId = extractStoreIdFromRequest(request, body);
   const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+  const isAdmin = Boolean(resolveAdminSession(request));
 
   // Prevent stale/default legacy artisan body payloads from overriding a signed seller session
-  // unless the caller explicitly passed a legacy artisan store in the URL or is authenticated as such.
+  // AND strictly block a non-admin seller from publishing another seller's store.
   const isLegacyArtisan = (storeId: string) => (ARTISAN_LEGACY_ALIASES as string[]).includes(storeId.toLowerCase());
+  if (cookieStoreId && !isAdmin) {
+    const requestedTarget = explicitQuery?.trim() || explicitStoreId;
+    if (requestedTarget && !isLegacyArtisan(requestedTarget) && !isTenantMatch(requestedTarget, cookieStoreId)) {
+      return error('FORBIDDEN', 'Forbidden: cannot publish another seller store.', 403);
+    }
+  }
   const rawStoreId =
-    explicitQuery && explicitQuery.trim()
-      ? explicitQuery.trim()
-      : explicitStoreId &&
-          (!isLegacyArtisan(explicitStoreId) || !cookieStoreId || isLegacyArtisan(cookieStoreId))
-        ? explicitStoreId
-        : cookieStoreId ||
-          (blueprint?.store?.slug && !isLegacyArtisan(blueprint.store.slug) ? blueprint.store.slug : undefined) ||
-          blueprint?.store?.id ||
-          blueprint?.store?.slug;
+    cookieStoreId && !isAdmin
+      ? cookieStoreId
+      : explicitQuery && explicitQuery.trim()
+        ? explicitQuery.trim()
+        : explicitStoreId &&
+            (!isLegacyArtisan(explicitStoreId) || !cookieStoreId || isLegacyArtisan(cookieStoreId))
+          ? explicitStoreId
+          : cookieStoreId ||
+            (blueprint?.store?.slug && !isLegacyArtisan(blueprint.store.slug) ? blueprint.store.slug : undefined) ||
+            blueprint?.store?.id ||
+            blueprint?.store?.slug;
 
   const requestedStoreId = rawStoreId
     ? normalizeTenantStoreId(rawStoreId)

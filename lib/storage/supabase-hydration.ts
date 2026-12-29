@@ -402,8 +402,17 @@ async function ensureHydratedFromSupabaseInternal(): Promise<boolean> {
             ...parsedSocial,
             ...(resolvedAuth ? { _sellerAuth: { ...(parsedSocial._sellerAuth || {}), ...resolvedAuth } } : {}),
           };
+          const rawCloudName = String(sObj.storeName || '').trim();
+          const isPlaceholderBrand =
+            sid.toLowerCase() !== 'artisancrafts' &&
+            /artisancrafts|by\s+priya/i.test(rawCloudName);
+          const matchedCloudName = String(matchedStore?.name || '').trim();
+          const safeMatchedName =
+            sid.toLowerCase() !== 'artisancrafts' && /artisancrafts|by\s+priya/i.test(matchedCloudName)
+              ? ''
+              : matchedCloudName;
           const settingsFields = {
-            storeName: String(sObj.storeName || matchedStore?.name || sid),
+            storeName: (!isPlaceholderBrand && rawCloudName) ? rawCloudName : (safeMatchedName || sid),
             logoUrl: sObj.logoUrl || sObj.theme?.logoUrl || '',
             faviconUrl: sObj.faviconUrl || '',
             email: String(sObj.email || matchedStore?.owner_email || ''),

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ordersService } from '@/lib/data/orders';
 import { verifyBuyerToken } from '@/lib/auth/buyer-auth';
+import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { isValidIndianPin, upsertBuyerAddress } from '@/lib/data/addresses';
 import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from '@/lib/security/tenant';
 import { updateDeliveryFields } from '@/lib/data/order-delivery-service';
@@ -13,16 +15,47 @@ import { getBuyerLogisticsCheckoutQuote } from '@/lib/data/logistics-aggregators
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const storeId = extractStoreIdFromRequest(request);
+    const requestedStoreId = extractStoreIdFromRequest(request);
     const status = searchParams.get('status') || undefined;
     const paymentStatus = searchParams.get('paymentStatus') || undefined;
-    const email = searchParams.get('email')?.trim().toLowerCase();
+    const emailParam = searchParams.get('email')?.trim().toLowerCase();
 
-    let orders = await ordersService.list({ status, paymentStatus, storeId });
-    if (email) {
-      orders = orders.filter((o) => o.email?.toLowerCase() === email);
+    const isAdmin = Boolean(resolveAdminSession(request));
+    const sellerStoreId = resolveAuthenticatedSellerStoreId(request);
+    const authHeader = request.headers.get('Authorization') || '';
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const buyerCookie = request.cookies.get('sovereign_buyer_session')?.value || '';
+    const verifiedBuyer = verifyBuyerToken(bearerToken || buyerCookie);
+
+    if (!isAdmin && !sellerStoreId && !verifiedBuyer) {
+      return NextResponse.json(
+        { success: false, code: 'AUTH_REQUIRED', error: 'Authentication required to view orders.' },
+        { status: 401 }
+      );
     }
-    return NextResponse.json({ success: true, count: orders.length, data: orders });
+
+    let scopedStoreId = requestedStoreId;
+    let scopedEmail = emailParam;
+    if (!isAdmin && sellerStoreId) {
+      if (requestedStoreId && !isTenantMatch(requestedStoreId, sellerStoreId)) {
+        return NextResponse.json(
+          { success: false, code: 'FORBIDDEN', error: 'Forbidden: cannot read orders for another store.' },
+          { status: 403 }
+        );
+      }
+      scopedStoreId = sellerStoreId;
+    } else if (!isAdmin && verifiedBuyer) {
+      scopedEmail = String(verifiedBuyer.email || '').trim().toLowerCase();
+    }
+
+    let orders = await ordersService.list({ status, paymentStatus, storeId: scopedStoreId });
+    if (scopedEmail) {
+      orders = orders.filter((o) => o.email?.toLowerCase() === scopedEmail);
+    }
+    return NextResponse.json(
+      { success: true, count: orders.length, data: orders },
+      { headers: { 'Cache-Control': 'no-store, private' } }
+    );
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadStoreMedia, listStoreMedia, deleteStoreMediaByUrl, StoreAssetType } from '@/lib/storage/supabase-storage';
+import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
+import { isTenantMatch } from '@/lib/security/tenant';
+
+const PRIVATE_MEDIA_TYPES = new Set<string>(['kyc', 'invoices', 'manifests', 'slips', 'admin']);
 
 export async function GET(
   request: NextRequest,
@@ -10,6 +15,14 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const assetType = (searchParams.get('type') as StoreAssetType) || undefined;
     const includeAllTypes = searchParams.get('scope') === 'all';
+
+    if (assetType && PRIVATE_MEDIA_TYPES.has(assetType.toLowerCase())) {
+      const isAdmin = Boolean(resolveAdminSession(request));
+      const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+      if (!isAdmin && (!cookieStoreId || !isTenantMatch(storeId, cookieStoreId))) {
+        return NextResponse.json({ success: false, error: 'Forbidden: private store assets.' }, { status: 403 });
+      }
+    }
 
     const media = await listStoreMedia(storeId, assetType, { includeAllTypes });
     return NextResponse.json({
@@ -32,6 +45,14 @@ export async function POST(
 ) {
   try {
     const { storeId } = await context.params;
+    const isAdmin = Boolean(resolveAdminSession(request));
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    if (cookieStoreId && !isAdmin && !isTenantMatch(storeId, cookieStoreId)) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: cannot upload media to another store.' },
+        { status: 403 }
+      );
+    }
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
     const rawAssetType = (formData.get('assetType') as string) || 'media';
@@ -84,6 +105,14 @@ export async function DELETE(
 ) {
   try {
     const { storeId } = await context.params;
+    const isAdmin = Boolean(resolveAdminSession(request));
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    if (cookieStoreId && !isAdmin && !isTenantMatch(storeId, cookieStoreId)) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: cannot delete media from another store.' },
+        { status: 403 }
+      );
+    }
     const { searchParams } = new URL(request.url);
     const urlsToDelete: string[] = [];
 

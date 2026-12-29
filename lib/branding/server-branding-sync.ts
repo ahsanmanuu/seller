@@ -380,10 +380,15 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
     'artisancrafts'
   );
   const nowIso = new Date().toISOString();
+  // Never let a leaked "ArtisanCrafts by Priya" placeholder overwrite another tenant's store name
+  const safeInputStoreName =
+    input.storeName && !isPlaceholderArtisanBrand(input.storeName, targetSlug)
+      ? input.storeName.trim()
+      : undefined;
 
   // 1. Prisma Store
   try {
-    if (input.storeName || input.description || input.category) {
+    if (safeInputStoreName || input.description || input.category) {
       await prisma.store.updateMany({
         where: {
           OR: [
@@ -392,7 +397,7 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
           ],
         },
         data: {
-          ...(input.storeName ? { name: input.storeName } : {}),
+          ...(safeInputStoreName ? { name: safeInputStoreName } : {}),
           ...(input.description ? { description: input.description } : {}),
           ...(input.category ? { category: input.category } : {}),
         },
@@ -406,7 +411,7 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
     const existingSettings = await settingsService.get(undefined, targetSlug);
     const patch: Record<string, any> = {
       storeId: targetSlug,
-      ...(input.storeName !== undefined ? { storeName: input.storeName } : {}),
+      ...(safeInputStoreName !== undefined ? { storeName: safeInputStoreName } : {}),
       ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}),
       ...(input.faviconUrl !== undefined ? { faviconUrl: input.faviconUrl } : {}),
     };
@@ -417,7 +422,7 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
         ...sampleSettings,
         id: `settings_${targetSlug}`,
         ...patch,
-        storeName: input.storeName || targetSlug,
+        storeName: safeInputStoreName || targetSlug,
         logoUrl: input.logoUrl || '',
         faviconUrl: input.faviconUrl || '',
       });
@@ -593,18 +598,28 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
           const prevSsSettings =
             ssRowRes?.data?.settings && typeof ssRowRes.data.settings === 'object' ? ssRowRes.data.settings : {};
           const incomingPatch: Record<string, any> = {};
-          if (input.storeName !== undefined) incomingPatch.storeName = input.storeName;
+          if (safeInputStoreName !== undefined) incomingPatch.storeName = safeInputStoreName;
           if (input.logoUrl !== undefined) incomingPatch.logoUrl = input.logoUrl || '';
           if (input.faviconUrl !== undefined) incomingPatch.faviconUrl = input.faviconUrl || '';
           if (input.category !== undefined) incomingPatch.category = input.category;
+          const prevStoreNameSafe =
+            prevStoreSettings.storeName && !isPlaceholderArtisanBrand(prevStoreSettings.storeName, targetSlug)
+              ? prevStoreSettings.storeName
+              : targetSlug;
+          const prevSsNameSafe =
+            prevSsSettings.storeName && !isPlaceholderArtisanBrand(prevSsSettings.storeName, targetSlug)
+              ? prevSsSettings.storeName
+              : targetSlug;
           const mergedStoreJson = {
             ...prevStoreSettings,
+            storeName: safeInputStoreName || prevStoreNameSafe,
             ...incomingPatch,
             ...(prevStoreSettings._sellerAuth ? { _sellerAuth: prevStoreSettings._sellerAuth } : {}),
             updatedAt: nowIso,
           };
           const mergedSsJson = {
             ...prevSsSettings,
+            storeName: safeInputStoreName || prevSsNameSafe,
             ...incomingPatch,
             ...(prevSsSettings._sellerAuth ? { _sellerAuth: prevSsSettings._sellerAuth } : {}),
             updatedAt: nowIso,
@@ -615,7 +630,7 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
               {
                 id: cloudStoreId,
                 slug: targetSlug,
-                name: input.storeName || targetSlug,
+                name: safeInputStoreName || prevStoreNameSafe || targetSlug,
                 ...(input.category ? { category: input.category } : {}),
                 ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
                 ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),

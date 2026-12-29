@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blueprintStorage } from '@/lib/data/blueprint-storage';
 import { prisma } from '@/lib/prisma';
-import { extractStoreIdFromRequest, normalizeTenantStoreId, ARTISAN_LEGACY_ALIASES } from '@/lib/security/tenant';
+import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId, ARTISAN_LEGACY_ALIASES } from '@/lib/security/tenant';
 import { resolveAuthenticatedSellerStoreId } from '@/lib/auth/seller-auth';
+import { resolveAdminSession } from '@/lib/auth/admin-auth';
 import { isPlaceholderArtisanBrand } from '@/lib/branding/store-branding';
 import { success, error, withApiHandler } from '@/lib/api/response';
 
@@ -40,8 +41,20 @@ async function handleLoad(request: NextRequest, _requestId: string, isPost = fal
     const { searchParams } = new URL(request.url);
     const rawStoreId = body.storeId;
     const explicitStoreId = extractStoreIdFromRequest(request, { storeId: rawStoreId });
-    const cookieStoreId = !explicitStoreId ? resolveAuthenticatedSellerStoreId(request) : undefined;
-    const storeId = normalizeTenantStoreId(explicitStoreId || cookieStoreId);
+    const cookieStoreId = resolveAuthenticatedSellerStoreId(request);
+    const isAdmin = Boolean(resolveAdminSession(request));
+    if (
+      cookieStoreId &&
+      !isAdmin &&
+      explicitStoreId &&
+      !(ARTISAN_LEGACY_ALIASES as string[]).includes(explicitStoreId.toLowerCase()) &&
+      !isTenantMatch(explicitStoreId, cookieStoreId)
+    ) {
+      return error('FORBIDDEN', 'Forbidden: cannot load blueprint for another store.', 403);
+    }
+    const storeId = normalizeTenantStoreId(
+      cookieStoreId && !isAdmin ? cookieStoreId : explicitStoreId || cookieStoreId
+    );
     const versionParam = isPost ? body.version : searchParams.get('version');
     const version = versionParam ? parseInt(versionParam, 10) : undefined;
 

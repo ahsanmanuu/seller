@@ -7859,6 +7859,14 @@
       // so a previous seller's cached localStorage storeId never flashes or fetches cross-tenant data.
       let res = await fetch('/api/seller/context', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null);
       const data = res && res.ok ? await res.json() : null;
+      // Never accept the unauthenticated fallback store (ArtisanCrafts by Priya) as a logged-in seller session.
+      if (data && data.authenticated === false) {
+        const sidebarName = document.getElementById('sidebar-store-name');
+        if (sidebarName && /loading|artisancrafts/i.test(sidebarName.textContent || '')) {
+          sidebarName.textContent = 'Seller Cockpit';
+        }
+        return;
+      }
       const fetchedStore = data && data.store;
       const store = fetchedStore
         ? (cachedStore && (cachedStore.id === fetchedStore.id || cachedStore.slug === fetchedStore.slug) ? { ...cachedStore, ...fetchedStore } : fetchedStore)

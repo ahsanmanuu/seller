@@ -8,7 +8,11 @@ import { extractStoreIdFromRequest, isTenantMatch, normalizeTenantStoreId } from
 import { listStoreMedia } from '@/lib/storage/supabase-storage';
 import { ensureHydratedFromSupabase } from '@/lib/storage/supabase-hydration';
 import { syncStoreBrandingEverywhere } from '@/lib/branding/server-branding-sync';
-import { isGenericFaviconPlaceholder, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
+import {
+  isGenericFaviconPlaceholder,
+  isPlaceholderArtisanBrand,
+  isSampleArtisanLogoPlaceholder,
+} from '@/lib/branding/store-branding';
 import { resolvePublishedStoreUrl } from '@/lib/branding/store-url';
 import {
   SELLER_SESSION_COOKIE,
@@ -67,18 +71,27 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
       blueprintStorage.load({ storeId: cleanTarget }).catch(() => ({ success: false, data: undefined })),
       cleanTarget ? settingsService.get(undefined, cleanTarget).catch(() => null) : Promise.resolve(null),
     ]);
+    const acceptStoreName = (cand: unknown, slugForCheck: string): string => {
+      const s = String(cand || '').trim();
+      if (!s) return '';
+      if (isPlaceholderArtisanBrand(s, slugForCheck)) return '';
+      return s;
+    };
     if (dbStore) {
       storeId = dbStore.id;
-      storeName = dbStore.name || storeName;
       storeSlug = dbStore.slug || storeSlug;
+      storeName = acceptStoreName(dbStore.name, storeSlug) || storeName;
       category = dbStore.category || category;
       email = dbStore.ownerEmail || email;
     }
 
     if (res.success && res.data) {
       storeId = dbStore?.id || res.data.storeId || storeId;
-      storeName = res.data.blueprint?.store?.name || res.data.storeName || storeName;
       storeSlug = dbStore?.slug || res.data.blueprint?.store?.slug || storeSlug;
+      storeName =
+        acceptStoreName(res.data.blueprint?.store?.name, storeSlug) ||
+        acceptStoreName(res.data.storeName, storeSlug) ||
+        storeName;
       category = res.data.blueprint?.store?.category || category;
       email = res.data.blueprint?.store?.contactEmail || email;
       phone = res.data.blueprint?.store?.contactPhone || phone;
@@ -101,7 +114,7 @@ async function getActiveStoreContext(requestedStoreId?: string, cookieStoreId?: 
         ? await settingsService.get(undefined, storeSlug).catch(() => null)
         : null);
     if (effectiveSettings) {
-      if (effectiveSettings.storeName) storeName = effectiveSettings.storeName;
+      storeName = acceptStoreName(effectiveSettings.storeName, storeSlug) || storeName;
       if (effectiveSettings.email) email = effectiveSettings.email;
       if (effectiveSettings.phone) phone = effectiveSettings.phone;
       if (!logoUrl && effectiveSettings.logoUrl && !isSampleArtisanLogoPlaceholder(effectiveSettings.logoUrl, storeSlug)) {
@@ -1255,7 +1268,7 @@ export async function PUT(
     try {
       const id = parts[parts.length - 1];
       const body = await request.json().catch(() => ({}));
-      const storeId = request.nextUrl.searchParams.get('storeId') || body.storeId || 'store_artisan_01';
+      const storeId = resolveSellerTargetStoreId(request, body, 'store_artisan_01');
       const updated = await updateCatalogProduct(id, body, storeId);
       return NextResponse.json({ success: true, product: updated });
     } catch (err: any) {
@@ -1273,7 +1286,7 @@ export async function DELETE(
   if (parts.includes('catalog')) {
     try {
       const id = parts[parts.length - 1];
-      const storeId = request.nextUrl.searchParams.get('storeId') || 'store_artisan_01';
+      const storeId = resolveSellerTargetStoreId(request, undefined, 'store_artisan_01');
       const deleted = await deleteCatalogProduct(id, storeId);
       return NextResponse.json({ success: deleted });
     } catch (err: any) {
