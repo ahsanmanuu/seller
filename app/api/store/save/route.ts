@@ -10,6 +10,7 @@ import { supabaseAdmin, isSupabaseConfigured } from '@/lib/storage/supabase-stor
 import { syncPublishedStoreDirectoryBranding } from '@/lib/branding/server-branding-sync';
 import { isGenericFaviconPlaceholder, isPlaceholderArtisanBrand, isSampleArtisanLogoPlaceholder } from '@/lib/branding/store-branding';
 import { resolveBlueprintBrandLogo } from '@/lib/branding/resolve-blueprint-logo';
+import { safeSupabaseUpsert } from '@/lib/geo/persist-location';
 import { success, error, withApiHandler } from '@/lib/api/response';
 
 async function handleSave(request: NextRequest, _requestId: string) {
@@ -197,7 +198,6 @@ async function handleSave(request: NextRequest, _requestId: string) {
         font_family: themeMeta.typography?.fontHeading || 'Outfit',
         font_size: themeMeta.typography?.fontSizeBase || '16px',
         logo_url: logoUrl || null,
-        favicon_url: faviconUrl || null,
         is_published: existingPublishedFlag,
         updated_at: nowIso,
       };
@@ -343,12 +343,9 @@ async function handleSave(request: NextRequest, _requestId: string) {
               .then((r) => {
                 if (r.error) console.warn('[api/store/save] store_settings upsert error:', r.error.message);
               }),
-            supabaseAdmin!
-              .from('store_themes')
-              .upsert(coreThemeRow, { onConflict: 'id' })
-              .then((r) => {
-                if (r.error) console.warn('[api/store/save] store_themes upsert error:', r.error.message);
-              }),
+            safeSupabaseUpsert('store_themes', coreThemeRow, 'id').catch((err) => {
+              console.warn('[api/store/save] store_themes upsert error:', err?.message || err);
+            }),
           ]);
         })(),
         new Promise((resolve) => setTimeout(resolve, 4500)),

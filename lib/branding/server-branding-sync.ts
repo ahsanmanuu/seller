@@ -669,7 +669,6 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
               .from('store_themes')
               .update({
                 ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
-                ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),
                 updated_at: nowIso,
               })
               .eq('store_id', cloudStoreId),
