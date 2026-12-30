@@ -324,6 +324,22 @@ function syncInvoiceSettingsToBuilderBlueprintSilently(state: StoreInvoiceSettin
       autoDispatchCourier: state.autoDispatchCourier,
       updatedAt: state.updatedAt,
     };
+    if (state.logoUrl && bp.store && typeof bp.store === 'object') {
+      bp.store.logoUrl = state.logoUrl;
+      if (!bp.store.faviconUrl) bp.store.faviconUrl = state.logoUrl;
+      if (Array.isArray(bp.pages)) {
+        bp.pages = bp.pages.map((p: any) => ({
+          ...p,
+          sections: Array.isArray(p?.sections)
+            ? p.sections.map((sec: any) =>
+                sec && (sec.type === 'header' || sec.type === 'footer')
+                  ? { ...sec, props: { ...(sec.props || {}), logoUrl: state.logoUrl } }
+                  : sec
+              )
+            : p?.sections,
+        }));
+      }
+    }
     fs.writeFileSync(bpPath, JSON.stringify(bp, null, 2), 'utf-8');
   } catch {
     // non-blocking builder blueprint sync
@@ -394,12 +410,53 @@ export async function getAdminInvoiceSettingsOverview() {
   };
 }
 
+async function propagateInvoiceLogoEverywhere(
+  storeId: string,
+  logoUrl: string,
+  storeDisplayName?: string
+): Promise<void> {
+  try {
+    const cleanLogo = String(logoUrl || '').trim();
+    const { syncStoreBrandingEverywhere } = await import('../branding/server-branding-sync');
+    await syncStoreBrandingEverywhere({
+      storeId,
+      storeSlug: storeId,
+      ...(storeDisplayName && storeDisplayName !== storeId ? { storeName: storeDisplayName } : {}),
+      logoUrl: cleanLogo,
+      ...(cleanLogo ? { faviconUrl: cleanLogo } : {}),
+      syncBlueprint: true,
+      syncPublishedOnDisk: true,
+    });
+  } catch {
+    // non-blocking branding propagation
+  }
+  if (logoUrl && logoUrl.trim()) {
+    try {
+      const { syncStoreLogoToNotificationTemplates } = await import('./notification-service');
+      await syncStoreLogoToNotificationTemplates(storeId, logoUrl.trim());
+    } catch {
+      // non-blocking notification template logo sync
+    }
+  }
+}
+
 export async function syncInvoiceSettingsToSellerPublishedStores(rawStoreId: string): Promise<string[]> {
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = getOrCreateState(storeId);
   const slugs = listPublishedFoldersForStore(storeId);
+  const { syncPublishedStoreDirectoryBranding } = await import('../branding/server-branding-sync').catch(() => ({
+    syncPublishedStoreDirectoryBranding: null,
+  }));
   for (const slug of slugs) {
     writeInvoiceSettingsToPublishedDir(storeId, path.join(PUBLISHED_DIR, slug));
+    if (syncPublishedStoreDirectoryBranding && state.logoUrl) {
+      await syncPublishedStoreDirectoryBranding(slug, {
+        logoUrl: state.logoUrl,
+        ...(state.storeDisplayName && state.storeDisplayName !== storeId
+          ? { storeName: state.storeDisplayName }
+          : {}),
+      }).catch(() => {});
+    }
   }
   state.syncedPublishedSlugs = slugs;
   saveState(state);
@@ -443,7 +500,11 @@ export async function recordInvoiceAssetUpload(
 
   state.updatedAt = new Date().toISOString();
   saveState(state);
-  void syncInvoiceSettingsToSupabaseSilently(state);
+
+  if (input.assetRole === 'logo') {
+    await propagateInvoiceLogoEverywhere(storeId, input.url, state.storeDisplayName);
+  }
+  await syncInvoiceSettingsToSupabaseSilently(state);
 
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncInvoiceSettingsToSellerPublishedStores(storeId)
@@ -518,6 +579,31 @@ export async function getInvoiceSettingsHub(
     } catch {}
   }
   const storeName = await resolveStoreName(storeId);
+  if (!state.logoUrl) {
+    try {
+      const [{ settingsService }, { isSampleArtisanLogoPlaceholder }, { blueprintStorage }] = await Promise.all([
+        import('./settings'),
+        import('../branding/store-branding'),
+        import('./blueprint-storage'),
+      ]);
+      const stSettings = await settingsService.get(undefined, storeId).catch(() => null);
+      let candidateLogo =
+        stSettings?.logoUrl && !isSampleArtisanLogoPlaceholder(stSettings.logoUrl, storeId)
+          ? stSettings.logoUrl
+          : '';
+      if (!candidateLogo) {
+        const bpRes = await blueprintStorage.load({ storeId }).catch(() => null);
+        if (bpRes?.success && bpRes.data?.blueprint) {
+          const { resolveBlueprintBrandLogo } = await import('../branding/resolve-blueprint-logo');
+          candidateLogo = resolveBlueprintBrandLogo(bpRes.data.blueprint, storeId);
+        }
+      }
+      if (candidateLogo) {
+        state.logoUrl = candidateLogo;
+        saveState(state);
+      }
+    } catch {}
+  }
   const publishedSlugs = listPublishedFoldersForStore(storeId);
   const allRecords = await mergeLiveOrdersIntoRecords(state);
 
@@ -573,6 +659,7 @@ export async function updateInvoiceSettingsConfiguration(
   const storeId = normalizeTenantStoreId(rawStoreId, 'artisancrafts');
   const state = getOrCreateState(storeId);
 
+  const previousLogoUrl = String(state.logoUrl || '').trim();
   const stringFields: Array<keyof StoreInvoiceSettingsState> = [
     'legalBusinessName',
     'storeDisplayName',
@@ -626,6 +713,11 @@ export async function updateInvoiceSettingsConfiguration(
   }
 
   saveState(state);
+  const nextLogoUrl = String(state.logoUrl || '').trim();
+  if (patch.logoUrl !== undefined && nextLogoUrl !== previousLogoUrl) {
+    await propagateInvoiceLogoEverywhere(storeId, nextLogoUrl, state.storeDisplayName);
+  }
+  await syncInvoiceSettingsToSupabaseSilently(state);
   const syncedSlugs = state.autoSyncPublishedStores
     ? await syncInvoiceSettingsToSellerPublishedStores(storeId)
     : state.syncedPublishedSlugs;
@@ -908,7 +1000,7 @@ export function buildInvoiceSettingsPdfBuffer(hub: InvoiceSettingsHubResponse): 
   const lines: Array<{ text: string; bold?: boolean; size?: number }> = [
     { text: 'SELLERHUB TAX INVOICE, SHIPPING LABEL & DISPATCH REPORT', bold: true, size: 11 },
     {
-      text: `Entity: ${s.legalBusinessName}   |   GSTIN: ${s.gstin}   |   Generated: ${hub.lastSyncedAt.slice(0, 19).replace('T', ' ')} UTC`,
+      text: `Entity: ${s.legalBusinessName || s.storeDisplayName || hub.storeName}   |   GSTIN: ${s.gstin || 'Unregistered'}   |   Generated: ${hub.lastSyncedAt.slice(0, 19).replace('T', ' ')} UTC`,
       size: 9,
     },
     { text: '--------------------------------------------------------------------------------------------------', size: 8 },

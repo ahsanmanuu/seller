@@ -87,6 +87,15 @@ export async function GET(request: NextRequest) {
     }
     if (!logoUrl) {
       try {
+        const { getBuyerInvoiceBrandingConfig } = await import('@/lib/data/invoice-settings-service');
+        const invBranding = getBuyerInvoiceBrandingConfig(storeSlug || targetStoreId);
+        if (invBranding?.logoUrl && !isSampleArtisanLogoPlaceholder(invBranding.logoUrl, storeSlug)) {
+          logoUrl = invBranding.logoUrl;
+        }
+      } catch {}
+    }
+    if (!logoUrl) {
+      try {
         const logos = await listStoreMedia(storeSlug || targetStoreId, 'logos');
         if (Array.isArray(logos) && logos.length > 0) {
           logoUrl = logos[0].url;

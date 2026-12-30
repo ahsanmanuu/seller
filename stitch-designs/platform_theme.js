@@ -2823,6 +2823,7 @@
       // Only reuse localStorage cache when the verified session store matches.
       let slug = '';
       let name = 'Loading store…';
+      let logoUrl = '';
       try {
         const verifiedSid = window.__shVerifiedSellerStoreId || '';
         const raw = localStorage.getItem('sellerhub_current_store');
@@ -2832,11 +2833,53 @@
           if (pId && pId === String(verifiedSid)) {
             slug = parsed.slug || parsed.id || '';
             name = parsed.name || name;
+            logoUrl = parsed.logoUrl || '';
           }
         }
       } catch {}
-      return { slug, name };
+      return { slug, name, logoUrl };
     }
+
+    function applySidebarStoreLogo(logoUrl, storeName) {
+      const cleanLogo = String(logoUrl || '').trim();
+      const label = String(storeName || 'S').trim();
+      const initial = (label.charAt(0) || 'S').toUpperCase();
+      const uImg = document.getElementById('unified-sidebar-store-logo-img');
+      const uFallback = document.getElementById('unified-sidebar-store-logo-fallback');
+      if (uImg && uFallback) {
+        if (cleanLogo) {
+          uImg.src = cleanLogo;
+          uImg.alt = label + ' Logo';
+          uImg.classList.remove('hidden');
+          uFallback.classList.add('hidden');
+        } else {
+          uImg.removeAttribute('src');
+          uImg.classList.add('hidden');
+          uFallback.textContent = initial;
+          uFallback.classList.remove('hidden');
+        }
+      }
+      const dImg = document.getElementById('sidebar-store-logo-img');
+      const dFallback = document.getElementById('sidebar-store-logo-fallback');
+      if (dImg && dFallback) {
+        if (cleanLogo) {
+          dImg.src = cleanLogo;
+          dImg.alt = label + ' Logo';
+          dImg.classList.remove('hidden');
+          dFallback.classList.add('hidden');
+        } else {
+          dImg.removeAttribute('src');
+          dImg.classList.add('hidden');
+          dFallback.classList.remove('hidden');
+        }
+      }
+    }
+    window.syncSellerSidebarBranding = function (store) {
+      if (!store) return;
+      const nameEl = document.getElementById('unified-sidebar-store-name') || document.getElementById('sidebar-store-name');
+      if (nameEl && store.name) nameEl.textContent = store.name;
+      applySidebarStoreLogo(store.logoUrl, store.name || store.slug);
+    };
 
     const activeClass =
       'flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold shadow-sm transition-all';
@@ -2860,7 +2903,10 @@
     aside.innerHTML = `
       <div class="shrink-0 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20">
         <a href="/seller" data-seller-nav="1" class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-slate-950 font-black text-base">S</div>
+          <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/25 flex items-center justify-center shadow-lg shadow-emerald-500/15 overflow-hidden shrink-0">
+            <img id="unified-sidebar-store-logo-img" src="${store.logoUrl || ''}" alt="${store.name || 'Store'} Logo" referrerpolicy="no-referrer" class="${store.logoUrl ? '' : 'hidden '}w-full h-full object-contain p-0.5" onerror="this.classList.add('hidden');var f=document.getElementById('unified-sidebar-store-logo-fallback');if(f)f.classList.remove('hidden');" />
+            <div id="unified-sidebar-store-logo-fallback" class="${store.logoUrl ? 'hidden ' : ''}w-full h-full bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-base">${(String(store.name || 'S').replace(/^loading.*/i, 'S').charAt(0) || 'S').toUpperCase()}</div>
+          </div>
           <div class="min-w-0">
             <div id="unified-sidebar-store-name" class="font-display font-bold text-slate-900 dark:text-white text-sm tracking-tight leading-none truncate">${store.name}</div>
             <div class="text-[10px] text-emerald-500 dark:text-emerald-400 font-mono font-bold mt-1">Merchant Cockpit</div>
@@ -3231,6 +3277,7 @@
             safeSetStorage('local', 'sellerhub_current_store', JSON.stringify(st));
             const nameEl = document.getElementById('unified-sidebar-store-name');
             if (nameEl && st.name) nameEl.textContent = st.name;
+            applySidebarStoreLogo(st.logoUrl, st.name || st.slug);
             const slug = st.slug || st.id || '';
             const href = ctx.publishedUrl || '/store/' + encodeURIComponent(slug);
             if (seeStoreEl) seeStoreEl.setAttribute('href', href);
@@ -3259,11 +3306,15 @@
         window._sovereignSidebarChannelBound = true;
         const sbCh = new BroadcastChannel('sovereign_builder_sync');
         sbCh.onmessage = function (ev) {
-          if (ev?.data?.type === 'CATALOG_PRODUCTS_UPDATED') refreshSidebarLiveMetrics();
+          if (ev?.data?.type === 'CATALOG_PRODUCTS_UPDATED' || ev?.data?.type === 'BRANDING_UPDATED') {
+            window.__shVerifiedSellerStoreId = null;
+            refreshSidebarLiveMetrics();
+          }
         };
       }
       window.addEventListener('storage', function (ev) {
-        if (ev.key === 'sovereign_catalog_sync_ts' || ev.key === 'sellerhub_current_store') {
+        if (ev.key === 'sovereign_catalog_sync_ts' || ev.key === 'sellerhub_current_store' || ev.key === 'sovereign_branding_sync_ts') {
+          if (ev.key === 'sovereign_branding_sync_ts') window.__shVerifiedSellerStoreId = null;
           refreshSidebarLiveMetrics();
         }
       });
@@ -3806,6 +3857,7 @@
           safeSetStorage('local', 'sellerhub_current_store', JSON.stringify(st));
           const nameEl = document.getElementById('unified-sidebar-store-name');
           if (nameEl && st.name) nameEl.textContent = st.name;
+          if (typeof window.syncSellerSidebarBranding === 'function') window.syncSellerSidebarBranding(st);
           const slug = st.slug || st.id || '';
           return fetch('/api/seller/' + encodeURIComponent(slug) + '/profile', { credentials: 'same-origin', cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : null));

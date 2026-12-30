@@ -597,9 +597,10 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                               } catch {}
                             }
                             void fetch(`/api/seller/invoice-settings?storeId=${encodeURIComponent(storeSlug)}`, {
-                              method: 'PUT',
+                              method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({
+                                action: 'save_config',
                                 storeId: storeSlug,
                                 logoUrl: url,
                                 showLogoOnInvoice: true,
@@ -644,9 +645,10 @@ export const ContentTab: React.FC<ContentTabProps> = ({
                                   body: JSON.stringify({ storeId: storeSlug, blueprint: syncedBp }),
                                 }),
                                 fetch(`/api/seller/invoice-settings?storeId=${encodeURIComponent(storeSlug)}`, {
-                                  method: 'PUT',
+                                  method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
                                   body: JSON.stringify({
+                                    action: 'save_config',
                                     storeId: storeSlug,
                                     logoUrl: url,
                                     showLogoOnInvoice: true,

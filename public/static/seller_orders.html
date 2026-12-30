@@ -2787,11 +2787,13 @@
     ordersChannel.onmessage = () => window.refreshAllOrdersSilently(true);
   }
 
+  let currentStoreInvoiceSettings = null;
+
   async function resolveActiveStoreAndProfile() {
     try {
       const params = new URLSearchParams(window.location.search);
       const urlStore = params.get('store') || params.get('storeId');
-      const ctxRes = await fetch('/api/seller/context' + (urlStore ? ('?store=' + encodeURIComponent(urlStore)) : ''));
+      const ctxRes = await fetch('/api/seller/context' + (urlStore ? ('?store=' + encodeURIComponent(urlStore)) : ''), { cache: 'no-store' });
       if (ctxRes.ok) {
         const ctx = await ctxRes.json();
         if (ctx?.store?.slug || ctx?.store?.id) {
@@ -2800,6 +2802,7 @@
           merchantProfile.name = currentStoreName;
           merchantProfile.email = ctx.store.email || '';
           merchantProfile.phone = ctx.store.phone || '';
+          merchantProfile.logoUrl = ctx.store.logoUrl || '';
           try { localStorage.setItem('sellerhub_active_store_id', currentStoreId); } catch {}
         }
       }
@@ -2807,15 +2810,25 @@
         currentStoreId = new URLSearchParams(window.location.search).get('store') ||
           localStorage.getItem('sellerhub_active_store_id') || 'artisancrafts';
       }
-      const profRes = await fetch('/api/seller/' + encodeURIComponent(currentStoreId) + '/profile');
-      if (profRes.ok) {
+      const [profRes, invRes] = await Promise.all([
+        fetch('/api/seller/' + encodeURIComponent(currentStoreId) + '/profile', { cache: 'no-store' }).catch(() => null),
+        fetch('/api/seller/invoice-settings?storeId=' + encodeURIComponent(currentStoreId), { cache: 'no-store' }).catch(() => null),
+      ]);
+      if (invRes && invRes.ok) {
+        const invData = await invRes.json();
+        if (invData?.success && invData?.state) {
+          currentStoreInvoiceSettings = invData.state;
+        }
+      }
+      if (profRes && profRes.ok) {
         const p = await profRes.json();
         merchantProfile = {
           name: p?.owner?.name || currentStoreName || currentStoreId,
           email: p?.owner?.email || merchantProfile.email,
           phone: p?.owner?.phone || merchantProfile.phone,
-          gstin: p?.gstin || '',
-          pan: p?.pan || '',
+          logoUrl: merchantProfile.logoUrl || currentStoreInvoiceSettings?.logoUrl || '',
+          gstin: p?.gstin || currentStoreInvoiceSettings?.gstin || '',
+          pan: p?.pan || currentStoreInvoiceSettings?.pan || '',
           bankName: p?.bankDetails?.bankName || '',
           accountNumber: p?.bankDetails?.accountNumber || '',
           ifsc: p?.bankDetails?.ifsc || '',
@@ -4119,6 +4132,18 @@
       modal.classList.remove('hidden');
     }
     renderPrintPreviewContent();
+    if (currentStoreId) {
+      fetch('/api/seller/invoice-settings?storeId=' + encodeURIComponent(currentStoreId), { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          if (d?.success && d?.state) {
+            currentStoreInvoiceSettings = d.state;
+            if (d.state.logoUrl) merchantProfile.logoUrl = d.state.logoUrl;
+            renderPrintPreviewContent();
+          }
+        })
+        .catch(() => {});
+    }
     const modeLabel = currentPrintMode === 'label' ? '4x6" Thermal Label' : (currentPrintMode === 'manifest' ? 'Carrier Pickup Manifest' : 'GST Tax Invoice');
     window.sellerShowToast('Print preview generated for ' + modeLabel, true);
   };
@@ -4199,6 +4224,35 @@
         : `Order #${singleOrder.orderNumber || singleOrder.id} • ${singleOrder.logistics?.carrier || 'BlueDart Air'}`;
     }
 
+    const invCfg = currentStoreInvoiceSettings || {};
+    const escHtml = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const brandDisplayName = invCfg.storeDisplayName || currentStoreName || merchantProfile.name || currentStoreId || 'Store';
+    const legalEntityName = invCfg.legalBusinessName || brandDisplayName;
+    const brandLogoUrl = String(invCfg.logoUrl || merchantProfile.logoUrl || '').trim();
+    const brandSigUrl = String(invCfg.signatureImageUrl || '').trim();
+    const brandGstin = invCfg.gstin || merchantProfile.gstin || 'UNREGISTERED';
+    const brandPan = invCfg.pan || merchantProfile.pan || 'N/A';
+    const brandRegAddr = invCfg.registeredAddress || '';
+    const brandReturnAddr = invCfg.warehouseDispatchAddress || brandRegAddr || brandDisplayName;
+    const brandEmail = invCfg.supportEmail || merchantProfile.email || '';
+    const brandPhone = invCfg.supportPhone || merchantProfile.phone || '';
+    const brandHsn = invCfg.defaultHsnCode || '6204';
+    const brandPrefix = invCfg.invoicePrefix || 'INV-';
+    const brandSignatory = invCfg.authorizedSignatory || merchantProfile.name || 'Authorized Signatory';
+    const brandFooterNotes = invCfg.footerNotes || '';
+    const brandLabelFooter = invCfg.customLabelFooter || '';
+    const showInvLogo = invCfg.showLogoOnInvoice !== false;
+    const showLblLogo = invCfg.showStoreLogoOnLabel !== false;
+    const showHsnCol = invCfg.showHsnColumn !== false;
+    const showTaxSplit = invCfg.showTaxBreakdown !== false;
+    const showLblBarcode = invCfg.showBarcodeOnLabel !== false;
+    const showLblCod = invCfg.showCodAmountOnLabel !== false;
+    const showLblReturn = invCfg.showReturnAddressOnLabel !== false;
+    const isFragile = Boolean(invCfg.fragileWarningBadge);
+    const invLogoHtml = (showInvLogo && brandLogoUrl) ? `<img src="${escHtml(brandLogoUrl)}" alt="${escHtml(brandDisplayName)} Logo" referrerpolicy="no-referrer" class="h-12 w-12 object-contain rounded border border-slate-200 bg-white p-0.5 shrink-0" onerror="this.style.display='none'" />` : '';
+    const lblLogoHtml = (showLblLogo && brandLogoUrl) ? `<img src="${escHtml(brandLogoUrl)}" alt="${escHtml(brandDisplayName)} Logo" referrerpolicy="no-referrer" class="h-10 w-10 object-contain rounded border border-black bg-white p-0.5 shrink-0" onerror="this.style.display='none'" />` : '';
+    const sigHtml = brandSigUrl ? `<img src="${escHtml(brandSigUrl)}" alt="Signature" referrerpolicy="no-referrer" class="h-10 max-w-[140px] object-contain ml-auto mb-1" onerror="this.style.display='none'" />` : `<div class="h-10"></div>`;
+
     if (currentPrintMode === 'label') {
       // 4x6" Thermal Shipping Label View
       const o = singleOrder;
@@ -4210,32 +4264,37 @@
       area.innerHTML = `
         <div class="max-w-[420px] mx-auto border-4 border-black p-4 font-mono text-black bg-white space-y-3">
           <!-- Carrier Header -->
-          <div class="flex justify-between items-start border-b-2 border-black pb-2">
-            <div>
-              <div class="font-black text-lg tracking-tight">${log.carrier || 'BLUEDART AIR EXPRESS'}</div>
-              <div class="text-[10px] font-bold">Standard 203 DPI Thermal Label</div>
-              <div class="text-[10px]">Merchant: ${merchantProfile.name}</div>
+          <div class="flex justify-between items-start gap-2 border-b-2 border-black pb-2">
+            <div class="flex items-start gap-2 min-w-0">
+              ${lblLogoHtml}
+              <div class="min-w-0">
+                <div class="font-black text-base tracking-tight leading-tight">${escHtml(log.carrier || invCfg.autoDispatchCourier || 'EXPRESS CARRIER')}</div>
+                <div class="text-[10px] font-bold">${escHtml(invCfg.labelSize || '4x6_THERMAL')} Label</div>
+                <div class="text-[10px] truncate">Merchant: ${escHtml(brandDisplayName)}</div>
+              </div>
             </div>
-            <div class="text-right">
-              <span class="inline-block px-2 py-0.5 border-2 border-black font-black text-xs ${isCod ? 'bg-amber-100' : 'bg-green-100'}">${isCod ? 'CASH ON DELIVERY' : 'PREPAID'}</span>
-              <div class="text-[9px] font-bold mt-1">HUB: BOM-AIR-01</div>
+            <div class="text-right shrink-0">
+              ${showLblCod ? `<span class="inline-block px-2 py-0.5 border-2 border-black font-black text-xs ${isCod ? 'bg-amber-100' : 'bg-green-100'}">${isCod ? 'CASH ON DELIVERY' : 'PREPAID'}</span>` : ''}
+              <div class="text-[9px] font-bold mt-1">STORE: ${escHtml(currentStoreId)}</div>
             </div>
           </div>
 
-          <!-- Barcode Area -->
+          ${showLblBarcode ? `<!-- Barcode Area -->
           <div class="text-center py-2 border-b-2 border-black bg-slate-50">
             <div class="text-[13px] tracking-[0.25em] font-black uppercase">|||| | ||||| |||| |||||| |||| | ||||| ||||</div>
-            <div class="font-black text-base tracking-widest mt-0.5">${log.awbNumber || 'BD992817462'}</div>
+            <div class="font-black text-base tracking-widest mt-0.5">${escHtml(log.awbNumber || 'PENDING-AWB')}</div>
             <div class="text-[9px] text-slate-600 font-sans">AWB / Air Waybill Number</div>
-          </div>
+          </div>` : ''}
+
+          ${isFragile ? `<div class="text-center font-black text-xs border-2 border-red-600 text-red-700 py-1 uppercase">⚠ FRAGILE — HANDLE WITH CARE</div>` : ''}
 
           <!-- Destination Shipping Address -->
           <div class="border-b-2 border-black pb-2 text-xs">
             <div class="font-black text-[10px] text-slate-600 uppercase">Deliver To:</div>
-            <div class="font-black text-sm">${c.name || o.customerName || 'Aarav Deshmukh'}</div>
-            <div class="leading-tight text-[11px] mt-0.5">${c.address || 'Flat 402, Lotus Towers, Andheri West'}</div>
-            <div class="font-bold text-[11px]">${c.city || o.city || 'Mumbai'}, ${c.state || 'Maharashtra'} - <span class="text-base font-black bg-yellow-200 px-1">${c.pincode || '400053'}</span></div>
-            <div class="font-bold text-[11px] mt-1">Phone: ${c.phone || '+91 98220 11223'}</div>
+            <div class="font-black text-sm">${escHtml(c.name || o.customerName || 'Customer')}</div>
+            <div class="leading-tight text-[11px] mt-0.5">${escHtml(c.address || '—')}</div>
+            <div class="font-bold text-[11px]">${escHtml(c.city || o.city || '')}${c.state ? `, ${escHtml(c.state)}` : ''} - <span class="text-base font-black bg-yellow-200 px-1">${escHtml(c.pincode || '—')}</span></div>
+            <div class="font-bold text-[11px] mt-1">Phone: ${escHtml(c.phone || '—')}</div>
           </div>
 
           <!-- Order Content & Financial Breakdown -->
@@ -4246,7 +4305,7 @@
             </div>
             ${items.map(it => `
               <div class="flex justify-between py-0.5">
-                <span class="truncate max-w-[280px]">${it.title || 'Artisan Handcrafted Product'}</span>
+                <span class="truncate max-w-[280px]">${escHtml(it.title || 'Product Item')}</span>
                 <span class="font-bold">${it.quantity || 1}</span>
               </div>
             `).join('')}
@@ -4260,14 +4319,15 @@
             </div>
             <div class="text-right text-[10px]">
               <div>Weight: <strong>${o.weightGrams ? (o.weightGrams/1000).toFixed(2) + ' kg' : '0.85 kg'}</strong></div>
-              <div>Routing: <strong>${o.region || 'NORTH'} ZONE</strong></div>
+              <div>Routing: <strong>${escHtml(o.region || 'STANDARD')} ZONE</strong></div>
             </div>
           </div>
 
           <!-- Footer Routing Barcode -->
-          <div class="border-t-2 border-black pt-2 text-center text-[8px] text-slate-500">
-            <div>If undelivered return to: ArtisanCrafts, Moradabad Crafts Corridor, UP - 244001</div>
-            <div class="font-mono text-[9px] font-bold mt-0.5">ORDER ID: ${o.orderNumber || o.id} • SLA: AIR PRIORITY</div>
+          <div class="border-t-2 border-black pt-2 text-center text-[8px] text-slate-600">
+            ${showLblReturn ? `<div>If undelivered return to: ${escHtml(brandReturnAddr)}</div>` : ''}
+            ${brandLabelFooter ? `<div class="font-semibold mt-0.5">${escHtml(brandLabelFooter)}</div>` : ''}
+            <div class="font-mono text-[9px] font-bold mt-0.5">ORDER ID: ${escHtml(o.orderNumber || o.id)} • ${escHtml(legalEntityName)}</div>
           </div>
         </div>
       `;
@@ -4280,11 +4340,14 @@
       area.innerHTML = `
         <div class="p-4 font-sans text-black bg-white space-y-4">
           <!-- Manifest Header -->
-          <div class="flex justify-between items-start border-b-2 border-slate-900 pb-3">
-            <div>
-              <h2 class="text-xl font-black uppercase tracking-tight">AIR EXPRESS CARRIER HANDOVER MANIFEST</h2>
-              <div class="text-xs text-slate-600 mt-1">Merchant: <strong>ArtisanCrafts by Priya</strong> • GSTIN: <strong>27AABCU9603R1ZM</strong></div>
-              <div class="text-xs text-slate-600">Dispatch Facility: Hub-West, Moradabad / Mumbai</div>
+          <div class="flex justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
+            <div class="flex items-start gap-3">
+              ${invLogoHtml}
+              <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">CARRIER HANDOVER MANIFEST</h2>
+                <div class="text-xs text-slate-600 mt-1">Merchant: <strong>${escHtml(legalEntityName)}</strong> • GSTIN: <strong>${escHtml(brandGstin)}</strong></div>
+                <div class="text-xs text-slate-600">Dispatch Facility: ${escHtml(brandReturnAddr)}</div>
+              </div>
             </div>
             <div class="text-right text-xs">
               <div>Manifest Date: <strong>${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' })}</strong></div>
@@ -4308,8 +4371,8 @@
               <div class="text-base font-black text-amber-600">₹${totalCodAmount.toLocaleString('en-IN')}</div>
             </div>
             <div>
-              <div class="text-[10px] text-slate-500 uppercase font-bold">Logistics Partners</div>
-              <div class="text-base font-black text-slate-900">BlueDart &amp; Delhivery</div>
+              <div class="text-[10px] text-slate-500 uppercase font-bold">Total Manifest Value</div>
+              <div class="text-base font-black text-slate-900">₹${totalAmount.toLocaleString('en-IN')}</div>
             </div>
           </div>
 
@@ -4335,16 +4398,16 @@
                 return `
                   <tr class="border-b border-slate-200">
                     <td class="p-2 border-r border-slate-300 font-mono text-[11px]">${idx + 1}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-[11px]">${o.orderNumber || o.id}</td>
+                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-[11px]">${escHtml(o.orderNumber || o.id)}</td>
                     <td class="p-2 border-r border-slate-300 font-mono text-[11px]">
-                      <div>${log.awbNumber || 'BD992817462'}</div>
+                      <div>${escHtml(log.awbNumber || 'PENDING')}</div>
                       <div class="text-[8px] text-slate-400">||||||||||||||||||</div>
                     </td>
                     <td class="p-2 border-r border-slate-300">
-                      <div class="font-bold">${c.name || o.customerName || 'Customer'}</div>
-                      <div class="text-[10px] text-slate-600">${c.city || o.city || 'Mumbai'} - ${c.pincode || '400053'}</div>
+                      <div class="font-bold">${escHtml(c.name || o.customerName || 'Customer')}</div>
+                      <div class="text-[10px] text-slate-600">${escHtml(c.city || o.city || '')} ${c.pincode ? `- ${escHtml(c.pincode)}` : ''}</div>
                     </td>
-                    <td class="p-2 border-r border-slate-300 font-semibold">${log.carrier || o.carrier || 'BlueDart Air'}</td>
+                    <td class="p-2 border-r border-slate-300 font-semibold">${escHtml(log.carrier || o.carrier || 'Express Courier')}</td>
                     <td class="p-2 border-r border-slate-300 text-center font-bold text-[10px]">
                       <span class="${isCod ? 'text-amber-700 bg-amber-50' : 'text-emerald-700 bg-emerald-50'} px-1.5 py-0.5 rounded">${isCod ? 'COD' : 'PREPAID'}</span>
                     </td>
@@ -4364,9 +4427,10 @@
           <div class="grid grid-cols-2 gap-8 pt-6 border-t-2 border-slate-900 text-xs">
             <div class="border border-slate-300 p-4 rounded-xl space-y-3">
               <div class="font-bold text-slate-700 uppercase text-[10px]">Dispatching Merchant Handover:</div>
-              <div class="h-12 border-b border-dashed border-slate-400"></div>
+              ${sigHtml}
+              <div class="border-b border-dashed border-slate-400"></div>
               <div class="flex justify-between text-[11px] text-slate-600">
-                <span>Authorized Signatory: <strong>Priya Sharma</strong></span>
+                <span>Authorized Signatory: <strong>${escHtml(brandSignatory)}</strong></span>
                 <span>Stamp / Seal</span>
               </div>
             </div>
@@ -4375,7 +4439,7 @@
               <div class="h-12 border-b border-dashed border-slate-400"></div>
               <div class="flex justify-between text-[11px] text-slate-600">
                 <span>Driver Name / Emp ID: ________________</span>
-                <span>OTP Verified: <strong>381942</strong></span>
+                <span>Signature</span>
               </div>
             </div>
           </div>
@@ -4396,23 +4460,25 @@
       area.innerHTML = `
         <div class="p-4 font-sans text-black bg-white space-y-4">
           <!-- Invoice Header -->
-          <div class="flex justify-between items-start border-b-2 border-slate-900 pb-3">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-emerald-700">Tax Invoice / Bill of Supply</div>
-              <h2 class="text-xl font-black">${merchantProfile.name}</h2>
-              <div class="text-xs text-slate-600 leading-relaxed mt-0.5">
-                Registered Storefront • ${currentStoreId}<br/>
-                GSTIN: <strong>${merchantProfile.gstin || 'UNREGISTERED'}</strong> • PAN: <strong>${merchantProfile.pan || 'N/A'}</strong><br/>
-                Email: ${merchantProfile.email || 'support@store.in'} • Phone: ${merchantProfile.phone || 'Verified Merchant'}
+          <div class="flex justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
+            <div class="flex items-start gap-3">
+              ${invLogoHtml}
+              <div>
+                <div class="text-[10px] uppercase font-bold text-emerald-700">Tax Invoice / Bill of Supply</div>
+                <h2 class="text-xl font-black">${escHtml(brandDisplayName)}</h2>
+                <div class="text-xs text-slate-600 leading-relaxed mt-0.5">
+                  ${escHtml(legalEntityName)} • Store: ${escHtml(currentStoreId)}<br/>
+                  ${brandRegAddr ? `${escHtml(brandRegAddr)}<br/>` : ''}
+                  GSTIN: <strong>${escHtml(brandGstin)}</strong> • PAN: <strong>${escHtml(brandPan)}</strong><br/>
+                  ${brandEmail ? `Email: ${escHtml(brandEmail)}` : ''}${brandEmail && brandPhone ? ' • ' : ''}${brandPhone ? `Phone: ${escHtml(brandPhone)}` : ''}
+                </div>
               </div>
             </div>
             <div class="text-right text-xs">
-              <div class="font-black text-sm">INVOICE #: INV-2026-${o.orderNumber ? o.orderNumber.replace(/[^0-9]/g, '').slice(-5) : '48291'}</div>
+              <div class="font-black text-sm">INVOICE #: ${escHtml(brandPrefix)}${o.orderNumber ? o.orderNumber.replace(/[^0-9]/g, '').slice(-5) : '1001'}</div>
               <div>Invoice Date: <strong>${new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</strong></div>
-              <div>Order Reference: <strong>${o.orderNumber || o.id}</strong></div>
-              <div class="mt-2 text-center inline-block p-1 bg-slate-100 border border-slate-300 text-[9px] font-mono">
-                [ QR / IRN e-Invoice Validated ]
-              </div>
+              <div>Order Reference: <strong>${escHtml(o.orderNumber || o.id)}</strong></div>
+              ${invCfg.dynamicUpiQr !== false ? `<div class="mt-2 text-center inline-block p-1 bg-slate-100 border border-slate-300 text-[9px] font-mono">[ UPI QR${invCfg.upiVpa ? `: ${escHtml(invCfg.upiVpa)}` : ' Ready'} ]</div>` : ''}
             </div>
           </div>
 
@@ -4420,17 +4486,17 @@
           <div class="grid grid-cols-2 gap-4 text-xs border border-slate-200 p-3 rounded-xl bg-slate-50">
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-500">Billed To (Customer):</div>
-              <div class="font-bold text-sm">${c.name || o.customerName || 'Aarav Deshmukh'}</div>
-              <div class="leading-tight mt-0.5 text-slate-600">${c.address || 'Flat 402, Lotus Towers, Andheri West'}</div>
-              <div class="text-slate-600">${c.city || o.city || 'Mumbai'}, ${c.state || 'Maharashtra'} - ${c.pincode || '400053'}</div>
-              <div class="text-slate-600">State Code: 27 • Place of Supply: ${c.state || 'Maharashtra'}</div>
+              <div class="font-bold text-sm">${escHtml(c.name || o.customerName || 'Customer')}</div>
+              <div class="leading-tight mt-0.5 text-slate-600">${escHtml(c.address || '—')}</div>
+              <div class="text-slate-600">${escHtml(c.city || o.city || '')}${c.state ? `, ${escHtml(c.state)}` : ''}${c.pincode ? ` - ${escHtml(c.pincode)}` : ''}</div>
+              <div class="text-slate-600">Place of Supply: ${escHtml(c.state || 'India')}</div>
             </div>
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-500">Shipped Via Logistics:</div>
-              <div class="font-bold text-sm">${o.logistics?.carrier || 'BlueDart Air Express'}</div>
-              <div class="font-mono text-xs">AWB: <strong>${o.logistics?.awbNumber || 'BD992817462'}</strong></div>
-              <div class="mt-1 text-slate-600">Payment Mode: <strong>${o.paymentMethod || 'PREPAID'}</strong></div>
-              <div class="text-slate-600">Payment Status: <span class="font-bold text-emerald-700">PAID / VERIFIED</span></div>
+              <div class="font-bold text-sm">${escHtml(o.logistics?.carrier || invCfg.autoDispatchCourier || 'Express Courier')}</div>
+              <div class="font-mono text-xs">AWB: <strong>${escHtml(o.logistics?.awbNumber || 'PENDING')}</strong></div>
+              <div class="mt-1 text-slate-600">Payment Mode: <strong>${escHtml(o.paymentMethod || 'PREPAID')}</strong></div>
+              <div class="text-slate-600">Payment Status: <span class="font-bold text-emerald-700">${escHtml(String(o.paymentStatus || 'PAID').toUpperCase())}</span></div>
             </div>
           </div>
 
@@ -4439,26 +4505,26 @@
             <thead>
               <tr class="bg-slate-100 text-[10px] uppercase font-bold text-slate-700 border-b border-slate-300">
                 <th class="p-2 border-r border-slate-300">Item Description</th>
-                <th class="p-2 border-r border-slate-300 text-center">HSN</th>
+                ${showHsnCol ? `<th class="p-2 border-r border-slate-300 text-center">HSN</th>` : ''}
                 <th class="p-2 border-r border-slate-300 text-center">Qty</th>
                 <th class="p-2 border-r border-slate-300 text-right">Unit Rate (₹)</th>
                 <th class="p-2 border-r border-slate-300 text-right">Taxable (₹)</th>
-                <th class="p-2 border-r border-slate-300 text-right">GST %</th>
+                ${showTaxSplit ? `<th class="p-2 border-r border-slate-300 text-right">GST %</th>` : ''}
                 <th class="p-2 text-right">Total (₹)</th>
               </tr>
             </thead>
             <tbody>
               ${items.map(it => {
-                const itemTotal = Number(it.price || it.unitPrice || 2499) * (it.quantity || 1);
+                const itemTotal = Number(it.price || it.unitPrice || 0) * (it.quantity || 1);
                 const itemTaxable = Math.round(itemTotal / 1.18 * 100) / 100;
                 return `
                   <tr class="border-b border-slate-200">
-                    <td class="p-2 border-r border-slate-300 font-bold">${it.title || 'Royal Peacock Brass Diya'}</td>
-                    <td class="p-2 border-r border-slate-300 text-center font-mono">74199990</td>
+                    <td class="p-2 border-r border-slate-300 font-bold">${escHtml(it.title || 'Product Item')}</td>
+                    ${showHsnCol ? `<td class="p-2 border-r border-slate-300 text-center font-mono">${escHtml(it.hsnCode || brandHsn)}</td>` : ''}
                     <td class="p-2 border-r border-slate-300 text-center font-bold">${it.quantity || 1}</td>
-                    <td class="p-2 border-r border-slate-300 text-right font-mono">₹${Number(it.price || 2499).toLocaleString('en-IN')}</td>
+                    <td class="p-2 border-r border-slate-300 text-right font-mono">₹${Number(it.price || 0).toLocaleString('en-IN')}</td>
                     <td class="p-2 border-r border-slate-300 text-right font-mono">₹${itemTaxable.toLocaleString('en-IN')}</td>
-                    <td class="p-2 border-r border-slate-300 text-right font-mono">18%</td>
+                    ${showTaxSplit ? `<td class="p-2 border-r border-slate-300 text-right font-mono">18%</td>` : ''}
                     <td class="p-2 text-right font-mono font-bold">₹${itemTotal.toLocaleString('en-IN')}</td>
                   </tr>
                 `;
@@ -4473,14 +4539,14 @@
                 <span>Taxable Value:</span>
                 <span class="font-mono font-bold">₹${subtotal.toLocaleString('en-IN')}</span>
               </div>
-              <div class="flex justify-between text-slate-600">
+              ${showTaxSplit ? `<div class="flex justify-between text-slate-600">
                 <span>CGST (9%):</span>
                 <span class="font-mono">₹${cgst.toLocaleString('en-IN')}</span>
               </div>
               <div class="flex justify-between text-slate-600">
                 <span>SGST (9%):</span>
                 <span class="font-mono">₹${sgst.toLocaleString('en-IN')}</span>
-              </div>
+              </div>` : ''}
               <div class="flex justify-between text-slate-600">
                 <span>Shipping &amp; Logistics:</span>
                 <span class="font-mono text-emerald-600 font-bold">FREE</span>
@@ -4497,14 +4563,15 @@
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-500">Bank Transfer Details:</div>
               <div class="text-[11px] text-slate-700 mt-0.5">
-                Bank: <strong>${merchantProfile.bankName || 'Merchant Settlement Bank'}</strong> • A/C: <strong>${merchantProfile.accountNumber || 'Verified Settlement'}</strong><br/>
-                IFSC: <strong>${merchantProfile.ifsc || 'N/A'}</strong>
+                Bank: <strong>${escHtml(merchantProfile.bankName || 'Merchant Settlement Bank')}</strong> • A/C: <strong>${escHtml(merchantProfile.accountNumber || 'Verified Settlement')}</strong><br/>
+                IFSC: <strong>${escHtml(merchantProfile.ifsc || 'N/A')}</strong>
               </div>
+              ${brandFooterNotes ? `<div class="text-[10px] text-slate-500 mt-1">${escHtml(brandFooterNotes)}</div>` : ''}
             </div>
             <div class="text-right">
-              <div class="text-[10px] uppercase font-bold text-slate-500">For ${merchantProfile.name}:</div>
-              <div class="h-10"></div>
-              <div class="text-[11px] font-bold">Authorized Signatory</div>
+              <div class="text-[10px] uppercase font-bold text-slate-500">For ${escHtml(legalEntityName)}:</div>
+              ${sigHtml}
+              <div class="text-[11px] font-bold">${escHtml(brandSignatory)}</div>
             </div>
           </div>
         </div>

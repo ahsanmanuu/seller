@@ -6446,7 +6446,7 @@
             </div>
             <div class="flex items-center gap-3">
               <div class="w-14 h-14 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
-                <img id="inv-logo-preview-thumb" src="${st.logoUrl || ''}" alt="Logo Preview" class="${st.logoUrl ? '' : 'hidden '}w-full h-full object-contain p-1" onerror="this.classList.add('hidden')" />
+                <img id="inv-logo-preview-thumb" src="${st.logoUrl || ''}" alt="${(st.storeDisplayName || 'Store').replace(/"/g, '&quot;')} Logo" referrerpolicy="no-referrer" class="${st.logoUrl ? '' : 'hidden '}w-full h-full object-contain p-1" onerror="this.classList.add('hidden');var p=document.getElementById('inv-logo-preview-placeholder');if(p)p.classList.remove('hidden');" />
                 <span id="inv-logo-preview-placeholder" class="${st.logoUrl ? 'hidden ' : ''}material-symbols-outlined text-slate-400 text-xl notranslate" translate="no">storefront</span>
               </div>
               <div class="flex-1 space-y-1.5">
@@ -6475,7 +6475,7 @@
             </div>
             <div class="flex items-center gap-3">
               <div class="w-20 h-14 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
-                <img id="inv-sig-preview-thumb" src="${st.signatureImageUrl || ''}" alt="Signature Preview" class="${st.signatureImageUrl ? '' : 'hidden '}w-full h-full object-contain p-1" onerror="this.classList.add('hidden')" />
+                <img id="inv-sig-preview-thumb" src="${st.signatureImageUrl || ''}" alt="Signature Preview" referrerpolicy="no-referrer" class="${st.signatureImageUrl ? '' : 'hidden '}w-full h-full object-contain p-1" onerror="this.classList.add('hidden');var p=document.getElementById('inv-sig-preview-placeholder');if(p)p.classList.remove('hidden');" />
                 <span id="inv-sig-preview-placeholder" class="${st.signatureImageUrl ? 'hidden ' : ''}material-symbols-outlined text-slate-400 text-xl notranslate" translate="no">ink_pen</span>
               </div>
               <div class="flex-1 space-y-1.5">
@@ -9052,14 +9052,42 @@
   // =========================================================================
   // INVOICE, SHIPPING LABEL & AUTO-DISPATCH REAL-TIME ACTIONS
   // =========================================================================
+  function broadcastSellerBrandingLogo(logoUrl, storeName) {
+    try {
+      const cleanLogo = String(logoUrl || '').trim();
+      const raw = localStorage.getItem('sellerhub_current_store');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          parsed.logoUrl = cleanLogo;
+          if (cleanLogo) parsed.faviconUrl = cleanLogo;
+          localStorage.setItem('sellerhub_current_store', JSON.stringify(parsed));
+          if (typeof window.syncSellerSidebarBranding === 'function') {
+            window.syncSellerSidebarBranding({ ...parsed, name: storeName || parsed.name, logoUrl: cleanLogo });
+          }
+        }
+      } else if (typeof window.syncSellerSidebarBranding === 'function') {
+        window.syncSellerSidebarBranding({ name: storeName || '', logoUrl: cleanLogo });
+      }
+      localStorage.setItem('sovereign_branding_sync_ts', String(Date.now()));
+      if ('BroadcastChannel' in window) {
+        const ch = new BroadcastChannel('sovereign_builder_sync');
+        ch.postMessage({ type: 'BRANDING_UPDATED', logoUrl: cleanLogo, storeName: storeName || '' });
+        ch.close();
+      }
+    } catch {}
+  }
+
   function renderInvoiceLabelPreviewStage() {
     const stage = document.getElementById('inv-live-preview-stage');
     if (!stage) return;
-    const legalName = document.getElementById('set-inv-legal-name')?.value || 'SellerHub Enterprises';
-    const displayName = document.getElementById('set-inv-display-name')?.value || legalName;
-    const logoUrl = document.getElementById('set-inv-logo-url')?.value?.trim() || '';
-    const sigUrl = document.getElementById('set-inv-sig-url')?.value?.trim() || '';
-    const gstin = document.getElementById('set-inv-gstin')?.value || '';
+    const rawLegalName = (document.getElementById('set-inv-legal-name')?.value || '').trim();
+    const fallbackStoreName = (INVOICE_HUB_DATA?.storeName || window.currentStoreSlug || 'Your Store').trim();
+    const displayName = (document.getElementById('set-inv-display-name')?.value || '').trim() || rawLegalName || fallbackStoreName;
+    const legalName = rawLegalName || displayName;
+    const logoUrl = document.getElementById('set-inv-logo-url')?.value?.trim() || (INVOICE_HUB_DATA?.state?.logoUrl || '').trim();
+    const sigUrl = document.getElementById('set-inv-sig-url')?.value?.trim() || (INVOICE_HUB_DATA?.state?.signatureImageUrl || '').trim();
+    const gstin = (document.getElementById('set-inv-gstin')?.value || '').trim();
     const prefix = document.getElementById('set-inv-prefix')?.value || 'INV-';
     const hsn = document.getElementById('set-inv-hsn')?.value || '';
     const regAddr = document.getElementById('set-inv-address')?.value || '';
@@ -9078,37 +9106,44 @@
     const showCod = document.getElementById('set-inv-lbl-cod')?.checked !== false;
     const showReturn = document.getElementById('set-inv-lbl-return')?.checked !== false;
     const fragile = document.getElementById('set-inv-lbl-fragile')?.checked;
+    const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const storeInitial = (displayName.charAt(0) || 'S').toUpperCase();
+    const metaLine = [legalName, gstin ? `GSTIN: ${gstin}` : 'GSTIN: Unregistered'].filter(Boolean).join(' • ');
 
     if (INV_PREVIEW_TAB === 'invoice') {
-      const logoImg = showLogoInv && logoUrl ? `<img src="${logoUrl.replace(/"/g, '&quot;')}" alt="Logo" class="h-8 w-8 object-contain rounded" onerror="this.style.display='none'" />` : '';
-      const sigImg = sigUrl ? `<img src="${sigUrl.replace(/"/g, '&quot;')}" alt="Signature" class="h-7 max-w-[90px] object-contain ml-auto mb-0.5" onerror="this.style.display='none'" />` : '';
+      const logoImg = showLogoInv && logoUrl
+        ? `<div class="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0"><img src="${escAttr(logoUrl)}" alt="${escAttr(displayName)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-0.5" onerror="this.parentElement.innerHTML='<span class=&quot;font-black text-sm text-slate-600&quot;>${escAttr(storeInitial)}</span>'" /></div>`
+        : '';
+      const sigImg = sigUrl ? `<img src="${escAttr(sigUrl)}" alt="Signature" referrerpolicy="no-referrer" class="h-7 max-w-[90px] object-contain ml-auto mb-0.5" onerror="this.style.display='none'" />` : '';
       stage.innerHTML = `
         <div class="space-y-3 text-[11px] text-slate-800">
           <div class="flex items-start justify-between pb-2 border-b-2" style="border-color:${accent}">
-            <div class="flex items-center gap-2">${logoImg}<div><div class="font-bold text-sm" style="color:${accent}">${displayName}</div><div class="text-[10px] text-slate-500">${legalName} • GSTIN: ${gstin}</div></div></div>
-            <div class="text-right font-mono"><div class="font-bold">TAX INVOICE</div><div>${prefix}1042</div></div>
+            <div class="flex items-center gap-2.5">${logoImg}<div><div class="font-bold text-sm" style="color:${accent}">${escAttr(displayName)}</div><div class="text-[10px] text-slate-500">${escAttr(metaLine)}</div></div></div>
+            <div class="text-right font-mono"><div class="font-bold">TAX INVOICE</div><div>${escAttr(prefix)}1042</div></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-600">
-            <div><strong>Bill From:</strong> ${regAddr}</div>
+            <div><strong>Bill From:</strong> ${escAttr(regAddr) || 'Add registered billing address'}</div>
             <div><strong>Bill To:</strong> Customer Name (Preview)</div>
           </div>
           <table class="w-full text-left border-collapse text-[10px]">
             <thead><tr class="border-b border-slate-300"><th>Item</th>${showHsn ? `<th>HSN</th>` : ''}<th class="text-right">Taxable</th>${showTax ? `<th class="text-right">CGST+SGST</th>` : ''}<th class="text-right">Total</th></tr></thead>
-            <tbody><tr><td class="py-1.5">Sample Store Item (Preview)</td>${showHsn ? `<td>${hsn}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
+            <tbody><tr><td class="py-1.5">Sample Store Item (Preview)</td>${showHsn ? `<td>${escAttr(hsn)}</td>` : ''}<td class="text-right">₹1,000</td>${showTax ? `<td class="text-right">₹180</td>` : ''}<td class="text-right font-bold">₹1,180</td></tr></tbody>
           </table>
           <div class="flex items-end justify-between pt-2 border-t border-slate-200">
-            <div class="text-[10px] text-slate-500">${footerNotes}${showQr ? ' • [UPI QR Ready]' : ''}</div>
-            <div class="text-right font-bold text-[10px]">${sigImg}${signatory}</div>
+            <div class="text-[10px] text-slate-500">${escAttr(footerNotes)}${showQr ? ' • [UPI QR Ready]' : ''}</div>
+            <div class="text-right font-bold text-[10px]">${sigImg}${escAttr(signatory)}</div>
           </div>
         </div>
       `;
     } else {
-      const logoImg = showLogoLbl && logoUrl ? `<img src="${logoUrl.replace(/"/g, '&quot;')}" alt="Logo" class="h-7 w-7 object-contain rounded" onerror="this.style.display='none'" />` : '';
+      const logoImg = showLogoLbl && logoUrl
+        ? `<div class="w-8 h-8 rounded border border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0"><img src="${escAttr(logoUrl)}" alt="${escAttr(displayName)}" referrerpolicy="no-referrer" class="w-full h-full object-contain p-0.5" onerror="this.parentElement.innerHTML='<span class=&quot;font-black text-xs text-slate-700&quot;>${escAttr(storeInitial)}</span>'" /></div>`
+        : '';
       stage.innerHTML = `
         <div class="border-2 border-slate-900 rounded-lg p-3 space-y-2 text-[11px] text-slate-900">
           <div class="flex items-center justify-between border-b border-slate-900 pb-1.5">
-            <div class="flex items-center gap-2">${logoImg}<span class="font-extrabold uppercase">${displayName}</span></div>
-            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${labelSize}</span>
+            <div class="flex items-center gap-2">${logoImg}<span class="font-extrabold uppercase">${escAttr(displayName)}</span></div>
+            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${escAttr(labelSize)}</span>
           </div>
           <div class="flex justify-between gap-2">
             <div><div class="text-[9px] uppercase text-slate-500">Ship To:</div><div class="font-bold">Customer Name (Preview)</div><div>City, State - 000000</div></div>
@@ -9116,8 +9151,8 @@
           </div>
           ${showBarcode ? `<div class="p-1.5 bg-slate-100 border border-dashed border-slate-400 text-center font-mono font-bold tracking-widest">||||| AWB992841002 |||||</div>` : ''}
           ${fragile ? `<div class="text-center font-bold text-rose-600 border border-rose-600 rounded py-0.5 text-[10px]">⚠ FRAGILE — HANDLE WITH CARE</div>` : ''}
-          ${showReturn ? `<div class="text-[9px] text-slate-600 border-t border-slate-300 pt-1"><strong>Return Address:</strong> ${dispAddr}</div>` : ''}
-          <div class="text-[9px] text-slate-500">${lblFooter}</div>
+          ${showReturn ? `<div class="text-[9px] text-slate-600 border-t border-slate-300 pt-1"><strong>Return Address:</strong> ${escAttr(dispAddr) || 'Add warehouse / return address'}</div>` : ''}
+          <div class="text-[9px] text-slate-500">${escAttr(lblFooter)}</div>
         </div>
       `;
     }
@@ -9296,6 +9331,9 @@
 
       INVOICE_HUB_DATA = data;
       hydrateInvoiceHubDom();
+      if (assetRole === 'logo' && data.state?.logoUrl) {
+        broadcastSellerBrandingLogo(data.state.logoUrl, data.state?.storeDisplayName || data.storeName);
+      }
       window.showInvoiceAlert(
         `✓ ${assetRole === 'signature' ? 'Signature' : 'Logo'} uploaded with Auto Lossless Compression (${data.originalSizeKb}KB → ${data.compressedSizeKb}KB, ${data.savedPercent}% saved) & synced!`,
         'success',
@@ -9339,7 +9377,7 @@
     setTxt('inv-doc-kpi-sync', `${kpis.syncedStoresCount ?? 0} Synced`);
 
     setVal('set-inv-legal-name', st.legalBusinessName || '');
-    setVal('set-inv-display-name', st.storeDisplayName || '');
+    setVal('set-inv-display-name', st.storeDisplayName || data.storeName || '');
     setVal('set-inv-logo-url', st.logoUrl || '');
     setVal('set-inv-sig-url', st.signatureImageUrl || '');
     setVal('set-inv-signatory', st.authorizedSignatory || '');
@@ -9348,13 +9386,18 @@
     const logoPh = document.getElementById('inv-logo-preview-placeholder');
     if (logoThumb && logoPh) {
       if (st.logoUrl) {
+        logoThumb.style.display = '';
         logoThumb.src = st.logoUrl;
         logoThumb.classList.remove('hidden');
         logoPh.classList.add('hidden');
       } else {
+        logoThumb.removeAttribute('src');
         logoThumb.classList.add('hidden');
         logoPh.classList.remove('hidden');
       }
+    }
+    if (st.logoUrl) {
+      broadcastSellerBrandingLogo(st.logoUrl, st.storeDisplayName || data.storeName);
     }
     const logoBadge = document.getElementById('inv-logo-compression-badge');
     if (logoBadge && st.logoCompression) {
@@ -9462,6 +9505,7 @@
       if (res.ok && data && data.success) {
         INVOICE_HUB_DATA = data;
         hydrateInvoiceHubDom();
+        broadcastSellerBrandingLogo(data.state?.logoUrl || '', data.state?.storeDisplayName || data.storeName);
         window.showInvoiceAlert(`✓ Invoice, Label & Auto-Dispatch settings saved & synced to ${(data.syncedSlugs || []).length} store(s)!`, 'success', false);
         window.showSettingsSaveConfirmationPopup({ category: 'invoice', storeId, isError: false, message: `✓ Invoice & Label settings saved and synced to ${(data.syncedSlugs || []).length} store(s).` });
       } else {

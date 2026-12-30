@@ -360,6 +360,31 @@ export async function syncPublishedStoreDirectoryBranding(
         html = html.replace(/>ArtisanCrafts<\/a>/g, `>${escapeHtmlAttr(storeName)}</a>`);
       }
 
+      // Sync stale store logo src inside published <header> and <footer> tags universally
+      if (resolvedLogo) {
+        const previousCandidates = [
+          diskStore?.logoUrl,
+          diskSettings?.logoUrl,
+          diskManifest?.logoUrl,
+        ]
+          .map((v) => String(v || '').trim())
+          .filter((v) => v && v !== resolvedLogo);
+        const safeNextLogo = escapeHtmlAttr(syncedAuthLogoHref || resolvedLogo);
+        for (const oldSrc of previousCandidates) {
+          html = html.split(`src="${oldSrc}"`).join(`src="${safeNextLogo}"`);
+          html = html.split(`src='${oldSrc}'`).join(`src='${safeNextLogo}'`);
+        }
+        // Also replace any tenant /logos/ asset path in header/footer img tags with the current logo URL
+        html = html.replace(
+          /(<(?:header|footer)\b[\s\S]*?<\/(?:header|footer)>)/gi,
+          (block) =>
+            block.replace(
+              /(<img\b[^>]*\bsrc=["'])([^"']*\/logos\/[^"']*)(["'][^>]*>)/gi,
+              `$1${safeNextLogo}$3`
+            )
+        );
+      }
+
       fs.writeFileSync(fullPath, html, 'utf-8');
       pagesUpdated++;
     } catch {}
@@ -606,12 +631,14 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
       await Promise.race([
         (async () => {
           const [stRowRes, ssRowRes] = await Promise.all([
-            supabaseAdmin!.from('stores').select('id, settings').or(`id.eq.${targetSlug},slug.eq.${targetSlug}`).limit(1).maybeSingle(),
+            supabaseAdmin!.from('stores').select('id, settings, preferences').or(`id.eq.${targetSlug},slug.eq.${targetSlug}`).limit(1).maybeSingle(),
             supabaseAdmin!.from('store_settings').select('settings').eq('store_id', targetSlug).limit(1).maybeSingle(),
           ]);
           const cloudStoreId = stRowRes?.data?.id || targetSlug;
           const prevStoreSettings =
             stRowRes?.data?.settings && typeof stRowRes.data.settings === 'object' ? stRowRes.data.settings : {};
+          const prevStorePrefs =
+            stRowRes?.data?.preferences && typeof stRowRes.data.preferences === 'object' ? stRowRes.data.preferences : {};
           const prevSsSettings =
             ssRowRes?.data?.settings && typeof ssRowRes.data.settings === 'object' ? ssRowRes.data.settings : {};
           const incomingPatch: Record<string, any> = {};
@@ -652,6 +679,12 @@ export async function syncStoreBrandingEverywhere(input: SyncStoreBrandingInput)
                 ...(input.logoUrl !== undefined ? { logo_url: input.logoUrl || null } : {}),
                 ...(input.faviconUrl !== undefined ? { favicon_url: input.faviconUrl || null } : {}),
                 settings: mergedStoreJson,
+                preferences: {
+                  ...prevStorePrefs,
+                  ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl || '' } : {}),
+                  ...(input.faviconUrl !== undefined ? { faviconUrl: input.faviconUrl || '' } : {}),
+                  ...(safeInputStoreName ? { storeName: safeInputStoreName } : {}),
+                },
                 updated_at: nowIso,
               },
               'id'

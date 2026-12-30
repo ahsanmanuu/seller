@@ -677,8 +677,11 @@
       <!-- Active Store Identity Card -->
       <div class="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] space-y-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-amber-600 text-lg notranslate" translate="no">storefront</span>
+          <div class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30 flex items-center justify-center shrink-0 overflow-hidden">
+            <img id="sidebar-store-logo-img" src="" alt="Store Logo" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-0.5" onerror="this.classList.add('hidden');var f=document.getElementById('sidebar-store-logo-fallback');if(f)f.classList.remove('hidden');" />
+            <div id="sidebar-store-logo-fallback" class="w-full h-full bg-amber-500/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-amber-600 text-lg notranslate" translate="no">storefront</span>
+            </div>
           </div>
           <div class="min-w-0 flex-1">
             <div id="sidebar-store-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">Loading store…</div>
@@ -7821,6 +7824,24 @@
       if (!store || !store.name) return;
       const sidebarName = document.getElementById('sidebar-store-name');
       if (sidebarName) sidebarName.textContent = store.name;
+      const sLogoImg = document.getElementById('sidebar-store-logo-img');
+      const sLogoFallback = document.getElementById('sidebar-store-logo-fallback');
+      if (sLogoImg && sLogoFallback) {
+        const cleanLogo = String(store.logoUrl || '').trim();
+        if (cleanLogo) {
+          sLogoImg.src = cleanLogo;
+          sLogoImg.alt = store.name + ' Logo';
+          sLogoImg.classList.remove('hidden');
+          sLogoFallback.classList.add('hidden');
+        } else {
+          sLogoImg.removeAttribute('src');
+          sLogoImg.classList.add('hidden');
+          sLogoFallback.classList.remove('hidden');
+        }
+      }
+      if (typeof window.syncSellerSidebarBranding === 'function') {
+        window.syncSellerSidebarBranding(store);
+      }
       const membershipStore = document.getElementById('membership-store-id');
       if (membershipStore) membershipStore.textContent = store.id || store.slug;
 

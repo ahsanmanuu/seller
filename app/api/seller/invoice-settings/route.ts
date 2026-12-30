@@ -36,6 +36,22 @@ export async function GET(request: NextRequest) {
   }
 }
 
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const storeId = resolveTargetStoreId(request, body);
+    const res = await updateInvoiceSettingsConfiguration(storeId, body);
+    const hub = await getInvoiceSettingsHub(storeId);
+    return NextResponse.json({ success: true, ...res, ...hub });
+  } catch (err: any) {
+    console.error('[PUT /api/seller/invoice-settings] Error:', err);
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Failed to update invoice settings' },
+      { status: 400 }
+    );
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
