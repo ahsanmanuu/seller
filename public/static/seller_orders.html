@@ -236,6 +236,13 @@
         color: #000000 !important;
         box-shadow: none !important;
         border: none !important;
+        overflow: visible !important;
+      }
+      #print-modal-document-area .overflow-x-auto {
+        overflow: visible !important;
+      }
+      #print-modal-document-area table {
+        min-width: 0 !important;
       }
       .no-print, header, aside, #order-print-preview-modal-header, #order-print-preview-modal-actions {
         display: none !important;
@@ -1976,65 +1983,67 @@
 <!-- Supports: 4x6" Thermal Shipping Label, Carrier Manifest, GST Tax Invoice  -->
 <!-- ========================================================================= -->
 <div id="order-print-preview-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4" style="display: none;">
-  <div class="bg-white dark:bg-[#0c101d] border border-slate-200 dark:border-white/10 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+  <div class="bg-white dark:bg-[#0c101d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
     
     <!-- Modal Header with Tab Switcher & Print Action -->
-    <div id="order-print-preview-modal-header" class="p-4 border-b border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-white/[0.02]">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
-          <span class="material-symbols-outlined text-base notranslate" translate="no">print</span>
+    <div id="order-print-preview-modal-header" class="p-3 sm:p-4 border-b border-slate-200 dark:border-white/10 flex flex-col gap-2.5 bg-slate-50 dark:bg-white/[0.02] shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+            <span class="material-symbols-outlined text-base notranslate" translate="no">print</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white font-display truncate">Dispatch &amp; Document Print Suite</h3>
+            <div id="print-modal-subtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Order #ORD-2026-9921 • Bluedart Air Logistics</div>
+          </div>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white font-display">Dispatch &amp; Document Print Suite</h3>
-          <div id="print-modal-subtitle" class="text-[10px] text-slate-500 dark:text-slate-400">Order #ORD-2026-9921 • Bluedart Air Logistics</div>
+
+        <!-- Action Buttons -->
+        <div id="order-print-preview-modal-actions" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="window.executePrintFromModal()" class="hidden sm:flex px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-bold text-xs items-center gap-1.5 shadow-md shadow-emerald-600/25 cursor-pointer whitespace-nowrap">
+            <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">print</span>
+            <span>Print Document</span>
+          </button>
+          <button type="button" onclick="window.closePrintPreviewModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 dark:bg-white/5 flex items-center justify-center cursor-pointer shrink-0" title="Close Preview">
+            <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
+          </button>
         </div>
       </div>
 
       <!-- View Switcher Tabs -->
-      <div class="flex items-center bg-slate-200/80 dark:bg-white/5 p-1 rounded-xl text-xs font-semibold gap-1">
-        <button type="button" id="print-tab-label" onclick="window.switchPrintMode('label')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm notranslate" translate="no">tag</span>
-          <span>4x6" Shipping Label</span>
+      <div class="grid grid-cols-3 sm:flex sm:items-center bg-slate-200/80 dark:bg-white/5 p-1 rounded-xl text-[11px] sm:text-xs font-semibold gap-1">
+        <button type="button" id="print-tab-label" onclick="window.switchPrintMode('label')" class="px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center">
+          <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">tag</span>
+          <span class="sm:whitespace-nowrap">4x6" Label</span>
         </button>
-        <button type="button" id="print-tab-manifest" onclick="window.switchPrintMode('manifest')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm notranslate" translate="no">receipt_long</span>
-          <span>Carrier Pickup Manifest</span>
+        <button type="button" id="print-tab-manifest" onclick="window.switchPrintMode('manifest')" class="px-2 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center">
+          <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">receipt_long</span>
+          <span class="sm:whitespace-nowrap">Manifest</span>
         </button>
-        <button type="button" id="print-tab-invoice" onclick="window.switchPrintMode('invoice')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm notranslate" translate="no">description</span>
-          <span>GST Tax Invoice</span>
-        </button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div id="order-print-preview-modal-actions" class="flex items-center gap-2">
-        <button type="button" onclick="window.executePrintFromModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/25 cursor-pointer">
-          <span class="material-symbols-outlined text-sm notranslate" translate="no">print</span>
-          <span>Print Document</span>
-        </button>
-        <button type="button" onclick="window.closePrintPreviewModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white bg-slate-100 dark:bg-white/5 cursor-pointer" title="Close Preview">
-          <span class="material-symbols-outlined text-base notranslate" translate="no">close</span>
+        <button type="button" id="print-tab-invoice" onclick="window.switchPrintMode('invoice')" class="px-2 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center">
+          <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">description</span>
+          <span class="sm:whitespace-nowrap">GST Invoice</span>
         </button>
       </div>
     </div>
 
     <!-- Scrollable Printable Document Container -->
-    <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 dark:bg-black/40 flex items-center justify-center custom-scroll">
-      <div id="print-modal-document-area" class="w-full bg-white text-slate-900 p-6 rounded-2xl shadow-xl border border-slate-300 font-sans">
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 bg-slate-100 dark:bg-black/40 custom-scroll">
+      <div id="print-modal-document-area" class="w-full max-w-full min-w-0 bg-white text-slate-900 p-3 sm:p-6 rounded-2xl shadow-xl border border-slate-300 font-sans overflow-hidden">
         <!-- Rendered dynamically by renderPrintPreviewContent() -->
       </div>
     </div>
 
     <!-- Modal Footer Controls -->
-    <div class="p-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs bg-slate-50 dark:bg-white/[0.02]">
-      <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <div class="p-3 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs bg-slate-50 dark:bg-white/[0.02] shrink-0">
+      <div class="flex items-start sm:items-center gap-2 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1 sm:mt-0"></span>
         <span>Standard Thermal 203 DPI / A4 Laser Compatible • 100% Rule 46 GST Validated</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="window.closePrintPreviewModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-medium">Cancel</button>
-        <button type="button" onclick="window.executePrintFromModal()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer flex items-center gap-1">
-          <span class="material-symbols-outlined text-xs notranslate" translate="no">print</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="window.closePrintPreviewModal()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-lg border border-slate-300 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-medium whitespace-nowrap">Cancel</button>
+        <button type="button" onclick="window.executePrintFromModal()" class="flex-1 sm:flex-initial px-4 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm notranslate shrink-0" translate="no">print</span>
           <span>Confirm &amp; Print</span>
         </button>
       </div>
@@ -4200,9 +4209,9 @@
       const btn = document.getElementById('print-tab-' + m);
       if (btn) {
         if (m === currentPrintMode) {
-          btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5';
+          btn.className = 'px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-1.5';
+          btn.className = 'px-2 sm:px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center';
         }
       }
     });
@@ -4226,6 +4235,21 @@
 
     const invCfg = currentStoreInvoiceSettings || {};
     const escHtml = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const formatLabelSize = (sz) => {
+      const raw = String(sz || '4x6_THERMAL').toUpperCase();
+      if (raw === 'A5_HALF') return 'A5 Half Page';
+      if (raw === '4X6_THERMAL') return '4×6" Thermal';
+      if (raw === 'A4_FULL') return 'A4 Full Page';
+      return raw.replace(/_/g, ' ');
+    };
+    const dedupeItemTitle = (t) => {
+      const parts = String(t || 'Product Item').split(' - ').map(s => s.trim()).filter(Boolean);
+      const out = [];
+      for (const p of parts) {
+        if (!out.length || out[out.length - 1].toLowerCase() !== p.toLowerCase()) out.push(p);
+      }
+      return out.join(' - ') || 'Product Item';
+    };
     const brandDisplayName = invCfg.storeDisplayName || currentStoreName || merchantProfile.name || currentStoreId || 'Store';
     const legalEntityName = invCfg.legalBusinessName || brandDisplayName;
     const brandLogoUrl = String(invCfg.logoUrl || merchantProfile.logoUrl || '').trim();
@@ -4262,57 +4286,57 @@
       const items = o.items || [];
 
       area.innerHTML = `
-        <div class="max-w-[420px] mx-auto border-4 border-black p-4 font-mono text-black bg-white space-y-3">
+        <div class="w-full max-w-[420px] mx-auto border-2 sm:border-4 border-black p-3 sm:p-4 font-mono text-black bg-white space-y-2.5 sm:space-y-3 overflow-hidden">
           <!-- Carrier Header -->
-          <div class="flex justify-between items-start gap-2 border-b-2 border-black pb-2">
+          <div class="flex flex-wrap justify-between items-start gap-2 border-b-2 border-black pb-2">
             <div class="flex items-start gap-2 min-w-0">
               ${lblLogoHtml}
               <div class="min-w-0">
-                <div class="font-black text-base tracking-tight leading-tight">${escHtml(log.carrier || invCfg.autoDispatchCourier || 'EXPRESS CARRIER')}</div>
-                <div class="text-[10px] font-bold">${escHtml(invCfg.labelSize || '4x6_THERMAL')} Label</div>
-                <div class="text-[10px] truncate">Merchant: ${escHtml(brandDisplayName)}</div>
+                <div class="font-black text-sm sm:text-base tracking-tight leading-tight break-words">${escHtml(log.carrier || invCfg.autoDispatchCourier || 'EXPRESS CARRIER')}</div>
+                <div class="text-[10px] font-bold">${escHtml(formatLabelSize(invCfg.labelSize))} Label</div>
+                <div class="text-[10px] break-words">Merchant: ${escHtml(brandDisplayName)}</div>
               </div>
             </div>
-            <div class="text-right shrink-0">
-              ${showLblCod ? `<span class="inline-block px-2 py-0.5 border-2 border-black font-black text-xs ${isCod ? 'bg-amber-100' : 'bg-green-100'}">${isCod ? 'CASH ON DELIVERY' : 'PREPAID'}</span>` : ''}
+            <div class="text-left sm:text-right shrink-0">
+              ${showLblCod ? `<span class="inline-block px-2 py-0.5 border-2 border-black font-black text-[10px] sm:text-xs ${isCod ? 'bg-amber-100' : 'bg-green-100'}">${isCod ? 'CASH ON DELIVERY' : 'PREPAID'}</span>` : ''}
               <div class="text-[9px] font-bold mt-1">STORE: ${escHtml(currentStoreId)}</div>
             </div>
           </div>
 
           ${showLblBarcode ? `<!-- Barcode Area -->
-          <div class="text-center py-2 border-b-2 border-black bg-slate-50">
-            <div class="text-[13px] tracking-[0.25em] font-black uppercase">|||| | ||||| |||| |||||| |||| | ||||| ||||</div>
-            <div class="font-black text-base tracking-widest mt-0.5">${escHtml(log.awbNumber || 'PENDING-AWB')}</div>
+          <div class="text-center py-2 px-1 border-b-2 border-black bg-slate-50 overflow-hidden">
+            <div class="text-[11px] sm:text-[13px] tracking-[0.18em] sm:tracking-[0.25em] font-black uppercase whitespace-nowrap">|||| | ||||| |||| |||||| ||||</div>
+            <div class="font-black text-sm sm:text-base tracking-widest mt-0.5 break-all">${escHtml(log.awbNumber || 'PENDING-AWB')}</div>
             <div class="text-[9px] text-slate-600 font-sans">AWB / Air Waybill Number</div>
           </div>` : ''}
 
-          ${isFragile ? `<div class="text-center font-black text-xs border-2 border-red-600 text-red-700 py-1 uppercase">⚠ FRAGILE — HANDLE WITH CARE</div>` : ''}
+          ${isFragile ? `<div class="text-center font-black text-[11px] sm:text-xs border-2 border-red-600 text-red-700 py-1 uppercase">⚠ FRAGILE — HANDLE WITH CARE</div>` : ''}
 
           <!-- Destination Shipping Address -->
-          <div class="border-b-2 border-black pb-2 text-xs">
+          <div class="border-b-2 border-black pb-2 text-xs break-words">
             <div class="font-black text-[10px] text-slate-600 uppercase">Deliver To:</div>
             <div class="font-black text-sm">${escHtml(c.name || o.customerName || 'Customer')}</div>
             <div class="leading-tight text-[11px] mt-0.5">${escHtml(c.address || '—')}</div>
-            <div class="font-bold text-[11px]">${escHtml(c.city || o.city || '')}${c.state ? `, ${escHtml(c.state)}` : ''} - <span class="text-base font-black bg-yellow-200 px-1">${escHtml(c.pincode || '—')}</span></div>
+            <div class="font-bold text-[11px] mt-0.5">${escHtml(c.city || o.city || '')}${c.state ? `, ${escHtml(c.state)}` : ''} - <span class="text-sm sm:text-base font-black bg-yellow-200 px-1 inline-block">${escHtml(c.pincode || '—')}</span></div>
             <div class="font-bold text-[11px] mt-1">Phone: ${escHtml(c.phone || '—')}</div>
           </div>
 
           <!-- Order Content & Financial Breakdown -->
           <div class="border-b-2 border-black pb-2 text-[10px]">
-            <div class="flex justify-between font-bold pb-1 border-b border-black">
+            <div class="flex justify-between font-bold pb-1 border-b border-black gap-2">
               <span>Item Description</span>
-              <span>Qty</span>
+              <span class="shrink-0">Qty</span>
             </div>
             ${items.map(it => `
-              <div class="flex justify-between py-0.5">
-                <span class="truncate max-w-[280px]">${escHtml(it.title || 'Product Item')}</span>
-                <span class="font-bold">${it.quantity || 1}</span>
+              <div class="flex justify-between py-1 gap-2">
+                <span class="min-w-0 flex-1 break-words">${escHtml(dedupeItemTitle(it.title))}</span>
+                <span class="font-bold shrink-0">${it.quantity || 1}</span>
               </div>
             `).join('')}
           </div>
 
           <!-- COD Collectible or Prepaid Details -->
-          <div class="flex justify-between items-center text-xs pt-1">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-xs pt-1">
             <div>
               <div class="text-[9px] uppercase font-bold">Collect Amount:</div>
               <div class="font-black text-base">${isCod ? '₹' + Number(o.totalAmount || 0).toLocaleString('en-IN') : '₹0.00 (PAID)'}</div>
@@ -4324,7 +4348,7 @@
           </div>
 
           <!-- Footer Routing Barcode -->
-          <div class="border-t-2 border-black pt-2 text-center text-[8px] text-slate-600">
+          <div class="border-t-2 border-black pt-2 text-center text-[8px] text-slate-600 break-words">
             ${showLblReturn ? `<div>If undelivered return to: ${escHtml(brandReturnAddr)}</div>` : ''}
             ${brandLabelFooter ? `<div class="font-semibold mt-0.5">${escHtml(brandLabelFooter)}</div>` : ''}
             <div class="font-mono text-[9px] font-bold mt-0.5">ORDER ID: ${escHtml(o.orderNumber || o.id)} • ${escHtml(legalEntityName)}</div>
@@ -4338,18 +4362,18 @@
       const totalCodAmount = targetOrders.filter(o => o.paymentMethod === 'COD').reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
 
       area.innerHTML = `
-        <div class="p-4 font-sans text-black bg-white space-y-4">
+        <div class="p-1 sm:p-4 font-sans text-black bg-white space-y-4 min-w-0">
           <!-- Manifest Header -->
-          <div class="flex justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
-            <div class="flex items-start gap-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
+            <div class="flex items-start gap-3 min-w-0">
               ${invLogoHtml}
-              <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">CARRIER HANDOVER MANIFEST</h2>
-                <div class="text-xs text-slate-600 mt-1">Merchant: <strong>${escHtml(legalEntityName)}</strong> • GSTIN: <strong>${escHtml(brandGstin)}</strong></div>
-                <div class="text-xs text-slate-600">Dispatch Facility: ${escHtml(brandReturnAddr)}</div>
+              <div class="min-w-0">
+                <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight">CARRIER HANDOVER MANIFEST</h2>
+                <div class="text-xs text-slate-600 mt-1 break-words">Merchant: <strong>${escHtml(legalEntityName)}</strong> • GSTIN: <strong>${escHtml(brandGstin)}</strong></div>
+                <div class="text-xs text-slate-600 break-words">Dispatch Facility: ${escHtml(brandReturnAddr)}</div>
               </div>
             </div>
-            <div class="text-right text-xs">
+            <div class="text-left sm:text-right text-xs shrink-0">
               <div>Manifest Date: <strong>${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' })}</strong></div>
               <div>Generated Time: <strong>${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</strong></div>
               <div class="font-mono font-bold text-emerald-700 mt-1">MANIFEST-REF: MNF-${Date.now().toString().slice(-6)}</div>
@@ -4357,37 +4381,38 @@
           </div>
 
           <!-- Summary Metric Strip -->
-          <div class="grid grid-cols-4 gap-3 p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase font-bold">Total Shipments</div>
-              <div class="text-base font-black text-slate-900">${targetOrders.length} Packages</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+            <div class="min-w-0">
+              <div class="text-[10px] text-slate-500 uppercase font-bold leading-snug">Total Shipments</div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-0.5">${targetOrders.length} Packages</div>
             </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase font-bold">Total Gross Weight</div>
-              <div class="text-base font-black text-slate-900">${(targetOrders.length * 0.85).toFixed(2)} kg</div>
+            <div class="min-w-0">
+              <div class="text-[10px] text-slate-500 uppercase font-bold leading-snug">Total Gross Weight</div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-0.5">${(targetOrders.length * 0.85).toFixed(2)} kg</div>
             </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase font-bold">COD Remittance Total</div>
-              <div class="text-base font-black text-amber-600">₹${totalCodAmount.toLocaleString('en-IN')}</div>
+            <div class="min-w-0">
+              <div class="text-[10px] text-slate-500 uppercase font-bold leading-snug">COD Remittance</div>
+              <div class="text-sm sm:text-base font-black text-amber-600 mt-0.5">₹${totalCodAmount.toLocaleString('en-IN')}</div>
             </div>
-            <div>
-              <div class="text-[10px] text-slate-500 uppercase font-bold">Total Manifest Value</div>
-              <div class="text-base font-black text-slate-900">₹${totalAmount.toLocaleString('en-IN')}</div>
+            <div class="min-w-0">
+              <div class="text-[10px] text-slate-500 uppercase font-bold leading-snug">Manifest Value</div>
+              <div class="text-sm sm:text-base font-black text-slate-900 mt-0.5">₹${totalAmount.toLocaleString('en-IN')}</div>
             </div>
           </div>
 
           <!-- Manifest Orders Table -->
-          <table class="w-full text-left border-collapse text-xs border border-slate-300 mt-2">
+          <div class="w-full overflow-x-auto rounded-lg border border-slate-300 mt-2">
+          <table class="w-full min-w-[640px] text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-100 text-[10px] uppercase font-bold text-slate-700 border-b border-slate-300">
                 <th class="p-2 border-r border-slate-300 w-8">#</th>
-                <th class="p-2 border-r border-slate-300">Order ID</th>
-                <th class="p-2 border-r border-slate-300">AWB Tracking No</th>
+                <th class="p-2 border-r border-slate-300 whitespace-nowrap">Order ID</th>
+                <th class="p-2 border-r border-slate-300 whitespace-nowrap">AWB Tracking No</th>
                 <th class="p-2 border-r border-slate-300">Consignee &amp; Destination</th>
                 <th class="p-2 border-r border-slate-300">Carrier</th>
                 <th class="p-2 border-r border-slate-300 text-center">Mode</th>
-                <th class="p-2 border-r border-slate-300 text-right">Collect Cash</th>
-                <th class="p-2 text-center">Sign / Scan</th>
+                <th class="p-2 border-r border-slate-300 text-right whitespace-nowrap">Collect Cash</th>
+                <th class="p-2 text-center whitespace-nowrap">Sign / Scan</th>
               </tr>
             </thead>
             <tbody>
@@ -4396,10 +4421,10 @@
                 const log = o.logistics || {};
                 const isCod = o.paymentMethod === 'COD';
                 return `
-                  <tr class="border-b border-slate-200">
+                  <tr class="border-b border-slate-200 last:border-b-0">
                     <td class="p-2 border-r border-slate-300 font-mono text-[11px]">${idx + 1}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-[11px]">${escHtml(o.orderNumber || o.id)}</td>
-                    <td class="p-2 border-r border-slate-300 font-mono text-[11px]">
+                    <td class="p-2 border-r border-slate-300 font-mono font-bold text-[11px] whitespace-nowrap">${escHtml(o.orderNumber || o.id)}</td>
+                    <td class="p-2 border-r border-slate-300 font-mono text-[11px] whitespace-nowrap">
                       <div>${escHtml(log.awbNumber || 'PENDING')}</div>
                       <div class="text-[8px] text-slate-400">||||||||||||||||||</div>
                     </td>
@@ -4407,14 +4432,14 @@
                       <div class="font-bold">${escHtml(c.name || o.customerName || 'Customer')}</div>
                       <div class="text-[10px] text-slate-600">${escHtml(c.city || o.city || '')} ${c.pincode ? `- ${escHtml(c.pincode)}` : ''}</div>
                     </td>
-                    <td class="p-2 border-r border-slate-300 font-semibold">${escHtml(log.carrier || o.carrier || 'Express Courier')}</td>
+                    <td class="p-2 border-r border-slate-300 font-semibold whitespace-nowrap">${escHtml(log.carrier || o.carrier || 'Express Courier')}</td>
                     <td class="p-2 border-r border-slate-300 text-center font-bold text-[10px]">
                       <span class="${isCod ? 'text-amber-700 bg-amber-50' : 'text-emerald-700 bg-emerald-50'} px-1.5 py-0.5 rounded">${isCod ? 'COD' : 'PREPAID'}</span>
                     </td>
-                    <td class="p-2 border-r border-slate-300 text-right font-mono font-bold">
+                    <td class="p-2 border-r border-slate-300 text-right font-mono font-bold whitespace-nowrap">
                       ${isCod ? '₹' + Number(o.totalAmount || 0).toLocaleString('en-IN') : '₹0.00'}
                     </td>
-                    <td class="p-2 text-center text-[10px] text-slate-400">
+                    <td class="p-2 text-center text-[10px] text-slate-400 whitespace-nowrap">
                       [ &nbsp; &nbsp; OK &nbsp; &nbsp; ]
                     </td>
                   </tr>
@@ -4422,23 +4447,24 @@
               }).join('')}
             </tbody>
           </table>
+          </div>
 
           <!-- Signatures & Acceptance Box -->
-          <div class="grid grid-cols-2 gap-8 pt-6 border-t-2 border-slate-900 text-xs">
-            <div class="border border-slate-300 p-4 rounded-xl space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 pt-4 sm:pt-6 border-t-2 border-slate-900 text-xs">
+            <div class="border border-slate-300 p-3.5 sm:p-4 rounded-xl space-y-3">
               <div class="font-bold text-slate-700 uppercase text-[10px]">Dispatching Merchant Handover:</div>
               ${sigHtml}
               <div class="border-b border-dashed border-slate-400"></div>
-              <div class="flex justify-between text-[11px] text-slate-600">
+              <div class="flex flex-wrap justify-between gap-1 text-[11px] text-slate-600">
                 <span>Authorized Signatory: <strong>${escHtml(brandSignatory)}</strong></span>
                 <span>Stamp / Seal</span>
               </div>
             </div>
-            <div class="border border-slate-300 p-4 rounded-xl space-y-3">
+            <div class="border border-slate-300 p-3.5 sm:p-4 rounded-xl space-y-3">
               <div class="font-bold text-slate-700 uppercase text-[10px]">Courier Pickup Executive Acceptance:</div>
               <div class="h-12 border-b border-dashed border-slate-400"></div>
-              <div class="flex justify-between text-[11px] text-slate-600">
-                <span>Driver Name / Emp ID: ________________</span>
+              <div class="flex flex-wrap justify-between gap-1 text-[11px] text-slate-600">
+                <span>Driver Name / Emp ID: ____________</span>
                 <span>Signature</span>
               </div>
             </div>
@@ -4458,15 +4484,15 @@
       const items = o.items || [];
 
       area.innerHTML = `
-        <div class="p-4 font-sans text-black bg-white space-y-4">
+        <div class="p-1 sm:p-4 font-sans text-black bg-white space-y-4 min-w-0">
           <!-- Invoice Header -->
-          <div class="flex justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
-            <div class="flex items-start gap-3">
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-3 border-b-2 border-slate-900 pb-3">
+            <div class="flex items-start gap-3 min-w-0">
               ${invLogoHtml}
-              <div>
+              <div class="min-w-0">
                 <div class="text-[10px] uppercase font-bold text-emerald-700">Tax Invoice / Bill of Supply</div>
-                <h2 class="text-xl font-black">${escHtml(brandDisplayName)}</h2>
-                <div class="text-xs text-slate-600 leading-relaxed mt-0.5">
+                <h2 class="text-lg sm:text-xl font-black break-words">${escHtml(brandDisplayName)}</h2>
+                <div class="text-xs text-slate-600 leading-relaxed mt-0.5 break-words">
                   ${escHtml(legalEntityName)} • Store: ${escHtml(currentStoreId)}<br/>
                   ${brandRegAddr ? `${escHtml(brandRegAddr)}<br/>` : ''}
                   GSTIN: <strong>${escHtml(brandGstin)}</strong> • PAN: <strong>${escHtml(brandPan)}</strong><br/>
@@ -4474,7 +4500,7 @@
                 </div>
               </div>
             </div>
-            <div class="text-right text-xs">
+            <div class="text-left sm:text-right text-xs shrink-0">
               <div class="font-black text-sm">INVOICE #: ${escHtml(brandPrefix)}${o.orderNumber ? o.orderNumber.replace(/[^0-9]/g, '').slice(-5) : '1001'}</div>
               <div>Invoice Date: <strong>${new Date(o.createdAt || Date.now()).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</strong></div>
               <div>Order Reference: <strong>${escHtml(o.orderNumber || o.id)}</strong></div>
@@ -4483,34 +4509,35 @@
           </div>
 
           <!-- Bill To & Ship To Details -->
-          <div class="grid grid-cols-2 gap-4 text-xs border border-slate-200 p-3 rounded-xl bg-slate-50">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs border border-slate-200 p-3 rounded-xl bg-slate-50">
+            <div class="min-w-0 break-words">
               <div class="text-[10px] uppercase font-bold text-slate-500">Billed To (Customer):</div>
               <div class="font-bold text-sm">${escHtml(c.name || o.customerName || 'Customer')}</div>
               <div class="leading-tight mt-0.5 text-slate-600">${escHtml(c.address || '—')}</div>
               <div class="text-slate-600">${escHtml(c.city || o.city || '')}${c.state ? `, ${escHtml(c.state)}` : ''}${c.pincode ? ` - ${escHtml(c.pincode)}` : ''}</div>
               <div class="text-slate-600">Place of Supply: ${escHtml(c.state || 'India')}</div>
             </div>
-            <div>
+            <div class="min-w-0 break-words">
               <div class="text-[10px] uppercase font-bold text-slate-500">Shipped Via Logistics:</div>
               <div class="font-bold text-sm">${escHtml(o.logistics?.carrier || invCfg.autoDispatchCourier || 'Express Courier')}</div>
-              <div class="font-mono text-xs">AWB: <strong>${escHtml(o.logistics?.awbNumber || 'PENDING')}</strong></div>
+              <div class="font-mono text-xs break-all">AWB: <strong>${escHtml(o.logistics?.awbNumber || 'PENDING')}</strong></div>
               <div class="mt-1 text-slate-600">Payment Mode: <strong>${escHtml(o.paymentMethod || 'PREPAID')}</strong></div>
               <div class="text-slate-600">Payment Status: <span class="font-bold text-emerald-700">${escHtml(String(o.paymentStatus || 'PAID').toUpperCase())}</span></div>
             </div>
           </div>
 
           <!-- Items Table -->
-          <table class="w-full text-left border-collapse text-xs border border-slate-300">
+          <div class="w-full overflow-x-auto rounded-lg border border-slate-300">
+          <table class="w-full min-w-[540px] text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-100 text-[10px] uppercase font-bold text-slate-700 border-b border-slate-300">
                 <th class="p-2 border-r border-slate-300">Item Description</th>
-                ${showHsnCol ? `<th class="p-2 border-r border-slate-300 text-center">HSN</th>` : ''}
-                <th class="p-2 border-r border-slate-300 text-center">Qty</th>
-                <th class="p-2 border-r border-slate-300 text-right">Unit Rate (₹)</th>
-                <th class="p-2 border-r border-slate-300 text-right">Taxable (₹)</th>
-                ${showTaxSplit ? `<th class="p-2 border-r border-slate-300 text-right">GST %</th>` : ''}
-                <th class="p-2 text-right">Total (₹)</th>
+                ${showHsnCol ? `<th class="p-2 border-r border-slate-300 text-center whitespace-nowrap">HSN</th>` : ''}
+                <th class="p-2 border-r border-slate-300 text-center whitespace-nowrap">Qty</th>
+                <th class="p-2 border-r border-slate-300 text-right whitespace-nowrap">Unit Rate (₹)</th>
+                <th class="p-2 border-r border-slate-300 text-right whitespace-nowrap">Taxable (₹)</th>
+                ${showTaxSplit ? `<th class="p-2 border-r border-slate-300 text-right whitespace-nowrap">GST %</th>` : ''}
+                <th class="p-2 text-right whitespace-nowrap">Total (₹)</th>
               </tr>
             </thead>
             <tbody>
@@ -4518,49 +4545,50 @@
                 const itemTotal = Number(it.price || it.unitPrice || 0) * (it.quantity || 1);
                 const itemTaxable = Math.round(itemTotal / 1.18 * 100) / 100;
                 return `
-                  <tr class="border-b border-slate-200">
-                    <td class="p-2 border-r border-slate-300 font-bold">${escHtml(it.title || 'Product Item')}</td>
-                    ${showHsnCol ? `<td class="p-2 border-r border-slate-300 text-center font-mono">${escHtml(it.hsnCode || brandHsn)}</td>` : ''}
+                  <tr class="border-b border-slate-200 last:border-b-0">
+                    <td class="p-2 border-r border-slate-300 font-bold">${escHtml(dedupeItemTitle(it.title))}</td>
+                    ${showHsnCol ? `<td class="p-2 border-r border-slate-300 text-center font-mono whitespace-nowrap">${escHtml(it.hsnCode || brandHsn)}</td>` : ''}
                     <td class="p-2 border-r border-slate-300 text-center font-bold">${it.quantity || 1}</td>
-                    <td class="p-2 border-r border-slate-300 text-right font-mono">₹${Number(it.price || 0).toLocaleString('en-IN')}</td>
-                    <td class="p-2 border-r border-slate-300 text-right font-mono">₹${itemTaxable.toLocaleString('en-IN')}</td>
-                    ${showTaxSplit ? `<td class="p-2 border-r border-slate-300 text-right font-mono">18%</td>` : ''}
-                    <td class="p-2 text-right font-mono font-bold">₹${itemTotal.toLocaleString('en-IN')}</td>
+                    <td class="p-2 border-r border-slate-300 text-right font-mono whitespace-nowrap">₹${Number(it.price || 0).toLocaleString('en-IN')}</td>
+                    <td class="p-2 border-r border-slate-300 text-right font-mono whitespace-nowrap">₹${itemTaxable.toLocaleString('en-IN')}</td>
+                    ${showTaxSplit ? `<td class="p-2 border-r border-slate-300 text-right font-mono whitespace-nowrap">18%</td>` : ''}
+                    <td class="p-2 text-right font-mono font-bold whitespace-nowrap">₹${itemTotal.toLocaleString('en-IN')}</td>
                   </tr>
                 `;
               }).join('')}
             </tbody>
           </table>
+          </div>
 
           <!-- Financial Calculation Breakdown -->
           <div class="flex justify-end text-xs">
-            <div class="w-72 space-y-1.5 border border-slate-300 p-3 rounded-xl bg-slate-50">
-              <div class="flex justify-between">
+            <div class="w-full sm:w-72 space-y-1.5 border border-slate-300 p-3 rounded-xl bg-slate-50">
+              <div class="flex justify-between gap-2">
                 <span>Taxable Value:</span>
-                <span class="font-mono font-bold">₹${subtotal.toLocaleString('en-IN')}</span>
+                <span class="font-mono font-bold shrink-0">₹${subtotal.toLocaleString('en-IN')}</span>
               </div>
-              ${showTaxSplit ? `<div class="flex justify-between text-slate-600">
+              ${showTaxSplit ? `<div class="flex justify-between gap-2 text-slate-600">
                 <span>CGST (9%):</span>
-                <span class="font-mono">₹${cgst.toLocaleString('en-IN')}</span>
+                <span class="font-mono shrink-0">₹${cgst.toLocaleString('en-IN')}</span>
               </div>
-              <div class="flex justify-between text-slate-600">
+              <div class="flex justify-between gap-2 text-slate-600">
                 <span>SGST (9%):</span>
-                <span class="font-mono">₹${sgst.toLocaleString('en-IN')}</span>
+                <span class="font-mono shrink-0">₹${sgst.toLocaleString('en-IN')}</span>
               </div>` : ''}
-              <div class="flex justify-between text-slate-600">
+              <div class="flex justify-between gap-2 text-slate-600">
                 <span>Shipping &amp; Logistics:</span>
-                <span class="font-mono text-emerald-600 font-bold">FREE</span>
+                <span class="font-mono text-emerald-600 font-bold shrink-0">FREE</span>
               </div>
-              <div class="flex justify-between pt-1.5 border-t-2 border-slate-900 font-black text-sm">
+              <div class="flex justify-between gap-2 pt-1.5 border-t-2 border-slate-900 font-black text-sm">
                 <span>Total Invoice Value:</span>
-                <span class="font-mono text-emerald-700">₹${amt.toLocaleString('en-IN')}</span>
+                <span class="font-mono text-emerald-700 shrink-0">₹${amt.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
 
           <!-- Bank & Signature Footer -->
-          <div class="grid grid-cols-2 gap-4 pt-3 border-t border-slate-300 text-xs">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-300 text-xs">
+            <div class="min-w-0 break-words">
               <div class="text-[10px] uppercase font-bold text-slate-500">Bank Transfer Details:</div>
               <div class="text-[11px] text-slate-700 mt-0.5">
                 Bank: <strong>${escHtml(merchantProfile.bankName || 'Merchant Settlement Bank')}</strong> • A/C: <strong>${escHtml(merchantProfile.accountNumber || 'Verified Settlement')}</strong><br/>
@@ -4568,7 +4596,7 @@
               </div>
               ${brandFooterNotes ? `<div class="text-[10px] text-slate-500 mt-1">${escHtml(brandFooterNotes)}</div>` : ''}
             </div>
-            <div class="text-right">
+            <div class="text-left sm:text-right">
               <div class="text-[10px] uppercase font-bold text-slate-500">For ${escHtml(legalEntityName)}:</div>
               ${sigHtml}
               <div class="text-[11px] font-bold">${escHtml(brandSignatory)}</div>

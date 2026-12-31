@@ -7520,6 +7520,11 @@
 
     try {
       const storeName = document.getElementById('onboard-store-name')?.value.trim() || 'My SellerHub Store';
+      const slugVal = document.getElementById('onboard-store-slug')?.value.trim() || window.deriveOnboardSlug(storeName);
+      const category = document.getElementById('onboard-category-select')?.value || 'heritage';
+      const phone = document.getElementById('onboard-phone-input')?.value.trim() || '';
+      const gstMode = document.querySelector('input[name="onboard-gst-opt"]:checked')?.value || 'exempt';
+      const gstin = document.getElementById('onboard-gstin')?.value.trim().toUpperCase() || '';
       const storeObj = JSON.parse(localStorage.getItem('sellerhub_current_store') || '{}');
       const activeId = storeObj.id || window.currentStoreId || slugVal;
       const logoUrl = document.getElementById('onboard-logo-url')?.value.trim() || storeObj.logoUrl || '';

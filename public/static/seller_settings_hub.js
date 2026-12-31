@@ -7158,6 +7158,10 @@
               <span class="text-xs font-bold text-slate-900 dark:text-white">${p.name}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-500">100% FREE</span>
             </div>
+            <div class="text-[11px] font-semibold text-indigo-500 mt-0.5">${p.freeQuota} • ${p.protocol}</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${p.notes}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
             <button onclick="window.selectFreeNotificationProvider('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Use Provider</button>
             <a href="${p.signupUrl || p.homeUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-300">Setup / Home ↗</a>
             <a href="${p.docsUrl || p.homeUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white">Docs</a>
